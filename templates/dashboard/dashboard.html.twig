@@ -1,5 +1,10 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'dashboard.title'|trans({}, 'core') }}{% endblock %}
 {% block content %}
+{% set cards = slot('core.dashboard', {}) %}
+{% if cards|trim is empty %}
 <twig:Core:EmptyState text="{{ 'dashboard.empty'|trans({}, 'core') }}" />
+{% else %}
+{{ cards }}
+{% endif %}
 {% endblock %}
