@@ -1,0 +1,25 @@
+import { defineConfig } from '@playwright/test';
+
+// The specs of one project share one installation, so they run one after the other.
+// Every test takes about 5 s when the installation is up; the limit is well above that
+// and every waiting step has its own, shorter deadline (see support/admin.ts).
+export default defineConfig({
+  testDir: './tests',
+  workers: 1,
+  fullyParallel: false,
+  retries: 0,
+  timeout: 60_000,
+  globalTimeout: 8 * 60_000,
+  expect: { timeout: 15_000 },
+  reporter: [['./reporter.ts'], ['list']],
+  use: {
+    baseURL: process.env.BASE_URL ?? 'http://localhost:8080',
+    actionTimeout: 15_000,
+    navigationTimeout: 15_000,
+    locale: 'de-DE',
+  },
+  projects: [
+    { name: 'postgresql', testMatch: 'installation.spec.ts' },
+    { name: 'mariadb', testMatch: 'mariadb.spec.ts' },
+  ],
+});

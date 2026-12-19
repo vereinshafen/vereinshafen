@@ -60,7 +60,7 @@ export async function ensureAdmin(page: Page): Promise<void> {
 
 /** Expects the login form on the current page. */
 export async function expectLoginPage(page: Page): Promise<void> {
-  await expect(page).toHaveURL(/\/login$/, { timeout: STEP_TIMEOUT });
+  await expect(page).toHaveURL(/\/login(\?.*)?$/, { timeout: STEP_TIMEOUT });
   await expect(page.locator('input[name="_username"]')).toBeVisible({ timeout: STEP_TIMEOUT });
 }
 
