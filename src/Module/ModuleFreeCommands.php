@@ -19,32 +19,18 @@ final class ModuleFreeCommands
     public static function wanted(ArgvInput $input): bool
     {
         $tokens = $input->getRawTokens();
-        $name = null;
-        $help = false;
         for ($i = 0; $i < count($tokens); ++$i) {
             $token = $tokens[$i];
-            if ($token === '--') {
-                continue;
-            }
-            if ($token !== '' && $token[0] === '-') {
+            if (str_starts_with($token, '-')) {
                 if ($token === '--env' || $token === '-e') {
                     ++$i;
                 }
-                continue;
+            } elseif ($token !== 'help') {
+                return self::matches($token);
             }
-            if ($name === null && $token === 'help') {
-                $help = true;
-                $name = '';
-                continue;
-            }
-            $name = $token;
-            break;
-        }
-        if ($name === null || ($help && $name === '')) {
-            return false;
         }
 
-        return self::matches($name);
+        return false;
     }
 
     private static function matches(string $name): bool
@@ -56,7 +42,7 @@ final class ModuleFreeCommands
                 continue;
             }
             foreach ($parts as $index => $part) {
-                if ($part === '' || !str_starts_with($segments[$index] ?? '', $part)) {
+                if ($part === '' || !str_starts_with($segments[$index], $part)) {
                     continue 2;
                 }
             }
