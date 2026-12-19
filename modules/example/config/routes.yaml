@@ -1,0 +1,3 @@
+notes:
+    resource: ../src/NoteController.php
+    type: attribute
