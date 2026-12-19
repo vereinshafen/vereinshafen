@@ -7,11 +7,12 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: -
+- Phase: 02 Core: areas, roles and rights (in progress)
 - Base branch: wcc/milestone-1
 - Last done: 01 A fresh 'docker compose up' (PostgreSQL or MariaDB) leads to the setup page; the administrator is created once, logs in and out, and the browser tests run locally with 'sh e2e/run.sh'.
 - Next: 02 Core
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
+- After phase 02, before the next phase starts (asked by the user on 2026-12-19): the work moves into a checkout inside WSL2, where the user has set up `gh` and `claude` (container runs are slow on the bind-mounted Windows folder; no measurement first). The folder is copied (`rsync` from `/mnt/c/...`), not necessarily committed first; `vendor/`, `node_modules/` and `var/` are left out and installed anew, and the file modes are checked afterwards (files copied from the Windows drive all arrive as executable, which git would show as changes). Then the conventions and documentation rework queued in FEEDBACK.md.
 
 ## Open manual checks
 
@@ -30,11 +31,7 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q1 (phase 01, plan 01-07): Should the settings table name its key column `name` (as built) instead of `key` (as ARCHITECTURE.md says)?
-  - Context: `key` is a reserved word in MariaDB and would need quoting in every query; plan 01-07 built `core_setting(name, value, secret)` with the value as JSON in a text column, which behaves the same on PostgreSQL and MariaDB. Only the `Settings` service reads the table, and no installation holds data yet.
-  - Options: 1. Keep `name` and the JSON text column, and change ARCHITECTURE.md 2. Go back to `key` and quote it in every query
-  - Recommendation: 1, because it avoids quoting a reserved word and changes nothing anyone sees.
-  - Affects: ARCHITECTURE "Core: settings and configuration", OPS-02 indirectly
+- none
 
 ## If BLOCKED
 

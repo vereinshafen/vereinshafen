@@ -31,6 +31,174 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 The project folder moves into WSL2 after phase 02
+
+- Type: decision
+- Phase: feedback
+- What: After phase 02 is closed the work continues in a checkout inside WSL2, where the user has set up `gh` and `claude`; the planned measurement of the three variants is dropped.
+- Why: The user decided it: container runs on the bind-mounted Windows folder are slow (a 2 s test run takes about 30 s).
+- Cost of change: low
+
+## 2026-12-19 Lists sort and page with buttons inside the component
+
+- Type: decision
+- Phase: phase 02
+- What: Core:DataList sorts by clicking a column header (a second click sorts descending) and pages with buttons, both as Live Component actions; its texts are `list.*` in the `core` domain.
+- Why: Buttons keep the controls inside the Live Component, which also writes them to the address.
+- Cost of change: low
+
+## 2026-12-19 Guides and README are written in German
+
+- Type: change
+- Phase: change
+- What: All three guides in `docs/` (operation, user, developer) and the README are German; code, code comments, commit messages and the planning documents in `.project/` stay English. It takes effect with the conventions phase after phase 02, which translates what exists and changes "Documentation" in SPEC.md.
+- Why: User: "in this case we can write the complete documentation in German. Code and comments stay English."
+- Cost of change: medium
+
+## 2026-12-19 Q2-Q4: code conventions (folders by topic, names, style)
+
+- Type: change
+- Phase: change
+- What: `src/` and `templates/` are ordered by topic with flat topic folders and no folders by kind; class names carry the kind by Symfony's naming conventions (`...Exception`, `...Interface`, `Abstract...`, `...TwigExtension`); global classes are imported with `use`, built-in functions and constants are written without backslash; the style stays `@Symfony` with one space around the concatenation dot, no space after `fn`, fully multi-line calls and no Yoda comparisons. The full rules, the moves and renames and the PHP-CS-Fixer configuration are in `decisions/code-conventions.md`. It takes effect with the conventions phase after phase 02; `Principal` becomes `PrincipalInterface` and `OwnedMigration` becomes `AbstractOwnedMigration` there, in code and in ARCHITECTURE.md.
+- Why: The user read the code of phase 01 and found the mixed folders, the backslashes and the missing spaces confusing; decided point by point in a clarification session.
+- Cost of change: medium
+
+## 2026-12-19 The login throttling test runs on a test clock
+
+- Type: decision
+- Phase: phase 02
+- What: The throttling test advances time with ClockMock of symfony/phpunit-bridge (dev dependency, registered for the rate limiter and cache classes in tests/bootstrap.php) instead of waiting in real time.
+- Why: Symfony 7.4's rate limiter has no clock hook, and real waiting failed when requests are slower than the 2-second test interval.
+- Cost of change: low
+
+## 2026-12-19 Services the tests read before any page uses them are public
+
+- Type: decision
+- Phase: phase 02
+- What: RightRegistry is public, and AreaService and AreaRepository are public under when@test, so tests can read them from the container before a page uses them.
+- Why: Symfony removes private services nobody uses yet.
+- Cost of change: low
+
+## 2026-12-19 .env.example sets APP_ENV=prod
+
+- Type: change
+- Phase: feedback
+- What: `.env.example`, the operator's template, carries `APP_ENV=prod`; developers change it to `dev` in their own `.env`. Symfony's own fallback (`dev` when `APP_ENV` is set nowhere) is left as it is; the entry points are not changed.
+- Why: User: an operator who copies the template must run in production mode, and changing the default in the entry points "would intervene too much in Symfony".
+- Cost of change: low
+
+## 2026-12-19 Q1: the settings table names its key column `name`
+
+- Type: change
+- Phase: change
+- What: `core_setting` keeps the columns `name`, `value` (JSON in a text column) and `secret` as phase 01 built them; ARCHITECTURE.md now says so instead of `key` and a `json` column.
+- Why: User: "Stay with name"; `key` is a reserved word in MariaDB and would need quoting in every query.
+- Cost of change: high
+
+## 2026-12-19 Login throttling uses Symfony's built-in limiter
+
+- Type: decision
+- Phase: phase 02
+- What: After 5 failed logins per user name and address within 15 minutes (25 per address) the login is refused with a German "du" message to wait; no symfony/lock.
+- Why: The standard mechanism of the framework fits AUTH-02.
+- Cost of change: low
+
+## 2026-12-19 Sessions and rate limits live in the share directory
+
+- Type: decision
+- Phase: phase 02
+- What: The image sets APP_SHARE_DIR=/app/var/share (owned by www-data), so sessions and rate limits survive a cache clear but end when the container is recreated.
+- Why: Without the variable the share directory falls back to the cache directory.
+- Cost of change: low
+
+## 2026-12-19 The administrator changes the own password at /system/password
+
+- Type: decision
+- Phase: phase 02
+- What: The page asks for the current password and the new one twice (at least 12 characters); the current session stays logged in and every other session ends.
+- Why: Symfony would otherwise log out every session, including the current one.
+- Cost of change: low
+
+## 2026-12-19 Password reset command on the server
+
+- Type: decision
+- Phase: phase 02
+- What: `vereinshafen:admin:reset-password` asks twice with hidden input, refuses without a terminal, before setup and for a short or mismatched password, exits non-zero then, and ends all sessions.
+- Why: Simplest safe form for an operator.
+- Cost of change: low
+
+## 2026-12-19 Area and role names are unique ignoring case
+
+- Type: decision
+- Phase: phase 02
+- What: Names are trimmed, 1 to 100 characters, and unique ignoring case (archived areas included), with a unique index on name as a safety net.
+- Why: Simplest rule that prevents confusing duplicates.
+- Cost of change: low
+
+## 2026-12-19 Archived areas stay listed and can be restored
+
+- Type: decision
+- Phase: phase 02
+- What: An archived area stays in the list with an "archiviert" badge, can be restored, and archiving changes no grant.
+- Why: Avoids an irreversible action and a confirm dialog.
+- Cost of change: low
+
+## 2026-12-19 Roles are not deleted in milestone 1 so far
+
+- Type: decision
+- Phase: phase 02
+- What: Roles are created, renamed and given rights as one flat checkbox list; saving keeps stored rights that are not registered now, so they return with their module.
+- Why: No requirement asks for deletion, and it would need a confirm dialog.
+- Cost of change: low
+
+## 2026-12-19 Roles are granted without a page until a second account kind exists
+
+- Type: decision
+- Phase: phase 02
+- What: Granting roles to accounts is RoleService::grant/revoke without a page; the page and AccountProviderInterface come with the first further account kind.
+- Why: Milestone 1 has only the administrator, who holds every right, so a grant page would list no account.
+- Cost of change: low
+
+## 2026-12-19 Unregistered rights are refused for everyone
+
+- Type: decision
+- Phase: phase 02
+- What: A right that is not registered is refused also for the administrator; a right that is not area-scoped is held through any grant of a role that has it; grants for archived areas keep working.
+- Why: Follows "a right of a switched-off module does not exist".
+- Cost of change: medium
+
+## 2026-12-19 Rights are registered by tagged providers
+
+- Type: decision
+- Phase: phase 02
+- What: Rights enter the RightRegistry through tagged RightProviderInterface services, keyed `<owner>.<name>` with the label translated in the owner's domain; phase 03 adds the provider for ModuleInterface::rights().
+- Why: ROLE-02 must work before the module system exists.
+- Cost of change: medium
+
+## 2026-12-19 Lists keep search, sort and page in the address
+
+- Type: decision
+- Phase: phase 02
+- What: Core:DataList keeps q, sort ('-' for descending) and page in the address (reload keeps them, the back button does not step through searches), searches case-insensitively with ESCAPE '!' and shows 25 rows a page.
+- Why: Live Components replace the address rather than add to history.
+- Cost of change: low
+
+## 2026-12-19 System pages for areas and roles
+
+- Type: decision
+- Phase: phase 02
+- What: /system/areas, /system/roles and /system/password are for the administrator only; the sidebar gets a "System" section with "Bereiche" and "Rollen", the account menu "Passwort ändern".
+- Why: Follows the /system/... URLs and the System menu section of ARCHITECTURE and UI-SPEC.
+- Cost of change: low
+
+## 2026-12-19 Test-only rights and labels
+
+- Type: decision
+- Phase: phase 02
+- What: A test-only right provider is registered under when@test, with its labels in tests/translations added to the translator paths under when@test.
+- Why: Tests of the role form and the translation test need registered, translated rights.
+- Cost of change: low
+
 ## 2026-12-19 Browser tests reach the app as vereinshafen.test
 
 - Type: decision
@@ -227,7 +395,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: spec
-- What: Unlike the Symfony default, `.env` is ignored by git and holds the local secrets; `.env.example` is committed with the variable names and harmless defaults, `.env.test` with the defaults of the test environment, and the CI copies `.env.example` to `.env`.
+- What: Unlike the Symfony default, `.env` is ignored by git and holds the local secrets; `.env.example` is committed with the variable names and harmless defaults and is the template an operator copies for an installation, so it lists only what an installation needs and nothing of tests or development (user: "the E2E lines have no business there"); `.env.test` with the defaults of the test environment, and the CI copies `.env.example` to `.env`.
 - Why: The project rules keep secrets in `.env` and never in a committed file.
 - Cost of change: low
 

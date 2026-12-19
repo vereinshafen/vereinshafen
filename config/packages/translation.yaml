@@ -5,3 +5,9 @@ framework:
         default_path: '%kernel.project_dir%/translations'
         fallbacks: []
         providers:
+
+when@test:
+    framework:
+        translator:
+            paths:
+                - '%kernel.project_dir%/tests/translations'

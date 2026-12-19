@@ -1,10 +1,20 @@
 <?php
 
+use Symfony\Bridge\PhpUnit\ClockMock;
 use Symfony\Component\Dotenv\Dotenv;
 
 require dirname(__DIR__).'/vendor/autoload.php';
 
 (new Dotenv())->bootEnv(dirname(__DIR__).'/.env');
+
+// The login throttling and its cache storage read the time through these namespaces.
+// A test switches the mocked clock on with ClockMock::withClockMock(); otherwise the real time is used.
+// The functions must exist before the first call from these namespaces, so they are registered here.
+ClockMock::register(Symfony\Component\RateLimiter\Policy\FixedWindowLimiter::class);
+ClockMock::register(Symfony\Component\Security\Http\EventListener\LoginThrottlingListener::class);
+ClockMock::register(Symfony\Component\Cache\CacheItem::class);
+ClockMock::register(Symfony\Component\Cache\Adapter\FilesystemAdapter::class);
+ClockMock::register(Symfony\Component\Cache\Traits\FilesystemTrait::class);
 
 if ($_SERVER['APP_DEBUG']) {
     umask(0000);

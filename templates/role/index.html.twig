@@ -1,0 +1,6 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'role.title'|trans({}, 'core') }}{% endblock %}
+{% block actions %}<twig:Core:Button href="{{ path('core_role_new') }}" icon="plus">{{ 'role.new'|trans({}, 'core') }}</twig:Core:Button>{% endblock %}
+{% block content %}
+<twig:Core:DataList list="core.roles" />
+{% endblock %}

@@ -11,10 +11,14 @@ layout:
         label: Hauptmenü
         club: Verein
         dashboard: Übersicht
+        system: System
+        areas: Bereiche
+        roles: Rollen
     account:
         open: Kontomenü öffnen
         role: Administrator
         logout: Abmelden
+        password: Passwort ändern
 error:
     back: Zur Übersicht
     not_found:
@@ -36,6 +40,8 @@ login:
     password: Passwort
     submit: Anmelden
     error: Die Anmeldung hat nicht geklappt. Prüfe Benutzername oder E-Mail und das Passwort.
+    throttled: Zu viele fehlgeschlagene Anmeldeversuche. Versuche es in %minutes% Minuten noch einmal.
+    throttled_later: Zu viele fehlgeschlagene Anmeldeversuche. Versuche es gleich noch einmal.
     logged_out: Du bist abgemeldet.
 setup:
     title: Einrichtung
@@ -50,3 +56,49 @@ setup:
     password_mismatch: Die beiden Passwörter stimmen nicht überein.
     submit: Einrichten
     done: Die Einrichtung ist abgeschlossen. Du kannst dich jetzt anmelden.
+password:
+    title: Passwort ändern
+    current: Aktuelles Passwort
+    current_wrong: Das aktuelle Passwort stimmt nicht.
+    new: Neues Passwort
+    new_repeat: Neues Passwort wiederholen
+    submit: Speichern
+    done: Dein Passwort ist geändert.
+list:
+    search: Suchen
+    sort: Sortieren nach
+    empty: Hier ist noch nichts eingetragen.
+    no_match: Zu deiner Suche gibt es keinen Treffer.
+    range: '%from%–%to% von %total%'
+    pages: Seiten der Liste
+    previous: Vorherige Seite
+    next: Nächste Seite
+validation:
+    name:
+        blank: Gib einen Namen ein.
+        too_long: Der Name darf höchstens 100 Zeichen lang sein.
+        taken: Diesen Namen gibt es schon.
+area:
+    title: Bereiche
+    name: Name
+    status: Status
+    new: Neuer Bereich
+    edit: Bereich bearbeiten
+    save: Speichern
+    cancel: Abbrechen
+    archive: Archivieren
+    restore: Wiederherstellen
+    archived_badge: archiviert
+    saved: Der Bereich ist gespeichert.
+    archived: Der Bereich ist archiviert.
+    restored: Der Bereich ist wiederhergestellt.
+role:
+    title: Rollen
+    name: Name
+    rights: Rechte
+    no_rights: Es sind noch keine Rechte vorhanden.
+    new: Neue Rolle
+    edit: Rolle bearbeiten
+    save: Speichern
+    cancel: Abbrechen
+    saved: Die Rolle ist gespeichert.

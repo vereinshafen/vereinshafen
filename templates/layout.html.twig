@@ -23,6 +23,15 @@
                     <li class="nav-item{{ app.current_route == 'core_dashboard' ? ' active' }}">
                         <a class="nav-link" href="{{ path('core_dashboard') }}"{% if app.current_route == 'core_dashboard' %} aria-current="page"{% endif %}><span class="nav-link-icon">{{ source('@Icons/home.svg')|raw }}</span><span class="nav-link-title">{{ 'layout.menu.dashboard'|trans({}, 'core') }}</span></a>
                     </li>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <li class="nav-section-title">{{ 'layout.menu.system'|trans({}, 'core') }}</li>
+                        <li class="nav-item{{ app.current_route starts with 'core_area_' ? ' active' }}">
+                            <a class="nav-link" href="{{ path('core_area_index') }}"{% if app.current_route starts with 'core_area_' %} aria-current="page"{% endif %}><span class="nav-link-icon">{{ source('@Icons/inbox.svg')|raw }}</span><span class="nav-link-title">{{ 'layout.menu.areas'|trans({}, 'core') }}</span></a>
+                        </li>
+                        <li class="nav-item{{ app.current_route starts with 'core_role_' ? ' active' }}">
+                            <a class="nav-link" href="{{ path('core_role_index') }}"{% if app.current_route starts with 'core_role_' %} aria-current="page"{% endif %}><span class="nav-link-icon">{{ source('@Icons/user-circle.svg')|raw }}</span><span class="nav-link-title">{{ 'layout.menu.roles'|trans({}, 'core') }}</span></a>
+                        </li>
+                    {% endif %}
                 </ul>
             </nav>
         </div>

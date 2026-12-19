@@ -19,11 +19,13 @@
         "symfony/flex": "^2",
         "symfony/form": "^7.4",
         "symfony/framework-bundle": "^7.4",
+        "symfony/rate-limiter": "^7.4",
         "symfony/runtime": "^7.4",
         "symfony/security-bundle": "^7.4",
         "symfony/stimulus-bundle": "^3.9",
         "symfony/translation": "^7.4",
         "symfony/twig-bundle": "^7.4",
+        "symfony/ux-live-component": "^3.9",
         "symfony/ux-turbo": "^3.9",
         "symfony/ux-twig-component": "^3.9",
         "symfony/validator": "^7.4",
@@ -90,6 +92,7 @@
         "phpunit/phpunit": "^13",
         "symfony/browser-kit": "^7.4",
         "symfony/css-selector": "^7.4",
+        "symfony/phpunit-bridge": "^7.4",
         "symfony/web-profiler-bundle": "^7.4"
     }
 }

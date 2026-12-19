@@ -25,12 +25,13 @@ RUN touch /app/.env && composer install --no-dev --no-interaction --no-progress 
     && APP_ENV=prod APP_SECRET=build-time-placeholder APP_URL=http://localhost \
        DATABASE_URL="postgresql://u:p@localhost:5432/d?serverVersion=19&charset=utf8" \
        sh -c "bin/console importmap:install && bin/console asset-map:compile && bin/console cache:warmup" \
-    && mkdir -p /app/var/data \
+    && mkdir -p /app/var/data /app/var/share \
     && chown -R www-data:www-data /app /data /config
 
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/vereinshafen-entrypoint
 
 ENV APP_ENV=prod \
+    APP_SHARE_DIR=/app/var/share \
     SERVER_NAME=:8080
 
 USER www-data
