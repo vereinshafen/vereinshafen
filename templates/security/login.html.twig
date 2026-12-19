@@ -1,0 +1,19 @@
+{% extends 'layout_card.html.twig' %}
+{% block title %}{{ 'login.title'|trans({}, 'core') }}{% endblock %}
+{% block content %}
+<h1 class="h2 text-center mb-4">{{ club_name is defined and club_name ? 'login.heading_club'|trans({club: club_name}, 'core') : 'login.title'|trans({}, 'core') }}</h1>
+{% if logged_out %}<twig:Core:Alert type="success">{{ 'login.logged_out'|trans({}, 'core') }}</twig:Core:Alert>{% endif %}
+{% if error %}<twig:Core:Alert type="danger">{{ 'login.error'|trans({}, 'core') }}</twig:Core:Alert>{% endif %}
+<form action="{{ path('core_login') }}" method="post" novalidate>
+    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+    <div class="mb-3">
+        <label class="form-label" for="login-username">{{ 'login.username'|trans({}, 'core') }}</label>
+        <input type="text" class="form-control" id="login-username" name="_username" value="{{ last_username }}" autocomplete="username" autofocus required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="login-password">{{ 'login.password'|trans({}, 'core') }}</label>
+        <input type="password" class="form-control" id="login-password" name="_password" autocomplete="current-password" required>
+    </div>
+    <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'login.submit'|trans({}, 'core') }}</twig:Core:Button></div>
+</form>
+{% endblock %}

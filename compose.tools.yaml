@@ -14,6 +14,24 @@ services:
       COMPOSER_CACHE_DIR: /root/.composer/cache
     entrypoint: []
     command: ["php", "-v"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Database of the fast tests (the test environment appends _test to the name in DATABASE_URL); the CI overrides DATABASE_URL per database.
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: vereinshafen
+      POSTGRES_PASSWORD: vereinshafen
+      POSTGRES_DB: vereinshafen_test
+    volumes:
+      - tools-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vereinshafen -d vereinshafen"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
   node:
     image: node:24-trixie-slim
@@ -24,5 +42,6 @@ services:
     command: ["node", "-v"]
 
 volumes:
+  tools-db:
   composer-cache:
   npm-cache:

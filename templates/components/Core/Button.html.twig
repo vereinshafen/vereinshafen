@@ -1,0 +1,15 @@
+{# Variants: primary, secondary, danger, link. `icon` names a file of assets/tabler/icons; `loading` shows the spinner and blocks a second click. #}
+{% props variant = 'primary', icon = null, loading = false, disabled = false, type = 'button', href = null %}
+{%- set classes = 'btn' ~ (variant == 'secondary' ? '' : ' btn-' ~ variant) ~ (loading ? ' disabled' : '') -%}
+{%- if href -%}
+<a href="{{ href }}" {{ attributes.defaults({class: classes}) }}{% if disabled or loading %} aria-disabled="true" tabindex="-1"{% endif %}>
+{%- else -%}
+<button type="{{ type }}" {{ attributes.defaults({class: classes}) }}{% if disabled or loading %} disabled{% endif %}>
+{%- endif -%}
+    {%- if loading -%}
+        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span><span class="visually-hidden">{{ 'button.loading'|trans({}, 'core') }}</span>
+    {%- elseif icon -%}
+        {{ source('@Icons/' ~ icon ~ '.svg')|raw }}
+    {%- endif -%}
+    {% block content %}{% endblock %}
+{%- if href -%}</a>{%- else -%}</button>{%- endif -%}

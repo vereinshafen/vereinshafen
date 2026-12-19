@@ -31,6 +31,182 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 Browser tests reach the app as vereinshafen.test
+
+- Type: decision
+- Phase: phase 01
+- What: In the end-to-end stack the browser reaches the app under the network alias `vereinshafen.test:8080`, and `e2e/run.sh` sets a throwaway APP_SECRET only when none is in the environment.
+- Why: Chromium upgrades single-word host names such as `app` to HTTPS.
+- Cost of change: low
+
+## 2026-12-19 Setup form fields carry plain names
+
+- Type: decision
+- Phase: phase 01
+- What: The setup form has an empty block prefix, so its fields are named `club_name`, `username`, `email` and `password[first|second]`, and a password mismatch marks `password[first]`.
+- Why: Browser tests and password managers find the fields by these names.
+- Cost of change: low
+
+## 2026-12-19 Idle sessions end through a request listener
+
+- Type: decision
+- Phase: phase 01
+- What: A request listener before the firewall invalidates a session whose last use is more than two hours ago, and the logout leads to `/login?abgemeldet=1`, which shows a notice.
+- Why: PHP's garbage collection alone runs too rarely to end idle sessions on time.
+- Cost of change: low
+
+## 2026-12-19 The image carries an empty .env
+
+- Type: decision
+- Phase: phase 01
+- What: The app image contains an empty `.env` (the real one is excluded by `.dockerignore`), all configuration comes from the container environment, and the image build sets a placeholder APP_SECRET only inside its own build step.
+- Why: Symfony's dotenv refuses to start without the file, and no secret may enter the image.
+- Cost of change: low
+
+## 2026-12-19 Owned migrations change tables through the schema only
+
+- Type: decision
+- Phase: phase 01
+- What: `OwnedMigration::addSql()` always throws, so a migration changes tables through the schema object and moves data in `postUp` through the connection; `MigrationRunner::migrate()` accepts only the owner `core` until modules arrive.
+- Why: Keeps every table change portable between PostgreSQL and MariaDB and checkable by the prefix guard.
+- Cost of change: low
+
+## 2026-12-19 Icons as SVG files, theme choice in localStorage
+
+- Type: decision
+- Phase: phase 01
+- What: Tabler icons lie as SVG files in assets/tabler/icons/ and are inlined with the Twig path `@Icons`; the theme script assets/theme.js keeps the browser's choice under the localStorage key `vereinshafen-theme`.
+- Why: Only the icons in use are copied, and the theme choice stays per browser.
+- Cost of change: low
+
+## 2026-12-19 Doctrine test bundle registered by hand
+
+- Type: decision
+- Phase: phase 01
+- What: dama/doctrine-test-bundle is registered for `test` in config/bundles.php and its PHPUnit extension in phpunit.dist.xml by hand, because Flex skips contrib recipes.
+- Why: Each test runs in a rolled-back transaction.
+- Cost of change: low
+
+## 2026-12-19 Core entities are mapped from src/
+
+- Type: decision
+- Phase: phase 01
+- What: The Doctrine mapping `Core` reads attribute-mapped entities from `src/` with the prefix `Vereinshafen\Core`.
+- Why: Core entities live beside the code that uses them.
+- Cost of change: low
+
+## 2026-12-19 Login accepts the user name or the e-mail address
+
+- Type: decision
+- Phase: phase 01
+- What: The administrator logs in with either the user name or the e-mail address, both compared trimmed and case-insensitive and unique across the two columns.
+- Why: The agreed mockup shows an e-mail field while SPEC names E2E_ADMIN_USER.
+- Cost of change: medium
+
+## 2026-12-19 Setup asks for the club name and the administrator
+
+- Type: decision
+- Phase: phase 01
+- What: The setup page asks for the club name, user name, e-mail and the password twice (at least 12 characters); the club name is stored as setting `club.name` and shown on the login page and in the top bar.
+- Why: UI-SPEC shows the club name in the top bar.
+- Cost of change: low
+
+## 2026-12-19 Before setup every page leads to /setup
+
+- Type: decision
+- Phase: phase 01
+- What: Before setup every page redirects to /setup; after setup /setup answers 404.
+- Why: Simplest way to make a fresh installation lead to the setup page and keep it one-time.
+- Cost of change: low
+
+## 2026-12-19 Logout by POST, sessions end after two hours idle
+
+- Type: decision
+- Phase: phase 01
+- What: Logout is a POST with a CSRF token, there is no "remember me", and a session ends after two hours without activity.
+- Why: Protects against logout by foreign links and keeps sessions short on shared club computers.
+- Cost of change: low
+
+## 2026-12-19 Environment check at every kernel boot
+
+- Type: decision
+- Phase: phase 01
+- What: Every kernel boot checks DATABASE_URL, APP_SECRET (at least 16 characters), APP_URL (absolute http/https, replaces the scaffold's DEFAULT_URI), VEREINSHAFEN_DATA_DIR (created, writable) and the optional TRUSTED_PROXIES; VEREINSHAFEN_SAFE_MODE follows in phase 03.
+- Why: A wrong configuration shows a clear message instead of a later failure.
+- Cost of change: low
+
+## 2026-12-19 Public routes are read from a map written by a cache warmer
+
+- Type: decision
+- Phase: phase 01
+- What: The route option `public: true` (also on /login and /setup) is read through a route-name map that a cache warmer writes.
+- Why: The route collection is not cached in production, so reading it per request would be slow.
+- Cost of change: low
+
+## 2026-12-19 core_admin keeps its single row at id 1
+
+- Type: decision
+- Phase: phase 01
+- What: The administrator row always has id 1, so a second setup running at the same time fails on the primary key.
+- Why: Makes the one-time setup safe against two parallel submissions without a lock.
+- Cost of change: medium
+
+## 2026-12-19 Theme toggle per browser, error pages as centred card
+
+- Type: decision
+- Phase: phase 01
+- What: The theme toggle from the mockups overrides the system setting for that browser only, and German error pages use the centred card layout.
+- Why: Follows the mockups without storing a preference on the server.
+- Cost of change: low
+
+## 2026-12-19 Compose installation with app and db
+
+- Type: decision
+- Phase: phase 01
+- What: compose.yaml has the services `app` (with `build` and `image: ghcr.io/webcodingcat/vereinshafen:latest`) and `db`, the DB password is fixed in the file, APP_SECRET is required from .env, `cron` follows in phase 04, and compose.mariadb.yaml is an override file.
+- Why: Smallest installation that starts with one command and can later use the published image unchanged.
+- Cost of change: low
+
+## 2026-12-19 Container runs as www-data on port 8080
+
+- Type: decision
+- Phase: phase 01
+- What: The app container runs as www-data and serves plain HTTP on port 8080 inside (SERVER_NAME=:8080).
+- Why: A non-root user cannot bind port 80 (experiment E13).
+- Cost of change: medium
+
+## 2026-12-19 Core migrations in migrations/, settings unencrypted for now
+
+- Type: decision
+- Phase: phase 01
+- What: Core migrations live in migrations/ (namespace Vereinshafen\Core\Migrations, table core_migration_versions), the table-prefix guard (`OwnerGuard`, from experiment E3) is in place while its MOD-08 tests follow in phase 03, and core_setting has its `secret` column now while encryption follows in phase 04.
+- Why: Phase 01 needs only the core tables.
+- Cost of change: low
+
+## 2026-12-19 Extension points are listed in one registry
+
+- Type: decision
+- Phase: phase 01
+- What: DOC-03 is checked against `Vereinshafen\Core\Module\ExtensionPoints::all()`, where phase 01 registers the route option `public`.
+- Why: A test can compare the documentation with one list.
+- Cost of change: low
+
+## 2026-12-19 Fast tests use a PostgreSQL service in compose.tools.yaml
+
+- Type: decision
+- Phase: phase 01
+- What: The fast tests run against a PostgreSQL service in compose.tools.yaml, and the CI keeps both databases with a valid DATABASE_URL and APP_URL in the checks job.
+- Why: The tests need a real database, and the machine has none outside containers.
+- Cost of change: low
+
+## 2026-12-19 End-to-end harness starts a fresh stack per database
+
+- Type: decision
+- Phase: phase 01
+- What: `sh e2e/run.sh [--grep <regexp>]` starts a fresh stack (`down -v`) for PostgreSQL, then MariaDB, runs Playwright in its official image inside the stack's network and logs the start and end of every test.
+- Why: Tests run against the real installation as users get it.
+- Cost of change: low
+
 ## 2026-12-19 Setup: development tools run from compose.tools.yaml
 
 - Type: decision

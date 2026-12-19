@@ -275,7 +275,11 @@ a command that cron calls every minute.
 - Interface:
   - Base layout `@Core/layout.html.twig` with the blocks `title`,
     `stylesheets`, `actions`, `content`; modules extend it and use the building blocks of
-    UI-SPEC.md as Twig components (`Core:Button`, `Core:Card`, ...).
+    UI-SPEC.md as Twig components: `Core:Button` (variant, icon, loading,
+    disabled, type, href), `Core:Card` (title, block footer),
+    `Core:PageHeader` (title, subtitle, block actions), `Core:FormRow`
+    (field, help) and `Core:EmptyState` (text, icon); icons are read with
+    `source('@Icons/<name>.svg')` from `assets/tabler/icons/`.
   - `MenuContributorInterface::items(): iterable<MenuItem>` with
     `MenuItem(labelKey, domain, route, icon, section, order, right)`; an
     entry shows only when the principal holds the right.

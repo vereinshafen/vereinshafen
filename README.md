@@ -43,7 +43,7 @@ branch, and for every pull request.
 
 ## Documentation
 
-The documentation is a VitePress site in `docs/`.
+The documentation is a VitePress site in `docs/`: the [operation guide](docs/operation/index.md), the [user guide](docs/user/index.md) (German) and the [developer handbook](docs/dev/index.md).
 
 ## Licence
 

@@ -15,3 +15,25 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
     PHP_BINARY=/usr/local/bin/php
 
 WORKDIR /app
+
+# App: the installation image with the sources and the production dependencies.
+FROM base AS app
+
+COPY . /app
+# Symfony needs a .env file to exist; the settings come from the environment.
+RUN touch /app/.env && composer install --no-dev --no-interaction --no-progress --optimize-autoloader --no-scripts \
+    && APP_ENV=prod APP_SECRET=build-time-placeholder APP_URL=http://localhost \
+       DATABASE_URL="postgresql://u:p@localhost:5432/d?serverVersion=19&charset=utf8" \
+       sh -c "bin/console importmap:install && bin/console asset-map:compile && bin/console cache:warmup" \
+    && mkdir -p /app/var/data \
+    && chown -R www-data:www-data /app /data /config
+
+COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/vereinshafen-entrypoint
+
+ENV APP_ENV=prod \
+    SERVER_NAME=:8080
+
+USER www-data
+EXPOSE 8080
+ENTRYPOINT ["vereinshafen-entrypoint"]
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]

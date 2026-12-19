@@ -16,6 +16,7 @@ concurrency:
 
 env:
   APP_SECRET: not-a-secret-only-for-ci
+  APP_URL: http://localhost
   PHP_EXTENSIONS: pdo_pgsql, pdo_mysql, intl, zip, bcmath, gd, sodium, mbstring, dom
 
 jobs:
@@ -23,6 +24,8 @@ jobs:
     name: Code style, static analysis, build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      DATABASE_URL: postgresql://vereinshafen:vereinshafen@127.0.0.1:5432/vereinshafen?serverVersion=19&charset=utf8
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
@@ -35,7 +38,7 @@ jobs:
       - run: composer validate --strict
       - run: composer install --no-interaction --no-progress
       - run: vendor/bin/php-cs-fixer check --diff
-      - run: vendor/bin/phpstan analyse --no-progress
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
       - run: bin/console lint:container
 
   tests:
@@ -88,9 +91,9 @@ jobs:
       - name: Select the database
         run: |
           if [ "${{ matrix.database }}" = "mariadb" ]; then
-            echo 'DATABASE_URL=mysql://vereinshafen:vereinshafen@127.0.0.1:3306/vereinshafen_test?serverVersion=12.3.0-MariaDB&charset=utf8mb4' >> "$GITHUB_ENV"
+            echo 'DATABASE_URL=mysql://vereinshafen:vereinshafen@127.0.0.1:3306/vereinshafen?serverVersion=12.3.0-MariaDB&charset=utf8mb4' >> "$GITHUB_ENV"
           else
-            echo 'DATABASE_URL=postgresql://vereinshafen:vereinshafen@127.0.0.1:5432/vereinshafen_test?serverVersion=19&charset=utf8' >> "$GITHUB_ENV"
+            echo 'DATABASE_URL=postgresql://vereinshafen:vereinshafen@127.0.0.1:5432/vereinshafen?serverVersion=19&charset=utf8' >> "$GITHUB_ENV"
           fi
       - run: composer install --no-interaction --no-progress
       - run: bin/phpunit
@@ -111,3 +114,4 @@ jobs:
           cache-dependency-path: docs/package-lock.json
       - run: npm ci
       - run: npm run build
+      - run: npm test

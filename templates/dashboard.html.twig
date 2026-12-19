@@ -1,0 +1,5 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'dashboard.title'|trans({}, 'core') }}{% endblock %}
+{% block content %}
+<twig:Core:EmptyState text="{{ 'dashboard.empty'|trans({}, 'core') }}" />
+{% endblock %}

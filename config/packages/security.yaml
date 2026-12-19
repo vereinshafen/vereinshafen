@@ -1,0 +1,46 @@
+security:
+    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
+    providers:
+        admin:
+            entity:
+                class: Vereinshafen\Core\Security\Admin
+
+    firewalls:
+        dev:
+            # Ensure dev tools and static assets are always allowed
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
+            security: false
+        main:
+            lazy: true
+            provider: admin
+            form_login:
+                login_path: core_login
+                check_path: core_login
+                default_target_path: core_dashboard
+                enable_csrf: true
+                csrf_token_id: authenticate
+            logout:
+                path: core_logout
+                target: /login?abgemeldet=1
+                enable_csrf: true
+                csrf_token_id: logout
+
+    # Only the *first* matching rule is applied
+    access_control:
+        - { request_matcher: Vereinshafen\Core\Security\PublicRouteMatcher, roles: PUBLIC_ACCESS }
+        - { path: ^/, roles: IS_AUTHENTICATED_FULLY }
+
+when@test:
+    security:
+        password_hashers:
+            # Password hashers are resource-intensive by design to ensure security.
+            # In tests, it's safe to reduce their cost to improve performance.
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4 # Lowest possible value for bcrypt
+                time_cost: 3 # Lowest possible value for argon
+                memory_cost: 10 # Lowest possible value for argon

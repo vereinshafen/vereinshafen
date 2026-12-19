@@ -134,13 +134,18 @@ path starting with `/` into a container (and not in front of `wcc`).
 - Build: `T php sh -c "composer validate --strict && bin/console lint:container"`
 - Fast tests: `T php bin/phpunit`; one directory or file:
   `T php bin/phpunit tests/<dir>`; by test name: append `--filter <regexp>`
-- Linter: `T php sh -c "vendor/bin/php-cs-fixer check --diff && vendor/bin/phpstan analyse --no-progress"`;
+- Linter: `T php sh -c "vendor/bin/php-cs-fixer check --diff && vendor/bin/phpstan analyse --no-progress --memory-limit=1G"`;
   one directory: append the path to each of the two commands
   (`vendor/bin/php-cs-fixer check --diff src/<dir>`,
-  `vendor/bin/phpstan analyse --no-progress src/<dir>`); fix the style with
+  `vendor/bin/phpstan analyse --no-progress --memory-limit=1G src/<dir>`); fix the style with
   `T php vendor/bin/php-cs-fixer fix`
 - Documentation: `T node npm run build`
-- End-to-end tests (Playwright against the Compose installation, slow): not
-  set up yet. Phase 01 builds the harness in `e2e/` and writes its command
-  here, separate from the fast tests, logging each test as it starts and
-  ends, with a time limit and a filter by test name.
+- End-to-end tests (Playwright against the Compose installation, slow):
+  `sh e2e/run.sh [--grep <regexp>]`, e.g. `--grep "OPS_01|OPS_08"`. It adds
+  missing `E2E_ADMIN_USER` / `E2E_ADMIN_PASSWORD` to `.env.test.local`, then
+  (under its own Compose project name `vereinshafen-e2e`, so a local
+  installation and its volumes are never touched) for PostgreSQL and for MariaDB (`compose.mariadb.yaml`) starts a fresh
+  installation (`down -v`, `up -d --build --wait`), runs that project's specs
+  in the `playwright` container, and removes everything again. It logs
+  `START`/`END` with the duration of every test and exits non-zero if any run
+  failed. Limits: 60 s per test, 8 min per project, 15 s per waiting step.

@@ -1,0 +1,23 @@
+# Added to compose.yaml (and compose.mariadb.yaml) by e2e/run.sh. Paths are
+# relative to the folder of compose.yaml, the first file.
+services:
+  # Chromium upgrades the host name "app" and every single-word host to HTTPS (HSTS list), so
+  # the browser reaches the application as "vereinshafen.test".
+  app:
+    networks:
+      default:
+        aliases: [vereinshafen.test]
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    profiles: ["e2e"]
+    working_dir: /work
+    volumes:
+      - ./e2e:/work
+    environment:
+      BASE_URL: http://vereinshafen.test:8080
+    env_file:
+      - ./.env.test.local
+    depends_on:
+      app:
+        condition: service_healthy

@@ -15,6 +15,8 @@ $finder = (new PhpCsFixer\Finder())
 return (new PhpCsFixer\Config())
     ->setRules([
         '@Symfony' => true,
+        // Test names carry requirement IDs (OPS_03_...) so a filter can select them.
+        'php_unit_method_casing' => false,
     ])
     ->setFinder($finder)
 ;

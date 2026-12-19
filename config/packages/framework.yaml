@@ -1,9 +1,16 @@
+parameters:
+    env(TRUSTED_PROXIES): ''
+
 # see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
+    trusted_proxies: '%env(TRUSTED_PROXIES)%'
 
     # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    session:
+        # Ends with the browser; idle sessions are ended by IdleSessionListener, the garbage collection cleans up.
+        cookie_lifetime: 0
+        gc_maxlifetime: 7200
 
     #esi: true
     #fragments: true
