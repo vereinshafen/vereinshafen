@@ -16,6 +16,7 @@ concurrency:
 
 env:
   APP_SECRET: not-a-secret-only-for-ci
+  APP_URL: http://localhost
   PHP_EXTENSIONS: pdo_pgsql, pdo_mysql, intl, zip, bcmath, gd, sodium, mbstring, dom
 
 jobs:
@@ -23,6 +24,8 @@ jobs:
     name: Code style, static analysis, build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      DATABASE_URL: postgresql://vereinshafen:vereinshafen@127.0.0.1:5432/vereinshafen?serverVersion=19&charset=utf8
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
