@@ -31,6 +31,22 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 Doctrine test bundle registered by hand
+
+- Type: decision
+- Phase: phase 01
+- What: dama/doctrine-test-bundle is registered for `test` in config/bundles.php and its PHPUnit extension in phpunit.dist.xml by hand, because Flex skips contrib recipes.
+- Why: Each test runs in a rolled-back transaction.
+- Cost of change: low
+
+## 2026-12-19 Core entities are mapped from src/
+
+- Type: decision
+- Phase: phase 01
+- What: The Doctrine mapping `Core` reads attribute-mapped entities from `src/` with the prefix `Vereinshafen\Core`.
+- Why: Core entities live beside the code that uses them.
+- Cost of change: low
+
 ## 2026-12-19 Login accepts the user name or the e-mail address
 
 - Type: decision
