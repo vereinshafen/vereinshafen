@@ -16,6 +16,7 @@ concurrency:
 
 env:
   APP_SECRET: not-a-secret-only-for-ci
+  APP_URL: http://localhost
   PHP_EXTENSIONS: pdo_pgsql, pdo_mysql, intl, zip, bcmath, gd, sodium, mbstring, dom
 
 jobs:
@@ -37,6 +38,8 @@ jobs:
       - run: vendor/bin/php-cs-fixer check --diff
       - run: vendor/bin/phpstan analyse --no-progress
       - run: bin/console lint:container
+        env:
+          DATABASE_URL: postgresql://vereinshafen:vereinshafen@127.0.0.1:5432/vereinshafen?serverVersion=19&charset=utf8
 
   tests:
     name: Tests (PHP ${{ matrix.php }}, ${{ matrix.database }})
