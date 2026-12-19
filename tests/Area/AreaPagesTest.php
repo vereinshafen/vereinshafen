@@ -64,10 +64,13 @@ final class AreaPagesTest extends WebTestCase
         $input = $answer->filter('[name="name"]');
         self::assertCount(1, $input, 'The form is not shown again.');
         self::assertStringContainsString('is-invalid', (string) $input->attr('class'), 'The field name carries no error.');
-        self::assertNull(
-            self::entityManager($client)->getRepository(Area::class)->findOneBy(['name' => 'senioren']),
-            'An area with a taken name was stored.',
+        // Compared in PHP: MariaDB's collation ignores case, so a lookup of
+        // 'senioren' would find 'Senioren'.
+        $names = array_map(
+            static fn (Area $area): string => $area->getName(),
+            self::entityManager($client)->getRepository(Area::class)->findAll(),
         );
+        self::assertEqualsCanonicalizing(['Jugendabteilung', 'Senioren'], $names, 'An area with a taken name was stored.');
     }
 
     /**
