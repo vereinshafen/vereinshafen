@@ -1,0 +1,15 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ (area ? 'area.edit' : 'area.new')|trans({}, 'core') }}{% endblock %}
+{% block content %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:FormRow :field="form.name" />
+    {{ form_rest(form) }}
+    <div class="form-footer"><twig:Core:Button type="submit">{{ 'area.save'|trans({}, 'core') }}</twig:Core:Button></div>
+{{ form_end(form, {render_rest: false}) }}
+{% if area %}
+    <form method="post" class="mt-4" action="{{ path(area.archived ? 'core_area_restore' : 'core_area_archive', {id: area.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token((area.archived ? 'area-restore-' : 'area-archive-') ~ area.id) }}">
+        <twig:Core:Button type="submit" variant="secondary">{{ (area.archived ? 'area.restore' : 'area.archive')|trans({}, 'core') }}</twig:Core:Button>
+    </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'area.title'|trans({}, 'core') }}{% endblock %}
+{% block actions %}<twig:Core:Button href="{{ path('core_area_new') }}" icon="plus">{{ 'area.new'|trans({}, 'core') }}</twig:Core:Button>{% endblock %}
+{% block content %}
+<twig:Core:DataList list="core.areas" />
+{% endblock %}
