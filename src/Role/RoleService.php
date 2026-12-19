@@ -1,0 +1,123 @@
+<?php
+
+namespace Vereinshafen\Core\Role;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Vereinshafen\Core\Access\RightRegistry;
+use Vereinshafen\Core\Area\Area;
+use Vereinshafen\Core\Validation\InvalidName;
+
+#[Autoconfigure(public: true)]
+final class RoleService
+{
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly RoleRepository $roles,
+        private readonly RightRegistry $registry,
+    ) {
+    }
+
+    /**
+     * @param list<string> $rightKeys registered keys only
+     *
+     * @throws InvalidName|UnknownRight
+     */
+    public function create(string $name, array $rightKeys): Role
+    {
+        $name = $this->validName($name);
+        $this->checkRights($rightKeys);
+
+        $role = new Role($name);
+        foreach ($rightKeys as $key) {
+            $role->addRightKey($key);
+        }
+        $this->entityManager->persist($role);
+        $this->entityManager->flush();
+
+        return $role;
+    }
+
+    /**
+     * Replaces the registered rights; stored keys that are not registered now are kept.
+     *
+     * @param list<string> $rightKeys
+     *
+     * @throws InvalidName|UnknownRight
+     */
+    public function update(Role $role, string $name, array $rightKeys): void
+    {
+        $name = $this->validName($name, $role);
+        $this->checkRights($rightKeys);
+
+        $role->rename($name);
+        foreach ($role->rightKeys() as $key) {
+            if ($this->registry->has($key) && !\in_array($key, $rightKeys, true)) {
+                $role->removeRightKey($key);
+            }
+        }
+        foreach ($rightKeys as $key) {
+            $role->addRightKey($key);
+        }
+        $this->entityManager->flush();
+    }
+
+    /** Returns the existing grant when the same one exists. */
+    public function grant(Role $role, string $principalKey, ?Area $area): RoleGrant
+    {
+        $query = $this->entityManager->createQueryBuilder()
+            ->select('g')
+            ->from(RoleGrant::class, 'g')
+            ->where('g.role = :role AND g.principalKey = :principal')
+            ->setParameter('role', $role)
+            ->setParameter('principal', $principalKey)
+            ->setMaxResults(1);
+        if (null === $area) {
+            $query->andWhere('g.area IS NULL');
+        } else {
+            $query->andWhere('g.area = :area')->setParameter('area', $area);
+        }
+        $existing = $query->getQuery()->getOneOrNullResult();
+        if ($existing instanceof RoleGrant) {
+            return $existing;
+        }
+
+        $grant = new RoleGrant($role, $principalKey, $area);
+        $this->entityManager->persist($grant);
+        $this->entityManager->flush();
+
+        return $grant;
+    }
+
+    public function revoke(RoleGrant $grant): void
+    {
+        $this->entityManager->remove($grant);
+        $this->entityManager->flush();
+    }
+
+    /** @param list<string> $rightKeys */
+    private function checkRights(array $rightKeys): void
+    {
+        foreach ($rightKeys as $key) {
+            if (!$this->registry->has($key)) {
+                throw new UnknownRight(\sprintf('The right "%s" is not registered.', $key));
+            }
+        }
+    }
+
+    private function validName(string $name, ?Role $except = null): string
+    {
+        $name = trim($name);
+        if ('' === $name) {
+            throw new InvalidName(InvalidName::BLANK);
+        }
+        if (mb_strlen($name) > 100) {
+            throw new InvalidName(InvalidName::TOO_LONG);
+        }
+        if ($this->roles->nameTaken($name, $except)) {
+            throw new InvalidName(InvalidName::TAKEN);
+        }
+
+        return $name;
+    }
+}
