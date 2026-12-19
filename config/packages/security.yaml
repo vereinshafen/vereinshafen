@@ -16,6 +16,9 @@ security:
             security: false
         main:
             lazy: true
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
             provider: admin
             form_login:
                 login_path: core_login
@@ -36,6 +39,11 @@ security:
 
 when@test:
     security:
+        firewalls:
+            main:
+                login_throttling:
+                    max_attempts: 5
+                    interval: '2 seconds'
         password_hashers:
             # Password hashers are resource-intensive by design to ensure security.
             # In tests, it's safe to reduce their cost to improve performance.
