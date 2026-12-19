@@ -14,3 +14,4 @@ tests
 public/assets
 assets/vendor
 compose*.yaml
+samples
