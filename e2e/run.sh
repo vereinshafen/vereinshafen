@@ -26,7 +26,7 @@ FAILED=0
 run_project() {
   project=$1
   shift
-  base="docker compose -f compose.yaml $* -f e2e/compose.e2e.yaml"
+  base="docker compose -p vereinshafen-e2e -f compose.yaml $* -f e2e/compose.e2e.yaml"
   $base down -v --remove-orphans
   if $base up -d --build --wait; then
     $base run --rm playwright sh -c \
