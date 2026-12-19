@@ -6,7 +6,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Kernel;
 
-/** The cache directories of module sets; the active one is never removed. */
+/**
+ * The cache directories of module sets. Never touched: the directory of the
+ * calling kernel and the one of the set in modules.json, which web requests use
+ * (a console command runs on a kernel without modules and has another one).
+ */
 final class ModuleCache
 {
     private const string MARK = '.retired';
@@ -16,10 +20,15 @@ final class ModuleCache
     {
     }
 
-    /** Removes a directory that was built for a trial, unless it is the active one. */
+    public function isActive(string $directory): bool
+    {
+        return in_array($directory, $this->active(), true);
+    }
+
+    /** Removes a directory that was built for a trial, unless it is an active one. */
     public function discard(string $directory): void
     {
-        if ($directory !== $this->kernel->getCacheDir()) {
+        if (!$this->isActive($directory)) {
             (new Filesystem())->remove($directory);
         }
     }
@@ -27,21 +36,32 @@ final class ModuleCache
     /** Marks the directory of a set that is no longer active; running requests may still need it. */
     public function retire(string $directory): void
     {
-        if ($directory !== $this->kernel->getCacheDir() && is_dir($directory)) {
+        if (!$this->isActive($directory) && is_dir($directory)) {
             touch($directory . '/' . self::MARK);
         }
     }
 
-    /** Removes the directories retired more than an hour ago. */
+    /** Removes the directories retired more than an hour ago; an active one loses its mark. */
     public function prune(): void
     {
         $filesystem = new Filesystem();
-        $active = $this->kernel->getCacheDir();
-        foreach (glob(dirname($active) . '/' . $this->kernel->getEnvironment() . '-*', GLOB_ONLYDIR) ?: [] as $directory) {
+        $active = $this->active();
+        foreach (glob(dirname($this->kernel->getCacheDir()) . '/' . $this->kernel->getEnvironment() . '-*', GLOB_ONLYDIR) ?: [] as $directory) {
             $mark = $directory . '/' . self::MARK;
-            if ($directory !== $active && is_file($mark) && filemtime($mark) < time() - self::KEEP_SECONDS) {
+            if (!is_file($mark)) {
+                continue;
+            }
+            if (in_array($directory, $active, true)) {
+                $filesystem->remove($mark);
+            } elseif (filemtime($mark) < time() - self::KEEP_SECONDS) {
                 $filesystem->remove($directory);
             }
         }
+    }
+
+    /** @return list<string> */
+    private function active(): array
+    {
+        return [$this->kernel->getCacheDir(), $this->kernel->cacheDirFor($this->kernel->moduleStateFile()->read())];
     }
 }

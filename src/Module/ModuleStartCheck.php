@@ -44,7 +44,7 @@ final class ModuleStartCheck
 
         $this->command($application, 'container', ['command' => 'lint:container']);
         $this->command($application, 'warmup', ['command' => 'cache:warmup']);
-        $this->controllers($kernel, $namespaces);
+        $this->controllers($kernel);
         $this->command($application, 'mapping', ['command' => 'doctrine:schema:validate', '--skip-sync' => true]);
         if ($directories !== []) {
             $this->command($application, 'templates', ['command' => 'lint:twig', 'filename' => $directories]);
@@ -68,10 +68,8 @@ final class ModuleStartCheck
 
     /**
      * No command finds a route to a controller that does not exist.
-     *
-     * @param array<string, string> $namespaces
      */
-    private function controllers(Kernel $kernel, array $namespaces): void
+    private function controllers(Kernel $kernel): void
     {
         $container = $kernel->getContainer();
         foreach ($this->router($kernel)->getRouteCollection() as $name => $route) {
@@ -81,14 +79,14 @@ final class ModuleStartCheck
             }
             $parts = explode('::', $controller, 2);
             $class = $parts[0];
-            $method = $parts[1] ?? null;
+            $method = $parts[1] ?? '__invoke';
             if (!class_exists($class)) {
                 if (!$container->has($class)) {
                     throw new RuntimeException(sprintf('[controllers] The route "%s" points to the class "%s", which does not exist.', $name, $class));
                 }
                 continue;
             }
-            if ($method !== null && !method_exists($class, $method)) {
+            if (!method_exists($class, $method)) {
                 throw new RuntimeException(sprintf('[controllers] The route "%s" points to "%s::%s", which does not exist.', $name, $class, $method));
             }
         }

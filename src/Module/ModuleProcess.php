@@ -42,7 +42,10 @@ final class ModuleProcess
         return new ModuleDescription($data['id'], $data['version'], $bundle);
     }
 
-    /** Builds and warms the cache directory of the candidate; a failed check leaves none. */
+    /**
+     * Builds and warms the cache directory of the candidate; a failed check leaves none.
+     * A candidate that equals the live set has its directory in use: it is not deleted, the check runs on it as it is.
+     */
     public function check(ModuleState $candidate): void
     {
         $directory = $this->kernel->cacheDirFor($candidate);
@@ -76,9 +79,6 @@ final class ModuleProcess
             'APP_DEBUG' => $this->kernel->isDebug() ? '1' : '0',
             'VEREINSHAFEN_DATA_DIR' => $this->kernel->dataDir(),
         ];
-        if (isset($_SERVER['SYMFONY_DOTENV_VARS'])) {
-            $environment['SYMFONY_DOTENV_VARS'] = $_SERVER['SYMFONY_DOTENV_VARS'];
-        }
         $process = new Process([$php, $this->script, ...$arguments], $this->kernel->getProjectDir(), $environment, $state->toJson(), self::PROCESS_TIMEOUT);
         try {
             $process->run();

@@ -30,10 +30,6 @@ services:
     Vereinshafen\Core\Module\ModuleStateFile:
         factory: ['@kernel', 'moduleStateFile']
 
-    # The schema step of a module runs in the process of bin/module-process, which takes it from the container.
-    Vereinshafen\Core\Schema\MigrationRunner:
-        public: true
-
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 

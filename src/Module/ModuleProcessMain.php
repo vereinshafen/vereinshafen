@@ -29,6 +29,12 @@ final class ModuleProcessMain
 
                     return 0;
                 case 'check':
+                    // The kernel takes a module without its bundle class as missing; for a trial that is a failure.
+                    foreach ($state->modules as $entry) {
+                        if ($entry->enabled && $entry->faulty === null && !$entry->missing && !class_exists($entry->bundle)) {
+                            throw new RuntimeException(sprintf('[boot] The class "%s" of the module "%s" does not exist.', $entry->bundle, $entry->id));
+                        }
+                    }
                     (new ModuleStartCheck())->run($kernel($state, false));
 
                     return 0;
