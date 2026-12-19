@@ -24,5 +24,12 @@ services:
 
 when@test:
     services:
-        Vereinshafen\Core\Tests\Support\TestRightProvider:
+        _defaults:
+            autowire: true
             autoconfigure: true
+        Vereinshafen\Core\Tests\Support\TestRightProvider: ~
+        # Not yet used by any other service while the pages are missing.
+        Vereinshafen\Core\Area\AreaService:
+            public: true
+        Vereinshafen\Core\Area\AreaRepository:
+            public: true
