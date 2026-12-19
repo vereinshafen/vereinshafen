@@ -15,6 +15,7 @@ layout:
         open: Kontomenü öffnen
         role: Administrator
         logout: Abmelden
+        password: Passwort ändern
 error:
     back: Zur Übersicht
     not_found:
@@ -52,3 +53,11 @@ setup:
     password_mismatch: Die beiden Passwörter stimmen nicht überein.
     submit: Einrichten
     done: Die Einrichtung ist abgeschlossen. Du kannst dich jetzt anmelden.
+password:
+    title: Passwort ändern
+    current: Aktuelles Passwort
+    current_wrong: Das aktuelle Passwort stimmt nicht.
+    new: Neues Passwort
+    new_repeat: Neues Passwort wiederholen
+    submit: Speichern
+    done: Dein Passwort ist geändert.
