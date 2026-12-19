@@ -105,7 +105,7 @@ final class DataListTest extends WebTestCase
     /** @return list<string> the area name each rendered row shows */
     private function rows(Crawler $crawler): array
     {
-        return array_values($crawler->filter('tr[data-list-row]')->each(
+        return $crawler->filter('tr[data-list-row]')->each(
             static function (Crawler $row): string {
                 if (1 !== preg_match('/Bereich \d{2}/', $row->text(), $match)) {
                     self::fail(\sprintf('A row shows no area name: "%s".', $row->text()));
@@ -113,6 +113,6 @@ final class DataListTest extends WebTestCase
 
                 return $match[0];
             },
-        ));
+        );
     }
 }
