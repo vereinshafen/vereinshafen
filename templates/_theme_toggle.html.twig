@@ -1,0 +1,5 @@
+{# `class` is the class of the button. #}
+<button type="button" class="{{ class }} btn-theme" data-theme-toggle aria-label="{{ 'layout.theme.label'|trans({}, 'core') }}" title="{{ 'layout.theme.title'|trans({}, 'core') }}">
+    {{ source('@Icons/moon.svg')|raw|replace({'class="icon': 'class="icon hide-theme-dark'}) }}
+    {{ source('@Icons/sun.svg')|raw|replace({'class="icon': 'class="icon hide-theme-light'}) }}
+</button>

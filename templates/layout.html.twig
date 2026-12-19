@@ -1,0 +1,59 @@
+{# Frame of every page after login. Blocks: title, stylesheets, actions (buttons of the page header), content. #}
+{% extends 'base.html.twig' %}
+{% set club = club_name|default('Vereinshafen') %}
+{% block body %}
+<a href="#content" class="visually-hidden-focusable">{{ 'layout.skip'|trans({}, 'core') }}</a>
+<div class="page">
+    <aside class="navbar navbar-vertical navbar-expand-lg">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="{{ 'layout.menu.toggle'|trans({}, 'core') }}"><span class="navbar-toggler-icon"></span></button>
+            <div class="navbar-brand navbar-brand-autodark">
+                <a href="{{ path('core_dashboard') }}" class="d-flex align-items-center text-reset text-decoration-none"><span class="text-primary me-2">{{ source('@Icons/anchor.svg')|raw }}</span>Vereinshafen</a>
+            </div>
+            <div class="navbar-nav flex-row d-lg-none">
+                <div class="nav-item me-2">{{ include('_theme_toggle.html.twig', {class: 'nav-link px-0'}) }}</div>
+                {{ include('_account_menu.html.twig') }}
+            </div>
+            <nav class="collapse navbar-collapse" id="sidebar-menu" aria-label="{{ 'layout.menu.label'|trans({}, 'core') }}">
+                <ul class="navbar-nav pt-lg-3">
+                    <li class="nav-section-title">{{ 'layout.menu.club'|trans({}, 'core') }}</li>
+                    <li class="nav-item{{ app.current_route == 'core_dashboard' ? ' active' }}">
+                        <a class="nav-link" href="{{ path('core_dashboard') }}"{% if app.current_route == 'core_dashboard' %} aria-current="page"{% endif %}><span class="nav-link-icon">{{ source('@Icons/home.svg')|raw }}</span><span class="nav-link-title">{{ 'layout.menu.dashboard'|trans({}, 'core') }}</span></a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+    <header class="navbar navbar-expand-md d-none d-lg-flex d-print-none">
+        <div class="container-xl">
+            <div class="navbar-nav flex-row order-md-last">
+                <div class="nav-item me-3">{{ include('_theme_toggle.html.twig', {class: 'nav-link px-0'}) }}</div>
+                {{ include('_account_menu.html.twig', {wide: true}) }}
+            </div>
+            <div class="d-flex align-items-center flex-fill"><div class="fw-medium">{{ club }}</div></div>
+        </div>
+    </header>
+    <div class="page-wrapper">
+        <main id="content">
+            <div class="page-header d-print-none">
+                <div class="container-xl">
+                    <div class="row g-2 align-items-center">
+                        <div class="col"><h1 class="page-title">{{ block('title') }}</h1></div>
+                        {% if block('actions') is defined %}<div class="col-auto ms-auto d-print-none"><div class="btn-list">{{ block('actions') }}</div></div>{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="page-body">
+                <div class="container-xl">
+                    {% for type, messages in app.flashes %}
+                        {% for message in messages %}
+                            <twig:Core:Alert type="{{ type }}">{{ message }}</twig:Core:Alert>
+                        {% endfor %}
+                    {% endfor %}
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
