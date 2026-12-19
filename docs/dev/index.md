@@ -14,6 +14,10 @@ docker compose -f compose.tools.yaml run --rm php composer install
 docker compose -f compose.tools.yaml run --rm node npm ci
 ```
 
+The image sets `APP_SHARE_DIR` (`var/share` in `.env.example`): the
+directory for sessions and the login rate limit. Without it Symfony uses the
+cache directory, which a cache clear empties.
+
 ## Checks
 
 | What | Command |
@@ -46,6 +50,10 @@ exists so far:
 - **Login and setup** (`Security\`, `Setup\`): one administrator, created on
   the setup page while none exists; every route needs a login unless it is
   public (see "Public routes").
+- **Areas and roles** (`Area\`, `Role\`): pages for the administrator under
+  the menu "System" and "Rollen" (see "Rights and access checks").
+- **Access** (`Access\`) and **lists** (`Listing\`): the two extension
+  points below.
 - **Layouts, components and translations** (`templates/`, `translations/`).
 
 ## Schema step
@@ -148,8 +156,8 @@ afterwards.
 
 ## Module interface
 
-The module interface is provisional and will change. Today one extension
-point exists.
+The module interface is provisional and will change. Today three extension
+points exist: public routes, rights and lists.
 
 ### Public routes
 
@@ -159,3 +167,90 @@ route option `public: true`. A module sets it for pages meant for everyone:
 ```php
 #[Route('/events', name: 'events_list', options: ['public' => true])]
 ```
+
+### Rights and access checks
+
+A module offers rights by implementing `Access\RightProviderInterface`; the
+class is picked up by autoconfiguration, no registration needed. A right
+has a key `<owner>.<name>` (lower case, digits and `_`, for example
+`events.edit`), a translation key for its label and a flag `areaScoped`
+(default true). The label is looked up in the translation domain named like
+the owner, so `events.edit` needs its label in `translations/events.de.yaml`.
+
+```php
+final class EventRights implements RightProviderInterface
+{
+    public function rights(): iterable
+    {
+        yield new Right('events.edit', 'right.edit');
+        yield new Right('events.export', 'right.export', areaScoped: false);
+    }
+}
+```
+
+A malformed or duplicate key throws a `LogicException`. Every registered right
+appears as a checkbox on the role form; an administrator creates roles
+from them.
+
+Check a right in a controller or template with `is_granted`. The subject is
+`null` (any area) or an `Area`:
+
+```php
+#[IsGranted('events.edit', subject: 'area')]
+public function edit(Area $area): Response { /* ... */ }
+```
+
+```twig
+{% if is_granted('events.edit', area) %}...{% endif %}
+```
+
+The administrator may use every registered right; everybody else needs a
+grant of a role that has the right, either for all areas or for the area in
+question. A right that is not registered is refused for everyone. Without an
+area, or for a right that is not area-scoped, any grant counts.
+
+To filter data, inject `Access\AccessControl`: `allows($principal, $right,
+$areaId)` answers the same question, `areasFor($principal, $right)` returns
+an `AreaSelection` (`isAll()`, `ids()`, `contains($areaId)`) to restrict a
+query, and `rolesOf($principal)` lists the roles of a principal.
+
+### Lists
+
+A searchable, sortable, paged table is one class implementing
+`Listing\ListProviderInterface`, shown with one tag:
+
+```php
+final class AreaList implements ListProviderInterface
+{
+    public static function name(): string { return 'core.areas'; }
+    public function access(): string { return 'ROLE_ADMIN'; }   // for is_granted
+    public function definition(): ListDefinition
+    {
+        return new ListDefinition(
+            domain: 'core',
+            columns: [new Column('name', 'area.name', 'a.name', searchable: true, sortable: true)],
+            defaultSort: 'name',            // "-name" sorts descending
+            rowLink: fn (object $row): string => $this->urls->generate('core_area_edit', ['id' => $row->getId()]),
+        );
+    }
+    public function queryBuilder(): QueryBuilder { /* select('a')->from(Area::class, 'a') */ }
+}
+```
+
+```twig
+<twig:Core:DataList list="core.areas" />
+```
+
+- `ListDefinition`: translation `domain` of the labels, the `columns`, the
+  `defaultSort`, an optional `rowLink` closure (the first cell becomes a link)
+  and `emptyKey`, the translation key for an empty list.
+- `Column`: `name` (used in the sort parameter), `labelKey`, `field` (a DQL
+  expression such as `a.name`), optional `property` (path on the row object,
+  default the name), `searchable`, `sortable` and `template` (a Twig template
+  for the cell, which receives `row` and `value`).
+- The query builder selects the row objects under one root alias. The search
+  is a case-insensitive "contains" over the searchable columns; ties are
+  ordered by the id; 25 rows make a page.
+- The list is a live component; search, sort and page are kept in the URL
+  (`q`, `sort`, `page`). The component checks `access()` on every request
+  and throws `AccessDeniedException` without it.

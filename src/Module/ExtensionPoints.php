@@ -12,6 +12,8 @@ final class ExtensionPoints
     {
         return [
             'route-option-public' => 'Public routes',
+            'rights' => 'Rights and access checks',
+            'lists' => 'Lists',
         ];
     }
 }
