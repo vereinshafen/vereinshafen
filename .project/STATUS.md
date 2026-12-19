@@ -33,10 +33,7 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q5: Should a module also be installable by hand, without Composer, and how? (wish of the user, 2026-12-19; deferred on purpose: "we have to discuss in detail how we approach this")
-  - Context: Today a module is always a Composer package, installed by `vereinshafen:module:install`, which runs Composer, the schema step and the assets and records the package so a fresh Docker container installs it again (MOD-01, MOD-10). There is no way to copy a module folder into the installation or to upload an archive. A manual way needs a second way to find modules next to Composer, a rule for the dependencies of such a module, and an answer to how it survives a fresh container.
-  - Options: (a) keep Composer only and document installing from a local folder or a private Git repository with `--repository`; (b) a modules folder in the data directory that the core also scans; (c) upload of a module archive in the interface, on top of (b).
-  - Recommendation: discuss it in a clarification session of its own before deciding; until then phase 03 builds the Composer way as specified, and the architecture must not rule out a second source of modules.
+- none
 
 ## If BLOCKED
 

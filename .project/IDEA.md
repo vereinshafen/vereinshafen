@@ -29,7 +29,8 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
    only runs what it needs.
 3. Third parties can write modules and extensions and load them without
    changing the core.
-4. Runs on bare metal or in a Docker container.
+4. Runs on bare metal or in a Docker container; in the target vision also
+   on shared hosting without a command line.
 
 ## Scope of the first version
 
@@ -116,6 +117,15 @@ is built for now.
   decides what an area means. Finances, inventory, roles and the password
   manager use them.
 - Loading and managing modules and extensions.
+- Several ways to run it, side by side: an operator with a server of their
+  own or Docker works with commands; an operator on shared hosting has no
+  command line at all. For the second one, installation and update of the
+  core run in the browser, a module is copied as a folder or uploaded as an
+  archive that brings its own libraries and is then switched on in the
+  interface, background work is triggered by a web call, and emergencies
+  (resetting the administrator password, switching off a module that
+  crashes) have a way that needs only file access. Built after the first
+  version; the first version works with commands.
 
 Example roles: board (everything, everywhere); auditor (finances read-only,
 everywhere); event team (inventory and general things, own event only);
@@ -215,6 +225,8 @@ addition to "event team").
   scanning and looking things up.
 - The password manager is not urgent; Teampass keeps running.
 - The website builder is the biggest part and comes last.
+- Operation on shared hosting without a command line has no fixed
+  position yet; it is a milestone of its own after the first version.
 
 ## Non-goals
 
@@ -240,7 +252,8 @@ addition to "event team").
 
 ## Constraints
 
-- Self-hosting on bare metal or in Docker.
+- Self-hosting on bare metal or in Docker; later also on shared hosting
+  without a command line.
 - The user's club: founded April 2026, business year is the calendar year;
   the statutes require a settlement of income and expenses per event and
   let events carry a share of the club's overhead. All members have an

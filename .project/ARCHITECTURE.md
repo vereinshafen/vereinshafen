@@ -80,6 +80,12 @@ a command that cron calls every minute.
 
 - Purpose: finds installed modules, loads the switched-on ones, keeps their
   tables in step, protects the application from a broken module.
+- Target vision: operation on shared hosting without a command line
+  (HOST-01) comes later. Until then every step a server command performs
+  (installing, schema step, assets, switching, cron) stays a service the
+  command only calls, so a web entry can call it later, and modules are
+  found only through `ModuleSourceInterface`, so a folder of copied
+  modules can become a second source.
 - Interface:
   - A module is found when its Composer package has the type
     `vereinshafen-module` and names its manifest class in

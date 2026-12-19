@@ -32,13 +32,15 @@
       Success criteria:
       1. Members are created with status, rank and custom fields.
       2. The list is searched, filtered and exported.
-- [ ] 06 Mass mail and the complete example module. Requirements: MASS-01, MASS-02, MASS-03, MASS-04, MASS-05, MOD-07. Depends on: 04, 05.
+- [ ] 06 Mass mail and the complete example module. Requirements: MASS-01, MASS-02, MASS-03, MASS-04, MASS-05, MOD-07, MOD-11. Depends on: 04, 05.
       Success criteria:
       1. A mail to a selection shows its recipients before sending.
       2. Every test member receives it exactly once, personally addressed.
       3. The sent mail is kept with its delivery state.
       4. The example module shows every extension point, including a mail
          template, a scheduled task and a field in the member form.
+      5. A module is installed from a ZIP archive with the install
+         command.
 - [ ] 07 Finances: accounts, bookings, categories. Requirements: FIN-01,
       FIN-02, FIN-03, FIN-04, FIN-05, FIN-06, FIN-07, FIN-11, FIN-14.
       Depends on: 03.
@@ -85,3 +87,4 @@
 - Inventory with QR labels
 - Password manager
 - Website builder
+- Operation on shared hosting without a command line

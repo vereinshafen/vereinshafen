@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Shared hosting without a command line becomes a goal, built later
+
+- Type: change
+- Phase: change
+- What: Answering Q5: running the product on shared hosting without a command line (core installed and updated in the browser, modules copied or uploaded with their own libraries) is part of the target vision as HOST-01 and a milestone of its own after the first version; milestone 1 keeps the way with commands and only adds a ZIP archive as source of the install command (MOD-11, phase 06).
+- Why: User: "Wichtig ist, dass es mehrere Wege gibt. Der eine hat es auf seinem eigenen Server am laufen und kann Befehle ausführen, der andere hat es auf einem Shared Hosting laufen und hat gar keine CLI."; asked when, the user chose to record it as a goal and build it later, so the first version is not delayed.
+- Cost of change: medium
+
 ## 2026-12-20 The cache directory is named after the module set
 
 - Type: decision
