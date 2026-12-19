@@ -84,6 +84,7 @@ area:
     new: Neuer Bereich
     edit: Bereich bearbeiten
     save: Speichern
+    cancel: Abbrechen
     archive: Archivieren
     restore: Wiederherstellen
     archived_badge: archiviert

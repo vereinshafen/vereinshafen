@@ -2,9 +2,14 @@
 {% block title %}{{ (area ? 'area.edit' : 'area.new')|trans({}, 'core') }}{% endblock %}
 {% block content %}
 {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
-    <twig:Core:FormRow :field="form.name" />
-    {{ form_rest(form) }}
-    <div class="form-footer"><twig:Core:Button type="submit">{{ 'area.save'|trans({}, 'core') }}</twig:Core:Button></div>
+    <twig:Core:Card>
+        <twig:Core:FormRow :field="form.name" />
+        {{ form_rest(form) }}
+        <twig:block name="footer">
+            <twig:Core:Button type="submit">{{ 'area.save'|trans({}, 'core') }}</twig:Core:Button>
+            <twig:Core:Button variant="link" href="{{ path('core_area_index') }}">{{ 'area.cancel'|trans({}, 'core') }}</twig:Core:Button>
+        </twig:block>
+    </twig:Core:Card>
 {{ form_end(form, {render_rest: false}) }}
 {% if area %}
     <form method="post" class="mt-4" action="{{ path(area.archived ? 'core_area_restore' : 'core_area_archive', {id: area.id}) }}">
