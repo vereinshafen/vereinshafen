@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 A web address as module repository counts as git
+
+- Type: decision
+- Phase: phase 03
+- What: With `--repository=<web address>` the install command takes the address as a git repository; for a package server the operator adds `--repository-type=composer`; a local folder is recognised by its path, and the type is stored with the address.
+- Why: User, answering Q7: "Git als Standard"; the address alone does not show what is behind it, and the usual case needs nothing extra.
+- Cost of change: high
+
 ## 2026-12-19 Module code runs for checks only in an internal script
 
 - Type: decision
@@ -61,14 +69,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 03
 - What: A folder given as repository without a version constraint is installed with `@dev`.
 - Why: A package without a version cannot be installed otherwise (E15).
-- Cost of change: low
-
-## 2026-12-19 A web address as module repository is refused until Q7 is answered
-
-- Type: decision
-- Phase: phase 03
-- What: The install command accepts Packagist and local folders and refuses a web address with a clear message.
-- Why: The type of the repository is the user's decision (Q7).
 - Cost of change: low
 
 ## 2026-12-19 The start check runs before a module's migrations

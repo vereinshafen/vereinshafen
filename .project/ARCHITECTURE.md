@@ -109,7 +109,7 @@ a command that cron calls every minute.
     `faulty` (message or null), `installedVersion`; and the list
     `packages` of the Composer packages the operator installed by
     command, each with its version constraint and, when it is not on
-    Packagist, its repository URL. The kernel reads it
+    Packagist, its repository (type `path`, `vcs` or `composer`, and URL). The kernel reads it
     before the container is built and loads only bundles of enabled,
     non-faulty modules; the cache directory name contains a hash of the
     application version, the installed version of every module and that
@@ -130,7 +130,10 @@ a command that cron calls every minute.
     `disable` refuses while an enabled module requires it.
   - Server commands: `vereinshafen:module:list`,
     `vereinshafen:module:install <package>[:<constraint>]
-    [--repository=<url>]` (records the package in `modules.json`, runs
+    [--repository=<folder or web address>]
+    [--repository-type=composer]` (a web address counts as a git
+    repository, with the type option as a package server; https only, no
+    credentials in it; records the package in `modules.json`, runs
     `composer require` for it, then schema step and assets; for a
     package that is already present only the last two),
     `vereinshafen:module:enable <id>`, `vereinshafen:module:disable <id>`
