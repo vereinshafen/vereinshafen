@@ -5,7 +5,7 @@
 {% if logged_out %}<twig:Core:Alert type="success">{{ 'login.logged_out'|trans({}, 'core') }}</twig:Core:Alert>{% endif %}
 {% if error %}<twig:Core:Alert type="danger">{{ 'login.error'|trans({}, 'core') }}</twig:Core:Alert>{% endif %}
 <form action="{{ path('core_login') }}" method="post" novalidate>
-    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
     <div class="mb-3">
         <label class="form-label" for="login-username">{{ 'login.username'|trans({}, 'core') }}</label>
         <input type="text" class="form-control" id="login-username" name="_username" value="{{ last_username }}" autocomplete="username" autofocus required>
