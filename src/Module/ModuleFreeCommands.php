@@ -42,7 +42,7 @@ final class ModuleFreeCommands
                 continue;
             }
             foreach ($parts as $index => $part) {
-                if ($part === '' || !str_starts_with($segments[$index], $part)) {
+                if ($part === '' || !str_starts_with($segments[$index] ?? '', $part)) {
                     continue 2;
                 }
             }
