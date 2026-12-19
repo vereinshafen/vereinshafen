@@ -31,6 +31,22 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Two DBAL deprecations are ignored for the whole process
+
+- Type: decision
+- Phase: phase 03
+- What: `AbstractOwnedMigration` ignores the two DBAL links about changing a schema in place (pull/7373, pull/7389) as soon as a migration is built.
+- Why: Doctrine reports a link once per process and the core migrations always come first, so a narrower exemption would show nothing more; the helpers are the one place to adapt for DBAL 5.
+- Cost of change: low
+
+## 2026-12-20 A menu entry ending in `_index` is active on all pages of its area
+
+- Type: decision
+- Phase: phase 03
+- What: A menu entry counts as active when its route matches, and for a route ending in `_index` also when the current route begins with the same prefix.
+- Why: Sub-pages such as a form keep their entry highlighted without configuration.
+- Cost of change: low
+
 ## 2026-12-20 Shared hosting without a command line becomes a goal, built later
 
 - Type: change
