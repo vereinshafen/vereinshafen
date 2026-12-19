@@ -39,7 +39,7 @@ Liste als „archiviert“ und lässt sich mit „Wiederherstellen“ zurückhol
 Unter „System“ findest du auch „Rollen“. Eine Rolle fasst Rechte zusammen:
 „Neue Rolle“ fragt nach einem Namen und zeigt für jedes vorhandene Recht ein
 Kästchen. Solange keine Module Rechte mitbringen, steht dort „Es sind noch
-keine Rechte vorhanden.“ Die Administration darf alles, auch ohne Rolle.
+keine Rechte vorhanden.“ Ein Klick auf den Namen einer Rolle in der Liste öffnet sie; dort änderst du Namen und Rechte und speicherst mit „Speichern“. Die Administration darf alles, auch ohne Rolle.
 
 ## Abmelden
 

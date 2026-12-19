@@ -51,7 +51,7 @@ exists so far:
   the setup page while none exists; every route needs a login unless it is
   public (see "Public routes").
 - **Areas and roles** (`Area\`, `Role\`): pages for the administrator under
-  the menu "System" and "Rollen" (see "Rights and access checks").
+  the sidebar section "System", entries "Bereiche" and "Rollen" (see "Rights and access checks").
 - **Access** (`Access\`) and **lists** (`Listing\`): the two extension
   points below.
 - **Layouts, components and translations** (`templates/`, `translations/`).
@@ -124,6 +124,7 @@ Twig components in `templates/components/Core/`, used as
 | `Core:FormRow` | `field` (a Symfony form field), `help`; renders label, widget and errors |
 | `Core:EmptyState` | `text`, `icon`; the block holds the action |
 | `Core:Alert` | `type` (success, info, warning, danger); the block is the message |
+| `Core:Badge` | `color` (primary, secondary, success, warning, danger; default secondary); the block is the text |
 
 ## Translations
 
