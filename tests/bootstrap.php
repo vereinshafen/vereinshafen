@@ -21,7 +21,7 @@ if ($_SERVER['APP_DEBUG']) {
 }
 
 // The core schema of the test database is brought up once per run.
-if ('test' === ($_SERVER['APP_ENV'] ?? null)) {
+if (($_SERVER['APP_ENV'] ?? null) === 'test') {
     $kernel = new Vereinshafen\Core\Kernel('test', false);
     $kernel->boot();
     $runner = $kernel->getContainer()->get(Vereinshafen\Core\Schema\MigrationRunner::class);

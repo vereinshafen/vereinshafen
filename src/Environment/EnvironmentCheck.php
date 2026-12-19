@@ -46,7 +46,7 @@ final class EnvironmentCheck
             throw new InvalidEnvironmentException('APP_URL', 'is not set');
         }
         $parts = parse_url($url);
-        if ($parts === false || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || '' === ($parts['host'] ?? '')) {
+        if ($parts === false || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || ($parts['host'] ?? '') === '') {
             throw new InvalidEnvironmentException('APP_URL', 'must be an absolute http:// or https:// URL');
         }
 
