@@ -34,6 +34,7 @@ final class TranslationTest extends WebTestCase
             'no admin' => AdminFixture::withoutAdmin($client),
             'admin exists' => AdminFixture::create($client),
             'logged in' => AdminFixture::logIn($client),
+            default => self::fail(\sprintf('Unknown state "%s".', $state)),
         };
 
         $client->enableProfiler();
