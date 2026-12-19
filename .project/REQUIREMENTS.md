@@ -176,15 +176,15 @@ until a milestone takes it in.
 | AUTH-03 | 01 | x |
 | UI-01 | 01 | x |
 | REL-01 | 01 | x |
-| AUTH-02 | 02 | |
-| AUTH-04 | 02 | |
-| OPS-04 | 02 | |
-| ROLE-01 | 02 | |
-| ROLE-02 | 02 | |
-| ROLE-03 | 02 | |
-| ROLE-04 | 02 | |
-| ROLE-05 | 02 | |
-| UI-03 | 02 | |
+| AUTH-02 | 02 | x |
+| AUTH-04 | 02 | x |
+| OPS-04 | 02 | x |
+| ROLE-01 | 02 | x |
+| ROLE-02 | 02 | x |
+| ROLE-03 | 02 | x |
+| ROLE-04 | 02 | x |
+| ROLE-05 | 02 | x |
+| UI-03 | 02 | x |
 | MOD-01 | 03 | |
 | MOD-02 | 03 | |
 | MOD-03 | 03 | |
