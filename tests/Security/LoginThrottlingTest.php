@@ -4,6 +4,7 @@ namespace Vereinshafen\Core\Tests\Security;
 
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Bridge\PhpUnit\ClockMock;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
@@ -11,11 +12,23 @@ use Vereinshafen\Core\Tests\Support\LoginForm;
 final class LoginThrottlingTest extends WebTestCase
 {
     private const int MAX_ATTEMPTS = 5;
-    private const float RELEASE_DEADLINE_SECONDS = 10.0;
-    private const int POLL_MICROSECONDS = 200_000;
+    // The throttling interval of the test environment (config/packages/security.yaml, when@test).
+    private const int INTERVAL_SECONDS = 2;
 
     #[Test]
     public function AUTH_02_RepeatedWrongPasswordsAreSlowedDown(): void
+    {
+        // The throttling window runs on a mocked clock that stands still until the test moves it,
+        // so the time the requests take does not matter.
+        ClockMock::withClockMock(true);
+        try {
+            $this->runThrottling();
+        } finally {
+            ClockMock::withClockMock(false);
+        }
+    }
+
+    private function runThrottling(): void
     {
         $client = self::createClient();
         AdminFixture::create($client);
@@ -39,13 +52,8 @@ final class LoginThrottlingTest extends WebTestCase
         self::assertStringContainsString('Zu viele fehlgeschlagene Anmeldeversuche', $alert->text());
         self::assertFalse(LoginForm::isLoggedIn($client), 'The right password logged in although the login is throttled.');
 
-        $deadline = microtime(true) + self::RELEASE_DEADLINE_SECONDS;
-        do {
-            usleep(self::POLL_MICROSECONDS);
-            LoginForm::submit($client, AdminFixture::USERNAME, AdminFixture::PASSWORD);
-            $loggedIn = LoginForm::isLoggedIn($client);
-        } while (!$loggedIn && microtime(true) < $deadline);
-
-        self::assertTrue($loggedIn, 'The right password still does not log in after the throttling interval.');
+        ClockMock::sleep(self::INTERVAL_SECONDS + 1);
+        LoginForm::submit($client, AdminFixture::USERNAME, AdminFixture::PASSWORD);
+        self::assertTrue(LoginForm::isLoggedIn($client), 'The right password still does not log in after the throttling interval.');
     }
 }

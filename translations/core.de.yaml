@@ -36,6 +36,8 @@ login:
     password: Passwort
     submit: Anmelden
     error: Die Anmeldung hat nicht geklappt. Prüfe Benutzername oder E-Mail und das Passwort.
+    throttled: Zu viele fehlgeschlagene Anmeldeversuche. Versuche es in %minutes% Minuten noch einmal.
+    throttled_later: Zu viele fehlgeschlagene Anmeldeversuche. Versuche es gleich noch einmal.
     logged_out: Du bist abgemeldet.
 setup:
     title: Einrichtung
