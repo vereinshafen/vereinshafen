@@ -139,7 +139,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 01
-- What: Core migrations live in migrations/ (namespace Vereinshafen\Core\Migrations, table core_migration_versions), the MOD-08 prefix guard follows in phase 03, and core_setting has its `secret` column now while encryption follows in phase 04.
+- What: Core migrations live in migrations/ (namespace Vereinshafen\Core\Migrations, table core_migration_versions), the table-prefix guard (`OwnerGuard`, from experiment E3) is in place while its MOD-08 tests follow in phase 03, and core_setting has its `secret` column now while encryption follows in phase 04.
 - Why: Phase 01 needs only the core tables.
 - Cost of change: low
 
