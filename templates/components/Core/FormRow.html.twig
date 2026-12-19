@@ -1,0 +1,10 @@
+{# Label, field, help and error text of one Symfony form field: <twig:Core:FormRow :field="form.name" />. #}
+{% props field, help = null %}
+<div class="mb-3">
+    {{ form_label(field, null, {label_attr: {class: 'form-label' ~ (field.vars.required ? ' required' : '')}}) }}
+    {{ form_widget(field, {attr: {class: ('form-control' ~ (field.vars.errors|length ? ' is-invalid' : ''))|trim}}) }}
+    {% if field.vars.errors|length %}
+        <div class="invalid-feedback d-block">{% for error in field.vars.errors %}{{ error.message }}{% if not loop.last %} {% endif %}{% endfor %}</div>
+    {% endif %}
+    {% if help %}<div class="form-hint">{{ help }}</div>{% endif %}
+</div>
