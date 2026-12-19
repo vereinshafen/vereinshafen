@@ -12,4 +12,18 @@ final class RoleRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Role::class);
     }
+
+    /** Whether another role has this name, ignoring case. */
+    public function nameTaken(string $name, ?Role $except = null): bool
+    {
+        $query = $this->createQueryBuilder('r')
+            ->select('COUNT(r.id)')
+            ->where('LOWER(r.name) = :name')
+            ->setParameter('name', mb_strtolower($name));
+        if (null !== $except?->getId()) {
+            $query->andWhere('r.id <> :id')->setParameter('id', $except->getId());
+        }
+
+        return (int) $query->getQuery()->getSingleScalarResult() > 0;
+    }
 }
