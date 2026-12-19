@@ -62,6 +62,16 @@ final class ModuleCache
     /** @return list<string> */
     private function active(): array
     {
-        return [$this->kernel->getCacheDir(), $this->kernel->cacheDirFor($this->kernel->moduleStateFile()->read())];
+        $state = $this->kernel->moduleStateFile()->read();
+        $present = $state;
+        $packages = $this->kernel->moduleSource()->packages();
+        foreach ($state->modules as $entry) {
+            // The kernel takes such a module as missing; its class is not asked for here, because loading it could end PHP.
+            if ($entry->enabled && $entry->faulty === null && !$entry->missing && !isset($packages[$entry->package])) {
+                $present = $present->with($entry->asMissing(true));
+            }
+        }
+
+        return [$this->kernel->getCacheDir(), $this->kernel->cacheDirFor($state), $this->kernel->cacheDirFor($present)];
     }
 }
