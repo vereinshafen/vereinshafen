@@ -110,9 +110,8 @@ a command that cron calls every minute.
     controllers in `assets/controllers/` and CSS in `assets/`; it uses
     the JavaScript packages of the core and cannot add its own; it never
     edits files of the application. The core registers the asset and
-    controller paths of all installed modules, switched on or not, and
-    `vereinshafen:update` compiles them, so switching a module needs no
-    asset step. The layout links the CSS of the switched-on modules.
+    controller paths of the switched-on modules; they are compiled when a
+    module is switched on and by `vereinshafen:update`. The layout links the CSS of the switched-on modules.
   - Modules directories: `modules/` of the application holds the modules
     delivered with it (replaced with every update of the application),
     `<data dir>/modules/` those the operator copies in (kept across
@@ -145,6 +144,10 @@ a command that cron calls every minute.
     missing by one service, which the module page calls when it is
     opened and `vereinshafen:update` at every start, so nobody needs a
     command or a restart; a module is updated by replacing its folder.
+    The page compares a fingerprint (path, size and times of every file)
+    per folder and reads contents only when it differs. A replaced or
+    returned folder of a switched-on module is offered there as a change
+    to take over, which runs the same steps as switching on.
     Switching on does everything the module still needs: start check,
     schema step, assets. The reference of a module is
     `<version from composer.json>@<xxh128 over the sorted relative
@@ -158,8 +161,8 @@ a command that cron calls every minute.
     `faulty` (message or null), `installedVersion`. The kernel reads it
     before the container is built and loads only bundles of enabled,
     non-faulty modules; the cache directory name contains a hash of the
-    application version, the installed version of every module and that
-    list, so a switch or an update takes effect with the next request
+    application version and the switched-on modules with their
+    references and folders, so a switch or an update takes effect with the next request
     without a manual cache clear. Sessions, rate limits and the
     application cache live in a fixed directory (`var/share`), so a switch
     logs nobody out. The data directory is shared by the web and the cron

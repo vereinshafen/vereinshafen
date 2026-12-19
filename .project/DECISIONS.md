@@ -31,6 +31,46 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The module page recognises changed folders by a fingerprint
+
+- Type: decision
+- Phase: phase 03
+- What: Each view compares path, size and times of every file in a folder with the stored fingerprint and reads the contents only when it differs; a folder is described in a child process limited to 10 s and not again until it changes.
+- Why: A view stays fast, and a folder that is still being copied is read again at the next view (E26).
+- Cost of change: low
+
+## 2026-12-20 A changed folder of a switched-on module is taken over by a click
+
+- Type: decision
+- Phase: phase 03
+- What: The page shows that the folder changed or is back and offers "Übernehmen", which runs the start check, schema step and assets; the next update or start does the same.
+- Why: Opening a page must not bring a module on without its start check.
+- Cost of change: low
+
+## 2026-12-20 Only switched-on modules count for assets and the cache directory
+
+- Type: decision
+- Phase: phase 03
+- What: Asset paths and the name of the cache directory cover the switched-on modules only, and assets are compiled when a module is switched on.
+- Why: Opening the module page with a new folder must not move the running application to an unprepared cache directory.
+- Cost of change: medium
+
+## 2026-12-20 A module page view waits at most two seconds for the lock
+
+- Type: decision
+- Phase: phase 03
+- What: A view takes the lock only when a folder changed and otherwise shows the known state; switching and the update wait for it.
+- Why: The page stays usable while an update runs.
+- Cost of change: low
+
+## 2026-12-20 Only the update lets a delivered module replace a copy
+
+- Type: decision
+- Phase: phase 03
+- What: The entry of a copy is taken over by a delivered module of the same id only in `vereinshafen:update`.
+- Why: Delivered modules change only with the application.
+- Cost of change: low
+
 ## 2026-12-20 The module page finds new module folders itself
 
 - Type: change
