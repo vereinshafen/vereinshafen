@@ -27,11 +27,11 @@ final class RolePagesTest extends WebTestCase
 
         /** @var RightRegistry $registry */
         $registry = $client->getContainer()->get(RightRegistry::class);
-        $registered = array_map(static fn ($right): string => $right->key, $registry->all());
+        $registered = array_map(static fn($right): string => $right->key, $registry->all());
         self::assertContains(TestRightProvider::READ, $registered, 'The test rights are not registered.');
 
         $shown = $page->filter('input[type="checkbox"][name="rights[]"]')->each(
-            static fn (Crawler $box): string => (string) $box->attr('value'),
+            static fn(Crawler $box): string => (string) $box->attr('value'),
         );
         sort($shown);
         sort($registered);
@@ -61,10 +61,10 @@ final class RolePagesTest extends WebTestCase
         self::assertSame([TestRightProvider::READ], $role->rightKeys());
 
         // Change name and rights on the edit page.
-        $page = $client->request('GET', \sprintf('/system/roles/%d', $role->getId()));
+        $page = $client->request('GET', sprintf('/system/roles/%d', $role->getId()));
         self::assertResponseStatusCodeSame(200);
         self::assertNotNull(
-            $page->filter(\sprintf('input[type="checkbox"][value="%s"]', TestRightProvider::READ))->attr('checked'),
+            $page->filter(sprintf('input[type="checkbox"][value="%s"]', TestRightProvider::READ))->attr('checked'),
             'The edit page does not show the stored right.',
         );
         $form = $page->selectButton('Speichern')->form();
@@ -82,10 +82,10 @@ final class RolePagesTest extends WebTestCase
     /** The text of the label of the checkbox for the right. */
     private static function label(Crawler $page, string $rightKey): string
     {
-        $box = $page->filter(\sprintf('input[type="checkbox"][name="rights[]"][value="%s"]', $rightKey));
-        self::assertCount(1, $box, \sprintf('No checkbox for %s.', $rightKey));
-        $label = $page->filter(\sprintf('label[for="%s"]', (string) $box->attr('id')));
-        self::assertCount(1, $label, \sprintf('The checkbox for %s has no label.', $rightKey));
+        $box = $page->filter(sprintf('input[type="checkbox"][name="rights[]"][value="%s"]', $rightKey));
+        self::assertCount(1, $box, sprintf('No checkbox for %s.', $rightKey));
+        $label = $page->filter(sprintf('label[for="%s"]', (string) $box->attr('id')));
+        self::assertCount(1, $label, sprintf('The checkbox for %s has no label.', $rightKey));
 
         return trim($label->text());
     }
@@ -99,11 +99,11 @@ final class RolePagesTest extends WebTestCase
     {
         $found = [];
         foreach ($form->all() as $name => $field) {
-            if (!$field instanceof ChoiceFormField || 'checkbox' !== $field->getType() || !str_starts_with($name, 'rights[')) {
+            if (!$field instanceof ChoiceFormField || $field->getType() !== 'checkbox' || !str_starts_with($name, 'rights[')) {
                 continue;
             }
             $value = $field->availableOptionValues()[0] ?? null;
-            if (\in_array($value, $rightKeys, true)) {
+            if (in_array($value, $rightKeys, true)) {
                 $field->tick();
                 $found[] = $value;
             } else {
@@ -119,9 +119,9 @@ final class RolePagesTest extends WebTestCase
     private static function assertListed(Crawler $list, string $name): void
     {
         $rows = $list->filter('[data-list-row]')->reduce(
-            static fn (Crawler $row): bool => str_contains($row->text(), $name),
+            static fn(Crawler $row): bool => str_contains($row->text(), $name),
         );
-        self::assertCount(1, $rows, \sprintf('The list does not show the role %s once.', $name));
+        self::assertCount(1, $rows, sprintf('The list does not show the role %s once.', $name));
     }
 
     private static function roleNamed(KernelBrowser $client, string $name): Role
@@ -130,7 +130,7 @@ final class RolePagesTest extends WebTestCase
         $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
         $entityManager->clear();
         $role = $entityManager->getRepository(Role::class)->findOneBy(['name' => $name]);
-        self::assertInstanceOf(Role::class, $role, \sprintf('The role %s was not stored.', $name));
+        self::assertInstanceOf(Role::class, $role, sprintf('The role %s was not stored.', $name));
 
         return $role;
     }

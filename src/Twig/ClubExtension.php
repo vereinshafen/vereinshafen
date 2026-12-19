@@ -17,6 +17,6 @@ final class ClubExtension extends AbstractExtension implements GlobalsInterface
     {
         $name = $this->settings->get('club.name');
 
-        return ['club_name' => \is_string($name) && '' !== $name ? $name : null];
+        return ['club_name' => is_string($name) && $name !== '' ? $name : null];
     }
 }

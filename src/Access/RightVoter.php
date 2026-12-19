@@ -22,7 +22,7 @@ final class RightVoter extends Voter
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return (null === $subject || $subject instanceof Area) && $this->registry->has($attribute);
+        return ($subject === null || $subject instanceof Area) && $this->registry->has($attribute);
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool

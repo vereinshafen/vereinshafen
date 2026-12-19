@@ -17,10 +17,10 @@ final class ListRegistry
     public function get(string $name): ListProviderInterface
     {
         if (!$this->lists->has($name)) {
-            throw new ListNotFound(\sprintf('No list "%s" is registered.', $name));
+            throw new ListNotFound(sprintf('No list "%s" is registered.', $name));
         }
         $list = $this->lists->get($name);
-        \assert($list instanceof ListProviderInterface);
+        assert($list instanceof ListProviderInterface);
 
         return $list;
     }

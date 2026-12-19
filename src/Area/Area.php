@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Area;
 
+use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: AreaRepository::class)]
@@ -14,7 +15,7 @@ final class Area
     private ?int $id = null;
 
     #[ORM\Column(name: 'archived_at', type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $archivedAt = null;
+    private ?DateTimeImmutable $archivedAt = null;
 
     public function __construct(
         #[ORM\Column(length: 100)]
@@ -37,17 +38,17 @@ final class Area
         $this->name = $name;
     }
 
-    public function getArchivedAt(): ?\DateTimeImmutable
+    public function getArchivedAt(): ?DateTimeImmutable
     {
         return $this->archivedAt;
     }
 
     public function isArchived(): bool
     {
-        return null !== $this->archivedAt;
+        return $this->archivedAt !== null;
     }
 
-    public function archiveAt(?\DateTimeImmutable $at): void
+    public function archiveAt(?DateTimeImmutable $at): void
     {
         $this->archivedAt = $at;
     }

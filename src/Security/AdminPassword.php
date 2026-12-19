@@ -3,6 +3,7 @@
 namespace Vereinshafen\Core\Security;
 
 use Doctrine\ORM\EntityManagerInterface;
+use InvalidArgumentException;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /** Hashes and stores a new administrator password. */
@@ -16,24 +17,24 @@ final class AdminPassword
     ) {
     }
 
-    /** @throws \InvalidArgumentException when shorter than MIN_LENGTH */
+    /** @throws InvalidArgumentException when shorter than MIN_LENGTH */
     public function change(Admin $admin, string $newPassword): void
     {
         if (mb_strlen($newPassword) < self::MIN_LENGTH) {
-            throw new \InvalidArgumentException(\sprintf('The password needs at least %d characters.', self::MIN_LENGTH));
+            throw new InvalidArgumentException(sprintf('The password needs at least %d characters.', self::MIN_LENGTH));
         }
         $admin->changePasswordHash($this->hasher->hashPassword($admin, $newPassword));
         $this->entityManager->flush();
     }
 
     /**
-     * @throws NoAdministrator           when the setup has not run
-     * @throws \InvalidArgumentException when shorter than MIN_LENGTH
+     * @throws NoAdministrator          when the setup has not run
+     * @throws InvalidArgumentException when shorter than MIN_LENGTH
      */
     public function reset(string $newPassword): void
     {
         $admin = $this->entityManager->getRepository(Admin::class)->findOneBy([]);
-        if (null === $admin) {
+        if ($admin === null) {
             throw new NoAdministrator('The setup has not created the administrator yet.');
         }
         $this->change($admin, $newPassword);

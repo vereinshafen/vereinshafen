@@ -33,7 +33,7 @@ final class RoleController extends AbstractController
     {
         $form = $this->createForm(RoleType::class);
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn (string $name, array $rights) => $this->roles->create($name, $rights))) {
+        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(string $name, array $rights) => $this->roles->create($name, $rights))) {
             return $this->saved();
         }
 
@@ -46,7 +46,7 @@ final class RoleController extends AbstractController
         $role = $this->repository->find($id) ?? throw $this->createNotFoundException();
         $form = $this->createForm(RoleType::class, ['name' => $role->getName(), 'rights' => $role->rightKeys()]);
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn (string $name, array $rights) => $this->roles->update($role, $name, $rights))) {
+        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(string $name, array $rights) => $this->roles->update($role, $name, $rights))) {
             return $this->saved();
         }
 

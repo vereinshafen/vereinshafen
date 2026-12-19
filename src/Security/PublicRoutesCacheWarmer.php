@@ -14,7 +14,7 @@ final class PublicRoutesCacheWarmer implements CacheWarmerInterface
 
     public static function file(string $cacheDir): string
     {
-        return $cacheDir.'/vereinshafen_public_routes.php';
+        return $cacheDir . '/vereinshafen_public_routes.php';
     }
 
     /** @return array<string, true> */
@@ -22,7 +22,7 @@ final class PublicRoutesCacheWarmer implements CacheWarmerInterface
     {
         $names = [];
         foreach ($router->getRouteCollection()->all() as $name => $route) {
-            if (true === $route->getOption('public')) {
+            if ($route->getOption('public') === true) {
                 $names[$name] = true;
             }
         }
@@ -38,7 +38,7 @@ final class PublicRoutesCacheWarmer implements CacheWarmerInterface
     public function warmUp(string $cacheDir, ?string $buildDir = null): array
     {
         $file = self::file($cacheDir);
-        file_put_contents($file, '<?php return '.var_export(self::collect($this->router), true).';');
+        file_put_contents($file, '<?php return ' . var_export(self::collect($this->router), true) . ';');
 
         return [];
     }

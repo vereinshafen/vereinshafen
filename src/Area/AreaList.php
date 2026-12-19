@@ -37,7 +37,7 @@ final class AreaList implements ListProviderInterface
                 new Column('status', 'area.status', 'a.archivedAt', property: 'archivedAt', template: 'area/_status.html.twig'),
             ],
             defaultSort: 'name',
-            rowLink: fn (object $row): string => $this->urls->generate('core_area_edit', ['id' => $row instanceof Area ? $row->getId() : 0]),
+            rowLink: fn(object $row): string => $this->urls->generate('core_area_edit', ['id' => $row instanceof Area ? $row->getId() : 0]),
         );
     }
 

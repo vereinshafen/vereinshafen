@@ -5,6 +5,7 @@ namespace Vereinshafen\Core\Schema;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\Migrations\AbstractMigration;
+use LogicException;
 
 /**
  * Base of every migration of the core and of the modules.
@@ -26,7 +27,7 @@ abstract class OwnedMigration extends AbstractMigration
      */
     protected function addSql(string $sql, array $params = [], array $types = []): void
     {
-        throw new \LogicException('addSql() is not allowed in a migration; change the schema object and move data in postUp().');
+        throw new LogicException('addSql() is not allowed in a migration; change the schema object and move data in postUp().');
     }
 
     /** @param callable(Table): void $define */

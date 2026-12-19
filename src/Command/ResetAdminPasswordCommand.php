@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Command;
 
+use InvalidArgumentException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -42,7 +43,7 @@ final class ResetAdminPasswordCommand extends Command
             $io->error('There is no administrator yet; run the setup first.');
 
             return Command::FAILURE;
-        } catch (\InvalidArgumentException $e) {
+        } catch (InvalidArgumentException $e) {
             $io->error($e->getMessage());
 
             return Command::FAILURE;

@@ -32,7 +32,7 @@ final class RightRegistryTest extends KernelTestCase
 
         self::assertSame(
             [['first.view', 'right.view', true], ['first.edit', 'right.edit', false], ['second.send', 'right.send', true]],
-            array_map(static fn (Right $right): array => [$right->key, $right->labelKey, $right->areaScoped], $registry->all()),
+            array_map(static fn(Right $right): array => [$right->key, $right->labelKey, $right->areaScoped], $registry->all()),
         );
         self::assertTrue($registry->has('second.send'));
         self::assertSame('first.edit', $registry->get('first.edit')?->key);
@@ -51,7 +51,7 @@ final class RightRegistryTest extends KernelTestCase
         self::assertNotNull($manage);
         self::assertSame(['right.manage', false, 'test'], [$manage->labelKey, $manage->areaScoped, $manage->domain()]);
 
-        $keys = array_map(static fn (Right $right): string => $right->key, $registered->all());
+        $keys = array_map(static fn(Right $right): string => $right->key, $registered->all());
         self::assertContains(TestRightProvider::READ, $keys);
         self::assertContains(TestRightProvider::MANAGE, $keys);
     }

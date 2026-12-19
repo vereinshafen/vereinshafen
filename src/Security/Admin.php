@@ -28,7 +28,7 @@ final class Admin implements UserInterface, PasswordAuthenticatedUserInterface, 
     /** @return non-empty-string */
     public function getUserIdentifier(): string
     {
-        \assert('' !== $this->username);
+        assert($this->username !== '');
 
         return $this->username;
     }

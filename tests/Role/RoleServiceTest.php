@@ -6,6 +6,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Throwable;
 use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Role\RoleService;
 use Vereinshafen\Core\Role\UnknownRight;
@@ -42,7 +43,7 @@ final class RoleServiceTest extends KernelTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string, list<string>, class-string<\Throwable>, string|null}>
+     * @return iterable<string, array{string, string, list<string>, class-string<Throwable>, string|null}>
      */
     public static function invalidInput(): iterable
     {
@@ -55,8 +56,8 @@ final class RoleServiceTest extends KernelTestCase
     }
 
     /**
-     * @param list<string>             $rightKeys
-     * @param class-string<\Throwable> $refusal
+     * @param list<string>            $rightKeys
+     * @param class-string<Throwable> $refusal
      */
     #[Test]
     #[DataProvider('invalidInput')]
@@ -71,7 +72,7 @@ final class RoleServiceTest extends KernelTestCase
 
         $thrown = null;
         try {
-            if ('create' === $operation) {
+            if ($operation === 'create') {
                 $service->create($name, $rightKeys);
             } else {
                 $service->update($kasse, $name, $rightKeys);
@@ -95,8 +96,8 @@ final class RoleServiceTest extends KernelTestCase
     private static function stored(): array
     {
         $connection = self::entityManager()->getConnection();
-        $names = array_map(static fn (mixed $name): string => (string) $name, $connection->fetchFirstColumn('SELECT name FROM core_role'));
-        $rights = array_map(static fn (mixed $key): string => (string) $key, $connection->fetchFirstColumn('SELECT right_key FROM core_role_right'));
+        $names = array_map(static fn(mixed $name): string => (string) $name, $connection->fetchFirstColumn('SELECT name FROM core_role'));
+        $rights = array_map(static fn(mixed $key): string => (string) $key, $connection->fetchFirstColumn('SELECT right_key FROM core_role_right'));
         sort($names);
         sort($rights);
 

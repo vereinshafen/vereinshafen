@@ -31,12 +31,12 @@ final class UpdateCommand extends Command
         $io = new SymfonyStyle($input, $output);
 
         $versions = $this->runner->migrate('core');
-        $io->writeln([] === $versions ? 'Core schema is up to date.' : 'Core migrations run: '.implode(', ', $versions));
+        $io->writeln($versions === [] ? 'Core schema is up to date.' : 'Core migrations run: ' . implode(', ', $versions));
 
-        if ('prod' === $this->environment) {
+        if ($this->environment === 'prod') {
             $this->removeStaleCaches();
             $status = $this->getApplication()?->doRun(new ArrayInput(['command' => 'asset-map:compile']), $output) ?? 1;
-            if (0 !== $status) {
+            if ($status !== 0) {
                 return Command::FAILURE;
             }
         }

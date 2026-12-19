@@ -44,7 +44,7 @@ final class Role
     /** @return list<string> stored right keys, sorted */
     public function rightKeys(): array
     {
-        $keys = array_map(static fn (RoleRight $right): string => $right->getRightKey(), $this->rights->toArray());
+        $keys = array_map(static fn(RoleRight $right): string => $right->getRightKey(), $this->rights->toArray());
         sort($keys);
 
         return $keys;
@@ -52,7 +52,7 @@ final class Role
 
     public function addRightKey(string $key): void
     {
-        if (!\in_array($key, $this->rightKeys(), true)) {
+        if (!in_array($key, $this->rightKeys(), true)) {
             $this->rights->add(new RoleRight($this, $key));
         }
     }

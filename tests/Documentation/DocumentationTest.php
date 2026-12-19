@@ -2,7 +2,11 @@
 
 namespace Vereinshafen\Core\Tests\Documentation;
 
+use FilesystemIterator;
 use PHPUnit\Framework\Attributes\Test;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
@@ -16,13 +20,13 @@ final class DocumentationTest extends KernelTestCase
         $application = new Application(self::bootKernel());
         $commands = array_filter(
             array_keys($application->all()),
-            static fn (string $name): bool => str_starts_with($name, 'vereinshafen:'),
+            static fn(string $name): bool => str_starts_with($name, 'vereinshafen:'),
         );
         self::assertNotEmpty($commands, 'The program offers no vereinshafen:* command.');
 
         $guide = self::readGuide('operation');
         foreach ($commands as $command) {
-            self::assertStringContainsString($command, $guide, \sprintf('The command %s is not described in docs/operation/.', $command));
+            self::assertStringContainsString($command, $guide, sprintf('The command %s is not described in docs/operation/.', $command));
         }
     }
 
@@ -35,9 +39,9 @@ final class DocumentationTest extends KernelTestCase
         $guide = self::readGuide('operation');
         foreach ($variables as $variable) {
             self::assertMatchesRegularExpression(
-                '/(?<![A-Z0-9_])'.preg_quote($variable, '/').'(?![A-Z0-9_])/',
+                '/(?<![A-Z0-9_])' . preg_quote($variable, '/') . '(?![A-Z0-9_])/',
                 $guide,
-                \sprintf('The variable %s is not described in docs/operation/.', $variable),
+                sprintf('The variable %s is not described in docs/operation/.', $variable),
             );
         }
     }
@@ -51,9 +55,9 @@ final class DocumentationTest extends KernelTestCase
         $handbook = self::readGuide('dev');
         foreach ($points as $name => $heading) {
             self::assertMatchesRegularExpression(
-                '/^#{1,6}[ \t]+'.preg_quote($heading, '/').'[ \t]*(\{[^}\n]*\})?[ \t]*$/m',
+                '/^#{1,6}[ \t]+' . preg_quote($heading, '/') . '[ \t]*(\{[^}\n]*\})?[ \t]*$/m',
                 $handbook,
-                \sprintf('The extension point %s has no heading "%s" in docs/dev/.', $name, $heading),
+                sprintf('The extension point %s has no heading "%s" in docs/dev/.', $name, $heading),
             );
         }
     }
@@ -61,14 +65,14 @@ final class DocumentationTest extends KernelTestCase
     /** All Markdown files of one guide below docs/, concatenated. */
     private static function readGuide(string $guide): string
     {
-        $directory = \dirname(__DIR__, 2).'/docs/'.$guide;
+        $directory = dirname(__DIR__, 2) . '/docs/' . $guide;
         self::assertDirectoryExists($directory);
 
         $text = '';
-        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS));
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS));
         foreach ($files as $file) {
-            if ($file instanceof \SplFileInfo && 'md' === $file->getExtension()) {
-                $text .= file_get_contents($file->getPathname())."\n";
+            if ($file instanceof SplFileInfo && $file->getExtension() === 'md') {
+                $text .= file_get_contents($file->getPathname()) . "\n";
             }
         }
 

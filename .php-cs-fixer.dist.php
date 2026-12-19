@@ -1,9 +1,12 @@
 <?php
 
+use PhpCsFixer\Config;
+use PhpCsFixer\Finder;
+
 // Only PHP sources of the application are formatted. The planning documents
 // in .project/ and CLAUDE.md are read by their line structure and must not
 // be touched by any formatter.
-$finder = (new PhpCsFixer\Finder())
+$finder = (new Finder())
     ->in(__DIR__)
     ->exclude(['var', 'docs', 'e2e', 'node_modules'])
     ->notPath([
@@ -12,7 +15,7 @@ $finder = (new PhpCsFixer\Finder())
     ])
 ;
 
-return (new PhpCsFixer\Config())
+return (new Config())
     // native_function_invocation and native_constant_invocation are risky
     // rules; here they only remove backslashes.
     ->setRiskyAllowed(true)

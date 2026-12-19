@@ -50,8 +50,8 @@ final class PasswordChangeTest extends WebTestCase
         self::assertFalse($client->getResponse()->isRedirection(), 'The invalid input was accepted.');
         self::assertCount(
             1,
-            $page->filter(\sprintf('[name="%s"].is-invalid', $field)),
-            \sprintf('The error is not shown at the field %s.', $field),
+            $page->filter(sprintf('[name="%s"].is-invalid', $field)),
+            sprintf('The error is not shown at the field %s.', $field),
         );
 
         self::assertTrue(self::logsIn(self::newClient(), AdminFixture::PASSWORD), 'The old password no longer logs in.');
@@ -76,7 +76,7 @@ final class PasswordChangeTest extends WebTestCase
         yield 'two differing new passwords' => [[
             'current_password' => AdminFixture::PASSWORD,
             'new_password[first]' => self::NEW_PASSWORD,
-            'new_password[second]' => self::NEW_PASSWORD.'-anders',
+            'new_password[second]' => self::NEW_PASSWORD . '-anders',
         ], 'new_password[first]'];
     }
 

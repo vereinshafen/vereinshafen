@@ -58,13 +58,13 @@ final class SetupTest extends WebTestCase
         }
         $answer = $client->submit($form, $fields);
 
-        if (null !== $wrongField) {
+        if ($wrongField !== null) {
             self::assertResponseStatusCodeSame(422);
-            $input = $answer->filter(\sprintf('[name="%s"]', self::fieldName(self::setupForm($answer), $wrongField)));
+            $input = $answer->filter(sprintf('[name="%s"]', self::fieldName(self::setupForm($answer), $wrongField)));
             self::assertCount(1, $input, 'The form is not shown again.');
             self::assertTrue(
-                str_contains((string) $input->attr('class'), 'is-invalid') || 'true' === $input->attr('aria-invalid'),
-                \sprintf('The field %s carries no error.', $wrongField),
+                str_contains((string) $input->attr('class'), 'is-invalid') || $input->attr('aria-invalid') === 'true',
+                sprintf('The field %s carries no error.', $wrongField),
             );
             self::assertSame(0, self::admins($client), 'An invalid form created an administrator.');
             self::assertNull(self::settings($client)->get('club.name'), 'An invalid form stored the club name.');
@@ -99,7 +99,7 @@ final class SetupTest extends WebTestCase
                 return $name;
             }
         }
-        self::fail(\sprintf('The setup form has no field %s.', $field));
+        self::fail(sprintf('The setup form has no field %s.', $field));
     }
 
     private static function admins(KernelBrowser $client): int

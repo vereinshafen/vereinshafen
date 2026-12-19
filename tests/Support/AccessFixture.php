@@ -58,7 +58,7 @@ final class AccessFixture
     private static function get(ContainerInterface $container, string $id): object
     {
         $service = $container->get($id);
-        \assert($service instanceof $id);
+        assert($service instanceof $id);
 
         return $service;
     }

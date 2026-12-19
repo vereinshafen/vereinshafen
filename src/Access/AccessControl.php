@@ -25,7 +25,7 @@ final class AccessControl
     public function allows(Principal $principal, string $right, ?int $areaId): bool
     {
         $definition = $this->registry->get($right);
-        if (null === $definition) {
+        if ($definition === null) {
             return false;
         }
         if ($principal->isAdministrator()) {
@@ -33,7 +33,7 @@ final class AccessControl
         }
 
         $query = $this->grantQuery($principal, $right)->select('COUNT(g.id)');
-        if (null !== $areaId && $definition->areaScoped) {
+        if ($areaId !== null && $definition->areaScoped) {
             $query->andWhere('g.area IS NULL OR IDENTITY(g.area) = :area')->setParameter('area', $areaId);
         }
 
@@ -56,7 +56,7 @@ final class AccessControl
             ->getScalarResult();
         $ids = [];
         foreach ($rows as $row) {
-            if (null === $row['area']) {
+            if ($row['area'] === null) {
                 return AreaSelection::all();
             }
             $ids[] = (int) $row['area'];
@@ -83,7 +83,7 @@ final class AccessControl
             }
         }
         $roles = array_values($roles);
-        usort($roles, static fn (Role $a, Role $b): int => strcmp($a->getName(), $b->getName()));
+        usort($roles, static fn(Role $a, Role $b): int => strcmp($a->getName(), $b->getName()));
 
         return $roles;
     }

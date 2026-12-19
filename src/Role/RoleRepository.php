@@ -20,7 +20,7 @@ final class RoleRepository extends ServiceEntityRepository
             ->select('COUNT(r.id)')
             ->where('LOWER(r.name) = :name')
             ->setParameter('name', mb_strtolower($name));
-        if (null !== $except?->getId()) {
+        if ($except?->getId() !== null) {
             $query->andWhere('r.id <> :id')->setParameter('id', $except->getId());
         }
 

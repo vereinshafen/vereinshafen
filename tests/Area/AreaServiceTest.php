@@ -73,7 +73,7 @@ final class AreaServiceTest extends KernelTestCase
         $before = self::allNames();
 
         try {
-            if ('create' === $operation) {
+            if ($operation === 'create') {
                 $service->create($name);
             } else {
                 $service->rename($kasse, $name);
@@ -91,14 +91,14 @@ final class AreaServiceTest extends KernelTestCase
     /** @return list<int|null> */
     private static function activeIds(): array
     {
-        return array_map(static fn (Area $area): ?int => $area->getId(), self::repository()->active());
+        return array_map(static fn(Area $area): ?int => $area->getId(), self::repository()->active());
     }
 
     /** @return list<string> the names of all stored areas, archived included, sorted */
     private static function allNames(): array
     {
         $names = self::entityManager()->getConnection()->fetchFirstColumn('SELECT name FROM core_area');
-        $names = array_map(static fn (mixed $name): string => (string) $name, $names);
+        $names = array_map(static fn(mixed $name): string => (string) $name, $names);
         sort($names);
 
         return $names;

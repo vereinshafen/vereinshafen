@@ -52,7 +52,7 @@ final class RoleService
 
         $role->rename($name);
         foreach ($role->rightKeys() as $key) {
-            if ($this->registry->has($key) && !\in_array($key, $rightKeys, true)) {
+            if ($this->registry->has($key) && !in_array($key, $rightKeys, true)) {
                 $role->removeRightKey($key);
             }
         }
@@ -72,7 +72,7 @@ final class RoleService
             ->setParameter('role', $role)
             ->setParameter('principal', $principalKey)
             ->setMaxResults(1);
-        if (null === $area) {
+        if ($area === null) {
             $query->andWhere('g.area IS NULL');
         } else {
             $query->andWhere('g.area = :area')->setParameter('area', $area);
@@ -100,7 +100,7 @@ final class RoleService
     {
         foreach ($rightKeys as $key) {
             if (!$this->registry->has($key)) {
-                throw new UnknownRight(\sprintf('The right "%s" is not registered.', $key));
+                throw new UnknownRight(sprintf('The right "%s" is not registered.', $key));
             }
         }
     }
@@ -108,7 +108,7 @@ final class RoleService
     private function validName(string $name, ?Role $except = null): string
     {
         $name = trim($name);
-        if ('' === $name) {
+        if ($name === '') {
             throw new InvalidName(InvalidName::BLANK);
         }
         if (mb_strlen($name) > 100) {

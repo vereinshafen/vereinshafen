@@ -22,19 +22,19 @@ final class EnvironmentCheck
      */
     public function check(array $env, string $projectDir): void
     {
-        $value = static fn (string $name): string => \is_string($env[$name] ?? null) ? $env[$name] : '';
+        $value = static fn(string $name): string => is_string($env[$name] ?? null) ? $env[$name] : '';
 
         $database = $value('DATABASE_URL');
-        if ('' === $database) {
+        if ($database === '') {
             throw new InvalidEnvironment('DATABASE_URL', 'is not set');
         }
-        $scheme = strtolower((string) parse_url($database, \PHP_URL_SCHEME));
-        if (!\in_array($scheme, self::DATABASE_SCHEMES, true)) {
+        $scheme = strtolower((string) parse_url($database, PHP_URL_SCHEME));
+        if (!in_array($scheme, self::DATABASE_SCHEMES, true)) {
             throw new InvalidEnvironment('DATABASE_URL', 'must be a postgresql:// or mysql:// URL');
         }
 
         $secret = $value('APP_SECRET');
-        if ('' === $secret) {
+        if ($secret === '') {
             throw new InvalidEnvironment('APP_SECRET', 'is not set');
         }
         if (mb_strlen($secret) < 16) {
@@ -42,30 +42,30 @@ final class EnvironmentCheck
         }
 
         $url = $value('APP_URL');
-        if ('' === $url) {
+        if ($url === '') {
             throw new InvalidEnvironment('APP_URL', 'is not set');
         }
         $parts = parse_url($url);
-        if (false === $parts || !\in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || '' === ($parts['host'] ?? '')) {
+        if ($parts === false || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || '' === ($parts['host'] ?? '')) {
             throw new InvalidEnvironment('APP_URL', 'must be an absolute http:// or https:// URL');
         }
 
         $dir = $value('VEREINSHAFEN_DATA_DIR');
-        if ('' === $dir) {
+        if ($dir === '') {
             $dir = 'var/data';
         }
         if (!preg_match('~^(/|[A-Za-z]:[\\\\/])~', $dir)) {
-            $dir = $projectDir.'/'.$dir;
+            $dir = $projectDir . '/' . $dir;
         }
         if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
-            throw new InvalidEnvironment('VEREINSHAFEN_DATA_DIR', \sprintf('"%s" cannot be created', $dir));
+            throw new InvalidEnvironment('VEREINSHAFEN_DATA_DIR', sprintf('"%s" cannot be created', $dir));
         }
         if (!is_writable($dir)) {
-            throw new InvalidEnvironment('VEREINSHAFEN_DATA_DIR', \sprintf('"%s" is not writable', $dir));
+            throw new InvalidEnvironment('VEREINSHAFEN_DATA_DIR', sprintf('"%s" is not writable', $dir));
         }
 
         $proxies = $value('TRUSTED_PROXIES');
-        if ('' !== $proxies) {
+        if ($proxies !== '') {
             foreach (explode(',', $proxies) as $proxy) {
                 if (!self::isProxyAddress(trim($proxy))) {
                     throw new InvalidEnvironment('TRUSTED_PROXIES', 'must be a comma-separated list of IP addresses or networks');
@@ -76,16 +76,16 @@ final class EnvironmentCheck
 
     private static function isProxyAddress(string $proxy): bool
     {
-        if (\in_array($proxy, self::PROXY_KEYWORDS, true)) {
+        if (in_array($proxy, self::PROXY_KEYWORDS, true)) {
             return true;
         }
         $parts = explode('/', $proxy, 2);
         $address = $parts[0];
         $mask = $parts[1] ?? null;
-        if (false === filter_var($address, \FILTER_VALIDATE_IP)) {
+        if (filter_var($address, FILTER_VALIDATE_IP) === false) {
             return false;
         }
-        if (null === $mask) {
+        if ($mask === null) {
             return true;
         }
         $max = str_contains($address, ':') ? 128 : 32;

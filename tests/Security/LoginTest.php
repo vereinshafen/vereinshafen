@@ -17,7 +17,7 @@ final class LoginTest extends WebTestCase
 
         foreach (['user name' => AdminFixture::USERNAME, 'e-mail address' => AdminFixture::EMAIL] as $kind => $login) {
             $dashboard = LoginForm::submit($client, $login, AdminFixture::PASSWORD);
-            self::assertRouteSame('core_dashboard', [], 'Login with the '.$kind.' did not reach the dashboard.');
+            self::assertRouteSame('core_dashboard', [], 'Login with the ' . $kind . ' did not reach the dashboard.');
             self::assertResponseStatusCodeSame(200);
 
             $logout = $dashboard->filter('form[action$="/logout"]');

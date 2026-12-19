@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Area;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Vereinshafen\Core\Validation\InvalidName;
@@ -37,7 +38,7 @@ final class AreaService
         if ($area->isArchived()) {
             return;
         }
-        $area->archiveAt(\DateTimeImmutable::createFromInterface($this->clock->now()));
+        $area->archiveAt(DateTimeImmutable::createFromInterface($this->clock->now()));
         $this->entityManager->flush();
     }
 
@@ -50,7 +51,7 @@ final class AreaService
     private function validName(string $name, ?Area $except = null): string
     {
         $name = trim($name);
-        if ('' === $name) {
+        if ($name === '') {
             throw new InvalidName(InvalidName::BLANK);
         }
         if (mb_strlen($name) > 100) {

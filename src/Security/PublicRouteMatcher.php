@@ -24,19 +24,19 @@ final class PublicRouteMatcher implements RequestMatcherInterface
     {
         $route = $request->attributes->get('_route');
 
-        return \is_string($route) && isset($this->names()[$route]);
+        return is_string($route) && isset($this->names()[$route]);
     }
 
     /** @return array<string, true> */
     private function names(): array
     {
-        if (null !== $this->names) {
+        if ($this->names !== null) {
             return $this->names;
         }
 
         $file = PublicRoutesCacheWarmer::file($this->cacheDir);
         $names = is_file($file) ? include $file : null;
-        if (!\is_array($names)) {
+        if (!is_array($names)) {
             $names = PublicRoutesCacheWarmer::collect($this->router);
         }
 
