@@ -2,10 +2,13 @@
 
 namespace Vereinshafen\Core\Schema;
 
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
+use Doctrine\Deprecations\Deprecation;
 use Doctrine\Migrations\AbstractMigration;
 use LogicException;
+use Psr\Log\LoggerInterface;
 
 /**
  * Base of every migration of the core and of the modules.
@@ -16,6 +19,13 @@ use LogicException;
  */
 abstract class AbstractOwnedMigration extends AbstractMigration
 {
+    public function __construct(Connection $connection, LoggerInterface $logger)
+    {
+        parent::__construct($connection, $logger);
+        // The in-place calls are what these helpers are for; the editors build new objects instead.
+        Deprecation::ignoreDeprecations('https://github.com/doctrine/dbal/pull/7373', 'https://github.com/doctrine/dbal/pull/7389');
+    }
+
     public function isTransactional(): bool
     {
         return false;
