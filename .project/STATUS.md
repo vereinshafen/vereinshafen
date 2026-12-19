@@ -37,6 +37,10 @@ STATUS: IN_PROGRESS
   - Context: Today a module is always a Composer package, installed by `vereinshafen:module:install`, which runs Composer, the schema step and the assets and records the package so a fresh Docker container installs it again (MOD-01, MOD-10). There is no way to copy a module folder into the installation or to upload an archive. A manual way needs a second way to find modules next to Composer, a rule for the dependencies of such a module, and an answer to how it survives a fresh container.
   - Options: (a) keep Composer only and document installing from a local folder or a private Git repository with `--repository`; (b) a modules folder in the data directory that the core also scans; (c) upload of a module archive in the interface, on top of (b).
   - Recommendation: discuss it in a clarification session of its own before deciding; until then phase 03 builds the Composer way as specified, and the architecture must not rule out a second source of modules.
+- Q6: The user's bank exports are camt.052, not camt.053: which of the two does the import read? (found on 2026-12-19 when the user put the exports into `samples/private/`; must be answered before phase 09)
+  - Context: IMP-01 and "References" in SPEC.md name camt.053 (the statement of a day, with a closing balance). The three ZIP files the bank's online banking delivered as "CAMT V8" hold files of the format `camt.052.001.08` (account report: the booked entries of a period; same entry structure under `Rpt` instead of `Stmt`, and a closing balance is not guaranteed). The duplicate check and the balance comparison of the import depend on what the file really holds.
+  - Options: (a) read both formats, camt.052 and camt.053, and compare the balance only when the file has one; (b) read camt.052 only, as the bank delivers it; (c) keep camt.053 only, and the user gets such an export from the bank (often only through EBICS or banking software).
+  - Recommendation: (a); the entries are built the same way, so the second format costs little, and the club's own bank then works out of the box.
 
 ## If BLOCKED
 
