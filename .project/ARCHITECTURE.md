@@ -64,7 +64,9 @@ a command that cron calls every minute.
   (form), `...Repository`, `...Command`, `...Listener` / `...Subscriber`,
   `...TwigExtension`, `...Voter`. Entities and value objects are plain
   nouns; a service is named by what it does. Reasons and code style:
-  `decisions/code-conventions.md`.
+  `decisions/code-conventions.md`. The fixer does not catch two of its
+  points: a comma after the last argument of a multi-line call, and a
+  literal on the left of a parenthesised expression.
 - **Separation.** What decides and computes is a plain PHP service that
   takes and returns typed values (no request, no session, no template);
   controllers and Live Components only read input, call a service and

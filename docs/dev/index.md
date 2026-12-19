@@ -193,7 +193,10 @@ um den Verkettungspunkt (`$projectDir . '/' . $dir`), kein Leerzeichen nach
 Klammern auf zwei Zeilen, kein Komma nach dem letzten Argument eines
 mehrzeiligen Aufrufs, ein Aufruf über mehrere Zeilen entweder ganz in einer
 Zeile oder mit einem Argument je Zeile, und bei Vergleichen die Variable
-links (`if ($database === '')`). Der Fixer wendet das an:
+links (`if ($database === '')`). Der Fixer wendet das an, mit zwei
+Ausnahmen, auf die du selbst achtest: Ein vorhandenes Komma nach dem letzten
+Argument entfernt er nicht, und einen Vergleich mit einem Ausdruck in
+Klammern (`($host ?? '') === ''`) dreht er nicht um.
 
 ```sh
 docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer fix
@@ -263,7 +266,9 @@ registrierte Recht erscheint als Kästchen im Rollenformular; die
 Administration legt daraus Rollen an.
 
 Ein Recht prüfst du in einem Controller oder Template mit `is_granted`. Das
-Subjekt ist `null` (jeder Bereich) oder eine `Area`:
+Subjekt ist eine `Area` oder `null`. Mit `null` genügt es, dass das Recht in
+irgendeinem Bereich zugewiesen ist; das belegt keinen Zugriff auf alle
+Bereiche:
 
 ```php
 #[IsGranted('events.edit', subject: 'area')]
@@ -304,7 +309,7 @@ final class AreaList implements ListProviderInterface
             domain: 'core',
             columns: [new Column('name', 'area.name', 'a.name', searchable: true, sortable: true)],
             defaultSort: 'name',            // "-name" sorts descending
-            rowLink: fn(object $row): string => $this->urls->generate('core_area_edit', ['id' => $row->getId()]),
+            rowLink: fn(object $row): string => $this->urls->generate('core_area_edit', ['id' => $row->getId()])
         );
     }
     public function queryBuilder(): QueryBuilder { /* select('a')->from(Area::class, 'a') */ }
