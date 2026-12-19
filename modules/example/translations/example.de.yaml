@@ -10,3 +10,5 @@ note.saved: Die Notiz wurde gespeichert.
 note.empty: Noch keine Notizen.
 note.blank: Bitte eine Notiz eingeben.
 note.long: Die Notiz darf höchstens 255 Zeichen lang sein.
+card.count: '{0} Noch keine Notizen.|{1} Eine Notiz.|]1,Inf[ %count% Notizen.'
+card.link: Zu den Notizen

@@ -1,0 +1,6 @@
+<twig:Core:Card :title="'title'|trans({}, 'example')">
+    <p>{{ 'card.count'|trans({'%count%': count}, 'example') }}</p>
+    <twig:block name="footer">
+        <a href="{{ path('example_index') }}">{{ 'card.link'|trans({}, 'example') }}</a>
+    </twig:block>
+</twig:Core:Card>
