@@ -39,7 +39,17 @@ final class ModuleProcess
         /** @var class-string $bundle */
         $bundle = $data['bundle'];
 
-        return new ModuleDescription($data['id'], $data['version'], $bundle);
+        $strings = static fn(mixed $value): array => is_array($value) ? array_values(array_filter($value, is_string(...))) : [];
+
+        return new ModuleDescription(
+            $data['id'],
+            $data['version'],
+            $bundle,
+            $strings($data['requires'] ?? null),
+            $strings($data['optional'] ?? null),
+            is_string($data['name'] ?? null) ? $data['name'] : '',
+            is_string($data['description'] ?? null) ? $data['description'] : ''
+        );
     }
 
     /**

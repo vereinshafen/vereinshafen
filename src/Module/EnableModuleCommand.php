@@ -33,8 +33,13 @@ final class EnableModuleCommand extends Command
             return Command::FAILURE;
         }
 
-        if ($status->condition === ModuleCondition::Faulty) {
-            $io->error(sprintf('"%s" could not be switched on and stays off: %s', $status->id, $status->message));
+        if ($status->condition === ModuleCondition::Missing) {
+            $io->error(sprintf('"%s" is missing: its package is not installed here.', $status->id));
+
+            return Command::FAILURE;
+        }
+        if ($status->condition !== ModuleCondition::On) {
+            $io->error(sprintf('"%s" could not be switched on and stays off%s', $status->id, $status->message === null ? '.' : ': ' . $status->message));
 
             return Command::FAILURE;
         }

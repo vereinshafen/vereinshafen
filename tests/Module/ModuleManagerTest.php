@@ -33,6 +33,14 @@ final class ModuleManagerTest extends ModuleTestCase
         $refusal = self::refusal(static fn() => self::manager()->disable('alpha'));
         self::assertStringContainsStringIgnoringCase('beta', $refusal->getMessage());
         self::assertEquals($state, self::readState());
+
+        // A required module that is on but does not run (here: its package is missing) does not count.
+        $state = self::install(on: ['alpha'], off: ['beta']);
+        $state = $state->with($state->modules['alpha']->asMissing(true));
+        self::writeState($state);
+        $refusal = self::refusal(static fn() => self::manager()->enable('beta'));
+        self::assertStringContainsStringIgnoringCase('alpha', $refusal->getMessage());
+        self::assertEquals($state, self::readState());
     }
 
     #[Test]

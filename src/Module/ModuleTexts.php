@@ -9,11 +9,10 @@ use Symfony\Component\Yaml\Yaml;
 final class ModuleTexts
 {
     /** @return array{string, string} name and description */
-    public function of(string $id, ?string $path, ?ModuleInterface $manifest): array
+    public function of(ModuleEntry $entry, ?string $path): array
     {
-        if ($manifest === null) {
-            return [$id, ''];
-        }
+        $id = $entry->id;
+        $nameKey = $entry->name !== '' ? $entry->name : $id;
 
         $messages = [];
         if ($path !== null && is_file($file = sprintf('%s/translations/%s.de.yaml', $path, $id))) {
@@ -23,9 +22,9 @@ final class ModuleTexts
             } catch (ParseException) {
             }
         }
-        $name = $messages[$manifest->name()] ?? null;
-        $description = $messages[$manifest->description()] ?? null;
+        $name = $messages[$nameKey] ?? null;
+        $description = $messages[$entry->description] ?? null;
 
-        return [is_string($name) ? $name : $manifest->name(), is_string($description) ? $description : $manifest->description()];
+        return [is_string($name) ? $name : $nameKey, is_string($description) ? $description : $entry->description];
     }
 }

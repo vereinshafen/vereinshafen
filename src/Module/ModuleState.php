@@ -42,7 +42,11 @@ final readonly class ModuleState
                 self::string($row, 'reference'),
                 ($row['enabled'] ?? false) === true,
                 isset($row['faulty']) && is_string($row['faulty']) ? $row['faulty'] : null,
-                ($row['missing'] ?? false) === true
+                ($row['missing'] ?? false) === true,
+                self::strings($row, 'requires'),
+                self::strings($row, 'optional'),
+                self::string($row, 'name'),
+                self::string($row, 'description')
             );
         }
 
@@ -83,6 +87,10 @@ final readonly class ModuleState
                 'enabled' => $entry->enabled,
                 'faulty' => $entry->faulty,
                 'missing' => $entry->missing,
+                'requires' => $entry->requires,
+                'optional' => $entry->optional,
+                'name' => $entry->name,
+                'description' => $entry->description,
             ];
         }
         $packages = [];
@@ -126,5 +134,15 @@ final readonly class ModuleState
     private static function string(array $row, string $key): string
     {
         return is_string($row[$key] ?? null) ? $row[$key] : '';
+    }
+
+    /**
+     * @param array<mixed> $row
+     *
+     * @return list<string>
+     */
+    private static function strings(array $row, string $key): array
+    {
+        return is_array($row[$key] ?? null) ? array_values(array_filter($row[$key], is_string(...))) : [];
     }
 }

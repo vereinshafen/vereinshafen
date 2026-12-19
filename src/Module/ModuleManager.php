@@ -24,7 +24,7 @@ final class ModuleManager
     {
         $state = $this->stateFile->read();
         $packages = $this->source->packages();
-        $running = ModuleSet::of($this->withMissing($state, $packages))->loaded();
+        $running = $this->running($state, $packages);
 
         $statuses = [];
         foreach ($state->modules as $entry) {
@@ -39,7 +39,8 @@ final class ModuleManager
     }
 
     /**
-     * The check and the migration run before the new state is written; a failure of either marks the module faulty.
+     * The module is described again, then checked and migrated before the new state is written; a failure of
+     * any of them marks the module faulty. A module whose package is not installed is left as it is (condition Missing).
      *
      * @throws ModuleNotFoundException|ModuleDependencyException
      */
@@ -47,21 +48,43 @@ final class ModuleManager
     {
         $this->change(function (ModuleState $state) use ($id): ModuleState {
             $entry = $this->entry($state, $id);
+            $installed = $this->source->packages()[$entry->package] ?? null;
+            if ($installed === null) {
+                return $state;
+            }
+
+            try {
+                $description = $this->process->describe($installed);
+                if ($description->id !== $id) {
+                    throw new ModuleCheckFailedException(sprintf('The manifest names the id "%s", not "%s".', $description->id, $id));
+                }
+                $entry = $entry->described($description);
+                $state = $state->with($entry);
+            } catch (ModuleCheckFailedException $e) {
+                return $state->with($entry->asFaulty($e->getMessage()));
+            }
+
+            $running = $this->running($state, $this->source->packages());
             $blocked = [];
-            foreach ($this->manifest($entry)?->requires() ?? [] as $required) {
-                $other = $state->modules[$required] ?? null;
-                if ($other === null || !$other->enabled || $other->faulty !== null || $other->missing) {
+            foreach ($entry->requires as $required) {
+                if (!isset($running[$required])) {
                     $blocked[] = $this->nameOf($state, $required);
                 }
             }
             if ($blocked !== []) {
-                throw new ModuleDependencyException(sprintf('"%s" needs %s switched on first.', $this->nameOf($state, $id), implode(', ', $blocked)));
+                throw new ModuleDependencyException(sprintf('"%s" needs %s switched on and running first.', $this->nameOf($state, $id), implode(', ', $blocked)));
             }
 
             $candidate = $state->with($entry->switched(true));
             try {
                 $this->process->check($candidate);
-                $this->process->migrate($candidate, $id);
+                try {
+                    $this->process->migrate($candidate, $id);
+                } catch (ModuleCheckFailedException $e) {
+                    $this->cache->discard($this->kernel->cacheDirFor($candidate));
+
+                    throw $e;
+                }
             } catch (ModuleCheckFailedException $e) {
                 return $state->with($entry->asFaulty($e->getMessage()));
             }
@@ -72,7 +95,11 @@ final class ModuleManager
         return $this->statusOf($id);
     }
 
-    /** @throws ModuleNotFoundException|ModuleDependencyException */
+    /**
+     * The directory of the new set is warmed first when it does not exist; if that fails, the module is switched off all the same.
+     *
+     * @throws ModuleNotFoundException|ModuleDependencyException
+     */
     public function disable(string $id): ModuleStatus
     {
         $this->change(function (ModuleState $state) use ($id): ModuleState {
@@ -82,7 +109,15 @@ final class ModuleManager
                 throw new ModuleDependencyException(sprintf('"%s" is needed by %s; switch them off first.', $this->nameOf($state, $id), implode(', ', $needing)));
             }
 
-            return $state->with($entry->switched(false));
+            $candidate = $state->with($entry->switched(false));
+            if (!is_dir($this->kernel->cacheDirFor($candidate))) {
+                try {
+                    $this->process->check($candidate);
+                } catch (ModuleCheckFailedException) {
+                }
+            }
+
+            return $candidate;
         });
 
         return $this->statusOf($id);
@@ -93,11 +128,9 @@ final class ModuleManager
     {
         $this->stateFile->exclusive(function () use ($change): void {
             $old = $this->stateFile->read();
-            $new = $change($old);
-            if ($new !== $old) {
-                $this->stateFile->write($new);
-                $this->cache->retire($this->kernel->cacheDirFor($old));
-            }
+            $this->stateFile->write($change($old));
+            // Written first: the old directory is then no longer live, also when it is the one of the calling kernel.
+            $this->cache->retire($this->kernel->cacheDirFor($old));
         });
     }
 
@@ -117,25 +150,14 @@ final class ModuleManager
         return $state->modules[$id] ?? throw new ModuleNotFoundException(sprintf('There is no module "%s".', $id));
     }
 
-    private function manifest(ModuleEntry $entry): ?ModuleInterface
-    {
-        if (!class_exists($entry->manifest)) {
-            return null;
-        }
-        $manifest = new ($entry->manifest)();
-
-        return $manifest instanceof ModuleInterface ? $manifest : null;
-    }
-
     private function nameOf(ModuleState $state, string $id): string
     {
         $entry = $state->modules[$id] ?? null;
         if ($entry === null) {
             return $id;
         }
-        $path = ($this->source->packages()[$entry->package] ?? null)?->path;
 
-        return $this->texts->of($id, $path, $this->manifest($entry))[0];
+        return $this->texts->of($entry, ($this->source->packages()[$entry->package] ?? null)?->path)[0];
     }
 
     /** @return list<string> names of the switched-on modules that require $id */
@@ -143,7 +165,7 @@ final class ModuleManager
     {
         $names = [];
         foreach ($state->modules as $other) {
-            if ($other->enabled && $other->id !== $id && in_array($id, $this->manifest($other)?->requires() ?? [], true)) {
+            if ($other->enabled && $other->id !== $id && in_array($id, $other->requires, true)) {
                 $names[] = $this->nameOf($state, $other->id);
             }
         }
@@ -152,28 +174,39 @@ final class ModuleManager
     }
 
     /**
+     * The modules that run: switched on, not faulty, installed, every required one running. Reads only the state.
+     *
      * @param array<string, InstalledModule> $packages
+     *
+     * @return array<string, ModuleEntry>
      */
-    private function withMissing(ModuleState $state, array $packages): ModuleState
+    private function running(ModuleState $state, array $packages): array
     {
-        foreach ($state->modules as $entry) {
-            if (!isset($packages[$entry->package]) && !$entry->missing) {
-                $state = $state->with($entry->asMissing(true));
+        $running = array_filter(
+            $state->modules,
+            static fn(ModuleEntry $entry): bool => $entry->enabled && $entry->faulty === null && !$entry->missing && isset($packages[$entry->package])
+        );
+        do {
+            $removed = false;
+            foreach ($running as $id => $entry) {
+                if (array_diff($entry->requires, array_keys($running)) !== []) {
+                    unset($running[$id]);
+                    $removed = true;
+                }
             }
-        }
+        } while ($removed);
 
-        return $state;
+        return $running;
     }
 
     /**
      * @param array<string, InstalledModule> $packages
-     * @param array<string, ModuleInterface> $running
+     * @param array<string, ModuleEntry>     $running
      */
     private function status(ModuleEntry $entry, ModuleState $state, array $packages, array $running): ModuleStatus
     {
-        $manifest = $this->manifest($entry);
-        [$name, $description] = $this->texts->of($entry->id, ($packages[$entry->package] ?? null)?->path, $manifest);
-        $requires = $manifest?->requires() ?? [];
+        [$name, $description] = $this->texts->of($entry, ($packages[$entry->package] ?? null)?->path);
+        $requires = $entry->requires;
 
         if ($entry->missing || !isset($packages[$entry->package])) {
             $condition = ModuleCondition::Missing;
