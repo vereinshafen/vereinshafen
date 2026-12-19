@@ -31,6 +31,30 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 Lists sort and page with buttons inside the component
+
+- Type: decision
+- Phase: phase 02
+- What: Core:DataList sorts by clicking a column header (a second click sorts descending) and pages with buttons, both as Live Component actions; its texts are `list.*` in the `core` domain.
+- Why: Buttons keep the controls inside the Live Component, which also writes them to the address.
+- Cost of change: low
+
+## 2026-12-19 Guides and README are written in German
+
+- Type: change
+- Phase: change
+- What: All three guides in `docs/` (operation, user, developer) and the README are German; code, code comments, commit messages and the planning documents in `.project/` stay English. It takes effect with the conventions phase after phase 02, which translates what exists and changes "Documentation" in SPEC.md.
+- Why: User: "in this case we can write the complete documentation in German. Code and comments stay English."
+- Cost of change: medium
+
+## 2026-12-19 Q2-Q4: code conventions (folders by topic, names, style)
+
+- Type: change
+- Phase: change
+- What: `src/` and `templates/` are ordered by topic with flat topic folders and no folders by kind; class names carry the kind by Symfony's naming conventions (`...Exception`, `...Interface`, `Abstract...`, `...TwigExtension`); global classes are imported with `use`, built-in functions and constants are written without backslash; the style stays `@Symfony` with one space around the concatenation dot, no space after `fn`, fully multi-line calls and no Yoda comparisons. The full rules, the moves and renames and the PHP-CS-Fixer configuration are in `decisions/code-conventions.md`. It takes effect with the conventions phase after phase 02; `Principal` becomes `PrincipalInterface` and `OwnedMigration` becomes `AbstractOwnedMigration` there, in code and in ARCHITECTURE.md.
+- Why: The user read the code of phase 01 and found the mixed folders, the backslashes and the missing spaces confusing; decided point by point in a clarification session.
+- Cost of change: medium
+
 ## 2026-12-19 The login throttling test runs on a test clock
 
 - Type: decision
