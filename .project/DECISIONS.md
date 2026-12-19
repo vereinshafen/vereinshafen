@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 The image carries an empty .env
+
+- Type: decision
+- Phase: phase 01
+- What: The app image contains an empty `.env` (the real one is excluded by `.dockerignore`), all configuration comes from the container environment, and the image build sets a placeholder APP_SECRET only inside its own build step.
+- Why: Symfony's dotenv refuses to start without the file, and no secret may enter the image.
+- Cost of change: low
+
 ## 2026-12-19 Owned migrations change tables through the schema only
 
 - Type: decision
