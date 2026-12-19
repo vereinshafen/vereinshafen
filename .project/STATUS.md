@@ -12,7 +12,8 @@ STATUS: IN_PROGRESS
 - Last done: 02 The administrator manages areas and roles under 'System', changes the own password and can reset it with a server command; repeated wrong logins are slowed down, and lists search, sort and page.
 - Next: 03 Module system and example module
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
-- After phase 02, before the next phase starts (asked by the user on 2026-12-19): the work moves into a checkout inside WSL2, where the user has set up `gh` and `claude` (container runs are slow on the bind-mounted Windows folder; no measurement first). The folder is copied (`rsync` from `/mnt/c/...`), not necessarily committed first; `vendor/`, `node_modules/` and `var/` are left out and installed anew, and the file modes are checked afterwards (files copied from the Windows drive all arrive as executable, which git would show as changes). Then the conventions and documentation rework queued in FEEDBACK.md.
+- Since 2026-12-19 the work runs in a checkout inside WSL2 (`/home/saij/dev/vereinshafen`), set up and proven there: build, linter, fast tests (77 tests, about 7 s wall time) and the documentation build pass. Phase 03 first records the conventions and documentation rework queued in FEEDBACK.md.
+- Before phase 09 the user must be reminded, blocking: `samples/private/` must hold a real CAMT V8 ZIP and a PayPal CSV.
 
 ## Open manual checks
 
