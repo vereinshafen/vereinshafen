@@ -4,6 +4,7 @@ namespace Vereinshafen\Core\Tests\Module;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Module\ModuleCheckFailedException;
 use Vereinshafen\Core\Module\ModuleProcess;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
@@ -49,5 +50,24 @@ final class ModuleProcessTest extends ModuleTestCase
         self::assertStringContainsString($cause, $failure->getMessage());
         self::assertStringNotContainsString('#0 ', $failure->getMessage(), 'The message holds a stack trace.');
         self::assertDirectoryDoesNotExist($cacheDir, 'The failed check left its cache behind.');
+    }
+
+    #[Test]
+    public function MOD_05_CheckKeepsTheDirectoryOfTheLiveSet(): void
+    {
+        $live = self::install(on: ['broken_service']);
+        $kernel = self::bootKernel(['withoutModules' => true]);
+        self::assertInstanceOf(TestKernel::class, $kernel);
+        $directory = $kernel->cacheDirFor($live);
+        (new Filesystem())->dumpFile($directory . '/live', 'in use');
+        $process = self::getContainer()->get(ModuleProcess::class);
+        self::assertInstanceOf(ModuleProcess::class, $process);
+
+        try {
+            $process->check($live);
+            self::fail('The check passed a broken module.');
+        } catch (ModuleCheckFailedException) {
+            self::assertFileExists($directory . '/live', 'The check deleted the directory of the live set.');
+        }
     }
 }
