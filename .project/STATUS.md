@@ -41,6 +41,11 @@ STATUS: IN_PROGRESS
   - Context: IMP-01 and "References" in SPEC.md name camt.053 (the statement of a day, with a closing balance). The three ZIP files the bank's online banking delivered as "CAMT V8" hold files of the format `camt.052.001.08` (account report: the booked entries of a period; same entry structure under `Rpt` instead of `Stmt`, and a closing balance is not guaranteed). The duplicate check and the balance comparison of the import depend on what the file really holds.
   - Options: (a) read both formats, camt.052 and camt.053, and compare the balance only when the file has one; (b) read camt.052 only, as the bank delivers it; (c) keep camt.053 only, and the user gets such an export from the bank (often only through EBICS or banking software).
   - Recommendation: (a); the entries are built the same way, so the second format costs little, and the club's own bank then works out of the box.
+- Q7 (03, installing a module from a web address): How does the operator say what is behind the address of a module that is not on Packagist, the public directory of PHP packages?
+  - Context: Behind a web address can be a git repository (such as a GitHub project) or a package server of its own. Composer needs to know which, and the address alone does not show it (tried in E14). The answer becomes part of the install command and of the stored package list, so it is costly to change later. Installing from Packagist and from a local folder does not depend on it.
+  - Options: 1. A web address counts as a git repository; for a package server the operator adds `--repository-type=composer`. 2. The operator always gives the type for a web address. 3. The command tries git first, then package server; a wrong address takes longer to fail and gives a less clear message. 4. Only git repositories and local folders are supported.
+  - Recommendation: 1, because the usual case needs nothing extra and the rest stays unambiguous.
+  - Affects: MOD-01, MOD-10, ARCHITECTURE.md "Core: kernel and module manager" (`modules.json`, server commands)
 
 ## If BLOCKED
 

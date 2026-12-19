@@ -31,6 +31,142 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 A newly installed module starts switched off
+
+- Type: assumption
+- Phase: phase 03
+- What: The administrator switches a newly installed module on under "System > Module".
+- Why: Installing on the server and switching in the interface are two separate steps; nothing appears unasked.
+- Cost of change: low
+
+## 2026-12-19 Switching a module off keeps its data
+
+- Type: assumption
+- Phase: phase 03
+- What: A module that is switched off and on again has all its data back.
+- Why: Switching must be safe to try and to undo.
+- Cost of change: low
+
+## 2026-12-19 No command uninstalls a module or deletes its data yet
+
+- Type: assumption
+- Phase: phase 03
+- What: A module that is no longer wanted stays switched off.
+- Why: No requirement of milestone 1 asks for removal, and deleting data is destructive.
+- Cost of change: low
+
+## 2026-12-19 Switching on runs the start check first and takes a few seconds
+
+- Type: assumption
+- Phase: phase 03
+- What: The switch shows that it is working, and the running application is not interrupted.
+- Why: The check builds the new state beforehand, so no request fails (E22).
+- Cost of change: low
+
+## 2026-12-19 A faulty module shows the program's own message
+
+- Type: assumption
+- Phase: phase 03
+- What: The list shows the reason in the technical wording of the program (English), and the module can be switched on again in the same place once the cause is fixed.
+- Why: The message comes from PHP or Symfony and cannot be translated reliably.
+- Cost of change: low
+
+## 2026-12-19 Switched-on modules are checked again after every update and container start
+
+- Type: assumption
+- Phase: phase 03
+- What: A module that no longer fits, or whose tables cannot be updated, is shown as faulty and stays off with the extensions that need it, while the rest starts; a start takes about two seconds longer.
+- Why: A broken module must not keep the application from starting (MOD-05).
+- Cost of change: low
+
+## 2026-12-19 A module that could not be downloaded at a start is listed as missing
+
+- Type: assumption
+- Phase: phase 03
+- What: It comes back by itself, switched on as before, at the next start that can download it; extensions that need it pause until then.
+- Why: A network failure is no fault of the module.
+- Cost of change: low
+
+## 2026-12-19 A module does not state which Vereinshafen version it needs
+
+- Type: assumption
+- Phase: phase 03
+- What: The start check shows whether a module works with the installed version.
+- Why: No requirement asks for it, and the check covers the practical case.
+- Cost of change: medium
+
+## 2026-12-19 A module is updated by running the install command again
+
+- Type: assumption
+- Phase: phase 03
+- What: If it is switched on, its pages can show errors for a few seconds meanwhile; a new version that fails the start check is marked faulty and switched off.
+- Why: Composer installs the newer matching version that way (E17), so no second command is needed.
+- Cost of change: low
+
+## 2026-12-19 The install command waits about four seconds at its end
+
+- Type: assumption
+- Phase: phase 03
+- What: The command returns only when the web server has noticed the new files.
+- Why: Web requests see changed PHP files after up to three seconds (E23).
+- Cost of change: low
+
+## 2026-12-19 Module repositories use https and hold no credentials
+
+- Type: assumption
+- Phase: phase 03
+- What: A repository address with a password or access token is refused, and private repositories that need a login are not supported yet.
+- Why: The address is stored in the data directory and later in backups.
+- Cost of change: low
+
+## 2026-12-19 Safe mode loads no module but lets modules be switched
+
+- Type: assumption
+- Phase: phase 03
+- What: The module page says that safe mode is on, and a switch takes effect when it ends.
+- Why: The administrator must be able to switch off the module that causes the trouble.
+- Cost of change: low
+
+## 2026-12-19 Every module brings a short description
+
+- Type: assumption
+- Phase: phase 03
+- What: A module provides a description besides its name.
+- Why: The agreed module list shows one.
+- Cost of change: medium
+
+## 2026-12-19 A module uses the core's icons or brings its own icon file
+
+- Type: assumption
+- Phase: phase 03
+- What: Both ways are offered for the menu entry.
+- Why: A module cannot add to the files of the core.
+- Cost of change: low
+
+## 2026-12-19 The example module is a small notes page
+
+- Type: assumption
+- Phase: phase 03
+- What: It has a list, a form to add a note, one right, a menu entry, a card on the dashboard and a server command that prints the notes; mail template and scheduled task follow once phase 04 has built them, the field in the member form in phase 06.
+- Why: It shows the extension points that exist at this point with as little code as possible.
+- Cost of change: low
+
+## 2026-12-19 The repository holds one example module
+
+- Type: assumption
+- Phase: phase 03
+- What: The "Beispiel-Erweiterung" of the mockup is only an illustration, and extensions are tested with small test modules.
+- Why: No requirement asks for a second example.
+- Cost of change: low
+
+## 2026-12-19 Module authors do not rename tables or columns directly
+
+- Type: assumption
+- Phase: phase 03
+- What: The handbook describes the safe way: create the new one, copy the data, drop the old one in a later version.
+- Why: A rename shows up as drop and create and would lose the data.
+- Cost of change: low
+
 ## 2026-12-19 The whole documentation website appears in German
 
 - Type: assumption
