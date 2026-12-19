@@ -33,10 +33,13 @@ final class ModuleCache
         }
     }
 
-    /** Marks the directory of a set that is no longer active; running requests may still need it. */
+    /**
+     * Marks the directory of a set the state file no longer names; running requests may still need it.
+     * The directory of the calling kernel counts as retired too: after a switch it is the old one.
+     */
     public function retire(string $directory): void
     {
-        if (!$this->isActive($directory) && is_dir($directory)) {
+        if (!in_array($directory, $this->live(), true) && is_dir($directory)) {
             touch($directory . '/' . self::MARK);
         }
     }
@@ -62,6 +65,12 @@ final class ModuleCache
     /** @return list<string> */
     private function active(): array
     {
+        return [$this->kernel->getCacheDir(), ...$this->live()];
+    }
+
+    /** @return list<string> the directories of the set in modules.json, which web requests use */
+    private function live(): array
+    {
         $state = $this->kernel->moduleStateFile()->read();
         $present = $state;
         $packages = $this->kernel->moduleSource()->packages();
@@ -72,6 +81,6 @@ final class ModuleCache
             }
         }
 
-        return [$this->kernel->getCacheDir(), $this->kernel->cacheDirFor($state), $this->kernel->cacheDirFor($present)];
+        return [$this->kernel->cacheDirFor($state), $this->kernel->cacheDirFor($present)];
     }
 }

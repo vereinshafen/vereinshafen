@@ -129,7 +129,7 @@ abstract class ModuleTestCase extends WebTestCase
         $manifest = new ($module->manifest)();
         self::assertInstanceOf(ModuleInterface::class, $manifest);
 
-        return new ModuleEntry($manifest->id(), $module->package, $module->manifest, $manifest->bundle(), $manifest->version(), $module->reference, $enabled);
+        return new ModuleEntry($manifest->id(), $module->package, $module->manifest, $manifest->bundle(), $manifest->version(), $module->reference, $enabled, requires: $manifest->requires(), optional: $manifest->optional(), name: $manifest->name(), description: $manifest->description());
     }
 
     protected static function readState(): ModuleState
