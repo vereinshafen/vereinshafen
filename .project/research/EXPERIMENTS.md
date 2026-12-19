@@ -1,0 +1,373 @@
+# EXPERIMENTS: Vereinshafen
+
+What the feasibility check tried and what came out of it. The code of the
+experiments is deleted; every entry contains what is needed to understand and
+repeat the result.
+
+The planning of every phase reads this file, so nothing is found out
+twice.
+
+Common setup of the experiments run on 2026-12-19: Docker 29.10.2 with Compose
+v5.8.1 on Windows 11 (Git Bash). There were three services: `postgres:19` (server
+19.0), `mariadb:12.3`, and a PHP container built from
+`dunglas/frankenphp:1.14.2-php8.5-trixie` (PHP 8.5.14 ZTS) with
+`install-php-extensions pdo_pgsql pdo_mysql intl zip bcmath gd` and Composer 2
+copied from `composer:2`. Pitfall in Git Bash: `docker compose run ... sh /work/x.sh`
+needs `MSYS_NO_PATHCONV=1`, or the path is rewritten to `C:/Program Files/Git/work/...`.
+
+## E1 A module switch takes effect on the next request through a cache directory per module set
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-19, with the Symfony 7.4 source (`HttpKernel/Kernel.php`, `FrameworkBundle/Kernel/MicroKernelTrait.php`, `FrameworkBundle/DependencyInjection/Configuration.php`) and DoctrineBundle 3.4.2 `Configuration.php`
+- By: documentation (source code)
+- Status: valid
+
+How it was checked:
+
+```
+Kernel::initializeContainer(): if (is_file($cachePath) && ... (!$this->debug || $cache->isFresh()))  -> use it
+otherwise build under flock($cachePath.'.lock', LOCK_EX)
+FrameworkBundle Configuration: sessions save_path '%kernel.share_dir%/sessions', cache.app '%kernel.share_dir%/pools/app'
+Kernel::getShareDir() defaults to getCacheDir()
+```
+
+Observed: with debug off, an existing container is never checked for freshness. A missing one is compiled on the first request, serialised by a file lock. The share dir (file sessions, `cache.app`, which the rate limiter also uses) is the cache dir unless overridden.
+
+Consequence:
+- Override `getCacheDir()` with a hash of the application version, each module's installed version and the enabled set.
+- Override `getShareDir()` to a fixed `var/share`; otherwise every switch logs everyone out and resets the login rate limits.
+- `var/cache` must be writable by the web user. Old `prod-*` cache directories must be deleted by `vereinshafen:update`.
+- The data directory (`modules.json`) is a volume shared by `app` and `cron`.
+- DoctrineBundle 3.4 always uses native lazy objects, so no proxy files are generated in production.
+
+## E2 Per-owner schema comparison (SchemaTool and a schema assets filter) gives no false diffs on both databases
+
+- Result: confirmed
+- Checked on: 2026-12-19, with doctrine/orm 3.8.0, doctrine/dbal 4.6.0, PostgreSQL 19.0, MariaDB 12.3
+- By: experiment
+- Status: superseded (the design moved to Doctrine Migrations per owner, see E3, on 2026-12-19). It is still useful because `SchemaContractTestCase` compares entities with the migrated database in the same way.
+
+How it was checked:
+
+```php
+$config = ORMSetup::createAttributeMetadataConfig([$entityDir], true);
+$config->enableNativeLazyObjects(true); $config->setUseSchemaEditorApi($editorApi);
+$em = new EntityManager($conn, $config);              // entity manager of its own
+$conn->getConfiguration()->setSchemaAssetsFilter(fn (string|AbstractAsset $a) => /* owner's tables */);
+$declared = (new SchemaTool($em))->getSchemaFromMetadata($metadata);
+$existing = $conn->createSchemaManager()->introspectSchema();
+$diff = $sm->createComparator((new ComparatorConfig())->withReportModifiedIndexes(false))->compareSchemas($existing, $target);
+$sql  = $platform->getAlterSchemaSQL($diff);
+```
+
+The test used entities with integer, bigint, string, text, boolean, date_immutable, datetime_immutable and json columns, a FK from `mod_item` to `core_area` and a self-reference. It ran with the editor API off and on.
+
+Observed: `RESULT schema pgsql|mysql editorApi=false|true: repeat-empty=yes foreign-and-recorded-kept=yes v2-no-drop=yes note-kept=yes memo-added=yes v2-repeat-empty=yes`. A second run gave 0 statements on both databases; an interrupted run finished on the next run.
+
+Consequence (pitfalls that still hold for the contract test):
+- The assets filter receives table names as strings (on PostgreSQL `schema.table` outside the current schema) and sequences as `AbstractAsset` objects. Handle both.
+- `getSchemaFromMetadata()` dispatches `postGenerateSchema`; Symfony's Messenger, lock, session and cache listeners add their tables there if the current filter accepts the name. The Messenger table therefore needs the `core_` prefix.
+- With the schema editor API on, DBAL emits unnamed FKs (`ADD FOREIGN KEY ...`) and the database names them. The comparison still stays empty, but migrations should name FKs and indexes explicitly.
+- MariaDB: pass `defaultTableOptions` (`charset utf8mb4`, `collation utf8mb4_uca1400_ai_ci`) in the connection parameters. DBAL 4 has no default table collation of its own.
+
+## E3 Doctrine Migrations 3.10 per owner: own directory and version table, guarded and repeatable, prefix guard before execution
+
+- Result: confirmed
+- Checked on: 2026-12-19, with doctrine/migrations 3.10.0 (programmatic, no bundle), DBAL 4.6.0, PostgreSQL 19.0, MariaDB 12.3
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```php
+$storage = new TableMetadataStorageConfiguration(); $storage->setTableName($prefix.'migration_versions');
+$cfg = new Configuration(); $cfg->addMigrationsDirectory($namespace, $dir);
+$cfg->setMetadataStorageConfiguration($storage); $cfg->setAllOrNothing(false); $cfg->setTransactional(false);
+$df = DependencyFactory::fromConnection(new ExistingConfiguration($cfg), new ExistingConnection($conn));
+// prefix guard: must be set before the first get*() call, which freezes the factory
+$df->setService(SchemaDiffProvider::class, new OwnerGuard(new DBALSchemaDiffProvider($conn->createSchemaManager(), $conn->getDatabasePlatform()), $conn, $prefix));
+$df->getMetadataStorage()->ensureInitialized();
+$plan = $df->getMigrationPlanCalculator()->getPlanUntilVersion($df->getVersionAliasResolver()->resolveVersionAlias('latest'));
+$df->getMigrator()->migrate($plan, new MigratorConfiguration());
+
+// OwnerGuard::getSqlDiffToMigrate($from, $to): compareSchemas($from, $to); collect getCreatedTables, getDroppedTables,
+// getAlteredTables()->getOldTable(), created/dropped/altered sequences; throw if a name lacks the prefix;
+// else return $inner->getSqlDiffToMigrate($from, $to)
+```
+
+Setup:
+- The migration used guards only (`if (!$schema->hasTable())`, `hasColumn`, `hasIndex`, FK by foreign table and local columns) and `isTransactional(): false`. It created `demo_x` (FK to `core_area`) and `demo_y` (FK to `demo_x`).
+- Interruption was simulated by creating `demo_x` by hand without the FK, index and one column, and leaving the version unrecorded.
+- A bad `demo_` migration added a column to `core_area` and created `demo_z`.
+
+Observed:
+- `RESULT migrations pgsql|mysql: owners-separate=yes interrupted-run-finished=yes fk-to-core=yes note-added=yes demo_y=yes`
+- `RESULT migrations-guard pgsql|mysql: refused: touches tables outside demo_: core_area; core_area-unchanged=yes demo_z-not-created=yes`
+- `RESULT migrations-contract pgsql|mysql: with-prefix-filter=1 stmt(s) (DROP TABLE core_migration_versions); version-table-excluded=0 stmt(s)`
+
+Consequence:
+- The runner hooks the prefix check into `SchemaDiffProvider` (`DbalExecutor` calls `getSqlDiffToMigrate($from, $to)` after `up()`, before any SQL runs). `$from` is the whole introspected database, so only the migration's own changes appear.
+- The guard does not see raw SQL added with `addSql()`. `OwnedMigration` must forbid `addSql` for structure, or the runner refuses migrations whose `getSql()` is not empty outside `postUp`.
+- DM 3.10 passes the mutable `Schema` (the DBAL 4.5+ mutators `createTable`/`addColumn`/`addForeignKeyConstraint` are deprecated but work in 4.6). Expect a rewrite with DBAL 5 / DM 4.
+- Each owner's version table is invisible to the other owner. Migrating `core_` again did not warn about `demo_` versions.
+- Any entity-versus-database comparison (the `SchemaContractTestCase`, `doctrine:schema:validate`) must exclude every `*_migration_versions` table from the assets filter. Otherwise it reports `DROP TABLE <prefix>_migration_versions`.
+- Name FKs and indexes explicitly in migrations, and make the FK guard compare by foreign table and columns, because names differ when the database generates them.
+- On MariaDB every DDL statement commits implicitly. Keep migrations non-transactional and guarded.
+
+## E4 Assets of modules (Stimulus controllers, CSS, Twig and Live Components) without editing application files
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-19, with the source of symfony/asset-mapper 7.4 (`AssetMapper.php`), symfony/ux v3.9.1 (`StimulusExtension.php`, `ControllersMapGenerator.php`, `TwigComponentExtension.php`, `LiveComponentExtension.php`)
+- By: documentation (source code)
+- Status: valid
+
+How it was checked:
+
+```
+AssetMapper::getPublicPath(): manifest.json from public/assets first, then the mapper paths
+stimulus.controller_paths: arrayNode, defaultValue(['%kernel.project_dir%/assets/controllers']), scalarPrototype
+ControllersMapGenerator: each controller must resolve to an asset-mapped file, else RuntimeException
+twig_component.defaults: useAttributeAsKey('namespace'), namespaces must end in "\"
+LiveComponent config/routes.php is not imported by the bundle
+```
+
+Observed: compiled assets resolve regardless of which bundles are loaded. A configured `controller_paths` list replaces the default; lists from several config blocks are appended.
+
+Consequence:
+- The core kernel registers `asset_mapper.paths` and `stimulus.controller_paths` for every installed module, whether switched on or not, and lists its own `assets/controllers` explicitly.
+- Module JavaScript may use relative imports and packages in the core's `importmap.php` only (no npm packages of its own).
+- The core imports `@LiveComponentBundle/config/routes.php` (prefix `/_components`) and owns `assets/controllers.json`. The layout needs a place for module CSS.
+
+## E5 Messenger Doctrine transport: two workers never get the same message, nothing is lost by a crash
+
+- Result: confirmed
+- Checked on: 2026-12-19, with symfony/doctrine-messenger 7.4.24, DBAL 4.6.0, PostgreSQL 19.0, MariaDB 12.3
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```php
+$o = Connection::buildConfiguration('doctrine://default?table_name=core_messenger_messages&queue_name=default&auto_setup=0');
+$ma = new Connection($o, $dbalA); $mb = new Connection($o, $dbalB); $ma->setup(); // send m1, m2, m3
+// B: SET lock_timeout='3s' (PG) / SET SESSION innodb_lock_wait_timeout=3 (MariaDB)
+$dbalA->beginTransaction(); $a = $ma->get();   // A holds m1
+$b = $mb->get();                               // must return m2 at once
+$dbalA->rollBack();  $mb->ack((string) $b['id']);
+```
+
+Observed: `RESULT messenger pgsql: A=m1 B=m2 waited=0.01s left-after-ack-and-crash=2` and the same for mysql with `waited=0.00s`.
+
+Consequence:
+- `FOR UPDATE SKIP LOCKED` works on both databases; DBAL's MariaDB ≥ 10.6 platforms emit it.
+- The base `Connection::buildConfiguration` rejects unknown DSN keys, so `use_notify` is allowed only with PostgreSQL. `ack()` takes a string id, and the row id from `get()` is an int on MariaDB.
+- The cron command can stop early when the queue is idle: a listener on `WorkerRunningEvent::isWorkerIdle()` calls `$worker->stop()`, together with `StopWorkerOnTimeLimitListener(50)`.
+- Use `FlockStore` for the cron lock (no table, released when the process dies).
+
+## E6 Database-neutral backup (JSON lines through DBAL) restores on the other database
+
+- Result: confirmed
+- Checked on: 2026-12-19, with DBAL 4.6.0, PostgreSQL 19.0, MariaDB 12.3
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```php
+// export: types from the DECLARED schema (SchemaTool::getSchemaFromMetadata), not from introspection
+$v = Type::getType($typeName)->convertToPHPValue($raw, $platform);   // dates -> 'Y-m-d' / 'Y-m-d H:i:s' (UTC)
+json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+// import: tables in FK order; self-referencing columns NULL first, UPDATE in a second pass
+json_decode($line, true, 512, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING); $conn->insert($table, $row, $types);
+// PostgreSQL afterwards, per table:
+SELECT setval(pg_get_serial_sequence('t','id'), (SELECT COALESCE(MAX(id),0)+1 FROM t), false)
+```
+
+The data included bigint 9007199254740993 and negative values, booleans, the leap day, a datetime in the DST gap (UTC), nested JSON, 75,000 characters of text with emoji, quotes, backslash and tabs, and a two-row self-reference cycle.
+
+Observed: `RESULT backup pgsql->mysql: identical=yes next-id=3` and `RESULT backup mysql->pgsql: identical=yes next-id=3`.
+
+Consequence:
+- PostgreSQL ids are `GENERATED BY DEFAULT AS IDENTITY`, so explicit ids insert fine but the sequence must be reset. MariaDB adjusts AUTO_INCREMENT by itself.
+- Do not rely on `session_replication_role` (superuser or SET privilege only); the second pass for self-references works without privileges.
+- PostgreSQL text cannot hold NUL bytes, so input validation must refuse them.
+- pdo_mysql returns booleans as 0/1, which is why the declared types are needed.
+
+## E7 The planned stack installs together on PHP 8.5
+
+- Result: confirmed
+- Checked on: 2026-12-19, with Composer 2 in the PHP 8.5.14 container
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```
+composer install   # composer.json: symfony/* 7.4.*, doctrine/orm ^3.8, dbal ^4.6, doctrine-bundle ^3.4,
+                   # ux-turbo/live-component/twig-component ^3.9, stimulus-bundle ^3.9, dompdf ^3.1, genkgo/camt ^2.11,
+                   # openspout ^5.16, league/csv ^9.31; dev: phpunit ^13.5, phpstan ^2.4 (+symfony, doctrine), php-cs-fixer ^3.95,
+                   # dama/doctrine-test-bundle ^8.8; later doctrine/migrations ^3.10
+```
+
+Observed: `RESULT composer: resolved` with framework-bundle 7.4.27, ORM 3.8.0, DBAL 4.6.0, doctrine-bundle 3.4.2, UX 3.9.1, stimulus-bundle 3.9.0, dompdf 3.1.6, genkgo/camt 2.11.0, openspout 5.16.0, league/csv 9.31.1, phpunit 13.5.4, phpstan 2.4.0, php-cs-fixer 3.95.33, dama 8.8.0 and doctrine/migrations 3.10.0. DBAL picked `PostgreSQL120Platform` for 19.0.
+
+Consequence:
+- genkgo/camt pulls in moneyphp/money 4.10, which requires ext-bcmath (missing in the base image) and allows PHP only up to ~8.6.
+- doctrine-bundle and Dompdf require ext-mbstring, which is in the PHP 8.5 image but not in the official 8.6 images.
+- Extensions to add: `pdo_pgsql pdo_mysql intl zip bcmath gd`.
+- DBAL 4.6 CI covers PostgreSQL 19rc1 and MariaDB 12.3 on PHP 8.3 to 8.5, not 8.6.
+
+## E8 FrankenPHP classic mode serves Symfony 7.4, and the same image runs console commands for cron
+
+- Result: confirmed
+- Checked on: 2026-12-19, with `dunglas/frankenphp:1.14.2-php8.5-trixie`, `symfony/skeleton` 7.4.*
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```
+composer create-project symfony/skeleton:"7.4.*" /tmp/sk
+APP_ENV=dev frankenphp php-server --root /tmp/sk/public --listen 127.0.0.1:8080 &
+curl http://127.0.0.1:8080/ ; curl http://127.0.0.1:8080/probe.php
+php bin/console about --env=prod
+```
+
+Observed: the welcome page "Welcome to Symfony!" was served (HTTP 404, which is the skeleton's no-route page). The probe reported `sapi=frankenphp worker=no`, and `RESULT cron-style console call: exit=0`.
+
+Consequence:
+- The default Caddyfile runs classic mode (`worker` is commented out).
+- Pin the PHP minor (`1.14-php8.5-trixie`), because unversioned tags have pointed to PHP 8.6 since 1.14.
+- The image contains `/usr/local/bin/php` (ZTS CLI) for the cron service.
+
+## E9 A web request can start a PHP CLI child, and its exit code shows a module that fails while loading
+
+- Result: confirmed
+- Checked on: 2026-12-19, with symfony/process 7.4.27 under FrankenPHP 1.14.2 / PHP 8.5.14
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```php
+$php = (new PhpExecutableFinder())->find(false);
+(new Process([$php, $file]))->run();   // files: ok, uncaught exception, class missing an abstract method, unclosed brace
+```
+
+Observed: `php-cli='/usr/local/bin/php'`; `ok: exit=0`, `exception: exit=255`, `compile-fatal: exit=255`, `parse-error: exit=255`.
+
+Consequence:
+- Under FrankenPHP the finder falls back to `PHP_BINDIR/php`. Set `PHP_BINARY=/usr/local/bin/php` in the image so the choice is explicit; the environment variable wins.
+- Plain PHP exits 255 on uncaught errors, while a Symfony console command exits 1 on an exception. Treat any non-zero exit code as a failure.
+- `cache:warmup` does not detect Twig syntax errors (the template warmer swallows them), so add `lint:twig` and `doctrine:mapping:info`.
+- Bare metal needs `proc_open` enabled.
+
+## E10 genkgo/camt 2.11 reads camt.053.001.08 with AcctSvcrRef and the closing balance
+
+- Result: confirmed
+- Checked on: 2026-12-19, with genkgo/camt 2.11.0 and its fixture `test/data/camt053.v8.xml` (from the GitHub tag; `test/` is not in the Composer package)
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```php
+$m = (new Reader(Config::getDefault()))->readFile('camt053.v8.xml');
+foreach ($m->getRecords() as $s) { foreach ($s->getBalances() as $b) if ($b->getType() === Balance::TYPE_CLOSING) ...;
+  foreach ($s->getEntries() as $e) $e->getAccountServicerReference(); }
+```
+
+Observed: `RESULT camt closing: -2700 SEK on 2014-12-30T00:00:00+00:00` and `RESULT camt entry: ref=AAAASESS-FP-CN_98765/01 amount=885 booked=2014-12-31T13:15:00+01:00`.
+
+Consequence:
+- Amounts are `Money` objects with string minor units: use `(int) $money->getAmount()`; DBIT is negative.
+- `BookgDt` may be a `DtTm` with an offset. Take the date in that offset or Europe/Berlin, never after converting to UTC.
+- XSD validation is on by default; keep `disableXsdValidation()` as a fallback for deviating bank files.
+- `Bal` entries with proprietary codes are ignored, and `CLBD` maps to `Balance::closing()`.
+
+## E11 Tabler 1.8 vendored works without Node, external requests or layout breaks at 360 px
+
+- Result: confirmed
+- Checked on: 2026-12-19, with @tabler/core 1.8.4 (`dist/css/tabler.min.css`, `dist/js/tabler.esm.min.js` from jsDelivr), Playwright 1.66.1 (`mcr.microsoft.com/playwright:v1.66.1-noble`, npm `playwright-core@1.66.1`, Chromium)
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```js
+// static page: navbar-vertical navbar-expand-lg sidebar, page header with two buttons, card with table-responsive (7 columns), form
+const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
+document.documentElement.scrollWidth; tablewrap.scrollWidth / clientWidth; click('.navbar-toggler')
+```
+
+Observed: `RESULT tabler360 {"docScroll":360,"tableScroll":734,"tableClient":342,"togglerVisible":true,"menuHidden":true,"tablerLoaded":true,"menuOpensOnTap":true,"external":[],"failed":[]}`. The CSS has no `@import`, and all 36 `url(` entries are `data:` URIs.
+
+Consequence:
+- The page never scrolls sideways. The sidebar collapses into a burger menu that opens on tap.
+- A wide table scrolls inside its card (734 px content in 342 px). The list component should hide minor columns on phones.
+- The ESM build bundles Bootstrap and has no bare imports, so do not load Bootstrap separately.
+- `tabler.esm.min.js` ends with a `sourceMappingURL` comment: vendor the `.map` file or strip the line.
+- Do not ship `dist/libs`.
+
+## E12 `vereinshafen:module:disable` can run while a module breaks the container
+
+- Result: refuted (as long as the console boots the kernel normally)
+- Checked on: 2026-12-19, with the Symfony 7.4 source `FrameworkBundle/Console/Application.php`
+- By: documentation (source code)
+- Status: valid
+
+How it was checked:
+
+```
+Application::registerCommands() { ... $this->kernel->boot(); ... }   // before any command is looked up
+```
+
+Observed: every `bin/console` call compiles the container with the enabled modules first.
+
+Consequence: `bin/console` (or the kernel) must recognise the `vereinshafen:module:*` commands, and `VEREINSHAFEN_SAFE_MODE`, before booting, and then boot without modules. The commands work on `modules.json` only.
+
+## E13 A fresh container of the unchanged image reinstalls recorded third-party packages with Composer before it starts
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-19, with `dunglas/frankenphp:1.14-php8.5-trixie` (PHP 8.5.14), Composer 2.11.4, `symfony/skeleton` 7.4.* (Flex 2.12.0), Docker 29.10.2 / Compose v5.8.1; packages `webmozart/assert` 2.6.0, `nesbot/carbon` 3.16.0, `ramsey/uuid` 4, `monolog/monolog` 1.27
+- By: experiment
+- Status: valid
+
+How it was checked: the image was built with `composer install --no-dev` and one dev package (`symfony/stopwatch`), with `psr/log` locked at 1.1.4 (v1) or 3.0.2 (v2). Services `app` and `cron` used the same image and a volume at `/app/var/data` holding `modules.txt` (`vendor/package:constraint` per line) and the Composer cache. The entrypoint ran the following and then called `exec docker-php-entrypoint "$@"`:
+
+```sh
+export COMPOSER_CACHE_DIR=/app/var/data/composer-cache COMPOSER_NO_INTERACTION=1
+php -r 'require "vendor/autoload.php"; exit(Composer\InstalledVersions::isInstalled($argv[1]) ? 0 : 1);' "$pkg"  # per recorded package
+composer require --update-no-dev --no-progress [--no-scripts --no-audit] $missing   # "vendor/pkg:constraint" ...
+```
+
+The test sequence:
+- Install `composer require --update-no-dev webmozart/assert` in the running `app` container (2.1 s), and record the constraint Composer wrote (`^2.6`).
+- Run `docker compose up -d --force-recreate` with a warm cache, a cold cache, `--network` internal, and v1 then v2, and run `docker compose restart`.
+- Variant: `composer require --no-update` followed by `composer update --no-dev --with-dependencies <names>`.
+- Derived image: `FROM v1` plus `RUN composer require --update-no-dev webmozart/assert:^2.6`.
+
+Observed:
+- Recreate: `REINSTALL rc=0`, and the class was autoloadable in web and cron. With one small package it took 1.46 s (warm) and 1.47 s (cold). With three packages (assert, uuid, carbon) it took 1.8 s (warm) and 2.5 to 3.0 s (cold); with `--no-scripts --no-audit` it took 1.23 s. A restart without recreate took 0.04 s (`present`).
+- User: the default user is root (`uid=0`). As `www-data` with the unchanged image, `cannot create var/data/modules.txt: Permission denied` and `./composer.json is not writable.` (rc=1), and Caddy also failed: `mkdir /data/caddy/pki: permission denied`. A derived image with `chown -R www-data:www-data /app /data /config`, `setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp` and `USER www-data` worked, rc=0 and the class was present.
+- Offline (internal network), warm cache: rc=0 in 1.17 s with `COMPOSER_DISABLE_NETWORK=1`, and rc=0 in 5.63 s without it. The output said "could not be fully loaded, package information was loaded from the local cache".
+- Offline, cold cache: rc=100 (`curl error 6 ... Could not resolve host: repo.packagist.org`) in 0.88 s, and rc=100 (`Network disabled, request canceled`) in 0.27 s with the variable. composer.json and composer.lock were reverted ("Installation failed, reverting"), and the start went on without the package.
+- `app` and `cron` started at once on one cache in 5 rounds (3 cold, 2 warm, 3 packages): every round rc=0 in both, with no corrupted archives or lock errors.
+- v2 image (newer lock), plain `require`: only the 8 new packages were added; the diff against the v2 image's `composer show` contained only `>` lines.
+- v3 image (v2 with `symfony/polyfill-mbstring` locked at 1.30.0), two-step `--with-dependencies`: `Upgrading symfony/polyfill-mbstring (v1.30.0 => v1.44.1)`, which changed an image package. Plain `require` left it at 1.30.0.
+- Conflict (`monolog/monolog:^1.27` recorded under v1, image v2 has `psr/log` ^3.0): rc=2, `Your requirements could not be resolved ... monolog/monolog[1.27.0, ..., 1.27.1] require psr/log ~1.0 -> found psr/log[1.0.0, ..., 1.1.4] but it conflicts with your root composer.json require (^3.0).`, followed by "reverting". In the same call `webmozart/assert` was not installed either; called alone it gave rc=0. Image packages were unchanged.
+- Derived image built with `--update-no-dev`: `REINSTALL present webmozart/assert`, rc=0 in 0.04 s. Built without `--update-no-dev`, the dev package `symfony/stopwatch` ended up in the image.
+
+Consequence:
+- Reinstall with plain `composer require --update-no-dev` (no `-w`/`-W`, no `update --with-dependencies`), so locked image packages are never upgraded, downgraded or removed.
+- Without `--update-no-dev`, both the runtime and the derived-image install pull in `require-dev`.
+- Install one package per call, or retry one by one after a failure. A combined call that fails installs nothing.
+- Exit codes: 0 means installed; 2 means unresolvable (conflict with the image), so mark the module faulty; 100 means a network or download failure, so mark it "not installed, retry" and go on.
+- An offline start with a warm cache works without `COMPOSER_DISABLE_NETWORK`, but costs about 5 s of DNS failures. A cold cache fails within 1 s.
+- Use `--no-scripts --no-audit` at start: Symfony's auto-scripts (`cache:clear`) would boot the kernel with all enabled modules (see E12) and could fail the call after the package was already unpacked. `vereinshafen:update` does the cache work afterwards. Plugins still run, and `vendor/autoload_runtime.php` stays intact.
+- Flex fetches its recipe index from raw.githubusercontent.com on every `require` (cached, offline is tolerated). Flex auto-registers only packages of type `symfony-bundle`; modules of type `vereinshafen-module` are left alone (not tested with a real module package).
+- The installed check is by name only (`Composer\InstalledVersions::isInstalled`, no Composer start, 0.04 s). A package baked into a derived image, or still in an unrecreated container, counts as present whatever the recorded constraint.
+- A `module:install` in `app` does not reach the already running `cron` container (`assert=no` there until it was recreated). `cron` must run the same check before every `vereinshafen:cron` run, or be restarted.
+- The FrankenPHP image's HEALTHCHECK marks a `cron` service (no web server) unhealthy and blocks `docker compose up --wait`. Set `healthcheck: disable: true` for `cron`.
+- The image needs the PHP `zip` extension for dist archives. Without `unzip`/`7z`, Composer prints a warning on every install; add `unzip` to the image to silence it.
+- Running as non-root needs the image prepared for it: `/app` (vendor, composer.json, composer.lock, var), `/data` and `/config` owned by that user, `CAP_NET_BIND_SERVICE` on frankenphp (or a port above 1024), and `/app/var/data` created in the image with that owner so a new named volume inherits it. The project does not need elevated host rights.

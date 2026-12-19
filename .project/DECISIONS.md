@@ -1,0 +1,388 @@
+# DECISIONS
+
+Every decision Claude takes without asking, and every assumption, is recorded
+here, as long as it holds. Newest entries first.
+
+Format:
+
+```
+## <date> <short title>
+
+- Type: decision | assumption | change | approval
+- Phase: idea | spec | phase <id> | change | feedback | upgrade
+- What: <one sentence>
+- Why: <one sentence>
+- Cost of change: low | medium | high
+- Replaces: <date> <title of the earlier entry>   (only if it replaces one)
+```
+
+The cost is high when a later change needs a migration or breaks something
+others already use: data schema, file and save formats, public URLs and
+interfaces, authentication. Claude never takes such decisions alone. They are
+taken with the approval of the spec or by an answer from the user.
+
+An entry that revokes or changes an earlier one states in full what holds
+now, names the earlier entry under `Replaces:`, and the earlier entry is
+deleted, so this file holds only what is valid.
+
+Keep entries short and their titles telling: phases find the entries
+they need by their titles and do not read this file in full. Details belong
+in ARCHITECTURE.md or the plan.
+
+<!-- Entries follow below this line, newest first. -->
+
+## 2026-12-19 First version is core, members and finances with EÜR
+
+- Type: decision
+- Phase: idea
+- What: The first usable version contains the core, the member module and the finance module with the income surplus statement.
+- Why: User: "These are the currently important points in our club."
+- Cost of change: medium
+
+## 2026-12-19 Only members and the administrator log in
+
+- Type: decision
+- Phase: idea
+- What: There are no accounts for non-members; an account always belongs to a member, besides the administrator of the core.
+- Why: User's answer to who has to log in; people who need access are entered as members.
+- Cost of change: high
+
+## 2026-12-19 First version extensions: file import and mass mail only
+
+- Type: decision
+- Phase: idea
+- What: The first version has manual booking, the statement file import and the mass mail extension; self-service, fee reminder, FinTS and PayPal come later.
+- Why: User picked mass mail only; file import is needed so the statement has bookings.
+- Cost of change: low
+
+## 2026-12-19 No import of existing member or finance data
+
+- Type: decision
+- Phase: idea
+- What: Members are entered by hand; finances are filled from online banking exports through the regular file import.
+- Why: User: members are created by hand, and the accounts have not existed for long, so everything can be exported from online banking.
+- Cost of change: low
+
+## 2026-12-19 Public repository under AGPL-3.0
+
+- Type: decision
+- Phase: idea
+- What: The code is public under AGPL-3.0; GitHub as host is an assumption.
+- Why: User chose it; changes run as a service must be disclosed.
+- Cost of change: high
+
+## 2026-12-19 Documentation: operation, usage and module development
+
+- Type: decision
+- Phase: idea
+- What: Every phase maintains an installation and operation guide, a user guide and a developer handbook for module and extension authors.
+- Why: User chose it; the project is open source and meant for third-party modules.
+- Cost of change: low
+
+## 2026-12-19 Published as Docker image and release archive
+
+- Type: decision
+- Phase: idea
+- What: Each version is published as a Docker image in a public registry and as a release archive for bare-metal installation.
+- Why: User chose it; it covers both promised ways of installing.
+- Cost of change: low
+
+## 2026-12-19 Success criterion: local Docker test with real account exports
+
+- Type: decision
+- Phase: idea
+- What: The first version is done by the twelve points in `decisions/success-criterion.md`; this adds receipts, categories, transfers, PayPal file import, backup/restore and a provisional example module to its scope.
+- Why: User decided it in the clarification session: real exports show the banks' quirks before "done", test members keep it independent of data entry and the club's server.
+- Cost of change: medium
+
+## 2026-12-19 Categories are freely definable
+
+- Type: decision
+- Phase: idea
+- What: Booking categories are freely definable and come with a starter list.
+- Why: User chose it; it fits every club.
+- Cost of change: medium
+
+## 2026-12-19 Target vision is the seven parts, open for growth
+
+- Type: decision
+- Phase: idea
+- What: The architecture is designed for core, members, finances, login, inventory, password manager and website builder, and must not rule out further modules.
+- Why: User: "This is the target vision for now. Later further ideas can come and the software can grow."
+- Cost of change: low
+
+## 2026-12-19 Interface is German and built translatable
+
+- Type: decision
+- Phase: idea
+- What: The interface ships in German; all texts, also those of modules, are translatable.
+- Why: User chose it; the statement is German law but the project is public.
+- Cost of change: medium
+
+## 2026-12-19 The software is named Vereinshafen
+
+- Type: decision
+- Phase: idea
+- What: The project name is Vereinshafen, slug `vereinshafen`, with the claim "Klar Schiff im Verein".
+- Why: User chose it: everything docks there, it carries home and coast without naming a city, and it is easier to find than Vereinsheim.
+- Cost of change: medium
+
+## 2026-12-19 Tax spheres are a switch, off by default
+
+- Type: decision
+- Phase: idea
+- What: The four tax spheres are an optional switch that is off by default; without it there are only categories.
+- Why: The club's statutes contain no non-profit clauses, so the club does not need them; non-profit clubs do.
+- Cost of change: medium
+- Replaces: 2026-12-19 Categories are free and belong to one of the four tax spheres
+
+## 2026-12-19 Assumptions of the idea, confirmed by the user as a list
+
+- Type: assumption
+- Phase: idea
+- What: One administrator login in the first version with monthly import as typical use; member accounts belong to the member side, not the core; the import skips bookings already read; the statement is exported as PDF and table file; mass mail to all or by status and rank; custom fields are text, number, date, yes/no or choice; installed modules are fully trusted; the interface works on a phone; GitHub is the host; the proposals of the concept hold (fee reminder mechanics, access log in the password manager, websites per area with blocks, own look and fixed legal page types, inventory at position 5); the problem statement worded by Claude.
+- Why: Claude proposed them; the user answered "fits" to the complete list.
+- Cost of change: medium
+
+## 2026-12-19 Gap check: full core, one club, manual overhead, plain statement
+
+- Type: assumption
+- Phase: idea
+- What: The first version contains the whole core including CLI, mail templates and roles; one club per installation; overhead shares are manual transfers between areas shown in a separate transfers section; the statement is a plain category list, not the official form. Criterion 4 was reworded to include transfers in the account balance check.
+- Why: Claude decided these after the idea gap check; retrofitting rights is expensive, and the others keep the first version small without ruling out more.
+- Cost of change: medium
+
+## 2026-12-19 Bookings can be split across areas and categories
+
+- Type: decision
+- Phase: idea
+- What: The account's area is only the default; a booking can be split across several areas and categories.
+- Why: User chose it; the club account pays for events, and PayPal payments contain fees.
+- Cost of change: high
+
+## 2026-12-19 Year closing with change log
+
+- Type: decision
+- Phase: idea
+- What: A closed year is read-only, corrections are new bookings, and every change to a booking is logged.
+- Why: User chose it; an audited statement must not change silently.
+- Cost of change: high
+
+## 2026-12-19 Cash box as an account type
+
+- Type: decision
+- Phase: idea
+- What: An account can be a cash box with manual bookings and a manual opening balance.
+- Why: User confirmed the club handles cash.
+- Cost of change: low
+
+## 2026-12-19 Stack must be PHP or JavaScript, not Python
+
+- Type: decision
+- Phase: spec
+- What: The Python/Django proposal is rejected; the stack is chosen from PHP and JavaScript.
+- Why: User: "Python is not my preferred language. I am more at home in PHP and JavaScript."
+- Cost of change: high
+- Replaces: 2026-12-19 No stack requirements from the user
+
+## 2026-12-19 Modules are installed on the server and switched in the interface
+
+- Type: decision
+- Phase: spec
+- What: A module is installed on the server with a command and a restart, then switched on and off in the interface; no upload of modules in the interface.
+- Why: User agreed; an upload needs a restart too and is a security risk.
+- Cost of change: medium
+
+## 2026-12-19 Import formats of milestone 1: camt.053 XML and PayPal CSV
+
+- Type: decision
+- Phase: spec
+- What: Milestone 1 reads the banks' camt.053 XML and the PayPal activity CSV; other formats come later as extensions.
+- Why: User confirmed all three bank accounts offer the XML format; only it carries a unique id per booking and the balance.
+- Cost of change: low
+
+## 2026-12-19 Euro only, administrator login by password
+
+- Type: decision
+- Phase: spec
+- What: Amounts are in euro only; the administrator logs in with a password, a second factor comes with the login module.
+- Why: User agreed to both recommendations.
+- Cost of change: high
+
+## 2026-12-19 Repository in the GitHub organisation webcodingcat
+
+- Type: decision
+- Phase: spec
+- What: The repository is `webcodingcat/vereinshafen` on GitHub; Claude may create it. Docker Desktop still has to be installed by the user.
+- Why: User said so.
+- Cost of change: low
+
+## 2026-12-19 Background work is driven by a cron job
+
+- Type: decision
+- Phase: spec
+- What: Queued and scheduled work (mail) is processed by a command that cron calls every minute, in every kind of installation; no permanently running worker is required.
+- Why: User prefers the cron job: "I think all big PHP applications do it that way."
+- Cost of change: low
+
+## 2026-12-19 PostgreSQL and MariaDB are supported
+
+- Type: decision
+- Phase: spec
+- What: PostgreSQL and MariaDB are tested and supported; the Docker package ships PostgreSQL; MySQL is not promised; SQLite is not supported.
+- Why: User chose it: many hosters offer only MariaDB and the ORM evens out the differences; Claude's earlier cost estimate was too high.
+- Cost of change: high
+- Replaces: 2026-12-19 PostgreSQL only, euro only, administrator login by password
+
+## 2026-12-19 Stack: PHP with Symfony LTS
+
+- Type: decision
+- Phase: spec
+- What: The application is built with PHP and the Symfony long-term-support line, server-rendered Twig pages with Symfony UX, modules as Composer packages (bundles); details in `decisions/design-draft.md` and `decisions/stack-research-php.md`.
+- Why: User knows Symfony and chose it; the LTS has security fixes to November 2029; the advantages of Laravel became small once cron drives background work.
+- Cost of change: high
+
+## 2026-12-19 Design draft confirmed by the user
+
+- Type: approval
+- Phase: spec
+- What: The user confirmed the second design draft with Symfony ("Symfony, fits"): components, 84 requirements with test levels, eleven phases, PostgreSQL and MariaDB, cron, module table rules.
+- Why: Ends the Design discussion; Elaboration finishes and checks the documents.
+- Cost of change: medium
+
+## 2026-12-19 Versions of the stack
+
+- Type: decision
+- Phase: spec
+- What: Code requires PHP 8.4 or higher and the image is built on PHP 8.5; Symfony 7.4 LTS, Doctrine ORM 3.8 and DBAL 4.6, Symfony UX 3.9 with AssetMapper, PostgreSQL 19 in the Docker package, MariaDB 12.3 LTS, PHPUnit 13, PHPStan 2, Playwright 1.66, VitePress 1.6.
+- Why: Newest stable or long-term-support versions per `decisions/stack-research-symfony.md`; PHP 8.6 is held back because doctrine/dbal 4.6 does not test against it yet. Rejected: Laravel 13 (no LTS, the user knows Symfony), Python with Django (the user's language is PHP), a TypeScript backend (build step for module authors).
+- Cost of change: medium
+
+## 2026-12-19 Interface library is Tabler, copied into the repository
+
+- Type: decision
+- Phase: spec
+- What: The interface uses Tabler 1.8 (Bootstrap 5 based, MIT) and Tabler Icons as SVG, vendored without Tabler's `dist/libs`; light and dark mode follow the system.
+- Why: Prebuilt classes work in third-party modules without a Node build; it has the admin layout, dark mode and a current release. Rejected: Bootstrap alone (no admin layout), Pico and Bulma (no recent release, no admin layout), Tailwind (needs a build that scans module templates).
+- Cost of change: medium
+
+## 2026-12-19 Runtime: FrankenPHP in Docker, PHP-FPM on bare metal
+
+- Type: decision
+- Phase: spec
+- What: The Docker image runs FrankenPHP in classic mode with a second service of the same image for cron; the guide for bare metal uses PHP-FPM behind nginx or Apache and one crontab line.
+- Why: One image with web server and PHP is the simplest Docker package and brings automatic HTTPS for the later website builder; worker mode is avoided because modules are switched at runtime. Rejected: PHP-FPM plus a web server container in Docker (two images to maintain).
+- Cost of change: low
+
+## 2026-12-19 Modules are Composer packages found by their type
+
+- Type: decision
+- Phase: spec
+- What: A module is a Composer package of type `vereinshafen-module` with a manifest class and one bundle; which modules are on is kept in `modules.json` in the data directory; URLs are `/<module id>/...`, the core owns `/setup`, `/login`, `/logout`, `/` and `/system/...`.
+- Why: Follows the user's decision that modules are installed on the server and switched in the interface; Composer brings the module's own dependencies; the state file is readable before the database is.
+- Cost of change: high
+
+## 2026-12-19 Money is stored as integer cents
+
+- Type: decision
+- Phase: spec
+- What: Amounts are signed integers in cents in the database and in code; a booking consists of parts that carry area and category and add up to its amount; transfers are bookings of their own kind.
+- Why: Integers behave the same on PostgreSQL and MariaDB and never round; parts implement the user's decision that a booking can be split.
+- Cost of change: high
+
+## 2026-12-19 Backup is one archive in a database-neutral form
+
+- Type: decision
+- Phase: spec
+- What: The backup command writes one `.tar.gz` with a manifest, every table as one row per line and the data directory; restore needs an empty installation of the same or a newer version, on either supported database.
+- Why: Needs no dump programs in the image, whose versions must match the database server (PostgreSQL 19 has no client package in the base images yet). Rejected: `pg_dump` and `mariadb-dump`, as the research recommended, for that version coupling.
+- Cost of change: high
+
+## 2026-12-19 Assumptions of the specification
+
+- Type: assumption
+- Phase: spec
+- What: The statement counts a booking in the year of its booking date; table files are `.xlsx`; mail templates replace `{{placeholders}}` as plain text without logic; the modules of this repository ship in the image switched off; the user guide is German like the interface while operation guide and developer handbook are English; the interface addresses the user informally ("du"); the first release is `v0.1.0`; a fresh installation can be claimed by whoever opens the setup page first.
+- Why: Claude chose the simplest form that fits the requirements; none was asked.
+- Cost of change: low
+
+## 2026-12-19 Imported bookings are recognised by the bank reference
+
+- Type: decision
+- Phase: spec
+- What: A booking read from camt.053 is identified per account by `ref:` plus the bank's entry reference (`AcctSvcrRef`), or without a usable reference by `h:` plus a hash of date, amount, counterparty account, counterparty name and purpose, with a counter for identical entries of one day; PayPal rows by their transaction code.
+- Why: Only this key keeps a second upload from creating duplicates; the exact rule is in ARCHITECTURE.md. A later change would duplicate bookings already stored.
+- Cost of change: high
+
+## 2026-12-19 Repository is public from the start
+
+- Type: decision
+- Phase: spec
+- What: Claude creates `webcodingcat/vereinshafen` on GitHub as a public repository right away.
+- Why: User: "You can set it public directly. I approve that."
+- Cost of change: low
+
+## 2026-12-19 Package versions are bounded at the major version
+
+- Type: decision
+- Phase: spec
+- What: Every dependency is required with a caret constraint, so newer minor and patch versions can be used and only a new major needs a change.
+- Why: User: it must be possible to use newer versions of all packages; the limit should be the major version.
+- Cost of change: low
+
+## 2026-12-19 Mockups of the interface before Build
+
+- Type: decision
+- Phase: spec
+- What: Static mockups of the main pages in `.project/mockups/` are shown to the user and agreed before the approval; UI-SPEC.md follows what is agreed.
+- Why: User wants to be on the right track with the interface from the start.
+- Cost of change: low
+
+## 2026-12-19 Tables change through Doctrine Migrations per owner
+
+- Type: decision
+- Phase: spec
+- What: A module brings only its own tables (prefix of its id) and must not change those of the core or of other modules; core and modules change their tables with Doctrine Migrations, each owner with its own migrations and version table, written database-neutral and guarded so an interrupted run can be repeated; the core refuses a migration that touches a foreign table.
+- Why: User: "If Doctrine already offers migrations, why don't we use them?" and chose them over the own comparison; the user's earlier rules (own tables only, repeatable) stay.
+- Cost of change: high
+- Replaces: 2026-12-19 Modules own their tables and install by comparing the schema; 2026-12-19 Tables follow a schema step instead of migrations
+
+## 2026-12-19 Look of the interface agreed from the mockups
+
+- Type: approval
+- Phase: spec
+- What: The user agreed the Tabler mockups in `.project/mockups/` ("fits"); they are the reference of UI-SPEC.md, including stacked rows on phones, a plain file field and numbers as links in the statement.
+- Why: The user wanted mockups before Build to be on the right track from the start.
+- Cost of change: medium
+
+## 2026-12-19 Two ways to add a third-party module in Docker
+
+- Type: decision
+- Phase: spec
+- What: The operator chooses: install by server command into the unchanged official image, with the package list in the data volume and an automatic reinstall when a fresh container starts, or a derived image built with the module; both are documented and supported.
+- Why: User: a derived image alone prevents automatic image updates; "we should give the operator the choice between option A and option C". Rejected: a module folder of unpacked archives in the volume (modules could not bring Composer dependencies).
+- Cost of change: medium
+
+## 2026-12-19 The import reads ZIP archives of statement files
+
+- Type: decision
+- Phase: spec
+- What: An uploaded ZIP is unpacked and all statement files in it are read as one import (IMP-12).
+- Why: User checked with a Sparkasse account: the CAMT V8 export arrives as a ZIP.
+- Cost of change: low
+
+## 2026-12-19 Specification approved by the user
+
+- Type: approval
+- Phase: spec
+- What: The user approved what is built for milestone 1 ("I approve it like this"): 86 requirements in eleven phases, the stack, the components, the documentation and all decisions with high cost of change recorded above.
+- Why: Ends Elaboration; the setup and Build follow.
+- Cost of change: high
+
+## 2026-12-19 Phase 09 waits for the sample exports
+
+- Type: decision
+- Phase: spec
+- What: Phase 09 (import) is not started before a real CAMT V8 ZIP and a PayPal activity download lie in `samples/private/`; the user is reminded before it, and the build stops there until they exist.
+- Why: User: "Remind me before phase 09 (preferably blocking) about the sample data."
+- Cost of change: low

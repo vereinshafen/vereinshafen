@@ -1,0 +1,570 @@
+# ARCHITECTURE: Vereinshafen
+
+<!-- What other components build on: components, interfaces and their
+     meaning, data schema, formats, flows. How a component works inside
+     (timeouts, step orders, retries, workarounds) goes into code comments.
+     Every phase reads this file. -->
+
+## Overview
+
+Vereinshafen is one Symfony application. The **core** provides login,
+areas, roles and rights, mail, background work, file storage, backup, the
+interface frame and the module manager. Everything else is a **module**: a
+Composer package that contains one Symfony bundle and a manifest. An
+**extension** is a module that requires other modules. Modules talk to the
+core through the interfaces below and to each other only through the
+published interfaces and events of the modules they require. Pages are
+rendered on the server with Twig; Turbo and Live Components make them react
+without full reloads. Long work is queued in the database and processed by
+a command that cron calls every minute.
+
+## Conventions all components share
+
+- **Names.** Core namespace `Vereinshafen\Core\` in `src/`. A module has an
+  id (`[a-z][a-z0-9_]*`, third parties prefix it with their vendor name),
+  the namespace `Vereinshafen\<Name>\` for modules of this repository, a
+  bundle class, and lives in `modules/<id>/` of this repository as a
+  Composer package of type `vereinshafen-module`.
+- **Tables.** Every table name starts with the owner's prefix: `core_` for
+  the core, `<module id>_` for a module. A module declares its tables as
+  Doctrine entities in its own bundle. A foreign key from an own table to a
+  table of the core or of a required module is allowed; nothing else may
+  touch a foreign table; a database view in the own prefix may read
+  tables of the core and of required modules. The id `core` is reserved, and an id must not begin with another
+  module's id followed by `_`.
+  Rows of `core_area` are never deleted (archived only), so modules
+  reference them freely.
+- **Portable schema.** Only Doctrine types that behave the same on
+  PostgreSQL and MariaDB: integer and bigint keys, `string`, `text`,
+  `boolean`, `date_immutable`, `datetime_immutable` (UTC), `json` only for
+  data that is never filtered or sorted in SQL. No native SQL in modules;
+  case-insensitive search goes through the list component of the core.
+- **Money.** Euro only, stored as a signed integer number of cents
+  (`bigint`), in PHP as `int`. The value object
+  `Vereinshafen\Core\Money\Euro` parses and formats German notation
+  (`1.234,56 €`). No floats anywhere.
+- **Dates.** Calendar dates are `date_immutable` without a time zone;
+  timestamps are stored in UTC and shown in `Europe/Berlin`.
+- **Texts.** Every text of the interface is a translation key in the
+  domain of its owner (`core`, or the module id), with a German file
+  `translations/<domain>.de.yaml`. The default locale is `de`.
+- **URLs.** `/setup`, `/login`, `/logout`, `/` (dashboard) and
+  `/system/...` belong to the core; a module owns `/<module id with
+  dashes>/...` and names its routes `<module id>_...`. Nothing assumes that
+  the installation answers on one host name only.
+- **Separation.** What decides and computes is a plain PHP service that
+  takes and returns typed values (no request, no session, no template);
+  controllers and Live Components only read input, call a service and
+  render. Parsers are functions from file content to value objects.
+
+## Components
+
+### Core: kernel and module manager
+
+- Purpose: finds installed modules, loads the switched-on ones, keeps their
+  tables in step, protects the application from a broken module.
+- Interface:
+  - A module is found when its Composer package has the type
+    `vereinshafen-module` and names its manifest class in
+    `extra.vereinshafen.module`. The manifest implements
+    `Vereinshafen\Core\Module\ModuleInterface`:
+    - `id(): string`, `name(): string` (translation key),
+      `version(): string`, `bundle(): class-string`
+    - `requires(): list<string>` ids of modules that must be switched on
+    - `optional(): list<string>` ids of modules it uses when they are on;
+      the kernel loads those first, and the bundle registers the
+      services concerned only when the id is in the container parameter
+      `vereinshafen.modules.enabled`
+    - `rights(): list<Right>` with `Right(key, labelKey, areaScoped)`
+    - `mailTemplates(): list<MailTemplateDefinition>`
+    Menu entries, slot contributions, scheduled tasks, list definitions,
+    server commands and import formats are ordinary tagged services of the
+    bundle (interfaces below). Templates (`@<Bundle>/...`) and
+    translations follow the Symfony bundle layout; the kernel imports
+    `config/routes.yaml` of every loaded module under its URL prefix; the
+    entities of a module are in `src/Entity/` of its package and the
+    bundle registers their mapping. A module may ship Stimulus
+    controllers in `assets/controllers/` and CSS in `assets/`; it uses
+    the JavaScript packages of the core and cannot add its own; it never
+    edits files of the application. The core registers the asset and
+    controller paths of all installed modules, switched on or not, and
+    `vereinshafen:update` compiles them, so switching a module needs no
+    asset step. The layout links the CSS of the switched-on modules.
+  - State file `<data dir>/modules.json`: per module id `enabled`,
+    `faulty` (message or null), `installedVersion`; and the list
+    `packages` of the Composer packages the operator installed by
+    command, each with its version constraint and, when it is not on
+    Packagist, its repository URL. The kernel reads it
+    before the container is built and loads only bundles of enabled,
+    non-faulty modules; the cache directory name contains a hash of the
+    application version, the installed version of every module and that
+    list, so a switch or an update takes effect with the next request
+    without a manual cache clear. Sessions, rate limits and the
+    application cache live in a fixed directory (`var/share`), so a switch
+    logs nobody out. The data directory is shared by the web and the cron
+    service.
+  - `ModuleManager` (service): `all(): list<ModuleStatus>`,
+    `enable(id)`, `disable(id)`. `enable` refuses when a required module
+    is off (MOD-03), runs the schema step and a trial start of the
+    application with the new set in a separate process; when that fails,
+    the module is marked faulty with the message and stays off (MOD-05).
+    The trial builds the container and routes, checks the mappings and
+    the syntax of the module's templates; an error that only shows when a
+    page runs is not found by it, safe mode is the way out then.
+    `disable` refuses while an enabled module requires it.
+  - Server commands: `vereinshafen:module:list`,
+    `vereinshafen:module:install <package>[:<constraint>]
+    [--repository=<url>]` (records the package in `modules.json`, runs
+    `composer require` for it, then schema step and assets; for a
+    package that is already present only the last two),
+    `vereinshafen:module:enable <id>`, `vereinshafen:module:disable <id>`
+    (the `vereinshafen:module:*` commands start the application without
+    any module and work on `modules.json` alone, the way out when a
+    module crashes the application), `vereinshafen:update` (schema step for the core and
+    every installed module, assets; run by the container at every start
+    and by hand after an update on bare metal). The environment variable
+    `VEREINSHAFEN_SAFE_MODE=1` starts without any module.
+  - Schema step, `MigrationRunner::migrate(owner)`: runs the pending
+    Doctrine Migrations of one owner (the core or a module). The
+    migrations of an owner are the classes in `migrations/` of its
+    package (namespace `<owner namespace>\Migrations`); what has run is
+    recorded per owner in the table `<prefix>_migration_versions`. A
+    migration extends `Vereinshafen\Core\Schema\OwnedMigration`, changes
+    tables only through Doctrine's schema object (database-neutral, no
+    raw SQL for the structure), is not wrapped in a transaction, and
+    asks before every change whether it is already there (helpers
+    `ensureTable`, `ensureColumn`, `ensureIndex`, `ensureForeignKey`,
+    `dropTableIfExists`, `dropColumnIfExists`), so a run that was
+    interrupted can be repeated (MOD-09). Before a migration is executed
+    the runner compares the schema before and after it and refuses the
+    migration when a table without the owner's prefix would be created,
+    changed or dropped (MOD-08). `addSql()` is refused in `up()` and
+    `down()`, because the check cannot see it; data is moved in
+    `postUp()` through the connection. Foreign keys and indexes are named
+    explicitly. The helpers use the schema methods of DBAL 4 and are the
+    one place to adapt for DBAL 5. The migration classes are plain PHP in the package, so
+    the step also works for a module that is switched off. The test
+    helper `SchemaContractTestCase` of the core checks for a module that
+    its migrations produce exactly the tables its entities declare, on
+    both databases, leaving out the `*_migration_versions` tables.
+- Depends on: nothing.
+
+### Core: accounts, areas, roles and rights
+
+- Purpose: who is logged in and what they may do where.
+- Interface:
+  - `core_admin` holds exactly one administrator (username, e-mail,
+    password hash). The administrator has every right everywhere. The
+    hashing algorithm is the configurable Symfony password hasher.
+  - `Principal`: `key(): string` (`admin`, later `member:<id>`),
+    `displayName(): string`, `isAdministrator(): bool`. Further account
+    kinds come from services implementing `AccountProviderInterface`
+    (`loadByLogin(string): ?Principal`, `loadByKey(string): ?Principal`);
+    the core ships only the administrator provider.
+  - Tables: `core_area(id, name, archived_at)`, `core_role(id, name)`,
+    `core_role_right(role_id, right_key)`,
+    `core_role_grant(id, role_id, principal_key, area_id NULL)`; a grant
+    without area holds everywhere.
+  - `AreaRepository`: `active(): list<Area>`, `get(id): Area`.
+  - `AccessControl`: `allows(Principal, string $right, ?int $areaId): bool`
+    (with `null`: the right is held in at least one area or everywhere),
+    `areasFor(Principal, string $right): AreaSelection` (`all` or a list
+    of ids), `rolesOf(Principal): list<Role>`. In controllers and
+    templates the same check is `is_granted('<right>', $areaOrNull)`
+    through one voter. A right of a module that is switched off does not
+    exist.
+  - Login with a rate limit per user name and address (AUTH-02); every
+    route requires a login unless it is `/login`, `/setup` or carries the
+    route option `public: true`, which a module sets for pages meant for
+    everyone (AUTH-03). `/setup` exists only while `core_admin` is
+    empty.
+- Depends on: kernel.
+
+### Core: settings and configuration
+
+- Purpose: environment variables for what the installation needs to start,
+  stored settings for what the administrator changes in the interface.
+- Interface:
+  - Environment: `DATABASE_URL`, `APP_SECRET`, `APP_URL`,
+    `VEREINSHAFEN_DATA_DIR` (default `var/data`), `TRUSTED_PROXIES`
+    (optional), `VEREINSHAFEN_SAFE_MODE` (optional). The start checks them
+    and stops with a message naming the variable (OPS-03).
+  - `Settings`: `get(string $key, mixed $default)`, `set(key, value)`,
+    table `core_setting(key, value json, secret bool)`. Values marked
+    secret (the SMTP password) are encrypted with a key derived from
+    `APP_SECRET` (libsodium secretbox).
+- Depends on: kernel.
+
+### Core: mail
+
+- Purpose: every mail of the application leaves through one outbox.
+- Interface:
+  - SMTP settings are stored settings (`mail.host`, `mail.port`,
+    `mail.encryption`, `mail.user`, `mail.password`, `mail.from_address`,
+    `mail.from_name`).
+  - `MailTemplateDefinition(key, subjectFile, bodyFile, placeholders)`;
+    the administrator's edited version is in
+    `core_mail_template(key, subject, body)`. Placeholders are written
+    `{{name}}` and replaced as plain text; a template contains no logic.
+  - `MailService`: `sendTemplate(string $key, MailAddress $to, array
+    $values, ?string $reference): int` and `send(MailAddress $to, string
+    $subject, string $textBody, ?string $reference): int`. Both write a
+    row to `core_mail_message(id, recipient, subject, body, state queued |
+    sending | sent | failed, error, attempts, reference, created_at,
+    claimed_at, sent_at)` and queue the sending; they return the row id.
+    A row is sent at most once: the handler sets it to `sending` in a
+    committed step before it talks to the server. A row that stays in
+    `sending` because the process died is listed with the failed ones;
+    `retry(int $id)` queues a failed or stuck one again.
+  - Event `MailStateChanged(id, reference, state)`.
+- Depends on: settings, background work.
+
+### Core: background work
+
+- Purpose: queued and scheduled work without a permanent process.
+- Interface:
+  - Symfony Messenger with one transport `async` on the database (table
+    `core_messenger_messages`, created by a migration of the core,
+    part of the backup) and a failure
+    transport; modules dispatch their own message classes on the
+    default bus.
+  - `ScheduledTaskInterface`: `key(): string`, `isDue(DateTimeImmutable
+    $now, ?DateTimeImmutable $lastRun): bool`, `run(): void`; last runs in
+    `core_task_run(key, last_run_at)`.
+  - `vereinshafen:cron`: takes a file lock (a second call ends at once),
+    runs the due tasks, then processes queued messages until the queue is
+    empty, for at most 50 seconds.
+    Cron calls it every minute; in Docker a second service of the same
+    image does. Nothing is lost by a restart because every message stays
+    in the database until it is handled (OPS-07).
+- Depends on: kernel.
+
+### Core: file storage and backup
+
+- Purpose: uploaded files outside the web root, and one archive that
+  restores an installation.
+- Interface:
+  - `FileStorage`: `store(string $owner, UploadedFile|string $source):
+    StoredFile` (`id`, `owner`, `originalName`, `mimeType`, `size`,
+    `sha256`), `open(int $id): stream`, `delete(int $id)`; table
+    `core_file`; content under `<data dir>/files/<owner>/`. The storage
+    never serves a file itself; the owning module delivers it after its
+    own rights check.
+  - `vereinshafen:backup:create [--output=<path>]` writes one `.tar.gz`
+    with `manifest.json` (format version, application version, module
+    versions, database platform), the database content and the data
+    directory (files and `modules.json`).
+    `vereinshafen:backup:restore <file>` loads it into an installation
+    that is empty (tables may exist, but no administrator has been set
+    up) and refuses otherwise. The database content is
+    written by the application itself, table by table in a
+    database-neutral form (`db/<table>.jsonl`, one row per line; column
+    types from the entity mappings, dates as `Y-m-d`, timestamps as
+    `Y-m-d H:i:s` in UTC, 64-bit integers as strings), so the image needs
+    no dump programs and a backup also restores on the other supported
+    database. Restore runs the migrations of the core and of all installed modules,
+    loads the tables in the order of their foreign keys, fills columns
+    that reference their own table in a second pass and sets the id
+    counters behind the highest id.
+  - `vereinshafen:admin:reset-password` (OPS-04).
+- Depends on: kernel, module manager (order of tables).
+
+### Core: interface frame
+
+- Purpose: the common look and the places modules plug into.
+- Interface:
+  - Base layout `@Core/layout.html.twig` with the blocks `title`,
+    `stylesheets`, `actions`, `content`; modules extend it and use the building blocks of
+    UI-SPEC.md as Twig components (`Core:Button`, `Core:Card`, ...).
+  - `MenuContributorInterface::items(): iterable<MenuItem>` with
+    `MenuItem(labelKey, domain, route, icon, section, order, right)`; an
+    entry shows only when the principal holds the right.
+  - Slots: a template marks a place with `{{ slot('<name>', context) }}`;
+    services implementing `SlotContributorInterface` (`slots():
+    list<string>`, `render(string $slot, array $context): string`) add
+    sections and actions there. A module documents its slot names and
+    their context. Fields are added to a form of another module with a
+    Symfony form type extension; the owning module dispatches a
+    documented event when the record is saved or deleted, and the
+    extension stores its own data in its own table (MOD-06). The core's
+    own slot is `core.dashboard`.
+  - Lists (UI-03): `ListDefinition` (columns, which are searchable and
+    sortable, filters, default order, row link) plus a Doctrine query
+    builder are rendered by the Live Component `Core:DataList` with
+    search, sorting and paging of 25 rows; `ListExporter` writes the same
+    definition as an `.xlsx` file.
+  - `PdfRenderer::render(string $template, array $context): string` and
+    `SpreadsheetWriter` wrap Dompdf and OpenSpout for all modules.
+- Depends on: accounts and rights.
+
+### Module: members (`members`)
+
+- Purpose: the members of the club.
+- Interface:
+  - Tables: `members_member(id, first_name, last_name, nickname, street,
+    postal_code, city, country, email, joined_on, left_on, status_id,
+    rank_id)`, `members_status(id, name, position)`, `members_rank(id,
+    name, fee_kind reduced | normal, fee_interval yearly | monthly,
+    fee_cents)`, `members_field(id, key, label, type text | number | date
+    | boolean | choice, options json, position, in_list)`,
+    `members_field_value(member_id, field_id, value)`.
+  - `MemberDirectory`: `get(int $id): MemberView`, `find(MemberFilter):
+    iterable<MemberView>` with `MemberFilter(statusIds, rankIds,
+    includeLeft, search)`; `MemberView` carries the fixed fields, status
+    and rank names and the custom values.
+  - Events: `MemberSaved(id)`, `MemberDeleted(id)`. Deleting removes the
+    row and its values (MEM-07).
+  - Slots: `members.member.detail` (context `member`),
+    `members.member.actions`, `members.list.actions`; form type
+    `MemberType` is open to type extensions.
+  - Rights: `members.read`, `members.write` (not area-scoped).
+- Depends on: core.
+
+### Extension: mass mail (`mass_mail`, requires `members`)
+
+- Purpose: one mail to all members or a selection.
+- Interface:
+  - Tables: `mass_mail_mailing(id, subject, body, filter json, state
+    draft | sending | done, created_at, created_by)`,
+    `mass_mail_recipient(id, mailing_id, member_id NULL, name, email,
+    state queued | sent | failed | no_address, mail_message_id NULL)`
+    with a unique key on `(mailing_id, member_id)`, which makes "exactly
+    once" a property of the data (MASS-02).
+  - Placeholders `{{name}}`, `{{first_name}}`, `{{nickname}}`.
+  - Sends through `MailService::send` with the reference
+    `mass_mail:<recipient id>` and follows `MailStateChanged`. On
+    `MemberDeleted` the recipient rows of that member lose name and
+    address.
+  - Right: `mass_mail.send`.
+- Depends on: core, members.
+
+### Module: finances (`finance`)
+
+- Purpose: accounts, bookings, receipts and the income surplus statement.
+- Interface:
+  - Tables:
+    - `finance_account(id, name, kind bank | paypal | cash, area_id,
+      identifier NULL (IBAN or PayPal address), opening_balance_cents,
+      opening_date, archived_at)`
+    - `finance_category(id, name, kind income | expense, sphere NULL,
+      position, archived_at)`; `sphere` is one of `ideal`, `asset`,
+      `purpose`, `commercial` and only used when the setting
+      `finance.spheres` is on.
+    - `finance_booking(id, account_id NULL, kind regular | transfer |
+      area_transfer, booked_on, value_on NULL, amount_cents, counterparty,
+      counterparty_account, purpose, external_id NULL, intake_id NULL,
+      transfer_partner_id NULL, created_at)` with a unique key on
+      `(account_id, external_id)`.
+    - `finance_booking_part(id, booking_id, area_id, category_id NULL,
+      amount_cents, note)`. Every booking has at least one part and the
+      parts add up to `amount_cents`. A new booking gets one part with the
+      area of its account (FIN-04). Parts of a `transfer` have no
+      category. An `area_transfer` has no account, the amount 0 and two
+      parts with opposite signs (FIN-07).
+    - `finance_receipt(id, booking_id, file_id)`,
+      `finance_closed_year(year, closed_at, closed_by)`,
+      `finance_booking_log(id, booking_id, at, principal_key, action,
+      before json, after json)`,
+      `finance_intake(id, account_id, source, file_name, created_at,
+      created_by, closing_balance_cents NULL, closing_date NULL)`.
+  - `BookingService`: `create`, `update`, `split(bookingId,
+    list<PartInput>)`, `markTransfer(bookingId, ?partnerBookingId)`,
+    `createAreaTransfer(date, fromAreaId, toAreaId, cents, purpose)`,
+    `attachReceipt`, `removeReceipt`. Every write checks the right
+    `finance.book` for the area of the account and of every part, refuses
+    a booking dated in a closed year (FIN-12) and writes the log
+    (FIN-13).
+  - `BookingIntake` (what every import path uses): `preview(int
+    $accountId, iterable<IncomingBooking>): IntakePreview` (lists `new`,
+    `known`, `invalid` with a reason) and `commit(int $accountId, string
+    $source, string $fileName, IntakePreview, ?StatementBalance): int`.
+    `IncomingBooking(externalId, bookedOn, valueOn, amountCents,
+    counterparty, counterpartyAccount, purpose, parts:
+    list<IncomingPart(amountCents, categoryHint)>)`. A booking is known
+    when the account already has its `externalId` (IMP-03).
+  - `BalanceService::balance(int $accountId, DateTimeImmutable $on): int`
+    (opening balance plus all bookings of the account up to that day) and
+    `compare(int $intakeId): BalanceCheck` (FIN-11).
+  - `StatementCalculator::compute(StatementQuery(from, to, AreaSelection)):
+    Statement`. It counts parts of regular bookings by `booked_on`:
+    per category the sum, income, expenses, surplus, the parts without
+    category as an own line with a warning (EUR-04), grouped by sphere
+    when the switch is on (EUR-03). The transfers section sums the parts
+    of `transfer` and `area_transfer` bookings in the selected areas; it
+    is zero when both sides lie inside the selection (EUR-02). Every line
+    carries the filter that lists its bookings (EUR-07).
+  - Events: `BookingSaved(id)`, `BookingsImported(intakeId)`.
+  - Slots: `finance.booking.detail`, `finance.account.actions` (where an
+    import path places its button), `finance.statement.actions`.
+  - Rights: `finance.read`, `finance.book` (area-scoped),
+    `finance.close`, `finance.configure`. Receipts are delivered by a
+    controller of this module after `finance.read` for an area of the
+    booking (FIN-09).
+- Depends on: core.
+
+### Extension: file import (`finance_import`, requires `finance`)
+
+- Purpose: reads exported account statements into the intake.
+- Interface:
+  - `FileFormatInterface` (tagged service): `key(): string`, `label():
+    string`, `recognises(string $fileName, string $head): bool`,
+    `parse(string $path): ParsedStatement` with
+    `ParsedStatement(accountIdentifier NULL, bookings:
+    list<IncomingBooking>, unreadable: list<UnreadableEntry(position,
+    reason)>, closing: ?StatementBalance)`. A further format is another
+    extension that requires this one and registers such a service
+    (IMP-06).
+  - Shipped formats: `camt053` (through genkgo/camt; closing balance
+    from the balance of type `CLBD`; the booking date is the calendar
+    date as the file states it, never converted to UTC; a file that fails
+    the schema validation is read without it). Its external id is `ref:` plus
+    `Ntry/AcctSvcrRef`. When that is missing, empty, `NONREF` or
+    `NOTPROVIDED`, it is `h:` plus the first 32 hex characters of the
+    SHA-256 of booking date (`Y-m-d`), signed amount in cents,
+    counterparty account, counterparty name and purpose, the three texts
+    in upper case with all whitespace runs reduced to one space, joined
+    by `|`. When several entries of one booking date in a file get the
+    same id, the second and later ones get the suffix `#2`, `#3` in file
+    order. and `paypal_csv` (German and English column names; the
+    external id is the transaction code; the fee becomes a second part
+    with the category hint `fee`, so the booking amount is the net
+    amount; rows in another currency are reported as unreadable).
+  - Flow: upload for one account, preview from `BookingIntake::preview`,
+    commit. An uploaded `.zip` (the Sparkasse delivers its CAMT export
+    that way) is unpacked in a temporary directory and every file in it
+    is parsed with the format that recognises it; the results are merged
+    into one preview, the closing balance is that of the latest
+    statement, and a file no format recognises is listed as unreadable. A file whose `accountIdentifier` differs from the identifier
+    of the account is refused (IMP-05). The uploaded file is kept in
+    `FileStorage` with the intake.
+  - Uses the right `finance.book`; no tables of its own.
+- Depends on: core, finance.
+
+### Example module (`example`)
+
+- Purpose: proves and documents the module interface; uses every extension
+  point (MOD-07): a table, a right, a menu entry, a page with a list, a
+  mail template, a server command, a scheduled task, a translation, a
+  slot contribution and a form extension on the members module (active
+  only when `members` is on, declared as optional).
+- Interface: none others build on. It is not installed in the released
+  image; the end-to-end test installs it the way the developer handbook
+  describes for third-party modules (MOD-01).
+- Depends on: core.
+
+### Packaging, documentation and test harness
+
+- Purpose: how the application is delivered and checked.
+- Interface:
+  - One Docker image with the application and all modules of this
+    repository; `compose.yaml` with the services `app` (web), `cron`
+    (the same image calling `vereinshafen:cron` every minute) and `db`
+    (PostgreSQL); `compose.mariadb.yaml` swaps the database. A
+    third-party module gets into Docker in one of two ways, the
+    operator chooses. (a) With the unchanged official image:
+    `vereinshafen:module:install` in the running container; because the
+    package list is in the data volume, every fresh container (after an
+    image update, and the `cron` service as well) installs the recorded
+    packages that are missing again before it starts, one package per
+    call with `composer require --update-no-dev --no-scripts --no-audit`
+    (never with `-w` or `-W`, so packages of the image are not changed),
+    using a Composer cache in the data volume. A package that conflicts
+    with the image (exit code 2) is marked faulty; one that cannot be
+    downloaded is left out for this start and tried again at the next;
+    the start goes on either way. Internet access is needed only while
+    the cache does not hold the package. The `cron` service runs the
+    same check before every run, so a module installed in `app` reaches
+    it without a restart. (b) With a derived image that
+    runs `composer require --update-no-dev <package>` at build time; the start then
+    finds the packages present and installs nothing. In both ways the
+    start runs `vereinshafen:update`. The image contains Composer.
+    The image is `dunglas/frankenphp` pinned to its PHP 8.5 tag with the
+    extensions `pdo_pgsql`, `pdo_mysql`, `intl`, `zip`, `bcmath`, `gd`
+    and `PHP_BINARY` set to the command line PHP. Without Docker the
+    same extensions, `mbstring`, `dom`, `sodium` and the function
+    `proc_open` are required.
+  - Release archive: the application with `vendor/` and compiled assets,
+    for installation without Docker.
+  - `docs/` is a VitePress site with the three guides of SPEC.md.
+  - `e2e/` holds the Playwright tests; they run against the Compose
+    installation with a Mailpit service as mail server, once per
+    supported database for OPS-08.
+- Depends on: everything.
+
+## Extension to the target vision
+
+- Self-service for members: an extension of `members` that owns the member
+  accounts (password hash with a configurable algorithm, the switches
+  "member login" and "edit own data") and registers an
+  `AccountProviderInterface`, so members become principals with the key
+  `member:<id>`; roles are granted to that key in the existing tables.
+- Fee reminder: an extension requiring `members` and `finance`; it listens
+  to `BookingsImported`, matches payments with `MemberDirectory`, keeps
+  claims in its own tables, and sends through `MailService` from a
+  `ScheduledTaskInterface`.
+- FinTS and PayPal connection: further extensions that fetch entries on a
+  schedule and hand them to `BookingIntake`, the same way the file import
+  does; credentials go into secret settings.
+- Further file formats (MT940, bank CSV): one `FileFormatInterface` each.
+- Login module: a module with OIDC endpoints under its own routes on
+  league/oauth2-server, reading principals through the account providers
+  and groups through `AccessControl::rolesOf`. LDAP is served by GLAuth
+  (a ready-made server, run as one more container or service) reading
+  database views the module creates in its own prefix; that needs
+  bcrypt hashes, which the configurable hasher of the account extension
+  allows. SCIM is another provider in the same module.
+- Inventory: a module with its own tables, areas from the core, labels as
+  PDF through `PdfRenderer` and a scan page under its own routes.
+- Password manager: a module with its own tables, shared by role and area
+  through `AccessControl`, encrypted with libsodium and a key file in a
+  path named by an environment variable, outside the database and the
+  backup of the database content.
+- Website builder: a module that answers on the host names configured for
+  its websites (routes with a host condition), while the administration
+  stays on `APP_URL`; blocks of other modules are slot contributions.
+- Possible later: several clubs per installation would add a club id to
+  `core_area` and the account tables; the official tax form is a second
+  renderer over `Statement`; an allocation key is a scheduled creator of
+  `area_transfer` bookings; further languages are further translation
+  files. None is ruled out.
+
+## Verified assumptions
+
+Checked on 2026-12-19; details and how to repeat each check are in
+`research/EXPERIMENTS.md` under the entry named.
+
+- E1 A cache directory per module set makes a switch effective without a
+  cache clear: confirmed in the Symfony 7.4 source; needs the fixed
+  shared directory and the versions in the hash.
+- E3 Doctrine Migrations run per owner with a version table of its own,
+  finish after an interruption with guarded changes, and a migration that
+  touches a foreign table is refused before any SQL runs: confirmed by
+  experiment on PostgreSQL 19.0 and MariaDB 12.3.
+- E4 Assets of all installed modules compile once and resolve for any set
+  of switched-on modules: confirmed in the AssetMapper source, when the
+  core registers the paths. The core also imports the route of the Live
+  Components (`/_components`).
+- E5 The database queue hands a message to one worker only and keeps it
+  until handled: confirmed by experiment with two workers on both
+  databases.
+- E6 A backup in the database-neutral form restores from PostgreSQL to
+  MariaDB and back with identical data and working id counters: confirmed
+  by experiment.
+- E7 The stack installs together on PHP 8.5 (needs `bcmath`): confirmed by
+  a real Composer install.
+- E8 FrankenPHP in classic mode serves a Symfony 7.4 application and the
+  same image runs a console command: confirmed by experiment.
+- E9 A child process started from a web request reports a broken module
+  by its exit code: confirmed by experiment.
+- E10 genkgo/camt reads camt.053.001.08 with entry reference and closing
+  balance: confirmed by experiment with the library's test file.
+- E11 Tabler is self-contained and usable at 360 px: confirmed by
+  experiment with Playwright.
+- E13 Recorded module packages are installed again when a fresh
+  container starts, in about two seconds, also offline with a filled
+  cache, without changing packages of the image: confirmed by experiment.
+- E12 A console command runs while a module breaks the container:
+  refuted; therefore the `vereinshafen:module:*` commands start without
+  modules.
+- E2 (superseded) Schema comparison per prefix; still the basis of
+  `SchemaContractTestCase`.

@@ -1,0 +1,128 @@
+# UI-SPEC: Vereinshafen
+
+Binding rules for everything the user sees. Whoever builds user interface
+follows them and invents nothing on top. What is missing here is added before
+it is built.
+
+## Foundation
+
+- Component library or design system: Tabler 1.8 (Bootstrap 5 based) with
+  Tabler Icons 3 (outline, inline SVG). Only Tabler's classes and the Twig
+  components of the core are used; no utility CSS framework, no own CSS
+  per module except for what Tabler lacks, and then in one file per
+  module.
+- Reference: the agreed mockups in `.project/mockups/` (see the end of
+  this file).
+
+## Colours
+
+- Tabler's default palette through its CSS variables; nothing is written
+  as a literal colour in a template.
+- Primary (accent, links, primary buttons): `#0f5e9c` (harbour blue)
+- Success `#2fb344`, warning `#f59f00`, error `#d63939`, information
+  `#4299e1` (Tabler defaults)
+- Amounts: income in the success colour, expenses in the text colour with
+  a minus sign, never colour alone.
+- Light and dark mode: both, following the system setting.
+
+## Typography
+
+- Tabler's system font stack, no web font. Body 14 px, small print 12 px,
+  page title 20 px, section title 16 px.
+- Numbers in tables are right-aligned with tabular figures; amounts as
+  `1.234,56 €`, dates as `31.12.2026`.
+
+## Spacing and grid
+
+- Base unit: 4 px, Bootstrap spacing steps 1 to 5 only.
+- Maximum content width `container-xl` (1320 px); breakpoints of
+  Bootstrap. Below `lg` the sidebar collapses behind a menu button.
+
+## Building blocks
+
+Every building block is a Twig component of the core, built once and
+reused everywhere.
+
+- `Core:Button`: variants primary, secondary, danger, link; with optional
+  icon; states default, hover, focus, disabled, loading (spinner, no
+  double submit). One primary button per page.
+- `Core:Card`: titled box for a form or a section.
+- `Core:PageHeader`: title, optional subtitle, actions on the right.
+- `Core:DataList`: table with search field, filters, sortable headers,
+  paging, empty state and optional export; below `md` each row becomes a
+  stacked card, so nothing scrolls sideways.
+- `Core:FormRow`: label, field, help text, error text under the field.
+- `Core:Badge`: status in a word with a colour (for example sent, failed,
+  no receipt).
+- `Core:Alert` and flash messages: success, warning, error, information;
+  shown under the page header.
+- `Core:ConfirmDialog`: modal for everything that deletes or cannot be
+  undone (close a year, delete a member), naming what happens.
+- `Core:EmptyState`: icon, one sentence, the action that fills the page.
+- `Core:Money`, `Core:Date`: the only way amounts and dates are printed.
+- `Core:FileUpload`: plain file field with a hint naming the accepted
+  types.
+
+## Views
+
+- Frame: sidebar on the left with the menu in the sections "Verein"
+  (dashboard and modules) and "System" (areas, roles, modules, mail,
+  settings), top bar with the name of the club and the account menu.
+- Login and setup: one centred card without the frame.
+- List page: page header with the primary action "new", below it one
+  `Core:DataList`.
+- Form page: page header, one or more cards, buttons "Speichern" and
+  "Abbrechen" at the bottom left; errors at the field.
+- Detail page: page header with actions, cards for the sections, slots of
+  extensions as further cards below.
+- Booking split, import preview and mass mail recipients are Live
+  Components that update in place.
+- Statement: selection of period and areas on top, then one table per
+  group with sums; every number is a link to its bookings.
+- Everything else (module list, roles, areas, mail outbox with failed
+  mails, change log of a booking) is a list, form or detail page as
+  above; no view has a layout of its own.
+- Dashboard: cards that modules contribute through the slot
+  `core.dashboard` (for example bookings without category or receipt).
+
+## Behaviour
+
+- Navigation and form submissions go through Turbo; a full reload never
+  happens inside the application. Search and filters react while typing
+  with a delay of 300 ms.
+- Loading: the button that started it shows the spinner; a list dims
+  while it reloads. Empty states use `Core:EmptyState`. Errors of a form
+  stand at the field; an unexpected error shows the error page of the
+  frame with a way back.
+- Keyboard and accessibility: every action reachable by keyboard, visible
+  focus, labels on all fields, icons never without text or `aria-label`,
+  contrast of Tabler's defaults kept.
+- Phone: every page usable at 360 px width without scrolling sideways
+  (UI-02).
+
+## Language of the interface
+
+- German, informal address ("du"), short and factual; buttons are verbs
+  ("Speichern", "Importieren"). Technical terms of club finances in their
+  German form (Einnahmen-Überschuss-Rechnung, Buchung, Beleg, Bereich).
+
+## Agreed mockups
+
+The user agreed the look of the mockups in `.project/mockups/` on
+2026-12-19; they are the reference for layout and markup of the frame,
+lists, forms, the booking, the import preview, the statement, mass mail
+and the module list. Where they differ from the rules above, these
+points hold:
+
+- The frame uses Tabler's combined layout (`data-bs-navbar-position=
+  "combined"` on `<html>`); below `lg` the top bar is hidden and brand,
+  theme toggle and account menu sit in the bar of the sidebar.
+- Dark mode is set with `data-bs-theme` by a small script of the core
+  that follows the system setting.
+- Own CSS of the core beyond Tabler: the primary colour variables and one
+  class for tabular figures.
+- `Core:DataList` below `md` uses Tabler's stacked rows and offers a
+  select for the sort order, because the table head is hidden there.
+- In the statement every number is a link; income stays in the success
+  colour, expenses take the link colour with a minus sign.
+- `Core:FileUpload` is the plain file input with a hint; no drag and drop.

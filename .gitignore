@@ -1,0 +1,30 @@
+# Secrets and local settings
+/.env
+/.env.local
+/.env.local.php
+/.env.*.local
+
+# Real account exports of the user's club; never committed
+/samples/private/
+
+# Working files of one checkout
+/.project/phases/
+/.project/research/experiments/
+/.project/HANDOVER.md
+/.project/FEEDBACK.md
+
+# Dependencies and generated files
+/vendor/
+/var/
+/public/assets/
+/public/bundles/
+/assets/vendor/
+node_modules/
+/docs/.vitepress/dist/
+/docs/.vitepress/cache/
+/.php-cs-fixer.cache
+/.phpunit.cache/
+/phpunit.xml
+/phpstan.neon
+/e2e/test-results/
+/e2e/playwright-report/
