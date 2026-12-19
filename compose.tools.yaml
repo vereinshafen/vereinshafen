@@ -18,13 +18,13 @@ services:
       db:
         condition: service_healthy
 
-  # Database of the fast tests; the CI overrides DATABASE_URL per database.
+  # Database of the fast tests (the test environment appends _test to the name in DATABASE_URL); the CI overrides DATABASE_URL per database.
   db:
     image: postgres:19
     environment:
       POSTGRES_USER: vereinshafen
       POSTGRES_PASSWORD: vereinshafen
-      POSTGRES_DB: vereinshafen
+      POSTGRES_DB: vereinshafen_test
     volumes:
       - tools-db:/var/lib/postgresql
     healthcheck:

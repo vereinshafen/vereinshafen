@@ -88,9 +88,9 @@ jobs:
       - name: Select the database
         run: |
           if [ "${{ matrix.database }}" = "mariadb" ]; then
-            echo 'DATABASE_URL=mysql://vereinshafen:vereinshafen@127.0.0.1:3306/vereinshafen_test?serverVersion=12.3.0-MariaDB&charset=utf8mb4' >> "$GITHUB_ENV"
+            echo 'DATABASE_URL=mysql://vereinshafen:vereinshafen@127.0.0.1:3306/vereinshafen?serverVersion=12.3.0-MariaDB&charset=utf8mb4' >> "$GITHUB_ENV"
           else
-            echo 'DATABASE_URL=postgresql://vereinshafen:vereinshafen@127.0.0.1:5432/vereinshafen_test?serverVersion=19&charset=utf8' >> "$GITHUB_ENV"
+            echo 'DATABASE_URL=postgresql://vereinshafen:vereinshafen@127.0.0.1:5432/vereinshafen?serverVersion=19&charset=utf8' >> "$GITHUB_ENV"
           fi
       - run: composer install --no-interaction --no-progress
       - run: bin/phpunit
