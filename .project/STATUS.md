@@ -12,6 +12,7 @@ STATUS: IN_PROGRESS
 - Last done: 01 A fresh 'docker compose up' (PostgreSQL or MariaDB) leads to the setup page; the administrator is created once, logs in and out, and the browser tests run locally with 'sh e2e/run.sh'.
 - Next: 02 Core
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
+- After phase 02, before the next phase starts (asked by the user on 2026-12-19): the work moves into a checkout inside WSL2, where the user has set up `gh` and `claude` (container runs are slow on the bind-mounted Windows folder; no measurement first). The folder is copied (`rsync` from `/mnt/c/...`), not necessarily committed first; `vendor/`, `node_modules/` and `var/` are left out and installed anew, and the file modes are checked afterwards (files copied from the Windows drive all arrive as executable, which git would show as changes). Then the conventions and documentation rework queued in FEEDBACK.md.
 
 ## Open manual checks
 
@@ -30,21 +31,7 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q2 (feedback): By which rule are the folders under `src/` and `templates/` ordered?
-  - Context: today mixed; `src/Setup/`, `src/Security/`, `src/Settings/` are by topic, while `src/Controller/` holds the dashboard and login controllers, and `LoginController` renders `templates/security/login.html.twig`. The user finds this confusing and wants one rule for code and templates.
-  - Options: 1. By topic (`src/Login/LoginController.php`, `templates/login/`), no `src/Controller/` 2. By kind as in the Symfony documentation (`src/Controller/`, `src/Form/`, `src/Entity/`), templates per controller
-  - Recommendation: 1, because phases 01 and 02 mostly build that way already.
-  - In clarification: decisions/code-conventions.md
-- Q3 (feedback): How are built-in PHP functions, classes and constants written?
-  - Context: the `@Symfony` rule set puts a backslash in front (`\is_string`, `\LogicException`, `\JSON_THROW_ON_ERROR`); the user does not want that.
-  - Options: 1. Classes imported with `use`, functions and constants plain 2. Everything imported with `use`, `use function`, `use const` 3. Keep the backslashes
-  - Recommendation: 1.
-  - In clarification: decisions/code-conventions.md
-- Q4 (feedback): Which rule set is the base of the code style?
-  - Context: today PHP-CS-Fixer with `@Symfony`. Settled by the user already: one space on each side of the concatenation dot (`'a' . $b`).
-  - Options: 1. PER Coding Style (no Yoda comparisons, fewer Symfony habits) 2. `@Symfony` with the concatenation and backslash adjustments
-  - Recommendation: 1.
-  - In clarification: decisions/code-conventions.md
+- none
 
 ## If BLOCKED
 

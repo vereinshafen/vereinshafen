@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 The project folder moves into WSL2 after phase 02
+
+- Type: decision
+- Phase: feedback
+- What: After phase 02 is closed the work continues in a checkout inside WSL2, where the user has set up `gh` and `claude`; the planned measurement of the three variants is dropped.
+- Why: The user decided it: container runs on the bind-mounted Windows folder are slow (a 2 s test run takes about 30 s).
+- Cost of change: low
+
 ## 2026-12-19 Lists sort and page with buttons inside the component
 
 - Type: decision

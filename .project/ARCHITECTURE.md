@@ -280,7 +280,8 @@ a command that cron calls every minute.
     UI-SPEC.md as Twig components: `Core:Button` (variant, icon, loading,
     disabled, type, href), `Core:Card` (title, block footer),
     `Core:PageHeader` (title, subtitle, block actions), `Core:FormRow`
-    (field, help) and `Core:EmptyState` (text, icon); icons are read with
+    (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
+    block content) and `Core:Badge` (color, block content); icons are read with
     `source('@Icons/<name>.svg')` from `assets/tabler/icons/`.
   - `MenuContributorInterface::items(): iterable<MenuItem>` with
     `MenuItem(labelKey, domain, route, icon, section, order, right)`; an
