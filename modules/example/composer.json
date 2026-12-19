@@ -1,0 +1,17 @@
+{
+    "name": "webcodingcat/vereinshafen-example",
+    "description": "Example module of Vereinshafen: a page with notes. Copy it as the starting point of a module.",
+    "type": "vereinshafen-module",
+    "license": "AGPL-3.0-or-later",
+    "version": "1.0.0",
+    "autoload": {
+        "psr-4": {
+            "Vereinshafen\\Example\\": "src/"
+        }
+    },
+    "extra": {
+        "vereinshafen": {
+            "module": "Vereinshafen\\Example\\ExampleModule"
+        }
+    }
+}
