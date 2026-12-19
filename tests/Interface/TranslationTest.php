@@ -9,6 +9,7 @@ use Symfony\Component\HttpKernel\Profiler\Profile;
 use Symfony\Component\Translation\DataCollector\TranslationDataCollector;
 use Symfony\Component\Translation\DataCollectorTranslator;
 use Symfony\Component\VarDumper\Cloner\Data;
+use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 
 final class TranslationTest extends WebTestCase
@@ -22,6 +23,9 @@ final class TranslationTest extends WebTestCase
         yield 'setup' => ['/setup', 'no admin', 200];
         yield 'dashboard' => ['/', 'logged in', 200];
         yield 'not found' => ['/diese-seite-gibt-es-nicht', 'logged in', 404];
+        yield 'password' => ['/system/password', 'logged in', 200];
+        yield 'areas' => ['/system/areas', 'logged in, one area', 200];
+        yield 'roles' => ['/system/roles/new', 'logged in', 200];
     }
 
     #[Test]
@@ -34,6 +38,7 @@ final class TranslationTest extends WebTestCase
             'no admin' => AdminFixture::withoutAdmin($client),
             'admin exists' => AdminFixture::create($client),
             'logged in' => AdminFixture::logIn($client),
+            'logged in, one area' => [AdminFixture::logIn($client), AccessFixture::area($client->getContainer(), 'Jugend')],
             default => self::fail(\sprintf('Unknown state "%s".', $state)),
         };
 
