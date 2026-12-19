@@ -3,6 +3,9 @@
 {% set club = club_name|default('Vereinshafen') %}
 {% block body %}
 <a href="#content" class="visually-hidden-focusable">{{ 'layout.skip'|trans({}, 'core') }}</a>
+<form id="logout-form" method="post" action="{{ path('core_logout') }}" data-turbo-cache="false" hidden>
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+</form>
 <div class="page">
     <aside class="navbar navbar-vertical navbar-expand-lg">
         <div class="container-fluid">

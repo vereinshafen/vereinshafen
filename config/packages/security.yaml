@@ -5,7 +5,9 @@ security:
 
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
-        users_in_memory: { memory: null }
+        admin:
+            entity:
+                class: Vereinshafen\Core\Security\Admin
 
     firewalls:
         dev:
@@ -14,18 +16,23 @@ security:
             security: false
         main:
             lazy: true
-            provider: users_in_memory
+            provider: admin
+            form_login:
+                login_path: core_login
+                check_path: core_login
+                default_target_path: core_dashboard
+                enable_csrf: true
+                csrf_token_id: authenticate
+            logout:
+                path: core_logout
+                target: /login?abgemeldet=1
+                enable_csrf: true
+                csrf_token_id: logout
 
-            # Activate different ways to authenticate:
-            # https://symfony.com/doc/current/security.html#the-firewall
-
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
-
-    # Note: Only the *first* matching rule is applied
+    # Only the *first* matching rule is applied
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { request_matcher: Vereinshafen\Core\Security\PublicRouteMatcher, roles: PUBLIC_ACCESS }
+        - { path: ^/, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:
     security:

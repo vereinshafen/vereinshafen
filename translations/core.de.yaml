@@ -26,3 +26,14 @@ error:
     other:
         title: Das hat nicht geklappt
         text: Es ist ein Fehler aufgetreten. Versuche es noch einmal; die Meldung steht im Protokoll.
+dashboard:
+    title: Übersicht
+    empty: Hier ist noch nichts zu sehen. Sobald Module eingerichtet sind, erscheinen ihre Angaben hier.
+login:
+    title: Anmelden
+    heading_club: '%club% anmelden'
+    username: Benutzername oder E-Mail
+    password: Passwort
+    submit: Anmelden
+    error: Die Anmeldung hat nicht geklappt. Prüfe Benutzername oder E-Mail und das Passwort.
+    logged_out: Du bist abgemeldet.
