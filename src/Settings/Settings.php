@@ -14,7 +14,7 @@ final class Settings
 
     public function get(string $name, mixed $default = null): mixed
     {
-        $value = $this->connection->fetchOne('SELECT value FROM core_setting WHERE name = ?', [$name]);
+        $value = $this->connection->fetchOne('SELECT value FROM core__setting WHERE name = ?', [$name]);
 
         return $value === false ? $default : json_decode((string) $value, true, 512, JSON_THROW_ON_ERROR);
     }
@@ -23,9 +23,9 @@ final class Settings
     public function set(string $name, mixed $value, bool $secret = false): void
     {
         $json = json_encode($value, JSON_THROW_ON_ERROR);
-        $changed = $this->connection->update('core_setting', ['value' => $json, 'secret' => $secret], ['name' => $name], ['secret' => Types::BOOLEAN]);
-        if ($changed === 0 && $this->connection->fetchOne('SELECT 1 FROM core_setting WHERE name = ?', [$name]) === false) {
-            $this->connection->insert('core_setting', ['name' => $name, 'value' => $json, 'secret' => $secret], ['secret' => Types::BOOLEAN]);
+        $changed = $this->connection->update('core__setting', ['value' => $json, 'secret' => $secret], ['name' => $name], ['secret' => Types::BOOLEAN]);
+        if ($changed === 0 && $this->connection->fetchOne('SELECT 1 FROM core__setting WHERE name = ?', [$name]) === false) {
+            $this->connection->insert('core__setting', ['name' => $name, 'value' => $json, 'secret' => $secret], ['secret' => Types::BOOLEAN]);
         }
     }
 }

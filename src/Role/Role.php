@@ -7,7 +7,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: RoleRepository::class)]
-#[ORM\Table(name: 'core_role')]
+#[ORM\Table(name: 'core__role')]
 final class Role
 {
     #[ORM\Id]

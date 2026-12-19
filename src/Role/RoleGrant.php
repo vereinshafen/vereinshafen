@@ -6,8 +6,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Vereinshafen\Core\Area\Area;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'core_role_grant')]
-#[ORM\Index(name: 'idx_core_role_grant_principal', columns: ['principal_key'])]
+#[ORM\Table(name: 'core__role_grant')]
+#[ORM\Index(name: 'idx_core__role_grant_principal', columns: ['principal_key'])]
 final class RoleGrant
 {
     #[ORM\Id]

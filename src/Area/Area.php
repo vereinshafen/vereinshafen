@@ -6,7 +6,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: AreaRepository::class)]
-#[ORM\Table(name: 'core_area')]
+#[ORM\Table(name: 'core__area')]
 final class Area
 {
     #[ORM\Id]

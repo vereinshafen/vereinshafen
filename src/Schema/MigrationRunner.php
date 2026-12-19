@@ -51,7 +51,7 @@ final class MigrationRunner
         if ($owner !== 'core') {
             throw new InvalidArgumentException(sprintf('Unknown migration owner "%s".', $owner));
         }
-        $prefix = 'core_';
+        $prefix = 'core__';
 
         $storage = new TableMetadataStorageConfiguration();
         $storage->setTableName($prefix . 'migration_versions');
