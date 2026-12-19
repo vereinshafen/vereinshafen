@@ -37,11 +37,6 @@ STATUS: IN_PROGRESS
   - Context: Today a module is always a Composer package, installed by `vereinshafen:module:install`, which runs Composer, the schema step and the assets and records the package so a fresh Docker container installs it again (MOD-01, MOD-10). There is no way to copy a module folder into the installation or to upload an archive. A manual way needs a second way to find modules next to Composer, a rule for the dependencies of such a module, and an answer to how it survives a fresh container.
   - Options: (a) keep Composer only and document installing from a local folder or a private Git repository with `--repository`; (b) a modules folder in the data directory that the core also scans; (c) upload of a module archive in the interface, on top of (b).
   - Recommendation: discuss it in a clarification session of its own before deciding; until then phase 03 builds the Composer way as specified, and the architecture must not rule out a second source of modules.
-- Q8 (03, planning): What is the module for importing account exports called internally? (must be answered before phase 09)
-  - Context: ARCHITECTURE.md forbids a module id that begins with the id of another module and `_`, because the tables of the two could not be told apart, but it names the import `finance_import` next to `finance`. Phase 03 enforces the rule, so that name would be refused. The name appears in web addresses and table names and is costly to change once the module exists.
-  - Options: 1. Rename the import, for example to `statement_import`. 2. Loosen the rule; then the finance module could change the tables of the import by mistake.
-  - Recommendation: 1, because the rule protects data and the module does not exist yet.
-  - Affects: ARCHITECTURE.md (module ids, import module), IMP-01 to IMP-12
 
 ## If BLOCKED
 

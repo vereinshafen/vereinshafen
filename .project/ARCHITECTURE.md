@@ -25,14 +25,16 @@ a command that cron calls every minute.
   the namespace `Vereinshafen\<Name>\` for modules of this repository, a
   bundle class, and lives in `modules/<id>/` of this repository as a
   Composer package of type `vereinshafen-module`.
-- **Tables.** Every table name starts with the owner's prefix: `core_` for
-  the core, `<module id>_` for a module. A module declares its tables as
+- **Tables.** Every table name is `<owner id>__<name>`, with two
+  underscores: `core__...` for the core, `<module id>__...` for a module;
+  names of indexes and keys contain the table name. A module declares its tables as
   Doctrine entities in its own bundle. A foreign key from an own table to a
   table of the core or of a required module is allowed; nothing else may
   touch a foreign table; a database view in the own prefix may read
-  tables of the core and of required modules. The id `core` is reserved, and an id must not begin with another
-  module's id followed by `_`.
-  Rows of `core_area` are never deleted (archived only), so modules
+  tables of the core and of required modules. The id `core` is reserved, and a
+  module id must not contain `__` or end with `_`, so the first `__` of a
+  table name always separates owner and table.
+  Rows of `core__area` are never deleted (archived only), so modules
   reference them freely.
 - **Portable schema.** Only Doctrine types that behave the same on
   PostgreSQL and MariaDB: integer and bigint keys, `string`, `text`,
@@ -147,7 +149,7 @@ a command that cron calls every minute.
     Doctrine Migrations of one owner (the core or a module). The
     migrations of an owner are the classes in `migrations/` of its
     package (namespace `<owner namespace>\Migrations`); what has run is
-    recorded per owner in the table `<prefix>_migration_versions`. A
+    recorded per owner in the table `<owner id>__migration_versions`. A
     migration extends `Vereinshafen\Core\Schema\AbstractOwnedMigration`, changes
     tables only through Doctrine's schema object (database-neutral, no
     raw SQL for the structure), is not wrapped in a transaction, and
@@ -165,14 +167,14 @@ a command that cron calls every minute.
     the step also works for a module that is switched off. The test
     helper `SchemaContractTestCase` of the core checks for a module that
     its migrations produce exactly the tables its entities declare, on
-    both databases, leaving out the `*_migration_versions` tables.
+    both databases, leaving out the `*__migration_versions` tables.
 - Depends on: nothing.
 
 ### Core: accounts, areas, roles and rights
 
 - Purpose: who is logged in and what they may do where.
 - Interface:
-  - `core_admin` holds exactly one administrator (username, e-mail,
+  - `core__admin` holds exactly one administrator (username, e-mail,
     password hash). The administrator has every right everywhere. The
     hashing algorithm is the configurable Symfony password hasher.
   - `PrincipalInterface`: `key(): string` (`admin`, later `member:<id>`),
@@ -180,9 +182,9 @@ a command that cron calls every minute.
     kinds come from services implementing `AccountProviderInterface`
     (`loadByLogin(string): ?PrincipalInterface`, `loadByKey(string): ?PrincipalInterface`);
     the core ships only the administrator provider.
-  - Tables: `core_area(id, name, archived_at)`, `core_role(id, name)`,
-    `core_role_right(role_id, right_key)`,
-    `core_role_grant(id, role_id, principal_key, area_id NULL)`; a grant
+  - Tables: `core__area(id, name, archived_at)`, `core__role(id, name)`,
+    `core__role_right(role_id, right_key)`,
+    `core__role_grant(id, role_id, principal_key, area_id NULL)`; a grant
     without area holds everywhere.
   - `AreaRepository`: `active(): list<Area>`, `get(id): Area`.
   - `AccessControl`: `allows(PrincipalInterface, string $right, ?int $areaId): bool`
@@ -195,7 +197,7 @@ a command that cron calls every minute.
   - Login with a rate limit per user name and address (AUTH-02); every
     route requires a login unless it is `/login`, `/setup` or carries the
     route option `public: true`, which a module sets for pages meant for
-    everyone (AUTH-03). `/setup` exists only while `core_admin` is
+    everyone (AUTH-03). `/setup` exists only while `core__admin` is
     empty.
 - Depends on: kernel.
 
@@ -209,7 +211,7 @@ a command that cron calls every minute.
     (optional), `VEREINSHAFEN_SAFE_MODE` (optional). The start checks them
     and stops with a message naming the variable (OPS-03).
   - `Settings`: `get(string $key, mixed $default)`, `set(key, value)`,
-    table `core_setting(name, value, secret bool)`; `name` is the key of
+    table `core__setting(name, value, secret bool)`; `name` is the key of
     the setting (`key` is a reserved word in MariaDB) and `value` holds
     JSON in a text column. Values marked
     secret (the SMTP password) are encrypted with a key derived from
@@ -225,12 +227,12 @@ a command that cron calls every minute.
     `mail.from_name`).
   - `MailTemplateDefinition(key, subjectFile, bodyFile, placeholders)`;
     the administrator's edited version is in
-    `core_mail_template(key, subject, body)`. Placeholders are written
+    `core__mail_template(key, subject, body)`. Placeholders are written
     `{{name}}` and replaced as plain text; a template contains no logic.
   - `MailService`: `sendTemplate(string $key, MailAddress $to, array
     $values, ?string $reference): int` and `send(MailAddress $to, string
     $subject, string $textBody, ?string $reference): int`. Both write a
-    row to `core_mail_message(id, recipient, subject, body, state queued |
+    row to `core__mail_message(id, recipient, subject, body, state queued |
     sending | sent | failed, error, attempts, reference, created_at,
     claimed_at, sent_at)` and queue the sending; they return the row id.
     A row is sent at most once: the handler sets it to `sending` in a
@@ -245,13 +247,13 @@ a command that cron calls every minute.
 - Purpose: queued and scheduled work without a permanent process.
 - Interface:
   - Symfony Messenger with one transport `async` on the database (table
-    `core_messenger_messages`, created by a migration of the core,
+    `core__messenger_messages`, created by a migration of the core,
     part of the backup) and a failure
     transport; modules dispatch their own message classes on the
     default bus.
   - `ScheduledTaskInterface`: `key(): string`, `isDue(DateTimeImmutable
     $now, ?DateTimeImmutable $lastRun): bool`, `run(): void`; last runs in
-    `core_task_run(key, last_run_at)`.
+    `core__task_run(key, last_run_at)`.
   - `vereinshafen:cron`: takes a file lock (a second call ends at once),
     runs the due tasks, then processes queued messages until the queue is
     empty, for at most 50 seconds.
@@ -268,7 +270,7 @@ a command that cron calls every minute.
   - `FileStorage`: `store(string $owner, UploadedFile|string $source):
     StoredFile` (`id`, `owner`, `originalName`, `mimeType`, `size`,
     `sha256`), `open(int $id): stream`, `delete(int $id)`; table
-    `core_file`; content under `<data dir>/files/<owner>/`. The storage
+    `core__file`; content under `<data dir>/files/<owner>/`. The storage
     never serves a file itself; the owning module delivers it after its
     own rights check.
   - `vereinshafen:backup:create [--output=<path>]` writes one `.tar.gz`
@@ -369,29 +371,29 @@ a command that cron calls every minute.
 - Purpose: accounts, bookings, receipts and the income surplus statement.
 - Interface:
   - Tables:
-    - `finance_account(id, name, kind bank | paypal | cash, area_id,
+    - `finance__account(id, name, kind bank | paypal | cash, area_id,
       identifier NULL (IBAN or PayPal address), opening_balance_cents,
       opening_date, archived_at)`
-    - `finance_category(id, name, kind income | expense, sphere NULL,
+    - `finance__category(id, name, kind income | expense, sphere NULL,
       position, archived_at)`; `sphere` is one of `ideal`, `asset`,
       `purpose`, `commercial` and only used when the setting
       `finance.spheres` is on.
-    - `finance_booking(id, account_id NULL, kind regular | transfer |
+    - `finance__booking(id, account_id NULL, kind regular | transfer |
       area_transfer, booked_on, value_on NULL, amount_cents, counterparty,
       counterparty_account, purpose, external_id NULL, intake_id NULL,
       transfer_partner_id NULL, created_at)` with a unique key on
       `(account_id, external_id)`.
-    - `finance_booking_part(id, booking_id, area_id, category_id NULL,
+    - `finance__booking_part(id, booking_id, area_id, category_id NULL,
       amount_cents, note)`. Every booking has at least one part and the
       parts add up to `amount_cents`. A new booking gets one part with the
       area of its account (FIN-04). Parts of a `transfer` have no
       category. An `area_transfer` has no account, the amount 0 and two
       parts with opposite signs (FIN-07).
-    - `finance_receipt(id, booking_id, file_id)`,
-      `finance_closed_year(year, closed_at, closed_by)`,
-      `finance_booking_log(id, booking_id, at, principal_key, action,
+    - `finance__receipt(id, booking_id, file_id)`,
+      `finance__closed_year(year, closed_at, closed_by)`,
+      `finance__booking_log(id, booking_id, at, principal_key, action,
       before json, after json)`,
-      `finance_intake(id, account_id, source, file_name, created_at,
+      `finance__intake(id, account_id, source, file_name, created_at,
       created_by, closing_balance_cents NULL, closing_date NULL)`.
   - `BookingService`: `create`, `update`, `split(bookingId,
     list<PartInput>)`, `markTransfer(bookingId, ?partnerBookingId)`,
@@ -551,7 +553,7 @@ a command that cron calls every minute.
   its websites (routes with a host condition), while the administration
   stays on `APP_URL`; blocks of other modules are slot contributions.
 - Possible later: several clubs per installation would add a club id to
-  `core_area` and the account tables; the official tax form is a second
+  `core__area` and the account tables; the official tax form is a second
   renderer over `Statement`; an allocation key is a scheduled creator of
   `area_transfer` bookings; further languages are further translation
   files. None is ruled out.

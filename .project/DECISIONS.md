@@ -31,6 +31,22 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Two underscores separate the owner from the table name
+
+- Type: change
+- Phase: phase 03
+- What: Every table is named `<owner id>__<name>`, in the core as well (`core__area`), the version table of each owner included; a module id must not contain `__` or end with `_`, the rule that an id must not begin with another module's id and `_` is dropped, and `finance_import` keeps its name.
+- Why: User, answering Q8: "Alle Tabellen für Module beginnen mit `<modul>__`", and for the core "Ja, einheitlich"; the owner of a table is then always clear.
+- Cost of change: high
+
+## 2026-12-20 The core migrations are rewritten for the new table names
+
+- Type: decision
+- Phase: phase 03
+- What: The existing migrations of the core create the tables under their new names, and no renaming migration is added; a local development installation starts empty after it.
+- Why: Nothing is released and no installation holds data (agreed with the user).
+- Cost of change: low
+
 ## 2026-12-19 A web address as module repository counts as git
 
 - Type: decision
@@ -339,7 +355,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: `core_setting` keeps the columns `name`, `value` (JSON in a text column) and `secret` as phase 01 built them; ARCHITECTURE.md now says so instead of `key` and a `json` column.
+- What: `core__setting` keeps the columns `name`, `value` (JSON in a text column) and `secret` as phase 01 built them; ARCHITECTURE.md now says so instead of `key` and a `json` column.
 - Why: User: "Stay with name"; `key` is a reserved word in MariaDB and would need quoting in every query.
 - Cost of change: high
 
@@ -559,7 +575,7 @@ in ARCHITECTURE.md or the plan.
 - Why: The route collection is not cached in production, so reading it per request would be slow.
 - Cost of change: low
 
-## 2026-12-19 core_admin keeps its single row at id 1
+## 2026-12-19 core__admin keeps its single row at id 1
 
 - Type: decision
 - Phase: phase 01
@@ -595,7 +611,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 01
-- What: Core migrations live in migrations/ (namespace Vereinshafen\Core\Migrations, table core_migration_versions), the table-prefix guard (`OwnerGuard`, from experiment E3) is in place while its MOD-08 tests follow in phase 03, and core_setting has its `secret` column now while encryption follows in phase 04.
+- What: Core migrations live in migrations/ (namespace Vereinshafen\Core\Migrations, table core__migration_versions), the table-prefix guard (`OwnerGuard`, from experiment E3) is in place while its MOD-08 tests follow in phase 03, and core__setting has its `secret` column now while encryption follows in phase 04.
 - Why: Phase 01 needs only the core tables.
 - Cost of change: low
 
@@ -958,7 +974,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: spec
-- What: A module brings only its own tables (prefix of its id) and must not change those of the core or of other modules; core and modules change their tables with Doctrine Migrations, each owner with its own migrations and version table, written database-neutral and guarded so an interrupted run can be repeated; the core refuses a migration that touches a foreign table.
+- What: A module brings only its own tables (`<id>__<name>`) and must not change those of the core or of other modules; core and modules change their tables with Doctrine Migrations, each owner with its own migrations and version table, written database-neutral and guarded so an interrupted run can be repeated; the core refuses a migration that touches a foreign table.
 - Why: User: "If Doctrine already offers migrations, why don't we use them?" and chose them over the own comparison; the user's earlier rules (own tables only, repeatable) stay.
 - Cost of change: high
 - Replaces: 2026-12-19 Modules own their tables and install by comparing the schema; 2026-12-19 Tables follow a schema step instead of migrations
