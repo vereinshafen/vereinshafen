@@ -29,9 +29,8 @@ final class Note
         return $this->text;
     }
 
-    /** The date as the list shows it. */
-    public function getCreatedOn(): string
+    public function getCreatedAt(): DateTimeImmutable
     {
-        return $this->createdAt->format('d.m.Y H:i');
+        return $this->createdAt;
     }
 }

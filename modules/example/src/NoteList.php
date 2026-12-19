@@ -31,9 +31,9 @@ final class NoteList implements ListProviderInterface
             domain: 'example',
             columns: [
                 new Column('text', 'note.text', 'n.text', searchable: true, sortable: true),
-                new Column('created', 'note.created', 'n.createdAt', property: 'createdOn', sortable: true),
+                new Column('createdAt', 'note.created', 'n.createdAt', sortable: true, template: '@Example/_created.html.twig'),
             ],
-            defaultSort: '-created',
+            defaultSort: '-createdAt',
             emptyKey: 'note.empty',
         );
     }

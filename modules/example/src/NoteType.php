@@ -8,6 +8,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Field: text.
@@ -16,12 +17,16 @@ use Symfony\Component\Validator\Constraints\NotBlank;
  */
 final class NoteType extends AbstractType
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('text', TextType::class, [
             'label' => 'note.text',
             'required' => false,
-            'constraints' => [new NotBlank(message: 'note.blank'), new Length(max: 255, maxMessage: 'note.long')],
+            'constraints' => [new NotBlank(message: $this->translator->trans('note.blank', [], 'example')), new Length(max: 255, maxMessage: $this->translator->trans('note.long', [], 'example'))],
         ]);
     }
 
