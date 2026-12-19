@@ -13,6 +13,7 @@ layout:
         dashboard: Übersicht
         system: System
         areas: Bereiche
+        roles: Rollen
     account:
         open: Kontomenü öffnen
         role: Administrator
@@ -91,3 +92,13 @@ area:
     saved: Der Bereich ist gespeichert.
     archived: Der Bereich ist archiviert.
     restored: Der Bereich ist wiederhergestellt.
+role:
+    title: Rollen
+    name: Name
+    rights: Rechte
+    no_rights: Es sind noch keine Rechte vorhanden.
+    new: Neue Rolle
+    edit: Rolle bearbeiten
+    save: Speichern
+    cancel: Abbrechen
+    saved: Die Rolle ist gespeichert.
