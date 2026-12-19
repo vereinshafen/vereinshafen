@@ -1,11 +1,11 @@
 # Vereinshafen
 
-Vereinshafen is a web application for clubs: members, mail and finances
-with an income surplus statement, extensible by modules.
+Vereinshafen ist eine Webanwendung für Vereine: Mitglieder, E-Mail und
+Finanzen mit Einnahmenüberschussrechnung, erweiterbar durch Module.
 
-The application is under construction. These pages describe what is built
-so far and grow with every step.
+Die Anwendung ist im Aufbau. Diese Seiten beschreiben, was bisher gebaut
+ist, und wachsen mit jedem Schritt.
 
-- [Operation guide](./operation/): install and run it
-- [Benutzerhandbuch](./user/): Einrichtung, Anmelden, Abmelden (German)
-- [Developer handbook](./dev/): set up a machine, run the checks, module interface
+- [Betriebshandbuch](./operation/): installieren und betreiben
+- [Benutzerhandbuch](./user/): Einrichtung, Anmelden, Abmelden
+- [Entwicklerhandbuch](./dev/): Rechner einrichten, Prüfungen ausführen, Modul-Schnittstelle

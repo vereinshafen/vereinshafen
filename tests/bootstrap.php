@@ -3,9 +3,9 @@
 use Symfony\Bridge\PhpUnit\ClockMock;
 use Symfony\Component\Dotenv\Dotenv;
 
-require dirname(__DIR__).'/vendor/autoload.php';
+require dirname(__DIR__) . '/vendor/autoload.php';
 
-(new Dotenv())->bootEnv(dirname(__DIR__).'/.env');
+(new Dotenv())->bootEnv(dirname(__DIR__) . '/.env');
 
 // The login throttling and its cache storage read the time through these namespaces.
 // A test switches the mocked clock on with ClockMock::withClockMock(); otherwise the real time is used.
@@ -21,7 +21,7 @@ if ($_SERVER['APP_DEBUG']) {
 }
 
 // The core schema of the test database is brought up once per run.
-if ('test' === ($_SERVER['APP_ENV'] ?? null)) {
+if (($_SERVER['APP_ENV'] ?? null) === 'test') {
     $kernel = new Vereinshafen\Core\Kernel('test', false);
     $kernel->boot();
     $runner = $kernel->getContainer()->get(Vereinshafen\Core\Schema\MigrationRunner::class);

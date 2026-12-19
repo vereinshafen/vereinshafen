@@ -9,7 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Area\AreaRepository;
 use Vereinshafen\Core\Area\AreaService;
-use Vereinshafen\Core\Validation\InvalidName;
+use Vereinshafen\Core\Validation\InvalidNameException;
 
 final class AreaServiceTest extends KernelTestCase
 {
@@ -53,10 +53,10 @@ final class AreaServiceTest extends KernelTestCase
     public static function invalidNames(): iterable
     {
         foreach (['create', 'rename'] as $operation) {
-            yield "$operation: blank" => [$operation, '   ', InvalidName::BLANK];
-            yield "$operation: over 100 characters" => [$operation, str_repeat('a', 101), InvalidName::TOO_LONG];
-            yield "$operation: taken ignoring case" => [$operation, 'JUGEND', InvalidName::TAKEN];
-            yield "$operation: taken by an archived area" => [$operation, 'senioren', InvalidName::TAKEN];
+            yield "$operation: blank" => [$operation, '   ', InvalidNameException::BLANK];
+            yield "$operation: over 100 characters" => [$operation, str_repeat('a', 101), InvalidNameException::TOO_LONG];
+            yield "$operation: taken ignoring case" => [$operation, 'JUGEND', InvalidNameException::TAKEN];
+            yield "$operation: taken by an archived area" => [$operation, 'senioren', InvalidNameException::TAKEN];
         }
     }
 
@@ -73,13 +73,13 @@ final class AreaServiceTest extends KernelTestCase
         $before = self::allNames();
 
         try {
-            if ('create' === $operation) {
+            if ($operation === 'create') {
                 $service->create($name);
             } else {
                 $service->rename($kasse, $name);
             }
             self::fail('The name was accepted.');
-        } catch (InvalidName $refusal) {
+        } catch (InvalidNameException $refusal) {
             self::assertSame($reason, $refusal->reason);
         }
 
@@ -91,14 +91,14 @@ final class AreaServiceTest extends KernelTestCase
     /** @return list<int|null> */
     private static function activeIds(): array
     {
-        return array_map(static fn (Area $area): ?int => $area->getId(), self::repository()->active());
+        return array_map(static fn(Area $area): ?int => $area->getId(), self::repository()->active());
     }
 
     /** @return list<string> the names of all stored areas, archived included, sorted */
     private static function allNames(): array
     {
         $names = self::entityManager()->getConnection()->fetchFirstColumn('SELECT name FROM core_area');
-        $names = array_map(static fn (mixed $name): string => (string) $name, $names);
+        $names = array_map(static fn(mixed $name): string => (string) $name, $names);
         sort($names);
 
         return $names;

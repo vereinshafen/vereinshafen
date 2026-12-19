@@ -22,13 +22,13 @@ final class AreaRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
 
-        return array_values(array_filter($areas, static fn (mixed $area): bool => $area instanceof Area));
+        return array_values(array_filter($areas, static fn(mixed $area): bool => $area instanceof Area));
     }
 
-    /** @throws AreaNotFound */
+    /** @throws AreaNotFoundException */
     public function get(int $id): Area
     {
-        return $this->find($id) ?? throw new AreaNotFound('No area with id '.$id);
+        return $this->find($id) ?? throw new AreaNotFoundException('No area with id ' . $id);
     }
 
     /** Whether another area has this name, ignoring case; archived areas count. */
@@ -38,7 +38,7 @@ final class AreaRepository extends ServiceEntityRepository
             ->select('COUNT(a.id)')
             ->where('LOWER(a.name) = :name')
             ->setParameter('name', mb_strtolower($name));
-        if (null !== $except?->getId()) {
+        if ($except?->getId() !== null) {
             $query->andWhere('a.id <> :id')->setParameter('id', $except->getId());
         }
 

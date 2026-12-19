@@ -30,6 +30,6 @@ final class AdminRepository extends ServiceEntityRepository implements UserLoade
 
     public function exists(): bool
     {
-        return false !== $this->getEntityManager()->getConnection()->fetchOne('SELECT 1 FROM core_admin');
+        return $this->getEntityManager()->getConnection()->fetchOne('SELECT 1 FROM core_admin') !== false;
     }
 }

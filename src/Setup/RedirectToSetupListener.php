@@ -29,7 +29,7 @@ final class RedirectToSetupListener
         }
         $path = $event->getRequest()->getPathInfo();
         foreach (self::OPEN as $open) {
-            if ($path === $open || str_starts_with($path, rtrim($open, '/').'/')) {
+            if ($path === $open || str_starts_with($path, rtrim($open, '/') . '/')) {
                 return;
             }
         }

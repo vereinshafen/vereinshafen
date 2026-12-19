@@ -11,9 +11,9 @@ final class ExtensionPoints
     public static function all(): array
     {
         return [
-            'route-option-public' => 'Public routes',
-            'rights' => 'Rights and access checks',
-            'lists' => 'Lists',
+            'route-option-public' => 'Öffentliche Routen',
+            'rights' => 'Rechte und Zugriffsprüfungen',
+            'lists' => 'Listen',
         ];
     }
 }

@@ -40,7 +40,7 @@ final class PublicRouteMatcherTest extends KernelTestCase
         $routes = match ($route) {
             self::EVERY_PUBLIC_ROUTE, self::EVERY_OTHER_ROUTE => array_keys(array_filter(
                 $router->getRouteCollection()->all(),
-                static fn ($candidate): bool => (true === $candidate->getOption('public')) === (self::EVERY_PUBLIC_ROUTE === $route),
+                static fn($candidate): bool => ($candidate->getOption('public') === true) === ($route === self::EVERY_PUBLIC_ROUTE)
             )),
             default => [$route],
         };
@@ -48,11 +48,11 @@ final class PublicRouteMatcherTest extends KernelTestCase
 
         foreach ($routes as $name) {
             $request = Request::create('/');
-            if (null !== $name) {
+            if ($name !== null) {
                 $request->attributes->set('_route', $name);
             }
 
-            self::assertSame($passes, $matcher->matches($request), \sprintf('Route %s', $name ?? '(none)'));
+            self::assertSame($passes, $matcher->matches($request), sprintf('Route %s', $name ?? '(none)'));
         }
     }
 }

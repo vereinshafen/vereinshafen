@@ -1,7 +1,8 @@
 <?php
 
-namespace Vereinshafen\Core\Controller;
+namespace Vereinshafen\Core\Security;
 
+use LogicException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,7 +21,7 @@ final class LoginController extends AbstractController
 
         return $this->render('security/login.html.twig', [
             'last_username' => $authenticationUtils->getLastUsername(),
-            'error' => null !== $error,
+            'error' => $error !== null,
             'throttled' => $throttled,
             'minutes' => $minutes,
             'logged_out' => $request->query->has('abgemeldet'),
@@ -31,6 +32,6 @@ final class LoginController extends AbstractController
     #[Route('/logout', name: 'core_logout', methods: ['POST'])]
     public function logout(): never
     {
-        throw new \LogicException('The firewall handles the logout.');
+        throw new LogicException('The firewall handles the logout.');
     }
 }

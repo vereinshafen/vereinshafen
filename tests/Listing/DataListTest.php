@@ -29,7 +29,7 @@ final class DataListTest extends WebTestCase
             ->actingAs($admin, AdminFixture::FIREWALL);
 
         $rows = $this->rows($component->render()->crawler());
-        self::assertSame(\array_slice($names, 0, 25), $rows, 'The first page lists the areas by name.');
+        self::assertSame(array_slice($names, 0, 25), $rows, 'The first page lists the areas by name.');
 
         $component->set('search', 'reich 27');
         self::assertSame(['Bereich 27'], $this->rows($component->render()->crawler()), 'Search narrows the rows.');
@@ -37,11 +37,11 @@ final class DataListTest extends WebTestCase
         $component->set('search', '');
         $component->set('sort', '-name');
         $rows = $this->rows($component->render()->crawler());
-        self::assertSame(array_reverse(\array_slice($names, 2)), $rows, 'Sort "-name" lists the names descending.');
+        self::assertSame(array_reverse(array_slice($names, 2)), $rows, 'Sort "-name" lists the names descending.');
 
         $component->set('sort', 'name');
         $component->set('page', 2);
-        self::assertSame(\array_slice($names, 25), $this->rows($component->render()->crawler()), 'Page 2 lists the rest.');
+        self::assertSame(array_slice($names, 25), $this->rows($component->render()->crawler()), 'Page 2 lists the rest.');
     }
 
     #[Test]
@@ -93,7 +93,7 @@ final class DataListTest extends WebTestCase
         $names = [];
         // Created in reverse, so the rendered order comes from the sort.
         for ($i = $count; $i >= 1; --$i) {
-            $name = \sprintf('Bereich %02d', $i);
+            $name = sprintf('Bereich %02d', $i);
             $areas->create($name);
             $names[] = $name;
         }
@@ -107,12 +107,12 @@ final class DataListTest extends WebTestCase
     {
         return $crawler->filter('tr[data-list-row]')->each(
             static function (Crawler $row): string {
-                if (1 !== preg_match('/Bereich \d{2}/', $row->text(), $match)) {
-                    self::fail(\sprintf('A row shows no area name: "%s".', $row->text()));
+                if (preg_match('/Bereich \d{2}/', $row->text(), $match) !== 1) {
+                    self::fail(sprintf('A row shows no area name: "%s".', $row->text()));
                 }
 
                 return $match[0];
-            },
+            }
         );
     }
 }

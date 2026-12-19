@@ -6,12 +6,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Throwable;
 use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Role\RoleService;
-use Vereinshafen\Core\Role\UnknownRight;
+use Vereinshafen\Core\Role\UnknownRightException;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\TestRightProvider;
-use Vereinshafen\Core\Validation\InvalidName;
+use Vereinshafen\Core\Validation\InvalidNameException;
 
 final class RoleServiceTest extends KernelTestCase
 {
@@ -42,21 +43,21 @@ final class RoleServiceTest extends KernelTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string, list<string>, class-string<\Throwable>, string|null}>
+     * @return iterable<string, array{string, string, list<string>, class-string<Throwable>, string|null}>
      */
     public static function invalidInput(): iterable
     {
-        yield 'create: blank name' => ['create', '  ', [TestRightProvider::READ], InvalidName::class, InvalidName::BLANK];
-        yield 'create: taken name' => ['create', 'VORSTAND', [TestRightProvider::READ], InvalidName::class, InvalidName::TAKEN];
-        yield 'create: unregistered right' => ['create', 'Jugendwart', [TestRightProvider::READ, 'gone.audit'], UnknownRight::class, null];
-        yield 'update: blank name' => ['update', '', [TestRightProvider::READ], InvalidName::class, InvalidName::BLANK];
-        yield 'update: taken name' => ['update', 'vorstand', [TestRightProvider::READ], InvalidName::class, InvalidName::TAKEN];
-        yield 'update: unregistered right' => ['update', 'Kasse', [TestRightProvider::MANAGE, 'gone.audit'], UnknownRight::class, null];
+        yield 'create: blank name' => ['create', '  ', [TestRightProvider::READ], InvalidNameException::class, InvalidNameException::BLANK];
+        yield 'create: taken name' => ['create', 'VORSTAND', [TestRightProvider::READ], InvalidNameException::class, InvalidNameException::TAKEN];
+        yield 'create: unregistered right' => ['create', 'Jugendwart', [TestRightProvider::READ, 'gone.audit'], UnknownRightException::class, null];
+        yield 'update: blank name' => ['update', '', [TestRightProvider::READ], InvalidNameException::class, InvalidNameException::BLANK];
+        yield 'update: taken name' => ['update', 'vorstand', [TestRightProvider::READ], InvalidNameException::class, InvalidNameException::TAKEN];
+        yield 'update: unregistered right' => ['update', 'Kasse', [TestRightProvider::MANAGE, 'gone.audit'], UnknownRightException::class, null];
     }
 
     /**
-     * @param list<string>             $rightKeys
-     * @param class-string<\Throwable> $refusal
+     * @param list<string>            $rightKeys
+     * @param class-string<Throwable> $refusal
      */
     #[Test]
     #[DataProvider('invalidInput')]
@@ -71,16 +72,16 @@ final class RoleServiceTest extends KernelTestCase
 
         $thrown = null;
         try {
-            if ('create' === $operation) {
+            if ($operation === 'create') {
                 $service->create($name, $rightKeys);
             } else {
                 $service->update($kasse, $name, $rightKeys);
             }
-        } catch (InvalidName|UnknownRight $caught) {
+        } catch (InvalidNameException|UnknownRightException $caught) {
             $thrown = $caught;
         }
         self::assertInstanceOf($refusal, $thrown, 'The input was accepted or refused for another reason.');
-        if ($thrown instanceof InvalidName) {
+        if ($thrown instanceof InvalidNameException) {
             self::assertSame($reason, $thrown->reason);
         }
 
@@ -95,8 +96,8 @@ final class RoleServiceTest extends KernelTestCase
     private static function stored(): array
     {
         $connection = self::entityManager()->getConnection();
-        $names = array_map(static fn (mixed $name): string => (string) $name, $connection->fetchFirstColumn('SELECT name FROM core_role'));
-        $rights = array_map(static fn (mixed $key): string => (string) $key, $connection->fetchFirstColumn('SELECT right_key FROM core_role_right'));
+        $names = array_map(static fn(mixed $name): string => (string) $name, $connection->fetchFirstColumn('SELECT name FROM core_role'));
+        $rights = array_map(static fn(mixed $key): string => (string) $key, $connection->fetchFirstColumn('SELECT right_key FROM core_role_right'));
         sort($names);
         sort($rights);
 

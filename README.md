@@ -1,50 +1,50 @@
 # Vereinshafen
 
-Vereinshafen is a web application for clubs: members, mail and finances
-with an income surplus statement, extensible by modules. It is built on
-PHP and Symfony and runs with PostgreSQL or MariaDB.
+Vereinshafen ist eine Webanwendung für Vereine: Mitglieder, E-Mail und
+Finanzen mit Einnahmenüberschussrechnung, erweiterbar durch Module. Sie
+basiert auf PHP und Symfony und läuft mit PostgreSQL oder MariaDB.
 
-The application is under construction; there is no release yet.
+Die Anwendung ist im Aufbau; es gibt noch keine Version zum Herunterladen.
 
-## Prerequisites and setup
+## Voraussetzungen und Einrichtung
 
-Everything runs in containers. The machine needs:
+Alles läuft in Containern. Dein Rechner braucht:
 
-- Docker with Compose (Docker Desktop on Windows and macOS)
+- Docker mit Compose (Docker Desktop unter Windows und macOS)
 - `git`
 
-PHP, Composer, Node and the databases are not installed on the machine.
+PHP, Composer, Node und die Datenbanken musst du nicht installieren.
 
 ```sh
 git clone https://github.com/webcodingcat/vereinshafen.git
 cd vereinshafen
-cp .env.example .env          # then fill in the empty values
+cp .env.example .env          # dann die leeren Werte ausfüllen
 docker compose -f compose.tools.yaml build
 docker compose -f compose.tools.yaml run --rm php composer install
 docker compose -f compose.tools.yaml run --rm node npm ci
 ```
 
-In Git Bash on Windows, put `MSYS_NO_PATHCONV=1` in front of a command
-that passes a path starting with `/` into a container.
+In Git Bash unter Windows setzt du `MSYS_NO_PATHCONV=1` vor jeden Befehl,
+der einen Pfad mit `/` am Anfang in einen Container übergibt.
 
-## Checks
+## Prüfungen
 
-| What | Command |
-|------|---------|
-| Fast tests | `docker compose -f compose.tools.yaml run --rm php bin/phpunit` |
-| Static analysis | `docker compose -f compose.tools.yaml run --rm php vendor/bin/phpstan analyse` |
-| Code style, check | `docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer check --diff` |
-| Code style, fix | `docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer fix` |
+| Was | Befehl |
+|-----|--------|
+| Schnelle Tests | `docker compose -f compose.tools.yaml run --rm php bin/phpunit` |
+| Statische Analyse | `docker compose -f compose.tools.yaml run --rm php vendor/bin/phpstan analyse` |
+| Code-Stil prüfen | `docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer check --diff` |
+| Code-Stil korrigieren | `docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer fix` |
 | Build | `docker compose -f compose.tools.yaml run --rm php sh -c "composer validate --strict && bin/console lint:container"` |
-| Documentation | `docker compose -f compose.tools.yaml run --rm node npm run build` |
+| Dokumentation | `docker compose -f compose.tools.yaml run --rm node npm run build` |
 
-The same checks run on GitHub for every push to `main` and to a milestone
-branch, and for every pull request.
+Dieselben Prüfungen laufen auf GitHub bei jedem Push auf `main` und auf
+einen Meilenstein-Branch sowie bei jedem Pull Request.
 
-## Documentation
+## Dokumentation
 
-The documentation is a VitePress site in `docs/`: the [operation guide](docs/operation/index.md), the [user guide](docs/user/index.md) (German) and the [developer handbook](docs/dev/index.md).
+Die Dokumentation ist eine VitePress-Seite in `docs/`: das [Betriebshandbuch](docs/operation/index.md), das [Benutzerhandbuch](docs/user/index.md) und das [Entwicklerhandbuch](docs/dev/index.md).
 
-## Licence
+## Lizenz
 
-AGPL-3.0-or-later, see [LICENSE](LICENSE).
+AGPL-3.0-or-later, siehe [LICENSE](LICENSE).

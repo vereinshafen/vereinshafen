@@ -59,8 +59,8 @@ final class ListQueryTest extends KernelTestCase
 
         foreach (['archived', '-archived', 'unbekannt', '-unbekannt', ''] as $sort) {
             $page = $this->fetch('', $sort, 1);
-            self::assertSame(['Mitte', 'Anfang', 'Zuletzt'], $this->names($page), \sprintf('Sort "%s" falls back to the default sort.', $sort));
-            self::assertSame('id', $page->sort, \sprintf('Sort "%s" reports the default sort.', $sort));
+            self::assertSame(['Mitte', 'Anfang', 'Zuletzt'], $this->names($page), sprintf('Sort "%s" falls back to the default sort.', $sort));
+            self::assertSame('id', $page->sort, sprintf('Sort "%s" reports the default sort.', $sort));
         }
     }
 
@@ -69,32 +69,32 @@ final class ListQueryTest extends KernelTestCase
     {
         $names = [];
         for ($i = 1; $i <= 30; ++$i) {
-            $names[] = \sprintf('Bereich %02d', $i);
+            $names[] = sprintf('Bereich %02d', $i);
         }
         $this->createAreas($names);
 
         $first = $this->fetch('', 'name', 1);
-        self::assertSame(ListDefinition::PAGE_SIZE, \count($first->rows));
-        self::assertSame(25, \count($first->rows));
-        self::assertSame(\array_slice($names, 0, 25), $this->names($first));
+        self::assertSame(ListDefinition::PAGE_SIZE, count($first->rows));
+        self::assertSame(25, count($first->rows));
+        self::assertSame(array_slice($names, 0, 25), $this->names($first));
         self::assertSame(30, $first->total);
         self::assertSame(2, $first->pageCount);
         self::assertSame(1, $first->page);
 
         $second = $this->fetch('', 'name', 2);
-        self::assertSame(\array_slice($names, 25), $this->names($second));
+        self::assertSame(array_slice($names, 25), $this->names($second));
         self::assertSame(2, $second->page);
         self::assertSame(2, $second->pageCount);
         self::assertSame(30, $second->total);
 
         $beyond = $this->fetch('', 'name', 7);
         self::assertSame(2, $beyond->page, 'A page beyond the last is clamped to the last.');
-        self::assertSame(\array_slice($names, 25), $this->names($beyond));
+        self::assertSame(array_slice($names, 25), $this->names($beyond));
 
         foreach ([0, -3] as $below) {
             $page = $this->fetch('', 'name', $below);
-            self::assertSame(1, $page->page, \sprintf('Page %d is clamped to the first.', $below));
-            self::assertSame(\array_slice($names, 0, 25), $this->names($page));
+            self::assertSame(1, $page->page, sprintf('Page %d is clamped to the first.', $below));
+            self::assertSame(array_slice($names, 0, 25), $this->names($page));
         }
     }
 
@@ -107,7 +107,7 @@ final class ListQueryTest extends KernelTestCase
                 new Column('id', 'area.id', 'a.id', sortable: true),
                 new Column('archived', 'area.archived', 'a.archivedAt', property: 'archivedAt'),
             ],
-            defaultSort: 'id',
+            defaultSort: 'id'
         );
     }
 

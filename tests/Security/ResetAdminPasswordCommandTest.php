@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Core\Tests\Command;
+namespace Vereinshafen\Core\Tests\Security;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -47,7 +47,7 @@ final class ResetAdminPasswordCommandTest extends WebTestCase
         }
 
         $tester = self::tester($client);
-        if (null === $inputs) {
+        if ($inputs === null) {
             $exitCode = $tester->execute([], ['interactive' => false]);
         } else {
             $tester->setInputs($inputs);
@@ -67,7 +67,7 @@ final class ResetAdminPasswordCommandTest extends WebTestCase
     public static function invalidInput(): iterable
     {
         yield 'password under 12 characters' => [true, ['elf-Zeichen', 'elf-Zeichen']];
-        yield 'two differing entries' => [true, [self::NEW_PASSWORD, self::NEW_PASSWORD.'-anders']];
+        yield 'two differing entries' => [true, [self::NEW_PASSWORD, self::NEW_PASSWORD . '-anders']];
         yield 'no administrator yet' => [false, [self::NEW_PASSWORD, self::NEW_PASSWORD]];
         yield 'non-interactive input' => [true, null];
     }
@@ -110,7 +110,7 @@ final class ResetAdminPasswordCommandTest extends WebTestCase
 
         return array_values(array_filter(
             $lines,
-            static fn (string $line): bool => '' !== $line && '>' !== $line && !str_ends_with($line, ':') && !str_ends_with($line, '?'),
+            static fn(string $line): bool => $line !== '' && $line !== '>' && !str_ends_with($line, ':') && !str_ends_with($line, '?')
         ));
     }
 }

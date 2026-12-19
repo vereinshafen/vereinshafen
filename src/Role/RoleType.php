@@ -34,7 +34,7 @@ final class RoleType extends AbstractType
         $builder->add('rights', ChoiceType::class, [
             'label' => 'role.rights',
             'choices' => $choices,
-            'choice_label' => static fn (string $key) => $labels[$key],
+            'choice_label' => static fn(string $key) => $labels[$key],
             'expanded' => true,
             'multiple' => true,
             'required' => false,

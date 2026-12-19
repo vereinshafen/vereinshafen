@@ -4,9 +4,9 @@ namespace Vereinshafen\Core\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
-use Vereinshafen\Core\Schema\OwnedMigration;
+use Vereinshafen\Core\Schema\AbstractOwnedMigration;
 
-final class Version20261202000000 extends OwnedMigration
+final class Version20261202000000 extends AbstractOwnedMigration
 {
     public function getDescription(): string
     {

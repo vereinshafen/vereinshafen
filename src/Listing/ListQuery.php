@@ -21,28 +21,28 @@ final class ListQuery
         $root = $query->getRootAliases()[0];
 
         $term = trim($search);
-        if ('' !== $term) {
+        if ($term !== '') {
             $conditions = new Orx();
             foreach ($definition->columns as $column) {
                 if ($column->searchable) {
-                    $conditions->add(\sprintf("LOWER(%s) LIKE :list_search ESCAPE '!'", $column->field));
+                    $conditions->add(sprintf("LOWER(%s) LIKE :list_search ESCAPE '!'", $column->field));
                 }
             }
-            if ([] !== $conditions->getParts()) {
+            if ($conditions->getParts() !== []) {
                 $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($term));
-                $query->andWhere($conditions)->setParameter('list_search', '%'.$escaped.'%');
+                $query->andWhere($conditions)->setParameter('list_search', '%' . $escaped . '%');
             }
         }
 
         $effective = $this->sortable($definition, $sort) ? $sort : $definition->defaultSort;
         $column = $definition->column(ltrim($effective, '-'));
-        if (null !== $column) {
+        if ($column !== null) {
             $query->orderBy($column->field, str_starts_with($effective, '-') ? 'DESC' : 'ASC');
         }
-        $query->addOrderBy($root.'.id', 'ASC');
+        $query->addOrderBy($root . '.id', 'ASC');
 
         $paginator = new Paginator($query->getQuery(), false);
-        $total = \count($paginator);
+        $total = count($paginator);
         $pageCount = max(1, (int) ceil($total / ListDefinition::PAGE_SIZE));
         $page = min(max(1, $page), $pageCount);
 
@@ -57,6 +57,6 @@ final class ListQuery
     {
         $column = $definition->column(ltrim($sort, '-'));
 
-        return null !== $column && $column->sortable;
+        return $column !== null && $column->sortable;
     }
 }

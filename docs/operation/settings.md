@@ -1,23 +1,24 @@
-# Settings
+# Einstellungen
 
-The installation is configured by environment variables, in `.env` next to
-`compose.yaml` (real environment variables win). At start the application
-checks them and stops with a message that names the variable that is
-missing or wrong.
+Die Installation wird über Umgebungsvariablen konfiguriert, in `.env` neben
+`compose.yaml` (echte Umgebungsvariablen haben Vorrang). Beim Start prüft
+die Anwendung sie und hält mit einer Meldung an, die die fehlende oder
+falsche Variable nennt.
 
-| Variable | Meaning |
-|----------|---------|
-| `DATABASE_URL` | Required. `postgresql://...` or `mysql://...` (MariaDB). The Compose files set it. |
-| `APP_SECRET` | Required. At least 16 characters. Keep it secret and do not change it afterwards. |
-| `APP_URL` | Required. The address of the installation, an absolute `http://` or `https://` URL with the port if it is not the standard one. Compose defaults to `http://localhost:8080`. |
-| `VEREINSHAFEN_DATA_DIR` | Optional. Where the installation keeps its data; created if missing and must be writable. Default `var/data` (a volume in Compose). |
-| `TRUSTED_PROXIES` | Optional. Comma-separated IP addresses or networks of reverse proxies in front of the application, for example `127.0.0.1,10.0.0.0/8`. Leave empty without a proxy. |
-| `APP_SHARE_DIR` | Set by the image to `/app/var/share`; do not change it. Holds the sessions and the counters of the login throttling, so they survive a cache clear but end when the container is recreated (everybody must log in again). Without it the cache directory is used. |
+| Variable | Bedeutung |
+|----------|-----------|
+| `DATABASE_URL` | Pflicht. `postgresql://...` oder `mysql://...` (MariaDB). Die Compose-Dateien setzen sie. |
+| `APP_SECRET` | Pflicht. Mindestens 16 Zeichen. Halte sie geheim und ändere sie später nicht. |
+| `APP_URL` | Pflicht. Die Adresse der Installation, eine absolute `http://`- oder `https://`-URL, mit Port, wenn er nicht der Standardport ist. Compose verwendet standardmäßig `http://localhost:8080`. |
+| `VEREINSHAFEN_DATA_DIR` | Optional. Wo die Installation ihre Daten ablegt; wird angelegt, falls es fehlt, und muss beschreibbar sein. Standard `var/data` (in Compose ein Volume). |
+| `TRUSTED_PROXIES` | Optional. Kommagetrennte IP-Adressen oder Netze von Reverse-Proxys vor der Anwendung, zum Beispiel `127.0.0.1,10.0.0.0/8`. Ohne Proxy leer lassen. |
+| `APP_SHARE_DIR` | Das Image setzt sie auf `/app/var/share`; ändere sie nicht. Enthält die Sitzungen und die Zähler der Anmeldesperre, sodass sie ein Leeren des Caches überstehen, aber enden, wenn der Container neu erstellt wird (dann müssen sich alle neu anmelden). Ohne sie wird das Cache-Verzeichnis verwendet. |
 
-## Login throttling
+## Anmeldesperre
 
-After 5 failed logins in 15 minutes the login page refuses further attempts,
-also with the right password, and says how many minutes to wait. The limit
-is tied to the client address and the user name; behind a reverse proxy
-set `TRUSTED_PROXIES`, otherwise all users share the address of the proxy.
-Recreating the container resets the counters.
+Nach 5 fehlgeschlagenen Anmeldungen innerhalb von 15 Minuten lehnt die
+Anmeldeseite weitere Versuche ab, auch mit dem richtigen Passwort, und sagt,
+wie viele Minuten zu warten sind. Die Grenze gilt je Client-Adresse und
+Benutzername; hinter einem Reverse-Proxy musst du `TRUSTED_PROXIES` setzen,
+sonst teilen sich alle Benutzer die Adresse des Proxys. Ein Neuerstellen des
+Containers setzt die Zähler zurück.

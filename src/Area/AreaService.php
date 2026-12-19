@@ -2,9 +2,10 @@
 
 namespace Vereinshafen\Core\Area;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
-use Vereinshafen\Core\Validation\InvalidName;
+use Vereinshafen\Core\Validation\InvalidNameException;
 
 final class AreaService
 {
@@ -15,7 +16,7 @@ final class AreaService
     ) {
     }
 
-    /** @throws InvalidName */
+    /** @throws InvalidNameException */
     public function create(string $name): Area
     {
         $area = new Area($this->validName($name));
@@ -25,7 +26,7 @@ final class AreaService
         return $area;
     }
 
-    /** @throws InvalidName */
+    /** @throws InvalidNameException */
     public function rename(Area $area, string $name): void
     {
         $area->rename($this->validName($name, $area));
@@ -37,7 +38,7 @@ final class AreaService
         if ($area->isArchived()) {
             return;
         }
-        $area->archiveAt(\DateTimeImmutable::createFromInterface($this->clock->now()));
+        $area->archiveAt(DateTimeImmutable::createFromInterface($this->clock->now()));
         $this->entityManager->flush();
     }
 
@@ -50,14 +51,14 @@ final class AreaService
     private function validName(string $name, ?Area $except = null): string
     {
         $name = trim($name);
-        if ('' === $name) {
-            throw new InvalidName(InvalidName::BLANK);
+        if ($name === '') {
+            throw new InvalidNameException(InvalidNameException::BLANK);
         }
         if (mb_strlen($name) > 100) {
-            throw new InvalidName(InvalidName::TOO_LONG);
+            throw new InvalidNameException(InvalidNameException::TOO_LONG);
         }
         if ($this->areas->nameTaken($name, $except)) {
-            throw new InvalidName(InvalidName::TAKEN);
+            throw new InvalidNameException(InvalidNameException::TAKEN);
         }
 
         return $name;

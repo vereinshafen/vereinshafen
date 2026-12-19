@@ -101,14 +101,14 @@ final class AccessControlTest extends KernelTestCase
         $areas = ['A' => AccessFixture::area($container, 'Jugend'), 'B' => AccessFixture::area($container, 'Senioren')];
         $member = new TestPrincipal('member:1');
         foreach ($grants as $index => [$rightKeys, $grantArea]) {
-            $role = AccessFixture::role($container, 'Rolle '.$index, $rightKeys);
-            AccessFixture::grant($container, $role, $member->key(), null === $grantArea ? null : $areas[$grantArea]);
+            $role = AccessFixture::role($container, 'Rolle ' . $index, $rightKeys);
+            AccessFixture::grant($container, $role, $member->key(), $grantArea === null ? null : $areas[$grantArea]);
         }
         $principal = $administrator ? new Admin(AdminFixture::USERNAME, AdminFixture::EMAIL, '') : $member;
 
         self::assertSame(
             $allowed,
-            self::accessControl()->allows($principal, $right, null === $area ? null : self::id($areas[$area])),
+            self::accessControl()->allows($principal, $right, $area === null ? null : self::id($areas[$area]))
         );
     }
 
@@ -135,6 +135,6 @@ final class AccessControlTest extends KernelTestCase
      */
     private static function names(array $roles): array
     {
-        return array_map(static fn (Role $role): string => $role->getName(), $roles);
+        return array_map(static fn(Role $role): string => $role->getName(), $roles);
     }
 }

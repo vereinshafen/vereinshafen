@@ -11,6 +11,7 @@ use Doctrine\Migrations\Metadata\Storage\TableMetadataStorageConfiguration;
 use Doctrine\Migrations\MigratorConfiguration;
 use Doctrine\Migrations\Provider\DBALSchemaDiffProvider;
 use Doctrine\Migrations\Provider\SchemaDiffProvider;
+use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -34,7 +35,7 @@ final class MigrationRunner
         // Doctrine Migrations must see them to know whether they exist.
         $configuration = $this->connection->getConfiguration();
         $filter = $configuration->getSchemaAssetsFilter();
-        $configuration->setSchemaAssetsFilter(static fn (): bool => true);
+        $configuration->setSchemaAssetsFilter(static fn(): bool => true);
         try {
             return $this->run($owner);
         } finally {
@@ -47,16 +48,16 @@ final class MigrationRunner
      */
     private function run(string $owner): array
     {
-        if ('core' !== $owner) {
-            throw new \InvalidArgumentException(sprintf('Unknown migration owner "%s".', $owner));
+        if ($owner !== 'core') {
+            throw new InvalidArgumentException(sprintf('Unknown migration owner "%s".', $owner));
         }
         $prefix = 'core_';
 
         $storage = new TableMetadataStorageConfiguration();
-        $storage->setTableName($prefix.'migration_versions');
+        $storage->setTableName($prefix . 'migration_versions');
 
         $configuration = new Configuration();
-        $configuration->addMigrationsDirectory('Vereinshafen\Core\Migrations', $this->projectDir.'/migrations');
+        $configuration->addMigrationsDirectory('Vereinshafen\Core\Migrations', $this->projectDir . '/migrations');
         $configuration->setMetadataStorageConfiguration($storage);
         $configuration->setAllOrNothing(false);
         $configuration->setTransactional(false);
@@ -66,16 +67,16 @@ final class MigrationRunner
         $factory->setService(SchemaDiffProvider::class, new OwnerGuard(
             new DBALSchemaDiffProvider($this->connection->createSchemaManager(), $this->connection->getDatabasePlatform()),
             $this->connection->createSchemaManager(),
-            $prefix,
+            $prefix
         ));
         $factory->getMetadataStorage()->ensureInitialized();
 
         $plan = $factory->getMigrationPlanCalculator()->getPlanUntilVersion($factory->getVersionAliasResolver()->resolveVersionAlias('latest'));
-        if (0 === count($plan)) {
+        if (count($plan) === 0) {
             return [];
         }
         $factory->getMigrator()->migrate($plan, new MigratorConfiguration());
 
-        return array_values(array_map(static fn ($item) => (string) $item->getVersion(), $plan->getItems()));
+        return array_values(array_map(static fn($item) => (string) $item->getVersion(), $plan->getItems()));
     }
 }

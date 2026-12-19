@@ -6,7 +6,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Role\RoleGrant;
-use Vereinshafen\Core\Security\Principal;
+use Vereinshafen\Core\Security\PrincipalInterface;
 
 #[Autoconfigure(public: true)]
 final class AccessControl
@@ -22,10 +22,10 @@ final class AccessControl
      * otherwise a grant of a role with the right is needed, without area or for $areaId. Without
      * $areaId, or for a right that is not area-scoped, any grant counts.
      */
-    public function allows(Principal $principal, string $right, ?int $areaId): bool
+    public function allows(PrincipalInterface $principal, string $right, ?int $areaId): bool
     {
         $definition = $this->registry->get($right);
-        if (null === $definition) {
+        if ($definition === null) {
             return false;
         }
         if ($principal->isAdministrator()) {
@@ -33,14 +33,14 @@ final class AccessControl
         }
 
         $query = $this->grantQuery($principal, $right)->select('COUNT(g.id)');
-        if (null !== $areaId && $definition->areaScoped) {
+        if ($areaId !== null && $definition->areaScoped) {
             $query->andWhere('g.area IS NULL OR IDENTITY(g.area) = :area')->setParameter('area', $areaId);
         }
 
         return (int) $query->getQuery()->getSingleScalarResult() > 0;
     }
 
-    public function areasFor(Principal $principal, string $right): AreaSelection
+    public function areasFor(PrincipalInterface $principal, string $right): AreaSelection
     {
         if (!$this->registry->has($right)) {
             return AreaSelection::only([]);
@@ -56,7 +56,7 @@ final class AccessControl
             ->getScalarResult();
         $ids = [];
         foreach ($rows as $row) {
-            if (null === $row['area']) {
+            if ($row['area'] === null) {
                 return AreaSelection::all();
             }
             $ids[] = (int) $row['area'];
@@ -66,7 +66,7 @@ final class AccessControl
     }
 
     /** @return list<Role> distinct, by name */
-    public function rolesOf(Principal $principal): array
+    public function rolesOf(PrincipalInterface $principal): array
     {
         $grants = $this->entityManager->createQueryBuilder()
             ->select('g')
@@ -83,12 +83,12 @@ final class AccessControl
             }
         }
         $roles = array_values($roles);
-        usort($roles, static fn (Role $a, Role $b): int => strcmp($a->getName(), $b->getName()));
+        usort($roles, static fn(Role $a, Role $b): int => strcmp($a->getName(), $b->getName()));
 
         return $roles;
     }
 
-    private function grantQuery(Principal $principal, string $right): \Doctrine\ORM\QueryBuilder
+    private function grantQuery(PrincipalInterface $principal, string $right): \Doctrine\ORM\QueryBuilder
     {
         return $this->entityManager->createQueryBuilder()
             ->from(RoleGrant::class, 'g')

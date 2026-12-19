@@ -42,7 +42,7 @@ final class LoginThrottlingTest extends WebTestCase
         }
 
         for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; ++$attempt) {
-            LoginForm::submit($client, AdminFixture::USERNAME, 'ein-falsches-Passwort-'.$attempt);
+            LoginForm::submit($client, AdminFixture::USERNAME, 'ein-falsches-Passwort-' . $attempt);
             self::assertFalse(LoginForm::isLoggedIn($client), 'A wrong password logged in.');
         }
 

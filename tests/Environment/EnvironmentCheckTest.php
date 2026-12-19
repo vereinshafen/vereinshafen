@@ -2,12 +2,13 @@
 
 namespace Vereinshafen\Core\Tests\Environment;
 
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
-use Vereinshafen\Core\Environment\InvalidEnvironment;
+use Vereinshafen\Core\Environment\InvalidEnvironmentException;
 use Vereinshafen\Core\Kernel;
 
 final class EnvironmentCheckTest extends TestCase
@@ -19,7 +20,7 @@ final class EnvironmentCheckTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->projectDir = sys_get_temp_dir().'/vereinshafen-env-'.bin2hex(random_bytes(6));
+        $this->projectDir = sys_get_temp_dir() . '/vereinshafen-env-' . bin2hex(random_bytes(6));
         mkdir($this->projectDir);
     }
 
@@ -52,23 +53,23 @@ final class EnvironmentCheckTest extends TestCase
     public function OPS_03_MissingOrWrongVariableIsNamed(array $overrides, ?string $refused): void
     {
         $env = array_merge(self::validEnvironment(), $overrides);
-        if (self::BELOW_A_FILE === $env['VEREINSHAFEN_DATA_DIR']) {
-            file_put_contents($this->projectDir.'/blocker', '');
-            $env['VEREINSHAFEN_DATA_DIR'] = $this->projectDir.'/blocker/data';
+        if ($env['VEREINSHAFEN_DATA_DIR'] === self::BELOW_A_FILE) {
+            file_put_contents($this->projectDir . '/blocker', '');
+            $env['VEREINSHAFEN_DATA_DIR'] = $this->projectDir . '/blocker/data';
         }
 
         try {
             (new EnvironmentCheck())->check($env, $this->projectDir);
-        } catch (InvalidEnvironment $refusal) {
-            self::assertSame($refused, $refusal->variable, 'The check refused another variable: '.$refusal->getMessage());
+        } catch (InvalidEnvironmentException $refusal) {
+            self::assertSame($refused, $refusal->variable, 'The check refused another variable: ' . $refusal->getMessage());
             self::assertStringContainsString((string) $refused, $refusal->getMessage());
 
             return;
         }
 
-        self::assertNull($refused, \sprintf('The check accepted a wrong %s.', $refused));
-        self::assertDirectoryExists($this->projectDir.'/var/data', 'The default data directory was not created.');
-        self::assertDirectoryIsWritable($this->projectDir.'/var/data');
+        self::assertNull($refused, sprintf('The check accepted a wrong %s.', $refused));
+        self::assertDirectoryExists($this->projectDir . '/var/data', 'The default data directory was not created.');
+        self::assertDirectoryIsWritable($this->projectDir . '/var/data');
     }
 
     #[Test]
@@ -82,7 +83,7 @@ final class EnvironmentCheckTest extends TestCase
         try {
             $kernel->boot();
             self::fail('The kernel started without APP_SECRET.');
-        } catch (InvalidEnvironment $refusal) {
+        } catch (InvalidEnvironmentException $refusal) {
             self::assertSame('APP_SECRET', $refusal->variable);
             self::assertStringContainsString('APP_SECRET', $refusal->getMessage());
         } finally {
@@ -92,7 +93,7 @@ final class EnvironmentCheckTest extends TestCase
         try {
             $kernel->getContainer();
             self::fail('The container was built although the environment was refused.');
-        } catch (\LogicException) {
+        } catch (LogicException) {
             // no container: the start stopped before building it
         }
     }
@@ -116,12 +117,12 @@ final class EnvironmentCheckTest extends TestCase
      */
     private static function restore(string $name, array $saved): void
     {
-        if (null === $saved['server']) {
+        if ($saved['server'] === null) {
             unset($_SERVER[$name]);
         } else {
             $_SERVER[$name] = $saved['server'];
         }
-        if (null === $saved['env']) {
+        if ($saved['env'] === null) {
             unset($_ENV[$name]);
         } else {
             $_ENV[$name] = $saved['env'];

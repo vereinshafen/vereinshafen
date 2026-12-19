@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Access;
 
+use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
@@ -21,7 +22,7 @@ final class RightRegistry
     /**
      * @return list<Right> in provider and declaration order
      *
-     * @throws \LogicException on a malformed or duplicate key
+     * @throws LogicException on a malformed or duplicate key
      */
     public function all(): array
     {
@@ -41,18 +42,18 @@ final class RightRegistry
     /** @return array<string, Right> */
     private function load(): array
     {
-        if (null !== $this->rights) {
+        if ($this->rights !== null) {
             return $this->rights;
         }
 
         $rights = [];
         foreach ($this->providers as $provider) {
             foreach ($provider->rights() as $right) {
-                if (1 !== preg_match('/^[a-z][a-z0-9_]*\.[a-z0-9_.]+$/', $right->key)) {
-                    throw new \LogicException(\sprintf('The right key "%s" is malformed.', $right->key));
+                if (preg_match('/^[a-z][a-z0-9_]*\.[a-z0-9_.]+$/', $right->key) !== 1) {
+                    throw new LogicException(sprintf('The right key "%s" is malformed.', $right->key));
                 }
                 if (isset($rights[$right->key])) {
-                    throw new \LogicException(\sprintf('The right "%s" is registered twice.', $right->key));
+                    throw new LogicException(sprintf('The right "%s" is registered twice.', $right->key));
                 }
                 $rights[$right->key] = $right;
             }

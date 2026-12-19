@@ -81,7 +81,7 @@ final class DataList
     #[LiveAction]
     public function sortBy(#[LiveArg] string $column): void
     {
-        $this->sort = $this->getResult()->sort === $column ? '-'.$column : $column;
+        $this->sort = $this->getResult()->sort === $column ? '-' . $column : $column;
         $this->page = 1;
         $this->result = null;
     }

@@ -5,6 +5,7 @@ namespace Vereinshafen\Core\Schema;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\Migrations\AbstractMigration;
+use LogicException;
 
 /**
  * Base of every migration of the core and of the modules.
@@ -13,7 +14,7 @@ use Doctrine\Migrations\AbstractMigration;
  * change whether it is already there, so an interrupted run can be repeated.
  * The helpers are the one place to adapt for DBAL 5.
  */
-abstract class OwnedMigration extends AbstractMigration
+abstract class AbstractOwnedMigration extends AbstractMigration
 {
     public function isTransactional(): bool
     {
@@ -26,7 +27,7 @@ abstract class OwnedMigration extends AbstractMigration
      */
     protected function addSql(string $sql, array $params = [], array $types = []): void
     {
-        throw new \LogicException('addSql() is not allowed in a migration; change the schema object and move data in postUp().');
+        throw new LogicException('addSql() is not allowed in a migration; change the schema object and move data in postUp().');
     }
 
     /** @param callable(Table): void $define */

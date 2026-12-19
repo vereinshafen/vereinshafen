@@ -17,7 +17,7 @@ final class PasswordController extends AbstractController
     public function change(Request $request, AdminPassword $passwords, Security $security, TranslatorInterface $translator): Response
     {
         $admin = $this->getUser();
-        \assert($admin instanceof Admin);
+        assert($admin instanceof Admin);
 
         $form = $this->createForm(ChangePasswordType::class);
         $form->handleRequest($request);

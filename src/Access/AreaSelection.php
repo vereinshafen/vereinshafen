@@ -23,7 +23,7 @@ final readonly class AreaSelection
 
     public function isAll(): bool
     {
-        return null === $this->ids;
+        return $this->ids === null;
     }
 
     /** @return list<int> empty when isAll() */
@@ -34,6 +34,6 @@ final readonly class AreaSelection
 
     public function contains(int $areaId): bool
     {
-        return null === $this->ids || \in_array($areaId, $this->ids, true);
+        return $this->ids === null || in_array($areaId, $this->ids, true);
     }
 }

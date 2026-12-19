@@ -5,6 +5,7 @@ namespace Vereinshafen\Core\Schema;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\Provider\SchemaDiffProvider;
+use RuntimeException;
 
 /**
  * Refuses a migration that would create, change or drop a table (or sequence)
@@ -56,8 +57,8 @@ final class OwnerGuard implements SchemaDiffProvider
                 $foreign[] = $name;
             }
         }
-        if ([] !== $foreign) {
-            throw new \RuntimeException(sprintf('Migration refused: touches tables outside %s: %s', $this->prefix, implode(', ', array_unique($foreign))));
+        if ($foreign !== []) {
+            throw new RuntimeException(sprintf('Migration refused: touches tables outside %s: %s', $this->prefix, implode(', ', array_unique($foreign))));
         }
 
         return $this->inner->getSqlDiffToMigrate($fromSchema, $toSchema);

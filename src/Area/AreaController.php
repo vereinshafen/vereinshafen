@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vereinshafen\Core\Validation\InvalidName;
+use Vereinshafen\Core\Validation\InvalidNameException;
 
 #[IsGranted('ROLE_ADMIN')]
 final class AreaController extends AbstractController
@@ -33,7 +33,7 @@ final class AreaController extends AbstractController
     {
         $form = $this->createForm(AreaType::class);
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn (string $name) => $this->areas->create($name))) {
+        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(string $name) => $this->areas->create($name))) {
             return $this->saved();
         }
 
@@ -46,7 +46,7 @@ final class AreaController extends AbstractController
         $area = $this->find($id);
         $form = $this->createForm(AreaType::class, ['name' => $area->getName()]);
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn (string $name) => $this->areas->rename($area, $name))) {
+        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(string $name) => $this->areas->rename($area, $name))) {
             return $this->saved();
         }
 
@@ -56,7 +56,7 @@ final class AreaController extends AbstractController
     #[Route('/system/areas/{id}/archive', name: 'core_area_archive', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function archive(int $id, Request $request): Response
     {
-        $this->denyUnlessCsrf('area-archive-'.$id, $request);
+        $this->denyUnlessCsrf('area-archive-' . $id, $request);
         $this->areas->archive($this->find($id));
         $this->addFlash('success', $this->translator->trans('area.archived', [], 'core'));
 
@@ -66,7 +66,7 @@ final class AreaController extends AbstractController
     #[Route('/system/areas/{id}/restore', name: 'core_area_restore', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function restore(int $id, Request $request): Response
     {
-        $this->denyUnlessCsrf('area-restore-'.$id, $request);
+        $this->denyUnlessCsrf('area-restore-' . $id, $request);
         $this->areas->restore($this->find($id));
         $this->addFlash('success', $this->translator->trans('area.restored', [], 'core'));
 
@@ -77,7 +77,7 @@ final class AreaController extends AbstractController
     {
         try {
             return $this->repository->get($id);
-        } catch (AreaNotFound) {
+        } catch (AreaNotFoundException) {
             throw $this->createNotFoundException();
         }
     }
@@ -101,7 +101,7 @@ final class AreaController extends AbstractController
         $data = $form->getData();
         try {
             $change($data['name']);
-        } catch (InvalidName $e) {
+        } catch (InvalidNameException $e) {
             $form->get('name')->addError(new FormError($this->translator->trans($e->translationKey(), [], 'core')));
 
             return false;

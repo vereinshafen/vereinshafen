@@ -39,7 +39,7 @@ final class TranslationTest extends WebTestCase
             'admin exists' => AdminFixture::create($client),
             'logged in' => AdminFixture::logIn($client),
             'logged in, one area' => [AdminFixture::logIn($client), AccessFixture::area($client->getContainer(), 'Jugend')],
-            default => self::fail(\sprintf('Unknown state "%s".', $state)),
+            default => self::fail(sprintf('Unknown state "%s".', $state)),
         };
 
         $client->enableProfiler();
@@ -59,8 +59,8 @@ final class TranslationTest extends WebTestCase
 
         $wrong = [];
         foreach ($messages as $message) {
-            if (DataCollectorTranslator::MESSAGE_DEFINED !== $message['state']) {
-                $wrong[] = \sprintf('%s (%s, %s)', $message['id'], $message['domain'], $message['locale']);
+            if ($message['state'] !== DataCollectorTranslator::MESSAGE_DEFINED) {
+                $wrong[] = sprintf('%s (%s, %s)', $message['id'], $message['domain'], $message['locale']);
             }
         }
         self::assertSame([], $wrong, 'Missing or fallback messages.');

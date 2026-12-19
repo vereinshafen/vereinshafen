@@ -1,10 +1,12 @@
-# Operation guide
+# Betriebshandbuch
 
-For administrators who install and run Vereinshafen.
+Für Administratorinnen und Administratoren, die Vereinshafen installieren
+und betreiben.
 
-## Install with Docker
+## Mit Docker installieren
 
-You need Docker with Compose. Nothing else is installed on the server.
+Du brauchst Docker mit Compose. Sonst musst du nichts auf dem Server
+installieren.
 
 ```sh
 git clone https://github.com/webcodingcat/vereinshafen.git
@@ -12,35 +14,36 @@ cd vereinshafen
 cp .env.example .env
 ```
 
-In `.env` set `APP_SECRET` to a random string of at least 16 characters, for
-example the output of `openssl rand -hex 16`. Set `APP_URL` to the address
-the installation is reached at, with the port, for example
-`http://localhost:8080`. The example file says `http://localhost`, which
-overrides the default of the Compose file and does not match port 8080.
+Setze in `.env` `APP_SECRET` auf eine zufällige Zeichenfolge mit mindestens
+16 Zeichen, zum Beispiel die Ausgabe von `openssl rand -hex 16`. Setze
+`APP_URL` auf die Adresse, unter der die Installation erreichbar ist, mit
+Port, zum Beispiel `http://localhost:8080`. Die Beispieldatei enthält
+`http://localhost`; das überschreibt den Standardwert der Compose-Datei und
+passt nicht zu Port 8080.
 
 ```sh
 docker compose up -d
 ```
 
-Open the `APP_URL` address in a browser. While no administrator exists, every
-page leads to the setup page. Enter the name of the club and the user name,
-e-mail address and password (at least 12 characters) of the administrator.
-After that the setup page is closed (it answers "not found") and you log in
-at `/login`.
+Öffne die Adresse aus `APP_URL` im Browser. Solange noch keine
+Administration existiert, führt jede Seite zur Einrichtung. Trage den Namen
+des Vereins sowie Benutzername, E-Mail-Adresse und Passwort (mindestens 12
+Zeichen) der Administration ein. Danach ist die Einrichtung geschlossen (sie
+antwortet mit „nicht gefunden“) und du meldest dich unter `/login` an.
 
-The database (PostgreSQL) and the data directory live in the Docker volumes
-`db-data` and `app-data`. They survive `docker compose down`; `down -v`
-deletes them.
+Die Datenbank (PostgreSQL) und das Datenverzeichnis liegen in den
+Docker-Volumes `db-data` und `app-data`. Sie bleiben nach
+`docker compose down` erhalten; `down -v` löscht sie.
 
-## Install with MariaDB
+## Mit MariaDB installieren
 
-Start with both Compose files; everything else is the same:
+Starte mit beiden Compose-Dateien; alles andere ist gleich:
 
 ```sh
 docker compose -f compose.yaml -f compose.mariadb.yaml up -d
 ```
 
-## Settings and commands
+## Einstellungen und Befehle
 
-- [Settings](./settings): the environment variables
-- [Commands](./commands): `vereinshafen:update`
+- [Einstellungen](./settings): die Umgebungsvariablen
+- [Befehle](./commands): `vereinshafen:update`
