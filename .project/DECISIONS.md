@@ -31,6 +31,118 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 Q1: the settings table names its key column `name`
+
+- Type: change
+- Phase: change
+- What: `core_setting` keeps the columns `name`, `value` (JSON in a text column) and `secret` as phase 01 built them; ARCHITECTURE.md now says so instead of `key` and a `json` column.
+- Why: User: "Stay with name"; `key` is a reserved word in MariaDB and would need quoting in every query.
+- Cost of change: high
+
+## 2026-12-19 Login throttling uses Symfony's built-in limiter
+
+- Type: decision
+- Phase: phase 02
+- What: After 5 failed logins per user name and address within 15 minutes (25 per address) the login is refused with a German "du" message to wait; no symfony/lock.
+- Why: The standard mechanism of the framework fits AUTH-02.
+- Cost of change: low
+
+## 2026-12-19 Sessions and rate limits live in the share directory
+
+- Type: decision
+- Phase: phase 02
+- What: The image sets APP_SHARE_DIR=/app/var/share (owned by www-data), so sessions and rate limits survive a cache clear but end when the container is recreated.
+- Why: Without the variable the share directory falls back to the cache directory.
+- Cost of change: low
+
+## 2026-12-19 The administrator changes the own password at /system/password
+
+- Type: decision
+- Phase: phase 02
+- What: The page asks for the current password and the new one twice (at least 12 characters); the current session stays logged in and every other session ends.
+- Why: Symfony would otherwise log out every session, including the current one.
+- Cost of change: low
+
+## 2026-12-19 Password reset command on the server
+
+- Type: decision
+- Phase: phase 02
+- What: `vereinshafen:admin:reset-password` asks twice with hidden input, refuses without a terminal, before setup and for a short or mismatched password, exits non-zero then, and ends all sessions.
+- Why: Simplest safe form for an operator.
+- Cost of change: low
+
+## 2026-12-19 Area and role names are unique ignoring case
+
+- Type: decision
+- Phase: phase 02
+- What: Names are trimmed, 1 to 100 characters, and unique ignoring case (archived areas included), with a unique index on name as a safety net.
+- Why: Simplest rule that prevents confusing duplicates.
+- Cost of change: low
+
+## 2026-12-19 Archived areas stay listed and can be restored
+
+- Type: decision
+- Phase: phase 02
+- What: An archived area stays in the list with an "archiviert" badge, can be restored, and archiving changes no grant.
+- Why: Avoids an irreversible action and a confirm dialog.
+- Cost of change: low
+
+## 2026-12-19 Roles are not deleted in milestone 1 so far
+
+- Type: decision
+- Phase: phase 02
+- What: Roles are created, renamed and given rights as one flat checkbox list; saving keeps stored rights that are not registered now, so they return with their module.
+- Why: No requirement asks for deletion, and it would need a confirm dialog.
+- Cost of change: low
+
+## 2026-12-19 Roles are granted without a page until a second account kind exists
+
+- Type: decision
+- Phase: phase 02
+- What: Granting roles to accounts is RoleService::grant/revoke without a page; the page and AccountProviderInterface come with the first further account kind.
+- Why: Milestone 1 has only the administrator, who holds every right, so a grant page would list no account.
+- Cost of change: low
+
+## 2026-12-19 Unregistered rights are refused for everyone
+
+- Type: decision
+- Phase: phase 02
+- What: A right that is not registered is refused also for the administrator; a right that is not area-scoped is held through any grant of a role that has it; grants for archived areas keep working.
+- Why: Follows "a right of a switched-off module does not exist".
+- Cost of change: medium
+
+## 2026-12-19 Rights are registered by tagged providers
+
+- Type: decision
+- Phase: phase 02
+- What: Rights enter the RightRegistry through tagged RightProviderInterface services, keyed `<owner>.<name>` with the label translated in the owner's domain; phase 03 adds the provider for ModuleInterface::rights().
+- Why: ROLE-02 must work before the module system exists.
+- Cost of change: medium
+
+## 2026-12-19 Lists keep search, sort and page in the address
+
+- Type: decision
+- Phase: phase 02
+- What: Core:DataList keeps q, sort ('-' for descending) and page in the address (reload keeps them, the back button does not step through searches), searches case-insensitively with ESCAPE '!' and shows 25 rows a page.
+- Why: Live Components replace the address rather than add to history.
+- Cost of change: low
+
+## 2026-12-19 System pages for areas and roles
+
+- Type: decision
+- Phase: phase 02
+- What: /system/areas, /system/roles and /system/password are for the administrator only; the sidebar gets a "System" section with "Bereiche" and "Rollen", the account menu "Passwort ändern".
+- Why: Follows the /system/... URLs and the System menu section of ARCHITECTURE and UI-SPEC.
+- Cost of change: low
+
+## 2026-12-19 Test-only rights and labels
+
+- Type: decision
+- Phase: phase 02
+- What: A test-only right provider is registered under when@test, with its labels in tests/translations added to the translator paths under when@test.
+- Why: Tests of the role form and the translation test need registered, translated rights.
+- Cost of change: low
+
 ## 2026-12-19 Browser tests reach the app as vereinshafen.test
 
 - Type: decision

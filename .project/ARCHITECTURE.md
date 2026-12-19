@@ -190,7 +190,9 @@ a command that cron calls every minute.
     (optional), `VEREINSHAFEN_SAFE_MODE` (optional). The start checks them
     and stops with a message naming the variable (OPS-03).
   - `Settings`: `get(string $key, mixed $default)`, `set(key, value)`,
-    table `core_setting(key, value json, secret bool)`. Values marked
+    table `core_setting(name, value, secret bool)`; `name` is the key of
+    the setting (`key` is a reserved word in MariaDB) and `value` holds
+    JSON in a text column. Values marked
     secret (the SMTP password) are encrypted with a key derived from
     `APP_SECRET` (libsodium secretbox).
 - Depends on: kernel.
