@@ -31,6 +31,30 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 Setup: development tools run from compose.tools.yaml
+
+- Type: decision
+- Phase: spec
+- What: The setup created the Symfony 7.4 skeleton with the namespace `Vereinshafen\Core\` in `src/`, a `Dockerfile` with the stage `base` (FrankenPHP image, PHP extensions, Composer) and `compose.tools.yaml` with the services `php` and `node` (Node 24) for tests, linter and the documentation build; `compose.yaml` of the product and the end-to-end harness are left to phase 01.
+- Why: SPEC.md allows nothing but Docker on the machine, and the installation itself is what phase 01 delivers.
+- Cost of change: low
+
+## 2026-12-19 Setup: only the packages in use are installed
+
+- Type: decision
+- Phase: spec
+- What: The scaffold requires the Symfony skeleton, PHPUnit 13, PHPStan 2 with the Symfony extension (level 8) and PHP-CS-Fixer 3 (rule set `@Symfony`); every other package of the stack, the PHPStan Doctrine extension included, is required by the phase that first uses it, in the version SPEC.md names.
+- Why: A package without code that uses it only adds configuration nobody tests.
+- Cost of change: low
+
+## 2026-12-19 Setup: .env is not committed, .env.example lists the names
+
+- Type: decision
+- Phase: spec
+- What: Unlike the Symfony default, `.env` is ignored by git and holds the local secrets; `.env.example` is committed with the variable names and harmless defaults, `.env.test` with the defaults of the test environment, and the CI copies `.env.example` to `.env`.
+- Why: The project rules keep secrets in `.env` and never in a committed file.
+- Cost of change: low
+
 ## 2026-12-19 First version is core, members and finances with EÜR
 
 - Type: decision

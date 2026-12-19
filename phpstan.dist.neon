@@ -1,0 +1,13 @@
+includes:
+    - vendor/phpstan/phpstan-symfony/extension.neon
+
+parameters:
+    level: 8
+    paths:
+        - bin/console
+        - config
+        - public
+        - src
+        - tests
+    excludePaths:
+        - config/reference.php

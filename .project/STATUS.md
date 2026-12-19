@@ -6,11 +6,11 @@ STATUS: READY
 
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
-- Milestone: -
+- Milestone: 1
 - Phase: -
-- Base branch: -
-- Last done: specification approved by the user (2026-12-19)
-- Next: setup (prepare.md) from step 1; `gh` was missing on 2026-12-19 (user installs it and logs in); then Build. Phase 09 waits for the samples in samples/private/
+- Base branch: wcc/milestone-1
+- Last done: setup finished: repository, scaffold, tools and CI (2026-12-19)
+- Next: Build, phase 01. Phase 09 waits for the samples in samples/private/
 
 ## Open manual checks
 

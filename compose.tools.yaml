@@ -1,0 +1,28 @@
+# Development tools in containers: nothing but Docker is needed on the
+# machine. Usage: docker compose -f compose.tools.yaml run --rm php <command>
+name: vereinshafen-tools
+
+services:
+  php:
+    build:
+      context: .
+      target: base
+    volumes:
+      - .:/app
+      - composer-cache:/root/.composer/cache
+    environment:
+      COMPOSER_CACHE_DIR: /root/.composer/cache
+    entrypoint: []
+    command: ["php", "-v"]
+
+  node:
+    image: node:24-trixie-slim
+    working_dir: /app/docs
+    volumes:
+      - .:/app
+      - npm-cache:/root/.npm
+    command: ["node", "-v"]
+
+volumes:
+  composer-cache:
+  npm-cache:

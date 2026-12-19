@@ -22,9 +22,16 @@
 node_modules/
 /docs/.vitepress/dist/
 /docs/.vitepress/cache/
-/.php-cs-fixer.cache
-/.phpunit.cache/
-/phpunit.xml
 /phpstan.neon
 /e2e/test-results/
 /e2e/playwright-report/
+
+###> friendsofphp/php-cs-fixer ###
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+###< friendsofphp/php-cs-fixer ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

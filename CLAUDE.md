@@ -124,4 +124,23 @@ conversation, ask when something is unclear.
 
 ## Build and test commands
 
-<filled in by the setup of /wcc:project>
+All commands run in containers; the machine has no PHP, Composer or Node.
+`T` stands for `docker compose -f compose.tools.yaml run --rm`. In Git Bash
+on Windows put `MSYS_NO_PATHCONV=1` in front of a command that passes a
+path starting with `/` into a container (and not in front of `wcc`).
+
+- Install: `T php composer install` and `T node npm ci`; after a change of
+  the Dockerfile `docker compose -f compose.tools.yaml build`
+- Build: `T php sh -c "composer validate --strict && bin/console lint:container"`
+- Fast tests: `T php bin/phpunit`; one directory or file:
+  `T php bin/phpunit tests/<dir>`; by test name: append `--filter <regexp>`
+- Linter: `T php sh -c "vendor/bin/php-cs-fixer check --diff && vendor/bin/phpstan analyse --no-progress"`;
+  one directory: append the path to each of the two commands
+  (`vendor/bin/php-cs-fixer check --diff src/<dir>`,
+  `vendor/bin/phpstan analyse --no-progress src/<dir>`); fix the style with
+  `T php vendor/bin/php-cs-fixer fix`
+- Documentation: `T node npm run build`
+- End-to-end tests (Playwright against the Compose installation, slow): not
+  set up yet. Phase 01 builds the harness in `e2e/` and writes its command
+  here, separate from the fast tests, logging each test as it starts and
+  ends, with a time limit and a filter by test name.

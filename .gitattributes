@@ -1,0 +1,9 @@
+# Line endings are LF everywhere: shell scripts and configuration run in Linux containers.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.zip binary
+*.xlsx binary
+*.pdf binary

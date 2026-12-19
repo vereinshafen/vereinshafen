@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'wcc/milestone-*'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_SECRET: not-a-secret-only-for-ci
+  PHP_EXTENSIONS: pdo_pgsql, pdo_mysql, intl, zip, bcmath, gd, sodium, mbstring, dom
+
+jobs:
+  checks:
+    name: Code style, static analysis, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+      - run: cp .env.example .env
+      - run: composer validate --strict
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/php-cs-fixer check --diff
+      - run: vendor/bin/phpstan analyse --no-progress
+      - run: bin/console lint:container
+
+  tests:
+    name: Tests (PHP ${{ matrix.php }}, ${{ matrix.database }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.5'
+            database: postgresql
+          - php: '8.5'
+            database: mariadb
+          - php: '8.6'
+            database: postgresql
+    services:
+      postgresql:
+        image: postgres:19
+        env:
+          POSTGRES_USER: vereinshafen
+          POSTGRES_PASSWORD: vereinshafen
+          POSTGRES_DB: vereinshafen_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vereinshafen"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mariadb:
+        image: mariadb:12.3
+        env:
+          MARIADB_USER: vereinshafen
+          MARIADB_PASSWORD: vereinshafen
+          MARIADB_DATABASE: vereinshafen_test
+          MARIADB_ROOT_PASSWORD: vereinshafen
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+      - run: cp .env.example .env
+      - name: Select the database
+        run: |
+          if [ "${{ matrix.database }}" = "mariadb" ]; then
+            echo 'DATABASE_URL=mysql://vereinshafen:vereinshafen@127.0.0.1:3306/vereinshafen_test?serverVersion=12.3.0-MariaDB&charset=utf8mb4' >> "$GITHUB_ENV"
+          else
+            echo 'DATABASE_URL=postgresql://vereinshafen:vereinshafen@127.0.0.1:5432/vereinshafen_test?serverVersion=19&charset=utf8' >> "$GITHUB_ENV"
+          fi
+      - run: composer install --no-interaction --no-progress
+      - run: bin/phpunit
+
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+      - run: npm ci
+      - run: npm run build
