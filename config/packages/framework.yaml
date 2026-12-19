@@ -7,7 +7,10 @@ framework:
     trusted_proxies: '%env(TRUSTED_PROXIES)%'
 
     # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    session:
+        # Ends with the browser; the session data is dropped after two hours without activity.
+        cookie_lifetime: 0
+        gc_maxlifetime: 7200
 
     #esi: true
     #fragments: true
