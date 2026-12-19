@@ -12,7 +12,7 @@ final class EnvironmentCheck
      */
     public static function variables(): array
     {
-        return ['DATABASE_URL', 'APP_SECRET', 'APP_URL', 'VEREINSHAFEN_DATA_DIR', 'TRUSTED_PROXIES'];
+        return ['DATABASE_URL', 'APP_SECRET', 'APP_URL', 'VEREINSHAFEN_DATA_DIR', 'TRUSTED_PROXIES', 'VEREINSHAFEN_SAFE_MODE'];
     }
 
     /**
@@ -56,6 +56,10 @@ final class EnvironmentCheck
         }
         if (!is_writable($dir)) {
             throw new InvalidEnvironmentException('VEREINSHAFEN_DATA_DIR', sprintf('"%s" is not writable', $dir));
+        }
+
+        if (!in_array($value('VEREINSHAFEN_SAFE_MODE'), ['', '0', '1'], true)) {
+            throw new InvalidEnvironmentException('VEREINSHAFEN_SAFE_MODE', 'must be empty, 0 or 1');
         }
 
         $proxies = $value('TRUSTED_PROXIES');

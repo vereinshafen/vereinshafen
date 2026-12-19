@@ -2,6 +2,8 @@
 <?php
 
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+use Vereinshafen\Core\Module\ModuleFreeCommands;
 use Vereinshafen\Core\Kernel;
 
 if (!is_dir(dirname(__DIR__) . '/vendor')) {
@@ -15,7 +17,7 @@ if (!is_file(dirname(__DIR__) . '/vendor/autoload_runtime.php')) {
 require_once dirname(__DIR__) . '/vendor/autoload_runtime.php';
 
 return function (array $context) {
-    $kernel = new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG']);
+    $kernel = new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG'], withoutModules: ModuleFreeCommands::wanted(new ArgvInput()));
 
     return new Application($kernel);
 };
