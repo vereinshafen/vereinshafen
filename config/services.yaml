@@ -43,4 +43,6 @@ when@test:
         Vereinshafen\Core\Tests\Support\TestRightProvider: ~
         Vereinshafen\Core\Module\ModuleProcess:
             public: true
+        Vereinshafen\Core\Module\ModuleUpdater:
+            public: true
 

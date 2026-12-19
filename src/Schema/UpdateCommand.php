@@ -4,19 +4,24 @@ namespace Vereinshafen\Core\Schema;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Finder\Finder;
+use Symfony\Component\Process\PhpExecutableFinder;
+use Symfony\Component\Process\Process;
+use Vereinshafen\Core\Module\ModuleCache;
+use Vereinshafen\Core\Module\ModuleUpdater;
 
-#[AsCommand(name: 'vereinshafen:update', description: 'Runs the schema step of the core and compiles the assets (production)')]
+#[AsCommand(name: 'vereinshafen:update', description: 'Runs the schema step of the core and updates the modules and compiles the assets (production)')]
 final class UpdateCommand extends Command
 {
     public function __construct(
         private readonly MigrationRunner $runner,
+        private readonly ModuleUpdater $modules,
+        private readonly ModuleCache $cache,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
         #[Autowire('%kernel.environment%')]
         private readonly string $environment,
         #[Autowire('%kernel.cache_dir%')]
@@ -29,12 +34,25 @@ final class UpdateCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
+        // Only a step of the core stops the update; a module that fails is marked faulty.
         $versions = $this->runner->migrate('core');
         $io->writeln($versions === [] ? 'Core schema is up to date.' : 'Core migrations run: ' . implode(', ', $versions));
 
+        foreach ($this->modules->update() as $line) {
+            $io->writeln($line, OutputInterface::OUTPUT_RAW);
+        }
+
         if ($this->environment === 'prod') {
-            $this->removeStaleCaches();
-            $status = $this->getApplication()?->doRun(new ArrayInput(['command' => 'asset-map:compile']), $output) ?? 1;
+            $this->retireOldCaches();
+            // A new process: this one runs without modules and does not know their assets.
+            $php = (new PhpExecutableFinder())->find();
+            if ($php === false) {
+                $io->error('PHP was not found to compile the assets.');
+
+                return Command::FAILURE;
+            }
+            $process = new Process([$php, $this->projectDir . '/bin/console', 'asset-map:compile', '--env=prod'], $this->projectDir, null, null, 600);
+            $status = $process->run(static fn(string $type, string $buffer) => $output->write($buffer, false, OutputInterface::OUTPUT_RAW));
             if ($status !== 0) {
                 return Command::FAILURE;
             }
@@ -43,19 +61,12 @@ final class UpdateCommand extends Command
         return Command::SUCCESS;
     }
 
-    /** Cache directories of earlier versions (their names carry a hash) are deleted. */
-    private function removeStaleCaches(): void
+    /** Cache directories of earlier versions and module sets (their names carry a hash) are removed after an hour. */
+    private function retireOldCaches(): void
     {
-        $parent = dirname($this->cacheDir);
-        if (!is_dir($parent)) {
-            return;
+        foreach (glob(dirname($this->cacheDir) . '/' . $this->environment . '-*', GLOB_ONLYDIR) ?: [] as $directory) {
+            $this->cache->retire($directory);
         }
-        $stale = [];
-        foreach ((new Finder())->directories()->in($parent)->depth(0)->name('prod*') as $dir) {
-            if ($dir->getRealPath() !== realpath($this->cacheDir)) {
-                $stale[] = $dir->getPathname();
-            }
-        }
-        (new Filesystem())->remove($stale);
+        $this->cache->prune();
     }
 }
