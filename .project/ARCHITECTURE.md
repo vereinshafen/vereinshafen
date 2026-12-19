@@ -436,8 +436,10 @@ a command that cron calls every minute.
     reason)>, closing: ?StatementBalance)`. A further format is another
     extension that requires this one and registers such a service
     (IMP-06).
-  - Shipped formats: `camt053` (through genkgo/camt; closing balance
-    from the balance of type `CLBD`; the booking date is the calendar
+  - Shipped formats: `camt` (through genkgo/camt; reads statements,
+    camt.053, and account reports, camt.052, alike; closing balance
+    from the balance of type `CLBD`, none when the file states none;
+    the booking date is the calendar
     date as the file states it, never converted to UTC; a file that fails
     the schema validation is read without it). Its external id is `ref:` plus
     `Ntry/AcctSvcrRef`. When that is missing, empty, `NONREF` or
@@ -456,7 +458,7 @@ a command that cron calls every minute.
     that way) is unpacked in a temporary directory and every file in it
     is parsed with the format that recognises it; the results are merged
     into one preview, the closing balance is that of the latest
-    statement, and a file no format recognises is listed as unreadable. A file whose `accountIdentifier` differs from the identifier
+    statement or report that states one, and a file no format recognises is listed as unreadable. A file whose `accountIdentifier` differs from the identifier
     of the account is refused (IMP-05). The uploaded file is kept in
     `FileStorage` with the intake.
   - Uses the right `finance.book`; no tables of its own.

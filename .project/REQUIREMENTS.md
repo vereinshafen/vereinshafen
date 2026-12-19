@@ -93,7 +93,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - FIN-08 Files (PDF, image) are attached to a booking as receipts and can be opened again (goal 1) [unit]
 - FIN-09 Receipts are only delivered to a logged-in account with the finance right (goal 1) [unit]
 - FIN-10 Lists show the bookings without a receipt and without a category (goal 1) [unit]
-- FIN-11 For every account the computed balance is shown and compared with the closing balance of an import (goal 1) [unit]
+- FIN-11 For every account the computed balance is shown and compared with the closing balance of an import that states one (goal 1) [unit]
 - FIN-12 The administrator closes a year; its bookings are read-only afterwards and corrections are new bookings (goal 1) [unit]
 - FIN-13 Every change to a booking is logged with time, account and old and new values (goal 1) [unit]
 - FIN-14 A switch, off by default, assigns every category to one of the four tax spheres (goal 1) [unit]
@@ -101,7 +101,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 ### Import of account exports (`IMP`)
 
-- IMP-01 An export in the bank's XML format (camt.053) is read into bookings of an account, with its closing balance (goal 1) [unit]
+- IMP-01 An export in the bank's XML format, as a statement (camt.053) or as an account report (camt.052), is read into bookings of an account, with its closing balance where the file states one (goal 1) [unit]
 - IMP-02 The activity download of PayPal (CSV) is read; the fee becomes its own part of the booking (goal 1) [unit]
 - IMP-03 Bookings read before are recognised and not imported twice (goal 1) [unit]
 - IMP-04 Before anything is saved a preview shows new, already known and unreadable entries (goal 1) [unit]

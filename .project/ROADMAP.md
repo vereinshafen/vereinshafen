@@ -59,9 +59,9 @@
       Success criteria:
       1. A bank export and a PayPal export are previewed and imported.
       2. Importing the same file again adds nothing.
-      3. The computed balance matches the closing balance of the file.
+      3. The computed balance matches the closing balance of the file, where the file states one.
       Before the phase starts, `samples/private/` must hold a real CAMT
-      V8 ZIP of a bank account and a PayPal activity download (CSV); if
+      V8 ZIP (camt.052 or camt.053) of a bank account and a PayPal activity download (CSV); if
       one is missing, the phase is not started and the run is set to
       `BLOCKED` with that reason, so the user is asked for them.
 - [ ] 10 Income surplus statement. Requirements: EUR-01, EUR-02, EUR-03, EUR-04, EUR-05, EUR-06, EUR-07, EUR-08.

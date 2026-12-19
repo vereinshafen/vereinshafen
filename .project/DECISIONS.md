@@ -930,3 +930,11 @@ in ARCHITECTURE.md or the plan.
 - What: Phase 09 (import) is not started before a real CAMT V8 ZIP and a PayPal activity download lie in `samples/private/`; the user is reminded before it, and the build stops there until they exist.
 - Why: User: "Remind me before phase 09 (preferably blocking) about the sample data."
 - Cost of change: low
+
+## 2026-12-19 The bank import reads camt.052 and camt.053
+
+- Type: change
+- Phase: spec
+- What: IMP-01 reads the bank's XML export as a statement (camt.053) or as an account report (camt.052); the balance is compared only when the file states a closing balance (answer to Q6, user: "both formats").
+- Why: The exports the user's bank delivers as "CAMT V8" are camt.052, so the club's own bank would not have worked with camt.053 alone. Rejected: camt.052 only (other banks deliver statements), camt.053 only (the user would need banking software to get such a file). That genkgo/camt reads camt.052.001.08 is an assumption phase 09 tries first.
+- Cost of change: low
