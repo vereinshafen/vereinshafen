@@ -4,8 +4,8 @@ namespace Vereinshafen\Core\Environment;
 
 final class EnvironmentCheck
 {
-    private const array DATABASE_SCHEMES = ['postgresql', 'postgres', 'mysql', 'mariadb'];
-    private const array PROXY_KEYWORDS = ['REMOTE_ADDR', 'PRIVATE_SUBNETS'];
+    private const array DATABASE_SCHEMES = ['postgresql', 'postgres', 'pgsql', 'mysql', 'mariadb'];
+    private const array PROXY_KEYWORDS = ['REMOTE_ADDR', 'PRIVATE_SUBNETS', 'private_ranges'];
 
     /**
      * @return list<string> every variable the check knows
