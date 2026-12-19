@@ -26,6 +26,7 @@ final class TranslationTest extends WebTestCase
         yield 'password' => ['/system/password', 'logged in', 200];
         yield 'areas' => ['/system/areas', 'logged in, one area', 200];
         yield 'roles' => ['/system/roles/new', 'logged in', 200];
+        yield 'modules' => ['/system/modules', 'logged in', 200];
     }
 
     #[Test]

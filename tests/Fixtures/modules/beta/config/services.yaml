@@ -1,0 +1,12 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Fixture\Beta\:
+        resource: '../src/'
+        exclude: '../src/{BetaBundle,BetaModule}.php'
+
+    # Public, so a test can look into it.
+    Vereinshafen\Fixture\Beta\ReceivedNicknames:
+        public: true

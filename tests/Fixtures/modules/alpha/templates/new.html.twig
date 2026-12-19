@@ -1,0 +1,11 @@
+{# Slots: alpha.actions (buttons of the page header), alpha.sections (below the form). #}
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'new'|trans({}, 'alpha') }}{% endblock %}
+{% block actions %}{{ slot('alpha.actions', {}) }}{% endblock %}
+{% block content %}
+{{ form_start(form) }}
+    {{ form_rest(form) }}
+    <twig:Core:Button type="submit">{{ 'save'|trans({}, 'alpha') }}</twig:Core:Button>
+{{ form_end(form, {render_rest: false}) }}
+{{ slot('alpha.sections', {}) }}
+{% endblock %}

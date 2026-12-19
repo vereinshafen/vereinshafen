@@ -22,25 +22,72 @@ if [ "${1:-}" = "--grep" ]; then
   GREP="${2:-}"
 fi
 
+# Whether --grep selects the test with this title (Playwright ignores the case as well).
+selected() {
+  [ -z "$GREP" ] || printf '%s\n' "$1" | grep -Eiq -e "$GREP"
+}
+
 FAILED=0
-run_project() {
-  project=$1
-  shift
+
+# start_installation [-f <compose file>]: a fresh installation; sets the Compose call for the steps after it.
+start_installation() {
   base="docker compose -p vereinshafen-e2e -f compose.yaml $* -f e2e/compose.e2e.yaml"
   $base down -v --remove-orphans
-  if $base up -d --build --wait; then
-    $base run --rm playwright sh -c \
-      'npm ci --no-audit --no-fund && npx playwright test --project="$0" --pass-with-no-tests ${1:+--grep "$1"}' \
-      "$project" "$GREP" || FAILED=1
-  else
-    echo "The installation for $project did not start." >&2
-    $base logs --tail 40 app >&2
-    FAILED=1
-  fi
+  $base up -d --build --wait || not_started
+}
+
+not_started() {
+  echo "The installation did not start." >&2
+  $base logs --tail 40 app >&2
+  FAILED=1
+  return 1
+}
+
+remove_installation() {
   $base down -v --remove-orphans
 }
 
-run_project postgresql
-run_project mariadb -f compose.mariadb.yaml
+# run_specs <Playwright project> <regexp or empty>
+run_specs() {
+  $base run --rm playwright sh -c \
+    'npm ci --no-audit --no-fund && npx playwright test --project="$0" --pass-with-no-tests ${1:+--grep "$1"}' \
+    "$1" "$2" || FAILED=1
+}
+
+# The way an operator installs a module: by command in the running container, from a folder outside the
+# application. MSYS_NO_PATHCONV keeps Git Bash on Windows from rewriting the path.
+install_example_module() {
+  MSYS_NO_PATHCONV=1 $base exec -T app timeout 120 php bin/console vereinshafen:module:install \
+    webcodingcat/vereinshafen-example --repository=/mnt/example && return
+  echo "The example module could not be installed." >&2
+  FAILED=1
+}
+
+# A fresh container of the same image; the volumes and the database stay.
+replace_app_container() {
+  $base up -d --no-build --no-deps --force-recreate --wait --wait-timeout 120 app || not_started
+}
+
+MOD_01="postgresql modules.spec.ts MOD_01"
+MOD_10="recreated recreated.spec.ts MOD_10"
+
+if start_installation; then
+  if selected "$MOD_01" || selected "$MOD_10"; then
+    install_example_module
+  fi
+  if selected "$MOD_10"; then
+    # MOD_10 looks for what MOD_01 has left behind, so MOD_01 always runs before it.
+    run_specs postgresql "${GREP:+$GREP|MOD_01}"
+    replace_app_container && run_specs recreated "$GREP"
+  else
+    run_specs postgresql "$GREP"
+  fi
+fi
+remove_installation
+
+if start_installation -f compose.mariadb.yaml; then
+  run_specs mariadb "$GREP"
+fi
+remove_installation
 
 exit "$FAILED"

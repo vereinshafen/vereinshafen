@@ -1,0 +1,15 @@
+{
+    "name": "fixture/alpha",
+    "type": "vereinshafen-module",
+    "version": "1.0.0",
+    "autoload": {
+        "psr-4": {
+            "Vereinshafen\\Fixture\\Alpha\\": "src/"
+        }
+    },
+    "extra": {
+        "vereinshafen": {
+            "module": "Vereinshafen\\Fixture\\Alpha\\AlphaModule"
+        }
+    }
+}

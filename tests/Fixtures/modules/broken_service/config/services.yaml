@@ -1,0 +1,4 @@
+services:
+    Vereinshafen\Fixture\BrokenService\Greeter:
+        public: true
+        arguments: ['@fixture.not_there']

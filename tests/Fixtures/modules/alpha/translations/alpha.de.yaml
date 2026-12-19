@@ -1,0 +1,9 @@
+module.name: Alpha
+module.description: Testmodul Alpha.
+menu: Alpha-Einträge
+title: Alpha-Einträge
+new: Neuer Alpha-Eintrag
+name: Name
+save: Speichern
+saved: Der Eintrag wurde gespeichert.
+right.use: Alpha benutzen

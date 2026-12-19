@@ -7,6 +7,14 @@ services:
     networks:
       default:
         aliases: [vereinshafen.test]
+    # The example module is not in the image; e2e/run.sh installs it from this folder.
+    volumes:
+      - type: bind
+        source: ./modules/example
+        target: /mnt/example
+        read_only: true
+        bind:
+          create_host_path: false
 
   playwright:
     image: mcr.microsoft.com/playwright:v1.66.1-noble

@@ -1,0 +1,8 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Fixture\Alpha\:
+        resource: '../src/'
+        exclude: '../src/{AlphaBundle,AlphaModule,Item}.php'
