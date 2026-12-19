@@ -134,10 +134,10 @@ path starting with `/` into a container (and not in front of `wcc`).
 - Build: `T php sh -c "composer validate --strict && bin/console lint:container"`
 - Fast tests: `T php bin/phpunit`; one directory or file:
   `T php bin/phpunit tests/<dir>`; by test name: append `--filter <regexp>`
-- Linter: `T php sh -c "vendor/bin/php-cs-fixer check --diff && vendor/bin/phpstan analyse --no-progress"`;
+- Linter: `T php sh -c "vendor/bin/php-cs-fixer check --diff && vendor/bin/phpstan analyse --no-progress --memory-limit=1G"`;
   one directory: append the path to each of the two commands
   (`vendor/bin/php-cs-fixer check --diff src/<dir>`,
-  `vendor/bin/phpstan analyse --no-progress src/<dir>`); fix the style with
+  `vendor/bin/phpstan analyse --no-progress --memory-limit=1G src/<dir>`); fix the style with
   `T php vendor/bin/php-cs-fixer fix`
 - Documentation: `T node npm run build`
 - End-to-end tests (Playwright against the Compose installation, slow):
