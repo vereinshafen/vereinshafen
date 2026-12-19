@@ -31,6 +31,30 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The cache directory is named after the module set
+
+- Type: decision
+- Phase: phase 03
+- What: Cache and build directory are `var/cache/<env>-<hash>` over the application version and the modules and packages of `modules.json`.
+- Why: A switch takes effect with the next request, and the start check can prepare the directory beforehand.
+- Cost of change: low
+
+## 2026-12-20 A start without modules ignores every module entry
+
+- Type: decision
+- Phase: phase 03
+- What: Safe mode and the module commands treat all registered modules as switched off and do not look at their classes; a candidate set of the start check wins over safe mode.
+- Why: Both are the way out when a module crashes the start, and the start check must also work in safe mode.
+- Cost of change: low
+
+## 2026-12-20 Preloading uses only the newest container
+
+- Type: decision
+- Phase: phase 03
+- What: `config/preload.php` loads the newest `var/cache/prod-*/*.preload.php`.
+- Why: Containers of two module sets have the same class name and cannot be preloaded together.
+- Cost of change: low
+
 ## 2026-12-20 Two underscores separate the owner from the table name
 
 - Type: change
