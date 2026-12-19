@@ -10,9 +10,9 @@ STATUS: IN_PROGRESS
 - Phase: -
 - Base branch: wcc/milestone-1
 - Last done: 02 The administrator manages areas and roles under 'System', changes the own password and can reset it with a server command; repeated wrong logins are slowed down, and lists search, sort and page.
-- Next: 03 Module system and example module
+- Next: F1 Feedback fixes
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
-- Since 2026-12-19 the work runs in a checkout inside WSL2 (`/home/saij/dev/vereinshafen`), set up and proven there: build, linter, fast tests (77 tests, about 7 s wall time) and the documentation build pass. Phase 03 first records the conventions and documentation rework queued in FEEDBACK.md.
+- Since 2026-12-19 the work runs in a checkout inside WSL2 (`/home/saij/dev/vereinshafen`), set up and proven there: build, linter, fast tests (77 tests, about 7 s wall time) and the documentation build pass. The conventions and the German documentation the user decided are built in phase F1, before phase 03.
 - Before phase 09 the user must be reminded, blocking: `samples/private/` must hold a real CAMT V8 ZIP and a PayPal CSV.
 
 ## Open manual checks

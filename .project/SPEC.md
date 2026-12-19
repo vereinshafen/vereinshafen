@@ -127,10 +127,12 @@ appear here, only names.
 
 One VitePress site in `docs/`, built in the CI. Every phase brings the
 documents up to date for what it delivers. They describe what is built,
-never the target vision.
+never the target vision. The guides and the README are written in German;
+code, code comments, commit messages and the planning documents stay
+English.
 
 - D1 Operation guide: `docs/operation/`, for administrators who install
-  and run Vereinshafen, English; a guide covering installation with
+  and run Vereinshafen, German; a guide covering installation with
   Docker and without, settings, server commands, modules, update, backup
   and restore
 - D2 User guide: `docs/user/`, for board and treasurer, German like the
@@ -138,6 +140,6 @@ never the target vision.
   bookings, import, receipts, year closing and the way from the exports to
   the statement
 - D3 Developer handbook: `docs/dev/`, for contributors and authors of
-  modules and extensions, English; covers setup, tests, architecture
+  modules and extensions, German; covers setup, tests, architecture
   overview, conventions and every extension point of the module
   interface, which is declared provisional
