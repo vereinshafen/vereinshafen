@@ -1,0 +1,25 @@
+#!/usr/bin/env php
+<?php
+
+// The start check, the migrations of a module and the reading of a new manifest run here,
+// in a process of their own: a module that cannot even be compiled must not take down the page.
+
+use Symfony\Component\Dotenv\Dotenv;
+use Vereinshafen\Core\Kernel;
+use Vereinshafen\Core\Module\ModuleProcessMain;
+use Vereinshafen\Core\Module\ModuleState;
+
+$projectDir = dirname(__DIR__);
+require $projectDir . '/vendor/autoload.php';
+
+if (!isset($_SERVER['APP_ENV']) && is_file($projectDir . '/.env')) {
+    (new Dotenv())->bootEnv($projectDir . '/.env');
+}
+
+$environment = (string) ($_SERVER['APP_ENV'] ?? 'prod');
+$debug = (bool) ($_SERVER['APP_DEBUG'] ?? $environment !== 'prod');
+$kernel = static fn(ModuleState $state, bool $withoutModules): Kernel => new Kernel($environment, $debug, $state, $withoutModules);
+
+/** @var list<string> $arguments */
+$arguments = array_slice($_SERVER['argv'], 1);
+exit(ModuleProcessMain::run($arguments, (string) stream_get_contents(STDIN), $kernel));
