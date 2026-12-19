@@ -1,0 +1,15 @@
+{% extends 'layout_card.html.twig' %}
+{% block title %}{{ 'setup.title'|trans({}, 'core') }}{% endblock %}
+{% block content %}
+<h1 class="h2 text-center mb-2">{{ 'setup.heading'|trans({}, 'core') }}</h1>
+<p class="text-secondary text-center mb-4">{{ 'setup.intro'|trans({}, 'core') }}</p>
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:FormRow :field="form.club_name" />
+    <twig:Core:FormRow :field="form.username" />
+    <twig:Core:FormRow :field="form.email" />
+    <twig:Core:FormRow :field="form.password.first" :help="'setup.password_help'|trans({}, 'core')" />
+    <twig:Core:FormRow :field="form.password.second" />
+    {{ form_rest(form) }}
+    <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'setup.submit'|trans({}, 'core') }}</twig:Core:Button></div>
+{{ form_end(form, {render_rest: false}) }}
+{% endblock %}

@@ -37,3 +37,16 @@ login:
     submit: Anmelden
     error: Die Anmeldung hat nicht geklappt. Prüfe Benutzername oder E-Mail und das Passwort.
     logged_out: Du bist abgemeldet.
+setup:
+    title: Einrichtung
+    heading: Willkommen bei Vereinshafen
+    intro: Lege den Verein und das Konto der Administration an. Danach meldest du dich an.
+    club_name: Name des Vereins
+    username: Benutzername
+    email: E-Mail-Adresse
+    password: Passwort
+    password_repeat: Passwort wiederholen
+    password_help: Mindestens 12 Zeichen.
+    password_mismatch: Die beiden Passwörter stimmen nicht überein.
+    submit: Einrichten
+    done: Die Einrichtung ist abgeschlossen. Du kannst dich jetzt anmelden.
