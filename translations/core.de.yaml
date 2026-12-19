@@ -61,3 +61,12 @@ password:
     new_repeat: Neues Passwort wiederholen
     submit: Speichern
     done: Dein Passwort ist geändert.
+list:
+    search: Suchen
+    sort: Sortieren nach
+    empty: Hier ist noch nichts eingetragen.
+    no_match: Zu deiner Suche gibt es keinen Treffer.
+    range: '%from%–%to% von %total%'
+    pages: Seiten der Liste
+    previous: Vorherige Seite
+    next: Nächste Seite

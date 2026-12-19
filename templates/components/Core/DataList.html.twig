@@ -1,0 +1,102 @@
+{% set definition = this.definition %}
+{% set result = this.result %}
+{% set sorted = result.sort|trim('-', 'left') %}
+<div {{ attributes.defaults({'data-list': this.list}) }}>
+    <div class="card">
+        <div class="card-body border-bottom">
+            <div class="row g-2">
+                <div class="col-12 col-md">
+                    <label class="visually-hidden" for="list-search-{{ this.list }}">{{ 'list.search'|trans({}, 'core') }}</label>
+                    <div class="input-icon">
+                        <span class="input-icon-addon">{{ source('@Icons/search.svg')|raw }}</span>
+                        <input type="search" name="q" id="list-search-{{ this.list }}" class="form-control"
+                               placeholder="{{ 'list.search'|trans({}, 'core') }}"
+                               value="{{ search }}" data-model="debounce(300)|search">
+                    </div>
+                </div>
+                <div class="col-12 d-md-none">
+                    <label class="visually-hidden" for="list-sort-{{ this.list }}">{{ 'list.sort'|trans({}, 'core') }}</label>
+                    <select class="form-select" id="list-sort-{{ this.list }}" data-model="sort">
+                        {% for column in definition.columns|filter(c => c.sortable) %}
+                            <option value="{{ column.name }}"{{ result.sort == column.name ? ' selected' }}>{{ column.labelKey|trans({}, definition.domain) }} ↑</option>
+                            <option value="-{{ column.name }}"{{ result.sort == '-' ~ column.name ? ' selected' }}>{{ column.labelKey|trans({}, definition.domain) }} ↓</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+        {% if result.rows is empty %}
+            <twig:Core:EmptyState text="{{ (search|trim is empty ? definition.emptyKey : 'list.no_match')|trans({}, search|trim is empty ? definition.domain : 'core') }}" />
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-vcenter table-mobile-md card-table">
+                    <thead>
+                        <tr>
+                            {% for column in definition.columns %}
+                                <th>
+                                    {% if column.sortable %}
+                                        <button type="button" class="table-sort {{ sorted == column.name ? (result.sort starts with '-' ? 'desc' : 'asc') }}"
+                                                data-sort="{{ column.name }}"
+                                                data-action="live#action" data-live-action-param="sortBy" data-live-column-param="{{ column.name }}">{{ column.labelKey|trans({}, definition.domain) }}</button>
+                                    {% else %}
+                                        {{ column.labelKey|trans({}, definition.domain) }}
+                                    {% endif %}
+                                </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in result.rows %}
+                            {% set link = this.link(row) %}
+                            <tr data-list-row>
+                                {% for column in definition.columns %}
+                                    {% set value = this.value(row, column) %}
+                                    <td data-label="{{ column.labelKey|trans({}, definition.domain) }}">
+                                        {% if column.template %}
+                                            {{ include(column.template, {row: row, value: value}) }}
+                                        {% elseif loop.first and link %}
+                                            <a href="{{ link }}" class="fw-medium">{{ value }}</a>
+                                        {% else %}
+                                            {{ value }}
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        {% if result.total > 0 %}
+            <div class="card-footer">
+                <div class="row g-2 justify-content-center justify-content-sm-between">
+                    <div class="col-auto d-flex align-items-center">
+                        <p class="m-0 text-secondary">{{ 'list.range'|trans({'%from%': (result.page - 1) * constant('Vereinshafen\\Core\\Listing\\ListDefinition::PAGE_SIZE') + 1, '%to%': (result.page - 1) * constant('Vereinshafen\\Core\\Listing\\ListDefinition::PAGE_SIZE') + result.rows|length, '%total%': result.total}, 'core') }}</p>
+                    </div>
+                    {% if result.pageCount > 1 %}
+                        <div class="col-auto">
+                            <nav aria-label="{{ 'list.pages'|trans({}, 'core') }}">
+                                <ul class="pagination m-0 ms-auto">
+                                    <li class="page-item{{ result.page <= 1 ? ' disabled' }}">
+                                        <button type="button" class="page-link" aria-label="{{ 'list.previous'|trans({}, 'core') }}"{{ result.page <= 1 ? ' disabled' }}
+                                                data-action="live#action" data-live-action-param="goToPage" data-live-page-param="{{ result.page - 1 }}">{{ source('@Icons/chevron-left.svg')|raw }}</button>
+                                    </li>
+                                    {% for number in 1..result.pageCount %}
+                                        <li class="page-item{{ number == result.page ? ' active' }}">
+                                            <button type="button" class="page-link"{{ number == result.page ? ' aria-current="page"' }}
+                                                    data-action="live#action" data-live-action-param="goToPage" data-live-page-param="{{ number }}">{{ number }}</button>
+                                        </li>
+                                    {% endfor %}
+                                    <li class="page-item{{ result.page >= result.pageCount ? ' disabled' }}">
+                                        <button type="button" class="page-link" aria-label="{{ 'list.next'|trans({}, 'core') }}"{{ result.page >= result.pageCount ? ' disabled' }}
+                                                data-action="live#action" data-live-action-param="goToPage" data-live-page-param="{{ result.page + 1 }}">{{ source('@Icons/chevron-right.svg')|raw }}</button>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
