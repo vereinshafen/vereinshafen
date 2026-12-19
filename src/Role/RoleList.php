@@ -36,7 +36,7 @@ final class RoleList implements ListProviderInterface
                 new Column('name', 'role.name', 'r.name', searchable: true, sortable: true),
             ],
             defaultSort: 'name',
-            rowLink: fn(object $row): string => $this->urls->generate('core_role_edit', ['id' => $row instanceof Role ? $row->getId() : 0]),
+            rowLink: fn(object $row): string => $this->urls->generate('core_role_edit', ['id' => $row instanceof Role ? $row->getId() : 0])
         );
     }
 

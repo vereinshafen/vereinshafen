@@ -35,7 +35,7 @@ final class AreaPagesTest extends WebTestCase
         self::assertResponseRedirects('/system/areas');
         $list = $client->followRedirect();
         self::assertCount(0, $list->filter('[data-list-row]')->reduce(
-            static fn(Crawler $row): bool => str_contains($row->text(), 'Jugend') && !str_contains($row->text(), 'Jugendabteilung'),
+            static fn(Crawler $row): bool => str_contains($row->text(), 'Jugend') && !str_contains($row->text(), 'Jugendabteilung')
         ), 'The old name is still listed.');
         self::listRow($list, 'Jugendabteilung');
 
@@ -68,7 +68,7 @@ final class AreaPagesTest extends WebTestCase
         // 'senioren' would find 'Senioren'.
         $names = array_map(
             static fn(Area $area): string => $area->getName(),
-            self::entityManager($client)->getRepository(Area::class)->findAll(),
+            self::entityManager($client)->getRepository(Area::class)->findAll()
         );
         self::assertEqualsCanonicalizing(['Jugendabteilung', 'Senioren'], $names, 'An area with a taken name was stored.');
     }
@@ -80,7 +80,7 @@ final class AreaPagesTest extends WebTestCase
     private static function listRow(Crawler $list, string $name): string
     {
         $rows = $list->filter('[data-list-row]')->reduce(
-            static fn(Crawler $row): bool => str_contains($row->text(), $name),
+            static fn(Crawler $row): bool => str_contains($row->text(), $name)
         );
         self::assertCount(1, $rows, sprintf('The list does not show the area %s once.', $name));
 

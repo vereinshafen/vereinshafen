@@ -108,7 +108,7 @@ final class AccessControlTest extends KernelTestCase
 
         self::assertSame(
             $allowed,
-            self::accessControl()->allows($principal, $right, $area === null ? null : self::id($areas[$area])),
+            self::accessControl()->allows($principal, $right, $area === null ? null : self::id($areas[$area]))
         );
     }
 

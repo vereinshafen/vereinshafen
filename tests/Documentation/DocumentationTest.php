@@ -20,7 +20,7 @@ final class DocumentationTest extends KernelTestCase
         $application = new Application(self::bootKernel());
         $commands = array_filter(
             array_keys($application->all()),
-            static fn(string $name): bool => str_starts_with($name, 'vereinshafen:'),
+            static fn(string $name): bool => str_starts_with($name, 'vereinshafen:')
         );
         self::assertNotEmpty($commands, 'The program offers no vereinshafen:* command.');
 
@@ -41,7 +41,7 @@ final class DocumentationTest extends KernelTestCase
             self::assertMatchesRegularExpression(
                 '/(?<![A-Z0-9_])' . preg_quote($variable, '/') . '(?![A-Z0-9_])/',
                 $guide,
-                sprintf('The variable %s is not described in docs/operation/.', $variable),
+                sprintf('The variable %s is not described in docs/operation/.', $variable)
             );
         }
     }
@@ -57,7 +57,7 @@ final class DocumentationTest extends KernelTestCase
             self::assertMatchesRegularExpression(
                 '/^#{1,6}[ \t]+' . preg_quote($heading, '/') . '[ \t]*(\{[^}\n]*\})?[ \t]*$/m',
                 $handbook,
-                sprintf('The extension point %s has no heading "%s" in docs/dev/.', $name, $heading),
+                sprintf('The extension point %s has no heading "%s" in docs/dev/.', $name, $heading)
             );
         }
     }

@@ -64,7 +64,7 @@ final class SetupTest extends WebTestCase
             self::assertCount(1, $input, 'The form is not shown again.');
             self::assertTrue(
                 str_contains((string) $input->attr('class'), 'is-invalid') || $input->attr('aria-invalid') === 'true',
-                sprintf('The field %s carries no error.', $wrongField),
+                sprintf('The field %s carries no error.', $wrongField)
             );
             self::assertSame(0, self::admins($client), 'An invalid form created an administrator.');
             self::assertNull(self::settings($client)->get('club.name'), 'An invalid form stored the club name.');

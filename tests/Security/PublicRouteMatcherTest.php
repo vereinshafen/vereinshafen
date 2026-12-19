@@ -40,7 +40,7 @@ final class PublicRouteMatcherTest extends KernelTestCase
         $routes = match ($route) {
             self::EVERY_PUBLIC_ROUTE, self::EVERY_OTHER_ROUTE => array_keys(array_filter(
                 $router->getRouteCollection()->all(),
-                static fn($candidate): bool => ($candidate->getOption('public') === true) === ($route === self::EVERY_PUBLIC_ROUTE),
+                static fn($candidate): bool => ($candidate->getOption('public') === true) === ($route === self::EVERY_PUBLIC_ROUTE)
             )),
             default => [$route],
         };

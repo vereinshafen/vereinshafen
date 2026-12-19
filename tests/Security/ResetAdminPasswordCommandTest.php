@@ -110,7 +110,7 @@ final class ResetAdminPasswordCommandTest extends WebTestCase
 
         return array_values(array_filter(
             $lines,
-            static fn(string $line): bool => $line !== '' && $line !== '>' && !str_ends_with($line, ':') && !str_ends_with($line, '?'),
+            static fn(string $line): bool => $line !== '' && $line !== '>' && !str_ends_with($line, ':') && !str_ends_with($line, '?')
         ));
     }
 }

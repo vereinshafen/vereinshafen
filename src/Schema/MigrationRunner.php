@@ -67,7 +67,7 @@ final class MigrationRunner
         $factory->setService(SchemaDiffProvider::class, new OwnerGuard(
             new DBALSchemaDiffProvider($this->connection->createSchemaManager(), $this->connection->getDatabasePlatform()),
             $this->connection->createSchemaManager(),
-            $prefix,
+            $prefix
         ));
         $factory->getMetadataStorage()->ensureInitialized();
 

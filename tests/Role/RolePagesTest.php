@@ -31,7 +31,7 @@ final class RolePagesTest extends WebTestCase
         self::assertContains(TestRightProvider::READ, $registered, 'The test rights are not registered.');
 
         $shown = $page->filter('input[type="checkbox"][name="rights[]"]')->each(
-            static fn(Crawler $box): string => (string) $box->attr('value'),
+            static fn(Crawler $box): string => (string) $box->attr('value')
         );
         sort($shown);
         sort($registered);
@@ -65,7 +65,7 @@ final class RolePagesTest extends WebTestCase
         self::assertResponseStatusCodeSame(200);
         self::assertNotNull(
             $page->filter(sprintf('input[type="checkbox"][value="%s"]', TestRightProvider::READ))->attr('checked'),
-            'The edit page does not show the stored right.',
+            'The edit page does not show the stored right.'
         );
         $form = $page->selectButton('Speichern')->form();
         $form['name'] = 'Kassenprüfung 2027';
@@ -119,7 +119,7 @@ final class RolePagesTest extends WebTestCase
     private static function assertListed(Crawler $list, string $name): void
     {
         $rows = $list->filter('[data-list-row]')->reduce(
-            static fn(Crawler $row): bool => str_contains($row->text(), $name),
+            static fn(Crawler $row): bool => str_contains($row->text(), $name)
         );
         self::assertCount(1, $rows, sprintf('The list does not show the role %s once.', $name));
     }

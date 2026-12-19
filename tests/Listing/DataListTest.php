@@ -112,7 +112,7 @@ final class DataListTest extends WebTestCase
                 }
 
                 return $match[0];
-            },
+            }
         );
     }
 }

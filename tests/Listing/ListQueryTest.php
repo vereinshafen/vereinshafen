@@ -107,7 +107,7 @@ final class ListQueryTest extends KernelTestCase
                 new Column('id', 'area.id', 'a.id', sortable: true),
                 new Column('archived', 'area.archived', 'a.archivedAt', property: 'archivedAt'),
             ],
-            defaultSort: 'id',
+            defaultSort: 'id'
         );
     }
 
