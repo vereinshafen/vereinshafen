@@ -31,6 +31,46 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 The whole documentation website appears in German
+
+- Type: assumption
+- Phase: phase F1
+- What: The whole site is German, including the labels VitePress adds around the text; commands, file names and messages of the server commands stay as the program prints them (English).
+- Why: The user decided German documentation; quoted output has to match what appears.
+- Cost of change: low
+
+## 2026-12-19 Documentation addresses stay, and the guides say "du"
+
+- Type: assumption
+- Phase: phase F1
+- What: The page addresses (`/operation/`, `/user/`, `/dev/`) stay as they are, and all guides and the README address the reader with "du".
+- Why: Existing links keep working, and the interface and the user guide already use "du".
+- Cost of change: low
+
+## 2026-12-19 Extension point headings are German
+
+- Type: decision
+- Phase: phase F1
+- What: The headings in `ExtensionPoints` become "Öffentliche Routen", "Rechte und Zugriffsprüfungen" and "Listen".
+- Why: A test compares them with the headings of the developer handbook, which is German now.
+- Cost of change: low
+
+## 2026-12-19 Conventions are applied in two large plans
+
+- Type: decision
+- Phase: phase F1
+- What: Phase F1 reformats the whole code in one plan and moves and renames in another, above the usual plan size.
+- Why: Split further, the linter or the build would be red in between.
+- Cost of change: low
+
+## 2026-12-19 All end-to-end tests run at the close of phase F1
+
+- Type: decision
+- Phase: phase F1
+- What: The whole end-to-end suite runs once at the close.
+- Why: The moves touch every page, and the finding asks for it.
+- Cost of change: low
+
 ## 2026-12-19 The project folder moves into WSL2 after phase 02
 
 - Type: decision
