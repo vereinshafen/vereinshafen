@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 Browser tests reach the app as vereinshafen.test
+
+- Type: decision
+- Phase: phase 01
+- What: In the end-to-end stack the browser reaches the app under the network alias `vereinshafen.test:8080`, and `e2e/run.sh` sets a throwaway APP_SECRET only when none is in the environment.
+- Why: Chromium upgrades single-word host names such as `app` to HTTPS.
+- Cost of change: low
+
 ## 2026-12-19 Setup form fields carry plain names
 
 - Type: decision
