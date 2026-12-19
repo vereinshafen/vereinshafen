@@ -9,7 +9,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 /** The one administrator of the installation; its row always has id 1. */
 #[ORM\Entity(repositoryClass: AdminRepository::class)]
 #[ORM\Table(name: 'core_admin')]
-final class Admin implements UserInterface, PasswordAuthenticatedUserInterface
+final class Admin implements UserInterface, PasswordAuthenticatedUserInterface, Principal
 {
     #[ORM\Id]
     #[ORM\Column(type: 'integer')]
@@ -46,6 +46,26 @@ final class Admin implements UserInterface, PasswordAuthenticatedUserInterface
     public function getRoles(): array
     {
         return ['ROLE_ADMIN'];
+    }
+
+    public function key(): string
+    {
+        return 'admin';
+    }
+
+    public function displayName(): string
+    {
+        return $this->username;
+    }
+
+    public function isAdministrator(): bool
+    {
+        return true;
+    }
+
+    public function changePasswordHash(string $hash): void
+    {
+        $this->passwordHash = $hash;
     }
 
     public function eraseCredentials(): void
