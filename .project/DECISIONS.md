@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 Icons as SVG files, theme choice in localStorage
+
+- Type: decision
+- Phase: phase 01
+- What: Tabler icons lie as SVG files in assets/tabler/icons/ and are inlined with the Twig path `@Icons`; the theme script assets/theme.js keeps the browser's choice under the localStorage key `vereinshafen-theme`.
+- Why: Only the icons in use are copied, and the theme choice stays per browser.
+- Cost of change: low
+
 ## 2026-12-19 Doctrine test bundle registered by hand
 
 - Type: decision
