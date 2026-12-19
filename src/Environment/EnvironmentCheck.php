@@ -50,13 +50,7 @@ final class EnvironmentCheck
             throw new InvalidEnvironmentException('APP_URL', 'must be an absolute http:// or https:// URL');
         }
 
-        $dir = $value('VEREINSHAFEN_DATA_DIR');
-        if ($dir === '') {
-            $dir = 'var/data';
-        }
-        if (!preg_match('~^(/|[A-Za-z]:[\\\\/])~', $dir)) {
-            $dir = $projectDir . '/' . $dir;
-        }
+        $dir = DataDirectory::resolve($value('VEREINSHAFEN_DATA_DIR'), $projectDir);
         if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
             throw new InvalidEnvironmentException('VEREINSHAFEN_DATA_DIR', sprintf('"%s" cannot be created', $dir));
         }

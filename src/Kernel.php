@@ -2,13 +2,45 @@
 
 namespace Vereinshafen\Core;
 
+use Composer\InstalledVersions;
+use ReflectionClass;
+use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\HttpKernel\Bundle\BundleInterface;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use UnitEnum;
+use Vereinshafen\Core\Environment\DataDirectory;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
+use Vereinshafen\Core\Module\ComposerModuleSource;
+use Vereinshafen\Core\Module\ModuleRoutingPass;
+use Vereinshafen\Core\Module\ModuleSet;
+use Vereinshafen\Core\Module\ModuleSourceInterface;
+use Vereinshafen\Core\Module\ModuleState;
+use Vereinshafen\Core\Module\ModuleStateFile;
 
 class Kernel extends BaseKernel
 {
-    use MicroKernelTrait;
+    use MicroKernelTrait {
+        getKernelParameters as private coreKernelParameters;
+        getCacheDir as private coreCacheDir;
+        getBuildDir as private coreBuildDir;
+        configureRoutes as private coreRoutes;
+    }
+
+    private ?ModuleState $effective = null;
+    private ?ModuleSet $modules = null;
+
+    /**
+     * @param ModuleState|null $candidate      replaces modules.json (the trial of a module set) and wins over safe mode
+     * @param bool             $withoutModules starts bare, for the commands that manage modules
+     */
+    public function __construct(string $environment, bool $debug, private readonly ?ModuleState $candidate = null, private readonly bool $withoutModules = false)
+    {
+        parent::__construct($environment, $debug);
+    }
 
     public function boot(): void
     {
@@ -17,5 +49,175 @@ class Kernel extends BaseKernel
         }
 
         parent::boot();
+    }
+
+    public function modules(): ModuleSet
+    {
+        return $this->modules ??= ModuleSet::of($this->effectiveState());
+    }
+
+    public function isSafeMode(): bool
+    {
+        return ($_SERVER['VEREINSHAFEN_SAFE_MODE'] ?? $_ENV['VEREINSHAFEN_SAFE_MODE'] ?? '') === '1';
+    }
+
+    public function dataDir(): string
+    {
+        $configured = $_SERVER['VEREINSHAFEN_DATA_DIR'] ?? $_ENV['VEREINSHAFEN_DATA_DIR'] ?? '';
+
+        return DataDirectory::resolve(is_string($configured) ? $configured : '', $this->getProjectDir());
+    }
+
+    public function moduleSource(): ModuleSourceInterface
+    {
+        return new ComposerModuleSource();
+    }
+
+    public function moduleStateFile(): ModuleStateFile
+    {
+        return new ModuleStateFile($this->dataDir() . '/modules.json');
+    }
+
+    /** var/cache/<env>-<hash>: the hash covers the application, the modules and the packages. */
+    public function cacheDirFor(ModuleState $state): string
+    {
+        $root = InstalledVersions::getRootPackage();
+        $content = static::VERSION . '|' . $root['pretty_version'] . '@' . ($root['reference'] ?? '') . '|'
+            . (new ModuleState($state->modules, $state->packages))->toJson();
+
+        return $this->coreCacheDir() . '-' . substr(hash('xxh128', $content), 0, 12);
+    }
+
+    public function getCacheDir(): string
+    {
+        return $this->cacheDirFor($this->effectiveState());
+    }
+
+    public function getBuildDir(): string
+    {
+        if (isset($_SERVER['APP_BUILD_DIR'])) {
+            return $this->coreBuildDir() . substr($this->getCacheDir(), strlen($this->coreCacheDir()));
+        }
+
+        return $this->getCacheDir();
+    }
+
+    public function registerBundles(): iterable
+    {
+        // A bundle of a module that Composer or Flex also put into the bundle list is loaded below, or not at all.
+        $registered = $this->registeredBundles();
+        foreach ($this->coreBundles() as $bundle) {
+            if (!in_array($bundle::class, $registered, true)) {
+                yield $bundle;
+            }
+        }
+
+        foreach ($this->modules()->loaded() as $manifest) {
+            $class = $manifest->bundle();
+            yield new $class();
+        }
+    }
+
+    /**
+     * @return iterable<BundleInterface>
+     *
+     * config/bundles.php; a registered module's bundle is skipped by its name, before any object is made and without loading the class.
+     */
+    protected function coreBundles(): iterable
+    {
+        if (!is_file($path = $this->getBundlesPath())) {
+            yield new FrameworkBundle();
+
+            return;
+        }
+
+        $registered = $this->registeredBundles();
+        /** @var array<class-string<BundleInterface>, array<string, bool>> $bundles */
+        $bundles = require $path;
+        foreach ($bundles as $class => $environments) {
+            if (($environments[$this->environment] ?? $environments['all'] ?? false) && !in_array($class, $registered, true)) {
+                yield new $class();
+            }
+        }
+    }
+
+    /** @return list<string> */
+    private function registeredBundles(): array
+    {
+        return array_values(array_map(static fn($entry): string => $entry->bundle, $this->effectiveState()->modules));
+    }
+
+    /** @return array<string, array<mixed>|bool|string|int|float|UnitEnum|null> */
+    protected function getKernelParameters(): array
+    {
+        return $this->coreKernelParameters() + ['vereinshafen.modules.enabled' => array_keys($this->modules()->loaded())];
+    }
+
+    protected function build(ContainerBuilder $container): void
+    {
+        $namespaces = [];
+        foreach ($this->modules()->loaded() as $manifest) {
+            $namespaces[] = substr($manifest->bundle(), 0, (int) strrpos($manifest->bundle(), '\\'));
+        }
+        // Before the pass of the router that collects the controllers.
+        $container->addCompilerPass(new ModuleRoutingPass($namespaces), PassConfig::TYPE_BEFORE_OPTIMIZATION, 10);
+
+        $assets = [];
+        $controllers = [];
+        $entries = $this->effectiveState()->modules;
+        $packages = $entries === [] ? [] : $this->moduleSource()->packages();
+        foreach ($entries as $id => $entry) {
+            $path = isset($packages[$entry->package]) ? $packages[$entry->package]->path : null;
+            if ($path === null || !is_dir($path . '/assets')) {
+                continue;
+            }
+            $assets[$path . '/assets'] = (string) $id;
+            if (is_dir($path . '/assets/controllers')) {
+                $controllers[] = $path . '/assets/controllers';
+            }
+        }
+        if ($assets !== []) {
+            $container->prependExtensionConfig('framework', ['asset_mapper' => ['paths' => $assets]]);
+        }
+        if ($controllers !== []) {
+            $container->prependExtensionConfig('stimulus', ['controller_paths' => ['%kernel.project_dir%/assets/controllers', ...$controllers]]);
+        }
+    }
+
+    private function configureRoutes(RoutingConfigurator $routes): void
+    {
+        $this->coreRoutes($routes);
+
+        foreach ($this->modules()->loaded() as $id => $manifest) {
+            $file = dirname((string) (new ReflectionClass($manifest->bundle()))->getFileName(), 2) . '/config/routes.yaml';
+            if (is_file($file)) {
+                $routes->import($file)->prefix('/' . strtr($id, '_', '-'), false);
+            }
+        }
+    }
+
+    /** The registered modules; the missing bundle class of a module that would run makes it missing. */
+    private function effectiveState(): ModuleState
+    {
+        if ($this->effective !== null) {
+            return $this->effective;
+        }
+
+        $state = $this->candidate ?? $this->moduleStateFile()->read();
+        if ($this->withoutModules || ($this->candidate === null && $this->isSafeMode())) {
+            // The bundle class is not looked at: it may be the fault that makes the start without modules necessary.
+            return $this->effective = new ModuleState(
+                array_map(static fn($entry) => $entry->switched(false), $state->modules),
+                $state->packages
+            );
+        }
+
+        foreach ($state->modules as $entry) {
+            if ($entry->enabled && $entry->faulty === null && !$entry->missing && !class_exists($entry->bundle)) {
+                $state = $state->with($entry->asMissing(true));
+            }
+        }
+
+        return $this->effective = $state;
     }
 }
