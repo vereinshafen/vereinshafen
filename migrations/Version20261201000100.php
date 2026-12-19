@@ -15,7 +15,7 @@ final class Version20261201000100 extends AbstractOwnedMigration
 
     public function up(Schema $schema): void
     {
-        $this->ensureTable($schema, 'core_setting', function ($table): void {
+        $this->ensureTable($schema, 'core__setting', function ($table): void {
             $this->ensureColumn($table, 'name', Types::STRING, ['length' => 190]);
             $this->ensureColumn($table, 'value', Types::TEXT);
             $this->ensureColumn($table, 'secret', Types::BOOLEAN, ['default' => false]);
@@ -27,6 +27,6 @@ final class Version20261201000100 extends AbstractOwnedMigration
 
     public function down(Schema $schema): void
     {
-        $this->dropTableIfExists($schema, 'core_setting');
+        $this->dropTableIfExists($schema, 'core__setting');
     }
 }

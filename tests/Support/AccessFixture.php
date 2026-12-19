@@ -37,7 +37,7 @@ final class AccessFixture
 
         $connection = self::get($container, EntityManagerInterface::class)->getConnection();
         foreach (array_diff($rightKeys, $registered) as $key) {
-            $connection->insert('core_role_right', ['role_id' => $role->getId(), 'right_key' => $key]);
+            $connection->insert('core__role_right', ['role_id' => $role->getId(), 'right_key' => $key]);
         }
 
         return $role;

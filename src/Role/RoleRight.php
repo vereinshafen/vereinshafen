@@ -6,7 +6,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /** One right of a role; internal to Role. */
 #[ORM\Entity]
-#[ORM\Table(name: 'core_role_right')]
+#[ORM\Table(name: 'core__role_right')]
 final class RoleRight
 {
     public function __construct(
