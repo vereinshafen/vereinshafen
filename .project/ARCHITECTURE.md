@@ -136,8 +136,10 @@ a command that cron calls every minute.
     [--repository-type=composer]` (a web address counts as a git
     repository, with the type option as a package server; https only, no
     credentials in it; records the package in `modules.json`, runs
-    `composer require` for it, then schema step and assets; for a
-    package that is already present only the last two),
+    `composer require` for it, then schema step and assets; run again it
+    installs a newer matching version; for a package that came with the
+    image and is not recorded only the last two; without a package it
+    installs the recorded packages that are missing),
     `vereinshafen:module:enable <id>`, `vereinshafen:module:disable <id>`
     (the `vereinshafen:module:*` commands start the application without
     any module and work on `modules.json` alone, the way out when a
