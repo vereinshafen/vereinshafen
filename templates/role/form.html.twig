@@ -1,0 +1,22 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ (role ? 'role.edit' : 'role.new')|trans({}, 'core') }}{% endblock %}
+{% block content %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:Card>
+        <twig:Core:FormRow :field="form.name" />
+        <div class="mb-3">
+            {{ form_label(form.rights, null, {label_attr: {class: 'form-label'}}) }}
+            {% if form.rights|length %}
+                {{ form_widget(form.rights) }}
+            {% else %}
+                <div class="text-secondary">{{ 'role.no_rights'|trans({}, 'core') }}</div>
+            {% endif %}
+        </div>
+        {{ form_rest(form) }}
+        <twig:block name="footer">
+            <twig:Core:Button type="submit">{{ 'role.save'|trans({}, 'core') }}</twig:Core:Button>
+            <twig:Core:Button variant="link" href="{{ path('core_role_index') }}">{{ 'role.cancel'|trans({}, 'core') }}</twig:Core:Button>
+        </twig:block>
+    </twig:Core:Card>
+{{ form_end(form, {render_rest: false}) }}
+{% endblock %}
