@@ -10,7 +10,8 @@
 Vereinshafen is one Symfony application. The **core** provides login,
 areas, roles and rights, mail, background work, file storage, backup, the
 interface frame and the module manager. Everything else is a **module**: a
-Composer package that contains one Symfony bundle and a manifest. An
+folder in a modules directory that contains one Symfony bundle and a
+manifest. Composer installs no module. An
 **extension** is a module that requires other modules. Modules talk to the
 core through the interfaces below and to each other only through the
 published interfaces and events of the modules they require. Pages are
@@ -23,8 +24,8 @@ a command that cron calls every minute.
 - **Names.** Core namespace `Vereinshafen\Core\` in `src/`. A module has an
   id (`[a-z][a-z0-9_]*`, third parties prefix it with their vendor name),
   the namespace `Vereinshafen\<Name>\` for modules of this repository, a
-  bundle class, and lives in `modules/<id>/` of this repository as a
-  Composer package of type `vereinshafen-module`.
+  bundle class, and lives in `modules/<id>/` of this repository with a
+  `composer.json` of type `vereinshafen-module`.
 - **Tables.** Every table name is `<owner id>__<name>`, with two
   underscores: `core__...` for the core, `<module id>__...` for a module;
   names of indexes and keys contain the table name. A module declares its tables as
@@ -82,14 +83,13 @@ a command that cron calls every minute.
   tables in step, protects the application from a broken module.
 - Target vision: operation on shared hosting without a command line
   (HOST-01) comes later. Until then every step a server command performs
-  (installing, schema step, assets, switching, cron) stays a service the
-  command only calls, so a web entry can call it later, and modules are
-  found only through `ModuleSourceInterface`, so a folder of copied
-  modules can become a second source.
+  (taking modules in, schema step, assets, switching, cron) stays a service the
+  command only calls, so a web entry can call it later.
 - Interface:
-  - A module is found when its Composer package has the type
-    `vereinshafen-module` and names its manifest class in
-    `extra.vereinshafen.module`. The manifest implements
+  - A module is a direct subfolder of a modules directory whose
+    `composer.json` has the type `vereinshafen-module`, a `name` and
+    names its manifest class in `extra.vereinshafen.module`. The
+    manifest implements
     `Vereinshafen\Core\Module\ModuleInterface`:
     - `id(): string`, `name(): string` (translation key),
       `version(): string`, `bundle(): class-string`
@@ -110,18 +110,59 @@ a command that cron calls every minute.
     controllers in `assets/controllers/` and CSS in `assets/`; it uses
     the JavaScript packages of the core and cannot add its own; it never
     edits files of the application. The core registers the asset and
-    controller paths of all installed modules, switched on or not, and
-    `vereinshafen:update` compiles them, so switching a module needs no
-    asset step. The layout links the CSS of the switched-on modules.
+    controller paths of the switched-on modules; they are compiled when a
+    module is switched on and by `vereinshafen:update`. The layout links the CSS of the switched-on modules.
+  - Modules directories: `modules/` of the application holds the modules
+    delivered with it (replaced with every update of the application),
+    `<data dir>/modules/` those the operator copies in (kept across
+    updates, in the data volume and in the backup). Both are found
+    through `ModuleSourceInterface`, the only place that finds modules.
+    A package name or module id present in both is taken from the
+    application and the copy is reported in the module list. Composer
+    is never run for a module: the kernel registers the `autoload.psr-4`
+    entries of every registered module's `composer.json` in its
+    constructor on every start, as an appended autoloader of its own,
+    because the classes are needed before the bundles are registered
+    (E24). A delivered module uses the libraries of the application. A
+    copied module brings what it needs beyond them in its own `vendor/`,
+    built by its author with `composer install --no-dev`. The core
+    never runs a module's `vendor/autoload.php` (it would put the
+    module's copies in front of the application's and change
+    `InstalledVersions`, E25); it reads `vendor/composer/installed.php`
+    and the `autoload_*.php` maps, leaves out every package the
+    application itself has and every package of type
+    `vereinshafen-module`, registers the rest as an appended autoloader
+    and requires `files` entries behind Composer's identifier guard. A
+    module's vendor is loaded only for a module that runs (switched on,
+    not faulty, not missing, not in safe mode, not for the commands
+    without modules); its platform check does not run; a fatal error
+    from its libraries (such as a global function defined twice) is
+    found by the start check and marks the module faulty. `require`
+    entries of a module's `composer.json` are not resolved.
+    New folders are taken into `modules.json` (switched off), a changed
+    one is noticed and the entry of a removed folder is marked as
+    missing by one service, which the module page calls when it is
+    opened and `vereinshafen:update` at every start, so nobody needs a
+    command or a restart; a module is updated by replacing its folder.
+    The page compares a fingerprint (path, size and times of every file)
+    per folder and reads contents only when it differs. A replaced or
+    returned folder of a switched-on module is offered there as a change
+    to take over, which runs the same steps as switching on.
+    Switching on does everything the module still needs: start check,
+    schema step, assets. The reference of a module is
+    `<version from composer.json>@<xxh128 over the sorted relative
+    paths and file contents>`, computed only when folders are taken in and
+    by the start check, never by other requests, and stored in
+    `modules.json` (E26); a folder changed without either keeps its old
+    cache directory. Taking a changed folder in gives the PHP files of a changed folder the current time, so
+    web requests do not keep running the old code (E23). Archives are not
+    handled; uploading in the interface is left to HOST-01.
   - State file `<data dir>/modules.json`: per module id `enabled`,
-    `faulty` (message or null), `installedVersion`; and the list
-    `packages` of the Composer packages the operator installed by
-    command, each with its version constraint and, when it is not on
-    Packagist, its repository (type `path`, `vcs` or `composer`, and URL). The kernel reads it
+    `faulty` (message or null), `installedVersion`. The kernel reads it
     before the container is built and loads only bundles of enabled,
     non-faulty modules; the cache directory name contains a hash of the
-    application version, the installed version of every module and that
-    list, so a switch or an update takes effect with the next request
+    application version and the switched-on modules with their
+    references and folders, so a switch or an update takes effect with the next request
     without a manual cache clear. Sessions, rate limits and the
     application cache live in a fixed directory (`var/share`), so a switch
     logs nobody out. The data directory is shared by the web and the cron
@@ -137,15 +178,6 @@ a command that cron calls every minute.
     page runs is not found by it, safe mode is the way out then.
     `disable` refuses while an enabled module requires it.
   - Server commands: `vereinshafen:module:list`,
-    `vereinshafen:module:install <package>[:<constraint>]
-    [--repository=<folder or web address>]
-    [--repository-type=composer]` (a web address counts as a git
-    repository, with the type option as a package server; https only, no
-    credentials in it; records the package in `modules.json`, runs
-    `composer require` for it, then schema step and assets; run again it
-    installs a newer matching version; for a package that came with the
-    image and is not recorded only the last two; without a package it
-    installs the recorded packages that are missing),
     `vereinshafen:module:enable <id>`, `vereinshafen:module:disable <id>`
     (the `vereinshafen:module:*` commands start the application without
     any module and work on `modules.json` alone, the way out when a
@@ -498,24 +530,12 @@ a command that cron calls every minute.
     repository; `compose.yaml` with the services `app` (web), `cron`
     (the same image calling `vereinshafen:cron` every minute) and `db`
     (PostgreSQL); `compose.mariadb.yaml` swaps the database. A
-    third-party module gets into Docker in one of two ways, the
-    operator chooses. (a) With the unchanged official image:
-    `vereinshafen:module:install` in the running container; because the
-    package list is in the data volume, every fresh container (after an
-    image update, and the `cron` service as well) installs the recorded
-    packages that are missing again before it starts, one package per
-    call with `composer require --update-no-dev --no-scripts --no-audit`
-    (never with `-w` or `-W`, so packages of the image are not changed),
-    using a Composer cache in the data volume. A package that conflicts
-    with the image (exit code 2) is marked faulty; one that cannot be
-    downloaded is left out for this start and tried again at the next;
-    the start goes on either way. Internet access is needed only while
-    the cache does not hold the package. The `cron` service runs the
-    same check before every run, so a module installed in `app` reaches
-    it without a restart. (b) With a derived image that
-    runs `composer require --update-no-dev <package>` at build time; the start then
-    finds the packages present and installs nothing. In both ways the
-    start runs `vereinshafen:update`. The image contains Composer.
+    third-party module gets into Docker by copying its folder into
+    `<data dir>/modules/`, which lies in the data volume, so every fresh
+    container (after an image update, and the `cron` service as well)
+    has it without an installation step and without internet access
+    (MOD-10); the start runs `vereinshafen:update`, which takes it in.
+    The image contains no Composer.
     The image is `dunglas/frankenphp` pinned to its PHP 8.5 tag with the
     extensions `pdo_pgsql`, `pdo_mysql`, `intl`, `zip`, `bcmath`, `gd`
     and `PHP_BINARY` set to the command line PHP. Without Docker the
@@ -598,9 +618,6 @@ Checked on 2026-12-19; details and how to repeat each check are in
   balance: confirmed by experiment with the library's test file.
 - E11 Tabler is self-contained and usable at 360 px: confirmed by
   experiment with Playwright.
-- E13 Recorded module packages are installed again when a fresh
-  container starts, in about two seconds, also offline with a filled
-  cache, without changing packages of the image: confirmed by experiment.
 - E12 A console command runs while a module breaks the container:
   refuted; therefore the `vereinshafen:module:*` commands start without
   modules.

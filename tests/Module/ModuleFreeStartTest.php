@@ -7,8 +7,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
+use Vereinshafen\Core\Module\ModuleEntry;
 use Vereinshafen\Core\Module\ModuleFreeCommands;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
+use Vereinshafen\Fixture\BrokenFatal\BrokenFatalBundle;
 
 final class ModuleFreeStartTest extends ModuleTestCase
 {
@@ -24,6 +26,20 @@ final class ModuleFreeStartTest extends ModuleTestCase
 
         $start = self::console('about');
         self::assertTrue($start->isSuccessful(), $start->getOutput() . $start->getErrorOutput());
+    }
+
+    #[Test]
+    public function MOD_05_SwitchedOffModuleIsNotLoaded(): void
+    {
+        // The manifest class of this entry cannot be compiled: loading it ends PHP.
+        $broken = new ModuleEntry('ghost', 'fixture/ghost', BrokenFatalBundle::class, BrokenFatalBundle::class, '1.0.0');
+        self::writeState(self::install(on: ['alpha'])->with($broken));
+
+        $list = self::console('vereinshafen:module:list');
+        self::assertTrue($list->isSuccessful(), $list->getOutput() . $list->getErrorOutput());
+        $disable = self::console('vereinshafen:module:disable', 'alpha');
+        self::assertTrue($disable->isSuccessful(), $disable->getOutput() . $disable->getErrorOutput());
+        self::assertFalse(self::readState()->modules['alpha']->enabled);
     }
 
     /** @return iterable<string, array{list<string>, bool}> */

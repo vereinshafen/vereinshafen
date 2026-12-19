@@ -78,12 +78,18 @@ class Kernel extends BaseKernel
         return new ModuleStateFile($this->dataDir() . '/modules.json');
     }
 
-    /** var/cache/<env>-<hash>: the hash covers the application, the modules and the packages. */
+    /**
+     * var/cache/<env>-<hash>: the hash covers the application and what the container is built from: the registered
+     * modules (id, package, reference, missing) and which of them run. Fault messages and descriptions are not part of it.
+     */
     public function cacheDirFor(ModuleState $state): string
     {
         $root = InstalledVersions::getRootPackage();
-        $content = static::VERSION . '|' . $root['pretty_version'] . '@' . ($root['reference'] ?? '') . '|'
-            . (new ModuleState($state->modules, $state->packages))->toJson();
+        $modules = [];
+        foreach ($state->modules as $id => $entry) {
+            $modules[$id] = [$entry->package, $entry->reference, $entry->missing, $entry->enabled && $entry->faulty === null];
+        }
+        $content = static::VERSION . '|' . $root['pretty_version'] . '@' . ($root['reference'] ?? '') . '|' . json_encode($modules, JSON_THROW_ON_ERROR);
 
         return $this->coreCacheDir() . '-' . substr(hash('xxh128', $content), 0, 12);
     }

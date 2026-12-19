@@ -5,7 +5,16 @@ namespace Vereinshafen\Core\Module;
 /** A registered module in modules.json. */
 final readonly class ModuleEntry
 {
-    /** @param bool $missing registered, but the package is not installed here */
+    /**
+     * What the list and the dependency rules need is kept here, from the description the child process gave
+     * (see described()), so the manifest class is only loaded for a module that runs.
+     *
+     * @param bool         $missing     registered, but the package is not installed here
+     * @param list<string> $requires    ids of modules that must run
+     * @param list<string> $optional    ids of modules it uses when they run
+     * @param string       $name        translation key of the name; empty: the id is shown
+     * @param string       $description translation key of the description
+     */
     public function __construct(
         public string $id,
         public string $package,
@@ -16,22 +25,72 @@ final readonly class ModuleEntry
         public bool $enabled = false,
         public ?string $faulty = null,
         public bool $missing = false,
+        public array $requires = [],
+        public array $optional = [],
+        public string $name = '',
+        public string $description = '',
     ) {
     }
 
     /** Clears faulty. */
     public function switched(bool $enabled): self
     {
-        return new self($this->id, $this->package, $this->manifest, $this->bundle, $this->installedVersion, $this->reference, $enabled, null, $this->missing);
+        return $this->copy(enabled: $enabled, faulty: null);
     }
 
     public function asFaulty(string $message): self
     {
-        return new self($this->id, $this->package, $this->manifest, $this->bundle, $this->installedVersion, $this->reference, false, $message, $this->missing);
+        return $this->copy(enabled: false, faulty: $message);
     }
 
     public function asMissing(bool $missing): self
     {
-        return new self($this->id, $this->package, $this->manifest, $this->bundle, $this->installedVersion, $this->reference, $this->enabled, $this->faulty, $missing);
+        return $this->copy(missing: $missing);
+    }
+
+    /** Takes over what the manifest says now; the switch, the fault and the reference stay. */
+    public function described(ModuleDescription $description): self
+    {
+        return $this->copy(
+            bundle: $description->bundle,
+            installedVersion: $description->version,
+            requires: $description->requires,
+            optional: $description->optional,
+            name: $description->name,
+            description: $description->description,
+        );
+    }
+
+    /**
+     * @param list<string>|null $requires
+     * @param list<string>|null $optional
+     */
+    private function copy(
+        ?bool $enabled = null,
+        ?string $faulty = null,
+        ?bool $missing = null,
+        ?string $bundle = null,
+        ?string $installedVersion = null,
+        ?array $requires = null,
+        ?array $optional = null,
+        ?string $name = null,
+        ?string $description = null,
+    ): self {
+        return new self(
+            $this->id,
+            $this->package,
+            $this->manifest,
+            $bundle ?? $this->bundle,
+            $installedVersion ?? $this->installedVersion,
+            $this->reference,
+            $enabled ?? $this->enabled,
+            // Only switched() and asFaulty() pass a fault; the others keep it.
+            $enabled === null ? $this->faulty : $faulty,
+            $missing ?? $this->missing,
+            $requires ?? $this->requires,
+            $optional ?? $this->optional,
+            $name ?? $this->name,
+            $description ?? $this->description,
+        );
     }
 }

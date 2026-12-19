@@ -25,7 +25,15 @@ final class ModuleProcessMain
                     if (!$manifest instanceof ModuleInterface) {
                         throw new RuntimeException(sprintf('[describe] "%s" is not the manifest of a module.', $class));
                     }
-                    echo json_encode(['id' => $manifest->id(), 'version' => $manifest->version(), 'bundle' => $manifest->bundle()], JSON_THROW_ON_ERROR);
+                    echo json_encode([
+                        'id' => $manifest->id(),
+                        'version' => $manifest->version(),
+                        'bundle' => $manifest->bundle(),
+                        'requires' => $manifest->requires(),
+                        'optional' => $manifest->optional(),
+                        'name' => $manifest->name(),
+                        'description' => $manifest->description(),
+                    ], JSON_THROW_ON_ERROR);
 
                     return 0;
                 case 'check':
