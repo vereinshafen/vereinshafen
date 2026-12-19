@@ -1,0 +1,6 @@
+{% props title = null %}
+<div {{ attributes.defaults({class: 'card'}) }}>
+    {% if title %}<div class="card-header"><h2 class="card-title">{{ title }}</h2></div>{% endif %}
+    <div class="card-body">{% block content %}{% endblock %}</div>
+    {% if block('footer') is defined %}<div class="card-footer">{{ block('footer') }}</div>{% endif %}
+</div>

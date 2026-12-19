@@ -1,0 +1,22 @@
+/* The only additions of the core to Tabler 1.8. */
+
+/* Primary colour "harbour blue"; Tabler derives its tints from these. */
+:root,
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
+  --tblr-primary: #0f5e9c;
+  --tblr-primary-rgb: 15, 94, 156;
+}
+
+/* Tabular figures for amounts and dates (Tabler has no class for it). */
+.vh-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Theme toggle in the top bar is a button, not a link. */
+.btn-theme {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
