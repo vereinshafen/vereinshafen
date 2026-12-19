@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 Setup form fields carry plain names
+
+- Type: decision
+- Phase: phase 01
+- What: The setup form has an empty block prefix, so its fields are named `club_name`, `username`, `email` and `password[first|second]`, and a password mismatch marks `password[first]`.
+- Why: Browser tests and password managers find the fields by these names.
+- Cost of change: low
+
 ## 2026-12-19 Idle sessions end through a request listener
 
 - Type: decision
