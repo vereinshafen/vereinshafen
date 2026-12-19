@@ -1,6 +1,6 @@
-# Commands
+# Befehle
 
-Run a command in the running installation:
+Einen Befehl führst du in der laufenden Installation aus:
 
 ```sh
 docker compose exec app php bin/console vereinshafen:update
@@ -8,22 +8,23 @@ docker compose exec app php bin/console vereinshafen:update
 
 ## vereinshafen:update
 
-Brings the installation up to date: runs the schema migrations of the core
-and, in production, compiles the assets. The container runs it at every
-start, so an update is `git pull` followed by
-`docker compose up -d --build`. A failed update stops the container with its
-message.
+Bringt die Installation auf den neuesten Stand: führt die
+Schema-Migrationen des Kerns aus und kompiliert im Produktivbetrieb die
+Assets. Der Container führt ihn bei jedem Start aus; ein Update besteht also
+aus `git pull` und anschließend `docker compose up -d --build`. Schlägt das
+Update fehl, hält der Container mit der zugehörigen Meldung an.
 
 ## vereinshafen:admin:reset-password
 
-Sets a new password for the administrator, for the case that it is lost.
-The command asks twice for the new password (the input is not shown) and
-needs an interactive terminal:
+Setzt ein neues Passwort für die Administration, falls das alte verloren
+ist. Der Befehl fragt zweimal nach dem neuen Passwort (die Eingabe wird nicht
+angezeigt) und braucht ein interaktives Terminal:
 
 ```sh
 docker compose exec app php bin/console vereinshafen:admin:reset-password
 ```
 
-The password needs at least 12 characters. The command refuses when the
-two entries differ or when the setup has not created the administrator yet.
-Afterwards only the new password logs in.
+Das Passwort muss mindestens 12 Zeichen haben. Der Befehl bricht ab, wenn
+die beiden Eingaben nicht übereinstimmen oder wenn die Einrichtung die
+Administration noch nicht angelegt hat. Danach meldet nur noch das neue
+Passwort an.

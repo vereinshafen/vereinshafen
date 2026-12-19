@@ -1,25 +1,40 @@
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
+  lang: 'de-DE',
   title: 'Vereinshafen',
-  description: 'Club management, extensible by modules',
+  description: 'Vereinsverwaltung, erweiterbar durch Module',
   themeConfig: {
     nav: [
-      { text: "Operation guide", link: "/operation/" },
+      { text: "Betriebshandbuch", link: "/operation/" },
       { text: "Benutzerhandbuch", link: "/user/" },
-      { text: "Developer handbook", link: "/dev/" },
+      { text: "Entwicklerhandbuch", link: "/dev/" },
     ],
     sidebar: {
-      "/operation/": [{ text: "Operation guide", items: [
+      "/operation/": [{ text: "Betriebshandbuch", items: [
         { text: "Installation", link: "/operation/" },
-        { text: "Settings", link: "/operation/settings" },
-        { text: "Commands", link: "/operation/commands" },
+        { text: "Einstellungen", link: "/operation/settings" },
+        { text: "Befehle", link: "/operation/commands" },
       ] }],
       "/user/": [{ text: "Benutzerhandbuch", items: [{ text: "Einrichtung und Anmeldung", link: "/user/" }] }],
-      "/dev/": [{ text: "Developer handbook", items: [{ text: "Handbook", link: "/dev/" }] }],
+      "/dev/": [{ text: "Entwicklerhandbuch", items: [{ text: "Handbuch", link: "/dev/" }] }],
     },
     socialLinks: [
       { icon: 'github', link: 'https://github.com/webcodingcat/vereinshafen' },
     ],
+    outline: { label: 'Auf dieser Seite' },
+    docFooter: { prev: 'Vorherige Seite', next: 'Nächste Seite' },
+    darkModeSwitchLabel: 'Erscheinungsbild',
+    lightModeSwitchTitle: 'Zum hellen Design wechseln',
+    darkModeSwitchTitle: 'Zum dunklen Design wechseln',
+    sidebarMenuLabel: 'Menü',
+    returnToTopLabel: 'Nach oben',
+    skipToContentLabel: 'Zum Inhalt springen',
+    notFound: {
+      title: 'Seite nicht gefunden',
+      quote: 'Diese Seite gibt es nicht (mehr).',
+      linkLabel: 'zur Startseite',
+      linkText: 'Zur Startseite',
+    },
   },
 })

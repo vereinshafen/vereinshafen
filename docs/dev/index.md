@@ -1,71 +1,75 @@
-# Developer handbook
+# Entwicklerhandbuch
 
-For contributors and authors of modules.
+Für Mitwirkende und Autorinnen und Autoren von Modulen.
 
-## Setup
+## Einrichtung
 
-Everything runs in containers. The machine needs Docker with Compose and
-`git`, nothing else: no PHP, Composer or Node.
+Alles läuft in Containern. Der Rechner braucht Docker mit Compose und `git`,
+sonst nichts: kein PHP, kein Composer, kein Node.
 
 ```sh
-cp .env.example .env          # then fill in the empty values
+cp .env.example .env          # dann die leeren Werte ausfüllen
 docker compose -f compose.tools.yaml build
 docker compose -f compose.tools.yaml run --rm php composer install
 docker compose -f compose.tools.yaml run --rm node npm ci
 ```
 
-The image sets `APP_SHARE_DIR` (`var/share` in `.env.example`): the
-directory for sessions and the login rate limit. Without it Symfony uses the
-cache directory, which a cache clear empties.
+Das Image setzt `APP_SHARE_DIR` (`var/share` in `.env.example`): das
+Verzeichnis für Sitzungen und die Anmeldesperre. Ohne sie verwendet Symfony
+das Cache-Verzeichnis, das ein Leeren des Caches ebenfalls leert.
 
-## Checks
+## Prüfungen
 
-| What | Command |
-|------|---------|
-| Fast tests | `docker compose -f compose.tools.yaml run --rm php bin/phpunit` |
-| Static analysis | `docker compose -f compose.tools.yaml run --rm php vendor/bin/phpstan analyse` |
-| Code style, check | `docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer check --diff` |
-| Code style, fix | `docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer fix` |
+| Was | Befehl |
+|-----|--------|
+| Schnelle Tests | `docker compose -f compose.tools.yaml run --rm php bin/phpunit` |
+| Statische Analyse | `docker compose -f compose.tools.yaml run --rm php vendor/bin/phpstan analyse` |
+| Code-Stil prüfen | `docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer check --diff` |
+| Code-Stil korrigieren | `docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer fix` |
 | Build | `docker compose -f compose.tools.yaml run --rm php sh -c "composer validate --strict && bin/console lint:container"` |
-| Documentation | `docker compose -f compose.tools.yaml run --rm node npm run build` |
+| Dokumentation | `docker compose -f compose.tools.yaml run --rm node npm run build` |
 
-The same checks run on GitHub for every push to `main` and to a milestone
-branch, and for every pull request.
+Dieselben Prüfungen laufen auf GitHub bei jedem Push auf `main` und auf
+einen Meilenstein-Branch sowie bei jedem Pull Request.
 
-## Architecture overview
+## Überblick über die Architektur
 
-Vereinshafen is one Symfony application (the core) with Twig for pages and
-Doctrine DBAL for the database. It runs on PostgreSQL and MariaDB. What
-exists so far:
+Vereinshafen ist eine Symfony-Anwendung (der Kern) mit Twig für die Seiten
+und Doctrine DBAL für die Datenbank. Sie läuft mit PostgreSQL und MariaDB.
+Bisher gibt es:
 
-- **Environment check** (`Environment\EnvironmentCheck`): at start it
-  validates `DATABASE_URL`, `APP_SECRET`, `APP_URL`, `VEREINSHAFEN_DATA_DIR`
-  and `TRUSTED_PROXIES` and stops with a message that names the first
-  wrong variable. `EnvironmentCheck::variables()` lists them.
-- **Schema step** (`Schema\MigrationRunner`): runs the pending Doctrine
-  Migrations of the core from `migrations/`. `bin/console vereinshafen:update`
-  calls it, and the container runs that at every start.
-- **Settings** (`Settings\Settings`): key/value settings in the table
-  `core_setting`.
-- **Login and setup** (`Security\`, `Setup\`): one administrator, created on
-  the setup page while none exists; every route needs a login unless it is
-  public (see "Public routes").
-- **Areas and roles** (`Area\`, `Role\`): pages for the administrator under
-  the sidebar section "System", entries "Bereiche" and "Rollen" (see "Rights and access checks").
-- **Access** (`Access\`) and **lists** (`Listing\`): the two extension
-  points below.
-- **Layouts, components and translations** (`templates/`, `translations/`).
+- **Umgebungsprüfung** (`Environment\EnvironmentCheck`): validiert beim
+  Start `DATABASE_URL`, `APP_SECRET`, `APP_URL`, `VEREINSHAFEN_DATA_DIR` und
+  `TRUSTED_PROXIES` und hält mit einer Meldung an, die die erste falsche
+  Variable nennt. `EnvironmentCheck::variables()` listet sie auf.
+- **Schema-Schritt** (`Schema\MigrationRunner`): führt die ausstehenden
+  Doctrine-Migrationen des Kerns aus `migrations/` aus.
+  `bin/console vereinshafen:update` ruft ihn auf, und der Container führt
+  das bei jedem Start aus.
+- **Einstellungen** (`Settings\Settings`): Schlüssel-Wert-Einstellungen in
+  der Tabelle `core_setting`.
+- **Anmeldung und Einrichtung** (`Security\`, `Setup\`): eine
+  Administration, die auf der Einrichtungsseite angelegt wird, solange es
+  keine gibt; jede Route verlangt eine Anmeldung, außer sie ist öffentlich
+  (siehe „Öffentliche Routen“).
+- **Bereiche und Rollen** (`Area\`, `Role\`): Seiten für die Administration
+  im Seitenmenü unter „System“, Einträge „Bereiche“ und „Rollen“ (siehe
+  „Rechte und Zugriffsprüfungen“).
+- **Zugriff** (`Access\`) und **Listen** (`Listing\`): die beiden
+  Erweiterungspunkte weiter unten.
+- **Layouts, Komponenten und Übersetzungen** (`templates/`,
+  `translations/`).
 
-## Schema step
+## Schema-Schritt
 
-A migration extends `Schema\OwnedMigration` and changes tables only through
-Doctrine's schema object. Before every change it asks whether it is already
-there, so an interrupted run can be repeated. Use the helpers
-`ensureTable`, `ensureColumn`, `ensureIndex`, `ensureForeignKey`,
-`dropTableIfExists` and `dropColumnIfExists`:
+Eine Migration erweitert `Schema\AbstractOwnedMigration` und ändert
+Tabellen nur über das Schema-Objekt von Doctrine. Vor jeder Änderung fragt
+sie, ob es sie schon gibt, sodass ein unterbrochener Lauf wiederholt werden
+kann. Nutze die Helfer `ensureTable`, `ensureColumn`, `ensureIndex`,
+`ensureForeignKey`, `dropTableIfExists` und `dropColumnIfExists`:
 
 ```php
-final class Version20261201000100 extends OwnedMigration
+final class Version20261201000100 extends AbstractOwnedMigration
 {
     public function up(Schema $schema): void
     {
@@ -76,17 +80,17 @@ final class Version20261201000100 extends OwnedMigration
 }
 ```
 
-- `addSql()` throws: raw SQL is invisible to the runner's schema
-  comparison. Move data in `postUp()` through the connection.
-- Migrations are not transactional. The files live in `migrations/` in the
-  namespace `Vereinshafen\Core\Migrations`.
-- The versions run are recorded in the table `core_migration_versions`.
-- The table-prefix guard (`Schema\OwnerGuard`) refuses a migration that
-  creates, changes or drops a table or sequence whose name does not start
-  with the prefix of its owner (`core_` for the core), with the message
-  "Migration refused: touches tables outside core_: ...".
+- `addSql()` wirft eine Ausnahme: Rohes SQL ist für den Schema-Vergleich des
+  Runners unsichtbar. Verschiebe Daten in `postUp()` über die Verbindung.
+- Migrationen sind nicht transaktional. Die Dateien liegen in `migrations/`
+  im Namensraum `Vereinshafen\Core\Migrations`.
+- Die ausgeführten Versionen stehen in der Tabelle `core_migration_versions`.
+- Die Tabellenpräfix-Sperre (`Schema\OwnerGuard`) weist eine Migration ab,
+  die eine Tabelle oder Sequenz anlegt, ändert oder löscht, deren Name nicht
+  mit dem Präfix ihres Eigentümers beginnt (`core_` für den Kern), mit der
+  Meldung „Migration refused: touches tables outside core_: ...“.
 
-## Settings
+## Einstellungen
 
 ```php
 $settings->set('club.motto', 'Klar Schiff');
@@ -94,89 +98,154 @@ $settings->get('club.motto', 'none');   // 'Klar Schiff'
 $settings->set('smtp.password', 'x', secret: true);
 ```
 
-Values are stored as JSON; `get()` returns the default when the key is
-unknown. The `secret` flag is stored with the value; a secret is never
-shown in the interface once stored.
+Werte werden als JSON gespeichert; `get()` gibt den Standardwert zurück,
+wenn der Schlüssel unbekannt ist. Das Flag `secret` wird mit dem Wert
+gespeichert; ein Geheimnis wird in der Oberfläche nie angezeigt, wenn es
+einmal gespeichert ist.
 
 ## Layouts
 
-Two Twig layouts, both extending `base.html.twig`:
+Zwei Twig-Layouts, beide erweitern `base.html.twig`:
 
-- `@Core/layout.html.twig`: the frame of every page after login (sidebar,
-  top bar with the club name and the account menu, page header, flash
-  messages). Blocks: `title`, `stylesheets`, `actions` (buttons of the page
-  header, optional), `content`.
-- `@Core/layout_card.html.twig`: a centred card without the frame, for
-  login, setup and error pages. Blocks: `title`, `stylesheets`, `content`.
+- `@Core/layout.html.twig`: der Rahmen jeder Seite nach der Anmeldung
+  (Seitenmenü, obere Leiste mit dem Vereinsnamen und dem Kontomenü,
+  Seitenkopf, Hinweismeldungen). Blöcke: `title`, `stylesheets`, `actions`
+  (Schaltflächen im Seitenkopf, optional), `content`.
+- `@Core/layout_card.html.twig`: eine zentrierte Karte ohne Rahmen, für
+  Anmeldung, Einrichtung und Fehlerseiten. Blöcke: `title`, `stylesheets`,
+  `content`.
 
-The club name reaches templates as the Twig global `club_name`.
+Der Vereinsname erreicht die Templates als Twig-Variable `club_name`.
 
-## Components
+## Komponenten
 
-Twig components in `templates/components/Core/`, used as
+Twig-Komponenten in `templates/components/Core/`, verwendet als
 `<twig:Core:Name ...>`:
 
-| Component | Props and blocks |
-|-----------|------------------|
-| `Core:Button` | `variant` (primary, secondary, danger, link), `icon`, `loading`, `disabled`, `type`, `href` (renders a link); the block is the label |
-| `Core:Card` | `title`; blocks `content` and optional `footer` |
-| `Core:PageHeader` | `title`, `subtitle`; optional block `actions` |
-| `Core:FormRow` | `field` (a Symfony form field), `help`; renders label, widget and errors |
-| `Core:EmptyState` | `text`, `icon`; the block holds the action |
-| `Core:Alert` | `type` (success, info, warning, danger); the block is the message |
-| `Core:Badge` | `color` (primary, secondary, success, warning, danger; default secondary); the block is the text |
+| Komponente | Props und Blöcke |
+|------------|------------------|
+| `Core:Button` | `variant` (primary, secondary, danger, link), `icon`, `loading`, `disabled`, `type`, `href` (erzeugt einen Link); der Block ist die Beschriftung |
+| `Core:Card` | `title`; Blöcke `content` und optional `footer` |
+| `Core:PageHeader` | `title`, `subtitle`; optionaler Block `actions` |
+| `Core:FormRow` | `field` (ein Symfony-Formularfeld), `help`; erzeugt Beschriftung, Eingabefeld und Fehler |
+| `Core:EmptyState` | `text`, `icon`; der Block enthält die Aktion |
+| `Core:Alert` | `type` (success, info, warning, danger); der Block ist die Meldung |
+| `Core:Badge` | `color` (primary, secondary, success, warning, danger; Standard secondary); der Block ist der Text |
 
-## Translations
+## Übersetzungen
 
-The interface is German. Every text is a key of the translation domain
-`core` in `translations/core.de.yaml`, used as `'login.title'|trans({}, 'core')`.
-There is no fallback language: a missing key is a bug, and the tests report
-it.
+Die Oberfläche ist deutsch. Jeder Text ist ein Schlüssel der
+Übersetzungsdomäne `core` in `translations/core.de.yaml`, verwendet als
+`'login.title'|trans({}, 'core')`. Es gibt keine Ausweichsprache: Ein
+fehlender Schlüssel ist ein Fehler, und die Tests melden ihn.
 
-## Conventions
+## Konventionen
 
-- Code, comments, documentation and commit messages are English; the
-  interface is German.
-- Tables of the core start with `core_`.
-- A route needs a login unless it is public; see "Public routes".
-- A change is done when the checks above pass.
+**Sprache.** Code, Kommentare und Commit-Nachrichten sind englisch; die
+Oberfläche und die Dokumentation (README und diese Handbücher) sind deutsch.
 
-## End-to-end tests
+**Ordner nach Thema.** `src/`, `templates/` und `tests/` sind nach Themen
+geordnet: ein Ordner je Thema (`Area`, `Role`, `Security`, ...), und alles,
+was zum Thema gehört (Controller, Formular, Entität, Repository, Listener,
+Befehl, Ausnahme, Dienst), liegt direkt darin. Es gibt keine Ordner nach Art
+wie `Controller/`, `Command/`, `Entity/` oder `Twig/`, auch nicht innerhalb
+eines Themas. Die Templates eines Themas liegen in
+`templates/<thema_in_snake_case>/`: Der `AreaController` in `src/Area/`
+rendert `templates/area/<name>.html.twig`. Templates ohne Thema bleiben
+direkt in `templates/`: die Layouts, die Teilstücke mit `_` am Anfang,
+`components/` und `bundles/`. `tests/` spiegelt die Themen von `src/`;
+gemeinsame Hilfen liegen in `tests/Support/`. Ein Modul folgt derselben
+Regel; hat es nur ein Thema, liegen die Klassen flach in seinem `src/`, und
+Themenordner kommen mit dem zweiten Thema.
 
-They run the Compose installation in a browser, once with PostgreSQL and
-once with MariaDB. They are slow and not part of the fast tests.
+**Namen.** Die Art einer Klasse steht in ihrem Namen:
 
-```sh
-sh e2e/run.sh                      # all tests
-sh e2e/run.sh --grep "OPS_01"      # tests whose name matches
+| Art | Regel | Beispiel |
+|-----|-------|----------|
+| Ausnahme | endet auf `Exception` | `InvalidEnvironmentException` |
+| Interface | endet auf `Interface` | `PrincipalInterface` |
+| Abstrakte Klasse | beginnt mit `Abstract` | `AbstractOwnedMigration` |
+| Trait | endet auf `Trait` | |
+| Controller | `...Controller` | `LoginController` |
+| Formulartyp | `...Type` | `SetupType` |
+| Repository | `...Repository` | `AdminRepository` |
+| Konsolenbefehl | `...Command` | `UpdateCommand` |
+| Event-Listener / -Subscriber | `...Listener` / `...Subscriber` | `IdleSessionListener` |
+| Twig-Erweiterung | `...TwigExtension` | `ClubTwigExtension` |
+| Security-Voter | `...Voter` | `RightVoter` |
+| Entität, Wertobjekt | kein Suffix, ein einfaches Substantiv | `Admin`, `Area`, `Right` |
+| Dienst | kein Pflicht-Suffix; der Name sagt, was er tut | `EnvironmentCheck`, `MigrationRunner` |
+
+**Eingebaute Funktionen und Klassen.** Globale Klassen werden mit `use`
+importiert; eingebaute Funktionen und Konstanten stehen ohne führenden
+Backslash und ohne `use function` oder `use const`:
+
+```php
+use LogicException;
+
+throw new LogicException(sprintf('The right "%s" is registered twice.', $key));
+$scheme = strtolower((string) parse_url($database, PHP_URL_SCHEME));
 ```
 
-The script adds `E2E_ADMIN_USER` and `E2E_ADMIN_PASSWORD` to
-`.env.test.local` when they are missing, and removes the test volumes
-afterwards.
+**Code-Stil.** Basis ist `@Symfony` mit diesen Festlegungen: ein Leerzeichen
+um den Verkettungspunkt (`$projectDir . '/' . $dir`), kein Leerzeichen nach
+`fn` (`static fn(string $name): string => ...`), ein leerer Rumpf mit den
+Klammern auf zwei Zeilen, kein Komma nach dem letzten Argument eines
+mehrzeiligen Aufrufs, ein Aufruf über mehrere Zeilen entweder ganz in einer
+Zeile oder mit einem Argument je Zeile, und bei Vergleichen die Variable
+links (`if ($database === '')`). Der Fixer wendet das an:
 
-## Module interface
+```sh
+docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer fix
+```
 
-The module interface is provisional and will change. Today three extension
-points exist: public routes, rights and lists.
+**Sonst.**
 
-### Public routes
+- Tabellen des Kerns beginnen mit `core_`.
+- Eine Route verlangt eine Anmeldung, außer sie ist öffentlich; siehe
+  „Öffentliche Routen“.
+- Eine Änderung ist fertig, wenn die Prüfungen oben bestehen.
 
-Every route requires a login, except `/login`, `/setup` and routes with the
-route option `public: true`. A module sets it for pages meant for everyone:
+## Ende-zu-Ende-Tests
+
+Sie starten die Compose-Installation in einem Browser, einmal mit
+PostgreSQL und einmal mit MariaDB. Sie sind langsam und gehören nicht zu den
+schnellen Tests.
+
+```sh
+sh e2e/run.sh                      # alle Tests
+sh e2e/run.sh --grep "OPS_01"      # Tests, deren Name passt
+```
+
+Das Skript fügt `E2E_ADMIN_USER` und `E2E_ADMIN_PASSWORD` zu
+`.env.test.local` hinzu, wenn sie fehlen, und entfernt danach die
+Test-Volumes.
+
+## Modul-Schnittstelle
+
+Die Modul-Schnittstelle ist vorläufig und wird sich ändern. Heute gibt es
+drei Erweiterungspunkte: öffentliche Routen, Rechte und Listen.
+
+### Öffentliche Routen
+
+Jede Route verlangt eine Anmeldung, außer `/login`, `/setup` und Routen mit
+der Routen-Option `public: true`. Ein Modul setzt sie für Seiten, die für
+alle gedacht sind:
 
 ```php
 #[Route('/events', name: 'events_list', options: ['public' => true])]
 ```
 
-### Rights and access checks
+### Rechte und Zugriffsprüfungen
 
-A module offers rights by implementing `Access\RightProviderInterface`; the
-class is picked up by autoconfiguration, no registration needed. A right
-has a key `<owner>.<name>` (lower case, digits and `_`, for example
-`events.edit`), a translation key for its label and a flag `areaScoped`
-(default true). The label is looked up in the translation domain named like
-the owner, so `events.edit` needs its label in `translations/events.de.yaml`.
+Ein Modul bietet Rechte an, indem es `Access\RightProviderInterface`
+implementiert; die Klasse wird per Autokonfiguration erkannt, eine
+Registrierung ist nicht nötig. Ein Recht hat einen Schlüssel
+`<owner>.<name>` (Kleinbuchstaben, Ziffern und `_`, zum Beispiel
+`events.edit`), einen Übersetzungsschlüssel für seine Beschriftung und ein
+Flag `areaScoped` (Standard true). Die Beschriftung wird in der
+Übersetzungsdomäne gesucht, die wie der Eigentümer heißt; `events.edit`
+braucht seine Beschriftung also in `translations/events.de.yaml`.
 
 ```php
 final class EventRights implements RightProviderInterface
@@ -189,12 +258,12 @@ final class EventRights implements RightProviderInterface
 }
 ```
 
-A malformed or duplicate key throws a `LogicException`. Every registered right
-appears as a checkbox on the role form; an administrator creates roles
-from them.
+Ein fehlerhafter oder doppelter Schlüssel wirft eine `LogicException`. Jedes
+registrierte Recht erscheint als Kästchen im Rollenformular; die
+Administration legt daraus Rollen an.
 
-Check a right in a controller or template with `is_granted`. The subject is
-`null` (any area) or an `Area`:
+Ein Recht prüfst du in einem Controller oder Template mit `is_granted`. Das
+Subjekt ist `null` (jeder Bereich) oder eine `Area`:
 
 ```php
 #[IsGranted('events.edit', subject: 'area')]
@@ -205,20 +274,24 @@ public function edit(Area $area): Response { /* ... */ }
 {% if is_granted('events.edit', area) %}...{% endif %}
 ```
 
-The administrator may use every registered right; everybody else needs a
-grant of a role that has the right, either for all areas or for the area in
-question. A right that is not registered is refused for everyone. Without an
-area, or for a right that is not area-scoped, any grant counts.
+Die Administration darf jedes registrierte Recht nutzen; alle anderen
+brauchen eine Zuweisung einer Rolle, die das Recht hat, entweder für alle
+Bereiche oder für den betreffenden Bereich. Ein nicht registriertes Recht
+wird für alle abgelehnt. Ohne Bereich oder bei einem Recht ohne
+Bereichsbezug zählt jede Zuweisung.
 
-To filter data, inject `Access\AccessControl`: `allows($principal, $right,
-$areaId)` answers the same question, `areasFor($principal, $right)` returns
-an `AreaSelection` (`isAll()`, `ids()`, `contains($areaId)`) to restrict a
-query, and `rolesOf($principal)` lists the roles of a principal.
+Um Daten zu filtern, injizierst du `Access\AccessControl`:
+`allows($principal, $right, $areaId)` beantwortet dieselbe Frage,
+`areasFor($principal, $right)` liefert eine `AreaSelection` (`isAll()`,
+`ids()`, `contains($areaId)`), mit der du eine Abfrage einschränkst, und
+`rolesOf($principal)` listet die Rollen eines Principals. Ein Principal ist
+ein `Security\PrincipalInterface`.
 
-### Lists
+### Listen
 
-A searchable, sortable, paged table is one class implementing
-`Listing\ListProviderInterface`, shown with one tag:
+Eine durchsuchbare, sortierbare, seitenweise Tabelle ist eine Klasse, die
+`Listing\ListProviderInterface` implementiert, und wird mit einem Tag
+angezeigt:
 
 ```php
 final class AreaList implements ListProviderInterface
@@ -242,16 +315,18 @@ final class AreaList implements ListProviderInterface
 <twig:Core:DataList list="core.areas" />
 ```
 
-- `ListDefinition`: translation `domain` of the labels, the `columns`, the
-  `defaultSort`, an optional `rowLink` closure (the first cell becomes a link)
-  and `emptyKey`, the translation key for an empty list.
-- `Column`: `name` (used in the sort parameter), `labelKey`, `field` (a DQL
-  expression such as `a.name`), optional `property` (path on the row object,
-  default the name), `searchable`, `sortable` and `template` (a Twig template
-  for the cell, which receives `row` and `value`).
-- The query builder selects the row objects under one root alias. The search
-  is a case-insensitive "contains" over the searchable columns; ties are
-  ordered by the id; 25 rows make a page.
-- The list is a live component; search, sort and page are kept in the URL
-  (`q`, `sort`, `page`). The component checks `access()` on every request
-  and throws `AccessDeniedException` without it.
+- `ListDefinition`: die Übersetzungs-`domain` der Beschriftungen, die
+  `columns`, die `defaultSort`, ein optionaler `rowLink`-Closure (die erste
+  Zelle wird zum Link) und `emptyKey`, der Übersetzungsschlüssel für eine
+  leere Liste.
+- `Column`: `name` (im Sortierparameter verwendet), `labelKey`, `field` (ein
+  DQL-Ausdruck wie `a.name`), optional `property` (Pfad am Zeilenobjekt,
+  Standard der Name), `searchable`, `sortable` und `template` (ein
+  Twig-Template für die Zelle, das `row` und `value` erhält).
+- Der Query-Builder wählt die Zeilenobjekte unter einem Root-Alias aus. Die
+  Suche ist ein „enthält“ ohne Beachtung der Groß- und Kleinschreibung über
+  die durchsuchbaren Spalten; bei Gleichstand entscheidet die Id; 25 Zeilen
+  ergeben eine Seite.
+- Die Liste ist eine Live-Komponente; Suche, Sortierung und Seite stehen in
+  der URL (`q`, `sort`, `page`). Die Komponente prüft `access()` bei jeder
+  Anfrage und wirft ohne Recht eine `AccessDeniedException`.
