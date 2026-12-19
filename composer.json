@@ -40,7 +40,8 @@
     },
     "autoload": {
         "psr-4": {
-            "Vereinshafen\\Core\\": "src/"
+            "Vereinshafen\\Core\\": "src/",
+            "Vereinshafen\\Core\\Migrations\\": "migrations/"
         }
     },
     "autoload-dev": {
