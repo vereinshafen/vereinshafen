@@ -19,6 +19,16 @@ services:
     Vereinshafen\Core\:
         resource: '../src/'
 
+    # Made by the kernel when they are used, so nothing of the data directory is compiled into the container.
+    Vereinshafen\Core\Module\ModuleSet:
+        factory: ['@kernel', 'modules']
+
+    Vereinshafen\Core\Module\ModuleSourceInterface:
+        factory: ['@kernel', 'moduleSource']
+
+    Vereinshafen\Core\Module\ModuleStateFile:
+        factory: ['@kernel', 'moduleStateFile']
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
