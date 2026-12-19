@@ -1,2 +1,28 @@
 button:
     loading: Wird geladen …
+layout:
+    tagline: Klar Schiff im Verein
+    skip: Zum Inhalt springen
+    theme:
+        label: Zwischen hellem und dunklem Design wechseln
+        title: Hell/Dunkel wechseln
+    menu:
+        toggle: Menü öffnen oder schließen
+        label: Hauptmenü
+        club: Verein
+        dashboard: Übersicht
+    account:
+        open: Kontomenü öffnen
+        role: Administrator
+        logout: Abmelden
+error:
+    back: Zur Übersicht
+    not_found:
+        title: Seite nicht gefunden
+        text: Diese Seite gibt es nicht, oder sie wurde verschoben.
+    forbidden:
+        title: Kein Zugriff
+        text: Für diese Seite fehlt dir die Berechtigung.
+    other:
+        title: Das hat nicht geklappt
+        text: Es ist ein Fehler aufgetreten. Versuche es noch einmal; die Meldung steht im Protokoll.

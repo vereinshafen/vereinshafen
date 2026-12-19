@@ -1,0 +1,9 @@
+{% extends 'layout_card.html.twig' %}
+{% block title %}{{ 'error.not_found.title'|trans({}, 'core') }}{% endblock %}
+{% block content %}
+<div class="text-center">
+    <h1 class="h2">{{ 'error.not_found.title'|trans({}, 'core') }}</h1>
+    <p class="text-secondary">{{ 'error.not_found.text'|trans({}, 'core') }}</p>
+    <twig:Core:Button variant="primary" href="{{ url('core_dashboard') }}">{{ 'error.back'|trans({}, 'core') }}</twig:Core:Button>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{# Centred card without the frame: login, setup, error pages. Blocks: title, stylesheets, content. #}
+{% extends 'base.html.twig' %}
+{% block body %}
+<div class="position-absolute top-0 end-0 p-3">{{ include('_theme_toggle.html.twig', {class: 'btn btn-icon'}) }}</div>
+<main class="page page-center" id="content">
+    <div class="container container-tight py-4">
+        <div class="text-center mb-4">
+            <div class="navbar-brand navbar-brand-autodark justify-content-center"><span class="text-primary me-2">{{ source('@Icons/anchor.svg')|raw }}</span><span class="h1 mb-0">Vereinshafen</span></div>
+            <div class="text-secondary mt-1">{{ club_name|default('layout.tagline'|trans({}, 'core')) }}</div>
+        </div>
+        <div class="card card-md"><div class="card-body">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <twig:Core:Alert type="{{ type }}">{{ message }}</twig:Core:Alert>
+                {% endfor %}
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </div></div>
+    </div>
+</main>
+{% endblock %}
