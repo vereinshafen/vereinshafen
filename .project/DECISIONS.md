@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 Owned migrations change tables through the schema only
+
+- Type: decision
+- Phase: phase 01
+- What: `OwnedMigration::addSql()` always throws, so a migration changes tables through the schema object and moves data in `postUp` through the connection; `MigrationRunner::migrate()` accepts only the owner `core` until modules arrive.
+- Why: Keeps every table change portable between PostgreSQL and MariaDB and checkable by the prefix guard.
+- Cost of change: low
+
 ## 2026-12-19 Icons as SVG files, theme choice in localStorage
 
 - Type: decision
