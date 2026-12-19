@@ -31,6 +31,47 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 A module is a folder in a modules directory; Composer installs none
+
+- Type: change
+- Phase: change
+- What: A module is a folder with a `composer.json` of type `vereinshafen-module`, a manifest class and one bundle; it gets into an installation only by copying it into the modules directory and is switched on and off in the interface; the install command, Composer repositories, the reinstall at container start, the derived image and any ZIP handling are dropped, and phase 12 is dissolved into phase 03; which modules are on stays in `modules.json`, URLs stay `/<module id>/...`.
+- Why: User: "Außerdem sollten Module nicht mehr per Composer installiert werden. Nur der Modul-Ordner ist relevant. Und dort kann jeder ein Modul hochladen. Damit brauchen wir auch kein ZIP Handling mehr direkt (das könnte man maximal später wie bei Wordpress anbieten)"; one way for every operator, also on shared hosting later.
+- Cost of change: high
+- Replaces: 2026-12-19 Modules are Composer packages found by their type
+
+## 2026-12-20 A copied module brings its libraries along
+
+- Type: change
+- Phase: change
+- What: A module in the modules directory ships the libraries it needs inside its folder; a library the application also has is used in the application's version, and a module that does not work with it fails the start check.
+- Why: User chose "Modul bringt sie mit": copying is enough for the operator.
+- Cost of change: high
+
+## 2026-12-20 A delivered module wins over a copy of the same name
+
+- Type: change
+- Phase: change
+- What: Modules delivered with the software lie in the application's own `modules/` folder and are updated with it; a folder of the same name in the operator's modules directory is reported in the module list and not used.
+- Why: User: "Das mitgelieferte Modul soll gewinnen"; an update of the software is never overridden by an old copy.
+- Cost of change: medium
+
+## 2026-12-20 The operator's modules directory lies in the data directory
+
+- Type: decision
+- Phase: change
+- What: Copied modules lie in `<data dir>/modules/<folder>/`.
+- Why: The data directory survives a fresh container and an update of the application and is part of the backup, so MOD-10 needs no installation step.
+- Cost of change: medium
+
+## 2026-12-20 A copied module is taken in by the update
+
+- Type: assumption
+- Phase: change
+- What: A new, replaced or removed module folder is noticed by `vereinshafen:update`, which every container start runs; a new module starts switched off, a module is updated by replacing its folder, and a removed one is listed as missing.
+- Why: The update already describes and registers all modules; a way without a command comes with HOST-01.
+- Cost of change: low
+
 ## 2026-12-20 Retired cache directories are removed after an hour
 
 - Type: decision
@@ -46,30 +87,6 @@ in ARCHITECTURE.md or the plan.
 - What: Rights must begin with `<id>.`, tables with `<id>__` and route names with `<id>_`, or the module is marked faulty.
 - Why: Modules cannot get in each other's way, and the author sees the mistake at once.
 - Cost of change: low
-
-## 2026-12-20 A modules directory is a second way to install, built right after phase 03
-
-- Type: change
-- Phase: change
-- What: A module folder copied into `<data dir>/modules/` is a module without Composer (MOD-12 to MOD-14), the Composer command stays as the other way, the ZIP source (MOD-11) unpacks into that directory, and phase 12 builds all of it directly after phase 03, which runs to its end unchanged.
-- Why: User: "wichtig ist, dass die Modul-Idee gleich so gebaut wird, das die Module in entsprechenden Verzeichnissen liegen und nicht unbedingt per Composer installiert werden müssen"; asked how it gets in while phase 03 is running, the user chose a phase of its own directly after it.
-- Cost of change: high
-
-## 2026-12-20 A module in the modules directory brings its libraries along
-
-- Type: change
-- Phase: change
-- What: A module installed by copying ships the libraries it needs inside its folder; a library the core also has is used in the core's version, and a module that does not work with it fails the start check.
-- Why: User chose "Modul bringt sie mit": copying is enough for the operator, also later on shared hosting without a command line.
-- Cost of change: high
-
-## 2026-12-20 The modules directory lies in the data directory
-
-- Type: decision
-- Phase: change
-- What: Copied modules lie in `<data dir>/modules/<folder>/`, and a package name that Composer also provides is taken from Composer.
-- Why: The data directory is the one place that survives a fresh container and is part of the backup, so MOD-14 needs no installation step.
-- Cost of change: medium
 
 ## 2026-12-20 Two DBAL deprecations are ignored for the whole process
 
@@ -91,7 +108,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: Answering Q5: running the product on shared hosting without a command line (core installed and updated in the browser, modules copied or uploaded with their own libraries) is part of the target vision as HOST-01 and a milestone of its own after the first version; milestone 1 keeps the way with commands and adds the modules directory of phase 12.
+- What: Answering Q5: running the product on shared hosting without a command line (core installed and updated in the browser, modules copied or uploaded with their own libraries) is part of the target vision as HOST-01 and a milestone of its own after the first version; milestone 1 keeps the commands for the core and installs modules by copying them into the modules directory.
 - Why: User: "Wichtig ist, dass es mehrere Wege gibt. Der eine hat es auf seinem eigenen Server am laufen und kann Befehle ausführen, der andere hat es auf einem Shared Hosting laufen und hat gar keine CLI."; asked when, the user chose to record it as a goal and build it later, so the first version is not delayed.
 - Cost of change: medium
 
@@ -135,14 +152,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Nothing is released and no installation holds data (agreed with the user).
 - Cost of change: low
 
-## 2026-12-19 A web address as module repository counts as git
-
-- Type: decision
-- Phase: phase 03
-- What: With `--repository=<web address>` the install command takes the address as a git repository; for a package server the operator adds `--repository-type=composer`; a local folder is recognised by its path, and the type is stored with the address.
-- Why: User, answering Q7: "Git als Standard"; the address alone does not show what is behind it, and the usual case needs nothing extra.
-- Cost of change: high
-
 ## 2026-12-19 Module code runs for checks only in an internal script
 
 - Type: decision
@@ -158,22 +167,6 @@ in ARCHITECTURE.md or the plan.
 - What: Beyond the fields in ARCHITECTURE.md, `modules.json` holds per module its package, manifest class, bundle class, Composer reference and a missing mark, plus the packages that could not be registered; missing keys get defaults.
 - Why: The kernel starts without running code of switched-off modules, and fields can be added without a migration.
 - Cost of change: medium
-
-## 2026-12-19 The install command without a package name installs what is missing
-
-- Type: decision
-- Phase: phase 03
-- What: `vereinshafen:module:install` without an argument installs the recorded packages that are not present.
-- Why: The container start uses it, so no extra command is needed.
-- Cost of change: low
-
-## 2026-12-19 A local module folder without a constraint gets `@dev`
-
-- Type: decision
-- Phase: phase 03
-- What: A folder given as repository without a version constraint is installed with `@dev`.
-- Why: A package without a version cannot be installed otherwise (E15).
-- Cost of change: low
 
 ## 2026-12-19 The start check runs before a module's migrations
 
@@ -255,14 +248,6 @@ in ARCHITECTURE.md or the plan.
 - Why: A broken module must not keep the application from starting (MOD-05).
 - Cost of change: low
 
-## 2026-12-19 A module that could not be downloaded at a start is listed as missing
-
-- Type: assumption
-- Phase: phase 03
-- What: It comes back by itself, switched on as before, at the next start that can download it; extensions that need it pause until then.
-- Why: A network failure is no fault of the module.
-- Cost of change: low
-
 ## 2026-12-19 A module does not state which Vereinshafen version it needs
 
 - Type: assumption
@@ -270,30 +255,6 @@ in ARCHITECTURE.md or the plan.
 - What: The start check shows whether a module works with the installed version.
 - Why: No requirement asks for it, and the check covers the practical case.
 - Cost of change: medium
-
-## 2026-12-19 A module is updated by running the install command again
-
-- Type: assumption
-- Phase: phase 03
-- What: If it is switched on, its pages can show errors for a few seconds meanwhile; a new version that fails the start check is marked faulty and switched off.
-- Why: Composer installs the newer matching version that way (E17), so no second command is needed.
-- Cost of change: low
-
-## 2026-12-19 The install command waits about four seconds at its end
-
-- Type: assumption
-- Phase: phase 03
-- What: The command returns only when the web server has noticed the new files.
-- Why: Web requests see changed PHP files after up to three seconds (E23).
-- Cost of change: low
-
-## 2026-12-19 Module repositories use https and hold no credentials
-
-- Type: assumption
-- Phase: phase 03
-- What: A repository address with a password or access token is refused, and private repositories that need a login are not supported yet.
-- Why: The address is stored in the data directory and later in backups.
-- Cost of change: low
 
 ## 2026-12-19 Safe mode loads no module but lets modules be switched
 
@@ -905,14 +866,6 @@ in ARCHITECTURE.md or the plan.
 - Cost of change: high
 - Replaces: 2026-12-19 No stack requirements from the user
 
-## 2026-12-19 Modules are installed on the server and switched in the interface
-
-- Type: decision
-- Phase: spec
-- What: A module is installed on the server with a command and a restart, then switched on and off in the interface; no upload of modules in the interface.
-- Why: User agreed; an upload needs a restart too and is a security risk.
-- Cost of change: medium
-
 ## 2026-12-19 Import formats of milestone 1: camt.053 XML and PayPal CSV
 
 - Type: decision
@@ -994,14 +947,6 @@ in ARCHITECTURE.md or the plan.
 - Why: One image with web server and PHP is the simplest Docker package and brings automatic HTTPS for the later website builder; worker mode is avoided because modules are switched at runtime. Rejected: PHP-FPM plus a web server container in Docker (two images to maintain).
 - Cost of change: low
 
-## 2026-12-19 Modules are Composer packages found by their type
-
-- Type: decision
-- Phase: spec
-- What: A module is a Composer package of type `vereinshafen-module` with a manifest class and one bundle; which modules are on is kept in `modules.json` in the data directory; URLs are `/<module id>/...`, the core owns `/setup`, `/login`, `/logout`, `/` and `/system/...`.
-- Why: Follows the user's decision that modules are installed on the server and switched in the interface; Composer brings the module's own dependencies; the state file is readable before the database is.
-- Cost of change: high
-
 ## 2026-12-19 Money is stored as integer cents
 
 - Type: decision
@@ -1073,14 +1018,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: spec
 - What: The user agreed the Tabler mockups in `.project/mockups/` ("fits"); they are the reference of UI-SPEC.md, including stacked rows on phones, a plain file field and numbers as links in the statement.
 - Why: The user wanted mockups before Build to be on the right track from the start.
-- Cost of change: medium
-
-## 2026-12-19 Two ways to add a third-party module in Docker
-
-- Type: decision
-- Phase: spec
-- What: The operator chooses: install by server command into the unchanged official image, with the package list in the data volume and an automatic reinstall when a fresh container starts, or a derived image built with the module; both are documented and supported.
-- Why: User: a derived image alone prevents automatic image updates; "we should give the operator the choice between option A and option C". Rejected: a module folder of unpacked archives in the volume (modules could not bring Composer dependencies).
 - Cost of change: medium
 
 ## 2026-12-19 The import reads ZIP archives of statement files

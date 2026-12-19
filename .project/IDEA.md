@@ -82,6 +82,11 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
 - Backup and restore.
 - A small example module outside the core, loaded without changing the
   core. The module interface is documented but declared provisional.
+- A module gets into an installation by copying its folder into the
+  modules directory; nothing is installed with Composer, and such a
+  module brings the libraries it needs in its own folder. Modules
+  delivered with the software are part of it and win over a copy of the
+  same name.
 - Extension mass mail, to all members or to a selection by status and
   rank.
 - No import of existing data: members are entered by hand; the finances
@@ -120,12 +125,14 @@ is built for now.
 - Several ways to run it, side by side: an operator with a server of their
   own or Docker works with commands; an operator on shared hosting has no
   command line at all. For the second one, installation and update of the
-  core run in the browser, a module is copied as a folder or uploaded as an
-  archive that brings its own libraries and is then switched on in the
-  interface, background work is triggered by a web call, and emergencies
-  (resetting the administrator password, switching off a module that
-  crashes) have a way that needs only file access. Built after the first
-  version; the first version works with commands.
+  core run in the browser, a module is copied into the modules directory
+  (later perhaps uploaded as an archive in the interface, as WordPress
+  does) and is then switched on in the interface,
+  background work is triggered by a web call, and emergencies (resetting
+  the administrator password, switching off a module that crashes) have a
+  way that needs only file access. The modules directory is part of the
+  first version, where a command still takes a copied module in; the rest
+  is built after the first version.
 
 Example roles: board (everything, everywhere); auditor (finances read-only,
 everywhere); event team (inventory and general things, own event only);

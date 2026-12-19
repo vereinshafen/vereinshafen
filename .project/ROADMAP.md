@@ -11,11 +11,11 @@
 - [x] 01 Walking skeleton (OPS-01, OPS-02, OPS-03, OPS-08, AUTH-01, AUTH-03, UI-01, REL-01)
 - [x] 02 Core (AUTH-02, AUTH-04, OPS-04, ROLE-01, ROLE-02, ROLE-03, ROLE-04, ROLE-05, UI-03)
 - [x] F1 Feedback fixes
-- [ ] 03 Module system and example module. Requirements: MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-06, MOD-08, MOD-09, MOD-10.
+- [ ] 03 Module system and example module. Requirements: MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-06, MOD-08, MOD-09, MOD-10, MOD-11, MOD-12.
       Depends on: 02.
       Success criteria:
-      1. The example module is installed, appears in the module list and
-         can be switched on and off.
+      1. The example module is copied into the modules directory, appears
+         in the module list and can be switched on and off.
       2. Switched on, its page, menu entry and right are there; switched
          off, they are gone.
       3. A deliberately broken module is shown as faulty and everything
@@ -32,15 +32,13 @@
       Success criteria:
       1. Members are created with status, rank and custom fields.
       2. The list is searched, filtered and exported.
-- [ ] 06 Mass mail and the complete example module. Requirements: MASS-01, MASS-02, MASS-03, MASS-04, MASS-05, MOD-07, MOD-11. Depends on: 04, 05.
+- [ ] 06 Mass mail and the complete example module. Requirements: MASS-01, MASS-02, MASS-03, MASS-04, MASS-05, MOD-07. Depends on: 04, 05.
       Success criteria:
       1. A mail to a selection shows its recipients before sending.
       2. Every test member receives it exactly once, personally addressed.
       3. The sent mail is kept with its delivery state.
       4. The example module shows every extension point, including a mail
          template, a scheduled task and a field in the member form.
-      5. A module is installed from a ZIP archive with the install
-         command.
 - [ ] 07 Finances: accounts, bookings, categories. Requirements: FIN-01,
       FIN-02, FIN-03, FIN-04, FIN-05, FIN-06, FIN-07, FIN-11, FIN-14.
       Depends on: 03.

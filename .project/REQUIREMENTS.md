@@ -44,7 +44,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 ### Modules and extensions (`MOD`)
 
-- MOD-01 An installed module package outside the core is found and usable without any change to the core (goal 3) [e2e]
+- MOD-01 A module outside the core, copied into the modules directory, is found and usable without any change to the core (goal 3) [e2e]
 - MOD-02 The administrator switches a module or extension on and off in the interface; switched off it shows no pages, menu entries or rights (goal 2) [unit]
 - MOD-03 An extension names the modules it needs and cannot be switched on without them (goal 3) [unit]
 - MOD-04 A module brings menu entries, pages, rights, mail templates, server commands, translations and its own data (goal 3) [none]
@@ -53,8 +53,9 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-07 The repository contains an example module that uses every extension point (goal 3) [none]
 - MOD-08 A module creates and changes only its own tables; a change to tables of the core or of another module is refused (goal 3) [unit]
 - MOD-09 Installing or updating a module runs its pending migrations; each checks what already exists, so an interrupted run can be repeated (goal 3) [unit]
-- MOD-10 In Docker a module installed by the server command is installed again by itself when a fresh container of the unchanged image starts (goal 4) [e2e]
-- MOD-11 The install command takes a ZIP archive of a module as its source, like a folder (goal 3) [unit]
+- MOD-10 In Docker a module copied into the modules directory is there again, switched on as before, when a fresh container of the unchanged image starts, without any installation step (goal 4) [e2e]
+- MOD-11 A module folder copied into the modules directory is found at the next update without Composer and without internet access, and is switched on like any other module; a copy with the name of a delivered module is reported and the delivered one is used (goal 3) [unit]
+- MOD-12 A copied module uses the libraries it brings in its own folder; where the application has the same library the application's version is used, and a module that does not work with it is shown as faulty by the start check (goal 3) [unit]
 
 ### Interface (`UI`)
 
@@ -153,7 +154,7 @@ until a milestone takes it in.
 - INV-01 Inventory with QR labels, single and bulk items
 - PWD-01 Password manager with OTP, shared by role and area, access log
 - WEB-01 Website builder with several websites, addresses and legal pages
-- HOST-01 Operation on shared hosting without a command line: installation and update of the core in the browser, modules copied as a folder or uploaded as an archive with their own libraries, background work by web call, emergency ways with file access only
+- HOST-01 Operation on shared hosting without a command line: installation and update of the core in the browser, modules taken in without a command and uploaded as an archive in the interface, background work by web call, emergency ways with file access only
 
 ## Out of scope
 
@@ -197,7 +198,8 @@ until a milestone takes it in.
 | MOD-08 | 03 | |
 | MOD-09 | 03 | |
 | MOD-10 | 03 | |
-| MOD-11 | 06 | |
+| MOD-11 | 03 | |
+| MOD-12 | 03 | |
 | MAIL-01 | 04 | |
 | MAIL-02 | 04 | |
 | MAIL-03 | 04 | |
