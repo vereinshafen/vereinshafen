@@ -1,0 +1,3 @@
+{# Short status text in a colour: primary, secondary, success, warning, danger. #}
+{% props color = 'secondary' %}
+<span {{ attributes.defaults({class: 'badge bg-' ~ color ~ '-lt'}) }}>{% block content %}{% endblock %}</span>

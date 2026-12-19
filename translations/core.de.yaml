@@ -11,6 +11,8 @@ layout:
         label: Hauptmenü
         club: Verein
         dashboard: Übersicht
+        system: System
+        areas: Bereiche
     account:
         open: Kontomenü öffnen
         role: Administrator
@@ -70,3 +72,22 @@ list:
     pages: Seiten der Liste
     previous: Vorherige Seite
     next: Nächste Seite
+validation:
+    name:
+        blank: Gib einen Namen ein.
+        too_long: Der Name darf höchstens 100 Zeichen lang sein.
+        taken: Diesen Namen gibt es schon.
+area:
+    title: Bereiche
+    name: Name
+    status: Status
+    new: Neuer Bereich
+    edit: Bereich bearbeiten
+    save: Speichern
+    cancel: Abbrechen
+    archive: Archivieren
+    restore: Wiederherstellen
+    archived_badge: archiviert
+    saved: Der Bereich ist gespeichert.
+    archived: Der Bereich ist archiviert.
+    restored: Der Bereich ist wiederhergestellt.
