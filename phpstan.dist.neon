@@ -12,3 +12,4 @@ parameters:
         - tests
     excludePaths:
         - config/reference.php
+        - tests/Fixtures/modules/broken_*
