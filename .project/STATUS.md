@@ -9,8 +9,9 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: setup finished: repository, scaffold, tools and CI (2026-12-19)
-- Next: Build, phase 01. Phase 09 waits for the samples in samples/private/
+- Last done: 01 A fresh 'docker compose up' (PostgreSQL or MariaDB) leads to the setup page; the administrator is created once, logs in and out, and the browser tests run locally with 'sh e2e/run.sh'.
+- Next: 02 Core
+- Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 
 ## Open manual checks
 

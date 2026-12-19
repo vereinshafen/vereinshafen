@@ -8,15 +8,7 @@
 
 ## Milestone 1: first version (core, members, finances with statement)
 
-- [ ] 01 Walking skeleton: installation, setup and login, including the
-      test harness against the real environment (Docker, PostgreSQL and MariaDB,
-      a real browser) and the CI.
-      Requirements: OPS-01, OPS-02, OPS-03, OPS-08, AUTH-01, AUTH-03, UI-01,
-      REL-01.
-      Success criteria:
-      1. `docker compose up` on a fresh machine leads to the setup page.
-      2. The administrator account is created once and logs in and out.
-      3. The browser tests run locally against the started installation.
+- [x] 01 Walking skeleton (OPS-01, OPS-02, OPS-03, OPS-08, AUTH-01, AUTH-03, UI-01, REL-01)
 - [ ] 02 Core: areas, roles and rights. Requirements: AUTH-02, AUTH-04,
       OPS-04, ROLE-01, ROLE-02, ROLE-03, ROLE-04, ROLE-05, UI-03. Depends on: 01.
       Success criteria:

@@ -168,14 +168,14 @@ until a milestone takes it in.
 
 | Requirement | Phase | Done |
 |-------------|-------|------|
-| OPS-01 | 01 | |
-| OPS-02 | 01 | |
-| OPS-03 | 01 | |
-| OPS-08 | 01 | |
-| AUTH-01 | 01 | |
-| AUTH-03 | 01 | |
-| UI-01 | 01 | |
-| REL-01 | 01 | |
+| OPS-01 | 01 | x |
+| OPS-02 | 01 | x |
+| OPS-03 | 01 | x |
+| OPS-08 | 01 | x |
+| AUTH-01 | 01 | x |
+| AUTH-03 | 01 | x |
+| UI-01 | 01 | x |
+| REL-01 | 01 | x |
 | AUTH-02 | 02 | |
 | AUTH-04 | 02 | |
 | OPS-04 | 02 | |
