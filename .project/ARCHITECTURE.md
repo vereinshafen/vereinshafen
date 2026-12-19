@@ -140,15 +140,18 @@ a command that cron calls every minute.
     from its libraries (such as a global function defined twice) is
     found by the start check and marks the module faulty. `require`
     entries of a module's `composer.json` are not resolved.
-    `vereinshafen:update` takes new folders into `modules.json`
-    (switched off), notices a changed one and marks the entry of a
-    removed folder as missing; a module is updated by replacing its
-    folder and running the update. The reference of a module is
+    New folders are taken into `modules.json` (switched off), a changed
+    one is noticed and the entry of a removed folder is marked as
+    missing by one service, which the module page calls when it is
+    opened and `vereinshafen:update` at every start, so nobody needs a
+    command or a restart; a module is updated by replacing its folder.
+    Switching on does everything the module still needs: start check,
+    schema step, assets. The reference of a module is
     `<version from composer.json>@<xxh128 over the sorted relative
-    paths and file contents>`, computed only by the update and the
-    start check and stored in `modules.json` (E26); a folder changed
-    without a following update keeps its old cache directory. The
-    update gives the PHP files of a changed folder the current time, so
+    paths and file contents>`, computed only when folders are taken in and
+    by the start check, never by other requests, and stored in
+    `modules.json` (E26); a folder changed without either keeps its old
+    cache directory. Taking a changed folder in gives the PHP files of a changed folder the current time, so
     web requests do not keep running the old code (E23). Archives are not
     handled; uploading in the interface is left to HOST-01.
   - State file `<data dir>/modules.json`: per module id `enabled`,

@@ -54,7 +54,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-08 A module creates and changes only its own tables; a change to tables of the core or of another module is refused (goal 3) [unit]
 - MOD-09 Installing or updating a module runs its pending migrations; each checks what already exists, so an interrupted run can be repeated (goal 3) [unit]
 - MOD-10 In Docker a module copied into the modules directory is there again, switched on as before, when a fresh container of the unchanged image starts, without any installation step (goal 4) [e2e]
-- MOD-11 A module folder copied into the modules directory is found at the next update without Composer and without internet access, and is switched on like any other module; a copy with the name of a delivered module is reported and the delivered one is used (goal 3) [unit]
+- MOD-11 A module folder copied into the modules directory is found when the module page is opened, without a command, a restart, Composer or internet access, and is switched on there like any other module; a copy with the name of a delivered module is reported and the delivered one is used (goal 3) [unit]
 - MOD-12 A copied module uses the libraries it brings in its own folder; where the application has the same library the application's version is used, and a module that does not work with it is shown as faulty by the start check (goal 3) [unit]
 
 ### Interface (`UI`)

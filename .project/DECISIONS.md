@@ -31,6 +31,78 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The module page finds new module folders itself
+
+- Type: change
+- Phase: phase 03
+- What: A folder copied into the operator's modules directory is listed under "System > Module" as soon as the page is opened, switched off, and can be switched on there without a command or a restart; a replaced or removed folder is noticed the same way, and `vereinshafen:update` keeps doing the same at every start.
+- Why: User: "Ja, die Modulseite soll neue Ordner schon in der ersten Version selbst finden".
+- Cost of change: medium
+
+## 2026-12-20 The example module is not delivered in the image
+
+- Type: decision
+- Phase: phase 03
+- What: `.dockerignore` leaves `modules/example` out of the image and the release archive has to do the same; in a development checkout it counts as a delivered module.
+- Why: It is a template for authors, not a feature for clubs (ARCHITECTURE "Example module").
+- Cost of change: low
+
+## 2026-12-20 The update creates the operator's modules directory
+
+- Type: decision
+- Phase: phase 03
+- What: `vereinshafen:update` creates `<data dir>/modules/` when it is missing.
+- Why: There is always a folder to copy into.
+- Cost of change: low
+
+## 2026-12-20 Every unused module folder is reported with its reason
+
+- Type: decision
+- Phase: phase 03
+- What: The module list names each folder that is not used and why, in the program's English wording.
+- Why: Someone who copied the wrong folder level sees why nothing appears.
+- Cost of change: low
+
+## 2026-12-20 A delivered module also wins by its module id
+
+- Type: decision
+- Phase: phase 03
+- What: When a delivered module has the id of an earlier copy, it takes over the entry of the copy and stays switched on or off as before.
+- Why: The rule that the delivered module wins must hold for both names of a module.
+- Cost of change: medium
+
+## 2026-12-20 Switching on reads the module folder again
+
+- Type: decision
+- Phase: phase 03
+- What: The start check at switching on uses the folder as it is then.
+- Why: A repaired module can be switched on without a separate update.
+- Cost of change: low
+
+## 2026-12-20 The cache directory name depends on the paths of the module folders
+
+- Type: decision
+- Phase: phase 03
+- What: The paths of the modules directories are part of the hash.
+- Why: The compiled container contains them (E24).
+- Cost of change: low
+
+## 2026-12-20 The installation image holds no Composer
+
+- Type: decision
+- Phase: phase 03
+- What: The image gets a build stage of its own without Composer, git and unzip; the development tools keep the stage `base`.
+- Why: Nothing in an installation runs Composer any more, and a smaller image has less to attack.
+- Cost of change: low
+
+## 2026-12-20 The update does not wait after a module folder was replaced
+
+- Type: decision
+- Phase: phase 03
+- What: Beside a running application the pages of that module can show errors for a few seconds.
+- Why: Web requests see changed PHP files after up to three seconds (E23); with Docker the restart avoids it.
+- Cost of change: low
+
 ## 2026-12-20 A module is a folder in a modules directory; Composer installs none
 
 - Type: change
@@ -63,14 +135,6 @@ in ARCHITECTURE.md or the plan.
 - What: Copied modules lie in `<data dir>/modules/<folder>/`.
 - Why: The data directory survives a fresh container and an update of the application and is part of the backup, so MOD-10 needs no installation step.
 - Cost of change: medium
-
-## 2026-12-20 A copied module is taken in by the update
-
-- Type: assumption
-- Phase: change
-- What: A new, replaced or removed module folder is noticed by `vereinshafen:update`, which every container start runs; a new module starts switched off, a module is updated by replacing its folder, and a removed one is listed as missing.
-- Why: The update already describes and registers all modules; a way without a command comes with HOST-01.
-- Cost of change: low
 
 ## 2026-12-20 Retired cache directories are removed after an hour
 
