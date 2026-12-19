@@ -304,7 +304,7 @@ final class AreaList implements ListProviderInterface
             domain: 'core',
             columns: [new Column('name', 'area.name', 'a.name', searchable: true, sortable: true)],
             defaultSort: 'name',            // "-name" sorts descending
-            rowLink: fn (object $row): string => $this->urls->generate('core_area_edit', ['id' => $row->getId()]),
+            rowLink: fn(object $row): string => $this->urls->generate('core_area_edit', ['id' => $row->getId()]),
         );
     }
     public function queryBuilder(): QueryBuilder { /* select('a')->from(Area::class, 'a') */ }
