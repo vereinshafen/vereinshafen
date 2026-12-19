@@ -120,9 +120,10 @@ a command that cron calls every minute.
     service.
   - `ModuleManager` (service): `all(): list<ModuleStatus>`,
     `enable(id)`, `disable(id)`. `enable` refuses when a required module
-    is off (MOD-03), runs the schema step and a trial start of the
-    application with the new set in a separate process; when that fails,
-    the module is marked faulty with the message and stays off (MOD-05).
+    is off (MOD-03), then runs a trial start of the application with the
+    new set in a separate process and after it the schema step; when one
+    fails, the module is marked faulty with the message and stays off
+    (MOD-05).
     The trial builds the container and routes, checks the mappings and
     the syntax of the module's templates; an error that only shows when a
     page runs is not found by it, safe mode is the way out then.

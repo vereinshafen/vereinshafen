@@ -31,6 +31,78 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 Module code runs for checks only in an internal script
+
+- Type: decision
+- Phase: phase 03
+- What: The start check, a module's migrations and the reading of a new manifest run through `bin/module-process` in a process of their own, which gets the candidate module list on standard input.
+- Why: Even a PHP compile error in a module cannot take down the page or the update, and the product needs no setting that overrides the module list.
+- Cost of change: low
+
+## 2026-12-19 The module state file describes each module completely
+
+- Type: decision
+- Phase: phase 03
+- What: Beyond the fields in ARCHITECTURE.md, `modules.json` holds per module its package, manifest class, bundle class, Composer reference and a missing mark, plus the packages that could not be registered; missing keys get defaults.
+- Why: The kernel starts without running code of switched-off modules, and fields can be added without a migration.
+- Cost of change: medium
+
+## 2026-12-19 The install command without a package name installs what is missing
+
+- Type: decision
+- Phase: phase 03
+- What: `vereinshafen:module:install` without an argument installs the recorded packages that are not present.
+- Why: The container start uses it, so no extra command is needed.
+- Cost of change: low
+
+## 2026-12-19 A local module folder without a constraint gets `@dev`
+
+- Type: decision
+- Phase: phase 03
+- What: A folder given as repository without a version constraint is installed with `@dev`.
+- Why: A package without a version cannot be installed otherwise (E15).
+- Cost of change: low
+
+## 2026-12-19 A web address as module repository is refused until Q7 is answered
+
+- Type: decision
+- Phase: phase 03
+- What: The install command accepts Packagist and local folders and refuses a web address with a clear message.
+- Why: The type of the repository is the user's decision (Q7).
+- Cost of change: low
+
+## 2026-12-19 The start check runs before a module's migrations
+
+- Type: decision
+- Phase: phase 03
+- What: When a module is switched on, the start check comes first and its tables are created after it.
+- Why: A module that fails the check leaves no tables behind.
+- Cost of change: low
+
+## 2026-12-19 Module ids that match the core's own addresses or asset folders are refused
+
+- Type: decision
+- Phase: phase 03
+- What: Ids such as `system`, `login` or `styles` cannot be used by a module.
+- Why: They would collide with pages or files of the core.
+- Cost of change: low
+
+## 2026-12-19 All modules are found through one interface
+
+- Type: decision
+- Phase: phase 03
+- What: `ModuleSourceInterface` is the only place that finds module packages.
+- Why: A second source of modules (Q5) can be added later.
+- Cost of change: low
+
+## 2026-12-19 The unit tests use a data directory of their own
+
+- Type: decision
+- Phase: phase 03
+- What: `.env.test` points the data directory away from the one of the developer.
+- Why: The modules a developer has switched on do not change test results.
+- Cost of change: low
+
 ## 2026-12-19 A newly installed module starts switched off
 
 - Type: assumption

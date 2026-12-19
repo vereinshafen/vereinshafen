@@ -42,6 +42,11 @@ STATUS: IN_PROGRESS
   - Options: 1. A web address counts as a git repository; for a package server the operator adds `--repository-type=composer`. 2. The operator always gives the type for a web address. 3. The command tries git first, then package server; a wrong address takes longer to fail and gives a less clear message. 4. Only git repositories and local folders are supported.
   - Recommendation: 1, because the usual case needs nothing extra and the rest stays unambiguous.
   - Affects: MOD-01, MOD-10, ARCHITECTURE.md "Core: kernel and module manager" (`modules.json`, server commands)
+- Q8 (03, planning): What is the module for importing account exports called internally? (must be answered before phase 09)
+  - Context: ARCHITECTURE.md forbids a module id that begins with the id of another module and `_`, because the tables of the two could not be told apart, but it names the import `finance_import` next to `finance`. Phase 03 enforces the rule, so that name would be refused. The name appears in web addresses and table names and is costly to change once the module exists.
+  - Options: 1. Rename the import, for example to `statement_import`. 2. Loosen the rule; then the finance module could change the tables of the import by mistake.
+  - Recommendation: 1, because the rule protects data and the module does not exist yet.
+  - Affects: ARCHITECTURE.md (module ids, import module), IMP-01 to IMP-12
 
 ## If BLOCKED
 
