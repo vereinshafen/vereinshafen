@@ -31,6 +31,46 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Retired cache directories are removed after an hour
+
+- Type: decision
+- Phase: phase 03
+- What: A cache directory that is no longer used gets a marker file and is removed one hour later, never the active one.
+- Why: A request still running with the old module set needs its files (E22).
+- Cost of change: low
+
+## 2026-12-20 The start check enforces the prefixes of a module
+
+- Type: decision
+- Phase: phase 03
+- What: Rights must begin with `<id>.`, tables with `<id>__` and route names with `<id>_`, or the module is marked faulty.
+- Why: Modules cannot get in each other's way, and the author sees the mistake at once.
+- Cost of change: low
+
+## 2026-12-20 A modules directory is a second way to install, built right after phase 03
+
+- Type: change
+- Phase: change
+- What: A module folder copied into `<data dir>/modules/` is a module without Composer (MOD-12 to MOD-14), the Composer command stays as the other way, the ZIP source (MOD-11) unpacks into that directory, and phase 12 builds all of it directly after phase 03, which runs to its end unchanged.
+- Why: User: "wichtig ist, dass die Modul-Idee gleich so gebaut wird, das die Module in entsprechenden Verzeichnissen liegen und nicht unbedingt per Composer installiert werden müssen"; asked how it gets in while phase 03 is running, the user chose a phase of its own directly after it.
+- Cost of change: high
+
+## 2026-12-20 A module in the modules directory brings its libraries along
+
+- Type: change
+- Phase: change
+- What: A module installed by copying ships the libraries it needs inside its folder; a library the core also has is used in the core's version, and a module that does not work with it fails the start check.
+- Why: User chose "Modul bringt sie mit": copying is enough for the operator, also later on shared hosting without a command line.
+- Cost of change: high
+
+## 2026-12-20 The modules directory lies in the data directory
+
+- Type: decision
+- Phase: change
+- What: Copied modules lie in `<data dir>/modules/<folder>/`, and a package name that Composer also provides is taken from Composer.
+- Why: The data directory is the one place that survives a fresh container and is part of the backup, so MOD-14 needs no installation step.
+- Cost of change: medium
+
 ## 2026-12-20 Two DBAL deprecations are ignored for the whole process
 
 - Type: decision
@@ -51,7 +91,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: Answering Q5: running the product on shared hosting without a command line (core installed and updated in the browser, modules copied or uploaded with their own libraries) is part of the target vision as HOST-01 and a milestone of its own after the first version; milestone 1 keeps the way with commands and only adds a ZIP archive as source of the install command (MOD-11, phase 06).
+- What: Answering Q5: running the product on shared hosting without a command line (core installed and updated in the browser, modules copied or uploaded with their own libraries) is part of the target vision as HOST-01 and a milestone of its own after the first version; milestone 1 keeps the way with commands and adds the modules directory of phase 12.
 - Why: User: "Wichtig ist, dass es mehrere Wege gibt. Der eine hat es auf seinem eigenen Server am laufen und kann Befehle ausführen, der andere hat es auf einem Shared Hosting laufen und hat gar keine CLI."; asked when, the user chose to record it as a goal and build it later, so the first version is not delayed.
 - Cost of change: medium
 
