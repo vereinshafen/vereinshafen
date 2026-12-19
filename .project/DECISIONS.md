@@ -31,6 +31,30 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 The login throttling test runs on a test clock
+
+- Type: decision
+- Phase: phase 02
+- What: The throttling test advances time with ClockMock of symfony/phpunit-bridge (dev dependency, registered for the rate limiter and cache classes in tests/bootstrap.php) instead of waiting in real time.
+- Why: Symfony 7.4's rate limiter has no clock hook, and real waiting failed when requests are slower than the 2-second test interval.
+- Cost of change: low
+
+## 2026-12-19 Services the tests read before any page uses them are public
+
+- Type: decision
+- Phase: phase 02
+- What: RightRegistry is public, and AreaService and AreaRepository are public under when@test, so tests can read them from the container before a page uses them.
+- Why: Symfony removes private services nobody uses yet.
+- Cost of change: low
+
+## 2026-12-19 .env.example sets APP_ENV=prod
+
+- Type: change
+- Phase: feedback
+- What: `.env.example`, the operator's template, carries `APP_ENV=prod`; developers change it to `dev` in their own `.env`. Symfony's own fallback (`dev` when `APP_ENV` is set nowhere) is left as it is; the entry points are not changed.
+- Why: User: an operator who copies the template must run in production mode, and changing the default in the entry points "would intervene too much in Symfony".
+- Cost of change: low
+
 ## 2026-12-19 Q1: the settings table names its key column `name`
 
 - Type: change
@@ -339,7 +363,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: spec
-- What: Unlike the Symfony default, `.env` is ignored by git and holds the local secrets; `.env.example` is committed with the variable names and harmless defaults, `.env.test` with the defaults of the test environment, and the CI copies `.env.example` to `.env`.
+- What: Unlike the Symfony default, `.env` is ignored by git and holds the local secrets; `.env.example` is committed with the variable names and harmless defaults and is the template an operator copies for an installation, so it lists only what an installation needs and nothing of tests or development (user: "the E2E lines have no business there"); `.env.test` with the defaults of the test environment, and the CI copies `.env.example` to `.env`.
 - Why: The project rules keep secrets in `.env` and never in a committed file.
 - Cost of change: low
 

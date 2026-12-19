@@ -30,7 +30,21 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q2 (feedback): By which rule are the folders under `src/` and `templates/` ordered?
+  - Context: today mixed; `src/Setup/`, `src/Security/`, `src/Settings/` are by topic, while `src/Controller/` holds the dashboard and login controllers, and `LoginController` renders `templates/security/login.html.twig`. The user finds this confusing and wants one rule for code and templates.
+  - Options: 1. By topic (`src/Login/LoginController.php`, `templates/login/`), no `src/Controller/` 2. By kind as in the Symfony documentation (`src/Controller/`, `src/Form/`, `src/Entity/`), templates per controller
+  - Recommendation: 1, because phases 01 and 02 mostly build that way already.
+  - In clarification: decisions/code-conventions.md
+- Q3 (feedback): How are built-in PHP functions, classes and constants written?
+  - Context: the `@Symfony` rule set puts a backslash in front (`\is_string`, `\LogicException`, `\JSON_THROW_ON_ERROR`); the user does not want that.
+  - Options: 1. Classes imported with `use`, functions and constants plain 2. Everything imported with `use`, `use function`, `use const` 3. Keep the backslashes
+  - Recommendation: 1.
+  - In clarification: decisions/code-conventions.md
+- Q4 (feedback): Which rule set is the base of the code style?
+  - Context: today PHP-CS-Fixer with `@Symfony`. Settled by the user already: one space on each side of the concatenation dot (`'a' . $b`).
+  - Options: 1. PER Coding Style (no Yoda comparisons, fewer Symfony habits) 2. `@Symfony` with the concatenation and backslash adjustments
+  - Recommendation: 1.
+  - In clarification: decisions/code-conventions.md
 
 ## If BLOCKED
 
