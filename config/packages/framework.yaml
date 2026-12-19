@@ -8,7 +8,7 @@ framework:
 
     # Note that the session will be started ONLY if you read or write from it.
     session:
-        # Ends with the browser; the session data is dropped after two hours without activity.
+        # Ends with the browser; idle sessions are ended by IdleSessionListener, the garbage collection cleans up.
         cookie_lifetime: 0
         gc_maxlifetime: 7200
 
