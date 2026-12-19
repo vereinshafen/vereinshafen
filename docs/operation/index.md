@@ -28,7 +28,7 @@ e-mail address and password (at least 12 characters) of the administrator.
 After that the setup page is closed (it answers "not found") and you log in
 at `/login`.
 
-The database (PostgreSQL) and the uploaded data live in the Docker volumes
+The database (PostgreSQL) and the data directory live in the Docker volumes
 `db-data` and `app-data`. They survive `docker compose down`; `down -v`
 deletes them.
 
