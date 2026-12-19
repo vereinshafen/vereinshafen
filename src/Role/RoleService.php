@@ -6,7 +6,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Vereinshafen\Core\Access\RightRegistry;
 use Vereinshafen\Core\Area\Area;
-use Vereinshafen\Core\Validation\InvalidName;
+use Vereinshafen\Core\Validation\InvalidNameException;
 
 #[Autoconfigure(public: true)]
 final class RoleService
@@ -21,7 +21,7 @@ final class RoleService
     /**
      * @param list<string> $rightKeys registered keys only
      *
-     * @throws InvalidName|UnknownRight
+     * @throws InvalidNameException|UnknownRightException
      */
     public function create(string $name, array $rightKeys): Role
     {
@@ -43,7 +43,7 @@ final class RoleService
      *
      * @param list<string> $rightKeys
      *
-     * @throws InvalidName|UnknownRight
+     * @throws InvalidNameException|UnknownRightException
      */
     public function update(Role $role, string $name, array $rightKeys): void
     {
@@ -100,7 +100,7 @@ final class RoleService
     {
         foreach ($rightKeys as $key) {
             if (!$this->registry->has($key)) {
-                throw new UnknownRight(sprintf('The right "%s" is not registered.', $key));
+                throw new UnknownRightException(sprintf('The right "%s" is not registered.', $key));
             }
         }
     }
@@ -109,13 +109,13 @@ final class RoleService
     {
         $name = trim($name);
         if ($name === '') {
-            throw new InvalidName(InvalidName::BLANK);
+            throw new InvalidNameException(InvalidNameException::BLANK);
         }
         if (mb_strlen($name) > 100) {
-            throw new InvalidName(InvalidName::TOO_LONG);
+            throw new InvalidNameException(InvalidNameException::TOO_LONG);
         }
         if ($this->roles->nameTaken($name, $except)) {
-            throw new InvalidName(InvalidName::TAKEN);
+            throw new InvalidNameException(InvalidNameException::TAKEN);
         }
 
         return $name;

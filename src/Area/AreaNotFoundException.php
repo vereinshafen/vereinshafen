@@ -4,6 +4,6 @@ namespace Vereinshafen\Core\Area;
 
 use RuntimeException;
 
-final class AreaNotFound extends RuntimeException
+final class AreaNotFoundException extends RuntimeException
 {
 }

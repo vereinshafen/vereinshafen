@@ -4,6 +4,6 @@ namespace Vereinshafen\Core\Listing;
 
 use RuntimeException;
 
-final class ListNotFound extends RuntimeException
+final class ListNotFoundException extends RuntimeException
 {
 }

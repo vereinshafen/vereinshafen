@@ -25,10 +25,10 @@ final class AreaRepository extends ServiceEntityRepository
         return array_values(array_filter($areas, static fn(mixed $area): bool => $area instanceof Area));
     }
 
-    /** @throws AreaNotFound */
+    /** @throws AreaNotFoundException */
     public function get(int $id): Area
     {
-        return $this->find($id) ?? throw new AreaNotFound('No area with id ' . $id);
+        return $this->find($id) ?? throw new AreaNotFoundException('No area with id ' . $id);
     }
 
     /** Whether another area has this name, ignoring case; archived areas count. */

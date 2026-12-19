@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Core\Command;
+namespace Vereinshafen\Core\Security;
 
 use InvalidArgumentException;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -9,8 +9,6 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Vereinshafen\Core\Security\AdminPassword;
-use Vereinshafen\Core\Security\NoAdministrator;
 
 #[AsCommand(name: 'vereinshafen:admin:reset-password', description: 'Sets a new password for the administrator')]
 final class ResetAdminPasswordCommand extends Command
@@ -39,7 +37,7 @@ final class ResetAdminPasswordCommand extends Command
 
         try {
             $this->passwords->reset($new);
-        } catch (NoAdministrator) {
+        } catch (NoAdministratorException) {
             $io->error('There is no administrator yet; run the setup first.');
 
             return Command::FAILURE;

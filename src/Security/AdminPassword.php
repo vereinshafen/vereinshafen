@@ -28,14 +28,14 @@ final class AdminPassword
     }
 
     /**
-     * @throws NoAdministrator          when the setup has not run
+     * @throws NoAdministratorException when the setup has not run
      * @throws InvalidArgumentException when shorter than MIN_LENGTH
      */
     public function reset(string $newPassword): void
     {
         $admin = $this->entityManager->getRepository(Admin::class)->findOneBy([]);
         if ($admin === null) {
-            throw new NoAdministrator('The setup has not created the administrator yet.');
+            throw new NoAdministratorException('The setup has not created the administrator yet.');
         }
         $this->change($admin, $newPassword);
     }

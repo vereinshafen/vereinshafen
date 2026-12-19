@@ -6,7 +6,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Role\RoleGrant;
-use Vereinshafen\Core\Security\Principal;
+use Vereinshafen\Core\Security\PrincipalInterface;
 
 #[Autoconfigure(public: true)]
 final class AccessControl
@@ -22,7 +22,7 @@ final class AccessControl
      * otherwise a grant of a role with the right is needed, without area or for $areaId. Without
      * $areaId, or for a right that is not area-scoped, any grant counts.
      */
-    public function allows(Principal $principal, string $right, ?int $areaId): bool
+    public function allows(PrincipalInterface $principal, string $right, ?int $areaId): bool
     {
         $definition = $this->registry->get($right);
         if ($definition === null) {
@@ -40,7 +40,7 @@ final class AccessControl
         return (int) $query->getQuery()->getSingleScalarResult() > 0;
     }
 
-    public function areasFor(Principal $principal, string $right): AreaSelection
+    public function areasFor(PrincipalInterface $principal, string $right): AreaSelection
     {
         if (!$this->registry->has($right)) {
             return AreaSelection::only([]);
@@ -66,7 +66,7 @@ final class AccessControl
     }
 
     /** @return list<Role> distinct, by name */
-    public function rolesOf(Principal $principal): array
+    public function rolesOf(PrincipalInterface $principal): array
     {
         $grants = $this->entityManager->createQueryBuilder()
             ->select('g')
@@ -88,7 +88,7 @@ final class AccessControl
         return $roles;
     }
 
-    private function grantQuery(Principal $principal, string $right): \Doctrine\ORM\QueryBuilder
+    private function grantQuery(PrincipalInterface $principal, string $right): \Doctrine\ORM\QueryBuilder
     {
         return $this->entityManager->createQueryBuilder()
             ->from(RoleGrant::class, 'g')

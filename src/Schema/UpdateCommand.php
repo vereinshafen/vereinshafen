@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Core\Command;
+namespace Vereinshafen\Core\Schema;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -11,7 +11,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
-use Vereinshafen\Core\Schema\MigrationRunner;
 
 #[AsCommand(name: 'vereinshafen:update', description: 'Runs the schema step of the core and compiles the assets (production)')]
 final class UpdateCommand extends Command

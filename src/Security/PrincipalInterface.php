@@ -3,7 +3,7 @@
 namespace Vereinshafen\Core\Security;
 
 /** Anyone who can log in; the administrator has the key 'admin'. */
-interface Principal
+interface PrincipalInterface
 {
     public function key(): string;
 

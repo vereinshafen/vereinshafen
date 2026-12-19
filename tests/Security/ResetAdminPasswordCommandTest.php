@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Core\Tests\Command;
+namespace Vereinshafen\Core\Tests\Security;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;

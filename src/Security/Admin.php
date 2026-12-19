@@ -9,7 +9,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 /** The one administrator of the installation; its row always has id 1. */
 #[ORM\Entity(repositoryClass: AdminRepository::class)]
 #[ORM\Table(name: 'core_admin')]
-final class Admin implements UserInterface, PasswordAuthenticatedUserInterface, Principal
+final class Admin implements UserInterface, PasswordAuthenticatedUserInterface, PrincipalInterface
 {
     #[ORM\Id]
     #[ORM\Column(type: 'integer')]

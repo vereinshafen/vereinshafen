@@ -14,7 +14,7 @@ use LogicException;
  * change whether it is already there, so an interrupted run can be repeated.
  * The helpers are the one place to adapt for DBAL 5.
  */
-abstract class OwnedMigration extends AbstractMigration
+abstract class AbstractOwnedMigration extends AbstractMigration
 {
     public function isTransactional(): bool
     {

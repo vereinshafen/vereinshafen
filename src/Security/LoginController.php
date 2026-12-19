@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Core\Controller;
+namespace Vereinshafen\Core\Security;
 
 use LogicException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

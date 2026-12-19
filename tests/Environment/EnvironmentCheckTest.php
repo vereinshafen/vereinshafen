@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
-use Vereinshafen\Core\Environment\InvalidEnvironment;
+use Vereinshafen\Core\Environment\InvalidEnvironmentException;
 use Vereinshafen\Core\Kernel;
 
 final class EnvironmentCheckTest extends TestCase
@@ -60,7 +60,7 @@ final class EnvironmentCheckTest extends TestCase
 
         try {
             (new EnvironmentCheck())->check($env, $this->projectDir);
-        } catch (InvalidEnvironment $refusal) {
+        } catch (InvalidEnvironmentException $refusal) {
             self::assertSame($refused, $refusal->variable, 'The check refused another variable: ' . $refusal->getMessage());
             self::assertStringContainsString((string) $refused, $refusal->getMessage());
 
@@ -83,7 +83,7 @@ final class EnvironmentCheckTest extends TestCase
         try {
             $kernel->boot();
             self::fail('The kernel started without APP_SECRET.');
-        } catch (InvalidEnvironment $refusal) {
+        } catch (InvalidEnvironmentException $refusal) {
             self::assertSame('APP_SECRET', $refusal->variable);
             self::assertStringContainsString('APP_SECRET', $refusal->getMessage());
         } finally {

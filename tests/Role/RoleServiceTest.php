@@ -9,10 +9,10 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Throwable;
 use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Role\RoleService;
-use Vereinshafen\Core\Role\UnknownRight;
+use Vereinshafen\Core\Role\UnknownRightException;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\TestRightProvider;
-use Vereinshafen\Core\Validation\InvalidName;
+use Vereinshafen\Core\Validation\InvalidNameException;
 
 final class RoleServiceTest extends KernelTestCase
 {
@@ -47,12 +47,12 @@ final class RoleServiceTest extends KernelTestCase
      */
     public static function invalidInput(): iterable
     {
-        yield 'create: blank name' => ['create', '  ', [TestRightProvider::READ], InvalidName::class, InvalidName::BLANK];
-        yield 'create: taken name' => ['create', 'VORSTAND', [TestRightProvider::READ], InvalidName::class, InvalidName::TAKEN];
-        yield 'create: unregistered right' => ['create', 'Jugendwart', [TestRightProvider::READ, 'gone.audit'], UnknownRight::class, null];
-        yield 'update: blank name' => ['update', '', [TestRightProvider::READ], InvalidName::class, InvalidName::BLANK];
-        yield 'update: taken name' => ['update', 'vorstand', [TestRightProvider::READ], InvalidName::class, InvalidName::TAKEN];
-        yield 'update: unregistered right' => ['update', 'Kasse', [TestRightProvider::MANAGE, 'gone.audit'], UnknownRight::class, null];
+        yield 'create: blank name' => ['create', '  ', [TestRightProvider::READ], InvalidNameException::class, InvalidNameException::BLANK];
+        yield 'create: taken name' => ['create', 'VORSTAND', [TestRightProvider::READ], InvalidNameException::class, InvalidNameException::TAKEN];
+        yield 'create: unregistered right' => ['create', 'Jugendwart', [TestRightProvider::READ, 'gone.audit'], UnknownRightException::class, null];
+        yield 'update: blank name' => ['update', '', [TestRightProvider::READ], InvalidNameException::class, InvalidNameException::BLANK];
+        yield 'update: taken name' => ['update', 'vorstand', [TestRightProvider::READ], InvalidNameException::class, InvalidNameException::TAKEN];
+        yield 'update: unregistered right' => ['update', 'Kasse', [TestRightProvider::MANAGE, 'gone.audit'], UnknownRightException::class, null];
     }
 
     /**
@@ -77,11 +77,11 @@ final class RoleServiceTest extends KernelTestCase
             } else {
                 $service->update($kasse, $name, $rightKeys);
             }
-        } catch (InvalidName|UnknownRight $caught) {
+        } catch (InvalidNameException|UnknownRightException $caught) {
             $thrown = $caught;
         }
         self::assertInstanceOf($refusal, $thrown, 'The input was accepted or refused for another reason.');
-        if ($thrown instanceof InvalidName) {
+        if ($thrown instanceof InvalidNameException) {
             self::assertSame($reason, $thrown->reason);
         }
 

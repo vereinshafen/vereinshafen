@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vereinshafen\Core\Validation\InvalidName;
+use Vereinshafen\Core\Validation\InvalidNameException;
 
 #[IsGranted('ROLE_ADMIN')]
 final class AreaController extends AbstractController
@@ -77,7 +77,7 @@ final class AreaController extends AbstractController
     {
         try {
             return $this->repository->get($id);
-        } catch (AreaNotFound) {
+        } catch (AreaNotFoundException) {
             throw $this->createNotFoundException();
         }
     }
@@ -101,7 +101,7 @@ final class AreaController extends AbstractController
         $data = $form->getData();
         try {
             $change($data['name']);
-        } catch (InvalidName $e) {
+        } catch (InvalidNameException $e) {
             $form->get('name')->addError(new FormError($this->translator->trans($e->translationKey(), [], 'core')));
 
             return false;
