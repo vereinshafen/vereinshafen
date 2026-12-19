@@ -24,10 +24,10 @@ final class DataList
     #[LiveProp]
     public string $list = '';
 
-    #[LiveProp(writable: true, url: new UrlMapping(as: 'q'))]
+    #[LiveProp(writable: true, url: new UrlMapping(as: 'q'), onUpdated: 'resetPage')]
     public string $search = '';
 
-    #[LiveProp(writable: true, url: true)]
+    #[LiveProp(writable: true, url: true, onUpdated: 'resetPage')]
     public string $sort = '';
 
     #[LiveProp(writable: true, url: true)]
@@ -70,6 +70,12 @@ final class DataList
     public function link(object $row): ?string
     {
         return $this->getDefinition()->rowLink?->__invoke($row);
+    }
+
+    /** A new search or sort starts on the first page. */
+    public function resetPage(): void
+    {
+        $this->page = 1;
     }
 
     #[LiveAction]

@@ -1,8 +1,9 @@
 {% set definition = this.definition %}
 {% set result = this.result %}
+{% set emptyDomain = definition.emptyKey == 'list.empty' ? 'core' : definition.domain %}
 {% set sorted = result.sort|trim('-', 'left') %}
 <div {{ attributes.defaults({'data-list': this.list}) }}>
-    <div class="card">
+    <div class="card" data-loading="addClass(opacity-50)">
         <div class="card-body border-bottom">
             <div class="row g-2">
                 <div class="col-12 col-md">
@@ -26,7 +27,7 @@
             </div>
         </div>
         {% if result.rows is empty %}
-            <twig:Core:EmptyState text="{{ (search|trim is empty ? definition.emptyKey : 'list.no_match')|trans({}, search|trim is empty ? definition.domain : 'core') }}" />
+            <twig:Core:EmptyState text="{{ (search|trim is empty ? definition.emptyKey : 'list.no_match')|trans({}, search|trim is empty ? emptyDomain : 'core') }}" />
         {% else %}
             <div class="table-responsive">
                 <table class="table table-vcenter table-mobile-md card-table">
