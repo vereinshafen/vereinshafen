@@ -21,9 +21,9 @@ final class AdminSetup
     {
         $hash = $this->hasher->hashPassword(new Admin($username, $email, ''), $password);
         $this->entityManager->wrapInTransaction(function () use ($clubName, $username, $email, $hash): void {
-            $this->entityManager->persist(new Admin(trim($username), trim($email), $hash));
+            $this->entityManager->persist(new Admin($username, $email, $hash));
             $this->entityManager->flush();
-            $this->settings->set('club.name', trim($clubName));
+            $this->settings->set('club.name', $clubName);
         });
     }
 }
