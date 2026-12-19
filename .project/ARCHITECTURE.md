@@ -52,6 +52,19 @@ a command that cron calls every minute.
   `/system/...` belong to the core; a module owns `/<module id with
   dashes>/...` and names its routes `<module id>_...`. Nothing assumes that
   the installation answers on one host name only.
+- **Folders.** `src/`, `templates/` and `tests/` are ordered by topic, one
+  flat folder per topic (`src/Area/`, `templates/area/`, `tests/Area/`);
+  there are no folders by kind (`Controller/`, `Entity/`, ...). Only
+  templates without a topic (layouts, partials with `_`, `components/`,
+  `bundles/`) lie at the root of `templates/`; `tests/Support/` holds
+  shared helpers. A module follows the same rule; with a single topic its
+  classes lie directly in `src/`, topic folders appear with the second.
+- **Names.** The class name carries the kind: `...Exception`,
+  `...Interface`, `Abstract...`, `...Trait`, `...Controller`, `...Type`
+  (form), `...Repository`, `...Command`, `...Listener` / `...Subscriber`,
+  `...TwigExtension`, `...Voter`. Entities and value objects are plain
+  nouns; a service is named by what it does. Reasons and code style:
+  `decisions/code-conventions.md`.
 - **Separation.** What decides and computes is a plain PHP service that
   takes and returns typed values (no request, no session, no template);
   controllers and Live Components only read input, call a service and
@@ -82,7 +95,7 @@ a command that cron calls every minute.
     bundle (interfaces below). Templates (`@<Bundle>/...`) and
     translations follow the Symfony bundle layout; the kernel imports
     `config/routes.yaml` of every loaded module under its URL prefix; the
-    entities of a module are in `src/Entity/` of its package and the
+    entities of a module are in the topic folders of its `src/` and the
     bundle registers their mapping. A module may ship Stimulus
     controllers in `assets/controllers/` and CSS in `assets/`; it uses
     the JavaScript packages of the core and cannot add its own; it never
@@ -129,7 +142,7 @@ a command that cron calls every minute.
     migrations of an owner are the classes in `migrations/` of its
     package (namespace `<owner namespace>\Migrations`); what has run is
     recorded per owner in the table `<prefix>_migration_versions`. A
-    migration extends `Vereinshafen\Core\Schema\OwnedMigration`, changes
+    migration extends `Vereinshafen\Core\Schema\AbstractOwnedMigration`, changes
     tables only through Doctrine's schema object (database-neutral, no
     raw SQL for the structure), is not wrapped in a transaction, and
     asks before every change whether it is already there (helpers
@@ -156,20 +169,20 @@ a command that cron calls every minute.
   - `core_admin` holds exactly one administrator (username, e-mail,
     password hash). The administrator has every right everywhere. The
     hashing algorithm is the configurable Symfony password hasher.
-  - `Principal`: `key(): string` (`admin`, later `member:<id>`),
+  - `PrincipalInterface`: `key(): string` (`admin`, later `member:<id>`),
     `displayName(): string`, `isAdministrator(): bool`. Further account
     kinds come from services implementing `AccountProviderInterface`
-    (`loadByLogin(string): ?Principal`, `loadByKey(string): ?Principal`);
+    (`loadByLogin(string): ?PrincipalInterface`, `loadByKey(string): ?PrincipalInterface`);
     the core ships only the administrator provider.
   - Tables: `core_area(id, name, archived_at)`, `core_role(id, name)`,
     `core_role_right(role_id, right_key)`,
     `core_role_grant(id, role_id, principal_key, area_id NULL)`; a grant
     without area holds everywhere.
   - `AreaRepository`: `active(): list<Area>`, `get(id): Area`.
-  - `AccessControl`: `allows(Principal, string $right, ?int $areaId): bool`
+  - `AccessControl`: `allows(PrincipalInterface, string $right, ?int $areaId): bool`
     (with `null`: the right is held in at least one area or everywhere),
-    `areasFor(Principal, string $right): AreaSelection` (`all` or a list
-    of ids), `rolesOf(Principal): list<Role>`. In controllers and
+    `areasFor(PrincipalInterface, string $right): AreaSelection` (`all` or a list
+    of ids), `rolesOf(PrincipalInterface): list<Role>`. In controllers and
     templates the same check is `is_granted('<right>', $areaOrNull)`
     through one voter. A right of a module that is switched off does not
     exist.
