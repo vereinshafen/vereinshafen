@@ -5,6 +5,6 @@
 {% if cards|trim is empty %}
 <twig:Core:EmptyState text="{{ 'dashboard.empty'|trans({}, 'core') }}" />
 {% else %}
-{{ cards }}
+{{ cards|raw }}
 {% endif %}
 {% endblock %}
