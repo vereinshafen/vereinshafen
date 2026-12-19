@@ -10,3 +10,4 @@ SPEC.md or ARCHITECTURE.md goes to "Open decisions" in STATUS.md. Items worked o
 are deleted.
 
 - [ ] <severity>: <component>: <what goes wrong for whom> (source: <phase> <plan> review)
+- [ ] later: kernel: after an update from a release archive with unchanged modules the operator would keep running the old compiled container, because `composer.json` has no version for the name of the cache directory; the release build of phase 11 (REL-02) has to set one (source: 03 03-02 review)
