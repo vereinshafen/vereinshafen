@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-19 Idle sessions end through a request listener
+
+- Type: decision
+- Phase: phase 01
+- What: A request listener before the firewall invalidates a session whose last use is more than two hours ago, and the logout leads to `/login?abgemeldet=1`, which shows a notice.
+- Why: PHP's garbage collection alone runs too rarely to end idle sessions on time.
+- Cost of change: low
+
 ## 2026-12-19 The image carries an empty .env
 
 - Type: decision
