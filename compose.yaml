@@ -1,0 +1,40 @@
+name: vereinshafen
+
+services:
+  app:
+    build:
+      context: .
+      target: app
+    image: ghcr.io/webcodingcat/vereinshafen:latest
+    ports:
+      - "8080:8080"
+    environment:
+      APP_ENV: prod
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      DATABASE_URL: postgresql://vereinshafen:vereinshafen@db:5432/vereinshafen?serverVersion=19&charset=utf8
+    volumes:
+      - app-data:/app/var/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: vereinshafen
+      POSTGRES_PASSWORD: vereinshafen
+      POSTGRES_DB: vereinshafen
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vereinshafen -d vereinshafen"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  app-data:
+  db-data:

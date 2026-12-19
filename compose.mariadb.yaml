@@ -1,0 +1,23 @@
+# Use with: docker compose -f compose.yaml -f compose.mariadb.yaml up -d
+services:
+  app:
+    environment:
+      DATABASE_URL: mysql://vereinshafen:vereinshafen@db:3306/vereinshafen?serverVersion=12.3.0-MariaDB&charset=utf8mb4
+
+  db:
+    image: mariadb:12.3
+    environment:
+      MARIADB_USER: vereinshafen
+      MARIADB_PASSWORD: vereinshafen
+      MARIADB_ROOT_PASSWORD: vereinshafen
+      MARIADB_DATABASE: vereinshafen
+      POSTGRES_USER: !reset null
+      POSTGRES_PASSWORD: !reset null
+      POSTGRES_DB: !reset null
+    volumes: !override
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
