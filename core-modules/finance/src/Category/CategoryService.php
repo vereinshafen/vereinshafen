@@ -19,9 +19,9 @@ final class CategoryService
     }
 
     /** @throws InvalidNameException */
-    public function create(string $name, CategoryKind $kind, int $position, ?TaxSphere $sphere = null): Category
+    public function create(string $name, CategoryKind $kind, int $position, ?TaxSphere $sphere = null, bool $noReceipts = false): Category
     {
-        $category = new Category($this->validName($name, $kind), $kind, $position, $sphere);
+        $category = new Category($this->validName($name, $kind), $kind, $position, $sphere, $noReceipts);
         $this->entityManager->persist($category);
         $this->entityManager->flush();
 
@@ -29,9 +29,9 @@ final class CategoryService
     }
 
     /** @throws InvalidNameException */
-    public function update(Category $category, string $name, int $position, ?TaxSphere $sphere): void
+    public function update(Category $category, string $name, int $position, ?TaxSphere $sphere, ?bool $noReceipts = null): void
     {
-        $category->update($this->validName($name, $category->getKind(), $category), $position, $sphere);
+        $category->update($this->validName($name, $category->getKind(), $category), $position, $sphere, $noReceipts);
         $this->entityManager->flush();
     }
 

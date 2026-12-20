@@ -31,6 +31,110 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 Creating a booking does not log its no-receipt mark
+
+- Type: decision
+- Phase: phase F3
+- What: The "created" entry of a booking's change log leaves out the field `no_receipt`; later changes of the mark are logged.
+- Why: Otherwise every new booking's log would show "Kein Beleg nötig: nein".
+- Cost of change: low
+
+## 2026-12-21 New category parameter for no receipts is last and optional
+
+- Type: decision
+- Phase: phase F3
+- What: The new `$noReceipts` parameter of the Category constructor and `CategoryService::create` is last and defaults to false; in `Category::update` and `CategoryService::update` it defaults to null, which keeps the stored value.
+- Why: Extends the interface without changing existing callers; saving tax spheres must not clear the switch.
+- Cost of change: low
+
+## 2026-12-21 Marking a transfer as needing no receipt is refused
+
+- Type: decision
+- Phase: phase F3
+- What: A new refusal `BookingRefusal::NotRegular` refuses the mark "Kein Beleg nötig" on transfers and area transfers.
+- Why: The mark has no meaning there and refusing keeps the data clean.
+- Cost of change: low
+
+## 2026-12-21 BookingHints names why a booking needs no receipt
+
+- Type: decision
+- Phase: phase F3
+- What: `BookingHints::exemption()` returns 'mark', 'category' or null, and the receipts card uses it to say why no receipt is needed.
+- Why: One place holds the rule.
+- Cost of change: low
+
+## 2026-12-21 Route for the no-receipt mark
+
+- Type: decision
+- Phase: phase F3
+- What: The mark is saved by POST `bookings/{id}/no-receipt` (route `finance_booking_no_receipt`, under the module prefix) with a CSRF token, handled by ReceiptController.
+- Why: It belongs to the receipts card.
+- Cost of change: low
+
+## 2026-12-21 Category switch for no receipts is a form checkbox
+
+- Type: assumption
+- Phase: phase F3
+- What: The category switch "Braucht keine Belege" is a checkbox in the category form for new and existing income and expense categories; the category list gets no new column.
+- Why: Simplest place, next to the other category fields.
+- Cost of change: low
+
+## 2026-12-21 Booking mark for no receipt sits in the receipts card
+
+- Type: assumption
+- Phase: phase F3
+- What: The booking mark "Kein Beleg nötig" is a switch with its own save button in the "Belege" card of the booking page, editable only for people allowed to book in an open year, read-only text elsewhere.
+- Why: The user sets it where receipts are handled without opening the edit form.
+- Cost of change: low
+
+## 2026-12-21 Transfers get no no-receipt mark
+
+- Type: assumption
+- Phase: phase F3
+- What: Only ordinary bookings show the mark "Kein Beleg nötig"; transfers between accounts and between areas never count as without receipt and do not get it.
+- Why: They are never counted as without receipt anyway.
+- Cost of change: low
+
+## 2026-12-21 Receipts card names why no receipt is needed
+
+- Type: assumption
+- Phase: phase F3
+- What: An exempt booking's "Belege" card says "Kein Beleg nötig", plus "laut Kategorie" when the category is the reason, instead of "0 Belege".
+- Why: The user sees why the booking is not counted.
+- Cost of change: low
+
+## 2026-12-21 Exempt bookings lose the without-receipt tag everywhere
+
+- Type: assumption
+- Phase: phase F3
+- What: Exempt bookings lose the "ohne Beleg" tag in the booking list, its filter, the dashboard card, the closing page count and the bookings behind a statement number.
+- Why: One rule for every place that counts bookings without receipt.
+- Cost of change: low
+
+## 2026-12-21 A category's no-receipt switch applies to all years
+
+- Type: assumption
+- Phase: phase F3
+- What: Changing a category's switch "Braucht keine Belege" affects every year, closed years included, so counts of closed years on the closing page can go down.
+- Why: The switch is a property of the category, not of a booking.
+- Cost of change: low
+
+## 2026-12-21 No-receipt mark is logged, category switch is not
+
+- Type: assumption
+- Phase: phase F3
+- What: Turning a booking's mark on or off adds an entry "Kein Beleg nötig: nein → ja" to its change log; a category's switch is not logged because categories have no change log.
+- Why: Follows the existing change log rules.
+- Cost of change: low
+
+## 2026-12-21 Membership fee category found by its exact name
+
+- Type: assumption
+- Phase: phase F3
+- What: Existing installations get the switch on "Mitgliedsbeiträge" only if an income category with exactly that name exists; a renamed one is left alone.
+- Why: The migration cannot know which renamed category was meant.
+- Cost of change: low
+
 ## 2026-12-21 Bookings that need no receipt do not count as without receipt
 
 - Type: change

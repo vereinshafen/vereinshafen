@@ -17,6 +17,8 @@ use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Area\AreaRepository;
 use Vereinshafen\Finance\Account\BalanceService;
 use Vereinshafen\Finance\Booking\Booking;
+use Vereinshafen\Finance\Booking\BookingHint;
+use Vereinshafen\Finance\Booking\BookingHints;
 use Vereinshafen\Finance\FinanceAccess;
 use Vereinshafen\Finance\FinanceModule;
 
@@ -103,7 +105,7 @@ final class StatementController extends AbstractController
         $entries = $this->bookings->find($input['query'], $refs);
         $receipts = [];
         foreach ($entries as $entry) {
-            $receipts[(int) $entry->booking->getId()] = $entry->booking->getKind()->value === 'regular' && count($entry->booking->getReceipts()) === 0;
+            $receipts[(int) $entry->booking->getId()] = BookingHints::applies($entry->booking, BookingHint::NoReceipt);
         }
 
         return $this->render('@Finance/statement/bookings.html.twig', [

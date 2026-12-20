@@ -45,6 +45,8 @@ category.kinds.income: Einnahme
 category.kinds.expense: Ausgabe
 category.position: Position
 category.sphere: Steuerlicher Bereich
+category.no_receipts: Braucht keine Belege
+category.no_receipts_help: Buchungen dieser Kategorie zählen nicht als „ohne Beleg“, zum Beispiel Mitgliedsbeiträge.
 category.archive: Archivieren
 category.archived: Die Kategorie wurde archiviert.
 category.archived_badge: archiviert
@@ -158,6 +160,7 @@ booking.filter.no_category: Ohne Kategorie
 booking.no_receipt_badge: ohne Beleg
 booking.no_category_badge: ohne Kategorie
 booking.year_closed: 'Das Jahr %year% ist abgeschlossen. Erfasse eine Korrektur als neue Buchung in einem offenen Jahr.'
+booking.refused.not_regular: Nur eine gewöhnliche Buchung kann als „Kein Beleg nötig“ markiert werden.
 booking.refused.year_closed: Dieses Jahr ist abgeschlossen. Erfasse eine Korrektur als neue Buchung in einem offenen Jahr.
 
 receipt.title: Belege
@@ -166,6 +169,12 @@ receipt.file: Beleg anhängen
 receipt.hint: PDF oder Bild.
 receipt.hint_size: 'PDF oder Bild, höchstens %size% MB.'
 receipt.add: Anhängen
+receipt.none_needed: Kein Beleg nötig
+receipt.by_category: laut Kategorie
+receipt.mark: Kein Beleg nötig
+receipt.mark_help: Für diese Buchung wird kein Beleg verlangt. Du kannst trotzdem einen anhängen.
+receipt.mark_save: Speichern
+receipt.mark_saved: Die Markierung wurde gespeichert.
 receipt.added: Der Beleg wurde angehängt.
 receipt.open: Öffnen
 receipt.remove: Entfernen
@@ -219,6 +228,9 @@ log.fields.parts: Aufteilung
 log.fields.area: Bereich
 log.fields.category: Kategorie
 log.fields.receipt: Beleg
+log.fields.no_receipt: Kein Beleg nötig
+log.yes: ja
+log.no: nein
 
 dashboard.no_category: '{0}Keine Buchung ohne Kategorie|{1}1 Buchung ohne Kategorie|]1,Inf[%count% Buchungen ohne Kategorie'
 dashboard.no_category_text: Sie fehlen in der Auswertung.

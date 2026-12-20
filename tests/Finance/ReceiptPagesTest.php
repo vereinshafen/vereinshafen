@@ -5,8 +5,10 @@ namespace Vereinshafen\Core\Tests\Finance;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
+use Vereinshafen\Finance\Category\CategoryKind;
 use Vereinshafen\Finance\Receipt\Receipt;
 
 final class ReceiptPagesTest extends FinanceTestCase
@@ -129,6 +131,47 @@ final class ReceiptPagesTest extends FinanceTestCase
         if ($status === 200) {
             self::assertSame(self::receiptContent(), $this->client->getInternalResponse()->getContent());
         }
+    }
+
+    #[Test]
+    public function FIN_18_MarkOnBookingPage(): void
+    {
+        $account = self::storeAccount();
+        $path = self::bookingPath((int) self::storeBooking($account, -5000, '2025-02-01')->getId());
+        $berths = self::storeCategory('Liegegeld', CategoryKind::Income, noReceipts: true);
+        $byCategory = self::bookingPath((int) self::storeBooking($account, 6000, '2025-03-01', parts: [[self::area(), $berths, 6000]])->getId());
+
+        $page = $this->client->request('GET', $path);
+        self::assertResponseStatusCodeSame(200);
+        $form = self::receiptCard($page)->filter('form[action$="/no-receipt"]');
+        self::assertCount(1, $form, 'The card "Belege" has not exactly one form for the mark.');
+        $form = $form->form();
+        self::assertInstanceOf(ChoiceFormField::class, $form['no_receipt']);
+        $form['no_receipt']->tick();
+        $this->client->submit($form);
+        self::assertResponseRedirects($path, 303);
+        $page = $this->client->followRedirect();
+        self::assertStringContainsString('Kein Beleg nötig', self::receiptCard($page)->text());
+        self::assertCount(1, $page->filter('form[action$="/receipts"]'), 'A receipt can no longer be attached.');
+
+        $card = self::receiptCard($this->client->request('GET', $byCategory));
+        self::assertStringContainsString('Kein Beleg nötig', $card->text());
+        self::assertStringContainsString('laut Kategorie', $card->text());
+
+        self::closeYear();
+        $card = self::receiptCard($this->client->request('GET', $path));
+        self::assertResponseStatusCodeSame(200);
+        self::assertStringContainsString('Kein Beleg nötig', $card->text());
+        self::assertCount(0, $card->filter('form[action$="/no-receipt"], [name="no_receipt"]'), 'The mark can be changed in a closed year.');
+    }
+
+    /** The card "Belege" of the page of a booking. */
+    private static function receiptCard(Crawler $page): Crawler
+    {
+        $card = $page->filter('.card')->reduce(static fn(Crawler $card): bool => $card->filter('.card-title')->count() > 0 && $card->filter('.card-title')->first()->text() === 'Belege');
+        self::assertCount(1, $card, 'The page does not show the card "Belege" once.');
+
+        return $card;
     }
 
     private static function bookingPath(int $id): string

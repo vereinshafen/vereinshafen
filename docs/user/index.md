@@ -465,7 +465,9 @@ bearbeiten, aber nicht löschen.
 „Kategorien“ steht ebenfalls im Kopf der Buchungsliste. Eine Kategorie ist
 eine Einnahme oder eine Ausgabe; eine Liste von Kategorien liegt schon bereit
 (zum Beispiel „Mitgliedsbeiträge“, „Raumkosten“). Name und Position lassen
-sich ändern. „Archivieren“ nimmt eine Kategorie aus der Auswahl, ohne dass
+sich ändern. Der Schalter „Braucht keine Belege“ nimmt alle Buchungen der
+Kategorie aus der Zählung „ohne Beleg“ (siehe „Belege“); die Kategorie
+„Mitgliedsbeiträge“ hat ihn schon. „Archivieren“ nimmt eine Kategorie aus der Auswahl, ohne dass
 Buchungen sie verlieren; „Wiederherstellen“ holt sie zurück. Gelöscht wird
 nichts.
 
@@ -534,7 +536,14 @@ endgültig. Eine Buchung kann mehrere Belege haben.
 
 Fehlt einer Buchung der Beleg oder die Kategorie (bei einer aufgeteilten
 Buchung die eines Teils), steht in der Liste die Marke „ohne Beleg“ oder „ohne
-Kategorie“, und die Übersicht zählt sie. Umbuchungen zählen nie. Ein Klick
+Kategorie“, und die Übersicht zählt sie. Umbuchungen zählen nie. Eine Buchung
+zählt auch nicht als „ohne Beleg“, wenn alle ihre Teile in einer Kategorie mit
+dem Schalter „Braucht keine Belege“ liegen oder wenn du sie selbst markierst:
+Auf der Karte „Belege“ einer gewöhnlichen Buchung setzt du das Häkchen „Kein
+Beleg nötig“ und klickst auf „Speichern“ (Recht „Buchungen erfassen“). Die Karte
+zeigt dann „Kein Beleg nötig“, bei einer Kategorie mit dem Zusatz „laut
+Kategorie“. Du kannst trotzdem Belege anhängen; die Markierung steht im
+Änderungsprotokoll. Ein Klick
 auf die Karte der Übersicht oder der Filter „Hinweise“ zeigt genau diese
 Buchungen.
 
@@ -671,7 +680,7 @@ an andere abgegeben oder von ihnen bekommen hat.
 
 **Von der Zahl zur Buchung.** Jeder Betrag ist ein Link. Er öffnet die Buchungen
 hinter der Zahl: Datum, Gegenpartei oder Zweck, Konto, gezählter Betrag und
-ggf. die Marke „ohne Beleg“. Ein Klick auf eine Zeile öffnet die Buchung mit
+ggf. die Marke „ohne Beleg“ (nicht bei Buchungen, die keinen Beleg brauchen). Ein Klick auf eine Zeile öffnet die Buchung mit
 ihren Belegen; „Zurück zur Auswertung“ führt zurück zur gleichen Auswahl.
 
 **PDF und Tabelle.** „PDF“ und „Tabelle“ laden die Auswertung für die gewählte

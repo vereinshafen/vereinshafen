@@ -43,6 +43,9 @@ final class Booking
     #[ORM\JoinColumn(name: 'intake_id', nullable: true)]
     private ?Intake $intake = null;
 
+    #[ORM\Column(name: 'no_receipt', type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $noReceipt = false;
+
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $createdAt;
 
@@ -87,6 +90,16 @@ final class Booking
         $booking->intake = $intake;
 
         return $booking;
+    }
+
+    public function isNoReceipt(): bool
+    {
+        return $this->noReceipt;
+    }
+
+    public function setNoReceipt(bool $noReceipt): void
+    {
+        $this->noReceipt = $noReceipt;
     }
 
     public function getValueOn(): ?DateTimeImmutable

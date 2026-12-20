@@ -163,6 +163,23 @@ final class BookingService
         }
     }
 
+    /** @throws BookingRefusedException */
+    public function markNoReceipt(int $bookingId, bool $noReceipt): void
+    {
+        $this->entityManager->wrapInTransaction(function () use ($bookingId, $noReceipt): void {
+            $this->yearLock->shared();
+            $booking = $this->locked($bookingId);
+            $this->yearLock->assertOpen($booking->getBookedOn());
+            $this->access->assertMayBook($this->areaIdsOf($booking));
+            if ($booking->getKind() !== BookingKind::Regular) {
+                throw new BookingRefusedException(BookingRefusal::NotRegular);
+            }
+            $before = $this->log->snapshot($booking);
+            $booking->setNoReceipt($noReceipt);
+            $this->log->record($booking, LogAction::Updated, $before);
+        });
+    }
+
     /**
      * Deletes the file after the commit.
      *

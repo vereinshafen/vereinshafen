@@ -18,4 +18,6 @@ enum BookingRefusal: string
     case ChangedMeanwhile = 'changed_meanwhile';
     case AreaTransferFixed = 'area_transfer_fixed';
     case YearClosed = 'year_closed';
+    /** The mark "no receipt needed" is for regular bookings only. */
+    case NotRegular = 'not_regular';
 }
