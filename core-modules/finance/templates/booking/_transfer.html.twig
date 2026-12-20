@@ -8,7 +8,9 @@
                 <dd class="col-sm-8">
                     {% if partner %}
                         <a href="{{ path('finance_booking_show', {id: partner.id}) }}">{{ partner.counterparty ?: partner.purpose }}</a>
-                        · {{ partner.account.name }} · {{ partner.bookedOn|date('d.m.Y') }}
+                        · {{ partner.account.name }} · <twig:Core:Date :value="partner.bookedOn" :calendar="true" />
+                    {% elseif booking.partner %}
+                        {{ 'transfer.partner_hidden'|trans({}, 'finance') }}
                     {% else %}
                         {{ 'transfer.no_partner'|trans({}, 'finance') }}
                     {% endif %}
@@ -28,7 +30,7 @@
                     </select>
                 </div>
                 <div class="col-12 col-md-auto">
-                    <twig:Core:Button type="submit">{{ (booking.kind.value == 'transfer' ? 'transfer.change' : 'transfer.mark')|trans({}, 'finance') }}</twig:Core:Button>
+                    <twig:Core:Button type="submit" variant="secondary">{{ (booking.kind.value == 'transfer' ? 'transfer.change' : 'transfer.mark')|trans({}, 'finance') }}</twig:Core:Button>
                 </div>
             </form>
             {% if booking.kind.value != 'transfer' %}<div class="form-hint mt-2">{{ 'transfer.mark_hint'|trans({}, 'finance') }}</div>{% endif %}

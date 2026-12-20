@@ -126,6 +126,7 @@ transfer.mark: Als Umbuchung markieren
 transfer.change: Gegenbuchung übernehmen
 transfer.partner: Gegenbuchung
 transfer.no_partner: Noch keine Gegenbuchung
+transfer.partner_hidden: Die Gegenbuchung liegt in einem Bereich, den du nicht einsehen darfst.
 transfer.mark_hint: Die Kategorien der Buchung und der Gegenbuchung werden dabei entfernt.
 transfer.unmark: Umbuchung aufheben
 transfer.unmark_title: Umbuchung aufheben?
