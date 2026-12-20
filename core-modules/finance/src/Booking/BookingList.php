@@ -45,11 +45,11 @@ final class BookingList implements ListProviderInterface
             domain: 'finance',
             columns: [
                 new Column('date', 'booking.booked_on', 'b.bookedOn', property: 'bookedOn', sortable: true, template: '@Finance/booking/_date.html.twig'),
-                new Column('party', 'booking.party', 'b.counterparty', value: static fn(Booking $row): Booking => $row, sortable: true, template: '@Finance/booking/_party.html.twig'),
+                new Column('party', 'booking.party', 'b.counterparty', value: static fn(Booking $row): Booking => $row, searchable: true, sortable: true, sortField: 'shown_party', template: '@Finance/booking/_party.html.twig'),
                 new Column('area', 'booking.area', 'b.id', value: static fn(Booking $row): string => self::areaNames($row)),
                 new Column('category', 'booking.category', 'b.id', value: static fn(Booking $row): array => self::category($row), template: '@Finance/booking/_category.html.twig'),
                 new Column('hint', 'booking.hint', 'b.kind', value: static fn(Booking $row): Booking => $row, template: '@Finance/booking/_hint.html.twig'),
-                new Column('amount', 'booking.amount', 'b.amountCents', value: static fn(Booking $row): int => $row->getKind() === BookingKind::AreaTransfer ? max([0, ...array_map(static fn(BookingPart $part): int => $part->getAmountCents(), $row->getParts())]) : $row->getAmountCents(), sortable: true, template: '@Finance/booking/_list_amount.html.twig'),
+                new Column('amount', 'booking.amount', 'b.amountCents', value: static fn(Booking $row): int => $row->getKind() === BookingKind::AreaTransfer ? max([0, ...array_map(static fn(BookingPart $part): int => $part->getAmountCents(), $row->getParts())]) : $row->getAmountCents(), template: '@Finance/booking/_list_amount.html.twig'),
             ],
             defaultSort: '-date',
             rowLink: fn(object $row): string => $this->urls->generate('finance_booking_show', ['id' => $row instanceof Booking ? $row->getId() : 0]),
@@ -62,7 +62,7 @@ final class BookingList implements ListProviderInterface
 
     public function queryBuilder(): QueryBuilder
     {
-        $query = $this->entityManager->createQueryBuilder()->select('b', 'a')->from(Booking::class, 'b')->leftJoin('b.account', 'a');
+        $query = $this->entityManager->createQueryBuilder()->select('b', "COALESCE(NULLIF(b.counterparty, ''), b.purpose) AS HIDDEN shown_party")->from(Booking::class, 'b');
         $this->access->restrict($query, 'b');
 
         return $query;

@@ -26,6 +26,9 @@ final class BookingListTest extends FinanceTestCase
         foreach ([
             [['Plakate', 'Mitgliedsbeitrag', 'Standgeld', 'Einzahlung', 'Startgeld', 'Porto'], []],
             [['Plakate'], ['q' => 'drucken']],
+            [['Plakate'], ['q' => 'blattwerk']],
+            [['Plakate', 'Einzahlung', 'Mitgliedsbeitrag', 'Porto', 'Standgeld', 'Startgeld'], ['sort' => 'party']],
+            [['Startgeld', 'Standgeld', 'Porto', 'Mitgliedsbeitrag', 'Einzahlung', 'Plakate'], ['sort' => '-party']],
             [['Standgeld'], ['filters' => ['account' => (string) $cash->getId()]]],
             [['Plakate', 'Standgeld', 'Startgeld'], ['filters' => ['area' => (string) $festival->getId()]]],
             [['Porto'], ['filters' => ['year' => '2024']]],
