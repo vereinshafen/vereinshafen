@@ -11,6 +11,9 @@ use Vereinshafen\Members\Member\Member;
 #[ORM\Index(name: 'idx_members__field_value_field', columns: ['field_id'])]
 final class FieldValue
 {
+    #[ORM\Column(name: 'number_value', type: 'decimal', precision: 21, scale: 6, nullable: true)]
+    private ?string $numberValue;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\ManyToOne(inversedBy: 'values')]
@@ -22,8 +25,6 @@ final class FieldValue
         private Field $field,
         #[ORM\Column(type: 'text')]
         private string $value,
-        #[ORM\Column(name: 'number_value', type: 'decimal', precision: 21, scale: 6, nullable: true)]
-        private ?string $numberValue = null,
     ) {
         $this->numberValue = self::numberOf($field, $value);
     }
