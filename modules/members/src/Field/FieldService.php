@@ -55,16 +55,11 @@ final class FieldService
         }
         $removed = array_diff($field->getOptions(), $options);
         if ($removed !== []) {
-            // The database may compare texts loosely ("Segel" = "segel"), so the stored values are compared here.
-            $rows = $this->entityManager->createQuery('SELECT v.value AS value, COUNT(v.value) AS members FROM ' . FieldValue::class . ' v WHERE v.field = :field GROUP BY v.value')
+            // MariaDB takes "Segel" and "segel" for the same text, also in GROUP BY, so the values are compared here.
+            $values = $this->entityManager->createQuery('SELECT v.value FROM ' . FieldValue::class . ' v WHERE v.field = :field')
                 ->setParameter('field', $field)
-                ->getArrayResult();
-            $members = 0;
-            foreach ($rows as $row) {
-                if (in_array($row['value'], $removed, true)) {
-                    $members += (int) $row['members'];
-                }
-            }
+                ->getSingleColumnResult();
+            $members = count(array_filter($values, static fn (string $value): bool => in_array($value, $removed, true)));
             if ($members > 0) {
                 throw new InUseException($members);
             }
