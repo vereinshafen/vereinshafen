@@ -5,4 +5,6 @@ services:
 
     Vereinshafen\Example\:
         resource: '../src/'
-        exclude: '../src/{ExampleBundle,ExampleModule,Note}.php'
+        exclude:
+            - '../src/{ExampleBundle,ExampleModule,Note,Remark}.php'
+            - '../src/Member/'
