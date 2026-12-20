@@ -82,3 +82,22 @@ field.in_list: In der Mitgliederliste anzeigen
 field.error.no_options: Gib mindestens eine Möglichkeit an.
 field.error.duplicate_option: Jede Möglichkeit darf nur einmal vorkommen.
 field.error.too_many_listed: In der Liste können höchstens 20 Felder stehen.
+member.new: Mitglied anlegen
+member.edit: Mitglied bearbeiten
+member.edit_button: Bearbeiten
+member.save: Speichern
+member.cancel: Abbrechen
+member.saved: Das Mitglied wurde gespeichert.
+member.deleted: Das Mitglied wurde gelöscht.
+member.delete: Mitglied löschen
+member.delete_title: Mitglied löschen?
+member.delete_text: Das Mitglied wird mit allen Angaben gelöscht. Das kann nicht rückgängig gemacht werden.
+member.first_name: Vorname
+member.last_name: Nachname
+member.street: Straße und Hausnummer
+member.postal_code: Postleitzahl
+member.city: Ort
+member.country: Land
+member.error.number: Gib eine Zahl ein, zum Beispiel 12,5 (höchstens 15 Stellen, davon 6 nach dem Komma).
+member.error.email: Gib eine gültige E-Mail-Adresse ein, zum Beispiel name@example.org.
+member.error.left_before_joined: Der Austritt darf nicht vor dem Eintritt liegen.
