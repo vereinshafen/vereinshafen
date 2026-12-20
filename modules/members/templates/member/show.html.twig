@@ -1,0 +1,20 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ member.firstName }} {{ member.lastName }}{% endblock %}
+{% block actions %}{{ slot('members.member.actions', {member: member}) }}{% endblock %}
+{% block content %}
+<twig:Core:Card>
+    <dl class="row mb-0">
+        {% if member.nickname %}<dt class="col-sm-4">{{ 'member.nickname'|trans({}, 'members') }}</dt><dd class="col-sm-8">{{ member.nickname }}</dd>{% endif %}
+        <dt class="col-sm-4">{{ 'member.email'|trans({}, 'members') }}</dt><dd class="col-sm-8">{{ member.email }}</dd>
+        <dt class="col-sm-4">{{ 'member.address'|trans({}, 'members') }}</dt><dd class="col-sm-8">{{ [member.street, [member.postalCode, member.city]|filter(v => v)|join(' '), country]|filter(v => v)|join(', ') }}</dd>
+        <dt class="col-sm-4">{{ 'member.status'|trans({}, 'members') }}</dt><dd class="col-sm-8">{{ member.status }}</dd>
+        <dt class="col-sm-4">{{ 'member.rank'|trans({}, 'members') }}</dt><dd class="col-sm-8">{{ member.rank }}</dd>
+        <dt class="col-sm-4">{{ 'member.joined_on'|trans({}, 'members') }}</dt><dd class="col-sm-8">{% if member.joinedOn %}<twig:Core:Date :value="member.joinedOn" :calendar="true" />{% endif %}</dd>
+        <dt class="col-sm-4">{{ 'member.left_on'|trans({}, 'members') }}</dt><dd class="col-sm-8">{% if member.leftOn %}<twig:Core:Date :value="member.leftOn" :calendar="true" />{% endif %}</dd>
+        {% for entry in custom %}
+            <dt class="col-sm-4">{{ entry.label }}</dt><dd class="col-sm-8">{{ include('@Members/field/_value.html.twig', {value: entry.value}) }}</dd>
+        {% endfor %}
+    </dl>
+</twig:Core:Card>
+{{ slot('members.member.detail', {member: member}) }}
+{% endblock %}

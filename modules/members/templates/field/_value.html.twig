@@ -1,0 +1,12 @@
+{# A CustomValue as the member page shows it. #}
+{%- set type = value.type.value -%}
+{%- if type == 'boolean' -%}
+    {{- (value.value ? 'member.yes' : 'member.no')|trans({}, 'members') -}}
+{%- elseif value.value is null -%}
+{%- elseif type == 'date' -%}
+    <twig:Core:Date :value="value.value" :calendar="true" />
+{%- elseif type == 'number' -%}
+    {{- value.value|replace({'.': ','}) -}}
+{%- else -%}
+    {{- value.value -}}
+{%- endif -%}
