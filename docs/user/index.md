@@ -527,8 +527,8 @@ Auf der Seite einer Buchung hängt die Karte „Belege“ Nachweise an: Wähle e
 Datei und klicke auf „Anhängen“ (Recht „Buchungen erfassen“ für alle Bereiche
 der Buchung). Erlaubt sind PDF und Bilder (JPEG, PNG, WebP, HEIC); unter dem
 Feld steht, wie groß die Datei höchstens sein darf. Eine zu große oder falsche
-Datei weist Vereinshafen mit einer Meldung am Feld ab. „Öffnen“ zeigt den
-Beleg (Recht „Finanzen ansehen“), „Entfernen“ löscht ihn nach einer Rückfrage
+Datei weist Vereinshafen mit einer Meldung am Feld ab. „Öffnen“ lädt den
+Beleg herunter (Recht „Finanzen ansehen“), „Entfernen“ löscht ihn nach einer Rückfrage
 endgültig. Eine Buchung kann mehrere Belege haben.
 
 Fehlt einer Buchung der Beleg oder die Kategorie (bei einer aufgeteilten
@@ -541,8 +541,8 @@ Buchungen.
 
 „Jahresabschluss“ im Kopf der Buchungsliste (Recht „Jahre abschließen“) listet
 jedes Jahr, das vorbei ist, mit der Zahl der Buchungen ohne Kategorie und ohne
-Beleg und mit seinem Stand. Prüfe vorher beides: Öffne über die Zahlen oder die
-Karten der Übersicht die Buchungen, bei denen etwas fehlt, und ergänze sie.
+Beleg und mit seinem Stand. Prüfe vorher beides: Öffne über die Karten der
+Übersicht oder den Filter „Hinweise“ der Buchungsliste die Buchungen, bei denen etwas fehlt, und ergänze sie.
 Der Abschluss gilt endgültig. „Abschließen“ fragt noch einmal nach; danach
 steht „abgeschlossen am … von …“ in der Zeile, und das lässt sich nicht
 rückgängig machen. Ein laufendes Jahr lässt sich nicht abschließen.

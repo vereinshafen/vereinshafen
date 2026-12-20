@@ -611,8 +611,8 @@ Core: `Security\PrincipalNames::of($key)` gibt zum Schlüssel eines Kontos
 selbst; das Protokoll und der Jahresabschluss benutzen ihn, und Module dürfen
 es auch. Jedes Dateifeld mit `data-max-size` (Bytes, meist
 `UploadedFile::getMaxFilesize()`) prüft `assets/file_size.js` im Browser und
-zeigt `data-max-size-message`; ein Formular mit Beleg- oder Anhangsfeld setzt
-beide Attribute.
+zeigt `data-max-size-message`; das Belegfeld setzt beide Attribute, ein neues
+Dateifeld sollte es ebenso tun.
 
 Nichts wird gelöscht; Konten, Kategorien und Buchungen bleiben, Kategorien
 lassen sich archivieren.
