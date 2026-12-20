@@ -31,6 +31,78 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 MASS_05 also sends an attachment chosen in the browser
+
+- Type: decision
+- Phase: phase 13
+- What: The end-to-end test MASS_05 picks a file in the form and checks that it arrives.
+- Why: PHPUnit cannot see files lost by the browser's upload queue (E68).
+- Cost of change: low
+
+## 2026-12-20 The PHP limits of uploads apply to every image
+
+- Type: decision
+- Phase: phase 13
+- What: 25M per file, 30M per request and no error display are set in the `runtime` stage of the Dockerfile, so the tools image has them too and needs a rebuild.
+- Why: Tests and installation run with the same limits.
+- Cost of change: low
+
+## 2026-12-20 An unreachable server does not use up the sending limit
+
+- Type: decision
+- Phase: phase 13
+- What: A mail that never reached the server gives its place back; a refused or unclear one uses it up.
+- Why: An outage could otherwise use up a daily limit.
+- Cost of change: low
+
+## 2026-12-20 Choosing several files attaches those that fit
+
+- Type: decision
+- Phase: phase 13
+- What: The files that fit are attached and the others are named; the text typed so far is saved into the draft as well.
+- Why: One file too large should not cost the others.
+- Cost of change: low
+
+## 2026-12-20 10 MB of attachments are 10 x 1024 x 1024 bytes
+
+- Type: decision
+- Phase: phase 13
+- What: The limit counts all files of a mass mail together in binary megabytes.
+- Why: PHP and the file managers people compare with count this way.
+- Cost of change: low
+
+## 2026-12-20 Files are deleted after the caller's commit
+
+- Type: decision
+- Phase: phase 13
+- What: A crash in between can leave an unused file on disk, never a mass mail without its file.
+- Why: The unused file is the harmless side.
+- Cost of change: low
+
+## 2026-12-20 `FileStorage::store()` takes a path when it gets a string
+
+- Type: decision
+- Phase: phase 13
+- What: The file at that path is copied into the storage; content as a string is not accepted.
+- Why: ARCHITECTURE.md left it open, and large files stay out of the memory.
+- Cost of change: medium
+
+## 2026-12-20 The addresses of the mass mail rework
+
+- Type: decision
+- Phase: phase 13
+- What: POST `/mass-mail/{id}/stop` and `/remove`, `/mass-mail/settings` and `/mass-mail/{id}/attachments/{fileId}` are new; `/delete` stays for drafts only.
+- Why: Deleting a draft that was just sent still does nothing.
+- Cost of change: low
+
+## 2026-12-20 `FileStorage` is a documented extension point
+
+- Type: decision
+- Phase: phase 13
+- What: The developer handbook describes it under "Dateien speichern".
+- Why: Modules use it.
+- Cost of change: low
+
 ## 2026-12-20 Waiting times between the three attempts of a mail
 
 - Type: assumption
