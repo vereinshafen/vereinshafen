@@ -14,6 +14,8 @@ use Throwable;
 use UnitEnum;
 use Vereinshafen\Core\Environment\DataDirectory;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
+use Vereinshafen\Core\Module\CoreModuleBrokenException;
+use Vereinshafen\Core\Module\CoreModules;
 use Vereinshafen\Core\Module\FolderModuleSource;
 use Vereinshafen\Core\Module\ModuleAutoloader;
 use Vereinshafen\Core\Module\ModuleRoutingPass;
@@ -59,6 +61,13 @@ class Kernel extends BaseKernel
             return;
         }
         $packages = $this->moduleSource()->packages($state);
+        if (!$this->withoutModules) {
+            try {
+                $state = CoreModules::forceOn($state, $packages);
+            } catch (CoreModuleBrokenException) {
+                // Reported when the kernel boots.
+            }
+        }
         $running = [];
         $others = [];
         $missing = [];
@@ -111,7 +120,18 @@ class Kernel extends BaseKernel
     /** The modules as registered: the candidate of a trial, otherwise modules.json. */
     public function registeredModules(): ModuleState
     {
-        return $this->candidate ?? $this->moduleStateFile()->read();
+        return $this->forced($this->candidate ?? $this->moduleStateFile()->read());
+    }
+
+    /** The state with the core modules switched on; a kernel without modules runs none and reads no manifest. */
+    private function forced(ModuleState $state): ModuleState
+    {
+        return $this->withoutModules ? $state : $this->forcedAlways($state);
+    }
+
+    private function forcedAlways(ModuleState $state): ModuleState
+    {
+        return CoreModules::forceOn($state, $this->moduleSource()->packages($state));
     }
 
     public function isSafeMode(): bool
@@ -148,6 +168,12 @@ class Kernel extends BaseKernel
      */
     public function cacheDirFor(ModuleState $state): string
     {
+        // The parent process asks for the directory its child builds, which runs the core modules.
+        return $this->cacheDirOf($this->forcedAlways($state));
+    }
+
+    private function cacheDirOf(ModuleState $state): string
+    {
         $root = InstalledVersions::getRootPackage();
         $modules = [];
         $packages = $this->moduleSource()->packages($state);
@@ -163,7 +189,7 @@ class Kernel extends BaseKernel
 
     public function getCacheDir(): string
     {
-        return $this->cacheDirFor($this->effectiveState());
+        return $this->cacheDirOf($this->effectiveState());
     }
 
     public function getBuildDir(): string
@@ -245,7 +271,7 @@ class Kernel extends BaseKernel
         }
 
         $state = $this->candidate ?? $this->moduleStateFile()->read();
-        if ($this->withoutModules || ($this->candidate === null && $this->isSafeMode())) {
+        if ($this->withoutModules) {
             // The bundle class is not looked at: it may be the fault that makes the start without modules necessary.
             return $this->effective = new ModuleState(
                 array_map(static fn($entry) => $entry->switched(false), $state->modules)
@@ -253,6 +279,14 @@ class Kernel extends BaseKernel
         }
 
         $packages = $this->moduleSource()->packages($state);
+        $state = CoreModules::forceOn($state, $packages);
+        if ($this->candidate === null && $this->isSafeMode()) {
+            // Only the core modules run.
+            return $this->effective = new ModuleState(
+                array_map(static fn($entry) => ($packages[$entry->package] ?? null)?->delivered === true ? $entry : $entry->switched(false), $state->modules)
+            );
+        }
+
         foreach ($state->modules as $entry) {
             if ($entry->enabled && $entry->faulty === null && !$entry->missing && (!$entry->livesIn($packages[$entry->package] ?? null) || !class_exists($entry->bundle))) {
                 $state = $state->with($entry->asMissing(true));
