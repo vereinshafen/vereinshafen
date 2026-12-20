@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: -
+- Phase: 06 (branch wcc/phase-06)
 - Base branch: wcc/milestone-1
 - Last done: 05 Members are created, edited and deleted with status, rank, address and custom fields; the list is searched, filtered, sorted and exported as an Excel file. Statuses, ranks and custom fields have their own pages; the module is switched on on the module page.
 - Next: 06 Mass mail and the complete example module
@@ -46,6 +46,11 @@ STATUS: IN_PROGRESS
   - Options: 1. add the column, number fields sort correctly 2. leave it, number fields stay unsorted
   - Recommendation: 1, because it is cheap as long as no club has entered data; later the column has to be filled for all existing values.
   - Affects: ARCHITECTURE.md "Module: members", MEM-04, UI-03
+- Q11 (06, planning): Should deleting a member also delete the mass mails to that person from the list under "System > Mail"?
+  - Context: You want deleting a member to remove their personal data. The list under "System > Mail" keeps every sent mail with address and text; this was assumed in phase 04 and not asked. With mass mail, address and greeting of a deleted member would stay there for good, and a mail still waiting would still be sent. The mass mail itself already shows only "Gelöschtes Mitglied".
+  - Options: 1. delete the mass mails to this person there too, a waiting one is no longer sent 2. keep them and say so in the user guide 3. delete all sent mails automatically after a fixed time, for example 12 months; until then the data stays
+  - Recommendation: 1, because only then the personal data is really gone.
+  - Affects: MEM-07, MAIL-03, ARCHITECTURE.md "Core: mail", "Extension: mass mail"
 
 ## If BLOCKED
 

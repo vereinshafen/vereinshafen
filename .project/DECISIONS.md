@@ -31,6 +31,182 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Mass mail is a module with its own menu entry
+
+- Type: assumption
+- Phase: phase 06
+- What: Mass mail is delivered switched off like the member module and gets its own menu entry, which opens the list of all mass mails, newest first.
+- Why: It is an extension like the others, and the list is where drafts and sent mails are found again.
+- Cost of change: low
+
+## 2026-12-20 Members who left get no mass mail
+
+- Type: assumption
+- Phase: phase 06
+- What: "All members" means everyone who has not left; the choice "Ausgetreten" of the mockup is dropped.
+- Why: Somebody who left does not expect mail of the club.
+- Cost of change: low
+
+## 2026-12-20 Ticked statuses and ranks narrow each other
+
+- Type: assumption
+- Phase: phase 06
+- What: Several ticked statuses or ranks widen a selection, status and rank together narrow it, a group with nothing ticked does not restrict, and with nothing ticked at all the page asks for a choice.
+- Why: This is how filters usually work, and an empty selection never reaches everybody by accident.
+- Cost of change: low
+
+## 2026-12-20 Members without status or rank are reached through all members
+
+- Type: assumption
+- Phase: phase 06
+- What: A member without a status or rank is reached through "Alle Mitglieder" or through the other of the two groups.
+- Why: An extra choice "none" is not asked for.
+- Cost of change: low
+
+## 2026-12-20 The preview shows number, names and missing addresses
+
+- Type: assumption
+- Phase: phase 06
+- What: The preview shows the number, the first five recipients and on request all of them, and the members without an e-mail address; without any recipient nothing can be sent.
+- Why: MASS-01 and MASS-02 ask for the recipients and the missing addresses, and a long list would hide the form.
+- Cost of change: low
+
+## 2026-12-20 Members sharing an address each get their own mail
+
+- Type: assumption
+- Phase: phase 06
+- What: Two members with the same e-mail address each get their own, personally addressed mail.
+- Why: MASS-02 promises one mail per recipient, and the text addresses a person.
+- Cost of change: low
+
+## 2026-12-20 Recipients are worked out again when sending
+
+- Type: assumption
+- Phase: phase 06
+- What: The recipients are worked out again at the moment of sending, so a change made after the preview counts.
+- Why: A member deleted or changed in between must not get the mail by an old list.
+- Cost of change: low
+
+## 2026-12-20 Placeholders of a mass mail
+
+- Type: assumption
+- Phase: phase 06
+- What: `{{name}}` (first and last name), and the nickname, which falls back to the first name, work in subject and text; buttons insert them in the text, and an unknown placeholder is refused.
+- Why: MASS-03 asks for name or nickname, and a typing error must not reach all members.
+- Cost of change: low
+
+## 2026-12-20 A mass mail is plain text without attachments
+
+- Type: assumption
+- Phase: phase 06
+- What: A mass mail is plain text without attachments and comes from the sender in the mail settings.
+- Why: No requirement asks for more, and all other mails are like that.
+- Cost of change: medium
+
+## 2026-12-20 A mass mail is saved as a draft before the confirmation
+
+- Type: assumption
+- Phase: phase 06
+- What: "Senden" saves the mail as a draft and asks for confirmation; after a cancel the draft stays in the list and can be continued or deleted.
+- Why: The confirmation needs one saved record, so that it can be sent only once.
+- Cost of change: low
+
+## 2026-12-20 A confirmed mass mail cannot be stopped
+
+- Type: assumption
+- Phase: phase 06
+- What: A confirmed mail starts with the next background run, usually within a minute, and cannot be stopped.
+- Why: No requirement asks for a stop, and most mails would have left already.
+- Cost of change: low
+
+## 2026-12-20 A repeated confirmation sends nothing
+
+- Type: assumption
+- Phase: phase 06
+- What: If the same confirmation reaches the server twice, only the first one sends and the second opens the mail already sent.
+- Why: MASS-02 promises exactly one mail per recipient.
+- Cost of change: low
+
+## 2026-12-20 Sending is not slowed down for mail providers
+
+- Type: assumption
+- Phase: phase 06
+- What: Nothing slows the sending down for providers that limit mails per hour; what the provider refuses is listed as failed.
+- Why: The limits differ by provider and no requirement names one.
+- Cost of change: medium
+
+## 2026-12-20 A sent mass mail has a page and cannot be deleted
+
+- Type: assumption
+- Phase: phase 06
+- What: The page shows subject, text, counts and every recipient with name, address and state, including those without an address; it is up to date about a minute later, after reloading.
+- Why: MASS-04 keeps sent mass mails with recipients and delivery state.
+- Cost of change: low
+
+## 2026-12-20 An interrupted delivery counts as not delivered
+
+- Type: assumption
+- Phase: phase 06
+- What: After 10 minutes the recipient of an interrupted delivery is shown as "unklar" with the note that the mail may have arrived, and the mass mail counts as finished.
+- Why: Otherwise such a mass mail would look unfinished forever.
+- Cost of change: low
+
+## 2026-12-20 Failed mass mails are sent again under System
+
+- Type: assumption
+- Phase: phase 06
+- What: Sending again stays with the administrator under "System > Mail"; the recipient shows "wartet" and then the new result, the mass mail stays finished and only its counts change.
+- Why: MAIL-03 already offers it for every mail.
+- Cost of change: low
+
+## 2026-12-20 Waiting mass mails leave also with the module off
+
+- Type: assumption
+- Phase: phase 06
+- What: If the module is switched off while mails are waiting, they still go out, and the states catch up after it is switched on again.
+- Why: The core sends the mails, and the administrator confirmed them.
+- Cost of change: low
+
+## 2026-12-20 One right covers mass mail
+
+- Type: assumption
+- Phase: phase 06
+- What: The right "Serienmails senden" covers writing, sending and all earlier mass mails with the names and addresses of their recipients, also without the right to see the members.
+- Why: ARCHITECTURE.md names one right, and whoever sends has to see to whom.
+- Cost of change: low
+
+## 2026-12-20 A deleted member is cleared from mass mails
+
+- Type: assumption
+- Phase: phase 06
+- What: A sent mass mail shows "Gelöschtes Mitglied" without name and address; if mass mail was off at the deletion, this happens shortly after it is switched on.
+- Why: MEM-07 removes the personal data of a deleted member.
+- Cost of change: low
+
+## 2026-12-20 The example module sends a mail only on request
+
+- Type: assumption
+- Phase: phase 06
+- What: The example module can send a mail about its notes to an address the user enters and never sends by itself.
+- Why: It shows the mail template without surprising anybody.
+- Cost of change: low
+
+## 2026-12-20 The example module has a public page and a member remark
+
+- Type: assumption
+- Phase: phase 06
+- What: The example module has a small page visible without login that shows no notes, and adds a field "Bemerkung" to the member form.
+- Why: MOD-07 asks for every extension point.
+- Cost of change: low
+
+## 2026-12-20 Remarks of deleted members are cleaned up daily
+
+- Type: assumption
+- Phase: phase 06
+- What: A remark disappears with its member; if the example module was off at that time, its daily clean-up removes the remark once both modules are on.
+- Why: This shows the scheduled task on something useful and leaves no personal data behind.
+- Cost of change: low
+
 ## 2026-12-20 The member directory has no search until the mass mail
 
 - Type: decision
