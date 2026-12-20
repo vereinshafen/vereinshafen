@@ -1,0 +1,3 @@
+mass_mail:
+    resource: ../src/
+    type: attribute
