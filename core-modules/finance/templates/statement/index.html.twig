@@ -40,7 +40,7 @@
 </twig:Core:Card>
 
 {% if statement %}
-    <div><a class="btn btn-outline-primary" href="{{ path('finance_statement_pdf', params) }}" data-turbo="false">{{ 'statement.pdf'|trans({}, 'finance') }}</a></div>
+    <div><a class="btn btn-outline-primary" href="{{ path('finance_statement_pdf', params) }}" data-turbo="false">{{ 'statement.pdf'|trans({}, 'finance') }}</a> <a class="btn btn-outline-primary" href="{{ path('finance_statement_table', params) }}" data-turbo="false">{{ 'statement.table'|trans({}, 'finance') }}</a></div>
     {% if statement.uncategorisedBookings > 0 %}
     <twig:Core:Alert type="warning">
         <strong>{{ 'statement.warning'|trans({'%count%': statement.uncategorisedBookings}, 'finance') }}</strong>

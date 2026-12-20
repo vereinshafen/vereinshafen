@@ -337,3 +337,4 @@ statement.pdf_period: 'Zeitraum: %from% bis %to%'
 statement.pdf_created: 'Erstellt am %date%'
 statement.date: Datum
 statement.pdf: PDF
+statement.table: Tabelle

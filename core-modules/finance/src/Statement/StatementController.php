@@ -5,6 +5,7 @@ namespace Vereinshafen\Finance\Statement;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,6 +29,7 @@ final class StatementController extends AbstractController
         private readonly StatementCalculator $calculator,
         private readonly StatementBookings $bookings,
         private readonly StatementPdf $pdf,
+        private readonly StatementTable $table,
         private readonly FinanceAccess $access,
         private readonly AreaRepository $areas,
         private readonly EntityManagerInterface $entityManager,
@@ -60,10 +62,7 @@ final class StatementController extends AbstractController
         if ($input['query'] === null) {
             throw $this->createNotFoundException();
         }
-        $names = array_values(array_map(
-            static fn(Area $area): string => $area->getName(),
-            array_filter($this->readableAreas(), static fn(Area $area): bool => in_array((int) $area->getId(), $input['chosen'], true)),
-        ));
+        $names = $this->areaNames($input['chosen']);
         $content = $this->pdf->render($this->calculator->compute($input['query']), $names);
         $name = sprintf('Einnahmen-Überschuss-Rechnung-%s-%s.pdf', $input['query']->from->format('Y-m-d'), $input['query']->to->format('Y-m-d'));
 
@@ -72,6 +71,22 @@ final class StatementController extends AbstractController
             'Content-Disposition' => HeaderUtils::makeDisposition('attachment', $name, 'statement.pdf'),
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    #[Route('/statement/table', name: 'finance_statement_table', methods: ['GET'])]
+    public function table(Request $request): Response
+    {
+        $input = $this->read($request);
+        if ($input['query'] === null) {
+            throw $this->createNotFoundException();
+        }
+        $path = $this->table->write($this->calculator->compute($input['query']), $this->areaNames($input['chosen']));
+        $name = sprintf('Einnahmen-Überschuss-Rechnung-%s-%s.xlsx', $input['query']->from->format('Y-m-d'), $input['query']->to->format('Y-m-d'));
+        $response = new BinaryFileResponse($path, 200, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+        $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition('attachment', $name, 'statement.xlsx'));
+        $response->deleteFileAfterSend(true);
+
+        return $response;
     }
 
     #[Route('/statement/bookings', name: 'finance_statement_bookings', methods: ['GET'])]
@@ -97,6 +112,19 @@ final class StatementController extends AbstractController
             'query' => $input['query'],
             'back' => $this->params($input['query']),
         ]);
+    }
+
+    /**
+     * @param list<int> $chosen
+     *
+     * @return list<string>
+     */
+    private function areaNames(array $chosen): array
+    {
+        return array_values(array_map(
+            static fn(Area $area): string => $area->getName(),
+            array_filter($this->readableAreas(), static fn(Area $area): bool => in_array((int) $area->getId(), $chosen, true)),
+        ));
     }
 
     /**
