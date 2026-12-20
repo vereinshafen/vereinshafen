@@ -47,7 +47,10 @@ final readonly class ImportService
         return $this->pending->keep($accountId, $fileName, $this->principalKey(), $path);
     }
 
-    /** @throws InvalidArgumentException unknown token */
+    /**
+     * @throws InvalidArgumentException unknown token
+     * @throws ImportRefusedException
+     */
     public function preview(string $token): ImportPreview
     {
         $upload = $this->pending->find($token, $this->principalKey());
@@ -71,7 +74,9 @@ final readonly class ImportService
     /**
      * @return int the id of the intake
      *
-     * @throws InvalidArgumentException unknown token
+     * @throws InvalidArgumentException                              unknown token
+     * @throws ImportRefusedException
+     * @throws \Vereinshafen\Finance\Booking\BookingRefusedException
      */
     public function commit(string $token): int
     {

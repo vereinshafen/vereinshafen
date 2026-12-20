@@ -67,6 +67,8 @@ final class ImportController extends AbstractController
             $preview = $this->imports->preview($token);
         } catch (InvalidArgumentException) {
             throw $this->createNotFoundException();
+        } catch (ImportRefusedException $e) {
+            return $this->refused($token, $e);
         }
 
         return $this->render('@Finance/import/preview.html.twig', ['preview' => $preview, 'token' => $token]);
@@ -84,6 +86,8 @@ final class ImportController extends AbstractController
             $this->imports->commit($token);
         } catch (InvalidArgumentException) {
             throw $this->createNotFoundException();
+        } catch (ImportRefusedException|BookingRefusedException $e) {
+            return $this->refused($token, $e);
         }
         $this->addFlash('success', $this->translator->trans('import.done', ['%count%' => count($preview->intake->new)], 'finance'));
 
@@ -102,8 +106,25 @@ final class ImportController extends AbstractController
             $this->imports->discard($token);
         } catch (InvalidArgumentException) {
             throw $this->createNotFoundException();
+        } catch (ImportRefusedException|BookingRefusedException $e) {
+            return $this->refused($token, $e);
         }
 
         return $this->redirectToRoute('finance_index', ['filters' => ['account' => $accountId]], Response::HTTP_SEE_OTHER);
+    }
+
+    /** The pending upload can no longer be imported: drop it, show why and return to the upload page. */
+    private function refused(string $token, ImportRefusedException|BookingRefusedException $e): Response
+    {
+        $message = $e instanceof ImportRefusedException
+            ? $this->translator->trans('import.refused.' . $e->refusal->value, [], 'finance')
+            : $this->translator->trans($e->translationKey(), [], 'finance');
+        try {
+            $this->imports->discard($token);
+        } catch (InvalidArgumentException) {
+        }
+        $this->addFlash('danger', $message);
+
+        return $this->redirectToRoute('finance_import', [], Response::HTTP_SEE_OTHER);
     }
 }
