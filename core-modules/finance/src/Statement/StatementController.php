@@ -93,9 +93,6 @@ final class StatementController extends AbstractController
         if ($fresh || ($year === '' && $from === '' && $to === '')) {
             $year = (string) ($years[0] ?? BalanceService::today()->format('Y'));
         }
-        if (preg_match('/^\d{4}$/', $year) === 1 && $from !== '' && $to !== '' && ($from !== $year . '-01-01' || $to !== $year . '-12-31')) {
-            $year = self::CUSTOM;
-        }
         $numeric = preg_match('/^\d{4}$/', $year) === 1;
         if ($numeric) {
             $from = $year . '-01-01';
