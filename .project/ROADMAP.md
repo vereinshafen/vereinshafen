@@ -17,29 +17,7 @@
 - [x] 06 Mass mail and the complete example module (MASS-01, MASS-02, MASS-03, MASS-04, MASS-05, MOD-07)
 - [x] B1 Backlog
 - [x] 12 Core modules and members rework (MOD-13, MOD-17, MOD-18, MEM-09, MEM-10, MEM-11, MEM-12)
-- [ ] 13 Mail and mass mail rework. Requirements: MAIL-04, MAIL-05,
-      MAIL-06, MAIL-07, MAIL-08, MASS-06, MASS-07, MASS-08. Depends on: 12.
-      Reworks what phases 04 and 06 built: MASS-04 changed (a sent mass
-      mail stays as a record, with a period of its own that is off by
-      default). The migrations of the
-      core's mail tables and of the mass mail module may be rewritten,
-      because no installation holds data. The phase also builds the
-      `FileStorage` of the core (table `core__file`), which the
-      attachments need and which the receipts of phase 08 then use.
-      Success criteria:
-      1. A mail to a server that cannot be reached is tried three times and
-         then listed as failed; a refused mail is listed as failed at
-         once.
-      2. A sent or failed mail older than the period set in the mail
-         settings is gone; the mass mail it belonged to is still there
-         with every recipient and state, and can be deleted by hand
-         after a confirmation.
-      3. The mail settings show the switch for the certificate check, on
-         by default.
-      4. With a limit set, no more mails than the limit leave per period
-         and the rest follows later.
-      5. A mass mail with an attachment arrives with it; a mass mail
-         stopped while it is sent leaves the remaining recipients unsent.
+- [x] 13 Mail and mass mail rework (MAIL-04, MAIL-05, MAIL-06, MAIL-07, MAIL-08, MASS-06, MASS-07, MASS-08)
 - [ ] 14 Example module in a repository of its own. Requirements: MOD-14,
       MOD-15, MOD-19. Depends on: 12, 13.
       Reworks what phases 03 and 06 built: MOD-07 changed (the example

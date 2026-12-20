@@ -230,11 +230,11 @@ until a milestone takes it in.
 | MAIL-01 | 04 | x |
 | MAIL-02 | 04 | x |
 | MAIL-03 | 04 | x |
-| MAIL-04 | 13 | |
-| MAIL-05 | 13 | |
-| MAIL-06 | 13 | |
-| MAIL-07 | 13 | |
-| MAIL-08 | 13 | |
+| MAIL-04 | 13 | x |
+| MAIL-05 | 13 | x |
+| MAIL-06 | 13 | x |
+| MAIL-07 | 13 | x |
+| MAIL-08 | 13 | x |
 | OPS-07 | 04 | x |
 | MEM-01 | 05 | x |
 | MEM-02 | 05 | x |
@@ -253,9 +253,9 @@ until a milestone takes it in.
 | MASS-03 | 06 | x |
 | MASS-04 | 06 | x |
 | MASS-05 | 06 | x |
-| MASS-06 | 13 | |
-| MASS-07 | 13 | |
-| MASS-08 | 13 | |
+| MASS-06 | 13 | x |
+| MASS-07 | 13 | x |
+| MASS-08 | 13 | x |
 | FIN-01 | 07 | |
 | FIN-02 | 07 | |
 | FIN-03 | 07 | |

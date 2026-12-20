@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 12 Members and mass mail are always there without switching anything on, a member can leave and join again with every membership period kept, equal names or addresses give a hint, and custom fields can be required and sort as numbers.
-- Next: 13 Mail and mass mail rework
+- Last done: 13 A mail is tried up to three times when the server cannot be reached, old mails leave after a period, sending can be limited per minute, hour or day, and a mass mail carries attachments, can be stopped and can be deleted.
+- Next: 14 Example module in a repository of its own
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -18,6 +18,7 @@ STATUS: IN_PROGRESS
 - Since phase 05 `composer install` is needed (OpenSpout, symfony/intl).
 - Since phase 06 `composer install` is needed (the module `mass_mail` in `autoload-dev`).
 - Since phase 12 the migrations of the members module are rewritten: a local installation from before starts with an empty database and is set up again; `composer install` (or `composer dump-autoload`) is needed, because the modules moved to `core-modules/` and `example-module/`.
+- Since phase 13 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, PHP upload limits in `docker/php.ini`), `composer install`, and `var/cache/test*` has to be deleted; the new migrations run on an existing local installation without setting it up again.
 - Before phase 09 the user must be reminded, blocking: `samples/private/` must hold a real CAMT V8 ZIP and a PayPal CSV. Both lie there since 2026-12-19: three ZIP files with camt.052.001.08 and a PayPal activity download with German column names (UTF-8 with BOM, comma separated); the condition is met as long as they stay there.
 
 ## Open manual checks
