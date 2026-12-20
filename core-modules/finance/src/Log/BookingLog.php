@@ -6,8 +6,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Security\PrincipalInterface;
 use Vereinshafen\Finance\Booking\Booking;
+use Vereinshafen\Finance\Category\Category;
 
 /** Writes the change log inside the transaction of the writer; the caller flushes. */
 #[Autoconfigure(public: true)]
@@ -16,6 +18,7 @@ final class BookingLog
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly Security $security,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -30,7 +33,7 @@ final class BookingLog
         foreach ($booking->getParts() as $part) {
             $parts[] = [
                 'area' => $part->getArea()->getName(),
-                'category' => $part->getCategory()?->getName(),
+                'category' => $this->categoryName($part->getCategory()),
                 'amount_cents' => $part->getAmountCents(),
             ];
         }
@@ -45,6 +48,20 @@ final class BookingLog
             'partner_id' => $booking->getPartner()?->getId(),
             'parts' => $parts,
         ];
+    }
+
+    /** The name; with its kind when a category of the other kind has the same name. */
+    private function categoryName(?Category $category): ?string
+    {
+        if ($category === null) {
+            return null;
+        }
+        $twin = (int) $this->entityManager->createQuery('SELECT COUNT(c.id) FROM ' . Category::class . ' c WHERE c.name = :name AND c.kind != :kind')
+            ->setParameter('name', $category->getName())
+            ->setParameter('kind', $category->getKind())
+            ->getSingleScalarResult();
+
+        return $twin === 0 ? $category->getName() : sprintf('%s (%s)', $category->getName(), $this->translator->trans('category.kinds.' . $category->getKind()->value, [], 'finance'));
     }
 
     /**
@@ -63,8 +80,8 @@ final class BookingLog
         $old = [];
         $new = [];
         foreach ($now as $field => $value) {
-            if (($before[$field] ?? null) !== $value) {
-                $old[$field] = $before[$field] ?? null;
+            if ($before[$field] !== $value) {
+                $old[$field] = $before[$field];
                 $new[$field] = $value;
             }
         }
