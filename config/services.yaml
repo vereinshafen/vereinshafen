@@ -45,4 +45,7 @@ when@test:
             public: true
         Vereinshafen\Core\Module\ModuleUpdater:
             public: true
-
+        Vereinshafen\Core\Module\ModuleIntake:
+            public: true
+        Vereinshafen\Core\Module\ModuleManager:
+            public: true

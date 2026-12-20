@@ -71,4 +71,15 @@ final readonly class InstalledModule
 
         return $this->version . '@' . hash_final($hash);
     }
+
+    /** xxh128 over path, size, mtime and ctime of every file: cheap, and changes with every write, also when an archive restores the mtime (E26). */
+    public function fingerprint(): string
+    {
+        $hash = hash_init('xxh128');
+        foreach ((new Finder())->files()->ignoreDotFiles(false)->in($this->path)->sortByName() as $file) {
+            hash_update($hash, sprintf("%s\0%d\0%d\0%d\0", $file->getRelativePathname(), $file->getSize(), $file->getMTime(), $file->getCTime()));
+        }
+
+        return hash_final($hash);
+    }
 }
