@@ -1,0 +1,3 @@
+module.name: Serienmail
+module.description: Persönlich angeschriebene Mail an Mitglieder, ausgewählt nach Status und Rang.
+right.send: Serienmails senden
