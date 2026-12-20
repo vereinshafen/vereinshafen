@@ -29,14 +29,6 @@ export async function switchOn(page: Page, id: string, toggle: Locator): Promise
   await Promise.all([answer, toggle.click({ timeout: STEP_TIMEOUT })]);
 }
 
-/** Switches a module on unless an earlier spec has done so; the caller waits for its menu entry. */
-export async function ensureSwitchedOn(page: Page, id: string): Promise<void> {
-  const toggle = await openModuleSwitch(page, id);
-  if (!(await toggle.isChecked({ timeout: STEP_TIMEOUT }))) {
-    await switchOn(page, id, toggle);
-  }
-}
-
 /** The menu entry of the example module. */
 export function exampleMenuEntry(page: Page): Locator {
   return page.locator('#sidebar-menu').getByRole('link', { name: 'Beispielnotizen' });

@@ -1,0 +1,123 @@
+module.name: Mitglieder
+module.description: Mitglieder des Vereins mit Status, Rang und eigenen Feldern.
+right.read: Mitglieder ansehen
+right.write: Mitglieder bearbeiten
+
+menu: Mitglieder
+member.title: Mitglieder
+member.counts: '{1} %count% Mitglied, davon %left% ausgetreten|[0,Inf[ %count% Mitglieder, davon %left% ausgetreten'
+member.nickname: Spitzname
+member.email: E-Mail
+member.address: Adresse
+member.status: Status
+member.rank: Rang
+member.joined_on: Eintritt
+member.left_on: Austritt
+member.person: Person
+member.address_card: Anschrift
+member.membership: Mitgliedschaft
+member.custom: Weitere Angaben
+member.extra: Weitere Angaben
+member.yes: Ja
+member.no: Nein
+
+status.title: Status
+status.new: Status anlegen
+status.edit: Status bearbeiten
+status.save: Speichern
+status.cancel: Abbrechen
+status.saved: Der Status wurde gespeichert.
+status.deleted: Der Status wurde gelöscht.
+status.empty: Noch kein Status angelegt.
+status.delete: Status löschen
+status.delete_title: Status löschen?
+status.delete_text: Der Status wird gelöscht. Das kann nicht rückgängig gemacht werden.
+status.in_use: '{1} Der Status wird noch von einem Mitglied verwendet.|]1,Inf[ Der Status wird noch von %count% Mitgliedern verwendet.'
+status.name: Name
+status.position: Position
+
+rank.title: Ränge
+rank.new: Rang anlegen
+rank.edit: Rang bearbeiten
+rank.save: Speichern
+rank.cancel: Abbrechen
+rank.saved: Der Rang wurde gespeichert.
+rank.deleted: Der Rang wurde gelöscht.
+rank.empty: Noch kein Rang angelegt.
+rank.delete: Rang löschen
+rank.delete_title: Rang löschen?
+rank.delete_text: Der Rang wird gelöscht. Das kann nicht rückgängig gemacht werden.
+rank.in_use: '{1} Der Rang wird noch von einem Mitglied verwendet.|]1,Inf[ Der Rang wird noch von %count% Mitgliedern verwendet.'
+rank.name: Name
+rank.fee_kind: Art des Beitrags
+rank.fee_interval: Zahlweise
+rank.fee: Beitrag
+rank.kind.normal: Normal
+rank.kind.reduced: Ermäßigt
+rank.interval.yearly: Jährlich
+rank.interval.monthly: Monatlich
+
+field.title: Felder
+field.new: Feld anlegen
+field.edit: Feld bearbeiten
+field.save: Speichern
+field.cancel: Abbrechen
+field.saved: Das Feld wurde gespeichert.
+field.deleted: Das Feld wurde gelöscht.
+field.empty: Noch kein Feld angelegt.
+field.delete: Feld löschen
+field.delete_title: Feld löschen?
+field.delete_text: Das Feld wird mit den Werten aller Mitglieder gelöscht. Das kann nicht rückgängig gemacht werden.
+field.in_use: '{1} Die Auswahl wird noch von einem Mitglied verwendet.|]1,Inf[ Die Auswahl wird noch von %count% Mitgliedern verwendet.'
+field.label: Bezeichnung
+field.type: Art
+field.types.text: Text
+field.types.number: Zahl
+field.types.date: Datum
+field.types.boolean: Ja/Nein
+field.types.choice: Auswahl
+field.options: Auswahl
+field.options_help: Eine Möglichkeit pro Zeile.
+field.position: Position
+field.in_list: In der Mitgliederliste anzeigen
+field.required: Pflichtfeld
+field.required_help: Das Mitgliederformular lässt sich ohne Angabe nicht speichern. Bei Ja/Nein ohne Wirkung.
+field.error.no_options: Gib mindestens eine Möglichkeit an.
+field.error.duplicate_option: Jede Möglichkeit darf nur einmal vorkommen.
+field.error.too_many_listed: In der Liste können höchstens 20 Felder stehen.
+member.new: Mitglied anlegen
+member.edit: Mitglied bearbeiten
+member.edit_button: Bearbeiten
+member.save: Speichern
+member.cancel: Abbrechen
+member.saved: Das Mitglied wurde gespeichert.
+member.hint.same_name: Ein anderes Mitglied heißt auch %name%.
+member.hint.same_email: 'Dieselbe E-Mail-Adresse hat auch: %names%'
+member.deleted: Das Mitglied wurde gelöscht.
+member.delete: Mitglied löschen
+member.delete_title: Mitglied löschen?
+member.delete_text: Das Mitglied wird mit allen Angaben gelöscht, auch alle Mails an das Mitglied. Das kann nicht rückgängig gemacht werden.
+member.first_name: Vorname
+member.last_name: Nachname
+member.street: Straße und Hausnummer
+member.postal_code: Postleitzahl
+member.city: Ort
+member.country: Land
+member.error.number: Gib eine Zahl ein, zum Beispiel 12,5 (höchstens 15 Stellen vor und 6 nach dem Komma).
+member.error.email: Gib eine gültige E-Mail-Adresse ein, zum Beispiel name@example.org.
+member.error.left_before_joined: Der Austritt darf nicht vor dem Eintritt liegen.
+member.error.joined_missing: Gib zum Austritt auch den Eintritt an.
+member.error.period_open: Trage hier den Austritt ein; nur die letzte Mitgliedschaft darf offen sein.
+member.error.period_overlap: Die Mitgliedschaften dürfen sich nicht überschneiden. Der Eintritt muss nach dem letzten Austritt liegen.
+member.period: Mitgliedschaft
+member.periods_help: Eine weitere Zeile für einen erneuten Eintritt füllst du erst aus, wenn die Mitgliedschaft davor einen Austritt hat. Leere beide Daten einer Zeile, um sie zu entfernen.
+member.earlier_periods: Frühere Mitgliedschaften
+member.date_placeholder: TT.MM.JJJJ
+member.name: Name
+member.empty: Noch kein Mitglied angelegt.
+member.export: Mitglieder
+member.left_mark: Ausgetreten zum
+member.filter.all_status: Alle Status
+member.filter.all_ranks: Alle Ränge
+member.filter.left: Ausgetreten
+member.actions: Aktionen

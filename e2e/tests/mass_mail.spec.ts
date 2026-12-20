@@ -3,7 +3,6 @@ import { STEP_TIMEOUT, ensureAdmin, login } from '../support/admin';
 import { receivedMail, saveMailSettings } from '../support/mail';
 import { chooseStatus, expectMassMailMenuEntry, sendAndConfirm, waitUntilSent, writeMail } from '../support/mass_mail';
 import { createMember, createStatus, expectMembersMenuEntry } from '../support/members';
-import { ensureSwitchedOn } from '../support/modules';
 
 const SENDER = { address: 'vorstand@example.org', name: 'Vorstand' };
 const STATUS = 'Regattacrew';
@@ -35,9 +34,7 @@ test('MASS_05', async ({ page, request }) => {
   await saveMailSettings(page, SENDER);
   await expect(page.getByText('Die Mail-Einstellungen sind gespeichert.')).toBeVisible({ timeout: STEP_TIMEOUT });
 
-  await ensureSwitchedOn(page, 'members');
   await expectMembersMenuEntry(page);
-  await ensureSwitchedOn(page, 'mass_mail');
   await expectMassMailMenuEntry(page);
 
   await createStatus(page, STATUS);

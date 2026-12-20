@@ -13,6 +13,7 @@ use Vereinshafen\MassMail\Recipient;
 use Vereinshafen\MassMail\RecipientSelection;
 use Vereinshafen\MassMail\RecipientState;
 use Vereinshafen\Members\Member\Member;
+use Vereinshafen\Members\Member\PeriodInput;
 use Vereinshafen\Members\Rank\Rank;
 use Vereinshafen\Members\Status\Status;
 
@@ -28,7 +29,7 @@ abstract class MassMailTestCase extends MembersTestCase
         return ['members', 'mass_mail'];
     }
 
-    /** A member as a mail needs it; without $email it cannot be reached. */
+    /** A member as a mail needs it; without $email it cannot be reached, without $leftOn it has no membership period. */
     protected static function storeAddressee(
         string $firstName,
         string $lastName,
@@ -41,7 +42,9 @@ abstract class MassMailTestCase extends MembersTestCase
         $input = self::input($firstName, $lastName, $status, $rank);
         $input->email = $email;
         $input->nickname = $nickname;
-        $input->leftOn = $leftOn;
+        if ($leftOn !== null) {
+            $input->periods = [new PeriodInput($leftOn->modify('-1 year'), $leftOn)];
+        }
 
         return self::storeMember($input);
     }

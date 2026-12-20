@@ -30,10 +30,10 @@ Die kopierten Dateien müssen für den Webserver lesbar sein. `docker compose
 cp` übernimmt den Benutzer des Rechners; prüfe bei einer Fehlermeldung die
 Dateirechte.
 
-Daneben gibt es mitgelieferte Module im Ordner `modules/` der Anwendung. Sie
-sind Teil des Images. Hat ein Ordner im Datenverzeichnis denselben
-Paketnamen oder dieselbe Modul-Id wie ein mitgeliefertes Modul, gilt das
-mitgelieferte, und der Ordner steht als „Nicht verwendet“ in der Liste.
+Daneben gibt es Kernmodule im Ordner `core-modules/` der Anwendung. Sie sind
+Teil des Images (siehe „Kernmodule“). Hat ein Ordner im Datenverzeichnis
+denselben Paketnamen oder dieselbe Modul-Id wie ein Kernmodul, gilt das
+Kernmodul, und der Ordner steht als „Nicht verwendet“ in der Liste.
 
 Liegt dasselbe Paket zweimal im Modulverzeichnis (zwei Ordner mit
 verschiedenen Namen), gilt die Kopie, aus der Vereinshafen das Modul zuletzt
@@ -44,25 +44,43 @@ gültige (Befehl unter „Ein Modul ersetzen oder entfernen“) und öffne die
 Modulseite. Die andere Kopie wird dann übernommen wie ein geänderter
 Ordner (siehe unten).
 
-## Mitgelieferte Module
+## Kernmodule
 
-Das Image bringt das Modul „Mitglieder“ (Id `members`) mit. Es steht nach
-der Installation ausgeschaltet in der Liste unter „System > Module“; die
-Administration schaltet es dort ein (oder mit `vereinshafen:module:enable
-members`). Beim Einschalten legt Vereinshafen seine Tabellen `members__*` an;
-ausgeschaltet behält es sie samt Daten. Es bringt die Rechte „Mitglieder
-ansehen“ (`members.read`) und „Mitglieder bearbeiten“ (`members.write`) mit,
-die du in Rollen vergibst, und braucht kein anderes Modul. Siehe das
-Benutzerhandbuch, Abschnitt „Mitglieder“.
+Die Module „Mitglieder“ (Id `members`) und „Serienmail“ (Id `mass_mail`)
+gehören zur Anwendung und liegen im Ordner `core-modules/` des Images. Sie
+sind immer eingeschaltet: Es gibt keinen Schalter, und sie stehen nicht in
+der Liste unter „System > Module“. In einer frischen Installation ist die
+Liste deshalb leer. Beim ersten Start und bei jedem Update legt
+`vereinshafen:update` ihre Tabellen `members__*` und `mass_mail__*` an und
+führt ihre Migrationen aus; ein Einschalten ist nicht nötig.
 
-Das Modul „Serienmail“ (Id `mass_mail`) ist ebenfalls mitgeliefert und
-zunächst ausgeschaltet. Es **braucht das Modul `members`**: Schalte es zuerst ein; solange es fehlt oder
-aus ist, lässt sich „Serienmail“ nicht einschalten. Beim Einschalten legt es die Tabellen `mass_mail__*` an. Sein
-Recht „Serienmails senden“ (`mass_mail.send`) vergibst du in einer Rolle.
-Serienmails gehen über die normale Mail-Warteschlange: Ein Durchlauf von
-`vereinshafen:cron` sendet etwa 850 Mails, der Rest folgt im nächsten
+Die Befehle `vereinshafen:module:enable` und `:disable` lehnen ihre Ids mit
+einer englischen Meldung ab (`"Mitglieder" belongs to the application and is
+always on.`); es ändert sich nichts. Ein kopiertes Modul, das `members`
+braucht, zeigt weiter „Braucht: Mitglieder“ und lässt sich einschalten, da
+das Kernmodul immer läuft.
+Kopierst du einen Ordner mit der Id oder dem Paketnamen eines Kernmoduls in
+das Modulverzeichnis, steht er als „Nicht verwendet“ in der Liste.
+
+Die Rechte „Mitglieder ansehen“ (`members.read`), „Mitglieder bearbeiten“
+(`members.write`) und „Serienmails senden“ (`mass_mail.send`) vergibst du in
+Rollen. Serienmails gehen über die normale Mail-Warteschlange: Ein Durchlauf
+von `vereinshafen:cron` sendet etwa 850 Mails, der Rest folgt im nächsten
 Durchlauf (jede Minute); die Mail-Einstellungen müssen stimmen. Siehe das
-Benutzerhandbuch, Abschnitt „Serienmail“.
+Benutzerhandbuch, Abschnitte „Mitglieder“ und „Serienmail“.
+
+Läuft ein Kernmodul nicht (unlesbarer Ordner, Fehler beim Start oder beim
+Anlegen der Tabellen), bricht `vereinshafen:update` mit einer Meldung ab, die
+das Modul nennt. In Docker startet die Anwendung dann nicht, bis die Ursache
+behoben ist; anders als ein kopiertes Modul wird ein Kernmodul nie
+ausgeschaltet. Ein fehlerhaftes kopiertes Modul wird weiter nur
+ausgeschaltet.
+
+::: warning Gelöschte Mitglieder in Kopien
+Beim Löschen eines Mitglieds entfernt Vereinshafen seine Daten aus der
+Datenbank. Exportierte Listen und Sicherungen der Datenbank, die vorher
+entstanden sind, enthalten das Mitglied weiter, bis du sie selbst löschst.
+:::
 
 ## Die Modulseite
 
@@ -135,7 +153,7 @@ docker compose cp mein-modul app:/app/var/data/modules/mein-modul
 
 Ein Ordner, der kein Modul ist, steht mit seinem Schlüssel und dem Grund
 unter „Nicht verwendet“ und hat keinen Schalter: eine Kopie eines
-mitgelieferten Moduls, zwei Kopien desselben Pakets, keine `composer.json`,
+Kernmoduls, zwei Kopien desselben Pakets, keine `composer.json`,
 ungültiges JSON, keine Manifest-Klasse oder eine ungültige Id. Ein halb
 kopierter Ordner wird nach dem nächsten Öffnen der Seite erneut gelesen;
 ein unverändert fehlerhafter wird nicht erneut gelesen. Die Ordner stören
@@ -161,8 +179,7 @@ ihre Version nicht kann, ist nach dem Einschalten „Fehlerhaft“.
 
 Stürzt ein eingeschaltetes Modul den Start der Anwendung ab, setze in `.env`
 `VEREINSHAFEN_SAFE_MODE=1` und führe `docker compose up -d` aus (ein
-`docker compose restart` übernimmt die Einstellung nicht). Die Anwendung läuft dann ohne
-jedes Modul, die Modulseite warnt, und die Schalter ändern die Einstellung,
+`docker compose restart` übernimmt die Einstellung nicht). Die Anwendung läuft dann nur mit den Kernmodulen, die Modulseite warnt, und die Schalter ändern die Einstellung,
 die erst wirkt, wenn der Modus endet. Schalte das fehlerhafte Modul aus
 (Modulseite oder `vereinshafen:module:disable <id>`), entferne die Variable
 und führe `docker compose up -d` erneut aus.

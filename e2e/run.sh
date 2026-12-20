@@ -60,7 +60,7 @@ run_specs() {
 # MSYS_NO_PATHCONV keeps Git Bash on Windows from rewriting any path.
 copy_example_module() {
   copy=$(mktemp -d e2e/module.XXXXXX) &&
-    cp -R modules/example "$copy/example" &&
+    cp -R example-module "$copy/example" &&
     chmod -R a+rX "$copy/example" &&
     MSYS_NO_PATHCONV=1 $base cp "$copy/example" app:/app/var/data/modules/example
   copied=$?

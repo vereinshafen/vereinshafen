@@ -61,8 +61,12 @@ final class MemberServiceTest extends MembersTestCase
     {
         $job = (int) self::storeField('beruf', 'Beruf')->getId();
         $hobby = (int) self::storeField('hobby', 'Hobby')->getId();
-        $id = (int) self::storeMember(self::input('Svea', 'Ankerberg'), [$job => 'Bootsbauerin', $hobby => 'Angeln'])->getId();
-        $other = (int) self::storeMember(self::input('Piet', 'Brandt'), [$job => 'Lotse'])->getId();
+        $svea = self::input('Svea', 'Ankerberg');
+        $svea->periods = [self::period('2010-03-01', '2015-12-31'), self::period('2018-01-01')];
+        $id = (int) self::storeMember($svea, [$job => 'Bootsbauerin', $hobby => 'Angeln'])->getId();
+        $piet = self::input('Piet', 'Brandt');
+        $piet->periods = [self::period('2012-01-01', '2016-06-30'), self::period('2020-02-01')];
+        $other = (int) self::storeMember($piet, [$job => 'Lotse'])->getId();
 
         $events = [];
         self::service(EventDispatcherInterface::class)->addListener(MemberDeleted::class, static function (MemberDeleted $event) use (&$events): void {
@@ -73,6 +77,7 @@ final class MemberServiceTest extends MembersTestCase
         // One event, with the id of the member, when it is already gone.
         self::assertSame([[$id, [$other]]], $events);
         self::assertSame([$other => [$job => 'Lotse']], self::storedValues());
+        self::assertSame([$other, $other], array_map(intval(...), self::connection()->fetchFirstColumn('SELECT member_id FROM members__period')));
     }
 
     /** The field as the member loaded last knows it. */

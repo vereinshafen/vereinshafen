@@ -2,14 +2,14 @@
 
 Ein Modul ist ein Ordner mit einer `composer.json`, einer Manifest-Klasse
 und einem Symfony-Bundle. Die Schnittstelle ist vorläufig und wird sich
-ändern. Die Vorlage ist das Beispielmodul `modules/example` im Repository
-(es gehört nicht zum Image): eine Seite mit Notizen, ein Menüpunkt, ein
+ändern. Die Vorlage ist das Beispielmodul im Ordner `example-module/` des Repositorys
+(es gehört nicht zum Image; der Ordner ist das Modul): eine Seite mit Notizen, ein Menüpunkt, ein
 Recht, eine Karte auf der Übersicht und ein Befehl. Kopiere es als Anfang.
 
 Für die Tests im Repository trägst du ein neues Modul in `composer.json` unter
-`autoload-dev` ein (`"Vereinshafen\\MassMail\\": "modules/mass_mail/src/"`) und
+`autoload-dev` ein (`"Vereinshafen\\MassMail\\": "core-modules/mass_mail/src/"`) und
 führst `composer dump-autoload` aus. In PHPUnit bleiben die Klassen von
-`members` immer ladbar: Ein Test zeigt „aus“, nie „fehlt“. Die
+`members` immer ladbar. Die
 Schema-Prüfung `SchemaContractTestCase` installiert zuerst die Module, die das
 Modul braucht.
 
@@ -18,15 +18,20 @@ laufenden Installation und öffnest „System > Module“ (siehe das
 Betriebshandbuch, Abschnitt „Module“):
 
 ```sh
-docker compose cp modules/example app:/app/var/data/modules/example
+docker compose cp example-module app:/app/var/data/modules/example
 ```
+
+`members` und `mass_mail` sind Kernmodule: Sie laufen immer. Ein Modul, das
+`members` in `requires()` nennt, lässt sich daher immer einschalten; eines mit
+`optional()` findet es stets vor. Ein Kernmodul hat keinen Schalter und
+steht nicht in der Modulliste.
 
 ## Wo im Beispielmodul
 
 Zu jedem Erweiterungspunkt zeigt das Beispielmodul eine Stelle zum Abschauen;
 der Rest dieser Seite erklärt sie.
 
-| Erweiterungspunkt | Stelle in `modules/example` |
+| Erweiterungspunkt | Stelle in `example-module/` |
 |---|---|
 | Manifest, Rechte, `optional()` | `src/ExampleModule.php` |
 | Bundle, optionaler Teil | `src/ExampleBundle.php`, `config/members.yaml` |
@@ -43,7 +48,7 @@ der Rest dieser Seite erklärt sie.
 | Stylesheet | `assets/styles.css` |
 
 Ein größeres Beispiel mit Live-Komponente und Stimulus-Controllern ist
-`modules/mass_mail` (siehe „Live-Komponenten und Stimulus-Controller“).
+`core-modules/mass_mail` (siehe „Live-Komponenten und Stimulus-Controller“).
 
 ## Der Ordner
 
@@ -295,7 +300,7 @@ lässt die früheren Dateien stehen.
 Ein Modul kann eine Symfony-UX-Live-Komponente mitbringen; der Kern ändert
 dafür nichts. Die Klasse trägt `#[AsLiveComponent('MassMail:Compose',
 template: '@MassMail/compose.html.twig')]` und liegt in `src/`, sodass sie
-`config/services.yaml` registriert. Beispiel: `modules/mass_mail`
+`config/services.yaml` registriert. Beispiel: `core-modules/mass_mail`
 (`Compose`, `ComposeController`). Fallen:
 
 - Die Adresse `/_components/<Name>` ist eine eigene Route: Ohne
@@ -488,7 +493,7 @@ die die Anwendung hat, gewinnt; eine Klasse, die nur die Kopie des Moduls
 hat, wird nicht gefunden. Zwei Module dürfen dieselbe Bibliothek mitbringen.
 Ein `files`-Eintrag, der eine vorhandene Funktion neu definiert, ist ein
 fataler Fehler; die Startprüfung findet ihn und markiert das Modul als
-fehlerhaft. Ein mitgeliefertes Modul (`modules/` der Anwendung) hat kein
+fehlerhaft. Ein Kernmodul (`core-modules/` der Anwendung) hat kein
 eigenes `vendor/`.
 
 ## Die Startprüfung

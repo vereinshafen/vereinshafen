@@ -75,7 +75,7 @@ final class ModuleFreeStartTest extends ModuleTestCase
     }
 
     #[Test]
-    public function MOD_05_SafeModeLoadsNoModule(): void
+    public function MOD_05_SafeModeLoadsNoCopiedModule(): void
     {
         self::install(on: ['broken_fatal']);
         self::assertFalse(self::console('about')->isSuccessful(), 'The application started with the crashing module.');

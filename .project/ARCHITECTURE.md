@@ -146,8 +146,11 @@ a command that cron calls every minute.
     counts as switched on wherever a module requires it (MOD-13). The
     kernel forces every module of `core-modules/` on in its effective
     state, also in safe mode and when `modules.json` lacks it; a core
-    module that fails the start check stops the update with a message
-    instead of being switched off; the tests install core modules as
+    module whose folder or manifest cannot be used, whose migration fails
+    or that fails the start check stops the update with a message that
+    names it (`CoreModuleBrokenException`) instead of being switched off,
+    and `modules.json` stays as it was; core modules are migrated before
+    all others; the tests install core modules as
     core modules (E56). Safe mode loads the core modules and no other
     module. The application
     delivers no optional module so far; one that comes later lies in a
@@ -158,7 +161,9 @@ a command that cron calls every minute.
     copies in `<data dir>/modules/` the one in the folder recorded in
     `modules.json` is used, for a module not known yet the first by
     name; the others are reported as unused. `packages()` and `unused()` of
-    `ModuleSourceInterface` take the `ModuleState` for this. An enabled
+    `ModuleSourceInterface` take the `ModuleState` for this; `brokenCore()` names the folders of
+    `core-modules/` without a usable `composer.json` with the reason (they
+    are in `unused()` as well). An enabled
     entry whose package lies only in another folder counts as missing and
     waits to be taken over. Composer
     is never run for a module: the kernel registers the `autoload.psr-4`
@@ -181,7 +186,10 @@ a command that cron calls every minute.
     from its libraries (such as a global function defined twice) is
     found by the start check and marks the module faulty. `require`
     entries of a module's `composer.json` are not resolved.
-    New folders are taken into `modules.json` (switched off), a changed
+    A core module is taken into `modules.json` by `vereinshafen:update`
+    only, switched on and with a stored fault cleared; until then the
+    kernel builds its entry from the manifest. New folders of
+    `<data dir>/modules/` are taken in switched off, a changed
     one is noticed and the entry of a removed folder is marked as
     missing by one service, which the module page calls when it is
     opened and `vereinshafen:update` at every start, so nobody needs a
@@ -202,8 +210,9 @@ a command that cron calls every minute.
   - State file `<data dir>/modules.json`: per module id `enabled`,
     `faulty` (message or null), `installedVersion`, `folder` (name of the
     folder it was taken in from, empty for a delivered module; optional). The kernel reads it
-    before the container is built and loads only bundles of enabled,
-    non-faulty modules; the cache directory name contains a hash of the
+    before the container is built and loads the core modules, whatever the
+    file says about them, and of the others only the bundles of enabled,
+    non-faulty ones; the cache directory name contains a hash of the
     application version and the switched-on modules with their
     references and folders, so a switch or an update takes effect with the next request
     without a manual cache clear. Sessions, rate limits and the
@@ -223,15 +232,19 @@ a command that cron calls every minute.
     the syntax of the module's templates, and refuses mail templates with
     a foreign key, a missing file or an undeclared placeholder; an error that only shows when a
     page runs is not found by it, safe mode is the way out then.
-    `disable` refuses while an enabled module requires it.
+    `disable` refuses while an enabled module requires it. Both throw
+    `CoreModuleSwitchException` for a core module, before anything is read
+    again or written.
   - Server commands: `vereinshafen:module:list`,
     `vereinshafen:module:enable <id>`, `vereinshafen:module:disable <id>`
-    (the `vereinshafen:module:*` commands start the application without
-    any module and work on `modules.json` alone, the way out when a
-    module crashes the application), `vereinshafen:update` (schema step for the core and
+    (the `vereinshafen:module:*` commands and `vereinshafen:update` start
+    the application without any module, core modules included, the way out
+    when a module crashes the application; the module commands work on
+    `modules.json` and the module folders, and read the manifest of a core
+    module only while it is not stored yet), `vereinshafen:update` (schema step for the core and
     every installed module, assets; run by the `app` container at every start
     and by hand after an update on bare metal). The environment variable
-    `VEREINSHAFEN_SAFE_MODE=1` starts without any module.
+    `VEREINSHAFEN_SAFE_MODE=1` starts with the core modules only.
   - `vereinshafen:update` runs the core step under the lock of `modules.json`,
     so two updates at the same time do not collide.
   - Schema step, `MigrationRunner::migrate(owner)`: runs the pending
@@ -463,8 +476,9 @@ a command that cron calls every minute.
     `ListDefinition` also takes `searchFields` (searched, not shown),
     `loadRows` (loads related rows once per page) and `exportKey`;
     without it there is no export. `Column` also takes `listed`,
-    `exported`, `label`, `value`, `exportValue` and `action` (a column of
-    buttons). All exports share `/system/lists/{name}/export`, which
+    `exported`, `label`, `value`, `exportValue`, `action` (a column of
+    buttons) and `sortField` (DQL expression for the order and for "empty
+    last", default `field`). All exports share `/system/lists/{name}/export`, which
     checks the right of the list. Rows without a value in the sorted
     column come last in both directions.
   - Form types: `Vereinshafen\Core\Money\EuroType` (`?int` cents) and
@@ -490,13 +504,14 @@ a command that cron calls every minute.
     MEM-12, E57). Everything on a member but
     the two names may be empty. `value` is text: the text or chosen
     option, `Y-m-d`, a plain decimal with a dot, `1` for yes; no row
-    means no value or "no".
+    means no value or "no". `required` is enforced by the member form
+    only, not by `MemberService`, and is always false for yes/no.
   - `MemberDirectory`: `get(int $id): MemberView`, `find(MemberFilter):
     iterable<MemberView>` with `MemberFilter(statusIds, rankIds,
     includeLeft, search)`, `statuses()` and `ranks()` (id => name);
     `MemberView` carries the fixed fields, status
-    and rank names, the membership periods, `joinedOn` and `leftOn` of
-    the latest period, `hasLeft` (the latest period has ended, which it
+    and rank names, `periods` (`list<MembershipPeriod(joinedOn, leftOn
+    NULL)>`, oldest first), `joinedOn` and `leftOn` of the latest period, `hasLeft` (the latest period has ended, which it
     has from the day after its leaving date; never without a period) and the custom values by field key in PHP types (numbers as decimal
     strings, yes/no never null).
   - Events: `MemberSaved(id)`, `MemberDeleted(id)`. Deleting removes the
@@ -510,7 +525,9 @@ a command that cron calls every minute.
     `member`, a `MemberView`), `members.list.actions` (no context); form type
     `MemberType` is open to type extensions; its option `member_id` (null for
     a new member) tells them which member it is for, and their fields
-    appear in a card of their own.
+    appear in a card of their own. The periods are the collection
+    `periods` (`periods[<n>][joined_on]`, `periods[<n>][left_on]`), oldest
+    first, with one blank row last that is ignored when saving.
   - Rights: `members.read`, `members.write` (not area-scoped).
 - Depends on: core.
 

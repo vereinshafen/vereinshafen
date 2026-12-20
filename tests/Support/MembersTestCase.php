@@ -21,6 +21,7 @@ use Vereinshafen\Members\Field\Field;
 use Vereinshafen\Members\Field\FieldType;
 use Vereinshafen\Members\Member\Member;
 use Vereinshafen\Members\Member\MemberInput;
+use Vereinshafen\Members\Member\PeriodInput;
 use Vereinshafen\Members\Rank\FeeInterval;
 use Vereinshafen\Members\Rank\FeeKind;
 use Vereinshafen\Members\Rank\Rank;
@@ -83,9 +84,11 @@ abstract class MembersTestCase extends ModuleTestCase
     }
 
     /** @param list<string> $options */
-    protected static function storeField(string $key, string $label, FieldType $type = FieldType::Text, array $options = [], int $position = 1, bool $inList = true): Field
+    protected static function storeField(string $key, string $label, FieldType $type = FieldType::Text, array $options = [], int $position = 1, bool $inList = true, bool $required = false): Field
     {
-        return self::store(new Field($key, $label, $type, $options, $position, $inList));
+        return self::store($required
+            ? new Field($key, $label, $type, $options, $position, $inList, true)
+            : new Field($key, $label, $type, $options, $position, $inList));
     }
 
     protected static function input(string $firstName, string $lastName, ?Status $status = null, ?Rank $rank = null): MemberInput
@@ -97,6 +100,15 @@ abstract class MembersTestCase extends ModuleTestCase
         $input->rank = $rank;
 
         return $input;
+    }
+
+    /** Both dates are days like "2019-03-01", or count from today like "-1 day". */
+    protected static function period(string $joinedOn, ?string $leftOn = null): PeriodInput
+    {
+        // Midnight in PHP's own zone, as the form and the database deliver a day.
+        $day = static fn(string $date): DateTimeImmutable => new DateTimeImmutable(Member::today()->modify($date)->format('Y-m-d'));
+
+        return new PeriodInput($day($joinedOn), $leftOn === null ? null : $day($leftOn));
     }
 
     /** @param array<int, string> $values field id => stored text, e.g. "2026-12-31" or "1" */

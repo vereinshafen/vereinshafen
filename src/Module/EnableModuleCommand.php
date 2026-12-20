@@ -27,7 +27,7 @@ final class EnableModuleCommand extends Command
         $io = new SymfonyStyle($input, $output);
         try {
             $status = $this->manager->enable((string) $input->getArgument('id'));
-        } catch (ModuleNotFoundException|ModuleDependencyException $e) {
+        } catch (ModuleNotFoundException|ModuleDependencyException|CoreModuleSwitchException $e) {
             $io->error($e->getMessage());
 
             return Command::FAILURE;

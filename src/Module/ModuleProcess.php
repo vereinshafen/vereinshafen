@@ -71,6 +71,16 @@ final class ModuleProcess
         }
     }
 
+    /**
+     * Checks a candidate in which only these core packages are forced on; builds no cache directory the live set could use.
+     *
+     * @param list<string> $corePackages
+     */
+    public function trial(ModuleState $candidate, array $corePackages): void
+    {
+        $this->run(['trial', ...$corePackages], $candidate);
+    }
+
     public function migrate(ModuleState $candidate, string $id): void
     {
         $this->run(['migrate', $id], $candidate);

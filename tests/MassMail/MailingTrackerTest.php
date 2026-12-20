@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Core\Tests\MassMail;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Mail\MailState;
@@ -71,29 +70,14 @@ final class MailingTrackerTest extends MassMailTestCase
         self::assertSame(MailingState::Sending, self::mailingState($running));
     }
 
-    /** @return iterable<string, array{bool}> */
-    public static function deletions(): iterable
-    {
-        yield 'at once' => [true];
-        yield 'while the module was off' => [false];
-    }
-
     #[Test]
-    #[DataProvider('deletions')]
-    public function MEM_07_DeletedMemberIsCleared(bool $moduleRuns): void
+    public function MEM_07_DeletedMemberIsCleared(): void
     {
         $mailing = self::storeMailing();
         $deleted = self::storeRecipient($mailing, self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org'));
         $other = self::storeRecipient($mailing, self::storeAddressee('Bert', 'Brandt', 'bert@example.org'));
 
-        if (!$moduleRuns) {
-            self::install(on: ['members'], off: ['mass_mail']);
-        }
         self::service(MemberService::class)->delete(self::stored(Member::class, ['firstName' => 'Anna']));
-        if (!$moduleRuns) {
-            self::install(on: self::modules());
-            self::runCron();
-        }
 
         $cleared = self::stored(Recipient::class, ['id' => $deleted->getId()]);
         self::assertNull($cleared->getName());

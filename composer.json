@@ -57,9 +57,9 @@
     "autoload-dev": {
         "psr-4": {
             "Vereinshafen\\Core\\Tests\\": "tests/",
-            "Vereinshafen\\Example\\": "modules/example/src/",
-            "Vereinshafen\\Members\\": "modules/members/src/",
-            "Vereinshafen\\MassMail\\": "modules/mass_mail/src/",
+            "Vereinshafen\\Example\\": "example-module/src/",
+            "Vereinshafen\\Members\\": "core-modules/members/src/",
+            "Vereinshafen\\MassMail\\": "core-modules/mass_mail/src/",
             "Vereinshafen\\Fixture\\Alpha\\": "tests/Fixtures/modules/alpha/src/",
             "Vereinshafen\\Fixture\\Beta\\": "tests/Fixtures/modules/beta/src/",
             "Vereinshafen\\Fixture\\Foreign\\": "tests/Fixtures/modules/foreign/src/",

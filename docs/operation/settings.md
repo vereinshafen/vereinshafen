@@ -12,7 +12,7 @@ falsche Variable nennt.
 | `APP_URL` | Pflicht. Die Adresse der Installation, eine absolute `http://`- oder `https://`-URL, mit Port, wenn er nicht der Standardport ist. Compose verwendet standardmäßig `http://localhost:8080`. |
 | `VEREINSHAFEN_DATA_DIR` | Optional. Wo die Installation ihre Daten ablegt; wird angelegt, falls es fehlt, und muss beschreibbar sein. Standard `var/data` (in Compose ein Volume). |
 | `TRUSTED_PROXIES` | Optional. Kommagetrennte IP-Adressen oder Netze von Reverse-Proxys vor der Anwendung, zum Beispiel `127.0.0.1,10.0.0.0/8`. Ohne Proxy leer lassen. |
-| `VEREINSHAFEN_SAFE_MODE` | Optional. Leer, `0` oder `1`; alles andere hält den Start mit einer Meldung an. Mit `1` startet die Anwendung ohne jedes Modul, und `modules.json` bleibt unverändert, sodass sich ein Modul ausschalten lässt, das den Start abstürzen lässt (siehe [Module](./modules#abgesicherter-modus)). Compose reicht den Wert aus `.env` weiter. |
+| `VEREINSHAFEN_SAFE_MODE` | Optional. Leer, `0` oder `1`; alles andere hält den Start mit einer Meldung an. Mit `1` startet die Anwendung nur mit den Kernmodulen (ohne kopierte Module), und `modules.json` bleibt unverändert, sodass sich ein Modul ausschalten lässt, das den Start abstürzen lässt (siehe [Module](./modules#abgesicherter-modus)). Compose reicht den Wert aus `.env` weiter. |
 | `APP_SHARE_DIR` | Das Image setzt sie auf `/app/var/share`; ändere sie nicht. Enthält die Sitzungen und die Zähler der Anmeldesperre, sodass sie ein Leeren des Caches überstehen, aber enden, wenn der Container neu erstellt wird (dann müssen sich alle neu anmelden). Ohne sie wird das Cache-Verzeichnis verwendet. |
 
 ## Anmeldesperre

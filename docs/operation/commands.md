@@ -18,7 +18,10 @@ Container mit der zugehörigen Meldung an.
 Für die Module legt er das Modulverzeichnis an, nimmt neue Ordner auf
 (ausgeschaltet), weist ungültige mit dem Grund ab, markiert fehlende, führt
 die Migrationen jedes Moduls aus, auch eines ausgeschalteten, und prüft die
-eingeschalteten Module. Ein Modul, das die Prüfung nicht besteht, wird
+eingeschalteten Module. Die Kernmodule (Ordner `core-modules/`, siehe
+[Module](./modules#kernmodule)) nimmt er immer eingeschaltet auf und
+migriert sie zuerst. Läuft ein Kernmodul nicht, endet das Update mit einem
+Fehler und der Meldung, die es nennt; in Docker hält dann der Container an. Ein Modul, das die Prüfung nicht besteht, wird
 „Fehlerhaft“ und ausgeschaltet; das Update endet trotzdem erfolgreich, und
 die Ausgabe nennt das Modul mit dem Grund. Eine Modul-Id besteht aus
 Kleinbuchstaben, Ziffern und einzelnen Unterstrichen, endet nicht mit einem
@@ -79,7 +82,8 @@ Modul daher ein, bevor du eine Nachricht erneut versuchst.
 
 ## vereinshafen:module:list
 
-Listet die Module mit Id, Paket, Version, Zustand und Meldung:
+Listet die kopierten Module mit Id, Paket, Version, Zustand und Meldung; die
+Kernmodule stehen nicht darin:
 
 ```sh
 docker compose exec app php bin/console vereinshafen:module:list
@@ -90,7 +94,9 @@ docker compose exec app php bin/console vereinshafen:module:list
 Schaltet ein Modul ein: Startprüfung, Migrationen, Zustand. Es endet mit
 einem Fehler und einer Meldung, wenn das Modul fehlerhaft ist, fehlt oder
 ein anderes Modul zuerst eingeschaltet, übernommen oder repariert werden
-muss; dann bleibt es aus.
+muss; dann bleibt es aus. Mit der Id eines Kernmoduls (`members`,
+`mass_mail`) endet er mit der Meldung, dass es zur Anwendung gehört und immer
+eingeschaltet ist; nichts ändert sich.
 
 ```sh
 docker compose exec app php bin/console vereinshafen:module:enable example
@@ -98,14 +104,15 @@ docker compose exec app php bin/console vereinshafen:module:enable example
 
 ## vereinshafen:module:disable
 
-Schaltet ein Modul aus. Seine Daten bleiben erhalten.
+Schaltet ein Modul aus. Seine Daten bleiben erhalten. Auch hier lehnt er ein
+Kernmodul ab.
 
 ```sh
 docker compose exec app php bin/console vereinshafen:module:disable example
 ```
 
-Die drei Modulbefehle und `vereinshafen:update` starten ohne Module; ein
-Modul, das den Start abstürzt, sperrt sie also nicht aus.
+Die drei Modulbefehle und `vereinshafen:update` starten ohne Module, auch
+ohne Kernmodule; ein Modul, das den Start abstürzt, sperrt sie also nicht aus.
 
 ::: tip Neue Ordner
 Die Befehle kennen einen neu kopierten Modulordner erst, nachdem die

@@ -38,6 +38,16 @@ das Cache-Verzeichnis, das ein Leeren des Caches ebenfalls leert.
 | Build | `docker compose -f compose.tools.yaml run --rm php sh -c "composer validate --strict && bin/console lint:container"` |
 | Dokumentation | `docker compose -f compose.tools.yaml run --rm node npm run build` |
 
+Die Tests des Kerns laufen ohne Kernmodule (`TestKernel`, `KERNEL_CLASS` in
+`.env.test`). Ein Test eines Moduls erbt von `ModuleTestCase`;
+`MembersTestCase` installiert `members` und meldet die Administration an.
+`ModuleTestCase::setPackages()` und `install()` verknüpfen ein Modul aus
+`core-modules/` in `<Datenverzeichnis>/delivered/`, jedes andere (auch
+`example` aus `example-module/` und die Fixtures unter `tests/Fixtures/`) in
+`<Datenverzeichnis>/modules/`. Hilfen wie `storeMember()`, `period()`
+(eine Mitgliedschaft für `MemberInput`) und `storeField(..., required: true)`
+stehen in `MembersTestCase`.
+
 Dieselben Prüfungen laufen auf GitHub bei jedem Push auf `main` und auf
 einen Meilenstein-Branch sowie bei jedem Pull Request.
 
@@ -55,8 +65,8 @@ Bisher gibt es:
   Doctrine-Migrationen des Kerns aus `migrations/` und die der Module aus.
   `bin/console vereinshafen:update` ruft ihn auf, und der Container führt
   das bei jedem Start aus.
-- **Module** (`Module\`): Ein Modul ist ein Ordner, mitgeliefert in
-  `modules/` der Anwendung oder kopiert nach `<Datenverzeichnis>/modules/`.
+- **Module** (`Module\`): Ein Modul ist ein Ordner, ein Kernmodul in
+  `core-modules/` der Anwendung oder kopiert nach `<Datenverzeichnis>/modules/`.
   `Module\ModuleManager` schaltet es ein und aus, `Module\ModuleIntake` und
   `Module\ModuleUpdater` nehmen die Ordner auf, `Module\ModuleStartCheck`
   prüft ein Modul in einem eigenen PHP-Prozess, bevor es läuft. Der Zustand
@@ -94,7 +104,13 @@ Bisher gibt es:
   Erweiterungspunkte weiter unten; dazu **Tabellen** (`Spreadsheet\`),
   **Beträge** (`Money\`) und **Kalendertage** (`Calendar\`), siehe die
   Abschnitte „Beträge und Kalendertage“ und „Tabellen schreiben“.
-- **Mitglieder** (`modules/members`): das erste mitgelieferte Modul, siehe
+- **Kernmodule** (`core-modules/`): `members` und `mass_mail` gehören zur
+  Anwendung. Der Kern erzwingt sie als eingeschaltet, an der einen Stelle,
+  die den wirksamen Zustand berechnet (`CoreModules`); weder Liste noch
+  Befehle schalten sie, und der abgesicherte Modus lädt sie. Ein Kernmodul,
+  das nicht läuft, bricht `vereinshafen:update` ab. Ein Modul braucht sie
+  wie jedes andere über `requires()`.
+- **Mitglieder** (`core-modules/members`): das erste Kernmodul, siehe
   „Das Mitgliedermodul als Schnittstelle“.
 - **Layouts, Komponenten und Übersetzungen** (`templates/`,
   `translations/`).
@@ -313,7 +329,8 @@ Das Skript fügt `E2E_ADMIN_USER` und `E2E_ADMIN_PASSWORD` zu
 `.env.test.local` hinzu, wenn sie fehlen, und entfernt danach die
 Test-Volumes.
 
-Vor den Tests kopiert das Skript das Beispielmodul (mit seinem eigenen
+Vor den Tests kopiert das Skript das Beispielmodul (der Ordner
+`example-module/`, mit seinem eigenen
 Stylesheet `assets/styles.css`) mit `docker compose cp` in den laufenden Container; weder ein
 Befehl noch ein Neustart ist nötig. `MOD_10` ersetzt den Container und
 prüft, dass das kopierte Modul wieder läuft; `--grep MOD_10` führt deshalb
@@ -428,7 +445,8 @@ final class AreaList implements ListProviderInterface
   `exportKey` (siehe unten).
 - `Column`: `name` (im Sortierparameter verwendet), `labelKey`, `field` (ein
   DQL-Ausdruck wie `a.name`), optional `property` (Pfad am Zeilenobjekt,
-  Standard der Name), `searchable`, `sortable` und `template` (ein
+  Standard der Name), `searchable`, `sortable`, `sortField` (ein DQL-Ausdruck für die Reihenfolge und
+  für „leer zuletzt“, Standard `field`) und `template` (ein
   Twig-Template für die Zelle, das `row` und `value` erhält). Weitere
   Parameter: `listed: false` (nur im Export, nicht auf der Seite), `exported:
   false` (nicht im Export), `label` (ein fertiger Titel statt des
@@ -474,7 +492,7 @@ bekommt `exported: false`.
 
 ## Das Mitgliedermodul als Schnittstelle
 
-`modules/members` (Id `members`, mitgeliefert, zunächst ausgeschaltet) ist das
+`core-modules/members` (Id `members`, Kernmodul: immer eingeschaltet) ist das
 erste Modul, auf dem andere aufbauen. Wer es nutzt, nennt `members` in
 `requires()` oder `optional()` (siehe „Optionale Module“ in [Module
 bauen](./modules#optionale-module)). Seine Rechte sind `members.read` und
@@ -492,7 +510,9 @@ brauchen `members.write`.
   `MemberView` ist
   schreibgeschützt und hat `id`, `firstName`, `lastName`, `nickname`,
   `street`, `postalCode`, `city`, `country` (Zeichencode), `email`,
-  `joinedOn`, `leftOn` (Kalendertage), `hasLeft`, `status` und `rank` (Namen)
+  `joinedOn`, `leftOn` (Kalendertage, die der neuesten Mitgliedschaft),
+  `hasLeft`, `periods` (Liste von `MembershipPeriod` mit `joinedOn` und
+  `leftOn`, die älteste zuerst), `status` und `rank` (Namen)
   sowie `custom`, die eigenen Felder nach Schlüssel in PHP-Typen (Text,
   Auswahl `string`, Ja/Nein `bool`, Datum `DateTimeImmutable`, Zahl als
   Dezimaltext, `null` ohne Wert).
@@ -507,7 +527,9 @@ brauchen `members.write`.
 - **`MemberType`** ist das Formular eines Mitglieds, erweiterbar mit einer
   `AbstractTypeExtension` (siehe „Formularerweiterungen“). Die Felder heißen
   `first_name`, `last_name`, `nickname`, `email`, `street`, `postal_code`,
-  `city`, `country`, `status`, `rank`, `joined_on`, `left_on`; die eigenen
+  `city`, `country`, `status`, `rank`, `periods`; `periods` ist eine
+  Collection (`periods[0][joined_on]`, `periods[0][left_on]`) mit einer leeren
+  Zeile am Ende, die beim Speichern übergangen wird; die eigenen
   Felder liegen im nicht abgebildeten Unterformular `custom` (je ein Kind
   `f<Feld-Id>`), daneben kann eine Erweiterung eigene Felder anfügen. Die Option `member_id`
   (`int|null`) trägt die Id des Mitglieds, beim Anlegen `null`; so lädt eine

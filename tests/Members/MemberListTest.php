@@ -2,8 +2,7 @@
 
 namespace Vereinshafen\Core\Tests\Members;
 
-use DateTimeImmutable;
-use DateTimeZone;
+use DateTimeInterface;
 use OpenSpout\Common\Entity\Row;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -15,6 +14,9 @@ use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\MembersTestCase;
 use Vereinshafen\Core\Tests\Support\SpreadsheetFile;
 use Vereinshafen\Members\Field\FieldType;
+use Vereinshafen\Members\Member\Member;
+use Vereinshafen\Members\Member\MemberInput;
+use Vereinshafen\Members\Member\MemberService;
 
 final class MemberListTest extends MembersTestCase
 {
@@ -43,11 +45,27 @@ final class MemberListTest extends MembersTestCase
         // A member without a value for the yes/no field counts as "Nein".
         foreach (['Beruf', 'Vereinsschlüssel'] as $label) {
             $sort = self::sortName($label, $page);
-            self::assertNotNull($sort, sprintf('The list is not sortable by "%s".', $label));
             self::assertRows(['Brandt', 'Ankerberg'], $this->list(['sort' => $sort]));
             self::assertRows(['Ankerberg', 'Brandt'], $this->list(['sort' => '-' . $sort]));
         }
-        self::assertNull(self::sortName('Bootslänge', $page), 'The list offers sorting by a number field.');
+    }
+
+    #[Test]
+    public function MEM_12_NumberFieldSortsAsNumbers(): void
+    {
+        $length = (int) self::storeField('laenge', 'Bootslänge', FieldType::Number)->getId();
+        foreach (['Ankerberg' => '10', 'Brandt' => '9', 'Claasen' => null, 'Dahl' => '-5.5', 'Ewald' => '2.45'] as $lastName => $value) {
+            self::storeMember(self::input('Svea', $lastName), $value === null ? [] : [$length => $value]);
+        }
+
+        $sort = self::sortName('Bootslänge', $this->list());
+        self::assertRows(['Dahl', 'Ewald', 'Brandt', 'Ankerberg', 'Claasen'], $this->list(['sort' => $sort]));
+        self::assertRows(['Ankerberg', 'Brandt', 'Ewald', 'Dahl', 'Claasen'], $this->list(['sort' => '-' . $sort]));
+
+        $member = self::stored(Member::class, ['lastName' => 'Brandt']);
+        self::service(MemberService::class)->update($member, MemberInput::of($member), [$length => '11']);
+        self::assertRows(['Dahl', 'Ewald', 'Ankerberg', 'Brandt', 'Claasen'], $this->list(['sort' => $sort]));
+        self::assertRows(['Brandt', 'Ankerberg', 'Ewald', 'Dahl', 'Claasen'], $this->list(['sort' => '-' . $sort]));
     }
 
     #[Test]
@@ -90,7 +108,7 @@ final class MemberListTest extends MembersTestCase
         self::storeMember(self::input('Piet', 'Brandt', $active, $captain));
         self::storeMember(self::input('Merle', 'Claasen', $passive, $mate));
         $left = self::input('Jonte', 'Dahl', $active, $captain);
-        $left->leftOn = self::today()->modify('-1 year');
+        $left->periods = [self::period('-3 years', '-1 year')];
         self::storeMember($left);
         $activeId = (string) $active->getId();
         $mateId = (string) $mate->getId();
@@ -129,6 +147,11 @@ final class MemberListTest extends MembersTestCase
         $svea->postalCode = '01010';
         $svea->city = 'Wien';
         $svea->country = 'AT';
+        $svea->periods = [
+            self::period('2010-03-01', '2015-12-31'),
+            self::period('2018-01-01', '2020-06-30'),
+            self::period('2022-05-01', '+1 year'),
+        ];
         self::storeMember($svea, [$job => 'Segelmacherin', $allergies => 'Haselnuss']);
         self::storeMember(self::input('Piet', 'Brandt', $active));
         self::storeMember(self::input('Merle', 'Claasen', $passive));
@@ -147,10 +170,19 @@ final class MemberListTest extends MembersTestCase
             self::assertContains($value, $first);
         }
         self::assertContains('Brandt', $second);
-        foreach (['Beruf' => 'Segelmacherin', 'Allergien' => 'Haselnuss'] as $label => $value) {
+        $columns = [
+            'Beruf' => 'Segelmacherin',
+            'Allergien' => 'Haselnuss',
+            'Eintritt' => '01.05.2022',
+            'Austritt' => Member::today()->modify('+1 year')->format('d.m.Y'),
+            'Frühere Mitgliedschaften' => '01.03.2010–31.12.2015; 01.01.2018–30.06.2020',
+        ];
+        foreach ($columns as $label => $value) {
             $column = array_search($label, $header, true);
             self::assertIsInt($column, sprintf('The file has no column "%s".', $label));
-            self::assertSame([$value, ''], [$first[$column], $second[$column]]);
+            // A date may be a date cell or a text.
+            $written = $first[$column] instanceof DateTimeInterface ? $first[$column]->format('d.m.Y') : $first[$column];
+            self::assertSame([$value, ''], [$written, $second[$column]], $label);
         }
     }
 
@@ -158,10 +190,10 @@ final class MemberListTest extends MembersTestCase
     public function MEM_07_WhoLeftStays(): void
     {
         $active = self::storeStatus('Aktiv');
-        $yesterday = self::today()->modify('-1 day');
-        foreach (['Ankerberg' => $yesterday, 'Brandt' => self::today(), 'Claasen' => null] as $lastName => $leftOn) {
+        $yesterday = Member::today()->modify('-1 day');
+        foreach (['Ankerberg' => '-1 day', 'Brandt' => 'today', 'Claasen' => null] as $lastName => $leftOn) {
             $input = self::input('Svea', $lastName, $active);
-            $input->leftOn = $leftOn;
+            $input->periods = [self::period('-1 year', $leftOn)];
             self::storeMember($input);
         }
 
@@ -177,6 +209,40 @@ final class MemberListTest extends MembersTestCase
         self::assertRows(['Brandt', 'Claasen'], $this->list(['filters' => ['status' => (string) $active->getId()]]));
     }
 
+    #[Test]
+    public function MEM_09_LatestPeriodCounts(): void
+    {
+        $active = self::storeStatus('Aktiv');
+        // The latest period comes first, so the order of storing cannot stand in for that of the dates.
+        $members = [
+            'Ankerberg' => [self::period('2021-05-01'), self::period('2010-03-01', '2015-12-31')],
+            'Brandt' => [self::period('2020-02-01', '-1 day'), self::period('2012-01-01', '2016-06-30')],
+            'Claasen' => [],
+            'Dahl' => [self::period('2018-04-01')],
+        ];
+        foreach ($members as $lastName => $periods) {
+            $input = self::input('Svea', $lastName, $active);
+            $input->periods = $periods;
+            self::storeMember($input);
+        }
+
+        $page = $this->list();
+        self::assertRows(['Ankerberg', 'Brandt', 'Claasen', 'Dahl'], $page);
+        $rows = $page->filter('[data-list-row]');
+        self::assertSame('01.05.2021', $rows->eq(0)->filter('td[data-label="Eintritt"]')->text());
+        foreach ([0 => false, 1 => true, 2 => false, 3 => false] as $row => $marked) {
+            self::assertSame($marked, str_contains($rows->eq($row)->text(), 'Ausgetreten'), $rows->eq($row)->text());
+        }
+        self::assertStringContainsString('4 Mitglieder, davon 1 ausgetreten', $page->filter('#content')->text());
+
+        self::assertRows(['Brandt'], $this->list(['filters' => ['status' => 'left']]));
+        self::assertRows(['Ankerberg', 'Claasen', 'Dahl'], $this->list(['filters' => ['status' => (string) $active->getId()]]));
+
+        $sort = self::sortName('Eintritt', $page);
+        self::assertRows(['Dahl', 'Brandt', 'Ankerberg', 'Claasen'], $this->list(['sort' => $sort]));
+        self::assertRows(['Ankerberg', 'Brandt', 'Dahl', 'Claasen'], $this->list(['sort' => '-' . $sort]));
+    }
+
     /** @param array<string, mixed> $query */
     private function list(array $query = []): Crawler
     {
@@ -186,18 +252,14 @@ final class MemberListTest extends MembersTestCase
         return $page;
     }
 
-    /** The name by which the list sorts the column with this heading; null if it is not sortable. */
-    private static function sortName(string $label, Crawler $page): ?string
+    /** The name by which the list sorts the column with this heading. */
+    private static function sortName(string $label, Crawler $page): string
     {
         $heading = $page->filter('[data-list] thead th')->reduce(static fn(Crawler $cell): bool => $cell->text() === $label);
         self::assertCount(1, $heading, sprintf('The list has not exactly one column "%s".', $label));
         $button = $heading->filter('[data-sort]');
+        self::assertCount(1, $button, sprintf('The list is not sortable by "%s".', $label));
 
-        return $button->count() === 0 ? null : $button->attr('data-sort');
-    }
-
-    private static function today(): DateTimeImmutable
-    {
-        return new DateTimeImmutable('today', new DateTimeZone('Europe/Berlin'));
+        return (string) $button->attr('data-sort');
     }
 }

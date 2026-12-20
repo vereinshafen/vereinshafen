@@ -31,6 +31,192 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 A core module folder without a usable composer.json is also listed as not used
+
+- Type: decision
+- Phase: phase 12
+- What: After a failed update without Docker the module page shows such a folder as "Nicht verwendet" with the reason.
+- Why: It tells the operator why the update stopped; in a healthy installation there is none.
+- Cost of change: low
+
+## 2026-12-20 The update names the broken core module by trying them one by one
+
+- Type: decision
+- Phase: phase 12
+- What: When the core modules together do not start, the update tries each with the core modules it needs, in the internal module process; there is no setting or environment variable that leaves a core module out.
+- Why: The message of the start check often names no module.
+- Cost of change: low
+
+## 2026-12-20 Saving a member writes all membership periods anew
+
+- Type: decision
+- Phase: phase 12
+- What: The stored periods are replaced on every save, so the id of a period changes.
+- Why: Nothing refers to a period by its id.
+- Cost of change: low
+
+## 2026-12-20 The blank period row is ignored when saving
+
+- Type: decision
+- Phase: phase 12
+- What: The form keeps its empty period row after a refused save; it is skipped when the member is saved.
+- Why: Removing it in the form would take the row away after a refused save.
+- Cost of change: low
+
+## 2026-12-20 Tests of the core run without core modules
+
+- Type: decision
+- Phase: phase 12
+- What: The test kernel loads no core module unless a test installs one; DOC_01 therefore does not see commands a core module brings (none so far).
+- Why: Every core test would otherwise need the tables of members and mass mail.
+- Cost of change: low
+
+## 2026-12-20 The code keeps the name "delivered" for core modules
+
+- Type: decision
+- Phase: phase 12
+- What: `InstalledModule::$delivered` and its relatives are not renamed.
+- Why: Renaming adds nothing.
+- Cost of change: low
+
+## 2026-12-20 DOC-06 gets its test in phase 14
+
+- Type: decision
+- Phase: phase 12
+- What: No test row for DOC-06 in phase 12.
+- Why: What it describes is built in phase 14.
+- Cost of change: low
+
+## 2026-12-20 The member form shows a row per membership period
+
+- Type: assumption
+- Phase: phase 12
+- What: Every period is a row with joining and leaving date, with one empty row below; filling the empty row is how a member joins again.
+- Why: Works without JavaScript.
+- Cost of change: low
+
+## 2026-12-20 Emptying both dates of a row removes the period
+
+- Type: assumption
+- Phase: phase 12
+- What: Saving a row with both dates emptied removes that period, without a question first.
+- Why: A typing mistake has to be correctable.
+- Cost of change: low
+
+## 2026-12-20 Every membership period needs a joining date
+
+- Type: assumption
+- Phase: phase 12
+- What: A leaving date without a joining date is refused at the field.
+- Why: A period without a start cannot be ordered.
+- Cost of change: low
+
+## 2026-12-20 Membership periods do not overlap
+
+- Type: assumption
+- Phase: phase 12
+- What: A period starts at the earliest on the day after the last leaving date, and only the latest one may have no leaving date; otherwise the form says so at the field and saves nothing.
+- Why: A member belongs to the club once at a time.
+- Cost of change: low
+
+## 2026-12-20 The page of a member shows all periods, the newest first
+
+- Type: assumption
+- Phase: phase 12
+- What: The member's page lists every period, the latest on top.
+- Why: The current membership matters most.
+- Cost of change: low
+
+## 2026-12-20 The member list uses the latest period
+
+- Type: assumption
+- Phase: phase 12
+- What: The list shows and sorts by the joining date of the latest period, and the mark "Ausgetreten zum ..." uses its leaving date.
+- Why: One row per member stays readable.
+- Cost of change: low
+
+## 2026-12-20 The exported table gets a column for earlier memberships
+
+- Type: assumption
+- Phase: phase 12
+- What: "Eintritt" and "Austritt" hold the latest period, and "Frühere Mitgliedschaften" the earlier ones as text.
+- Why: The export stays one row per member and loses nothing.
+- Cost of change: low
+
+## 2026-12-20 The hint about an equal member appears after saving
+
+- Type: assumption
+- Phase: phase 12
+- What: A yellow message on the member's page says whether the name or the address is the same, and names the other members for an address; it appears at every save while the match exists and cannot be switched off.
+- Why: The user wants a hint and no blocker.
+- Cost of change: low
+
+## 2026-12-20 What counts as an equal name or address
+
+- Type: assumption
+- Phase: phase 12
+- What: First and last name must both be equal, upper and lower case do not matter, and members who left count too.
+- Why: A returning member is the likeliest duplicate.
+- Cost of change: low
+- Replaces: 2026-12-20 Two members may share name or e-mail address
+
+## 2026-12-20 Required custom fields are marked
+
+- Type: assumption
+- Phase: phase 12
+- What: A required field has a star in the member form, and the list of custom fields shows which ones are required.
+- Why: Same marking as the name.
+- Cost of change: low
+
+## 2026-12-20 A field that becomes required leaves existing members as they are
+
+- Type: assumption
+- Phase: phase 12
+- What: The form asks for the missing value the next time such a member is edited.
+- Why: Nobody has to fill all members at once.
+- Cost of change: low
+
+## 2026-12-20 What counts as filled in a required field
+
+- Type: assumption
+- Phase: phase 12
+- What: A yes/no field is never missing, 0 counts as a number, and a text of blanks only does not count.
+- Why: Not ticked already means "Nein".
+- Cost of change: low
+
+## 2026-12-20 Switching a core module is refused with a message
+
+- Type: assumption
+- Phase: phase 12
+- What: A command or a direct call that switches a core module says that it belongs to the application and is always on, and changes nothing.
+- Why: The operator learns why nothing happens.
+- Cost of change: low
+
+## 2026-12-20 A broken core module stops the update
+
+- Type: assumption
+- Phase: phase 12
+- What: If a core module does not start or its tables cannot be created, the update ends with a message and the application does not start in Docker; a faulty copied module is still only switched off.
+- Why: The application is not usable without its core modules.
+- Cost of change: low
+
+## 2026-12-20 The module page of a fresh installation is empty
+
+- Type: assumption
+- Phase: phase 12
+- What: It shows its existing notice, and a copied module that needs a core module still names it under "Braucht".
+- Why: Core modules are not listed.
+- Cost of change: low
+
+## 2026-12-20 The module commands start without any module
+
+- Type: decision
+- Phase: phase 12
+- What: The module commands treat all registered modules, core modules included, as switched off and do not look at their classes, except for the manifest of a core module that is not stored yet; safe mode does so for every module but the core modules, and a candidate set of the start check wins over safe mode.
+- Why: The commands are the way out when a module crashes the start, and the start check must also work in safe mode.
+- Cost of change: low
+- Replaces: 2026-12-20 A start without modules ignores every module entry
+
 ## 2026-12-20 The remembered folder is the name in the modules directory
 
 - Type: decision
@@ -597,14 +783,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Clubs often enter members with incomplete data.
 - Cost of change: low
 
-## 2026-12-20 Two members may share name or e-mail address
-
-- Type: assumption
-- Phase: phase 05
-- What: Two members may have the same name or the same e-mail address, and nothing warns about it.
-- Why: Families often share an address.
-- Cost of change: low
-
 ## 2026-12-20 The member module starts empty
 
 - Type: assumption
@@ -1156,14 +1334,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 03
 - What: Cache and build directory are `var/cache/<env>-<hash>` over the application version and the modules and packages of `modules.json`.
 - Why: A switch takes effect with the next request, and the start check can prepare the directory beforehand.
-- Cost of change: low
-
-## 2026-12-20 A start without modules ignores every module entry
-
-- Type: decision
-- Phase: phase 03
-- What: Safe mode and the module commands treat all registered modules as switched off and do not look at their classes; a candidate set of the start check wins over safe mode.
-- Why: Both are the way out when a module crashes the start, and the start check must also work in safe mode.
 - Cost of change: low
 
 ## 2026-12-20 Preloading uses only the newest container

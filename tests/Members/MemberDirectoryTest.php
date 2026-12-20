@@ -2,13 +2,15 @@
 
 namespace Vereinshafen\Core\Tests\Members;
 
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Tests\Support\MembersTestCase;
-use Vereinshafen\Members\Member\Member;
 use Vereinshafen\Members\Member\MemberDirectory;
 use Vereinshafen\Members\Member\MemberFilter;
+use Vereinshafen\Members\Member\MembershipPeriod;
 use Vereinshafen\Members\Member\MemberView;
+use Vereinshafen\Members\Member\PeriodInput;
 
 final class MemberDirectoryTest extends MembersTestCase
 {
@@ -48,9 +50,9 @@ final class MemberDirectoryTest extends MembersTestCase
         $youth = self::storeRank('Jugend');
 
         $left = self::input('Emil', 'Ehlers', $active, $full);
-        $left->leftOn = Member::today()->modify('-1 day');
+        $left->periods = [self::period('-1 year', '-1 day')];
         $leavesToday = self::input('Dora', 'Dorn');
-        $leavesToday->leftOn = Member::today();
+        $leavesToday->periods = [self::period('-1 year', 'today')];
         $withNickname = self::input('Cora', 'Carstens', $passive, $full);
         $withNickname->nickname = 'Lotse';
         $withEmail = self::input('Anna', 'Ankerberg', $active, $full);
@@ -73,5 +75,36 @@ final class MemberDirectoryTest extends MembersTestCase
         );
 
         self::assertSame($expected, array_map(static fn(MemberView $member): string => $member->firstName, $found));
+    }
+
+    /**
+     * The periods as they are stored, the latest first, so the order of
+     * storing cannot stand in for that of the dates.
+     *
+     * @return iterable<string, array{list<array{string, string|null}>, bool}>
+     */
+    public static function histories(): iterable
+    {
+        yield 'joined again' => [[['2021-05-01', null], ['2010-03-01', '2015-12-31']], false];
+        yield 'ended yesterday' => [[['2020-02-01', '-1 day'], ['2012-01-01', '2016-06-30']], true];
+        yield 'ends today' => [[['2018-04-01', 'today']], false];
+        yield 'without a period' => [[], false];
+    }
+
+    /** @param list<array{string, string|null}> $periods */
+    #[Test]
+    #[DataProvider('histories')]
+    public function MEM_09_ViewCarriesThePeriods(array $periods, bool $hasLeft): void
+    {
+        $input = self::input('Anna', 'Ankerberg');
+        $input->periods = array_map(static fn(array $period): PeriodInput => self::period(...$period), $periods);
+        $id = (int) self::storeMember($input)->getId();
+
+        $day = static fn(?DateTimeImmutable $date): ?string => $date?->format('Y-m-d');
+        $stored = array_map(static fn(PeriodInput $period): array => [$day($period->joinedOn), $day($period->leftOn)], $input->periods);
+        $view = self::service(MemberDirectory::class)->get($id);
+        self::assertSame(array_reverse($stored), array_map(static fn(MembershipPeriod $period): array => [$day($period->joinedOn), $day($period->leftOn)], $view->periods));
+        self::assertSame($stored[0] ?? [null, null], [$day($view->joinedOn), $day($view->leftOn)]);
+        self::assertSame($hasLeft, $view->hasLeft);
     }
 }

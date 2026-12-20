@@ -3,11 +3,16 @@
 namespace Vereinshafen\Core\Tests\Module;
 
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Vereinshafen\Core\Module\InstalledModule;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
@@ -82,7 +87,7 @@ final class ModulePagesTest extends ModuleTestCase
     public function MOD_11_UnusedCopyIsShown(): void
     {
         $delivered = self::writePackage('gamma', delivered: true);
-        self::writeState((new ModuleState())->with(self::entry($delivered, false)));
+        self::writeState((new ModuleState())->with(self::entry($delivered)));
         (new Filesystem())->mirror($delivered->path, self::dataDir() . '/modules/copied');
         $client = self::createClient();
         AdminFixture::logIn($client);
@@ -94,9 +99,34 @@ final class ModulePagesTest extends ModuleTestCase
         $text = $page->filter('body')->text();
         self::assertStringContainsString('modules/copied', $text);
         self::assertStringContainsString($reason, $text);
-        // The only switch is the one of the delivered module.
-        self::assertCount(1, self::module($page, 'gamma')->filter('input[type="checkbox"]'));
-        self::assertCount(1, $page->filter('input[type="checkbox"]'));
+        self::assertCount(0, $page->filter('input[type="checkbox"]'), 'The page has a switch for the copy or the core module.');
+    }
+
+    /** @return iterable<string, array{string, bool}> the address and how the module is stored, so that switching would change it */
+    public static function switchAddresses(): iterable
+    {
+        yield 'disable' => ['/system/modules/alpha/disable', true];
+        yield 'enable' => ['/system/modules/alpha/enable', false];
+    }
+
+    #[Test]
+    #[SkipDatabaseRollback]
+    #[DataProvider('switchAddresses')]
+    public function MOD_17_DirectCallIsRefused(string $address, bool $stored): void
+    {
+        $folder = self::dataDir() . '/delivered/alpha';
+        (new Filesystem())->symlink(dirname(__DIR__) . '/Fixtures/modules/alpha', $folder);
+        self::writeState((new ModuleState())->with(self::entry(InstalledModule::fromFolder($folder, true), $stored)));
+        $client = self::createClient();
+        AdminFixture::logIn($client);
+        $token = self::token($client, 'module-switch-alpha');
+        $stateJson = (new Filesystem())->readFile(self::dataDir() . '/modules.json');
+
+        $client->request('POST', $address, ['_token' => $token]);
+
+        self::assertResponseRedirects('/system/modules');
+        self::assertSame($stateJson, (new Filesystem())->readFile(self::dataDir() . '/modules.json'), 'The direct call changed modules.json.');
+        self::assertStringContainsString('Alpha gehört zur Anwendung und ist immer eingeschaltet.', $client->followRedirect()->filter('body')->text());
     }
 
     /** Puts a module like alpha, with its page and table, into the modules directory, under another id and namespace. */
@@ -128,6 +158,31 @@ final class ModulePagesTest extends ModuleTestCase
         self::assertCount(1, $module, sprintf('The page does not show the module "%s" once.', $id));
 
         return $module;
+    }
+
+    /** A token of the session of the client; the page has no form for a core module that would carry it. */
+    private static function token(KernelBrowser $client, string $id): string
+    {
+        $client->disableReboot();
+        $value = null;
+        $listener = static function () use ($id, &$value): void {
+            $tokens = self::getContainer()->get(CsrfTokenManagerInterface::class);
+            self::assertInstanceOf(CsrfTokenManagerInterface::class, $tokens);
+            $value ??= $tokens->getToken($id)->getValue();
+        };
+        $dispatcher = self::getContainer()->get(EventDispatcherInterface::class);
+        self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
+        $dispatcher->addListener(KernelEvents::CONTROLLER, $listener);
+        try {
+            $client->request('GET', '/system/modules');
+        } finally {
+            $dispatcher->removeListener(KernelEvents::CONTROLLER, $listener);
+            $client->enableReboot();
+        }
+        self::assertResponseStatusCodeSame(200);
+        self::assertIsString($value);
+
+        return $value;
     }
 
     /** A new client, which sees the modules switched on by now. */

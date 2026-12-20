@@ -10,6 +10,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
+use Vereinshafen\Core\Module\CoreModuleBrokenException;
 use Vereinshafen\Core\Module\ModuleCache;
 use Vereinshafen\Core\Module\ModuleStateFile;
 use Vereinshafen\Core\Module\ModuleUpdater;
@@ -41,7 +42,14 @@ final class UpdateCommand extends Command
         $versions = $this->stateFile->exclusive(fn(): array => $this->runner->migrate('core'));
         $io->writeln($versions === [] ? 'Core schema is up to date.' : 'Core migrations run: ' . implode(', ', $versions));
 
-        foreach ($this->modules->update() as $line) {
+        try {
+            $lines = $this->modules->update();
+        } catch (CoreModuleBrokenException $e) {
+            $io->error($e->getMessage());
+
+            return Command::FAILURE;
+        }
+        foreach ($lines as $line) {
             $io->writeln($line, OutputInterface::OUTPUT_RAW);
         }
 

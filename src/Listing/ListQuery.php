@@ -87,10 +87,11 @@ final class ListQuery
         $effective = $this->sortable($definition, $sort) ? $sort : $definition->defaultSort;
         $column = $definition->column(ltrim($effective, '-'));
         if ($column !== null) {
-            if (preg_match('/^\w+\.\w+$/', $column->field) === 1) {
-                $query->orderBy(sprintf('CASE WHEN %s IS NULL THEN 1 ELSE 0 END', $column->field));
+            $orderField = $column->sortField ?? $column->field;
+            if (preg_match('/^\w+\.\w+$/', $orderField) === 1) {
+                $query->orderBy(sprintf('CASE WHEN %s IS NULL THEN 1 ELSE 0 END', $orderField));
             }
-            $query->addOrderBy($column->field, str_starts_with($effective, '-') ? 'DESC' : 'ASC');
+            $query->addOrderBy($orderField, str_starts_with($effective, '-') ? 'DESC' : 'ASC');
         }
         $query->addOrderBy($root . '.id', 'ASC');
 

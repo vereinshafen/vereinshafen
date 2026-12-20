@@ -7,7 +7,8 @@ parameters:
     paths:
         - bin/console
         - config
-        - modules
+        - core-modules
+        - example-module
         - public
         - src
         - tests
