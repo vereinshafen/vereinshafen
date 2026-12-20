@@ -31,6 +31,22 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 A ZIP without any recognised file is refused
+
+- Type: decision
+- Phase: phase 09
+- What: A ZIP in which no format recognises any entry is refused as not recognised, like a single unrecognised file.
+- Why: There is nothing to preview and no source to report.
+- Cost of change: low
+
+## 2026-12-20 The reasons of an import format are translated in its module's domain
+
+- Type: decision
+- Phase: phase 09
+- What: The translation domain of the unreadable reasons of a format is the module named in its namespace (`finance` for the shipped formats).
+- Why: `FileFormatInterface` has no method for it; a `domain()` method would be the later replacement.
+- Cost of change: low
+
 ## 2026-12-20 The preview checks known, zero, before opening and closed year in that order
 
 - Type: decision
