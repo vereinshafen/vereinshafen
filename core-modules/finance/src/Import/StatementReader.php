@@ -53,7 +53,7 @@ final readonly class StatementReader
                     if (!$isZip) {
                         throw new ImportRefusedException(ImportRefusal::NotRecognised);
                     }
-                    $unreadable[] = new UnreadableEntry(0, 'import.unreadable.not_recognised', file: $name);
+                    $unreadable[] = new UnreadableEntry(0, 'import.unreadable.not_recognised', [], 'finance', $name);
 
                     continue;
                 }
@@ -65,7 +65,7 @@ final readonly class StatementReader
                 try {
                     $statement = $format->parse($file);
                 } catch (UnreadableFileException $exception) {
-                    $unreadable[] = new UnreadableEntry(0, $exception->reason, $exception->parameters, file: $name);
+                    $unreadable[] = new UnreadableEntry(0, $exception->reason, $exception->parameters, $this->domainOf($format), $name);
 
                     continue;
                 }
@@ -78,7 +78,7 @@ final readonly class StatementReader
                 $identifier ??= $stated;
                 array_push($bookings, ...$statement->bookings);
                 foreach ($statement->unreadable as $entry) {
-                    $unreadable[] = $entry->inFile($name);
+                    $unreadable[] = new UnreadableEntry($entry->position, $entry->reason, $entry->parameters, $this->domainOf($format), $name);
                 }
                 if ($statement->closing instanceof StatementBalance) {
                     $key = [$statement->closing->on->format('Y-m-d'), $name, $position];
@@ -111,17 +111,11 @@ final readonly class StatementReader
         return null;
     }
 
-    /** The translation domain of the owner of a format: the module of its namespace, "finance" for the shipped ones. */
+    /** The translation domain of the owner of a format: the module id of its namespace (Vereinshafen\<Name>\ or Vereinshafen\Fixture\<Name>\). */
     private function domainOf(FileFormatInterface $format): string
     {
-        return $format instanceof CamtFormat || $format instanceof PayPalCsvFormat ? 'finance' : $this->moduleDomain($format);
-    }
-
-    private function moduleDomain(FileFormatInterface $format): string
-    {
         $parts = explode('\\', $format::class);
-        // Vereinshafen\Fixture\ImportFormat\X -> import_format; Vereinshafen\Module\Name\X likewise.
-        $segment = $parts[count($parts) - 2] ?? 'finance';
+        $segment = ($parts[1] ?? '') === 'Fixture' ? ($parts[2] ?? 'Finance') : ($parts[1] ?? 'Finance');
 
         return strtolower((string) preg_replace('/(?<!^)[A-Z]/', '_$0', $segment));
     }
