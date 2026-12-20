@@ -16,3 +16,7 @@ services:
             - '../src/Year/{ClosedYear,YearGuard,YearRow,YearRefusal,YearRefusedException}.php'
             - '../src/Log/{LogAction,LogEntry,LogRow}.php'
             - '../src/Booking/BookingHint.php'
+
+    # Read by the tests directly; the statement reader takes it from the tagged iterator.
+    Vereinshafen\Finance\Import\CamtFormat:
+        public: true

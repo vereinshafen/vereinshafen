@@ -45,7 +45,7 @@
             <CdtDbtInd>CRDT</CdtDbtInd>
             <RltdPties>
               <Dbtr><Pty><Nm>Erika Musterfrau</Nm></Pty></Dbtr>
-              <DbtrAcct><Id><IBAN>DE02120260000000202051</IBAN></Id></DbtrAcct>
+              <DbtrAcct><Id><IBAN>DE02120300000000202051</IBAN></Id></DbtrAcct>
               <Cdtr><Pty><Nm>Beispielverein e.V.</Nm></Pty></Cdtr>
               <CdtrAcct><Id><IBAN>DE89370400440532013000</IBAN></Id></CdtrAcct>
             </RltdPties>
