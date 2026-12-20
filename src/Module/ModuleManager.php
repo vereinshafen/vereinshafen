@@ -25,11 +25,15 @@ final class ModuleManager
     {
         $state = $this->stateFile->read();
         $packages = $this->source->packages($state);
+        $state = CoreModules::forceOn($state, $packages);
         $running = $this->running($state, $packages);
         $waiting = $this->intake->waiting($state);
 
         $statuses = [];
         foreach ($state->modules as $entry) {
+            if ($this->isCore($entry, $packages)) {
+                continue;
+            }
             $statuses[] = $this->status($entry, $state, $packages, $running, in_array($entry->id, $waiting, true));
         }
         foreach ($state->rejected as $package => $why) {
@@ -44,10 +48,11 @@ final class ModuleManager
      * The folder is taken in again, then checked, migrated and (in production, with an assets folder) its assets
      * compiled before the new state is written; a failure of any of them marks the module faulty. A module whose folder is not there is left as it is (condition Missing).
      *
-     * @throws ModuleNotFoundException|ModuleDependencyException
+     * @throws ModuleNotFoundException|ModuleDependencyException|CoreModuleSwitchException
      */
     public function enable(string $id): ModuleStatus
     {
+        $this->refuseCore($id);
         $this->change(function (ModuleState $state) use ($id): ModuleState {
             $before = $state;
             $entry = $this->entry($state, $id);
@@ -64,7 +69,8 @@ final class ModuleManager
                 return $this->failed($state, $entry->inFolder($installed->folder), $e->getMessage());
             }
 
-            $running = $this->running($state, $this->source->packages($state));
+            $packages = $this->source->packages($state);
+            $running = $this->running(CoreModules::forceOn($state, $packages), $packages);
             $blocked = [];
             foreach ($entry->requires as $required) {
                 if (!isset($running[$required])) {
@@ -115,10 +121,11 @@ final class ModuleManager
     /**
      * The directory of the new set is warmed first when it does not exist; if that fails, the module is switched off all the same.
      *
-     * @throws ModuleNotFoundException|ModuleDependencyException
+     * @throws ModuleNotFoundException|ModuleDependencyException|CoreModuleSwitchException
      */
     public function disable(string $id): ModuleStatus
     {
+        $this->refuseCore($id);
         $this->change(function (ModuleState $state) use ($id): ModuleState {
             $entry = $this->entry($state, $id);
             $needing = $this->neededBy($state, $id);
@@ -263,6 +270,24 @@ final class ModuleManager
         }
 
         return $result;
+    }
+
+    /** @param array<string, InstalledModule> $packages */
+    private function isCore(ModuleEntry $entry, array $packages): bool
+    {
+        return ($packages[$entry->package] ?? null)?->delivered === true;
+    }
+
+    /** @throws CoreModuleSwitchException */
+    private function refuseCore(string $id): void
+    {
+        $state = $this->stateFile->read();
+        $packages = $this->source->packages($state);
+        $forced = CoreModules::forceOn($state, $packages);
+        $entry = $forced->modules[$id] ?? null;
+        if ($entry !== null && $this->isCore($entry, $packages)) {
+            throw new CoreModuleSwitchException($this->nameOf($forced, $id));
+        }
     }
 
     /** @param callable(ModuleState): ModuleState $change */

@@ -108,7 +108,7 @@ role:
 module:
     title: Module
     intro: Ausgeschaltete Module zeigen keine Seiten, Menüpunkte oder Rechte.
-    safe_mode: Der abgesicherte Modus ist an. Es laufen keine Module, die Schalter ändern aber ihre Einstellung.
+    safe_mode: Der abgesicherte Modus ist an. Es laufen nur die Module der Anwendung, die Schalter ändern aber ihre Einstellung.
     kind:
         module: Modul
         extension: Erweiterung
@@ -118,6 +118,7 @@ module:
     switch_first: 'Schalte zuerst ein: %names%'
     take_over_first: '%name% wurde nicht eingeschaltet. Übernimm oder repariere zuerst: %names%'
     switch_off_first: 'Schalte zuerst aus: %names%'
+    always_on: '%name% gehört zur Anwendung und ist immer eingeschaltet.'
     switch: '%name% einschalten oder ausschalten'
     switch_on: Einschalten
     switch_off: Ausschalten
