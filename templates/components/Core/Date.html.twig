@@ -1,3 +1,7 @@
-{# A timestamp stored in UTC, shown in Europe/Berlin: <twig:Core:Date :value="createdAt" />. #}
-{% props value %}
+{# A timestamp stored in UTC, shown in Europe/Berlin: <twig:Core:Date :value="createdAt" />. A calendar date without time zone: <twig:Core:Date :value="joinedOn" :calendar="true" />. #}
+{% props value, calendar = false %}
+{% if calendar %}
+<time {{ attributes.defaults({datetime: value|date('Y-m-d', false)}) }}>{{ value|date('d.m.Y', false) }}</time>
+{% else %}
 <time {{ attributes.defaults({datetime: value|date('c', 'UTC')}) }}>{{ value|date('d.m.Y H:i', 'Europe/Berlin') }}</time>
+{% endif %}

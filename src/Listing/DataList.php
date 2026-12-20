@@ -9,6 +9,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
+use Symfony\UX\LiveComponent\Attribute\PreDehydrate;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\LiveComponent\Metadata\UrlMapping;
 
@@ -24,6 +25,10 @@ final class DataList
     #[LiveProp]
     public string $list = '';
 
+    /** @var array<array-key, mixed> filter name => chosen value; checked against the definition on every use */
+    #[LiveProp(writable: true, url: true, modifier: 'modifyFilters')]
+    public array $filters = [];
+
     #[LiveProp(writable: true, url: new UrlMapping(as: 'q'), onUpdated: 'resetPage')]
     public string $search = '';
 
@@ -34,6 +39,8 @@ final class DataList
     public int $page = 1;
 
     private ?ListPage $result = null;
+
+    private ?ListDefinition $definition = null;
 
     public function __construct(
         private readonly ListRegistry $registry,
@@ -46,12 +53,35 @@ final class DataList
     /** @throws AccessDeniedException when the principal may not see the list */
     public function getDefinition(): ListDefinition
     {
+        if ($this->definition !== null) {
+            return $this->definition;
+        }
         $provider = $this->registry->get($this->list);
         if (!$this->authorization->isGranted($provider->access())) {
             throw new AccessDeniedException();
         }
 
-        return $provider->definition();
+        return $this->definition = $provider->definition();
+    }
+
+    /** A change of any filter starts on the first page. */
+    public function modifyFilters(LiveProp $prop): LiveProp
+    {
+        $names = array_map(static fn(ListFilter $filter): string => $filter->name, $this->getDefinition()->filters);
+
+        return $prop->withOnUpdated(array_fill_keys($names, 'resetPage'));
+    }
+
+    /** @return array<string, string> */
+    public function getActiveFilters(): array
+    {
+        return $this->getDefinition()->activeFilters($this->filters);
+    }
+
+    #[PreDehydrate]
+    public function dropEmptyFilters(): void
+    {
+        $this->filters = array_filter($this->filters, static fn(mixed $value): bool => $value !== '');
     }
 
     public function getResult(): ListPage
@@ -59,11 +89,20 @@ final class DataList
         $provider = $this->registry->get($this->list);
         $definition = $this->getDefinition();
 
-        return $this->result ??= $this->query->fetch($definition, $provider->queryBuilder(), $this->search, $this->sort, $this->page);
+        if ($this->result === null) {
+            $this->result = $this->query->fetch($definition, $provider->queryBuilder(), $this->search, $this->sort, $this->page, $this->filters);
+            $definition->loadRows?->__invoke($this->result->rows);
+        }
+
+        return $this->result;
     }
 
     public function value(object $row, Column $column): mixed
     {
+        if ($column->value !== null) {
+            return ($column->value)($row);
+        }
+
         return $this->propertyAccessor->getValue($row, $column->property ?? $column->name);
     }
 

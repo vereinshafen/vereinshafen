@@ -851,3 +851,209 @@ How it was checked: `/system/modules/example/enable` posted to `app` while `cron
 Observed: the next run had the module's service and table, 693 ms for the first run (new cache directory) and about 83 ms afterwards; after switching off the next run no longer had it. A run in progress finishes with the old set.
 
 Consequence: no restart or update of `cron` is needed; this closes the untested point of E22. Only the small example module was measured.
+
+**Common setup of E36 to E41 (2026-12-20)**
+- doctrine/orm 3.8.0, dbal 4.6.0, doctrine-bundle 3.4.2, migrations 3.10.0, PHP 8.5.14, PHPUnit 13.5.4, ICU 76.1.
+- PostgreSQL 19.0: provider libc, `en_US.utf8`, collation version 2.41, the default of `postgres:19`.
+- MariaDB 12.3.4: `utf8mb4_uca1400_ai_ci`, set up as in `ci.yml`.
+- Scratch copy of the repository with a module `modules/members` (entities, one migration). Tests extend `ModuleTestCase` with `#[SkipDatabaseRollback]`, call `self::install(on: ['members'])` and `MigrationRunner::migrate('members')`, and use the real, unchanged `ListQuery`.
+- `DATABASE_URL` was passed with `-e` per database.
+
+
+## E36 Custom fields in the list: a `LEFT JOIN ... WITH` per field works with `ListQuery`, a correlated subquery does not
+
+- Result: confirmed for the join; refuted for the subquery
+- Checked on: 2026-12-20, versions above
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```php
+// Member: #[ORM\OneToMany(targetEntity: FieldValue::class, mappedBy: 'member', indexBy: 'field_id')] Collection $values
+// FieldValue: composite key of two #[ORM\Id] #[ORM\ManyToOne] (member, field)
+$qb = $em->createQueryBuilder()->select('m')->from(Member::class, 'm');
+foreach ($fieldIds as $id) {
+    $qb->leftJoin('m.values', "v$id", 'WITH', "v$id.field = :f$id")->setParameter("f$id", $id);
+}
+new Column('field_3', ..., field: 'v3.value', searchable: true, sortable: true);
+```
+
+Observed, the same on both databases:
+- **Works with correct totals:** parameters or literal ids in `WITH`; also `leftJoin(FieldValue::class, 'v3', 'WITH', 'v3.member = m AND v3.field = 3')` without an association.
+- **Paging:** 60 members, three joins, sorted by a custom field: total 60, 3 pages of 25/25/10 rows, 60 distinct names over the pages. Searching a custom field gave total 23 with 23 rows.
+- **Why it counts correctly:** with `fetchJoinCollection: false` the paginator counts distinct root ids, and each join adds at most one row per member.
+
+| Subquery variant | Outcome |
+|---|---|
+| In `ORDER BY (SELECT ...)` | `QueryException`: `Expected T_IDENTIFIER, got '('` |
+| In `LOWER((SELECT ...)) LIKE` | `QueryException`: `Expected StateFieldPathExpression ... got '('` |
+| `addSelect('(SELECT ...) AS HIDDEN x')`, sort by `x` | works, total correct |
+| The same alias in the search | `QueryException`: `Expected '.' or '(', got 'x'` |
+| `EXISTS(SELECT 1 ... AND LOWER(s.value) LIKE ...)` in `WHERE` | works, but `ListQuery` cannot build it |
+
+Consequence (pitfalls):
+- Use the join. Put integer field ids, never a user-entered key, into the alias.
+- **A join without the `WITH` condition looks right in the total and loses rows.** Total stayed 14, but on PostgreSQL the page showed only 12 members, because the limit counts joined rows.
+- Never `addSelect()` a scalar without `HIDDEN`: rows become arrays and `DataList` breaks.
+- MariaDB allows 61 tables in one query. 60 joins worked; 61 joins gave `DriverException` 1116 `Too many tables`. PostgreSQL accepted 61. Join only fields with `in_list` and cap their number well below 60 (status and rank joins count too).
+- **Showing the values:** reading `$member->values` for 25 rows ran 25 extra SELECTs. One query after the page is loaded replaces them all (1 SELECT, same 46 values): `SELECT m, v FROM Member m LEFT JOIN m.values v WHERE m IN (:rows)`. It fills the collections of the members already loaded. `ListQuery` has no hook for this today; without one, a page costs up to 25 small queries. `indexBy: 'field_id'` gives collections keyed by field id.
+
+## E37 Numbers sort correctly only through an encoded sort key; ISO dates sort as they are
+
+- Result: refuted for plain number text; confirmed for `Y-m-d` dates and the encoded key
+- Checked on: 2026-12-20, versions above
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```php
+// digits only, 22 characters: sign, 15 integer digits, 6 decimals; negative = nines' complement
+function sortNumber(string $n): string {           // canonical input: "-5.25", dot, no grouping
+    $neg = str_starts_with($n, '-');
+    [$i, $f] = array_pad(explode('.', ltrim($n, '-'), 2), 2, '');
+    $d = str_pad($i, 15, '0', STR_PAD_LEFT) . str_pad($f, 6, '0');
+    if ($neg && trim($d, '0') === '') { $neg = false; }       // -0 is 0
+    return $neg ? '0' . strtr($d, '0123456789', '9876543210') : '1' . $d;
+}
+```
+
+Observed:
+- Plain text on PostgreSQL: `0 -0.05 0.05 -10 10 100000 2.45 2.5 -5 -5.25 -5.5 9` (wrong, and MariaDB orders it differently again).
+- Encoded on both: `-10 -5.5 -5.25 -5 -0.05 0 0.05 2.45 2.5 9 10 100000`.
+- 606 numbers (600 random plus the edges up to ±999999999999999.999999) were compared with `bccomp`: 0 out of order on both databases.
+- Dates stored as `Y-m-d` sorted correctly on both.
+- `ORDER BY v.value + 0` works on MariaDB only; PostgreSQL: `42883 operator does not exist: text + integer`. `CAST` in DQL: `Expected known function, got 'CAST'`.
+
+Consequence:
+- **Keep two columns:** `value` (text, canonical, for display and search) and `sort_value` (string 190, nullable, for sorting). With only the encoded form, search breaks: searching `5` in it found 2.5, 2.45 and 0.05 but not -5, -5.25 or -5.5.
+- A list column then has different expressions for search and sort, but `Column` has one `field` for both. Add an optional sort expression to `Column` (extends without breaking), or make only text and choice fields searchable.
+- Use digits only in the key; signs and points are weighed differently by the two collations.
+- Validate the range (at most 15 integer digits, 6 decimals). `str_pad` does not cut, so a longer number would sort wrongly without an error.
+- Editing `value` must always rewrite `sort_value`; do both in one method of the entity.
+
+## E38 Rows without a value: last on PostgreSQL, first on MariaDB; a `CASE` makes them equal
+
+- Result: confirmed (they differ; DQL can fix it)
+- Checked on: 2026-12-20, versions above
+- By: experiment
+- Status: valid
+
+| Sort | PostgreSQL | MariaDB |
+|---|---|---|
+| ascending | NULL last | NULL first |
+| descending | NULL first | NULL last |
+
+The same holds for the nullable date column `left_on`.
+
+What works, with identical order on both:
+
+```php
+// A: empty values always last, both directions (recommended)
+$query->orderBy("CASE WHEN $field IS NULL THEN 1 ELSE 0 END")->addOrderBy($field, $direction)->addOrderBy('m.id');
+// B: one expression, usable as Column::$field today: empty first ascending, last descending
+"CASE WHEN v3.sortValue IS NULL THEN '' ELSE v3.sortValue END"
+```
+
+- A was tested with a text column, with `LOWER(...)` and with the date column `m.leftOn`. Paging stayed correct (25/25/10, 60 distinct).
+- B also works inside `LOWER(...) LIKE`, so one column can be searched and sorted with it. It was tested on text only.
+
+Consequence (pitfalls):
+- Build A into `ListQuery` for every sort. It is one added line, needs no change in modules, and also fixes nullable columns of the core lists.
+- `COALESCE` is not accepted in DQL `ORDER BY` or inside `LOWER()`: `Expected known function, got 'COALESCE'`. It works only as `addSelect("COALESCE(...) AS HIDDEN x")`.
+- A with a `HIDDEN` alias (`CASE WHEN x IS NULL`) fails on PostgreSQL (`42703 column "sclr_3" does not exist`) and works on MariaDB. Use the field path.
+- Without any change, passing `"CASE WHEN f IS NULL THEN 1 ELSE 0 END, f"` as `Column::$field` also sorts right, but only by accident of string concatenation, and that column cannot be searchable.
+
+## E39 Umlauts: upper and lower case match alike on both databases, accents do not
+
+- Result: refuted as assumed; confirmed with a folded column
+- Checked on: 2026-12-20, versions above
+- By: experiment
+- Status: valid
+
+How it was checked: 29 words (Müller, Muller, MÜLLER, Mueller, Österreich, Straße, Strasse, STRAẞE, René, "de Boer", Meyer-Z, ...) through `ListQuery` with `LOWER(v.value) LIKE :s ESCAPE '!'`.
+
+| Search | PostgreSQL | MariaDB `ai_ci` |
+|---|---|---|
+| `müller`, `MÜLLER` | Müller MÜLLER müller | also Muller |
+| `muller` | Muller | Müller Muller MÜLLER müller |
+| `apfel` | Apfel apfel | also Äpfel |
+| `oster` | nothing | Österreich |
+| `ü` | 4 hits | 10 hits (every u) |
+| `strasse` | Strasse | Strasse |
+| `straße` | Straße STRAẞE | Straße STRAẞE |
+
+- **Sorting:** both put ä with a, ö with o, ü with u and ß with ss.
+- They differ in the order of spellings that differ only in accent or case: PostgreSQL has a fixed order (`apfel Apfel Äpfel`); MariaDB treats them as equal, so the id decides.
+- They also differ on spaces and hyphens: PostgreSQL `Dean, de Boer, Deboer` and `Meyerb, Meyer-Z`; MariaDB `de Boer, Dean, Deboer` and `Meyer-Z, Meyerb`.
+- **Equality differs too:** `WHERE m.lastName = 'muller'` finds nothing on PostgreSQL and four rows on MariaDB.
+
+Two ways to make them alike, both tried:
+1. **Folded column filled in PHP (recommended for members):** `Transliterator::create('Any-Latin; Latin-ASCII; Lower()')->transliterate($text)`, with the search term folded the same way.
+   - All 7 searches tried then gave identical hits: `muller` and `müller` find both, `strasse` finds Straße.
+   - For identical sorting, also strip everything except letters and digits from the sort key: `preg_replace('/[^a-z0-9]+/', '', $folded)`. 20 difficult names (O'Neil, Łukasz, Ødegaard, 1. FC, ...) then came out in the same order on both.
+2. **MariaDB collation `utf8mb4_uca1400_as_ci`** (tried with `ALTER TABLE ... CONVERT TO`): all 14 searches tried then gave the same hits as PostgreSQL. Sorting still differs for spaces and hyphens, and `oster` finds nothing on either. It would mean changing `default_table_options` and migrating the existing tables.
+
+Consequence:
+- For custom text values, use the stripped folded text as `sort_value`. Accent-tolerant search needs a folded form with the spaces kept, plus folding in `ListQuery`, which today only applies `mb_strtolower` to the term.
+- Simplest choice: accept the search difference, use the folded `sort_value`, and write tests that do not depend on it. Test data that passes on both must not contain pairs differing only in accent.
+- On MariaDB, a unique index on a text column should treat `Müller` and `Muller` as the same (it follows from the equality result; not tried). Restrict `members__field.key` to `[a-z][a-z0-9_]*`.
+- `mueller` finds neither `Müller` nor `Muller` on either database, also with folding.
+
+## E40 Only `key` needs quoting, and only in the mapping; the contract test stays free of differences
+
+- Result: confirmed
+- Checked on: 2026-12-20, versions above
+- By: experiment
+- Status: valid
+
+How it was checked: three tables, each with `key`, `options` (json), `position` and `value`:
+
+| Mapping | Migration | Contract test | Insert, update, read on PostgreSQL | ... on MariaDB |
+|---|---|---|---|---|
+| ``#[ORM\Column(name: '`key`')]`` | `'key'` | no differences | works | works |
+| ``#[ORM\Column(name: '`key`')]`` | ``'`key`'`` | no differences | works | works |
+| `#[ORM\Column(name: 'key')]` | `'key'` | no differences | works | **`SyntaxErrorException` 1064 near `key, label, ...` on INSERT** |
+
+Observed:
+- `options`, `position`, `value`, `label`, `type`, `name`, and the tables `members__rank` and `members__status` need no quoting anywhere.
+- `key` is a reserved word on MariaDB only. DBAL quotes it by itself in `CREATE TABLE`, so the migration passes unquoted. The ORM does not quote it.
+- In DQL the property is used normally (`f.key`); a SELECT works even with the unquoted mapping.
+- Deleting the version row and running the migration again on existing tables succeeded on both databases.
+
+Consequence (pitfalls):
+- Use ``#[ORM\Column(name: '`key`', length: 64)]`` in the entity and plain `'key'` in the migration. Naming the column differently (e.g. `name_key`) would avoid the topic.
+- **The contract test does not catch the missing quotes.** Only a test that saves a field on MariaDB does.
+- Code that builds SQL through DBAL (the backup) must quote column names.
+- Every foreign-key column needs `#[ORM\Index(name: 'idx_members__...', columns: ['status_id'])]` with the name used in the migration. Without it the contract test fails with `RENAME INDEX idx_members__member_status TO IDX_6E87...`.
+- Foreign-key names are not compared. A missing `ON DELETE CASCADE` in the migration is reported. **A missing `RESTRICT` is not reported.**
+
+## E41 Deleting: values go with the member through the database; a status or rank in use raises the same exception class on both
+
+- Result: confirmed
+- Checked on: 2026-12-20, versions above
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```php
+#[ORM\JoinColumn(name: 'member_id', nullable: false, onDelete: 'CASCADE')]   // FieldValue::$member
+$this->ensureForeignKey($table, 'members__member', ['member_id'], ['id'], 'fk_members__field_value_member', ['onDelete' => 'CASCADE']);
+```
+
+Observed:
+- `$em->remove($member); $em->flush()` without `cascade: ['remove']` took the values from 3 to 0 on both. `DELETE FROM Member m` in DQL also left 0 values.
+- Deleting a status or rank in use throws `Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException` on both, through `flush()` and through a DQL `DELETE`. The row stays.
+
+| Foreign key | PostgreSQL SQLSTATE | MariaDB |
+|---|---|---|
+| no `onDelete` | 23503 | 23000, code 1451 |
+| `onDelete: 'RESTRICT'` | 23001 | 23000, code 1451 |
+
+Consequence (pitfalls):
+- Declare no `onDelete` for `status_id` and `rank_id`. `RESTRICT` gains nothing here, and the contract test does not guard it. Catch the exception class, never a SQLSTATE.
+- After a failed `flush()` the entity manager is closed (`isOpen()` is false) on both, so the page cannot go on with it. Check with a `COUNT` of members first and show the message; keep the catch only for the race, followed by a redirect.
+- Inside an outer transaction PostgreSQL rejects every further query (`25P02 current transaction is aborted`), while MariaDB goes on. This also applies to tests running under the DAMA rollback: a test that provokes the exception cannot query afterwards on PostgreSQL. Testing the check beforehand avoids it.
+- If value entities are still loaded when their member is removed, changing one and flushing again throws `ORMInvalidArgumentException` (`new entity was found through the relationship FieldValue#member`). Do not reuse them; redirect or `clear()`.

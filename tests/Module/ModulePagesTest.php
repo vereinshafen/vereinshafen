@@ -6,13 +6,8 @@ use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
-use Symfony\Component\HttpKernel\Event\RequestEvent;
-use Symfony\Component\HttpKernel\KernelEvents;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
@@ -145,34 +140,11 @@ final class ModulePagesTest extends ModuleTestCase
         return $client;
     }
 
-    /**
-     * Sends a request as an account that is not the administrator. Only the
-     * administrator can log in so far, so the account takes the place of the
-     * logged-in administrator before the controller is reached.
-     */
+    /** An account that is not the administrator is refused. */
     private static function assertRefused(KernelBrowser $client, Admin $admin, string $method, string $path): void
     {
         $client->loginUser($admin, AdminFixture::FIREWALL);
-        $client->disableReboot();
-        $container = $client->getContainer();
-        $dispatcher = $container->get('event_dispatcher');
-        self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
-        $tokens = $container->get('security.token_storage');
-        self::assertInstanceOf(TokenStorageInterface::class, $tokens);
-
-        $listener = static function (RequestEvent $event) use ($tokens): void {
-            if ($event->isMainRequest()) {
-                $member = new TestPrincipal('member:1');
-                $tokens->setToken(new UsernamePasswordToken($member, AdminFixture::FIREWALL, $member->getRoles()));
-            }
-        };
-        // The firewall listens with priority 8.
-        $dispatcher->addListener(KernelEvents::REQUEST, $listener, 7);
-        try {
-            $client->request($method, $path);
-        } finally {
-            $dispatcher->removeListener(KernelEvents::REQUEST, $listener);
-        }
+        (new TestPrincipal('member:1'))->during($client, static fn() => $client->request($method, $path));
         self::assertResponseStatusCodeSame(403);
     }
 }

@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: -
+- Phase: 05
 - Base branch: wcc/milestone-1
 - Last done: 04 The administrator enters the mail server in the interface and sends a test mail, edits mail templates with placeholders, and sees every mail with its state; failed mails show the reason and are sent again with one click. Mails and scheduled tasks run in the background every minute, in Docker through the new service cron.
 - Next: 05 Members
@@ -40,6 +40,11 @@ STATUS: IN_PROGRESS
   - Options: 1. correct both sentences 2. correct only IDEA.md and leave HOST-01 until it is planned 3. leave both
   - Recommendation: 1, because IDEA.md is the only source for goals and should not contradict what is built.
   - Affects: IDEA.md, HOST-01, MOD-11
+- Q10 (05, planning): Should the member list also be sortable by your own number fields?
+  - Context: Both databases sort stored numbers like words, so 10 would come before 9. Correct sorting needs one more column in the table of custom values, which the approved layout does not have. Until you decide, number fields are shown in the list but cannot be sorted; all other kinds can.
+  - Options: 1. add the column, number fields sort correctly 2. leave it, number fields stay unsorted
+  - Recommendation: 1, because it is cheap as long as no club has entered data; later the column has to be filled for all existing values.
+  - Affects: ARCHITECTURE.md "Module: members", MEM-04, UI-03
 
 ## If BLOCKED
 

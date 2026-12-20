@@ -14,6 +14,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/migrations": "^3.10",
         "doctrine/orm": "^3.8",
+        "openspout/openspout": "^5.16",
         "symfony/asset-mapper": "^7.4",
         "symfony/console": "^7.4",
         "symfony/doctrine-messenger": "^7.4",
@@ -21,6 +22,7 @@
         "symfony/flex": "^2",
         "symfony/form": "^7.4",
         "symfony/framework-bundle": "^7.4",
+        "symfony/intl": "^7.4",
         "symfony/lock": "^7.4",
         "symfony/mailer": "^7.4",
         "symfony/messenger": "^7.4",
@@ -56,6 +58,7 @@
         "psr-4": {
             "Vereinshafen\\Core\\Tests\\": "tests/",
             "Vereinshafen\\Example\\": "modules/example/src/",
+            "Vereinshafen\\Members\\": "modules/members/src/",
             "Vereinshafen\\Fixture\\Alpha\\": "tests/Fixtures/modules/alpha/src/",
             "Vereinshafen\\Fixture\\Beta\\": "tests/Fixtures/modules/beta/src/",
             "Vereinshafen\\Fixture\\Foreign\\": "tests/Fixtures/modules/foreign/src/",

@@ -60,6 +60,90 @@ laufenden Moduls geändert, steht „Der Ordner wurde geändert.“ in der Zeile
 „Übernehmen“ nimmt die neue Version in Betrieb. Braucht ein Modul ein
 anderes, sagt die Seite, welches du zuerst einschalten musst.
 
+## Mitglieder
+
+Das Modul „Mitglieder“ gehört zum Lieferumfang und ist zunächst
+ausgeschaltet. Schalte es unter „System > Module“ ein (siehe „Module“); danach
+steht „Mitglieder“ im Menü. Die Rechte „Mitglieder ansehen“ und „Mitglieder
+bearbeiten“ vergibst du in einer Rolle. Wer nur ansehen darf, sieht Liste,
+Einzelseite und Export, aber keine Schaltflächen zum Ändern. Alle Seiten für
+Status, Ränge und Felder brauchen das Recht „Mitglieder bearbeiten“.
+
+### Mitglieder anlegen und bearbeiten
+
+„Mitglied anlegen“ öffnet das Formular. Nur Vorname und Nachname sind
+Pflicht; Spitzname, E-Mail-Adresse, Anschrift, Land (vorbelegt mit
+Deutschland), Status, Rang, Eintritt und Austritt sind frei. Daten tippst du
+als TT.MM.JJJJ; unmögliche Daten, zweistellige Jahre und Jahre vor 1900
+nimmt das Feld nicht an. Zwei Mitglieder dürfen denselben Namen oder dieselbe
+E-Mail-Adresse haben; Vereinshafen warnt nicht. Ein Klick auf den Namen in
+der Liste öffnet die Einzelseite mit allen Angaben; „Bearbeiten“ öffnet
+das Formular.
+
+### Austritt und Löschen
+
+Ein Austritt ist nur ein Datum im Feld „Austritt“. Das Mitglied gehört am
+Austrittstag noch zum Verein und gilt ab dem nächsten Tag als ausgetreten. Das
+Datum darf in der Zukunft liegen, aber nicht vor dem Eintritt. Ausgetretene
+bleiben in der Liste, markiert mit „Ausgetreten zum …“.
+
+„Mitglied löschen“ im Formular fragt nach und entfernt das Mitglied mit
+allen Angaben und eigenen Feldern endgültig; es gibt keinen Papierkorb. Willst
+du die Daten behalten, trage stattdessen einen Austritt ein.
+
+### Status, Ränge und eigene Felder
+
+In der Kopfzeile der Mitgliederliste führen „Status“, „Ränge“ und „Felder“ zu
+den Seiten, auf denen du sie pflegst. Anfangs gibt es nichts davon; Mitglieder
+lassen sich auch ohne anlegen.
+
+- **Status** (zum Beispiel „aktiv“, „passiv“) haben einen Namen und eine
+  Position; die Position bestimmt die Reihenfolge.
+- **Ränge** haben einen Namen, die Art des Beitrags (Normal oder Ermäßigt),
+  die Zahlweise (Jährlich oder Monatlich) und den Beitrag. Der Beitrag darf
+  0 € sein. Ränge sind nach Name sortiert.
+- **Felder** ergänzen die Angaben eines Mitglieds. Es gibt Text, Zahl, Datum,
+  Ja/Nein und Auswahl (eine Möglichkeit pro Zeile). Ein Feld ist nie
+  Pflicht. Die Art lässt sich nach dem Anlegen nicht mehr ändern. „In der
+  Mitgliederliste anzeigen“ ist vorgewählt; höchstens 20 Felder können in der
+  Liste stehen. Zahlen nehmen ein Komma, bis zu 15 Stellen davor und 6 danach.
+  Ein nicht angehaktes Ja/Nein-Feld bedeutet „Nein“, auch bei Mitgliedern, die
+  vor dem Feld angelegt wurden.
+
+Namen müssen innerhalb ihrer Art eindeutig sein, ohne Beachtung der Groß- und
+Kleinschreibung. Ein Status oder Rang, den noch Mitglieder tragen, lässt sich
+nicht löschen; die Meldung nennt, wie viele. Dasselbe gilt für eine Möglichkeit
+eines Auswahlfelds, die du entfernen oder umbenennen willst. Löschst du ein
+Feld, verschwinden seine Werte bei allen Mitgliedern; davor fragt die Seite.
+
+### Suchen, filtern, sortieren
+
+Die Liste zeigt alle Mitglieder, auch ausgetretene; die Zeile unter dem Titel
+nennt die Gesamtzahl und wie viele ausgetreten sind. Sie ist zu Beginn nach
+Nachname sortiert. Ein Klick auf eine Spaltenüberschrift sortiert; leere Werte
+stehen immer am Ende.
+
+Die Suche findet Vor- und Nachname in beiden Reihenfolgen, Spitzname,
+E-Mail-Adresse und die Text- und Auswahlfelder, die in der Liste stehen. Groß-
+und Kleinschreibung ist egal, Akzente nicht immer: Mit PostgreSQL findet
+„muller“ nicht „Müller“, mit MariaDB schon. Frage die Person, die die
+Installation betreibt, welche Datenbank läuft.
+
+Die Auswahl „Status“ zeigt nur aktuelle Mitglieder mit diesem Status; wer
+ausgetreten ist, steht unter der zusätzlichen Auswahl „Ausgetreten“. „Rang“
+filtert nach einem Rang. Beide lassen sich mit der Suche verbinden.
+Zahlenfelder stehen in der Liste, lassen sich aber nicht sortieren.
+
+### Exportieren
+
+„Exportieren“ lädt eine Excel-Datei (`Mitglieder-JJJJ-MM-TT.xlsx`) mit allen
+Mitgliedern, die zu Suche und Filtern passen, über alle Seiten und in der
+aktuellen Reihenfolge. Sie enthält alle Angaben, auch Anschrift, Austritt und
+alle eigenen Felder, nicht nur die in der Liste gezeigten. Daten sind echte
+Daten, Ja/Nein steht als „Ja“ und „Nein“. Eine Zahl mit mehr als 15 gültigen
+Ziffern steht als Text, damit die Tabellenkalkulation sie nicht rundet. Wer
+Mitglieder ansehen darf, darf sie auch exportieren.
+
 ## Mail
 
 Unter „System“ öffnet „Mail“ die Liste aller Mails, die Vereinshafen

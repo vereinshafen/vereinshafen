@@ -1,0 +1,6 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'field.title'|trans({}, 'members') }}{% endblock %}
+{% block actions %}<twig:Core:Button href="{{ path('members_field_new') }}" icon="plus">{{ 'field.new'|trans({}, 'members') }}</twig:Core:Button>{% endblock %}
+{% block content %}
+<twig:Core:DataList list="members.fields" />
+{% endblock %}

@@ -367,8 +367,9 @@ a command that cron calls every minute.
     `Core:PageHeader` (title, subtitle, block actions), `Core:FormRow`
     (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
     block content), `Core:Badge` (color, block content), `Core:ConfirmDialog` (id, title,
-    text, confirm, action, token) and `Core:Date` (value, a time in UTC);
-    icons are read with
+    text, confirm, action, token) `Core:Date` (value, a time in UTC;
+    with `calendar` a calendar date without time zone conversion) and
+    `Core:Money` (cents); icons are read with
     `source('@Icons/<name>.svg')` from `assets/tabler/icons/`.
   - `MenuContributorInterface::items(): iterable<MenuItem>` with
     `MenuItem(labelKey, domain, route, icon, section, order, right)`; an
@@ -386,7 +387,16 @@ a command that cron calls every minute.
     sortable, filters, default order, row link) plus a Doctrine query
     builder are rendered by the Live Component `Core:DataList` with
     search, sorting and paging of 25 rows; `ListExporter` writes the same
-    definition as an `.xlsx` file.
+    definition as an `.xlsx` file with all matching rows.
+    `ListDefinition` also takes `searchFields` (searched, not shown),
+    `loadRows` (loads related rows once per page) and `exportKey`;
+    without it there is no export. `Column` also takes `listed`,
+    `exported`, `label`, `value`, `exportValue` and `action` (a column of
+    buttons). All exports share `/system/lists/{name}/export`, which
+    checks the right of the list. Rows without a value in the sorted
+    column come last in both directions.
+  - Form types: `Vereinshafen\Core\Money\EuroType` (`?int` cents) and
+    `Vereinshafen\Core\Calendar\CalendarDateType` (TT.MM.JJJJ).
   - `PdfRenderer::render(string $template, array $context): string` and
     `SpreadsheetWriter` wrap Dompdf and OpenSpout for all modules.
 - Depends on: accounts and rights.
@@ -401,15 +411,20 @@ a command that cron calls every minute.
     name, fee_kind reduced | normal, fee_interval yearly | monthly,
     fee_cents)`, `members__field(id, key, label, type text | number | date
     | boolean | choice, options json, position, in_list)`,
-    `members__field_value(member_id, field_id, value)`.
+    `members__field_value(member_id, field_id, value)`. Everything on a member but
+    the two names may be empty. `value` is text: the text or chosen
+    option, `Y-m-d`, a plain decimal with a dot, `1` for yes; no row
+    means no value or "no".
   - `MemberDirectory`: `get(int $id): MemberView`, `find(MemberFilter):
     iterable<MemberView>` with `MemberFilter(statusIds, rankIds,
     includeLeft, search)`; `MemberView` carries the fixed fields, status
-    and rank names and the custom values.
+    and rank names, `hasLeft` (from the day after the leaving date) and
+    the custom values by field key in PHP types (numbers as decimal
+    strings, yes/no never null).
   - Events: `MemberSaved(id)`, `MemberDeleted(id)`. Deleting removes the
     row and its values (MEM-07).
-  - Slots: `members.member.detail` (context `member`),
-    `members.member.actions`, `members.list.actions`; form type
+  - Slots: `members.member.detail` and `members.member.actions` (context
+    `member`, a `MemberView`), `members.list.actions` (no context); form type
     `MemberType` is open to type extensions.
   - Rights: `members.read`, `members.write` (not area-scoped).
 - Depends on: core.

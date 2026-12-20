@@ -75,6 +75,7 @@ list:
     pages: Seiten der Liste
     previous: Vorherige Seite
     next: Nächste Seite
+    export: Exportieren
 validation:
     name:
         blank: Gib einen Namen ein.
@@ -216,3 +217,7 @@ mail:
         sending: wird gesendet
         sent: gesendet
         failed: fehlgeschlagen
+money:
+    invalid: Gib einen Betrag ein, zum Beispiel 12,50.
+date:
+    invalid: Gib ein Datum ein, zum Beispiel 31.12.2026.

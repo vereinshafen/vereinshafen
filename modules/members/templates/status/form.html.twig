@@ -1,0 +1,19 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ (status ? 'status.edit' : 'status.new')|trans({}, 'members') }}{% endblock %}
+{% block content %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:Card>
+        <twig:Core:FormRow :field="form.name" />
+        <twig:Core:FormRow :field="form.position" />
+        {{ form_rest(form) }}
+        <twig:block name="footer">
+            <twig:Core:Button type="submit">{{ 'status.save'|trans({}, 'members') }}</twig:Core:Button>
+            <twig:Core:Button variant="link" href="{{ path('members_status_index') }}">{{ 'status.cancel'|trans({}, 'members') }}</twig:Core:Button>
+        </twig:block>
+    </twig:Core:Card>
+{{ form_end(form, {render_rest: false}) }}
+{% if status %}
+    <twig:Core:Button class="mt-4" variant="secondary" data-bs-toggle="modal" data-bs-target="#delete-status">{{ 'status.delete'|trans({}, 'members') }}</twig:Core:Button>
+    <twig:Core:ConfirmDialog id="delete-status" :title="'status.delete_title'|trans({}, 'members')" :text="'status.delete_text'|trans({}, 'members')" :confirm="'status.delete'|trans({}, 'members')" :action="path('members_status_delete', {id: status.id})" :token="csrf_token('status-delete-' ~ status.id)" />
+{% endif %}
+{% endblock %}

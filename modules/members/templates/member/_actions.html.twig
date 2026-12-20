@@ -1,0 +1,1 @@
+{% if is_granted('members.write') %}<twig:Core:Button href="{{ path('members_edit', {id: row.id}) }}" variant="secondary" class="btn-sm">{{ 'member.edit_button'|trans({}, 'members') }}</twig:Core:Button>{% endif %}

@@ -1,0 +1,3 @@
+members:
+    resource: ../src/
+    type: attribute

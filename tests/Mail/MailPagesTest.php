@@ -6,11 +6,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
-use Symfony\Component\HttpKernel\Event\RequestEvent;
-use Symfony\Component\HttpKernel\KernelEvents;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Vereinshafen\Core\Background\CronRunner;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailEncryption;
@@ -67,11 +62,12 @@ final class MailPagesTest extends ModuleTestCase
         $retry = self::row($page, 'anna@example.org')->selectButton('Erneut senden')->form();
 
         // An account that is not the administrator is refused, also with a valid form.
-        self::asMember(static fn() => $client->submit($retry));
+        $member = new TestPrincipal('member:1');
+        $member->during($client, static fn() => $client->submit($retry));
         self::assertResponseStatusCodeSame(403);
         self::assertSame(MailState::Failed, self::state($anna), 'The refused account queued the mail.');
         $client->loginUser($admin, AdminFixture::FIREWALL);
-        self::asMember(static fn() => $client->request('GET', '/system/mail/failed'));
+        $member->during($client, static fn() => $client->request('GET', '/system/mail/failed'));
         self::assertResponseStatusCodeSame(403);
         $client->loginUser($admin, AdminFixture::FIREWALL);
 
@@ -118,31 +114,6 @@ final class MailPagesTest extends ModuleTestCase
         return $rows;
     }
 
-    /**
-     * Runs a request as an account that is not the administrator. Only the
-     * administrator can log in so far, so the account takes its place after
-     * the firewall, which listens with priority 8. Log in again afterwards.
-     *
-     * @param callable(): mixed $request
-     */
-    private static function asMember(callable $request): void
-    {
-        $dispatcher = self::service(EventDispatcherInterface::class, 'event_dispatcher');
-        $tokens = self::service(TokenStorageInterface::class, 'security.token_storage');
-        $listener = static function (RequestEvent $event) use ($tokens): void {
-            if ($event->isMainRequest()) {
-                $member = new TestPrincipal('member:1');
-                $tokens->setToken(new UsernamePasswordToken($member, AdminFixture::FIREWALL, $member->getRoles()));
-            }
-        };
-        $dispatcher->addListener(KernelEvents::REQUEST, $listener, 7);
-        try {
-            $request();
-        } finally {
-            $dispatcher->removeListener(KernelEvents::REQUEST, $listener);
-        }
-    }
-
     private static function send(string $address): int
     {
         return self::service(MailService::class)->send(new MailAddress($address), 'Moin', 'Hallo');
@@ -170,9 +141,9 @@ final class MailPagesTest extends ModuleTestCase
      *
      * @return T
      */
-    private static function service(string $class, ?string $id = null): object
+    private static function service(string $class): object
     {
-        $service = self::getContainer()->get($id ?? $class);
+        $service = self::getContainer()->get($class);
         self::assertInstanceOf($class, $service);
 
         return $service;

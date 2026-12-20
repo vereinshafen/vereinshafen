@@ -1,0 +1,206 @@
+<?php
+
+namespace Vereinshafen\Core\Tests\Support;
+
+use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\DomCrawler\Crawler;
+use Vereinshafen\Core\Schema\MigrationRunner;
+use Vereinshafen\Members\Field\Field;
+use Vereinshafen\Members\Field\FieldType;
+use Vereinshafen\Members\Member\Member;
+use Vereinshafen\Members\Member\MemberInput;
+use Vereinshafen\Members\Rank\FeeInterval;
+use Vereinshafen\Members\Rank\FeeKind;
+use Vereinshafen\Members\Rank\Rank;
+use Vereinshafen\Members\Status\Status;
+
+/**
+ * Base of the tests of the module "members": it is installed and migrated,
+ * and the administrator is logged in with $this->client.
+ *
+ * The store...() helpers write through the entities, not the services. They
+ * take entities from before a request too; read changes with self::stored().
+ */
+#[SkipDatabaseRollback]
+abstract class MembersTestCase extends ModuleTestCase
+{
+    protected KernelBrowser $client;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        self::install(on: ['members']);
+        $this->client = self::createClient();
+        self::service(MigrationRunner::class)->migrate('members');
+        AdminFixture::logIn($this->client);
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $class
+     *
+     * @return T
+     */
+    protected static function service(string $class): object
+    {
+        $service = self::getContainer()->get($class);
+        self::assertInstanceOf($class, $service);
+
+        return $service;
+    }
+
+    protected static function storeStatus(string $name, int $position = 1): Status
+    {
+        return self::store(new Status($name, $position));
+    }
+
+    protected static function storeRank(string $name, FeeKind $kind = FeeKind::Normal, FeeInterval $interval = FeeInterval::Yearly, int $cents = 6000): Rank
+    {
+        return self::store(new Rank($name, $kind, $interval, $cents));
+    }
+
+    /** @param list<string> $options */
+    protected static function storeField(string $key, string $label, FieldType $type = FieldType::Text, array $options = [], int $position = 1, bool $inList = true): Field
+    {
+        return self::store(new Field($key, $label, $type, $options, $position, $inList));
+    }
+
+    protected static function input(string $firstName, string $lastName, ?Status $status = null, ?Rank $rank = null): MemberInput
+    {
+        $input = new MemberInput();
+        $input->firstName = $firstName;
+        $input->lastName = $lastName;
+        $input->status = $status;
+        $input->rank = $rank;
+
+        return $input;
+    }
+
+    /** @param array<int, string> $values field id => stored text, e.g. "2026-12-31" or "1" */
+    protected static function storeMember(MemberInput $input, array $values = []): Member
+    {
+        $entityManager = self::service(EntityManagerInterface::class);
+        // The entities may come from before a request, which has an entity manager of its own.
+        $input->status = $input->status === null ? null : $entityManager->find(Status::class, $input->status->getId());
+        $input->rank = $input->rank === null ? null : $entityManager->find(Rank::class, $input->rank->getId());
+        $member = self::store(new Member($input));
+        foreach ($values as $fieldId => $value) {
+            $field = $entityManager->find(Field::class, $fieldId);
+            self::assertInstanceOf(Field::class, $field);
+            $member->setValue($field, $value);
+        }
+        $entityManager->flush();
+
+        return $member;
+    }
+
+    /**
+     * The only entity with these properties, as it is in the database now.
+     *
+     * @template T of object
+     *
+     * @param class-string<T>      $class
+     * @param array<string, mixed> $criteria
+     *
+     * @return T
+     */
+    protected static function stored(string $class, array $criteria): object
+    {
+        $entityManager = self::service(EntityManagerInterface::class);
+        $entityManager->clear();
+        $found = $entityManager->getRepository($class)->findBy($criteria);
+        self::assertCount(1, $found, sprintf('%s is not stored exactly once: %s', $class, json_encode($criteria)));
+
+        return $found[0];
+    }
+
+    /**
+     * Every custom value in the database, by member and field id.
+     *
+     * @return array<int, array<int, string>>
+     */
+    protected static function storedValues(): array
+    {
+        $values = [];
+        foreach (self::connection()->fetchAllNumeric('SELECT member_id, field_id, value FROM members__field_value ORDER BY member_id, field_id') as [$member, $field, $value]) {
+            $values[(int) $member][(int) $field] = (string) $value;
+        }
+
+        return $values;
+    }
+
+    /**
+     * Opens the page, fills its form and presses "Speichern"; redirects are not followed.
+     *
+     * @param array<string, mixed> $values field name => value, true or false for a checkbox
+     */
+    protected function save(string $path, array $values): Crawler
+    {
+        $page = $this->client->request('GET', $path);
+        self::assertResponseStatusCodeSame(200);
+
+        return $this->client->submit($page->selectButton('Speichern')->form(), $values);
+    }
+
+    /** Confirms the deletion on the page and returns the page it leads to; $button is the text of the button in the dialog. */
+    protected function delete(string $path, string $button): Crawler
+    {
+        $page = $this->client->request('GET', $path);
+        self::assertResponseStatusCodeSame(200);
+        $this->client->submit($page->filter('form[action$="/delete"]')->selectButton($button)->form());
+
+        return LoginForm::followRedirects($this->client);
+    }
+
+    /** The last answer is the form again, with an error at the field. */
+    protected static function assertRefusedAt(string $field, Crawler $page): void
+    {
+        self::assertResponseStatusCodeSame(422);
+        $input = $page->filter(sprintf('[name="%s"]', $field));
+        self::assertGreaterThan(0, $input->count(), sprintf('The form has no field "%s".', $field));
+        $row = $input->first()->closest('.mb-3');
+        self::assertNotNull($row, sprintf('The field "%s" stands in no form row.', $field));
+        self::assertCount(1, $row->filter('.invalid-feedback'), sprintf('No error stands at the field "%s".', $field));
+    }
+
+    /** The page shows an error message with exactly this number of members in it. */
+    protected static function assertErrorNames(int $members, Crawler $page): void
+    {
+        $errors = implode(' ', $page->filter('.alert-danger, .invalid-feedback')->each(static fn(Crawler $error): string => $error->text()));
+        self::assertMatchesRegularExpression(sprintf('/(?<!\d)%d(?!\d)/', $members), $errors, 'No error message names the number of members.');
+    }
+
+    /**
+     * The list on the page has exactly one row for each of the texts, in this order.
+     *
+     * @param list<string> $texts a text of each row
+     */
+    protected static function assertRows(array $texts, Crawler $page): void
+    {
+        $rows = $page->filter('[data-list-row]')->each(static fn(Crawler $row): string => $row->text());
+        self::assertCount(count($texts), $rows, 'The list shows: ' . implode(' | ', $rows));
+        foreach ($texts as $index => $text) {
+            self::assertStringContainsString($text, $rows[$index], 'The list shows: ' . implode(' | ', $rows));
+        }
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param T $entity
+     *
+     * @return T
+     */
+    private static function store(object $entity): object
+    {
+        $entityManager = self::service(EntityManagerInterface::class);
+        $entityManager->persist($entity);
+        $entityManager->flush();
+
+        return $entity;
+    }
+}

@@ -31,6 +31,270 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The member directory has no search until the mass mail
+
+- Type: decision
+- Phase: phase 05
+- What: Phase 05 builds only `MemberDirectory::get()`; `find()` and `MemberFilter` follow in phase 06.
+- Why: Nothing calls them before.
+- Cost of change: low
+
+## 2026-12-20 Table files have no own yes/no or euro cell
+
+- Type: decision
+- Phase: phase 05
+- What: "Ja" and "Nein" are written as text, and a euro cell follows when an exported amount exists (phase 10).
+- Why: No list needs more yet.
+- Cost of change: low
+
+## 2026-12-20 Lists are exported at `/system/lists/{name}/export`
+
+- Type: decision
+- Phase: phase 05
+- What: One core route serves every exportable list and checks the right of that list, not the administrator role.
+- Why: `/system/...` is the address space of the core.
+- Cost of change: medium
+
+## 2026-12-20 The addresses of the member pages
+
+- Type: decision
+- Phase: phase 05
+- What: The module uses `/members/...` with the addresses, form field names and button texts the plan of phase 05 fixed, as the routes in the module show.
+- Why: ARCHITECTURE.md settles only the prefix.
+- Cost of change: medium
+
+## 2026-12-20 Numbers and amounts are read in German notation only
+
+- Type: decision
+- Phase: phase 05
+- What: "1.234" is 1234, and "1.5" is refused as ambiguous.
+- Why: A misread amount would go unnoticed.
+- Cost of change: low
+
+## 2026-12-20 Custom number fields are shown but not sorted for now
+
+- Type: decision
+- Phase: phase 05
+- What: The tables of the members are built as ARCHITECTURE.md lays them out, so a custom number field has no sortable column in the list.
+- Why: Stored as text, 10 would come before 9 (E37), and a further column is the user's decision (Q10).
+- Cost of change: medium
+
+## 2026-12-20 Only the name of a member is required
+
+- Type: assumption
+- Phase: phase 05
+- What: Only first and last name are required; all other details, including status, rank, e-mail and date of joining, may stay empty.
+- Why: Clubs often enter members with incomplete data.
+- Cost of change: low
+
+## 2026-12-20 Two members may share name or e-mail address
+
+- Type: assumption
+- Phase: phase 05
+- What: Two members may have the same name or the same e-mail address, and nothing warns about it.
+- Why: Families often share an address.
+- Cost of change: low
+
+## 2026-12-20 The member module starts empty
+
+- Type: assumption
+- Phase: phase 05
+- What: There is no status, rank or custom field at the start, and members can be entered before any exists.
+- Why: Every club names these differently.
+- Cost of change: low
+
+## 2026-12-20 Statuses, ranks and custom fields have their own pages
+
+- Type: assumption
+- Phase: phase 05
+- What: They are reached from the member list, and the right to edit members covers them too.
+- Why: ARCHITECTURE.md names only the two rights of the module.
+- Cost of change: low
+
+## 2026-12-20 Statuses and custom fields are ordered by a number, ranks by name
+
+- Type: assumption
+- Phase: phase 05
+- What: The user sets the order of statuses and custom fields with a number; ranks are sorted by name.
+- Why: The agreed tables have a position only for the first two.
+- Cost of change: low
+
+## 2026-12-20 Names of statuses, ranks and custom fields are unique
+
+- Type: assumption
+- Phase: phase 05
+- What: They must be unique within their kind, ignoring upper and lower case.
+- Why: Two equal names cannot be told apart in a selection.
+- Cost of change: low
+
+## 2026-12-20 A status or rank in use cannot be deleted
+
+- Type: assumption
+- Phase: phase 05
+- What: A message says how many members have it.
+- Why: No member loses a detail unnoticed.
+- Cost of change: low
+
+## 2026-12-20 The fee of a rank may be 0
+
+- Type: assumption
+- Phase: phase 05
+- What: A rank with the fee 0 € is for members who pay nothing.
+- Why: Honorary members are common.
+- Cost of change: low
+
+## 2026-12-20 Leaving is recorded only by the date
+
+- Type: assumption
+- Phase: phase 05
+- What: A member still belongs to the club on the leaving date and counts as left from the next day; no status is involved.
+- Why: One source for the same fact.
+- Cost of change: medium
+
+## 2026-12-20 The leaving date may lie in the future
+
+- Type: assumption
+- Phase: phase 05
+- What: It may not be before the joining date.
+- Why: Members give notice ahead of time.
+- Cost of change: low
+
+## 2026-12-20 The member list shows all members, also those who left
+
+- Type: assumption
+- Phase: phase 05
+- What: They are marked "Ausgetreten zum ...", and the line under the title gives the total and how many have left.
+- Why: MEM-07 keeps them on record.
+- Cost of change: low
+
+## 2026-12-20 The status filter shows current members only
+
+- Type: assumption
+- Phase: phase 05
+- What: Filtering by a status leaves out those who left; the extra choice "Ausgetreten" shows them.
+- Why: Whoever asks for the active members means the current ones.
+- Cost of change: low
+
+## 2026-12-20 Empty values come last in every list
+
+- Type: assumption
+- Phase: phase 05
+- What: Lists put rows without a value in the sorted column last in both directions, the existing lists too; the member list starts sorted by last name.
+- Why: The two databases order them differently otherwise (E38).
+- Cost of change: low
+
+## 2026-12-20 What the member search covers
+
+- Type: assumption
+- Phase: phase 05
+- What: It covers first and last name in either order, nickname, e-mail, and the custom text and choice fields shown in the list.
+- Why: These are the texts people search for.
+- Cost of change: low
+
+## 2026-12-20 The search does not ignore accents
+
+- Type: assumption
+- Phase: phase 05
+- What: With PostgreSQL "muller" does not find "Müller", with MariaDB it does; upper and lower case never matter.
+- Why: The documents promise only a case-insensitive search (E39).
+- Cost of change: medium
+
+## 2026-12-20 A member has a detail page
+
+- Type: assumption
+- Phase: phase 05
+- What: A click on the name opens all details; "Bearbeiten" opens the form, which also has the button to delete the member.
+- Why: The agreed mockups show both pages.
+- Cost of change: low
+
+## 2026-12-20 Deleting a member is final
+
+- Type: assumption
+- Phase: phase 05
+- What: It asks first, then removes the member and all custom values; there is no recycle bin.
+- Why: MEM-07 demands that the personal data is gone.
+- Cost of change: low
+
+## 2026-12-20 Dates are typed as TT.MM.JJJJ
+
+- Type: assumption
+- Phase: phase 05
+- What: Impossible dates, two-digit years and years before 1900 are refused at the field.
+- Why: Typing errors are noticed at once.
+- Cost of change: low
+
+## 2026-12-20 Countries come from a full list
+
+- Type: assumption
+- Phase: phase 05
+- What: Germany is preselected, and postal codes are not checked.
+- Why: Uniform values without hindering foreign addresses.
+- Cost of change: low
+
+## 2026-12-20 Custom fields are never required
+
+- Type: assumption
+- Phase: phase 05
+- What: A new one is shown in the list unless that is switched off; at most 20 can be shown there.
+- Why: MariaDB limits the joined tables (E36), and more columns are not readable.
+- Cost of change: low
+
+## 2026-12-20 The type of a custom field is fixed
+
+- Type: assumption
+- Phase: phase 05
+- What: It cannot be changed after the field was created.
+- Why: Stored values would not fit the new type.
+- Cost of change: low
+
+## 2026-12-20 Deleting a custom field deletes its values
+
+- Type: assumption
+- Phase: phase 05
+- What: It asks first and removes the values for all members.
+- Why: Values without their field have no meaning.
+- Cost of change: low
+
+## 2026-12-20 A choice in use cannot be removed or renamed
+
+- Type: assumption
+- Phase: phase 05
+- What: A message says how many members have it.
+- Why: No member keeps a value that is no longer offered.
+- Cost of change: low
+
+## 2026-12-20 A yes/no field is a checkbox
+
+- Type: assumption
+- Phase: phase 05
+- What: Not ticked means "Nein", also for members entered before the field existed.
+- Why: The simplest form of two answers.
+- Cost of change: low
+
+## 2026-12-20 The range of number fields
+
+- Type: assumption
+- Phase: phase 05
+- What: They take a comma, up to 15 digits before it and 6 after it.
+- Why: The range fits a later sort key (E37).
+- Cost of change: low
+
+## 2026-12-20 The export contains every matching member
+
+- Type: assumption
+- Phase: phase 05
+- What: It follows the current search, filters and order over all pages and has all details, including address and all custom fields.
+- Why: A table file is used for further work outside the program.
+- Cost of change: low
+
+## 2026-12-20 Whoever may see the members may export them
+
+- Type: assumption
+- Phase: phase 05
+- What: The export needs no right of its own.
+- Why: It contains nothing the reader does not see anyway.
+- Cost of change: low
+
 ## 2026-12-20 Every mail leaves through the outbox, the test mail too
 
 - Type: decision
