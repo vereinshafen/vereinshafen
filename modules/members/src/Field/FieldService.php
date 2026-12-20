@@ -59,7 +59,7 @@ final class FieldService
             $values = $this->entityManager->createQuery('SELECT v.value FROM ' . FieldValue::class . ' v WHERE v.field = :field')
                 ->setParameter('field', $field)
                 ->getSingleColumnResult();
-            $members = count(array_filter($values, static fn (string $value): bool => in_array($value, $removed, true)));
+            $members = count(array_filter($values, static fn(string $value): bool => in_array($value, $removed, true)));
             if ($members > 0) {
                 throw new InUseException($members);
             }
