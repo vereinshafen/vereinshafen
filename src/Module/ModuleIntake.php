@@ -186,7 +186,7 @@ final class ModuleIntake
                 }
                 continue;
             }
-            if ($seen !== $prints[$name] || $entry?->missing === true || ($entry !== null && ($entry->folder !== $package->folder || !$entry->livesIn($package))) || ($entry === null && !isset($state->rejected[$name]))) {
+            if ($seen !== $prints[$name] || $entry?->missing === true || ($entry !== null && $entry->folder !== $package->folder) || ($entry === null && !isset($state->rejected[$name]))) {
                 return true;
             }
         }
@@ -234,7 +234,7 @@ final class ModuleIntake
             }
 
             if ($print === '') {
-                $this->refuse($state, $rejected, $lines, $name, $entry, 'The files of the folder cannot be read.');
+                $this->refuse($state, $rejected, $lines, $name, $entry, $package->folder, 'The files of the folder cannot be read.');
                 continue;
             }
             // Once, before the manifest is read: files that arrive meanwhile are not counted as read.
@@ -242,7 +242,7 @@ final class ModuleIntake
                 $reference = $this->reference($package);
             } catch (ModuleFolderException $e) {
                 $seen[$name] = $print;
-                $this->refuse($state, $rejected, $lines, $name, $entry, $e->getMessage());
+                $this->refuse($state, $rejected, $lines, $name, $entry, $package->folder, $e->getMessage());
                 continue;
             }
             if ($entry !== null && $entry->reference === $reference) {
@@ -254,12 +254,12 @@ final class ModuleIntake
                 $description = $this->process->describe($package);
             } catch (ModuleCheckFailedException $e) {
                 $seen[$name] = $print;
-                $this->refuse($state, $rejected, $lines, $name, $entry, $e->getMessage());
+                $this->refuse($state, $rejected, $lines, $name, $entry, $package->folder, $e->getMessage());
                 continue;
             }
             $seen[$name] = $print;
             if ($entry !== null && $entry->id !== $description->id) {
-                $this->refuse($state, $rejected, $lines, $name, $entry, sprintf('The id of the module changed from "%s" to "%s".', $entry->id, $description->id));
+                $this->refuse($state, $rejected, $lines, $name, $entry, $package->folder, sprintf('The id of the module changed from "%s" to "%s".', $entry->id, $description->id));
                 continue;
             }
             if ($entry === null) {
@@ -304,10 +304,10 @@ final class ModuleIntake
      * @param array<string, string> $rejected
      * @param list<string>          $lines
      */
-    private function refuse(ModuleState &$state, array &$rejected, array &$lines, string $name, ?ModuleEntry $entry, string $message): void
+    private function refuse(ModuleState &$state, array &$rejected, array &$lines, string $name, ?ModuleEntry $entry, string $folder, string $message): void
     {
         if ($entry !== null) {
-            $state = $state->with($entry->asFaulty($message)->asMissing(false));
+            $state = $state->with($entry->asFaulty($message)->asMissing(false)->inFolder($folder));
         } else {
             $rejected[$name] = $message;
         }

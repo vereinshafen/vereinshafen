@@ -61,7 +61,7 @@ final class ModuleManager
                 $state = $this->intake->take($state, $id);
                 $entry = $this->entry($state, $id);
             } catch (ModuleCheckFailedException $e) {
-                return $this->failed($state, $entry, $e->getMessage());
+                return $this->failed($state, $entry->inFolder($installed->folder), $e->getMessage());
             }
 
             $running = $this->running($state, $this->source->packages($state));
