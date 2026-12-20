@@ -233,7 +233,7 @@ Mail-Einstellungen.
 
 In Betreff und Text ersetzt Vereinshafen für jedes Mitglied `{{name}}`
 (Vor- und Nachname), `{{first_name}}` (Vorname) und `{{nickname}}`
-(Spitzname, fehlt er, der Vorname). Die Knöpfe unter dem Textfeld fügen sie an
+(Spitzname, fehlt er, der Vorname). Die Knöpfe über dem Textfeld fügen sie an
 der Schreibmarke ein. Ein anderer Platzhalter in doppelten Klammern, auch
 `{{Name}}`, wird abgelehnt; die Seite nennt ihn.
 
@@ -254,7 +254,8 @@ Empfänger mit Name, Adresse und Stand:
 - „wartet“: die Mail ist noch nicht hinaus.
 - „gesendet“: der Mail-Server hat sie angenommen.
 - „fehlgeschlagen“: der Mail-Server hat sie abgelehnt; der Grund steht unter
-  „System > Mail > Fehlgeschlagene Mails“, und die Seite verlinkt dorthin.
+  „System > Mail > Fehlgeschlagene Mails“. Dorthin kommt nur der
+  Administrator; ihm zeigt die Seite einen Link.
 - „keine Adresse“: das Mitglied hatte keine E-Mail-Adresse.
 - „unklar“: der Versand war unterbrochen, während die Mail unterwegs war; sie
   ist möglicherweise angekommen.

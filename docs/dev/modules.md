@@ -93,9 +93,14 @@ final class ExampleModule implements ModuleInterface
     public function version(): string { return '1.0.0'; }
     public function bundle(): string { return ExampleBundle::class; }
     public function requires(): array { return []; }                  // Ids, die laufen müssen
-    public function optional(): array { return []; }                  // Ids, die vor diesem geladen werden, wenn sie laufen
+    public function optional(): array { return ['members']; }         // Ids, die vor diesem geladen werden, wenn sie laufen
     public function rights(): array { return [new Right(self::USE, 'right.use', false)]; }
-    public function mailTemplates(): array { return []; }              // siehe „Mail-Vorlagen“
+    public function mailTemplates(): array                            // siehe „Mail-Vorlagen“
+    {
+        $mail = dirname(__DIR__) . '/mail';
+
+        return [new MailTemplateDefinition('example.notes', 'mail.name', $mail . '/notes.subject.txt', $mail . '/notes.body.txt', ['count', 'notes'])];
+    }
 }
 ```
 
