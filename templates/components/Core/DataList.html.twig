@@ -1,6 +1,8 @@
 {% set definition = this.definition %}
 {% set result = this.result %}
 {% set emptyDomain = definition.emptyKey == 'list.empty' ? 'core' : definition.domain %}
+{% set columns = definition.columns|filter(c => c.listed) %}
+{% set filtered = this.activeFilters is not empty %}
 {% set sorted = result.sort|trim('-', 'left') %}
 <div {{ attributes.defaults({'data-list': this.list}) }}>
     <div class="card" data-loading="addClass(opacity-50)">
@@ -15,32 +17,43 @@
                                value="{{ search }}" data-model="debounce(300)|search">
                     </div>
                 </div>
+                {% for filter in definition.filters %}
+                    <div class="col-6 col-md-auto">
+                        <label class="form-label visually-hidden" for="list-filter-{{ this.list }}-{{ filter.name }}">{{ filter.labelKey|trans({}, definition.domain) }}</label>
+                        <select class="form-select" id="list-filter-{{ this.list }}-{{ filter.name }}" data-model="filters[{{ filter.name }}]">
+                            <option value=""{{ this.activeFilters[filter.name] is not defined ? ' selected' }}>{{ filter.allKey|trans({}, definition.domain) }}</option>
+                            {% for value, label in filter.choices %}
+                                <option value="{{ value }}"{{ this.activeFilters[filter.name] is defined and this.activeFilters[filter.name] == value ? ' selected' }}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endfor %}
                 <div class="col-12 d-md-none">
                     <label class="visually-hidden" for="list-sort-{{ this.list }}">{{ 'list.sort'|trans({}, 'core') }}</label>
                     <select class="form-select" id="list-sort-{{ this.list }}" data-model="sort">
-                        {% for column in definition.columns|filter(c => c.sortable) %}
-                            <option value="{{ column.name }}"{{ result.sort == column.name ? ' selected' }}>{{ column.labelKey|trans({}, definition.domain) }} ↑</option>
-                            <option value="-{{ column.name }}"{{ result.sort == '-' ~ column.name ? ' selected' }}>{{ column.labelKey|trans({}, definition.domain) }} ↓</option>
+                        {% for column in columns|filter(c => c.sortable) %}
+                            <option value="{{ column.name }}"{{ result.sort == column.name ? ' selected' }}>{{ column.label ?? column.labelKey|trans({}, definition.domain) }} ↑</option>
+                            <option value="-{{ column.name }}"{{ result.sort == '-' ~ column.name ? ' selected' }}>{{ column.label ?? column.labelKey|trans({}, definition.domain) }} ↓</option>
                         {% endfor %}
                     </select>
                 </div>
             </div>
         </div>
         {% if result.rows is empty %}
-            <twig:Core:EmptyState text="{{ (search|trim is empty ? definition.emptyKey : 'list.no_match')|trans({}, search|trim is empty ? emptyDomain : 'core') }}" />
+            <twig:Core:EmptyState text="{{ (search|trim is empty and not filtered ? definition.emptyKey : 'list.no_match')|trans({}, search|trim is empty and not filtered ? emptyDomain : 'core') }}" />
         {% else %}
             <div class="table-responsive">
                 <table class="table table-vcenter table-mobile-md card-table">
                     <thead>
                         <tr>
-                            {% for column in definition.columns %}
+                            {% for column in columns %}
                                 <th>
                                     {% if column.sortable %}
                                         <button type="button" class="table-sort {{ sorted == column.name ? (result.sort starts with '-' ? 'desc' : 'asc') }}"
                                                 data-sort="{{ column.name }}"
-                                                data-action="live#action" data-live-action-param="sortBy" data-live-column-param="{{ column.name }}">{{ column.labelKey|trans({}, definition.domain) }}</button>
+                                                data-action="live#action" data-live-action-param="sortBy" data-live-column-param="{{ column.name }}">{{ column.label ?? column.labelKey|trans({}, definition.domain) }}</button>
                                     {% else %}
-                                        {{ column.labelKey|trans({}, definition.domain) }}
+                                        {{ column.label ?? column.labelKey|trans({}, definition.domain) }}
                                     {% endif %}
                                 </th>
                             {% endfor %}
@@ -50,9 +63,9 @@
                         {% for row in result.rows %}
                             {% set link = this.link(row) %}
                             <tr data-list-row>
-                                {% for column in definition.columns %}
+                                {% for column in columns %}
                                     {% set value = this.value(row, column) %}
-                                    <td data-label="{{ column.labelKey|trans({}, definition.domain) }}">
+                                    <td data-label="{{ column.label ?? column.labelKey|trans({}, definition.domain) }}">
                                         {% if column.template %}
                                             {{ include(column.template, {row: row, value: value}) }}
                                         {% elseif loop.first and link %}

@@ -11,35 +11,16 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 final class ListQuery
 {
     /**
-     * Search: lower-cased "contains" over the searchable columns (OR), with ESCAPE '!' for ! % _;
-     * a blank search lists all. Sort: a sortable column, "-" for descending, else the default sort;
-     * ties are broken by the root id. Page: clamped to 1..pageCount (pageCount at least 1).
+     * Search: lower-cased "contains" over the searchable columns and search fields (OR), with ESCAPE '!' for ! % _;
+     * a blank search lists all. Filters: only known ones with one of their choices. Sort: a sortable column,
+     * "-" for descending, else the default sort; rows without a value come last in both directions, ties are
+     * broken by the root id. Page: clamped to 1..pageCount (pageCount at least 1).
+     *
+     * @param array<array-key, mixed> $filters
      */
-    public function fetch(ListDefinition $definition, QueryBuilder $queryBuilder, string $search, string $sort, int $page): ListPage
+    public function fetch(ListDefinition $definition, QueryBuilder $queryBuilder, string $search, string $sort, int $page, array $filters = []): ListPage
     {
-        $query = clone $queryBuilder;
-        $root = $query->getRootAliases()[0];
-
-        $term = trim($search);
-        if ($term !== '') {
-            $conditions = new Orx();
-            foreach ($definition->columns as $column) {
-                if ($column->searchable) {
-                    $conditions->add(sprintf("LOWER(%s) LIKE :list_search ESCAPE '!'", $column->field));
-                }
-            }
-            if ($conditions->getParts() !== []) {
-                $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($term));
-                $query->andWhere($conditions)->setParameter('list_search', '%' . $escaped . '%');
-            }
-        }
-
-        $effective = $this->sortable($definition, $sort) ? $sort : $definition->defaultSort;
-        $column = $definition->column(ltrim($effective, '-'));
-        if ($column !== null) {
-            $query->orderBy($column->field, str_starts_with($effective, '-') ? 'DESC' : 'ASC');
-        }
-        $query->addOrderBy($root . '.id', 'ASC');
+        [$query, $effective] = $this->prepare($definition, $queryBuilder, $search, $sort, $filters);
 
         $paginator = new Paginator($query->getQuery(), false);
         $total = count($paginator);
@@ -51,6 +32,67 @@ final class ListQuery
             ->setMaxResults(ListDefinition::PAGE_SIZE);
 
         return new ListPage(iterator_to_array($paginator, false), $total, $page, $pageCount, $effective);
+    }
+
+    /**
+     * Every match in the order of fetch().
+     *
+     * @param array<array-key, mixed> $filters
+     *
+     * @return list<object>
+     */
+    public function all(ListDefinition $definition, QueryBuilder $queryBuilder, string $search, string $sort, array $filters = []): array
+    {
+        [$query] = $this->prepare($definition, $queryBuilder, $search, $sort, $filters);
+
+        return iterator_to_array(new Paginator($query->getQuery(), false), false);
+    }
+
+    /**
+     * @param array<array-key, mixed> $filters
+     *
+     * @return array{QueryBuilder, string} the query and the effective sort
+     */
+    private function prepare(ListDefinition $definition, QueryBuilder $queryBuilder, string $search, string $sort, array $filters): array
+    {
+        $query = clone $queryBuilder;
+        $root = $query->getRootAliases()[0];
+
+        $term = trim($search);
+        if ($term !== '') {
+            $fields = $definition->searchFields;
+            foreach ($definition->columns as $column) {
+                if ($column->searchable) {
+                    $fields[] = $column->field;
+                }
+            }
+            $conditions = new Orx();
+            foreach ($fields as $field) {
+                $conditions->add(sprintf("LOWER(%s) LIKE :list_search ESCAPE '!'", $field));
+            }
+            if ($conditions->getParts() !== []) {
+                $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($term));
+                $query->andWhere($conditions)->setParameter('list_search', '%' . $escaped . '%');
+            }
+        }
+
+        foreach ($definition->activeFilters($filters) as $name => $value) {
+            foreach ($definition->filters as $filter) {
+                if ($filter->name === $name) {
+                    ($filter->apply)($query, $value);
+                }
+            }
+        }
+
+        $effective = $this->sortable($definition, $sort) ? $sort : $definition->defaultSort;
+        $column = $definition->column(ltrim($effective, '-'));
+        if ($column !== null) {
+            $query->orderBy(sprintf('CASE WHEN %s IS NULL THEN 1 ELSE 0 END', $column->field))
+                ->addOrderBy($column->field, str_starts_with($effective, '-') ? 'DESC' : 'ASC');
+        }
+        $query->addOrderBy($root . '.id', 'ASC');
+
+        return [$query, $effective];
     }
 
     private function sortable(ListDefinition $definition, string $sort): bool
