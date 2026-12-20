@@ -3,6 +3,7 @@ module.description: Konten, Buchungen und Kategorien des Vereins.
 right.read: Finanzen ansehen
 right.book: Buchungen erfassen
 right.configure: Konten und Kategorien einrichten
+right.close: Jahre abschließen
 menu: Finanzen
 
 account.title: Konten
@@ -149,3 +150,77 @@ dashboard.title: Kontostände
 dashboard.last_import: Letzter Import
 dashboard.sum: Summe aller Konten
 dashboard.accounts: Zu den Konten
+
+booking.filter.no_receipt: Ohne Beleg
+booking.filter.no_category: Ohne Kategorie
+booking.no_receipt_badge: ohne Beleg
+booking.no_category_badge: ohne Kategorie
+booking.year_closed: 'Das Jahr %year% ist abgeschlossen. Erfasse eine Korrektur als neue Buchung in einem offenen Jahr.'
+booking.refused.year_closed: Dieses Jahr ist abgeschlossen. Erfasse eine Korrektur als neue Buchung in einem offenen Jahr.
+
+receipt.title: Belege
+receipt.count: '{0}Kein Beleg|{1}1 Beleg|]1,Inf[%count% Belege'
+receipt.file: Beleg anhängen
+receipt.hint: PDF oder Bild.
+receipt.hint_size: 'PDF oder Bild, höchstens %size% MB.'
+receipt.add: Anhängen
+receipt.added: Der Beleg wurde angehängt.
+receipt.open: Öffnen
+receipt.remove: Entfernen
+receipt.remove_title: Beleg entfernen?
+receipt.remove_text: '„%name%“ wird endgültig gelöscht. Im Änderungsprotokoll bleibt der Name stehen.'
+receipt.removed: Der Beleg wurde entfernt.
+receipt.missing: Wähle eine Datei.
+receipt.wrong_type: Diese Datei ist weder ein PDF noch ein Bild (JPEG, PNG, WebP oder HEIC).
+receipt.too_large: 'Die Datei ist zu groß. Höchstens %size% MB sind möglich.'
+
+year.title: Jahresabschluss
+year.intro: Ein abgeschlossenes Jahr lässt sich nicht mehr ändern. Eine Korrektur ist dann eine neue Buchung in einem offenen Jahr.
+year.year: Jahr
+year.no_category: Ohne Kategorie
+year.no_receipt: Ohne Beleg
+year.state: Stand
+year.open: offen
+year.closed_by: 'abgeschlossen am %date% von %name%'
+year.close: Abschließen
+year.close_title: 'Jahr %year% abschließen?'
+year.close_text: 'Die Buchungen von %year% und ihre Belege lassen sich danach nicht mehr ändern, und es kommen keine neuen hinzu. Das lässt sich nicht rückgängig machen.'
+year.closed: 'Das Jahr %year% ist abgeschlossen.'
+year.empty: Noch kein Jahr ist zu Ende, das sich abschließen lässt.
+year.refused.not_over: Ein Jahr lässt sich erst abschließen, wenn es vorbei ist.
+year.refused.already_closed: Dieses Jahr ist schon abgeschlossen.
+
+log.title: Änderungsprotokoll
+log.intro: Jede Änderung an dieser Buchung.
+log.empty: Seit dem Anlegen des Protokolls wurde nichts geändert.
+log.at: Zeit
+log.who: Wer
+log.field: Feld
+log.before: Alter Wert
+log.after: Neuer Wert
+log.created: Angelegt
+log.partner_hidden: Buchung in einem Bereich, den du nicht einsehen darfst
+log.parts: '{1}1 Teil|]1,Inf[%count% Teile'
+log.kinds.regular: Gewöhnliche Buchung
+log.kinds.transfer: Umbuchung
+log.kinds.area_transfer: Umbuchung zwischen Bereichen
+log.fields.booking: Buchung
+log.fields.account: Konto
+log.fields.booked_on: Datum
+log.fields.amount_cents: Betrag
+log.fields.counterparty: Gegenseite
+log.fields.purpose: Verwendungszweck
+log.fields.kind: Art
+log.fields.partner_id: Gegenbuchung
+log.fields.parts: Aufteilung
+log.fields.area: Bereich
+log.fields.category: Kategorie
+log.fields.receipt: Beleg
+
+dashboard.no_category: '{0}Keine Buchung ohne Kategorie|{1}1 Buchung ohne Kategorie|]1,Inf[%count% Buchungen ohne Kategorie'
+dashboard.no_category_text: Sie fehlen in der Auswertung.
+dashboard.no_category_done: Jede Buchung hat eine Kategorie.
+dashboard.no_receipt: '{0}Keine Buchung ohne Beleg|{1}1 Buchung ohne Beleg|]1,Inf[%count% Buchungen ohne Beleg'
+dashboard.no_receipt_text: Für die Kassenprüfung fehlt der Nachweis.
+dashboard.no_receipt_done: Jede Buchung hat einen Beleg.
+dashboard.show_bookings: Buchungen ansehen

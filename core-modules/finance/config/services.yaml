@@ -11,3 +11,7 @@ services:
             - '../src/Category/{Category,CategoryKind,TaxSphere}.php'
             - '../src/Booking/{Booking,BookingPart,BookingKind,BookingInput,PartInput,BookingRefusal,BookingRefusedException}.php'
             - '../src/Intake/Intake.php'
+            - '../src/Receipt/Receipt.php'
+            - '../src/Year/{ClosedYear,YearGuard,YearRow,YearRefusal,YearRefusedException}.php'
+            - '../src/Log/{LogAction,LogEntry,LogRow}.php'
+            - '../src/Booking/BookingHint.php'
