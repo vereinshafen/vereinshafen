@@ -1,0 +1,6 @@
+{# Plain file field with a hint: <twig:Core:FileUpload hint="..." />. Without a name it is no form value; attributes go to the input. #}
+{% props hint = null %}
+<div class="mb-3">
+    <input {{ attributes.defaults({type: 'file', class: 'form-control'}) }}>
+    {% if hint %}<div class="form-hint">{{ hint }}</div>{% endif %}
+</div>
