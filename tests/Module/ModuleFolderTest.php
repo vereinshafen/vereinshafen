@@ -58,9 +58,13 @@ final class ModuleFolderTest extends ModuleTestCase
         $unused = $kernel->moduleSource()->unused();
 
         self::assertArrayHasKey('fixture/alpha', $packages);
-        self::assertSame(['alpha'], array_keys($kernel->modules()->loaded()));
-
         $others = array_diff_key($packages, ['fixture/alpha' => true]);
+        $core = array_filter($others, static fn($package) => $package->delivered);
+        self::assertSame(
+            ['fixture/alpha', ...array_keys($core)],
+            array_values(array_map(static fn($module) => $module->package, $kernel->registeredModules()->modules)),
+        );
+        self::assertCount(1 + count($core), $kernel->modules()->loaded());
         if ($cause === null) {
             $used = array_values($others)[0] ?? null;
             self::assertNotNull($used, 'The package is not used.');
