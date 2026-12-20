@@ -1,0 +1,8 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'mail.title'|trans({}, 'core') }}{% endblock %}
+{% block content %}
+{% if failed_count > 0 %}
+<twig:Core:Alert type="warning"><a href="{{ path('core_mail_failed') }}" class="alert-link">{{ (failed_count == 1 ? 'mail.failed_alert_one' : 'mail.failed_alert')|trans({'%count%': failed_count}, 'core') }}</a></twig:Core:Alert>
+{% endif %}
+<twig:Core:DataList list="core.mail" />
+{% endblock %}

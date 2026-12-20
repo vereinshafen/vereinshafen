@@ -15,6 +15,7 @@ layout:
         areas: Bereiche
         roles: Rollen
         modules: Module
+        mail: Mail
     account:
         open: Kontomenü öffnen
         role: Administrator
@@ -143,3 +144,32 @@ mail:
     error:
         no_settings: Die Mail-Einstellungen fehlen. Trage Server und Absender in den Einstellungen ein.
         password_unreadable: Das gespeicherte Passwort des Mail-Servers lässt sich nicht lesen. Speichere es in den Einstellungen neu.
+    title: Mail
+    failed_title: Fehlgeschlagene Mails
+    recipient: Empfänger
+    subject: Betreff
+    state: Status
+    created: Erstellt
+    reason: Grund
+    unclear: unklar
+    empty: Es wurden noch keine Mails verschickt.
+    empty_failed: Es gibt keine fehlgeschlagenen Mails.
+    failed_alert: Es gibt %count% fehlgeschlagene Mails.
+    failed_alert_one: Es gibt eine fehlgeschlagene Mail.
+    show_failed: Fehlgeschlagene Mails ansehen
+    all_mails: Alle Mails
+    retry: Erneut senden
+    retry_all: Alle erneut senden
+    retried: Die Mail wird beim nächsten Durchlauf gesendet.
+    retried_all: '%count% Mails werden beim nächsten Durchlauf gesendet.'
+    not_retried: Diese Mail kann nicht erneut gesendet werden.
+    stuck_hint: Der Versand wurde unterbrochen. Die Mail ist möglicherweise angekommen.
+    attempts: Versuche
+    sent_at: Gesendet
+    body: Text
+    back: Zurück
+    states:
+        queued: wartet
+        sending: wird gesendet
+        sent: gesendet
+        failed: fehlgeschlagen
