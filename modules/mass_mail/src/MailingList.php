@@ -5,7 +5,6 @@ namespace Vereinshafen\MassMail;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Listing\Column;
 use Vereinshafen\Core\Listing\ListDefinition;
 use Vereinshafen\Core\Listing\ListProviderInterface;
@@ -16,7 +15,6 @@ final class MailingList implements ListProviderInterface
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly UrlGeneratorInterface $urls,
-        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -36,7 +34,7 @@ final class MailingList implements ListProviderInterface
             domain: 'mass_mail',
             columns: [
                 new Column('subject', 'mailing.subject', 'm.subject', searchable: true, sortable: true),
-                new Column('state', 'mailing.state', 'm.state', value: fn(Mailing $row): string => $this->translator->trans('mailing.states.' . $row->getState()->value, [], 'mass_mail')),
+                new Column('state', 'mailing.state', 'm.state', template: '@MassMail/_mailing_state.html.twig'),
                 new Column('created', 'mailing.created', 'm.createdAt', property: 'createdAt', sortable: true, template: 'components/Core/Date.html.twig'),
             ],
             defaultSort: '-created',

@@ -20,16 +20,19 @@
         {% endif %}
     </twig:Core:Card>
     <twig:Core:Card title="{{ 'mailing.recipients'|trans({}, 'mass_mail') }}">
-        <table class="table">
+        <div class="table-responsive">
+        <table class="table table-vcenter table-mobile-md card-table">
+            <thead><tr><th>{{ 'mailing.recipient'|trans({}, 'mass_mail') }}</th><th>{{ 'mailing.state'|trans({}, 'mass_mail') }}</th></tr></thead>
             <tbody>
             {% for recipient in recipients %}
                 <tr data-recipient data-state="{{ recipient.state }}">
-                    <td>{{ recipient.name ?? 'recipient.deleted'|trans({}, 'mass_mail') }}{% if recipient.email %} <span class="text-secondary">{{ recipient.email }}</span>{% endif %}</td>
-                    <td>{{ include('@MassMail/_state.html.twig', {state: recipient.state}) }}</td>
+                    <td data-label="{{ 'mailing.recipient'|trans({}, 'mass_mail') }}">{{ recipient.name ?? 'recipient.deleted'|trans({}, 'mass_mail') }}{% if recipient.email %} <span class="text-secondary text-break">{{ recipient.email }}</span>{% endif %}</td>
+                    <td data-label="{{ 'mailing.state'|trans({}, 'mass_mail') }}">{{ include('@MassMail/_state.html.twig', {state: recipient.state}) }}</td>
                 </tr>
             {% endfor %}
             </tbody>
         </table>
+        </div>
     </twig:Core:Card>
 </div>
 {% endblock %}
