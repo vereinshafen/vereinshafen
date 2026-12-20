@@ -4,6 +4,7 @@ namespace Vereinshafen\Core;
 
 use Composer\InstalledVersions;
 use ReflectionClass;
+use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -58,8 +59,10 @@ class Kernel extends BaseKernel
         $packages = $this->moduleSource()->packages();
         $running = [];
         $others = [];
+        $missing = [];
         foreach ($state->modules as $entry) {
             if (isset($packages[$entry->package])) {
+                $missing[$entry->package] = $entry->missing;
                 if ($entry->enabled && $entry->faulty === null) {
                     $running[] = $packages[$entry->package];
                 } else {
@@ -72,8 +75,18 @@ class Kernel extends BaseKernel
             return;
         }
         foreach ($running as $module) {
-            if (!$module->delivered) {
+            if ($module->delivered || ($missing[$module->package] ?? false)) {
+                continue;
+            }
+            try {
                 ModuleAutoloader::registerLibraries($module);
+            } catch (Throwable $e) {
+                $message = sprintf('The libraries of the module "%s" do not load: %s', $module->package, $e->getMessage());
+                if ($this->candidate !== null) {
+                    // The trial reports it as the fault of the module.
+                    throw new RuntimeException('[boot] ' . $message, 0, $e);
+                }
+                error_log($message);
             }
         }
     }
