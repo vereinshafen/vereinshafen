@@ -35,23 +35,38 @@ final class ModuleStateFile
     }
 
     /**
-     * Runs $change under the lock <path>.lock.
+     * Runs $change under the lock <path>.lock; with $waitSeconds it gives up after that time.
      *
      * @template T
      *
      * @param callable(): T $change
      *
      * @return T
+     *
+     * @throws ModuleStateLockedException
      */
-    public function exclusive(callable $change): mixed
+    public function exclusive(callable $change, ?float $waitSeconds = null): mixed
     {
         $directory = dirname($this->path);
         if (!is_dir($directory) && !@mkdir($directory, 0775, true) && !is_dir($directory)) {
             throw new RuntimeException(sprintf('Cannot create "%s".', $directory));
         }
         $lock = fopen($this->path . '.lock', 'c');
-        if ($lock === false || !flock($lock, LOCK_EX)) {
+        if ($lock === false) {
             throw new RuntimeException(sprintf('Cannot lock "%s".', $this->path));
+        }
+        if ($waitSeconds === null) {
+            $locked = flock($lock, LOCK_EX);
+        } else {
+            $deadline = microtime(true) + $waitSeconds;
+            while (!($locked = flock($lock, LOCK_EX | LOCK_NB)) && microtime(true) < $deadline) {
+                usleep(20_000);
+            }
+        }
+        if (!$locked) {
+            fclose($lock);
+
+            throw $waitSeconds === null ? new RuntimeException(sprintf('Cannot lock "%s".', $this->path)) : new ModuleStateLockedException(sprintf('"%s" is locked by another process.', $this->path));
         }
         try {
             return $change();

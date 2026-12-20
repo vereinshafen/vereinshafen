@@ -10,9 +10,10 @@ final readonly class ModuleState
 {
     /**
      * @param array<string, ModuleEntry> $modules  by id
-     * @param array<string, string>      $rejected package name => why it cannot be registered
+     * @param array<string, string>      $rejected package name or folder => why it is not used
+     * @param array<string, string>      $seen     package name => fingerprint of its folder when it was last read
      */
-    public function __construct(public array $modules = [], public array $rejected = [])
+    public function __construct(public array $modules = [], public array $rejected = [], public array $seen = [])
     {
     }
 
@@ -56,7 +57,14 @@ final readonly class ModuleState
             }
         }
 
-        return new self($modules, $rejected);
+        $seen = [];
+        foreach (self::section($data, 'seen') as $name => $fingerprint) {
+            if (is_string($fingerprint)) {
+                $seen[(string) $name] = $fingerprint;
+            }
+        }
+
+        return new self($modules, $rejected, $seen);
     }
 
     public function toJson(): string
@@ -80,20 +88,26 @@ final readonly class ModuleState
         }
 
         return json_encode(
-            ['modules' => (object) $modules, 'rejected' => (object) $this->rejected],
-            JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+            ['modules' => (object) $modules, 'rejected' => (object) $this->rejected, 'seen' => (object) $this->seen],
+            JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
         );
     }
 
     public function with(ModuleEntry $entry): self
     {
-        return new self([...$this->modules, $entry->id => $entry], $this->rejected);
+        return new self([...$this->modules, $entry->id => $entry], $this->rejected, $this->seen);
     }
 
     /** @param array<string, string> $rejected */
     public function withRejected(array $rejected): self
     {
-        return new self($this->modules, $rejected);
+        return new self($this->modules, $rejected, $this->seen);
+    }
+
+    /** @param array<string, string> $seen */
+    public function withSeen(array $seen): self
+    {
+        return new self($this->modules, $this->rejected, $seen);
     }
 
     /**

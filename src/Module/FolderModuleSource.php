@@ -26,7 +26,8 @@ final class FolderModuleSource implements ModuleSourceInterface
         $unused = [];
         foreach ([[$this->deliveredDir, true], [$this->copiedDir, false]] as [$directory, $delivered]) {
             foreach ($this->folders($directory) as $folder) {
-                $key = basename($directory) . '/' . basename($folder);
+                // Valid UTF-8, so the key can be stored and is the same at the next scan.
+                $key = mb_scrub(basename($directory) . '/' . basename($folder), 'UTF-8');
                 try {
                     $module = InstalledModule::fromFolder($folder, $delivered);
                 } catch (ModuleFolderException $e) {
