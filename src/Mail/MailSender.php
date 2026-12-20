@@ -14,6 +14,8 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
+use Vereinshafen\Core\File\FileStorage;
+use Vereinshafen\Core\File\FileUnavailableException;
 use Vereinshafen\Core\Settings\SecretUnreadableException;
 
 /** Claims one queued row, sends it and stores the outcome. */
@@ -35,6 +37,7 @@ final class MailSender
         private readonly MailService $mails,
         private readonly TranslatorInterface $translator,
         private readonly MessageBusInterface $bus,
+        private readonly FileStorage $files,
     ) {
     }
 
@@ -72,12 +75,29 @@ final class MailSender
             return MailState::Failed;
         }
 
+        $streams = [];
         try {
             $email = (new Email())
                 ->from(new Address($settings->fromAddress, $settings->fromName))
                 ->to(MailAddress::fromString((string) $row['recipient'])->toMime())
                 ->subject((string) $row['subject'])
                 ->text((string) $row['body']);
+            $attached = $this->connection->fetchAllAssociative(
+                'SELECT f.id, f.original_name, f.mime_type FROM core__mail_attachment a JOIN core__file f ON f.id = a.file_id WHERE a.message_id = ? ORDER BY f.id',
+                [$id]
+            );
+            foreach ($attached as $file) {
+                try {
+                    $stream = $this->files->open((int) $file['id']);
+                } catch (FileUnavailableException) {
+                    $this->fail($id, $reference, $this->translator->trans('mail.error.file_unavailable', ['%name%' => $file['original_name']], 'core'));
+
+                    return MailState::Failed;
+                }
+                $streams[] = $stream;
+                $type = (string) $file['mime_type'];
+                $email->attach($stream, (string) $file['original_name'], preg_match('~^(message|multipart)/~i', $type) === 1 ? 'application/octet-stream' : $type);
+            }
             $this->transportFor($settings)->send($email);
         } catch (UnclearDeliveryException $exception) {
             // The server may have taken the mail: it is not sent again by itself.
@@ -102,6 +122,12 @@ final class MailSender
             $this->fail($id, $reference, $this->translator->trans('mail.error.unexpected', [], 'core'));
 
             return MailState::Failed;
+        } finally {
+            foreach ($streams as $stream) {
+                if (is_resource($stream)) {
+                    fclose($stream);
+                }
+            }
         }
 
         $this->connection->executeStatement(

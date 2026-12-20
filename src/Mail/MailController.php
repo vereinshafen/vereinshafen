@@ -49,7 +49,11 @@ final class MailController extends AbstractController
     {
         $mail = $this->entityManager->find(MailMessage::class, $id) ?? throw $this->createNotFoundException();
 
-        return $this->render('mail/show.html.twig', ['mail' => $mail]);
+        $names = $this->entityManager->createQuery('SELECT f.originalName FROM ' . MailAttachment::class . ' a JOIN a.file f WHERE a.message = :mail ORDER BY f.id')
+            ->setParameter('mail', $mail)
+            ->getSingleColumnResult();
+
+        return $this->render('mail/show.html.twig', ['mail' => $mail, 'attachments' => $names]);
     }
 
     #[Route('/system/mail/{id}/retry', name: 'core_mail_retry', requirements: ['id' => '\d+'], methods: ['POST'])]

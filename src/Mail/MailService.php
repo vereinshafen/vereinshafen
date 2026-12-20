@@ -27,25 +27,30 @@ final readonly class MailService
     }
 
     /**
-     * @param array<string, string> $values one per placeholder of the template
+     * @param array<string, string> $values      one per placeholder of the template
+     * @param list<int>             $attachments ids in FileStorage
      *
      * @return int the id of the row
      */
-    public function sendTemplate(string $key, MailAddress $to, array $values, ?string $reference = null): int
+    public function sendTemplate(string $key, MailAddress $to, array $values, ?string $reference = null, array $attachments = []): int
     {
         [$subject, $body] = $this->templates->render($key, $values);
 
-        return $this->send($to, $subject, $body, $reference);
+        return $this->send($to, $subject, $body, $reference, $attachments);
     }
 
-    /** @return int the id of the row */
-    public function send(MailAddress $to, string $subject, string $textBody, ?string $reference = null): int
+    /**
+     * @param list<int> $attachments ids in FileStorage
+     *
+     * @return int the id of the row
+     */
+    public function send(MailAddress $to, string $subject, string $textBody, ?string $reference = null, array $attachments = []): int
     {
         $subject = trim((string) preg_replace('/\s*[\r\n]+\s*/', ' ', $subject));
         $subject = mb_substr($subject, 0, self::SUBJECT_LENGTH);
 
         // The row and the message are committed together; nothing of the caller is flushed.
-        return $this->connection->transactional(function () use ($to, $subject, $textBody, $reference): int {
+        return $this->connection->transactional(function () use ($to, $subject, $textBody, $reference, $attachments): int {
             $this->connection->insert('core__mail_message', [
                 'recipient' => $to->toString(),
                 'subject' => $subject,
@@ -56,6 +61,9 @@ final readonly class MailService
                 'created_at' => self::now()->format('Y-m-d H:i:s'),
             ]);
             $id = (int) $this->connection->lastInsertId();
+            foreach (array_unique($attachments) as $fileId) {
+                $this->connection->insert('core__mail_attachment', ['message_id' => $id, 'file_id' => $fileId]);
+            }
             $this->bus->dispatch(new SendMail($id));
 
             return $id;
