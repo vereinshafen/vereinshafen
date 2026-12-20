@@ -5,11 +5,15 @@ namespace Vereinshafen\Members\Member;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\CountryType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -22,8 +26,8 @@ use Vereinshafen\Members\Rank\Rank;
 use Vereinshafen\Members\Status\Status;
 
 /**
- * Fields: first_name, last_name, nickname, email, street, postal_code, city, country, status, rank
- * and the sub-form custom with one field f<id> per custom field. The data is a MemberInput.
+ * Fields: first_name, last_name, nickname, email, street, postal_code, city, country, status, rank,
+ * periods (one PeriodType row per stored period, oldest first, and one blank row; a blank row is ignored) * and the sub-form custom with one field f<id> per custom field. The data is a MemberInput.
  * Options: statuses and ranks (what can be chosen), fields (the custom fields shown),
  * values (their current values by field id), member_id (id of the member being edited, null for a new one;
  * an extension reads it to show its stored value).
@@ -59,6 +63,33 @@ final class MemberType extends AbstractType
             ->add('country', CountryType::class, ['label' => 'member.country', 'required' => false, 'placeholder' => '', 'choice_translation_locale' => 'de'])
             ->add('status', ChoiceType::class, $choice('member.status', $options['statuses']))
             ->add('rank', ChoiceType::class, $choice('member.rank', $options['ranks']));
+
+        $builder->add('periods', CollectionType::class, [
+            'entry_type' => PeriodType::class,
+            'entry_options' => ['label' => false, 'placeholder' => 'member.date_placeholder'],
+            'allow_add' => true,
+            'allow_delete' => false,
+            'prototype' => false,
+            'label' => false,
+        ]);
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event): void {
+            $input = $event->getData();
+            if ($input instanceof MemberInput) {
+                $input->periods = array_values($input->periods);
+                $input->periods[] = new PeriodInput();
+            }
+        });
+        $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event): void {
+            $form = $event->getForm();
+            $input = $event->getData();
+            // A date that cannot be read is its field's error already; the rules would only repeat it.
+            if (!$input instanceof MemberInput || $form->get('periods')->getErrors(true)->count() > 0) {
+                return;
+            }
+            foreach (PeriodRules::check($input->periods) as $error) {
+                $form->get('periods')->get((string) $error->row)->get($error->field)->addError(new FormError($this->translator->trans($error->key, [], 'members')));
+            }
+        });
 
         $custom = $builder->create('custom', FormType::class, ['mapped' => false, 'label' => false, 'translation_domain' => false]);
         /** @var Field $field */

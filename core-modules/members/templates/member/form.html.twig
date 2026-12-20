@@ -23,6 +23,12 @@
         <div class="row g-3">
         <div class="col-md-6"><twig:Core:FormRow :field="form.status" /></div>
         <div class="col-md-6"><twig:Core:FormRow :field="form.rank" /></div>
+        {% for period in form.periods %}
+        <div class="col-md-6"><twig:Core:FormRow :field="period.joined_on" /></div>
+        <div class="col-md-6"><twig:Core:FormRow :field="period.left_on" /></div>
+        {% endfor %}
+        {% do form.periods.setRendered() %}
+        <div class="col-12 form-text mt-0">{{ 'member.periods_help'|trans({}, 'members') }}</div>
         </div>
     </twig:Core:Card>
     {% if form.custom|length %}
