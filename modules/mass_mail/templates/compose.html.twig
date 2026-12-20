@@ -46,7 +46,7 @@
                     {% endfor %}
                 </div>
                 {% if not shownAll and recipients.reachable|length > shown|length %}
-                    <twig:Core:Button class="mt-2" variant="link" data-action="live#action" data-live-action-param="showAll" data-loading="action(showAll)|attr(disabled)"><span class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true" data-loading="action(showAll)|removeClass(d-none)"></span>{{ 'compose.show_all'|trans({}, 'mass_mail') }}</twig:Core:Button>
+                    <twig:Core:Button class="mt-2" variant="link" data-action="live#action" data-live-action-param="showAll" data-loading="action(showAll)|addAttribute(disabled)"><span class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true" data-loading="action(showAll)|removeClass(d-none)"></span>{{ 'compose.show_all'|trans({}, 'mass_mail') }}</twig:Core:Button>
                 {% endif %}
                 {% if recipients.withoutAddress %}
                     <twig:Core:Alert class="mt-3" type="warning">
@@ -58,7 +58,7 @@
         </div>
         <div class="col-12">
             <div class="btn-list">
-                <twig:Core:Button type="submit" icon="send" data-action="live#action:prevent" data-live-action-param="confirm" data-loading="action(confirm)|attr(disabled)"><span class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true" data-loading="action(confirm)|removeClass(d-none)"></span>{{ 'compose.send'|trans({}, 'mass_mail') }}</twig:Core:Button>
+                <twig:Core:Button type="submit" icon="send" data-action="live#action:prevent" data-live-action-param="confirm" data-loading="action(confirm)|addAttribute(disabled)"><span class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true" data-loading="action(confirm)|removeClass(d-none)"></span>{{ 'compose.send'|trans({}, 'mass_mail') }}</twig:Core:Button>
                 <twig:Core:Button variant="link" href="{{ path('mass_mail_index') }}">{{ 'compose.cancel'|trans({}, 'mass_mail') }}</twig:Core:Button>
             </div>
         </div>
