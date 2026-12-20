@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Testnotes;
+namespace Vereinshafen\Fixture\TestNotes;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

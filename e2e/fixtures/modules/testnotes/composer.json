@@ -1,17 +1,17 @@
 {
-    "name": "webcodingcat/vereinshafen-testnotes",
+    "name": "fixture/testnotes",
     "description": "Test module of the end-to-end tests: a page with notes.",
     "type": "vereinshafen-module",
     "license": "AGPL-3.0-or-later",
     "version": "1.0.0",
     "autoload": {
         "psr-4": {
-            "Vereinshafen\\Testnotes\\": "src/"
+            "Vereinshafen\\Fixture\\TestNotes\\": "src/"
         }
     },
     "extra": {
         "vereinshafen": {
-            "module": "Vereinshafen\\Testnotes\\TestnotesModule",
+            "module": "Vereinshafen\\Fixture\\TestNotes\\TestnotesModule",
             "requires-core": "*"
         }
     }

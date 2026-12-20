@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Testnotes;
+namespace Vereinshafen\Fixture\TestNotes;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;

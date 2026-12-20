@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Testnotes;
+namespace Vereinshafen\Fixture\TestNotes;
 
 use Vereinshafen\Core\Menu\MenuContributorInterface;
 use Vereinshafen\Core\Menu\MenuItem;

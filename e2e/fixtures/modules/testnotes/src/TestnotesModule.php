@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Testnotes;
+namespace Vereinshafen\Fixture\TestNotes;
 
 use Vereinshafen\Core\Access\Right;
 use Vereinshafen\Core\Module\ModuleInterface;

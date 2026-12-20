@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Testnotes\Migrations;
+namespace Vereinshafen\Fixture\TestNotes\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
