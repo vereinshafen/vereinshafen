@@ -19,8 +19,9 @@ Reasoning and sources are in DECISIONS.md and in
   Twig 3, Composer 2.
 - Doctrine ORM 3.8, DBAL 4.6, doctrine-bundle 3.4, Doctrine Migrations
   3.10 (run per owner as ARCHITECTURE.md describes).
-- Databases: PostgreSQL 19 (shipped in the Docker package) and MariaDB 12.3
-  LTS. MySQL and SQLite are not supported.
+- Databases: PostgreSQL 19 (shipped in the Docker package) and MariaDB
+  11.8 LTS or newer (tested with 11.8 and 12.3; shared hosting offers
+  MariaDB only). MySQL and SQLite are not supported.
 - Interface: Symfony UX 3.9 (Turbo, Live Components, Stimulus) with
   AssetMapper, no Node build. Tabler 1.8 (CSS and JavaScript, based on
   Bootstrap 5) and Tabler Icons 3 as SVG, both copied into the repository;
@@ -33,7 +34,10 @@ Reasoning and sources are in DECISIONS.md and in
   CSV).
 - Runtime: in Docker FrankenPHP 1.14 in classic mode (image
   `dunglas/frankenphp:1.14-php8.5-trixie`), with a second service of the same image for cron; on bare
-  metal PHP-FPM behind nginx or Apache and one crontab line.
+  metal PHP-FPM behind nginx or Apache and one crontab line; on shared
+  hosting without a command line Apache with the PHP the hoster runs
+  (8.4 or newer), installed and updated in the browser, with background
+  work by calls of a web address.
 - Tests and checks: PHPUnit 13, PHPStan 2 with the Symfony and Doctrine
   extensions, PHP-CS-Fixer 3, Playwright 1.66 (JavaScript, from its
   official Docker image), Mailpit 1.35 as the mail server of the tests.
@@ -92,6 +96,9 @@ appear here, only names.
   end-to-end tests create this account through the setup page. Optional
   until phase 01 is built.
 - Mail in tests: Mailpit in the Compose file of the tests, no account.
+- Shared hosting for the manual check HOST-11: the user's own Hetzner
+  Webhosting, used by the user alone at the end of the milestone; agents
+  get no access to it and need none.
 
 ## Machine prerequisites
 
@@ -110,8 +117,8 @@ appear here, only names.
 - Licence: AGPL-3.0-or-later
 - CI: `.github/workflows/ci.yml`, on pushes to `main` and
   `wcc/milestone-*` and on pull requests: PHP-CS-Fixer (check), PHPStan,
-  the PHPUnit tests against PostgreSQL and against MariaDB (service
-  containers) on PHP 8.5, the PHPUnit tests once on PHP 8.6, and the build
+  the PHPUnit tests against PostgreSQL, MariaDB 12.3 and MariaDB 11.8
+  (service containers) on PHP 8.5, the PHPUnit tests once on PHP 8.6, and the build
   of the documentation; end-to-end tests stay local
 - Example module: https://github.com/webcodingcat/vereinshafen-example-module,
   public, AGPL-3.0-or-later, reached with the same login of `gh`. Its CI
@@ -148,10 +155,12 @@ English.
 
 - D1 Operation guide: `docs/operation/`, for administrators who install
   and run Vereinshafen, German; a guide covering installation with
-  Docker and without, settings, server commands, modules, update, backup
-  and restore
+  Docker, without, and on shared hosting without a command line,
+  settings, server commands, modules, update, background work, backup
+  and restore, and emergencies
 - D2 User guide: `docs/user/`, for board and treasurer, German like the
-  interface it describes; a guide covering members, mass mail, accounts,
+  interface it describes; a guide covering members, roles and the login of members, the
+  own data of a member, mass mail, accounts,
   bookings, import, receipts, year closing and the way from the exports to
   the statement
 - D3 Developer handbook: `docs/dev/`, for contributors and authors of

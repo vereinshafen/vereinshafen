@@ -13,7 +13,7 @@ interface frame and the module manager. Everything else is a **module**: a
 folder in a modules directory that contains one Symfony bundle and a
 manifest. Composer installs no module. A **core module** is a module of
 this repository that is always switched on (`members`, `mass_mail`,
-`finance` including the file import, later the login); every other module is
+`finance` including the file import, `login`); every other module is
 copied in by the operator and switched on individually. An
 **extension** is a module that requires other modules. Any module may
 require a core module; two modules that are not core modules are connected
@@ -22,7 +22,8 @@ core through the interfaces below and to each other only through the
 published interfaces and events of the modules they require. Pages are
 rendered on the server with Twig; Turbo and Live Components make them react
 without full reloads. Long work is queued in the database and processed by
-a command that cron calls every minute.
+a command that cron calls every minute, or by calls of a web address
+where no command line exists.
 
 ## Conventions all components share
 
@@ -90,11 +91,10 @@ a command that cron calls every minute.
 
 - Purpose: finds installed modules, loads the switched-on ones, keeps their
   tables in step, protects the application from a broken module.
-- Target vision: operation on shared hosting without a command line
-  (HOST-01 to HOST-11) is built in phases 19 and 20. Every step a server command performs (taking
-  modules in, schema step, assets, switching, cron) is a service the
-  command only calls; the module page already calls those for modules, a
-  web entry for the others can follow.
+- Every step a server command performs (taking modules in, schema step,
+  assets, switching, cron, backup) is a service the command only calls;
+  "Core: operation without a command line" gives each a way through the
+  browser.
 - Interface:
   - A module is a direct subfolder of a modules directory whose
     `composer.json` has the type `vereinshafen-module`, a `name` and
@@ -281,17 +281,51 @@ a command that cron calls every minute.
 - Purpose: who is logged in and what they may do where.
 - Interface:
   - `core__admin` holds exactly one administrator (username, e-mail,
-    password hash). The administrator has every right everywhere. The
-    hashing algorithm is the configurable Symfony password hasher.
-  - `PrincipalInterface`: `key(): string` (`admin`, later `member:<id>`),
+    password hash). The administrator has every right everywhere, is no
+    member and alone keeps the own password page, `/setup` and the server
+    commands. The hashing algorithm is the configurable Symfony password
+    hasher. `AdministratorContact::address(): MailAddress` gives modules
+    the address for notices to the administrator.
+  - `PrincipalInterface`: `key(): string` (`admin`, `member:<id>`),
     `displayName(): string`, `isAdministrator(): bool`. Further account
     kinds come from services implementing `AccountProviderInterface`
-    (`loadByLogin(string): ?PrincipalInterface`, `loadByKey(string): ?PrincipalInterface`);
-    the core ships only the administrator provider.
-  - Tables: `core__area(id, name, archived_at)`, `core__role(id, name)`,
+    (`loadByLogin(string): ?PrincipalInterface`, `loadByKey(string): ?PrincipalInterface`,
+    `checkPassword(PrincipalInterface, string): bool`);
+    the core ships the administrator provider, the core module `login`
+    the one for members. At login the administrator provider is asked
+    first, so a login name that is the administrator's user name or
+    e-mail address always leads to the administrator (IAM-07). Every
+    request loads the principal again with `loadByKey`; a provider that
+    returns null ends the session (IAM-06). The one login form `/login`
+    and its rate limit serve all providers.
+  - Tables: `core__area(id, name, archived_at)`,
+    `core__role(id, name, grants_all bool)`,
     `core__role_right(role_id, right_key)`,
+    `core__role_grantable(role_id, grantable_role_id)`,
     `core__role_grant(id, role_id, principal_key, area_id NULL)`; a grant
     without area holds everywhere.
+  - Rights of the core (ROLE-08), registered like those of a module under
+    the owner `core`: `core.roles.grant` (area-scoped), `core.roles.manage`
+    (roles and areas), `core.mail.manage` (mail settings, templates,
+    outbox), `core.modules.manage` (the module page and the switches
+    modules put on the system settings page), `core.backup` (making and
+    downloading a backup in the browser). The pages under `/system/...`
+    check these rights; nothing but the administrator's own password page
+    checks for the administrator. A settings page of a module checks a
+    right of that module.
+  - `RoleGranting` (ROLE-06, ROLE-07): `grantable(PrincipalInterface
+    $actor): list<GrantOption(role, areas: AreaSelection, needsArea)>`,
+    `grant(actor, string $principalKey, int $roleId, ?int $areaId)`,
+    `revoke(actor, int $grantId)`, `grantsOf(string $principalKey)`,
+    `forget(string $principalKey)` (removes every grant of a deleted
+    account). An actor may grant and revoke the roles named by
+    `core__role_grantable` of the roles through which the actor holds
+    `core.roles.grant`, or every role where such a role has `grants_all`;
+    holding that role for one area limits the grant to that area. A role
+    without an area-scoped right is granted without an area
+    (`needsArea` false). The administrator may grant everything. The
+    core has no page for it: the module that owns an account kind shows
+    the grants on its page of the account (`login` on the member's page).
   - `AreaRepository`: `active(): list<Area>`, `get(id): Area`.
   - `AccessControl`: `allows(PrincipalInterface, string $right, ?int $areaId): bool`
     (with `null`: the right is held in at least one area or everywhere),
@@ -304,7 +338,9 @@ a command that cron calls every minute.
     route requires a login unless it is `/login`, `/setup` or carries the
     route option `public: true`, which a module sets for pages meant for
     everyone (AUTH-03). `/setup` exists only while `core__admin` is
-    empty.
+    empty. A logged-in principal without any right sees the dashboard
+    with its greeting and the menu entries modules give to everyone
+    (`MenuItem` with `right` null), nothing else (IAM-08).
 - Depends on: kernel.
 
 ### Core: settings and configuration
@@ -315,7 +351,10 @@ a command that cron calls every minute.
   - Environment: `DATABASE_URL`, `APP_SECRET`, `APP_URL`,
     `VEREINSHAFEN_DATA_DIR` (default `var/data`), `TRUSTED_PROXIES`
     (optional), `VEREINSHAFEN_SAFE_MODE` (optional). The start checks them
-    and stops with a message naming the variable (OPS-03).
+    and stops with a message naming the variable (OPS-03). Where the
+    operator cannot set environment variables, the installation in the
+    browser writes the same names into `.env.local.php` in the
+    application folder, which Symfony reads in their place.
   - `Settings`: `get(string $key, mixed $default)`, `set(key,
     value, bool $secret = false)`; `get()` throws
     `SecretUnreadableException` for an unreadable secret;
@@ -416,7 +455,9 @@ a command that cron calls every minute.
     one second; a task is never interrupted, so it has to stay short.
     Cron calls it every minute; in Docker a second service of the same
     image does. Nothing is lost by a restart because every message stays
-    in the database until it is handled (OPS-07).
+    in the database until it is handled (OPS-07). The command only calls
+    `CronRunner::run(int $seconds)`, which the web address for background
+    work calls as well.
 - Depends on: kernel.
 
 ### Core: file storage and backup
@@ -453,8 +494,83 @@ a command that cron calls every minute.
     loads the tables in the order of their foreign keys, fills columns
     that reference their own table in a second pass and sets the id
     counters behind the highest id.
+    Both commands only call `BackupWriter` and `BackupReader`, which
+    work in steps (`StepRun`, below) and are used by the browser as well.
   - `vereinshafen:admin:reset-password` (OPS-04).
 - Depends on: kernel, module manager (order of tables).
+
+### Core: operation without a command line
+
+- Purpose: installation, update, background work, backup and emergencies
+  on a web space with file access and a browser only (HOST-01 to
+  HOST-14). Nothing here needs `proc_open`, `exec`, a PHP command line
+  binary, Composer or a cron command; an installation with a command
+  line keeps every command and may use these ways as well.
+- Interface:
+  - Layout on the web space: the release archive is unpacked as it is.
+    Where the hoster lets the domain point to a subfolder, it points to
+    `public/`. Where not, it points to the application folder: its
+    `.htaccess` passes every request to `public/` and refuses everything
+    else, and `var/`, `vendor/`, `config/`, `src/`, `core-modules/` and
+    the data directory each carry an `.htaccess` that refuses access
+    (HOST-10). The supported web server on shared hosting is Apache. The
+    application works under both layouts without a setting.
+  - Installation (HOST-01): while no `DATABASE_URL` is known, the front
+    controller hands every request to `Vereinshafen\Core\Install\WebInstaller`,
+    plain PHP without the container: it checks the PHP version, the
+    extensions and the writable folders, asks for the database access
+    (MariaDB or PostgreSQL), tries it, and writes `.env.local.php` with
+    `DATABASE_URL`, a generated `APP_SECRET`, `APP_URL` from the request
+    and `APP_ENV=prod`. After that `/setup` runs the schema steps as a
+    `StepRun` and asks for the administrator, as in every installation,
+    or restores a backup instead (HOST-14).
+  - `StepRun`: long work split into steps that each can be repeated; a
+    request works on it for a few seconds and reports, the page calls
+    again until it is done, and an interrupted run continues at its step
+    (HOST-05). The state is a file `<data dir>/run/<name>.json`, not the
+    database, which the run may be changing; one run at a time under the
+    lock of `modules.json`. Update, backup and restore are step runs.
+  - Update (HOST-04): the application records the version it was last
+    updated to in `<data dir>/installed.json`. While `Version::CURRENT`
+    of the uploaded files differs from it, every page answers with the
+    update page, which runs what `vereinshafen:update` runs (schema step
+    of the core and of every module that fits, modules taken in, assets
+    of copied modules) as a `StepRun`, without a login: it takes no
+    input and does only what the files on the web space demand. With a
+    command line `vereinshafen:update` does the same and writes the
+    same file.
+  - Assets: the release archive contains the compiled assets of the core
+    and the core modules. The assets of a copied module are compiled in
+    the request by the services of AssetMapper, not by a command
+    (HOST-09).
+  - Start check without a second process: where `proc_open` is missing,
+    the trial start of a module set runs as a request of its own to
+    `/system/modules/trial/{token}`, which the module page lets the
+    browser make; a request that dies marks the module faulty as the
+    failed process does.
+  - Background work (HOST-06, HOST-07): `/cron/{token}` (public) calls
+    `CronRunner::run` for 25 seconds; the token is a generated stored
+    secret shown on the system page for background work and compared in
+    constant time; a call that finds the lock taken ends at once. The
+    operator lets the hoster's cron or an outside service call the
+    address every minute.
+  - Backup in the browser (HOST-13): with `core.backup`, a `StepRun` of
+    `BackupWriter` writes the same archive as the command into
+    `<data dir>/backups/`, from where it is downloaded with the same
+    right or fetched by file access; old archives are deleted there by
+    hand. Restore (HOST-14): `/setup` of an empty installation offers
+    the archives found in `<data dir>/restore/` and an upload, and runs
+    `BackupReader` as a `StepRun`.
+  - Emergencies by file (HOST-08), read by the front controller before
+    the container: files in `<data dir>/emergency/`. `maintenance`:
+    every request answers with the maintenance page while it exists.
+    `safe-mode`: as `VEREINSHAFEN_SAFE_MODE=1`. `disable-module` with
+    one module id per line: the modules are switched off in
+    `modules.json` at the next request and the file is removed.
+    `reset-admin-password`: while it exists, `/login` offers to set a
+    new administrator password and removes the file after it.
+- Depends on: kernel, module manager, background work, file storage and
+  backup.
 
 ### Core: interface frame
 
@@ -523,11 +639,18 @@ a command that cron calls every minute.
     periods of one member do not overlap; at most one is open), `members__status(id, name, position)`, `members__rank(id,
     name, fee_kind reduced | normal, fee_interval yearly | monthly,
     fee_cents)`, `members__field(id, key, label, type text | number | date
-    | boolean | choice, options json, position, in_list, required)`,
+    | boolean | choice, options json, position, in_list, required,
+    member_editable)`,
     `members__field_value(member_id, field_id, value, number_value NULL)`
     (`number_value` is the portable `decimal` and holds the value of a
     number field, NULL otherwise; the list sorts number fields by it,
-    MEM-12, E57). Everything on a member but
+    MEM-12, E57), `members__change(id, member_id, at, principal_key,
+    fields json)` (the names of the changed fields, never values; MEM-16),
+    `members__email_change(member_id, new_email, token_hash,
+    expires_at)` (SELF-02). `members__member` also has `email_key`, the
+    address trimmed and in lower case, NULL when empty, with a unique
+    index: `MemberService` refuses a second member with the same address
+    (`MemberEmailTakenException`, MEM-15). Everything on a member but
     the two names may be empty. `value` is text: the text or chosen
     option, `Y-m-d`, a plain decimal with a dot, `1` for yes; no row
     means no value or "no". `required` is enforced by the member form
@@ -535,13 +658,30 @@ a command that cron calls every minute.
   - `MemberDirectory`: `get(int $id): MemberView`, `find(MemberFilter):
     iterable<MemberView>` with `MemberFilter(statusIds, rankIds,
     includeLeft, search)`, `statuses()` and `ranks()` (id => name);
+    `byEmail(string): ?MemberView`;
     `MemberView` carries the fixed fields, status
     and rank names, `periods` (`list<MembershipPeriod(joinedOn, leftOn
     NULL)>`, oldest first), `joinedOn` and `leftOn` of the latest period, `hasLeft` (the latest period has ended, which it
     has from the day after its leaving date; never without a period) and the custom values by field key in PHP types (numbers as decimal
     strings, yes/no never null).
+  - Every save through `MemberService` writes a row of `members__change`
+    with the principal that made it; creating the member is the first
+    row. The member's page shows the log to whoever may view members.
+  - Self-service, a topic of this module (SELF-01 to SELF-04): the
+    stored setting `members.self_service` (the switch "edit own data",
+    default off, on the system settings page) opens `/members/me` for a
+    principal with the key `member:<id>`, whatever rights it holds: the
+    own address, e-mail address, nickname and the custom fields with
+    `member_editable`; names, status, rank with its fee and the periods
+    read-only. A new e-mail address is kept in `members__email_change`
+    until the link mailed to it is opened (`/members/me/email/{token}`,
+    public, 24 hours), the old address gets a notice, and every change a
+    member makes is mailed to `AdministratorContact`. Mail templates
+    `members.email_confirm`, `members.email_changed`,
+    `members.self_change`. The menu entry "my data" and a dashboard card
+    show only while the switch is on.
   - Events: `MemberSaved(id)`, `MemberDeleted(id)`. Deleting removes the
-    row, its values, its periods and, through
+    row, its values, its periods, its change log, a waiting e-mail change and, through
     `MailService::forgetAddress`, every mail to the member's address
     (MEM-07). A module that keeps data about a member deletes or
     anonymises it on `MemberDeleted`, and catches up when it was not
@@ -564,6 +704,40 @@ a command that cron calls every minute.
     and card.
   - Rights: `members.read`, `members.write` (not area-scoped).
 - Depends on: core.
+
+### Core module: login (`login`, requires `members`)
+
+- Purpose: the accounts of members. Single sign-on for other
+  applications and its providers come later and build on it.
+- Interface:
+  - Tables: `login__account(member_id unique, password_hash NULL,
+    password_set_at NULL, created_at)`, `login__token(id, member_id,
+    purpose invitation | reset, token_hash, expires_at, used_at NULL)`.
+    Tokens are random, stored as a hash and used once.
+  - Stored setting `login.member_login` (the switch "member login",
+    default off, on the system settings page). Right `login.login`
+    ("may log in", not area-scoped).
+  - Its `AccountProviderInterface` makes a member the principal
+    `member:<id>` only while the switch is on, the member has not left
+    (`MemberView::hasLeft`), holds `login.login` through a role and, for
+    a login, has a password; the login name is the e-mail address of the
+    member (`MemberDirectory::byEmail`). Wrong passwords run into the
+    rate limit of the core (IAM-03).
+  - Pages: on the member's page (slots `members.member.detail` and
+    `members.member.actions`) the roles of the member with granting and
+    revoking through `RoleGranting`, and "send invitation", offered when
+    the member may log in and has an e-mail address, to whoever may
+    grant at least one role (IAM-04, ROLE-06). Public routes
+    `/login/invitation/{token}` (7 days), `/login/forgotten` (answers
+    the same whether the address exists) and `/login/reset/{token}`
+    (1 hour) (IAM-05); `/login/password` for a logged-in member
+    (IAM-10). The password rule is the administrator's. `/login` itself
+    stays the form of the core. Mail templates `login.invitation`,
+    `login.reset`.
+  - On `MemberDeleted` the account, its tokens and, through
+    `RoleGranting::forget`, the role grants of `member:<id>` are deleted.
+    A member who has left or lost the right keeps account and password.
+- Depends on: core, members.
 
 ### Core module: mass mail (`mass_mail`, requires `members`)
 
@@ -597,8 +771,8 @@ a command that cron calls every minute.
     nothing) has passed since `finished_at` (MASS-04). By hand it is
     deleted the same way after a confirmation (MASS-08); the attachments
     leave only together with their mailing.
-  - Right: `mass_mail.send`; the settings page of the period needs the
-    administrator.
+  - Rights: `mass_mail.send`, and `mass_mail.configure` for the settings
+    page of the period.
   - Inside a transaction the conditional or locking statement on the
     mailing comes first and ids are read before it: on MariaDB a plain
     select opens a snapshot, and changing a row the background work
@@ -758,10 +932,20 @@ a command that cron calls every minute.
     extensions `pdo_pgsql`, `pdo_mysql`, `intl`, `zip`, `bcmath`, `gd`,
     `pcntl` (a stop lets the current message finish)
     and `PHP_BINARY` set to the command line PHP. Without Docker the
-    same extensions, `mbstring`, `dom`, `sodium` and the function
-    `proc_open` are required; `pcntl` is optional.
-  - Release archive: the application with `vendor/` and compiled assets,
-    for installation without Docker.
+    same extensions, `mbstring`, `dom` and `sodium` are required;
+    `pcntl` and the function `proc_open` are optional.
+  - Release archive: the application with `vendor/` without development
+    packages, the compiled assets, the `.htaccess` files and no cache,
+    for installation without Docker; it needs neither Composer nor a
+    command (HOST-02). `proc_open` and a command line are optional.
+  - `compose.hosting.yaml`: the environment without a command line, a
+    local rebuild of a web space for the end-to-end tests: Apache with
+    PHP and the shell functions disabled, the unpacked release archive
+    with the web directory on the application folder, MariaDB 11.8,
+    Mailpit, no cron service. The tests reach it only through the
+    browser and through copying files into its volume, as an operator
+    with file access would. The fast tests run against MariaDB 11.8 in
+    the CI besides 12.3 (HOST-03).
   - `docs/` is a VitePress site with the three guides of SPEC.md.
   - `e2e/` holds the Playwright tests; they run against the Compose
     installation with a Mailpit service as mail server, once per
@@ -775,12 +959,10 @@ a command that cron calls every minute.
   in a repository of its own, which the operator copies into
   `<data dir>/modules/`, and follows the way the example module shows
   (MOD-14, MOD-15).
-- Member accounts: the login core module owns them (password hash with a
-  configurable algorithm, the switch "member login"); the self-service
-  extension of `members` owns the data page and the switch "edit own
-  data". The login core module registers an
-  `AccountProviderInterface`, so members become principals with the key
-  `member:<id>`; roles are granted to that key in the existing tables.
+- Uploading a module as an archive (HOST-12): a page that unpacks into
+  `<data dir>/modules/`, after which the module page takes the folder in
+  as it does today. A second factor and a default role for all members
+  are additions inside the core module `login`.
 - Fee reminder: an extension requiring `members` and `finance`; it listens
   to `BookingsImported`, matches payments with `MemberDirectory`, keeps
   claims in its own tables, and sends through `MailService` from a
@@ -790,9 +972,9 @@ a command that cron calls every minute.
   schedule and hand them to `BookingIntake`, the same way the file import
   does; credentials go into secret settings.
 - Further file formats (MT940, bank CSV): one `FileFormatInterface` each.
-- Login: a core module, in use only after it is switched on in its
-  settings, that owns what the providers share; each provider is a module
-  of its own repository that requires it. OIDC: endpoints under its own
+- Login providers: the core module `login` owns what the providers
+  share; each provider is a module of its own repository that requires
+  it. OIDC: endpoints under its own
   routes on league/oauth2-server, reading principals through the account
   providers and groups through `AccessControl::rolesOf`. LDAP is served
   by GLAuth (a ready-made server, run as one more container or service)

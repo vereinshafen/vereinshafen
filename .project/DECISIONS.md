@@ -31,6 +31,31 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Self-service is a topic of the members module, the accounts belong to login
+
+- Type: decision
+- Phase: change
+- What: The member accounts, the invitation, the password pages and the switch "member login" belong to the core module `login`, which requires `members`; the data page and the switch "edit own data" are a topic of the core module `members`, not a module of their own.
+- Why: The self-service changes only member data and needs nothing but the key of the logged-in principal; a further always-on module would add a package without adding a boundary, as with the file import inside finances.
+- Cost of change: low
+- Replaces: 2026-12-20 The login core module owns the member accounts
+
+## 2026-12-20 The update in the browser needs no login
+
+- Type: decision
+- Phase: change
+- What: While the uploaded files are newer than the installed version, every page shows the update page, and anyone who opens it lets it run; it takes no input and runs only the pending steps of the files on the web space.
+- Why: A login can depend on the very tables the update changes, and the same steps run without anyone asking at every start of the Docker container. Rejected: the administrator's login (may not work before the update), a token file (one more step by file access for every update).
+- Cost of change: medium
+
+## 2026-12-20 Without environment variables the configuration is the file .env.local.php
+
+- Type: decision
+- Phase: change
+- What: The installation in the browser writes `DATABASE_URL`, `APP_SECRET`, `APP_URL` and `APP_ENV` into `.env.local.php` in the application folder; the names and the start check of OPS-03 stay the same.
+- Why: Shared hosting has no way to set environment variables, and Symfony reads this file in their place without further code.
+- Cost of change: medium
+
 ## 2026-12-20 The draft for login, self-service and shared hosting fits
 
 - Type: approval
@@ -1159,14 +1184,6 @@ in ARCHITECTURE.md or the plan.
 - What: The file import of account statements is built into the core module `finance`; there is no module `finance_import`, and an extension with a further file format requires `finance`.
 - Why: User: "Sollten wir es nicht besser direkt in das Finanz-Modul bauen?"; it is always present with finances anyway, and one module less is simpler.
 - Cost of change: medium
-
-## 2026-12-20 The login core module owns the member accounts
-
-- Type: assumption
-- Phase: change
-- What: The member accounts and the switch "member login" belong to the login core module, the data page and the switch "edit own data" to the self-service extension.
-- Why: The user decided that login is always present and has to be switched on in its settings; nothing of it is built yet.
-- Cost of change: low
 
 ## 2026-12-20 A member without a membership period has not left
 
