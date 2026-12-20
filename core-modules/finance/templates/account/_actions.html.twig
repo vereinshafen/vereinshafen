@@ -1,1 +1,2 @@
-<twig:Core:Button href="{{ path('finance_account_edit', {id: row.id}) }}" variant="secondary" class="btn-sm">{{ 'account.edit_action'|trans({}, 'finance') }}</twig:Core:Button>
+{% if is_granted('finance.configure') %}<twig:Core:Button href="{{ path('finance_account_edit', {id: row.id}) }}" variant="secondary" class="btn-sm">{{ 'account.edit_action'|trans({}, 'finance') }}</twig:Core:Button>{% endif %}
+{% if row.kind.value != 'cash' and is_granted('finance.book') %}<twig:Core:Button href="{{ path('finance_import', {account: row.id}) }}" variant="secondary" class="btn-sm">{{ 'import.action'|trans({}, 'finance') }}</twig:Core:Button>{% endif %}

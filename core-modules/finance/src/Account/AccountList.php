@@ -49,7 +49,7 @@ final class AccountList implements ListProviderInterface
             new Column('balance', 'account.balance', 'a.id', value: fn(Account $row): int => $this->balances[(int) $row->getId()], template: '@Finance/account/_balance.html.twig'),
             new Column('check', 'account.check', 'a.id', value: fn(Account $row): ?BalanceCheck => $this->checks[(int) $row->getId()] ?? null, template: '@Finance/account/_check.html.twig'),
         ];
-        if ($this->authorization->isGranted(FinanceModule::CONFIGURE)) {
+        if ($this->authorization->isGranted(FinanceModule::CONFIGURE) || $this->authorization->isGranted(FinanceModule::BOOK)) {
             $columns[] = new Column('actions', 'account.edit_action', 'a.id', property: 'id', template: '@Finance/account/_actions.html.twig', action: true);
         }
 
