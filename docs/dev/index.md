@@ -191,6 +191,7 @@ Twig-Komponenten in `templates/components/Core/`, verwendet als
 | `Core:Badge` | `color` (primary, secondary, success, warning, danger; Standard secondary); der Block ist der Text |
 | `Core:ConfirmDialog` | `id`, `title`, `text`, `confirm` (Beschriftung des Knopfs), `action` (URL), `token` (CSRF-Token); ein Bestätigungsdialog für Löschendes oder Unumkehrbares, der per POST abschickt. Öffne ihn mit einem Knopf, der `data-bs-toggle="modal" data-bs-target="#<id>"` trägt |
 | `Core:Date` | `value` (ein `DateTimeImmutable`), `calendar` (Standard false). Ohne `calendar`: ein Zeitstempel in UTC, gezeigt als Datum und Uhrzeit in deutscher Zeit. Mit `:calendar="true"`: ein Kalendertag ohne Zeitzone, gezeigt als `TT.MM.JJJJ` ohne Umrechnung |
+| `Core:DashboardCard` | `icon`, `headline`, `text`, `href`, `link`, `color` (Standard primary), `hint`, `hintHref`; eine Karte der Übersicht mit eigener Spalte (`col-sm-6 col-xl-3`), weitere Attribute wie `id` landen an der Spalte. Mit `hint` folgt eine Zeile mit Warnsymbol, die zu `hintHref` führt |
 | `Core:Money` | `cents` (ganze Zahl); zeigt einen Betrag als `1.234,56 €` (Twig-Filter `euro`) |
 | `Core:DataList` | `list` (Name einer Liste); siehe „Listen“ |
 
@@ -506,7 +507,11 @@ brauchen `members.write`.
   `ranks()` (je Id => Name in der Reihenfolge des Moduls). `MemberFilter` ist
   schreibgeschützt mit `statusIds`, `rankIds` (mehrere Ids erweitern, Status und
   Rang zusammen engen ein, eine leere Liste schränkt nicht ein),
-  `includeLeft` (Standard `false`: Ausgetretene fehlen) und `search`.
+  `includeLeft` (Standard `false`: Ausgetretene fehlen), `search` und
+  `missingRequired` (Standard `false`; `true` zeigt nur Mitglieder, denen der Wert
+  eines Pflichtfelds fehlt, ausgenommen Ja/Nein). `counts(): MemberCounts` liefert
+  `total` (alle, auch Ausgetretene), `active` (nicht ausgetreten),
+  `withoutEmail` und `missingRequired` (Zahl der Mitglieder, nicht der Werte).
   `MemberView` ist
   schreibgeschützt und hat `id`, `firstName`, `lastName`, `nickname`,
   `street`, `postalCode`, `city`, `country` (Zeichencode), `email`,

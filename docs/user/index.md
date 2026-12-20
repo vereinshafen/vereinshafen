@@ -14,6 +14,24 @@ Einrichtung geschlossen.
 Auf der Anmeldeseite gibst du Benutzername oder E-Mail-Adresse und das
 Passwort ein. Du landest auf der Übersicht mit dem Namen deines Vereins.
 
+## Übersicht
+
+Unter dem Titel begrüßt dich die Übersicht („Moin …, das steht im … an.“).
+Darunter stehen oben Karten, darunter Kästen; nur die, für die du das Recht
+hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht nichts an.“
+
+- Die Karte **Mitglieder** nennt die Zahl der Mitglieder, wie viele davon aktiv
+  sind und wie viele keine E-Mail-Adresse haben. „Zur Mitgliederliste“ öffnet
+  die Liste. Sie erscheint mit dem Recht „Mitglieder ansehen“. Fehlt
+  Mitgliedern ein Pflichtwert, steht eine Warnzeile mit der Zahl dabei; ein
+  Klick zeigt genau diese Mitglieder.
+- Der Kasten **Letzte Serienmails** zeigt die drei neuesten Serienmails
+  (Entwürfe nicht) mit Betreff, Datum, Zahl der
+  Empfänger (ohne die ohne Adresse) und einer Marke: „Gesendet“, „Wird
+  gesendet“, „Gestoppt“, „N unklar“ oder „N fehlgeschlagen“. Der Betreff führt
+  zur Serienmail, „Serienmail schreiben“ zum Formular. Er erscheint mit dem
+  Recht „Serienmails senden“.
+
 Nach fünf fehlgeschlagenen Versuchen innerhalb von 15 Minuten sperrt
 Vereinshafen die Anmeldung zeitweise. Die Seite meldet „Zu viele
 fehlgeschlagene Anmeldeversuche“ und nennt, wie viele Minuten du warten
@@ -166,6 +184,15 @@ Die Auswahl „Status“ zeigt nur aktuelle Mitglieder mit diesem Status; wer
 ausgetreten ist, steht unter der zusätzlichen Auswahl „Ausgetreten“. „Rang“
 filtert nach einem Rang. Beide lassen sich mit der Suche verbinden.
 Auch Zahlenfelder in der Liste lassen sich sortieren, nach ihrem Wert.
+
+### Fehlende Pflichtwerte
+
+Gibt es ein Pflichtfeld (außer Ja/Nein) und fehlt mindestens einem Mitglied
+dessen Wert, steht über der Liste eine gelbe Meldung, etwa „2 Mitgliedern
+fehlt ein Pflichtwert“, mit dem Link „Anzeigen“. Die betroffenen Mitglieder
+tragen in der Liste die Marke „Pflichtwert fehlt“. Dieselbe Auswahl bietet
+„Pflichtangaben“ neben Status und Rang; „Alle Angaben“ hebt sie auf. Die
+Meldung, die Marke und die Auswahl verschwinden, sobald nichts mehr fehlt.
 
 ### Exportieren
 
