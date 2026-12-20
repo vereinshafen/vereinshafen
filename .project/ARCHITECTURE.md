@@ -909,7 +909,8 @@ where no command line exists.
     `IncomingBooking(externalId, bookedOn, valueOn, amountCents,
     counterparty, counterpartyAccount, purpose, parts:
     list<IncomingPart(amountCents, categoryHint)>)`. A booking is known
-    when the account already has its `externalId` (IMP-03).
+    when the account already has its `externalId` or the same upload
+    names it earlier (IMP-03).
   - `BalanceService::balance(int $accountId, DateTimeImmutable $on): int`
     (opening balance plus all bookings of the account up to that day) and
     `compare(int $intakeId): BalanceCheck` (FIN-11); for lists
@@ -940,11 +941,11 @@ where no command line exists.
   - `FileFormatInterface` (tagged service): `key(): string`, `label():
     string`, `recognises(string $fileName, string $head): bool`,
     `fits(AccountKind $kind): bool` (a file of a format that does not
-    fit the kind of the account is refused like one of another account),
+    fit the kind of the account is refused with a reason of its own),
     `parse(string $path): ParsedStatement` with
     `ParsedStatement(accountIdentifier NULL, bookings:
     list<IncomingBooking>, unreadable: list<UnreadableEntry(position,
-    reason)>, closing: ?StatementBalance)`. A further format is an
+    reason, parameters, domain, file)>, closing: ?StatementBalance)`. A further format is an
     extension that requires `finance` and registers such a service
     (IMP-06).
   - Shipped formats: `camt` (through genkgo/camt; reads statements,
@@ -967,7 +968,7 @@ where no command line exists.
   - Flow: upload for one account, preview from `BookingIntake::preview`,
     commit. An uploaded `.zip` (the Sparkasse delivers its CAMT export
     that way) is read in memory (at most 1000 entries, 5 MB per entry and
-    50 MB in all, counted while reading; only flat `*.xml` names), and
+    50 MB in all, counted while reading; folders are skipped), and
     every entry is parsed with the format that recognises it; the results are merged
     into one preview, the closing balance is that of the latest
     statement or report that states one, and a file no format recognises is listed as unreadable. A file whose `accountIdentifier` differs from the identifier

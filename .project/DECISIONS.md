@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 A pending upload that became refused is dropped with a message
+
+- Type: decision
+- Phase: phase 09
+- What: When a pending upload is refused at its preview, import or discard (another import set the IBAN meanwhile, a year was closed), the upload is dropped, the reason is shown as a message and the upload page opens again.
+- Why: A refused file stays refused, so keeping it would only repeat the error.
+- Cost of change: low
+
 ## 2026-12-20 Entries the intake refuses count as unreadable in the preview
 
 - Type: decision

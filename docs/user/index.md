@@ -42,8 +42,9 @@ hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht nichts an.“
 - Der Kasten **Kontostände** zeigt jedes Konto aus den Bereichen, die du
   lesen darfst, mit Art, Bereich und Stand von heute, darunter die Summe aller
   Konten. Der Name des Kontos führt zu dessen Buchungen, „Zu den Konten“ zur
-  Kontenliste. Er erscheint mit dem Recht „Finanzen ansehen“. Die Spalte
-  In der Spalte „Letzter Import“ steht je Konto der Tag des letzten Imports, ohne Import ein Strich.
+  Kontenliste. Er erscheint mit dem Recht „Finanzen ansehen“. In der Spalte
+  „Letzter Import“ steht je Konto der Tag des letzten Imports, ohne Import ein
+  Strich.
 - Die Karte **Buchungen ohne Kategorie** und die Karte **Buchungen ohne Beleg**
   zählen diese Buchungen unter denen, die du lesen darfst. Über null sind sie
   gelb mit einem Warnzeichen, bei null grün mit einem Haken. „Buchungen
@@ -574,9 +575,12 @@ Die Dateien holst du dort, wo du sonst deine Umsätze ansiehst:
   mehrere Dateien enthalten; Vereinshafen liest alle.
 - PayPal: die Aktivitätsdatei als CSV (deutsche oder englische Spaltennamen).
 
-Trage am Konto die IBAN oder die PayPal-Adresse ein („IBAN oder PayPal-Adresse“,
-optional). Dann prüft der Import, dass die Datei zu diesem Konto gehört, und
-lehnt eine fremde ab.
+Trage am Bankkonto die IBAN ein („IBAN oder PayPal-Adresse“, optional). Dann
+prüft der Import, dass die Datei zu diesem Konto gehört, und lehnt eine Datei
+mit einer anderen IBAN ab. Fehlt die IBAN, übernimmt das Konto sie beim ersten
+Import. Eine PayPal-Datei nennt kein Konto: Bei einem PayPal-Konto prüft der
+Import nur, dass es eine PayPal-Datei ist; die PayPal-Adresse dient dort nur
+der Übersicht.
 
 So gehst du vor:
 
