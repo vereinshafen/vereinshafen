@@ -1,0 +1,20 @@
+<?php
+
+namespace Vereinshafen\Finance\Booking;
+
+enum BookingRefusal: string
+{
+    case Amount = 'amount';
+    case BeforeOpening = 'before_opening';
+    case AmountWhileSplit = 'amount_while_split';
+    /** Account or amount of a paired transfer. */
+    case PairedFixed = 'paired_fixed';
+    /** No part, a part of 0, or another sum. */
+    case PartsDiffer = 'parts_differ';
+    case SameArea = 'same_area';
+    /** Same account, other amount, itself, or an area transfer. */
+    case PartnerMismatch = 'partner_mismatch';
+    /** The partner is paired already. */
+    case ChangedMeanwhile = 'changed_meanwhile';
+    case AreaTransferFixed = 'area_transfer_fixed';
+}
