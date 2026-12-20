@@ -23,7 +23,7 @@ use Vereinshafen\Core\Settings\Settings;
 final class MailSettingsController extends AbstractController
 {
     /** The time limit of the request that sends the test mail. */
-    private const int TEST_LIMIT = 90;
+    private const int TEST_LIMIT = 300;
 
     public function __construct(
         private readonly MailSettingsStore $store,
@@ -79,12 +79,15 @@ final class MailSettingsController extends AbstractController
         // Waiting for the server counts against the limit of a web request.
         set_time_limit(self::TEST_LIMIT);
         $id = $this->mails->sendTemplate('core.test', $to, ['club_name' => $this->clubName()]);
-        $state = $this->sender->deliver($id);
+        $state = $this->sender->deliver($id, false);
         if ($state === MailState::Sent) {
             $this->addFlash('success', $this->translator->trans('mail.settings.test_sent', ['%recipient%' => $to->address], 'core'));
         } elseif ($state === MailState::Failed) {
             $reason = (string) $this->entityManager->find(MailMessage::class, $id)?->getError();
             $this->addFlash('danger', $this->translator->trans('mail.settings.test_failed', ['%reason%' => $reason], 'core'));
+        } elseif ($state === MailState::Sending) {
+            $reason = (string) $this->entityManager->find(MailMessage::class, $id)?->getError();
+            $this->addFlash('warning', $this->translator->trans('mail.settings.test_unclear', ['%reason%' => $reason], 'core'));
         } else {
             $this->addFlash('info', $this->translator->trans('mail.settings.test_pending', [], 'core'));
         }

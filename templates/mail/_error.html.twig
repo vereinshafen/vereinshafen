@@ -1,1 +1,1 @@
-{% if row.stuck %}{{ 'mail.unclear'|trans({}, 'core') }}{% else %}{{ value }}{% endif %}
+{% if row.stuck %}{{ 'mail.unclear'|trans({}, 'core') }}{% if value %}: {{ value }}{% endif %}{% else %}{{ value }}{% endif %}

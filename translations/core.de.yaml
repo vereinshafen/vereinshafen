@@ -149,6 +149,7 @@ mail:
     error:
         no_settings: Die Mail-Einstellungen fehlen. Trage Server und Absender in den Einstellungen ein.
         password_unreadable: Das gespeicherte Passwort des Mail-Servers lässt sich nicht lesen. Speichere es in den Einstellungen neu.
+        unexpected: Beim Senden ist ein unerwarteter Fehler aufgetreten.
     title: Mail
     failed_title: Fehlgeschlagene Mails
     recipient: Empfänger
@@ -196,6 +197,7 @@ mail:
         recipient_invalid: Das ist keine gültige Adresse.
         test_sent: Die Testmail an %recipient% wurde gesendet.
         test_failed: 'Die Testmail konnte nicht gesendet werden: %reason%'
+        test_unclear: 'Die Testmail wurde möglicherweise gesendet, der Server hat den Empfang aber nicht bestätigt: %reason%'
         test_pending: Die Testmail wird noch gesendet. Sieh in der Liste der Mails nach.
     template:
         title: Mail-Vorlagen

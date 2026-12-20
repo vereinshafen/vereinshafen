@@ -78,6 +78,28 @@ final readonly class MailService
     }
 
     /**
+     * Deletes the queued rows; a row in `sending` gets no further automatic attempt.
+     *
+     * @param list<int> $ids
+     *
+     * @return int the deleted rows
+     */
+    public function cancel(array $ids): int
+    {
+        $deleted = 0;
+        foreach (array_chunk($ids, 500) as $chunk) {
+            $in = implode(',', array_fill(0, count($chunk), '?'));
+            $deleted += (int) $this->connection->executeStatement('DELETE FROM core__mail_message WHERE state = ? AND id IN (' . $in . ')', [MailState::Queued->value, ...$chunk]);
+            $this->connection->executeStatement(
+                'UPDATE core__mail_message SET attempts = ? WHERE state = ? AND id IN (' . $in . ')',
+                [MailSender::MAX_ATTEMPTS, MailState::Sending->value, ...$chunk]
+            );
+        }
+
+        return $deleted;
+    }
+
+    /**
      * Deletes every mail to the address, whatever its state, reference or case.
      *
      * @param list<string> $keepNames a mail naming one of these people stays; a mail without a name goes
@@ -135,7 +157,7 @@ final readonly class MailService
                 array_push($params, MailState::Sending->value, $cutOff);
             }
             $rows = $this->connection->executeStatement(
-                'UPDATE core__mail_message SET state = ?, error = NULL, claimed_at = NULL WHERE id = ? AND (' . $condition . ')',
+                'UPDATE core__mail_message SET state = ?, error = NULL, claimed_at = NULL, attempts = 0 WHERE id = ? AND (' . $condition . ')',
                 $params
             );
             if ($rows === 0) {
