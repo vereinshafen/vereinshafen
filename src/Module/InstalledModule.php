@@ -11,6 +11,7 @@ final readonly class InstalledModule
      * @param string                      $manifest class name from extra.vereinshafen.module
      * @param string                      $version  from composer.json, '' without one
      * @param array<string, list<string>> $autoload autoload.psr-4: prefix => absolute folders
+     * @param string                      $folder   name of the folder in the modules directory (a link keeps its own name), valid UTF-8; '' for a delivered module
      */
     public function __construct(
         public string $package,
@@ -19,6 +20,7 @@ final readonly class InstalledModule
         public string $version,
         public array $autoload,
         public bool $delivered = false,
+        public string $folder = '',
     ) {
     }
 
@@ -58,7 +60,7 @@ final readonly class InstalledModule
             }
         }
 
-        return new self($package, $path, $manifest, is_string($composer['version'] ?? null) ? $composer['version'] : '', $autoload, $delivered);
+        return new self($package, $path, $manifest, is_string($composer['version'] ?? null) ? $composer['version'] : '', $autoload, $delivered, $delivered ? '' : mb_scrub(basename($folder), 'UTF-8'));
     }
 
     /** <version>@<xxh128 over the sorted relative paths and contents>; only when a folder is taken in or switched on. */

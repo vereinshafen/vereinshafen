@@ -192,6 +192,9 @@ Euro::parse('1.234,56 €')->cents;   // 123456
 (höchstens 13 Stellen vor dem Komma, 2 danach). Im Formular steht `Money\EuroType`
 (Modellwert `?int`, Cent), in Templates `<twig:Core:Money :cents="…" />`.
 
+Die PHP-Zeitzone ist in der Anwendung immer UTC (der Kernel setzt sie, eine
+andere `php.ini` ändert das nicht).
+
 Ein Kalendertag (ein Eintrittsdatum, kein Zeitpunkt) ist ein
 `DateTimeImmutable` um Mitternacht in der PHP-Zeitzone und wird nicht
 umgerechnet. Im Formular steht `Calendar\CalendarDateType` (Eingabe

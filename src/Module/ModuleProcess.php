@@ -80,8 +80,9 @@ final class ModuleProcess
      * Compiles the assets with the candidate set (asset-map:compile). The command deletes the manifest, the importmap
      * and the entrypoint files first; when it fails (or is stopped by the time limit) they are put back, a file
      * that did not exist before is removed. The digest files they name are never deleted by the command.
+     * A trial puts them back after success as well: the trial set is never the one that goes live.
      */
-    public function compileAssets(ModuleState $candidate): void
+    public function compileAssets(ModuleState $candidate, bool $trial = false): void
     {
         $directory = $this->kernel->getProjectDir() . '/public/assets';
         $filesystem = new Filesystem();
@@ -91,9 +92,7 @@ final class ModuleProcess
             $filesystem->copy($file, $keep . '/' . basename($file), true);
             $kept[] = basename($file);
         }
-        try {
-            $this->run(['assets'], $candidate);
-        } catch (ModuleCheckFailedException $e) {
+        $restore = static function () use ($directory, $filesystem, $keep, $kept): void {
             foreach (glob($directory . '/{manifest,importmap,entrypoint.*}.json', GLOB_BRACE) ?: [] as $file) {
                 if (!in_array(basename($file), $kept, true)) {
                     $filesystem->remove($file);
@@ -102,6 +101,14 @@ final class ModuleProcess
             foreach ($kept as $name) {
                 $filesystem->rename($keep . '/' . $name, $directory . '/' . $name, true);
             }
+        };
+        try {
+            $this->run(['assets'], $candidate);
+            if ($trial) {
+                $restore();
+            }
+        } catch (ModuleCheckFailedException $e) {
+            $restore();
 
             throw $e;
         } finally {

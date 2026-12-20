@@ -58,7 +58,10 @@ alles andere läuft weiter. Die Meldung ist technisch und englisch; gib sie
 der Person weiter, die die Installation betreibt. Hat sich der Ordner eines
 laufenden Moduls geändert, steht „Der Ordner wurde geändert.“ in der Zeile;
 „Übernehmen“ nimmt die neue Version in Betrieb. Braucht ein Modul ein
-anderes, sagt die Seite, welches du zuerst einschalten musst.
+anderes, sagt die Seite, welches du zuerst einschalten musst. Wartet ein
+anderes Modul mit kaputtem neuem Ordner, steht „… wurde nicht eingeschaltet.
+Übernimm oder repariere zuerst: …“; gib das der Person weiter, die die
+Installation betreibt.
 
 ## Mitglieder
 

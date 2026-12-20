@@ -61,7 +61,7 @@ final class MigrationRunner
             if ($entry === null) {
                 throw new InvalidArgumentException(sprintf('Unknown migration owner "%s".', $owner));
             }
-            $package = $this->source->packages()[$entry->package] ?? null;
+            $package = $this->source->packages($this->kernel->registeredModules())[$entry->package] ?? null;
             $directory = $package === null ? '' : $package->path . '/migrations';
             if (!is_dir($directory)) {
                 return [];
