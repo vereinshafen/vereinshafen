@@ -20,7 +20,7 @@ final class MailList implements ListProviderInterface
 
     public static function name(): string
     {
-        return 'core.mail';
+        return 'core.mails';
     }
 
     public function access(): string

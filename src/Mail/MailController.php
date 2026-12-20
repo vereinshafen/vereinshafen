@@ -35,7 +35,7 @@ final class MailController extends AbstractController
         return $this->render('mail/failed.html.twig');
     }
 
-    #[Route('/system/mail/retry-all', name: 'core_mail_retry_all', methods: ['POST'])]
+    #[Route('/system/mail/retry', name: 'core_mail_retry_failed', methods: ['POST'])]
     public function retryAll(Request $request): Response
     {
         $this->denyUnlessCsrf('mail-retry-all', $request);

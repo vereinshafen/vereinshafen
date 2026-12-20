@@ -156,7 +156,6 @@ mail:
     empty_failed: Es gibt keine fehlgeschlagenen Mails.
     failed_alert: Es gibt %count% fehlgeschlagene Mails.
     failed_alert_one: Es gibt eine fehlgeschlagene Mail.
-    show_failed: Fehlgeschlagene Mails ansehen
     all_mails: Alle Mails
     retry: Erneut senden
     retry_all: Alle erneut senden

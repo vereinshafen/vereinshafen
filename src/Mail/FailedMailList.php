@@ -22,7 +22,7 @@ final class FailedMailList implements ListProviderInterface
 
     public static function name(): string
     {
-        return 'core.mail_failed';
+        return 'core.failed_mails';
     }
 
     public function access(): string
