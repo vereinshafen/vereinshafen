@@ -253,9 +253,6 @@ abstract class ModuleTestCase extends WebTestCase
                 return $projectDir . $parent . $id;
             }
         }
-        if ($id === 'example') {
-            return $projectDir . '/example-module';
-        }
 
         throw new LogicException(sprintf('There is no module "%s" for the tests.', $id));
     }
