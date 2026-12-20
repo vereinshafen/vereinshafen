@@ -2128,3 +2128,162 @@ Consequence (pitfalls):
 - Every subquery needs its own alias. The same alias twice gives `QueryException: 'p' is already defined`, even in separate `EXISTS`.
 - Speed with 50,000 more bookings: 18 to 250 ms per page. On PostgreSQL, directly after the bulk insert, two combined `EXISTS` took 27 s; after `ANALYZE` 44 ms. The server normally analyses by itself shortly afterwards, and a club's amounts are far smaller, so nothing needs to be built.
 
+## E85 The fast tests pass unchanged on MariaDB 11.8
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment. All 550 tests (14261 assertions) passed against `mariadb:11.8` (11.8.10).
+
+To repeat: a Compose project with `db` (`mariadb:11.8`, user, password and database as in the tools file, database `vereinshafen_test`, data on tmpfs) and the tools image `php` with the repository at `/app`; set `DATABASE_URL=mysql://vereinshafen:vereinshafen@db:3306/vereinshafen?serverVersion=11.8.0-MariaDB&charset=utf8mb4` in the container environment (the test environment appends `_test`); `php -d memory_limit=1G bin/phpunit`.
+
+Observed:
+- `@@innodb_snapshot_isolation` is 1 and the default collation `utf8mb4_uca1400_ai_ci`, as on 12.3; all tables were created with it.
+
+Consequence:
+- The CI job for 11.8 needs only the image and `serverVersion=11.8.0-MariaDB`.
+- The database user needs rights on `<name>_test`, not on `<name>`.
+
+## E86 A plain installer before the Symfony runtime, and `.env.local.php` in place of environment variables
+
+- Result: confirmed, with two conditions
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment. The installation image unpacked into `php:8.5-apache`, without `.env`.
+
+Observed:
+- Today's `public/index.php` answers 500 without `.env`: `Dotenv PathException`, thrown in `SymfonyRuntime` before the closure of the front controller runs. `Dotenv::bootEnv` reads `.env.local.php` first and falls back to `.env`, which must exist then. The Docker image only works because it creates an empty `.env`.
+- A front controller that checks for `.env.local.php` or a real `DATABASE_URL` before it requires `vendor/autoload_runtime.php`, and otherwise requires only `vendor/autoload.php` and runs plain PHP, answers every address; PHP could write `.env.local.php` into the application folder.
+- With that file the kernel boots from it alone (`APP_DEBUG=0` for prod), and the start check of OPS-03 passes unchanged.
+- The next request was a 500, `TableNotFoundException ... core__setting`: a listener or the error page reads tables before a schema exists.
+
+Consequence:
+- The release archive has no `.env`; the check comes before the runtime.
+- While the core tables are missing, the front controller hands every request to the schema step of `/setup`; a redirect is not enough.
+
+## E87 The work of the module process and the assets run inside a web request without `proc_open`
+
+- Result: confirmed; more than the trial start needs it
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment in `php:8.5-apache` with `disable_functions = exec,passthru,shell_exec,system,proc_open,popen,proc_close,proc_get_status,proc_terminate,proc_nice,pcntl_exec,dl` and `memory_limit=128M`, and by reading `src/`.
+
+Read:
+- Processes are started in two classes only: `src/Schema/UpdateCommand.php` (`bin/console asset-map:compile`) and `src/Module/ModuleProcess.php` (`bin/module-process`, called by `ModuleManager` for check, migrate, assets and trial, by `ModuleUpdater` for migrate, check and trial, by `ModuleIntake` for describe). No `exec`, `shell_exec`, `system`, `passthru` or `popen` in `src/` or `core-modules/`.
+- `ModuleProcessMain` writes to `STDERR` and reads standard input; `STDERR` is not defined under Apache's PHP module.
+
+Observed:
+- A script under `public/` that boots `new Kernel('prod', false, ModuleState::fromJson(...))` and runs `asset-map:compile` through a console `Application` (`setAutoExit(false)`, `BufferedOutput`) compiled 45 assets in 0.03 s.
+- `(new ModuleStartCheck())->run($kernel)` passes in a request: 0.6 s with a warm cache, 1.7 s without, within 128 MB.
+- A request that writes a start mark and registers a shutdown function recording `error_get_last()` recorded, each with HTTP 500: an uncaught exception, an undefined function, a parse error in an included file, "Cannot redeclare class", exhausted memory, the execution time limit.
+- A process killed with signal 9 records nothing; only the start mark remains and the client gets no status. A hoster's wall-clock cut behaves like that.
+
+Consequence:
+- Five operations need the request of their own, not only the trial start.
+- A run with a start mark and no result counts as failed.
+
+## E88 The backup archive is written and read in steps with bounded memory
+
+- Result: confirmed, with conditions on the format
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment. PHP 8.5.14, zlib 1.3.1, `memory_limit=64M`, a script of about 200 lines; 1.6 GB in 3005 files (1 GiB random, 512 MiB zeros, 3000 small files, a 380-byte path, an umlaut name, an empty file, an empty folder).
+
+```php
+$z = deflate_init(ZLIB_ENCODING_GZIP);
+fwrite($out, deflate_add($z, $tarBytes, ZLIB_NO_FLUSH));
+// after 16 MiB of tar data: end the member, flush, then save the state
+fwrite($out, deflate_add($z, '', ZLIB_FINISH)); fflush($out); fsync($out);
+// reader, per step, from a member boundary
+$z = inflate_init(ZLIB_ENCODING_GZIP);
+$data = inflate_add($z, $piece, ZLIB_SYNC_FLUSH);
+if (inflate_get_status($z) === ZLIB_STREAM_END) { $pos += inflate_get_read_len($z); }
+```
+
+Observed:
+- Writing: 10 steps of 3 s, archive 1.1 GB, peak memory 6 MB; a step killed with signal 9 continued correctly after `ftruncate` to the saved length.
+- `tar -tzf` and `tar -xzf` (Debian trixie) read the archive of many members; all 3005 SHA-256 sums matched.
+- Reading: a step killed inside the 1 GiB file continued; all sums matched; peak memory 52 to 54 MB with 16 MiB members and 1 MiB input pieces.
+- `inflate_add` stops at the end of a member also when the input holds the next one, and reports the read length of that member only.
+
+Consequence (pitfalls):
+- Members must stay small: one `inflate_add` returns everything a piece expands to up to the end of the member. A foreign archive of one member exhausted 64 MB in the first step and cannot be continued in the middle. So the reader accepts only archives of the writer.
+- The tar parser walks a buffer with an offset; cutting the buffer per entry took 100 s for 3000 small files.
+- Names over 100 bytes and non-ASCII names need pax headers; GNU's `L` entries are not read.
+
+## E89 A file lock on shared hosting storage, and a lock in the database in its place
+
+- Result: file lock unclear; database lock confirmed
+- Checked on: 2026-12-20
+- Status: valid
+- By: documentation and experiment. `flock` on NFS was not tested: it needs a privileged container, and the result would depend on the hoster's mount options.
+
+Read:
+- Symfony 7.4 Lock: "some file systems (such as some types of NFS) do not support locking"; `FlockStore` is reliable only when all processes run on the same machine and use the same absolute path.
+- A file lock ends with the request that took it, so it cannot keep a step run exclusive across requests.
+
+Observed (MariaDB 11.8.10, `new DoctrineDbalStore($conn, ['db_table' => 'core__lock'])`, `createLock('vereinshafen-cron', 3.0, false)`):
+- Process A acquired, B got `false`; after `kill -9` of A, B got `false` and 3 s later `true`.
+- The store creates the table itself on the first save: `key_id varchar(64)` primary key, `key_token varchar(44)`, `key_expiration int unsigned`.
+
+Consequence:
+- Background work and step runs lock in the database; the table comes from a core migration so the schema comparison knows it.
+- DBAL 4 has no `url` connection option; pass the connection.
+
+## E90 The domain on the application folder with one rewrite rule
+
+- Result: confirmed, with one pitfall
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment. `php:8.5-apache` (PHP 8.5.14, Apache 2.4.72), extensions through `install-php-extensions pdo_mysql intl zip bcmath gd`, `a2enmod rewrite`, `AllowOverride All`, the `disable_functions` of E87; Playwright 1.66 and fetch probes.
+
+```apache
+# application folder
+RewriteEngine On
+RewriteRule ^(.*)$ public/$1 [L]
+# public/.htaccess: the file of symfony/apache-pack
+```
+
+Observed:
+- Setup, login and dashboard work; all assets load as `/assets/...`; Turbo keeps the window; the Live Component of the member list posts to `/_components/Core:DataList` and renders again. The base URL is empty, so no setting is needed.
+- 24 probes returned no file content (`/.env.local.php`, `/var/data/modules.json`, `/vendor/autoload.php`, `/composer.json`, `/src/Kernel.php`, `/bin/console`, `%2e%2e` variants): each a 404 of the application or a 403.
+
+Consequence (pitfalls):
+- A refusing `.htaccess` in a top-level folder also blocks public addresses whose first segment has that name, because Apache checks the folder before the rewrite: one in the source folder `assets/` made every `/assets/...` a 403. The rewrite alone already keeps everything outside `public/` unreachable.
+- Chromium in the Playwright container refused the host name `web`; an alias with a dot works, as the end-to-end setup uses.
+
+## E91 Time limits and disabled functions against the slice of background work
+
+- Result: partly refuted
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment. PHP 8.5.14 with `-d disable_functions=set_time_limit,ignore_user_abort`.
+
+Observed:
+- Calling a disabled function throws `Error: Call to undefined function`; `function_exists` is false; `ini_set('max_execution_time', ...)` still works.
+- `src/File/FileDownload.php`, `src/Mail/MailSettingsController.php` and `src/Module/ModuleProcess.php` call `set_time_limit` unguarded.
+- `max_execution_time` counts CPU time on Linux: `sleep(3)` under a limit of 1 s kept running. Waiting for SMTP or the database meets only the hoster's wall-clock cut, which runs no shutdown function.
+- The time limit of the Messenger worker is checked between messages only.
+- `vereinshafen:cron` through a console `Application` inside an Apache request ended with 0 without `pcntl` (empty queue).
+
+Consequence:
+- Both functions are called through a helper that does nothing where they are disabled.
+- A handler works in parts of a few seconds; a killed request leaves its message to be handled again after the redelivery time (E31).
+
+## E92 One firewall and one login form for two account kinds
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+- By: reading the Symfony 7.4 source in `vendor/` and the security code in `src/`; no experiment.
+
+Read:
+- Today the firewall `main` uses `form_login` and `login_throttling` with the `entity` provider for `Admin`. Seven places check `ROLE_ADMIN` (`MailSettingsController`, `MailTemplateController`, `AreaController`, `MailList`, `FailedMailList`, `AreaList`, `CoreMenu`); `MailSettingsController` and `PasswordController` assert an `Admin`.
+- `ContextListener::refreshUser` drops the token when the provider throws `UserNotFoundException`; `hasUserChanged` compares password, identifier and roles, and any change ends the session.
+- `CheckCredentialsListener` refuses a user whose `getPassword()` is null. Throttling uses the name typed into the form.
+
+Consequence:
+- Only the user provider is replaced: one provider that asks the account providers by priority and reloads by key. `form_login`, CSRF, throttling and logout stay.
+- The identifier is the key (`admin`, `member:<id>`), so a changed e-mail address does not end the session; principals carry the password hash, so the account providers need no password check of their own. The provider implements `PasswordUpgraderInterface`.
+- The `Compose` component of `mass_mail` stores `getUserIdentifier()`, which becomes the key in place of the user name.
+

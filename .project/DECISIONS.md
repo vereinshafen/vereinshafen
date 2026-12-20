@@ -31,6 +31,30 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Locks of background work and step runs live in the database
+
+- Type: decision
+- Phase: change
+- What: Background work, update, backup and restore lock through Symfony Lock in the table `core__lock` of the installation's database; the file lock of `vereinshafen:cron` moves there in phase 20 (E89).
+- Why: A web space may keep files on network storage where a file lock does not exclude, which cannot be tested locally, and a run in steps has to stay exclusive across requests.
+- Cost of change: medium
+
+## 2026-12-20 The backup archive is a series of small gzip members
+
+- Type: decision
+- Phase: change
+- What: The backup stays one `.tar.gz` that `tar` reads, written by the application itself as gzip members of at most 8 MiB with `manifest.json` first; restore accepts only archives the application wrote (E88).
+- Why: Only small members can be written and read in steps of seconds with bounded memory; nothing of the backup is built yet, so no archive of another shape exists.
+- Cost of change: high
+
+## 2026-12-20 Without a second process, module work runs in a request of its own
+
+- Type: decision
+- Phase: change
+- What: Where `proc_open` is missing, reading a manifest, the start check, the trial start, the migrations of a module and compiling its assets run in a request the browser makes to `/system/modules/run/{token}`; a run that started and left no result counts as failed (E87). With a command line the process stays.
+- Why: A broken module must not take the page that switches it on down with it; a call of the server to itself is blocked on many hosters, a request of the browser is not.
+- Cost of change: medium
+
 ## 2026-12-20 Self-service is a topic of the members module, the accounts belong to login
 
 - Type: decision

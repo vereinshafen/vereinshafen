@@ -290,15 +290,21 @@ where no command line exists.
   - `PrincipalInterface`: `key(): string` (`admin`, `member:<id>`),
     `displayName(): string`, `isAdministrator(): bool`. Further account
     kinds come from services implementing `AccountProviderInterface`
-    (`loadByLogin(string): ?PrincipalInterface`, `loadByKey(string): ?PrincipalInterface`,
-    `checkPassword(PrincipalInterface, string): bool`);
+    (`loadByLogin(string): ?PrincipalInterface`, `loadByKey(string): ?PrincipalInterface`);
     the core ships the administrator provider, the core module `login`
-    the one for members. At login the administrator provider is asked
-    first, so a login name that is the administrator's user name or
-    e-mail address always leads to the administrator (IAM-07). Every
-    request loads the principal again with `loadByKey`; a provider that
-    returns null ends the session (IAM-06). The one login form `/login`
-    and its rate limit serve all providers.
+    the one for members. Security has one user provider,
+    `PrincipalUserProvider`: at login it asks the account providers by
+    priority, the administrator's first, so a login name that is the
+    administrator's user name or e-mail address always leads to the
+    administrator (IAM-07); on every request it loads the principal
+    again with `loadByKey`, and null ends the session (IAM-06). Every
+    principal is a Symfony user whose identifier is `key()` and that
+    carries its password hash; the login form checks the password
+    through the configured hasher and refuses an account without one,
+    a changed password ends the other sessions of the account, a changed
+    e-mail address does not. The one login form `/login` and its rate
+    limit serve all providers (E92). What stores who did something
+    stores `key()`.
   - Tables: `core__area(id, name, archived_at)`,
     `core__role(id, name, grants_all bool)`,
     `core__role_right(role_id, right_key)`,
@@ -451,7 +457,13 @@ where no command line exists.
     $now, ?DateTimeImmutable $lastRun): bool`, `run(): void`; last runs in
     `core__task_run(key, last_run_at)`. The key starts with the module id
     and a dot; both times passed to `isDue()` are UTC.
-  - `vereinshafen:cron`: takes a file lock in `<data dir>/locks/`
+  - Locks: background work and step runs lock through Symfony Lock on the
+    database of the installation (table `core__lock`, created by a
+    migration of the core), not through a file lock: a web space may
+    keep its files on network storage where a file lock does not
+    exclude, and a step run stays exclusive across requests (E89).
+    Phase 20 moves the lock of `vereinshafen:cron` there.
+  - `vereinshafen:cron`: takes the lock of background work
     (a second call ends at once),
     runs the due tasks, then processes queued messages until the queue is
     empty. The messages get what the tasks leave of 50 seconds, at least
@@ -460,7 +472,10 @@ where no command line exists.
     image does. Nothing is lost by a restart because every message stays
     in the database until it is handled (OPS-07). The command only calls
     `CronRunner::run(int $seconds)`, which the web address for background
-    work calls as well.
+    work calls as well. The slice is checked between messages only, so a
+    handler does its work in parts of a few seconds. `set_time_limit`
+    and `ignore_user_abort` are called only through a helper of the core
+    that does nothing where the hoster has disabled them (E91).
 - Depends on: kernel.
 
 ### Core: file storage and backup
@@ -499,6 +514,14 @@ where no command line exists.
     counters behind the highest id.
     Both commands only call `BackupWriter` and `BackupReader`, which
     work in steps (`StepRun`, below) and are used by the browser as well.
+    The writer writes the tar stream itself (pax headers for long and
+    non-ASCII names) and ends a gzip member after at most 8 MiB of tar
+    data, so the archive is a series of gzip members that `tar -xzf`
+    reads as one; `manifest.json` is its first entry. After each member
+    it saves where it is, and a continued step first cuts the archive
+    back to that length. The reader continues at member boundaries and
+    accepts only archives the writer wrote; it refuses absolute paths,
+    `..` and entries that are neither file, folder nor pax header (E88).
   - `vereinshafen:admin:reset-password` (OPS-04).
 - Depends on: kernel, module manager (order of tables).
 
@@ -517,22 +540,37 @@ where no command line exists.
     else, and `var/`, `vendor/`, `config/`, `src/`, `core-modules/` and
     the data directory each carry an `.htaccess` that refuses access
     (HOST-10). The supported web server on shared hosting is Apache. The
-    application works under both layouts without a setting.
-  - Installation (HOST-01): while no `DATABASE_URL` is known, the front
-    controller hands every request to `Vereinshafen\Core\Install\WebInstaller`,
-    plain PHP without the container: it checks the PHP version, the
-    extensions and the writable folders, asks for the database access
-    (MariaDB or PostgreSQL), tries it, and writes `.env.local.php` with
-    `DATABASE_URL`, a generated `APP_SECRET`, `APP_URL` from the request
-    and `APP_ENV=prod`. After that `/setup` runs the schema steps as a
-    `StepRun` and asks for the administrator, as in every installation,
-    or restores a backup instead (HOST-14).
+    application works under both layouts without a setting. The root
+    `.htaccess` passes everything with one rewrite rule into `public/`,
+    whose `.htaccess` is that of symfony/apache-pack. No folder with a
+    refusing `.htaccess` may share its name with the first segment of a
+    public address (so never the source folder `assets/`): Apache checks
+    the folder an address maps to before the rewrite (E90).
+  - Installation (HOST-01): the release archive contains no `.env`.
+    `public/index.php` checks, before it loads the Symfony runtime
+    (which stops when neither `.env` nor `.env.local.php` exists),
+    whether `.env.local.php` exists or `DATABASE_URL` is set in the real
+    environment; if neither, it hands every request to
+    `Vereinshafen\Core\Install\WebInstaller`, plain PHP without the
+    container: it checks the PHP version, the extensions and the
+    writable folders, asks for the database access (MariaDB or
+    PostgreSQL), tries it, and writes `.env.local.php` (to a temporary
+    name, then renamed) with `DATABASE_URL`, a generated `APP_SECRET`,
+    `APP_URL` from the request and `APP_ENV=prod` (E86). While the
+    tables of the core do not exist, the front controller hands every
+    request to the schema step of `/setup` before the kernel handles
+    it, so nothing reads a table that is missing. `/setup` runs the
+    schema steps as a `StepRun` and asks for the administrator, as in
+    every installation, or restores a backup instead (HOST-14).
   - `StepRun`: long work split into steps that each can be repeated; a
     request works on it for a few seconds and reports, the page calls
     again until it is done, and an interrupted run continues at its step
     (HOST-05). The state is a file `<data dir>/run/<name>.json`, not the
-    database, which the run may be changing; one run at a time under the
-    lock of `modules.json`. Update, backup and restore are step runs.
+    database, which the run may be changing, written to a temporary
+    name and renamed. One run at a time: a run holds a lease of 60
+    seconds in the lock table that each of its requests renews, and a
+    run whose lease has expired is continued by the next request.
+    Update, backup and restore are step runs.
   - Update (HOST-04): the application records the version it was last
     updated to in `<data dir>/installed.json`. While `Version::CURRENT`
     of the uploaded files differs from it, every page answers with the
@@ -543,14 +581,23 @@ where no command line exists.
     command line `vereinshafen:update` does the same and writes the
     same file.
   - Assets: the release archive contains the compiled assets of the core
-    and the core modules. The assets of a copied module are compiled in
-    the request by the services of AssetMapper, not by a command
-    (HOST-09).
-  - Start check without a second process: where `proc_open` is missing,
-    the trial start of a module set runs as a request of its own to
-    `/system/modules/trial/{token}`, which the module page lets the
-    browser make; a request that dies marks the module faulty as the
-    failed process does.
+    and the core modules.
+  - Module work without a second process (HOST-09): where `proc_open`
+    is missing, everything `ModuleProcess` starts a process for
+    (reading a manifest, start check, trial start, migrations of a
+    module, compiling assets) runs in a request of its own to
+    `/system/modules/run/{token}`, which the module page or the update
+    page lets the browser make. An authorised request creates the
+    token: random, used once, valid 10 minutes. The front controller
+    hands this address to `ModuleRunRequest` before the normal kernel
+    boots; it reads the candidate state from `<data dir>/run/<token>.json`,
+    writes a mark that it started, boots a kernel for the candidate,
+    does the work in the request and stores the result in that file. A
+    fatal error, exhausted memory or the time limit is stored as the
+    failure by a shutdown function; a run with a mark and no result
+    when the browser reports its end, or after 120 seconds, counts as
+    failed, and the module is marked faulty as after a failed process
+    (E87).
   - Background work (HOST-06, HOST-07): `/cron/{token}` (public) calls
     `CronRunner::run` for 25 seconds; the token is a generated stored
     secret shown on the system page for background work and compared in
@@ -952,8 +999,9 @@ where no command line exists.
     for installation without Docker; it needs neither Composer nor a
     command (HOST-02). `proc_open` and a command line are optional.
   - `compose.hosting.yaml`: the environment without a command line, a
-    local rebuild of a web space for the end-to-end tests: Apache with
-    PHP and the shell functions disabled, the unpacked release archive
+    local rebuild of a web space for the end-to-end tests: the image
+    `php:8.5-apache` with the shell functions and `set_time_limit`
+    disabled, the unpacked release archive
     with the web directory on the application folder, MariaDB 11.8,
     Mailpit, no cron service. The tests reach it only through the
     browser and through copying files into its volume, as an operator
@@ -1062,5 +1110,30 @@ Checked on 2026-12-19; details and how to repeat each check are in
   its CI copies it into a checkout of the application; the application
   needs a version of its own for the version statement: confirmed by
   experiment.
+- E85 The fast tests pass unchanged on MariaDB 11.8: confirmed by a full
+  run (550 tests) against 11.8.10.
+- E86 A front controller that checks for the configuration before the
+  Symfony runtime loads can run a plain installer, and the kernel then
+  boots from `.env.local.php` alone: confirmed by experiment; a release
+  without `.env` fails without that check.
+- E87 Assets, the start check and the work of the module process run
+  inside a web request without `proc_open`; a failed request is
+  recorded by a shutdown function, a killed one only by its start mark:
+  confirmed by experiment.
+- E88 A backup of 1.6 GB is written and read in steps of seconds with
+  bounded memory as a series of small gzip members that `tar` reads:
+  confirmed by experiment; one large member is not resumable.
+- E89 A file lock on shared hosting storage: unclear, not testable
+  locally. A lock in the database excludes and frees itself after its
+  time: confirmed by experiment on MariaDB 11.8.
+- E90 With the domain on the application folder and one rewrite rule the
+  application works without a setting and no file outside `public/` can
+  be fetched: confirmed by experiment in `php:8.5-apache`.
+- E91 `set_time_limit` on a host that disables it is a fatal error, and
+  PHP's time limit does not count waiting: confirmed by experiment;
+  three places of the code call it unguarded today.
+- E92 One firewall and login form serve two account kinds through one
+  user provider, and a principal that is gone is logged out at the next
+  request: confirmed in the Symfony source.
 - E2 (superseded) Schema comparison per prefix; still the basis of
   `SchemaContractTestCase`.
