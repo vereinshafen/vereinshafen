@@ -144,6 +144,77 @@ final class BookingService
         return $booking;
     }
 
+    /**
+     * Pairs the booking with another side; null makes it a transfer without a partner. A former partner is freed.
+     *
+     * @throws BookingRefusedException
+     */
+    public function markTransfer(int $bookingId, ?int $partnerBookingId): void
+    {
+        $former = $this->entityManager->find(Booking::class, $bookingId)?->getPartner()?->getId();
+        $ids = array_values(array_unique(array_filter([$bookingId, $partnerBookingId, $former])));
+        $this->entityManager->wrapInTransaction(function () use ($bookingId, $partnerBookingId, $ids): void {
+            $rows = $this->bookings->lock($ids);
+            $booking = $rows[$bookingId] ?? throw new InvalidArgumentException('Unknown booking ' . $bookingId);
+            $partner = $partnerBookingId === null ? null : ($rows[$partnerBookingId] ?? throw new InvalidArgumentException('Unknown booking ' . $partnerBookingId));
+            $this->access->assertMayBook(array_merge(...array_map($this->areaIdsOf(...), $rows)));
+            if ($booking->getKind() === BookingKind::AreaTransfer) {
+                throw new BookingRefusedException(BookingRefusal::AreaTransferFixed);
+            }
+            if ($partner !== null) {
+                if ($partner === $booking || $partner->getKind() === BookingKind::AreaTransfer || $partner->getAccount()?->getId() === $booking->getAccount()?->getId() || $partner->getAmountCents() !== -$booking->getAmountCents()) {
+                    throw new BookingRefusedException(BookingRefusal::PartnerMismatch);
+                }
+                $paired = $partner->getPartner();
+                if ($paired !== null && !in_array($paired->getId(), $ids, true)) {
+                    throw new BookingRefusedException(BookingRefusal::ChangedMeanwhile);
+                }
+            }
+
+            // Release first, flush, then pair (E81).
+            foreach ($rows as $row) {
+                $row->setPartner(null);
+            }
+            $this->entityManager->flush();
+            foreach ([$booking, $partner] as $side) {
+                if ($side !== null) {
+                    $this->makeTransfer($side);
+                }
+            }
+            if ($partner !== null) {
+                $booking->setPartner($partner);
+                $partner->setPartner($booking);
+            }
+        });
+    }
+
+    /** @throws BookingRefusedException */
+    public function unmarkTransfer(int $bookingId): void
+    {
+        $former = $this->entityManager->find(Booking::class, $bookingId)?->getPartner()?->getId();
+        $ids = array_values(array_unique(array_filter([$bookingId, $former])));
+        $this->entityManager->wrapInTransaction(function () use ($bookingId, $ids): void {
+            $rows = $this->bookings->lock($ids);
+            $booking = $rows[$bookingId] ?? throw new InvalidArgumentException('Unknown booking ' . $bookingId);
+            $this->access->assertMayBook(array_merge(...array_map($this->areaIdsOf(...), $rows)));
+            if ($booking->getKind() === BookingKind::AreaTransfer) {
+                throw new BookingRefusedException(BookingRefusal::AreaTransferFixed);
+            }
+            foreach ($rows as $row) {
+                $row->setPartner(null);
+                $row->setKind(BookingKind::Regular);
+            }
+        });
+    }
+
+    private function makeTransfer(Booking $booking): void
+    {
+        $booking->setKind(BookingKind::Transfer);
+        foreach ($booking->getParts() as $part) {
+            $part->dropCategory();
+        }
+    }
+
     /** @throws BookingRefusedException */
     private function checkInput(Account $account, BookingInput $input): void
     {

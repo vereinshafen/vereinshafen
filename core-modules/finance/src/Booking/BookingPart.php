@@ -33,6 +33,11 @@ final class BookingPart
     ) {
     }
 
+    public function dropCategory(): void
+    {
+        $this->category = null;
+    }
+
     public function getArea(): Area
     {
         return $this->area;
