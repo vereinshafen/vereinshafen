@@ -9,6 +9,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\File\FileDownload;
+use Vereinshafen\Core\File\FileUnavailableException;
+use Vereinshafen\Core\File\StoredFile;
 
 #[IsGranted(MassMailModule::SEND)]
 final class MailingController extends AbstractController
@@ -16,6 +19,8 @@ final class MailingController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $entities,
         private readonly MailingService $mailings,
+        private readonly MailingAttachments $attachments,
+        private readonly FileDownload $downloads,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -42,7 +47,21 @@ final class MailingController extends AbstractController
             $recipients[] = ['name' => $recipient->getName(), 'email' => $recipient->getEmail(), 'state' => $state];
         }
 
-        return $this->render('@MassMail/show.html.twig', ['mailing' => $mailing, 'counts' => $counts, 'recipients' => $recipients]);
+        return $this->render('@MassMail/show.html.twig', ['mailing' => $mailing, 'counts' => $counts, 'recipients' => $recipients, 'attachments' => $this->attachments->of($id)]);
+    }
+
+    #[Route('/{id}/attachments/{file}', name: 'mass_mail_attachment', requirements: ['id' => '\d+', 'file' => '\d+'], methods: ['GET'])]
+    public function attachment(int $id, int $file): Response
+    {
+        $belongs = array_filter($this->attachments->of($id), static fn(StoredFile $stored): bool => $stored->getId() === $file) !== [];
+        if (!$belongs) {
+            throw $this->createNotFoundException();
+        }
+        try {
+            return $this->downloads->response($file);
+        } catch (FileUnavailableException) {
+            throw $this->createNotFoundException();
+        }
     }
 
     #[Route('/{id}/send', name: 'mass_mail_send', requirements: ['id' => '\d+'], methods: ['POST'])]

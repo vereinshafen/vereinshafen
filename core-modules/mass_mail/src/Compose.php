@@ -6,13 +6,17 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
+use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\ComponentToolsTrait;
 use Symfony\UX\LiveComponent\ComponentWithFormTrait;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
+use Vereinshafen\Core\File\StoredFile;
 use Vereinshafen\Members\Member\MemberDirectory;
 use Vereinshafen\Members\Member\MemberView;
 
@@ -34,12 +38,20 @@ final class Compose
     #[LiveProp]
     public bool $shownAll = false;
 
+    /**
+     * What the last upload refused; shown with the response of that request only.
+     *
+     * @var list<RefusedAttachment>
+     */
+    public array $refused = [];
+
     public function __construct(
         private readonly FormFactoryInterface $forms,
         private readonly MemberDirectory $members,
         private readonly RecipientFinder $finder,
         private readonly MailingService $mailings,
         private readonly EntityManagerInterface $entities,
+        private readonly MailingAttachments $attachments,
         private readonly Security $security,
     ) {
     }
@@ -64,6 +76,58 @@ final class Compose
             $this->security->getUser()?->getUserIdentifier() ?? '',
         );
         $this->dispatchBrowserEvent('mass-mail:confirm');
+    }
+
+    /**
+     * Saves the text typed so far as a draft and attaches the files; the form is not validated.
+     * The files come from the queue of the Stimulus controller (key "attachments", always a list).
+     */
+    #[LiveAction]
+    public function upload(Request $request): void
+    {
+        /** @var list<UploadedFile> $files */
+        $files = array_values($request->files->all('attachments'));
+        if ($files === []) {
+            return;
+        }
+        $values = $this->formValues;
+        $id = $this->mailings->keepDraft(
+            $this->draftId,
+            mb_substr((string) ($values['subject'] ?? ''), 0, 255),
+            (string) ($values['body'] ?? ''),
+            MailingType::selectionOf($values),
+            $this->security->getUser()?->getUserIdentifier() ?? '',
+        );
+        if ($id === null) {
+            // Sent in the meantime: no second draft appears.
+            $this->refused = array_map(static fn(UploadedFile $file): RefusedAttachment => new RefusedAttachment($file->getClientOriginalName(), AttachmentRefusal::NotADraft), $files);
+
+            return;
+        }
+        $this->draftId = $id;
+        $this->refused = $this->attachments->attach($id, $files);
+    }
+
+    #[LiveAction]
+    public function detach(#[LiveArg] int $file): void
+    {
+        if ($this->draftId !== null) {
+            $this->attachments->detach($this->draftId, $file);
+        }
+    }
+
+    /** @return list<StoredFile> */
+    public function getAttached(): array
+    {
+        return $this->draftId === null ? [] : $this->attachments->of($this->draftId);
+    }
+
+    /** The limit per file in bytes: the smaller one of the mailing and the server. */
+    public function getFileLimit(): int
+    {
+        $server = UploadedFile::getMaxFilesize();
+
+        return $server < 1 ? MailingAttachments::MAX_BYTES : (int) min(MailingAttachments::MAX_BYTES, $server);
     }
 
     /** @return list<MemberView> */

@@ -72,3 +72,17 @@ settings.keep_days_help: Versendete und gestoppte Serienmails, die länger zurü
 settings.submit: Speichern
 settings.cancel: Abbrechen
 settings.saved: Die Einstellungen wurden gespeichert.
+compose.attachments: Anhänge
+compose.attachments_hint: 'Bis zu %files% Dateien, zusammen höchstens %total% MB, jede Datei höchstens %file% MB.'
+attachment.remove: Entfernen
+attachment.client_too_large: '„%name%“ ist zu groß und wurde nicht angehängt.'
+attachment.client_too_many: '„%name%“ wurde nicht angehängt: Es sind höchstens 10 Dateien erlaubt.'
+attachment.client_failed: Die Dateien konnten nicht übertragen werden. Bitte wähle sie noch einmal aus.
+attachment.refused.empty: '„%name%“ ist leer und wurde nicht angehängt.'
+attachment.refused.too_large: '„%name%“ ist zu groß und wurde nicht angehängt.'
+attachment.refused.too_many: '„%name%“ wurde nicht angehängt: Es sind höchstens 10 Dateien erlaubt.'
+attachment.refused.not_a_draft: '„%name%“ wurde nicht angehängt: Die Serienmail wurde schon gesendet.'
+attachment.refused.failed: '„%name%“ konnte nicht gespeichert werden.'
+mailing.no_subject: (ohne Betreff)
+compose.attachments_label: Dateien auswählen
+attachment.client_lost: Die Verbindung ist abgebrochen. Bitte lade die Seite neu. Nicht gespeicherter Text geht dabei verloren.

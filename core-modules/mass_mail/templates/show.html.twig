@@ -1,5 +1,5 @@
 {% extends 'layout.html.twig' %}
-{% block title %}{{ mailing.subject }}{% endblock %}
+{% block title %}{{ mailing.subject|default('mailing.no_subject'|trans({}, 'mass_mail')) }}{% endblock %}
 {% block content %}
 <div class="d-grid gap-4">
     {% if mailing.state.value == 'sending' %}
@@ -17,6 +17,13 @@
         <p class="text-secondary">{{ 'mailing.sent_by'|trans({'%user%': mailing.createdBy}, 'mass_mail') }}, <twig:Core:Date :value="mailing.createdAt" /></p>
         <div style="white-space: pre-wrap">{{ mailing.body }}</div>
     </twig:Core:Card>
+    {% if attachments %}
+        <twig:Core:Card title="{{ 'compose.attachments'|trans({}, 'mass_mail') }}">
+            {% for file in attachments %}
+                <div data-attachment="{{ file.id }}"><a href="{{ path('mass_mail_attachment', {id: mailing.id, file: file.id}) }}">{{ file.originalName }}</a></div>
+            {% endfor %}
+        </twig:Core:Card>
+    {% endif %}
     <twig:Core:Card title="{{ 'mailing.result'|trans({}, 'mass_mail') }}">
         <div class="d-flex flex-wrap gap-3">
             {% for state, count in counts %}
