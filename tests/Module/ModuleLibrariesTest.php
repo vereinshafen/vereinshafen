@@ -122,6 +122,7 @@ final class ModuleLibrariesTest extends ModuleTestCase
     {
         yield 'class the version of the application lacks' => ['missing class', self::OPTIONS_RESOLVER . '\OnlyInNewerVersion'];
         yield 'function defined again' => ['function again', 'trigger_deprecation'];
+        yield 'files entry throws' => ['throwing file', 'the library broke'];
     }
 
     #[Test]
@@ -146,7 +147,9 @@ final class ModuleLibrariesTest extends ModuleTestCase
                 'symfony/options-resolver' => ['namespace' => self::OPTIONS_RESOLVER, 'classes' => ['OnlyInNewerVersion' => '']],
             ]);
         } else {
-            $library['functions'] = "<?php\n\nfunction trigger_deprecation(): void {}\n";
+            $library['functions'] = $problem === 'throwing file'
+                ? "<?php\n\nthrow new RuntimeException('the library broke');\n"
+                : "<?php\n\nfunction trigger_deprecation(): void {}\n";
             self::writeVendor($module, [$package => $library]);
         }
         self::writeState($state->with(self::entry($module, false)));
@@ -230,7 +233,8 @@ final class ModuleLibrariesTest extends ModuleTestCase
                 $folders
             )) . ')';
         }
-        $classmap = $files = [];
+        $classmap = [];
+        $files = [];
         foreach ($libraries as $name => $library) {
             $versions[$name] = $package($name, 'library', '/../' . $name);
             $psr4[$library['namespace'] . '\\'] = sprintf("array(\$vendorDir . '/%s')", $name);
@@ -239,7 +243,6 @@ final class ModuleLibrariesTest extends ModuleTestCase
                 $full = $library['namespace'] . '\\' . $class;
                 $separator = (int) strrpos($full, '\\');
                 $filesystem->dumpFile($vendor . '/' . $path, self::phpClass(substr($full, 0, $separator), substr($full, $separator + 1), $body));
-                $classmap[$full] = sprintf("\$vendorDir . '/%s'", $path);
             }
             if (isset($library['functions'])) {
                 $filesystem->dumpFile($vendor . '/' . $name . '/functions.php', $library['functions']);
