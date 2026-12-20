@@ -176,7 +176,8 @@ a command that cron calls every minute.
     fails, the module is marked faulty with the message and stays off
     (MOD-05).
     The trial builds the container and routes, checks the mappings and
-    the syntax of the module's templates; an error that only shows when a
+    the syntax of the module's templates, and refuses mail templates with
+    a foreign key, a missing file or an undeclared placeholder; an error that only shows when a
     page runs is not found by it, safe mode is the way out then.
     `disable` refuses while an enabled module requires it.
   - Server commands: `vereinshafen:module:list`,
@@ -254,7 +255,9 @@ a command that cron calls every minute.
     `VEREINSHAFEN_DATA_DIR` (default `var/data`), `TRUSTED_PROXIES`
     (optional), `VEREINSHAFEN_SAFE_MODE` (optional). The start checks them
     and stops with a message naming the variable (OPS-03).
-  - `Settings`: `get(string $key, mixed $default)`, `set(key, value)`,
+  - `Settings`: `get(string $key, mixed $default)`, `set(key,
+    value, bool $secret = false)`; `get()` throws
+    `SecretUnreadableException` for an unreadable secret;
     table `core__setting(name, value, secret bool)`; `name` is the key of
     the setting (`key` is a reserved word in MariaDB) and `value` holds
     JSON in a text column. Values marked
@@ -286,7 +289,8 @@ a command that cron calls every minute.
     A row is sent at most once: the handler sets it to `sending` in a
     committed step before it talks to the server. A row that stays in
     `sending` because the process died is listed with the failed ones;
-    `retry(int $id)` queues a failed or stuck one again. A row counts as
+    `retry(int $id)` queues a failed or stuck one again, `retryFailed():
+    int` all failed ones of every owner, not the stuck ones. A row counts as
     stuck after 10 minutes; a failed mail is not retried automatically. The
     test mail is delivered in the request through the same outbox.
   - Event `MailStateChanged(id, reference, state)`, dispatched for queued
@@ -314,7 +318,8 @@ a command that cron calls every minute.
   - `vereinshafen:cron`: takes a file lock in `<data dir>/locks/`
     (a second call ends at once),
     runs the due tasks, then processes queued messages until the queue is
-    empty, for at most 50 seconds.
+    empty. The messages get what the tasks leave of 50 seconds, at least
+    one second; a task is never interrupted, so it has to stay short.
     Cron calls it every minute; in Docker a second service of the same
     image does. Nothing is lost by a restart because every message stays
     in the database until it is handled (OPS-07).
@@ -361,8 +366,9 @@ a command that cron calls every minute.
     disabled, type, href), `Core:Card` (title, block footer),
     `Core:PageHeader` (title, subtitle, block actions), `Core:FormRow`
     (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
-    block content), `Core:Badge` (color, block content) and `Core:Date` (value, a time in
-    UTC); icons are read with
+    block content), `Core:Badge` (color, block content), `Core:ConfirmDialog` (id, title,
+    text, confirm, action, token) and `Core:Date` (value, a time in UTC);
+    icons are read with
     `source('@Icons/<name>.svg')` from `assets/tabler/icons/`.
   - `MenuContributorInterface::items(): iterable<MenuItem>` with
     `MenuItem(labelKey, domain, route, icon, section, order, right)`; an
