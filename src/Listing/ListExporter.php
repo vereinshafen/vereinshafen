@@ -65,7 +65,7 @@ final class ListExporter
                 $line[] = match (true) {
                     $value === null, is_string($value), is_int($value), is_float($value), $value instanceof DateTimeImmutable => $value,
                     $value instanceof Stringable => (string) $value,
-                    default => '',
+                    default => throw new LogicException(sprintf('Column "%s" has a value of type %s, which the export cannot write.', $column->name, get_debug_type($value))),
                 };
             }
             yield $line;
