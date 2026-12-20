@@ -12,7 +12,6 @@ $projectDir = dirname(__DIR__);
 require $projectDir . '/vendor/autoload.php';
 
 // The parent passes APP_ENV, APP_DEBUG and the data directory.
-/** @param list<string>|null $onlyCore */
 $kernel = static fn(ModuleState $state, bool $withoutModules, ?array $onlyCore): Kernel => new Kernel((string) $_SERVER['APP_ENV'], (bool) $_SERVER['APP_DEBUG'], $state, $withoutModules, $onlyCore);
 
 /** @var list<string> $arguments */

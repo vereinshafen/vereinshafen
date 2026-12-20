@@ -40,9 +40,9 @@ class Kernel extends BaseKernel
     private ?ModuleSourceInterface $source = null;
 
     /**
-     * @param ModuleState|null  $candidate      replaces modules.json (the trial of a module set) and wins over safe mode
-     * @param bool              $withoutModules starts bare, for the commands that manage modules
-     * @param list<string>|null $onlyCore       packages of the core modules forced on, in the trial of single ones; null: all
+     * @param ModuleState|null $candidate      replaces modules.json (the trial of a module set) and wins over safe mode
+     * @param bool             $withoutModules starts bare, for the commands that manage modules
+     * @param string[]|null    $onlyCore       packages of the core modules forced on, in the trial of single ones; null: all
      */
     public function __construct(string $environment, bool $debug, private readonly ?ModuleState $candidate = null, private readonly bool $withoutModules = false, private readonly ?array $onlyCore = null)
     {
