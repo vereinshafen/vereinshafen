@@ -62,10 +62,15 @@ final class TransferPagesTest extends FinanceTestCase
         self::assertStringContainsString($purpose, self::textOutsideTheChoice($page), 'The page does not name the other side.');
     }
 
-    /** The choice of a partner names bookings that are not the other side. */
+    /** The choice of a partner names bookings that are not the other side; the change log names the former one. */
     private static function textOutsideTheChoice(Crawler $page): string
     {
-        return str_replace($page->filter('form[action$="/transfer"]')->text(''), '', $page->filter('body')->text());
+        $text = str_replace($page->filter('form[action$="/transfer"]')->text(''), '', $page->filter('body')->text());
+        foreach ($page->filter('[data-log-row]') as $row) {
+            $text = str_replace((new Crawler($row))->text(''), '', $text);
+        }
+
+        return $text;
     }
 
     /** @return array{string, int|null} kind and id of the partner */

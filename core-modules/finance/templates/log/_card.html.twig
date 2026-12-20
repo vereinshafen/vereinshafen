@@ -1,0 +1,32 @@
+<div class="card">
+    <div class="card-header"><div>
+        <h2 class="card-title">{{ 'log.title'|trans({}, 'finance') }}</h2>
+        <p class="card-subtitle">{{ 'log.intro'|trans({}, 'finance') }}</p>
+    </div></div>
+    {% if rows is empty %}
+        <div class="card-body text-secondary">{{ 'log.empty'|trans({}, 'finance') }}</div>
+    {% else %}
+    <div class="table-responsive">
+        <table class="table table-vcenter table-mobile-md card-table">
+            <thead><tr>
+                <th>{{ 'log.at'|trans({}, 'finance') }}</th>
+                <th>{{ 'log.who'|trans({}, 'finance') }}</th>
+                <th>{{ 'log.field'|trans({}, 'finance') }}</th>
+                <th>{{ 'log.before'|trans({}, 'finance') }}</th>
+                <th>{{ 'log.after'|trans({}, 'finance') }}</th>
+            </tr></thead>
+            <tbody>
+            {% for row in rows %}
+                <tr data-log-row>
+                    <td data-label="{{ 'log.at'|trans({}, 'finance') }}" class="vh-num text-nowrap"><twig:Core:Date :value="row.at" /></td>
+                    <td data-label="{{ 'log.who'|trans({}, 'finance') }}">{{ row.who }}</td>
+                    <td data-label="{{ 'log.field'|trans({}, 'finance') }}">{{ row.field }}</td>
+                    <td data-label="{{ 'log.before'|trans({}, 'finance') }}" class="text-secondary">{{ row.before }}</td>
+                    <td data-label="{{ 'log.after'|trans({}, 'finance') }}">{{ row.after }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
