@@ -1577,6 +1577,7 @@ Consequence: the ini of E62 and `set_time_limit(0)` in the callback. Run the mod
 - Result: confirmed; Symfony brings German messages for both cases
 - Checked on: 2026-12-20
 - Status: valid
+- Note: the answer to a request over `post_max_size` arrives in `curl` and Chromium only, see E99.
 
 Observed (`FileType`, `multiple`, `All([new File()])`):
 - One file over `upload_max_filesize`: fields and other files arrive, this one has `getError() = 1` and an empty path; 422 with the message at the field.
@@ -2287,3 +2288,267 @@ Consequence:
 - The identifier is the key (`admin`, `member:<id>`), so a changed e-mail address does not end the session; principals carry the password hash, so the account providers need no password check of their own. The provider implements `PasswordUpgraderInterface`.
 - The `Compose` component of `mass_mail` stores `getUserIdentifier()`, which becomes the key in place of the user name.
 
+## E93 One guard row, locked shared by writers and exclusively by closing, keeps a closed year closed; a second check after the write does not
+
+- Result: confirmed for the guard row; refuted for the second check
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment. PHP 8.5, ORM 3.8.0, DBAL 4.6.0 with the entities `Booking`, `BookingPart`, `Account`, `Area` of the product and a copy of the write pattern of `BookingService`; PostgreSQL 19.0 (READ COMMITTED), MariaDB 12.3.4 and 11.8.10 (REPEATABLE READ, `innodb_snapshot_isolation=ON`). Two to five PHP processes start within 2 ms of each other, with random pauses of 0 to 2.5 ms after the locks and before the commit. A write counts as "after close" when it takes `hrtime()` as the last line inside its transaction and that is later than the moment the commit of the closing returned.
+
+Cases, 100 rounds each per database: create; area transfer; attach and remove a receipt; split and move of one booking; two crossed moves between 2025 and 2026 with both years closing; a pair across the two years marked from both sides with both years closing; two moves and a pair on the same two rows with both years closing.
+
+| How the year is protected | PostgreSQL | MariaDB |
+|---|---|---|
+| Check before the write only | written after close in every case (10 to 71 of 100 rounds' writes) | the same (11 to 85) |
+| Plain second check after the write | still up to 37 | still up to 38 |
+| Second check as a locking read | still up to 23: there is no row to lock | 0, because the gap is locked; but `DeadlockException` 1020 in 39 to 42 of 100 rounds of split and move |
+| A row per year, locked one by one | 0 | 0, but can deadlock, see E95 |
+| **One guard row** | **0, no exception** | **0, no exception** |
+
+The guard row again with closing spread over 25 ms, so that most writes get through and meet each other: 300 rounds per case and database, 0 written after close, 0 exceptions, slowest round 54 ms.
+
+The hole of the second check, step by step: the writer inserts and checks (nothing closed), the closing inserts its row and commits, the writer commits. Both succeed.
+
+```php
+#[ORM\Entity] #[ORM\Table(name: 'finance__year_guard')]   // one column: id, not generated
+// writer, first statement of the transaction
+$ids = $em->createQuery('SELECT g.id FROM '.YearGuard::class.' g WHERE g.id = 1')
+    ->setLockMode(LockMode::PESSIMISTIC_READ)->getSingleColumnResult();   // [] => LogicException, never go on
+// closing: the same with PESSIMISTIC_WRITE, then check, then persist(new ClosedYear(...))
+```
+
+Pitfalls:
+- **A missing guard row locks nothing and says nothing.** Treat an empty result as a programming error.
+- The row is written in `postUp()` (`addSql()` is forbidden), guarded: insert only when the table is empty, as `Version20261225000000` does for the categories. The table needs an entity, or `SchemaContractTestCase` reports it.
+- The shared lock is `FOR SHARE` on PostgreSQL and `LOCK IN SHARE MODE` on MariaDB; the ORM lock mode writes the right one, hand-written SQL has to tell them apart.
+- **Closing must never run inside a transaction that already holds the guard shared.** Two transactions going from shared to exclusive deadlock on both databases (40P01 / 1213).
+- A writer that arrives while a closing waits passes it on PostgreSQL and queues behind it on MariaDB. The closing waits for running writes only; a long import in one transaction delays it, and on MariaDB delays every new writer too while a closing waits.
+- Two closings of the same year: the second waits for the guard, then sees the year as closed. It must check after the lock; an insert without the check is a `UniqueConstraintViolationException`.
+
+## E94 The order is guard, bookings, closed years; the check then sees a year closed a moment ago
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment, step by step with two connections; databases as in E93
+
+| Order inside the transaction | PostgreSQL | MariaDB |
+|---|---|---|
+| Guard shared (waits for a running closing), then closed years, plain or locking | sees the year | sees the year |
+| Guard, **plain** closed-year check, then the booking lock, while the booking was changed in between | works | the booking lock fails with `DeadlockException` 1020 |
+| Guard, **locking** closed-year check, then the booking lock, same situation | works | works |
+| Plain SELECT on any table, then a year is closed, then guard, then **plain** check | sees the year | **sees nothing: the year counts as open** |
+| The same with a **locking** check | sees the year | `DeadlockException` 1020, nothing is written |
+
+Reason: on MariaDB a locking read takes no snapshot, so the guard does not violate E82; the first plain SELECT does. That the guard lock succeeds does not prove that the snapshot is fresh.
+
+```php
+$em->wrapInTransaction(function () use (...) {
+    $guard->shared();                              // 1. first statement
+    $rows = $bookings->lock($ids);                 // 2. E82; left out by create() and createAreaTransfer()
+    $closed = $em->createQuery('SELECT c.year FROM '.ClosedYear::class.' c WHERE c.year IN (:years) ORDER BY c.year')
+        ->setParameter('years', $years)            // years of all locked rows plus the new date
+        ->setLockMode(LockMode::PESSIMISTIC_READ)->getSingleColumnResult();   // 3.
+    if ($closed !== []) { throw new BookingRefusedException(BookingRefusal::YearClosed); }
+    // 4. only now lazy loads, right checks that query, and the write
+});
+```
+
+Consequence:
+- `create()` and `createAreaTransfer()` need steps 1 and 3 as well: without them they wrote into the closed year in 38 to 55 of 100 rounds.
+- The same step goes into `update`, `split`, `markTransfer`, `unmarkTransfer`, `attachReceipt`, `removeReceipt` and `BookingIntake::commit`. The receipt methods have to lock the booking too.
+- The years come from the locked rows, never from entities loaded before: the date may have changed while waiting.
+- A check outside the transaction may serve for a friendly page (hide the button), never as the protection.
+- An outer transaction (import) takes the guard as its own first statement, before any plain SELECT. Taking it again inside is harmless on both databases, also while a closing waits and inside a savepoint.
+- On PostgreSQL rolling back to a savepoint gives up a lock taken after it, so every call takes the guard again and does not rely on an earlier one.
+
+## E95 Moves between years and pairs across years do not deadlock with one guard row; a lock per year can
+
+- Result: confirmed for the guard row; refuted for a row per year
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment; the random cases are those of E93, the deadlock was produced step by step
+
+With one guard row there is no order of years to keep: writers share it, all bookings are locked in one query in id order, the closed years are read in one query. Over 400 rounds per database each for crossed moves, for the reversed pair across the years, and for both together on the same rows, with both years closing: no deadlock, no exception.
+
+With an always existing row per year, locked one after another:
+1. Writer A holds 2025 shared, writer B holds 2026 shared.
+2. One closing waits for 2025, another for 2026, both exclusively.
+3. A asks for 2026, B asks for 2025.
+
+On MariaDB a new shared request queues behind the waiting closing, so this is a circle: one closing got `DeadlockException` 1213. On PostgreSQL both writers pass the waiting closings and nothing fails. The random rounds did not hit it, so a test would not find it. A row per year would also have to be created for every new year.
+
+Consequence for a pair whose sides lie in different years: marking, unmarking and re-pairing check the years of all locked rows, the former partner included, and refuse when one of them is closed.
+
+## E96 The loser gets the normal refusal; only a conflict inside `flush()` on MariaDB breaks the connection
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment with ORM and DBAL as in E93
+
+| Situation | PostgreSQL | MariaDB |
+|---|---|---|
+| Year closed meanwhile, guard row | `BookingRefusedException` (own check) | the same |
+| Guard not free within the lock timeout | waits without limit; with `lock_timeout` a plain `DriverException` 55P03, not a `RetryableException` | `LockWaitTimeoutException` 1205 after 50 s by default; nesting level 0, connection usable |
+| Stale snapshot (plain SELECT first) | does not happen | `DeadlockException` 1020 |
+| Deadlock in a `flush()` inside `wrapInTransaction()` | `DeadlockException` 40P01, level 0, next transaction works | `DriverException` 1305 whose `getPrevious()` chain ends in `DeadlockException` 1213; level stays 2, the next transaction fails with 1305 again |
+
+State after a refusal thrown inside `wrapInTransaction()`, all three databases:
+- The transaction is rolled back, the nesting level is 0, the connection works.
+- The entity manager is closed: `find()` still works, so the form page can be shown again; `persist()` throws `EntityManagerClosed`. A new manager on the same connection (in the application `ManagerRegistry::resetManager()`) writes normally.
+- Inside an outer transaction the level goes back to that of the outer one, whose own SQL commits; but the entity manager is closed for the caller too.
+
+Turning a broken connection back into a working one, if ever needed: look through `getPrevious()` for `DeadlockException` instead of catching it, then `$connection->close()` (level 0, reconnects by itself). The next write succeeded after that.
+
+Consequence: no conversion code is needed for closing a year; with the guard row no database exception occurred. The existing `catch (BookingRefusedException)` of the controllers suffices, with a new reason such as `YearClosed`. An import that wants to go on after a refused booking checks first instead of catching the refusal.
+
+## E97 The image recognises HEIC and HEIF; a PDF with bytes before its header mostly stays a PDF
+
+- Result: confirmed, with exceptions for PDFs (extends E66)
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment. `git archive HEAD` unpacked, one admin controller and one template added, built with the project's `Dockerfile` (target `app`), PostgreSQL 19, network alias `vereinshafen.test`; PHP 8.5.14, libmagic 5.46, Turbo 8.0.23; Playwright 1.66.1 with Chromium 161, Firefox 162, WebKit 27.2 (the end-to-end tests of the project run Chromium only).
+
+Observed with `MimeTypes::getDefault()->guessMimeType($path)` in the installation image:
+
+| File | Type |
+|---|---|
+| JPEG, PNG, WebP (lossy and lossless), made with gd | `image/jpeg`, `image/png`, `image/webp` |
+| Original photos of an iPhone 8 and an iPhone 11 Pro (brand `heic`) | `image/heic` |
+| Sony camera `.heif` (brand `heix`) | `image/heic` |
+| HEIF with brand `mif1`, `heim` or `heis` | `image/heif` |
+| Brand `hevc` / `hevx`, and `msf1` | `image/heic-sequence`, `image/heif-sequence` |
+| AVIF, GIF, BMP | `image/avif`, `image/gif`, `image/bmp` |
+| PDF; PDF after a line break, a UTF-8 BOM, 16 to 1000 bytes of text, or a printer (PJL) header | `application/pdf` |
+| PDF after 2000 bytes of text, or after mail headers (`Content-Type: ...`) | `text/plain` |
+| PDF after control characters or NUL bytes | `application/octet-stream` |
+| PDF after HTML; an HTML file named `.pdf` | `text/html` |
+| JPEG named `.pdf` | `image/jpeg` |
+
+Repeat: the real photos are `heic/IMG_1034.heic`, `heic/IMG_2927.HEIC`, `heic/cheers_1440x960.heic` and the Sony file under `heif/` in the GitHub repository `drewnoakes/metadata-extractor-images`. The other brands are `IMG_2927.HEIC` with bytes 8 to 11 replaced. The PDFs are a minimal PDF with bytes put in front.
+
+Consequence:
+- Receipts accept `application/pdf`, `image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`. Without `image/heif`, files with the brand `mif1` would be refused.
+- `Assert\File(mimeTypes: [...])` uses the same detection as `FileStorage`, so the check and the stored type agree.
+- The few PDFs that are not recognised get the normal "wrong type" message. No detection of our own.
+- Not checked: whether iPhone Safari converts a HEIC photo to JPEG before the upload. Both types are accepted, so it does not matter.
+
+## E98 A plain form with a file field works through Turbo: 303 after success, 422 with the message at the field
+
+- Result: confirmed in Chromium, Firefox and WebKit (extends E64)
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment, setup as in E97
+
+```php
+$form = $this->createFormBuilder()->add('file', FileType::class, ['required' => false, 'constraints' => [
+    new Assert\NotNull(message: '...'),
+    new Assert\File(mimeTypes: [/* E97 */], mimeTypesMessage: '...')]])->getForm();
+$form->handleRequest($request);
+if ($form->isSubmitted() && $form->isValid()) {
+    $storage->store('finance', $form->get('file')->getData());
+    return $this->redirectToRoute('...', [], 303);
+}
+return $this->render('...', ['form' => $form], new Response(null, $form->isSubmitted() ? 422 : 200));
+```
+
+Template: `form_start(form, {attr: {novalidate: 'novalidate'}})`, a loop over `form.vars.errors`, `<twig:Core:FormRow :field="form.file" />`, `form_rest(form)`, `Core:Button type="submit"`.
+
+Observed (every POST was a `fetch` by Turbo, and the page was never reloaded):
+- PDF, HEIC and a 5 MB file: 303, the new page shows the flash message.
+- No file, or a text file: 422, message at the field.
+- 26 MB (over `upload_max_filesize`): 422, at the field "Die Datei ist zu groß. Die maximal zulässige Größe beträgt 25 MiB." This is Symfony's own text.
+- A second attempt on the 422 page works, CSRF token included.
+
+Consequence:
+- `Core:FormRow` renders the file field as it is. `Core:FileUpload` has no error text and is not needed here.
+- Set `mimeTypesMessage`: the default text lists the technical type names.
+- Pitfall: a controller method named `file` collides with `AbstractController::file()`, a fatal error when the cache is built.
+
+## E99 Over `post_max_size`, Firefox and WebKit show nothing: the size has to be checked in the browser
+
+- Result: refuted that the 422 page of E64 always arrives
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment, setup as in E97
+
+Observed with a 31 MB file (`post_max_size` 30M), sent directly to FrankenPHP over HTTP/1.1:
+- Chromium, 5 of 5: 422, "Die hochgeladene Datei ist zu groß. Versuchen Sie bitte eine kleinere Datei hochzuladen."
+- Firefox, 4 of 4 (`NS_ERROR_NET_RESET`), and WebKit, 4 of 4 (`Broken pipe`): no response. The spinner disappears, the button is free again, and there is no message. Turbo fires `turbo:fetch-request-error` on the form.
+- Cause: PHP does not read a body that is too large. The server answers and closes the connection while the browser is still sending. `curl` and Chromium still read the answer. Not checked behind a reverse proxy.
+- A check in the browser works in all three: message at the field, no POST, and a smaller file chosen afterwards is saved.
+- Reading the body to the end in PHP (`fread` on `php://input` before the form) also cures it, 6 of 6. It makes the server accept any amount of data, though, and falls under the 30 s limit of E63.
+
+```js
+document.addEventListener('change', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !input.dataset.maxSize) return;
+    // remove an old message; then:
+    if ([...input.files].some((file) => file.size > Number(input.dataset.maxSize))) {
+        input.value = '';   // plus class is-invalid and a div.invalid-feedback.d-block with input.dataset.maxSizeMessage
+    }
+});
+```
+
+Consequence:
+- The file field carries `data-max-size` (`UploadedFile::getMaxFilesize()`, E65) and the translated message. One small script in the core shows it, so the file import can use it too.
+- The 422 page with `form.vars.errors` stays for browsers without the script. No reading of the body in PHP.
+- An end-to-end test in Chromium does not notice this problem.
+
+## E100 A double click stores a file once; only a click between the answer and the new page gets through
+
+- Result: confirmed for a double click, with a small gap
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment, setup as in E97
+
+Observed (all three browsers unless noted):
+- Turbo disables the submit button while it sends. `dblclick()` gives 1 POST and 1 file, also with a slow server (1.5 s) and a slow page after the redirect (1.5 s). The button followed by Enter in a text field also gives 1.
+- Turbo enables the button again when the answer is there, some 15 to 60 ms before the new page shows. Two mouse clicks 20 to 400 ms apart (20 tries per browser): 0 extra files in Chromium and Firefox, 1 in WebKit. A click every 5 ms for 4 s: up to 11 files.
+- With the following lines, every one of these cases gives exactly 1 file:
+
+```js
+document.addEventListener('turbo:submit-end', (event) => {
+    const { success, formSubmission } = event.detail;
+    if (success && formSubmission.submitter) formSubmission.submitter.disabled = true;
+});
+```
+
+- The button is enabled on the next page and after going back, also when the redirect leads to another page.
+
+Consequence:
+- Add these lines to the existing `turbo:submit-end` listener in `assets/button_loading.js`. They help every form of the application.
+- No token or duplicate check on the server.
+- The lines were tested with HTML answers only. A form answered with a Turbo Stream or a download would keep its button disabled.
+
+## E101 A download link needs `data-turbo="false"`; Playwright then sees one download event
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment, setup as in E97
+
+Observed with `FileDownload::response()` behind a link, the same in all three browsers:
+
+| Link | Requests per click | Download events | Page afterwards |
+|---|---|---|---|
+| plain | 2 (`fetch`, then `document`) | 1 | still works, but the progress bar and `aria-busy="true"` stay |
+| `data-turbo="false"` | 1 (`document`) | 1 | unchanged and usable, no reload |
+| `target="_blank"` | not recorded | 1 | usable; a tab stays open in headless Chromium and WebKit |
+
+- Turbo also sends prefetch requests for a plain link when the mouse is over it (`X-Sec-Purpose: prefetch` in the server log), so a receipt can be delivered without a click.
+- Two separate clicks on the link with `data-turbo="false"` (50 to 700 ms apart) give two downloads.
+- After `dblclick()` on it, Chromium gives one download, but every later Playwright locator call hangs at "waiting for navigation to finish". The link to another page still worked when clicked by script. Firefox and WebKit are not affected.
+
+Consequence:
+- `<twig:Core:Button data-turbo="false" href="...">`, or the same attribute on an `<a>`, for every link to a receipt, as the export button has it.
+- For FIN-15:
+
+```ts
+const download = page.waitForEvent('download', { timeout: STEP_TIMEOUT });
+await page.getByRole('link', { name: '...' }).click({ timeout: STEP_TIMEOUT });
+expect((await download).suggestedFilename()).toBe('...');
+```
+
+- One click, no `dblclick()`. A receipt with a missing file or without the right answers with a normal full error page, because Turbo is not involved (follows from the attribute, not tested).
