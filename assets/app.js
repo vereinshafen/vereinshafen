@@ -4,3 +4,4 @@ import './tabler/tabler.esm.min.js';
 import './stimulus_bootstrap.js';
 import './theme.js';
 import './button_loading.js';
+import './module_switch.js';
