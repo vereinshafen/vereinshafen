@@ -28,6 +28,11 @@
                         </select>
                     </div>
                 {% endfor %}
+                {% if definition.exportKey %}
+                    <div class="col-12 col-md-auto">
+                        <a class="btn" data-turbo="false" href="{{ path('core_list_export', {name: this.list, q: search, sort: result.sort, filters: this.activeFilters}) }}">{{ source('@Icons/download.svg')|raw }}{{ 'list.export'|trans({}, 'core') }}</a>
+                    </div>
+                {% endif %}
                 <div class="col-12 d-md-none">
                     <label class="visually-hidden" for="list-sort-{{ this.list }}">{{ 'list.sort'|trans({}, 'core') }}</label>
                     <select class="form-select" id="list-sort-{{ this.list }}" data-model="sort">

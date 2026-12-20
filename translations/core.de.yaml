@@ -75,6 +75,7 @@ list:
     pages: Seiten der Liste
     previous: Vorherige Seite
     next: Nächste Seite
+    export: Exportieren
 validation:
     name:
         blank: Gib einen Namen ein.
