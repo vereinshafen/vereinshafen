@@ -1,0 +1,2 @@
+{% set color = {queued: 'secondary', sent: 'success', failed: 'danger', no_address: 'secondary', unclear: 'warning'}[state] %}
+<twig:Core:Badge color="{{ color }}">{{ ('recipient.states.' ~ state)|trans({}, 'mass_mail') }}</twig:Core:Badge>

@@ -1,0 +1,5 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'mailing.title'|trans({}, 'mass_mail') }}{% endblock %}
+{% block content %}
+<twig:Core:DataList list="mass_mail.mailings" />
+{% endblock %}
