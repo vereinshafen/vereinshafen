@@ -49,7 +49,7 @@ final readonly class StatementPdf
         $dompdf->render();
         $dompdf->getCanvas()->page_script(static function (int $number, int $count, Canvas $canvas, FontMetrics $metrics): void {
             $text = sprintf('Seite %d von %d', $number, $count);
-            $font = $metrics->getFont(self::FONT);
+            $font = $metrics->getFont(self::FONT) ?? self::FONT;
             $size = 8;
             $canvas->text(($canvas->get_width() - $metrics->getTextWidth($text, $font, $size)) / 2, $canvas->get_height() - 28, $text, $font, $size);
         });
