@@ -6,24 +6,31 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Throwable;
 use Vereinshafen\Core\Area\Area;
+use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Category\Category;
 use Vereinshafen\Finance\FinanceAccess;
 use Vereinshafen\Finance\Log\BookingLog;
 use Vereinshafen\Finance\Log\LogAction;
+use Vereinshafen\Finance\Receipt\Receipt;
 use Vereinshafen\Finance\Year\YearLock;
 
 /** Every method checks finance.book and may refuse; a refused call changes nothing. */
 #[Autoconfigure(public: true)]
 final class BookingService
 {
+    private const string RECEIPT_OWNER = 'finance';
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly BookingRepository $bookings,
         private readonly FinanceAccess $access,
         private readonly YearLock $yearLock,
         private readonly BookingLog $log,
+        private readonly FileStorage $storage,
     ) {
     }
 
@@ -127,6 +134,59 @@ final class BookingService
             $booking->replaceParts($new);
             $this->log->record($booking, LogAction::Split, $before);
         });
+    }
+
+    /**
+     * The caller has checked the type. The file is stored first and deleted again when the booking refuses it.
+     *
+     * @throws BookingRefusedException
+     */
+    public function attachReceipt(int $bookingId, UploadedFile $file): Receipt
+    {
+        $stored = $this->storage->store(self::RECEIPT_OWNER, $file);
+        try {
+            return $this->entityManager->wrapInTransaction(function () use ($bookingId, $stored): Receipt {
+                $this->yearLock->shared();
+                $booking = $this->locked($bookingId);
+                $this->yearLock->assertOpen($booking->getBookedOn());
+                $this->access->assertMayBook($this->areaIdsOf($booking));
+                $receipt = new Receipt($booking, $stored);
+                $this->entityManager->persist($receipt);
+                $this->log->recordReceipt($booking, LogAction::ReceiptAttached, $stored->getOriginalName());
+
+                return $receipt;
+            });
+        } catch (Throwable $exception) {
+            $this->storage->delete((int) $stored->getId());
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * Deletes the file after the commit.
+     *
+     * @throws BookingRefusedException
+     * @throws InvalidArgumentException unknown, or of another booking
+     */
+    public function removeReceipt(int $bookingId, int $receiptId): void
+    {
+        $fileId = $this->entityManager->wrapInTransaction(function () use ($bookingId, $receiptId): int {
+            $this->yearLock->shared();
+            $booking = $this->locked($bookingId);
+            $this->yearLock->assertOpen($booking->getBookedOn());
+            $this->access->assertMayBook($this->areaIdsOf($booking));
+            $receipt = $this->entityManager->find(Receipt::class, $receiptId);
+            if ($receipt === null || $receipt->getBooking()->getId() !== $booking->getId()) {
+                throw new InvalidArgumentException('Unknown receipt ' . $receiptId);
+            }
+            $file = $receipt->getFile();
+            $this->entityManager->remove($receipt);
+            $this->log->recordReceipt($booking, LogAction::ReceiptRemoved, $file->getOriginalName());
+
+            return (int) $file->getId();
+        });
+        $this->storage->delete($fileId);
     }
 
     /**
