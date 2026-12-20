@@ -192,7 +192,8 @@ dessen Wert, steht über der Liste eine gelbe Meldung, etwa „2 Mitgliedern
 fehlt ein Pflichtwert“, mit dem Link „Anzeigen“. Die betroffenen Mitglieder
 tragen in der Liste die Marke „Pflichtwert fehlt“. Dieselbe Auswahl bietet
 „Pflichtangaben“ neben Status und Rang; „Alle Angaben“ hebt sie auf. Die
-Meldung, die Marke und die Auswahl verschwinden, sobald nichts mehr fehlt.
+Meldung und die Marken verschwinden, sobald nichts mehr fehlt; die Auswahl
+bleibt, solange es ein solches Pflichtfeld gibt.
 
 ### Exportieren
 
