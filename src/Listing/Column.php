@@ -17,6 +17,7 @@ final readonly class Column
      * @param string|null  $label       literal heading, shown instead of the translated $labelKey
      * @param Closure|null $value       (object $row): mixed, replaces the property path
      * @param Closure|null $exportValue (object $row): string|int|float|DateTimeImmutable|null, default: as on the page
+     * @param string|null  $sortField   DQL expression for the order and for "empty last", default $field
      * @param bool         $action      a column of buttons: its heading is visually hidden and its cells have no data-label
      */
     public function __construct(
@@ -33,6 +34,7 @@ final readonly class Column
         public ?Closure $value = null,
         public ?Closure $exportValue = null,
         public bool $action = false,
+        public ?string $sortField = null,
     ) {
     }
 }
