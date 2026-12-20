@@ -86,10 +86,9 @@ final class FieldController extends AbstractController
      */
     private function save(FormInterface $form, callable $change): bool
     {
-        /** @var array{label: string, type: FieldType, options: string, position: int|null, in_list: bool} $data */
+        /** @var array{label: string, type: FieldType, options: string, position: int, in_list: bool} $data */
         $data = $form->getData();
         $data['options'] = preg_split('/\R/', $data['options']) ?: [];
-        $data['position'] = $data['position'] ?? 0;
         try {
             $change($data);
         } catch (InvalidNameException $e) {

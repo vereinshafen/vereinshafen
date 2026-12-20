@@ -30,7 +30,7 @@ final class FieldService
         $label = $this->validLabel($label);
         $options = $this->validOptions($type, $options);
         if ($inList) {
-            $this->checkListed(null);
+            $this->checkListed();
         }
         $field = new Field($this->newKey($label), $label, $type, $options, $position, $inList);
         $this->entityManager->persist($field);
@@ -51,14 +51,20 @@ final class FieldService
         $label = $this->validLabel($label, $field);
         $options = $this->validOptions($field->getType(), $options);
         if ($inList && !$field->isInList()) {
-            $this->checkListed($field);
+            $this->checkListed();
         }
-        $removed = array_values(array_diff($field->getOptions(), $options));
+        $removed = array_diff($field->getOptions(), $options);
         if ($removed !== []) {
-            $members = (int) $this->entityManager->createQuery('SELECT COUNT(v.value) FROM ' . FieldValue::class . ' v WHERE v.field = :field AND v.value IN (:removed)')
+            // The database may compare texts loosely ("Segel" = "segel"), so the stored values are compared here.
+            $rows = $this->entityManager->createQuery('SELECT v.value AS value, COUNT(v.value) AS members FROM ' . FieldValue::class . ' v WHERE v.field = :field GROUP BY v.value')
                 ->setParameter('field', $field)
-                ->setParameter('removed', $removed)
-                ->getSingleScalarResult();
+                ->getArrayResult();
+            $members = 0;
+            foreach ($rows as $row) {
+                if (in_array($row['value'], $removed, true)) {
+                    $members += (int) $row['members'];
+                }
+            }
             if ($members > 0) {
                 throw new InUseException($members);
             }
@@ -70,7 +76,6 @@ final class FieldService
     /** With the values of all members. */
     public function delete(Field $field): void
     {
-        $this->entityManager->createQuery('DELETE FROM ' . FieldValue::class . ' v WHERE v.field = :field')->setParameter('field', $field)->execute();
         $this->entityManager->remove($field);
         $this->entityManager->flush();
     }
@@ -84,10 +89,16 @@ final class FieldService
         if (mb_strlen($label) > 100) {
             throw new InvalidNameException(InvalidNameException::TOO_LONG);
         }
-        foreach ($this->fields->ordered() as $other) {
-            if ($other !== $except && mb_strtolower($other->getLabel()) === mb_strtolower($label)) {
-                throw new InvalidNameException(InvalidNameException::TAKEN);
-            }
+        $query = $this->entityManager->createQueryBuilder()
+            ->select('COUNT(f.id)')
+            ->from(Field::class, 'f')
+            ->where('LOWER(f.label) = :label')
+            ->setParameter('label', mb_strtolower($label));
+        if ($except?->getId() !== null) {
+            $query->andWhere('f.id <> :id')->setParameter('id', $except->getId());
+        }
+        if ((int) $query->getQuery()->getSingleScalarResult() > 0) {
+            throw new InvalidNameException(InvalidNameException::TAKEN);
         }
 
         return $label;
@@ -114,9 +125,9 @@ final class FieldService
         return $options;
     }
 
-    private function checkListed(?Field $except): void
+    private function checkListed(): void
     {
-        $listed = count(array_filter($this->fields->listed(), static fn(Field $other): bool => $other !== $except));
+        $listed = count($this->fields->listed());
         if ($listed >= self::MAX_LISTED) {
             throw new InvalidFieldException(InvalidFieldException::TOO_MANY_LISTED);
         }
