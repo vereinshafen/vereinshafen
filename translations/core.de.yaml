@@ -140,3 +140,6 @@ module:
     empty: Es sind keine Module vorhanden.
 mail:
     test: Testmail
+    error:
+        no_settings: Die Mail-Einstellungen fehlen. Trage Server und Absender in den Einstellungen ein.
+        password_unreadable: Das gespeicherte Passwort des Mail-Servers lässt sich nicht lesen. Speichere es in den Einstellungen neu.
