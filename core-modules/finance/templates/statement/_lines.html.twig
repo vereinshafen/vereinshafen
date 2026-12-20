@@ -1,0 +1,20 @@
+{# One card of a group: its lines and the sum. Parameters: title, sum_label, lines, refs, cents, params. #}
+<div class="col-lg-6">
+<twig:Core:Card class="mb-3" title="{{ title }}">
+    <table class="table table-vcenter card-table">
+        <thead><tr><th>{{ 'statement.category'|trans({}, 'finance') }}</th><th class="text-end">{{ 'statement.amount'|trans({}, 'finance') }}</th></tr></thead>
+        <tbody>
+        {% for line in lines %}
+            <tr>
+                <td>{% if line.ref in ['ni', 'ne'] %}{{ 'statement.no_category'|trans({}, 'finance') }} <span class="text-secondary">({{ 'statement.bookings'|trans({'%count%': line.bookings}, 'finance') }})</span>{% else %}{{ line.label }}{% endif %}</td>
+                <td class="text-end vh-num"><a href="{{ path('finance_statement_bookings', params|merge({lines: [line.ref]})) }}"{% if line.cents > 0 %} class="text-success"{% endif %}>{{ line.cents|euro }}</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot><tr>
+            <td class="fw-bold">{{ sum_label }}</td>
+            <td class="text-end vh-num fw-bold">{% if refs %}<a href="{{ path('finance_statement_bookings', params|merge({lines: refs})) }}"{% if cents > 0 %} class="text-success"{% endif %}>{{ cents|euro }}</a>{% else %}{{ cents|euro }}{% endif %}</td>
+        </tr></tfoot>
+    </table>
+</twig:Core:Card>
+</div>

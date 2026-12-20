@@ -1,0 +1,94 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'statement.title'|trans({}, 'finance') }}{% endblock %}
+{% block content %}
+{% set params = statement ? {from: statement.query.from|date('Y-m-d', false), to: statement.query.to|date('Y-m-d', false), areas: statement.query.areas.ids} : {} %}
+<div class="d-grid gap-3">
+<twig:Core:Card>
+    <form method="get" action="{{ path('finance_statement') }}">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-sm-6 col-lg-auto">
+                <label class="form-label" for="statement-year">{{ 'statement.period'|trans({}, 'finance') }}</label>
+                <select class="form-select" id="statement-year" name="year">
+                    {% for option in years %}<option value="{{ option }}"{% if year == '' ~ option %} selected{% endif %}>{{ 'statement.year'|trans({'%year%': option}, 'finance') }}</option>{% endfor %}
+                    <option value="custom"{% if year == 'custom' %} selected{% endif %}>{{ 'statement.custom'|trans({}, 'finance') }}</option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="statement-from">{{ 'statement.from'|trans({}, 'finance') }}</label>
+                <input type="date" class="form-control{% if errors.from is defined %} is-invalid{% endif %}" id="statement-from" name="from" value="{{ from }}">
+                {% if errors.from is defined %}<div class="invalid-feedback">{{ errors.from }}</div>{% endif %}
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="statement-to">{{ 'statement.to'|trans({}, 'finance') }}</label>
+                <input type="date" class="form-control{% if errors.to is defined %} is-invalid{% endif %}" id="statement-to" name="to" value="{{ to }}">
+                {% if errors.to is defined %}<div class="invalid-feedback">{{ errors.to }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-lg">
+                <fieldset>
+                    <legend class="form-label">{{ 'statement.areas'|trans({}, 'finance') }}</legend>
+                    <div class="form-selectgroup">
+                        {% for area in areas %}
+                        <label class="form-selectgroup-item"><input type="checkbox" name="areas[]" value="{{ area.id }}" class="form-selectgroup-input"{% if area.id in chosen %} checked{% endif %}><span class="form-selectgroup-label">{{ area.name }}{% if area.archived %} ({{ 'statement.archived'|trans({}, 'finance') }}){% endif %}</span></label>
+                        {% endfor %}
+                    </div>
+                    {% if errors.areas is defined %}<div class="invalid-feedback d-block">{{ errors.areas }}</div>{% endif %}
+                </fieldset>
+            </div>
+            <div class="col-12 col-lg-auto"><twig:Core:Button type="submit">{{ 'statement.show'|trans({}, 'finance') }}</twig:Core:Button></div>
+        </div>
+    </form>
+</twig:Core:Card>
+
+{% if statement %}
+    {% if statement.uncategorisedBookings > 0 %}
+    <twig:Core:Alert type="warning">
+        <strong>{{ 'statement.warning'|trans({'%count%': statement.uncategorisedBookings}, 'finance') }}</strong>
+        <div>{{ 'statement.warning_text'|trans({}, 'finance') }} <a href="{{ path('finance_statement_bookings', params|merge({lines: ['ni', 'ne']})) }}" class="alert-link">{{ 'statement.warning_link'|trans({}, 'finance') }}</a></div>
+    </twig:Core:Alert>
+    {% endif %}
+
+    {% for group in statement.groups %}
+        {% if statement.bySphere %}<h2 class="h3 mb-0">{{ group.sphere ? ('sphere.kinds.' ~ group.sphere.value)|trans({}, 'finance') : 'statement.no_sphere'|trans({}, 'finance') }}</h2>{% endif %}
+        <div class="row">
+            {{ include('@Finance/statement/_lines.html.twig', {title: 'statement.income'|trans({}, 'finance'), sum_label: 'statement.income_sum'|trans({}, 'finance'), lines: group.income, refs: group.refs(true), cents: group.incomeCents, params: params}) }}
+            {{ include('@Finance/statement/_lines.html.twig', {title: 'statement.expenses'|trans({}, 'finance'), sum_label: 'statement.expenses_sum'|trans({}, 'finance'), lines: group.expenses, refs: group.refs(false), cents: group.expenseCents, params: params}) }}
+        </div>
+    {% endfor %}
+
+    <twig:Core:Card>
+        <div class="row g-3 align-items-center">
+            <div class="col">
+                <div class="subheader">{{ 'statement.surplus'|trans({}, 'finance') }}</div>
+                <div class="text-secondary">{{ 'statement.surplus_text'|trans({'%from%': statement.query.from|date('d.m.Y', false), '%to%': statement.query.to|date('d.m.Y', false)}, 'finance') }}</div>
+            </div>
+            <div class="col-12 col-sm-auto"><div class="h1 mb-0 vh-num">
+                {% if statement.refs %}<a href="{{ path('finance_statement_bookings', params|merge({lines: statement.refs})) }}"{% if statement.surplusCents > 0 %} class="text-success"{% endif %}>{{ statement.surplusCents|euro }}</a>{% else %}{{ statement.surplusCents|euro }}{% endif %}
+            </div></div>
+        </div>
+    </twig:Core:Card>
+
+    <twig:Core:Card title="{{ 'statement.transfers'|trans({}, 'finance') }}">
+        <p class="text-secondary">{{ 'statement.transfers_text'|trans({}, 'finance') }}</p>
+        {% if statement.transfers is empty %}
+            <p class="mb-0">{{ 'statement.no_transfers'|trans({}, 'finance') }}</p>
+        {% else %}
+        <table class="table table-vcenter card-table">
+            <thead><tr><th>{{ 'statement.transfer'|trans({}, 'finance') }}</th><th class="text-end">{{ 'statement.amount'|trans({}, 'finance') }}</th></tr></thead>
+            <tbody>
+            {% for line in statement.transfers %}
+                <tr>
+                    <td>{{ line.label }}<div class="text-secondary small"><twig:Core:Date :value="line.date" :calendar="true" /></div></td>
+                    <td class="text-end vh-num"><a href="{{ path('finance_statement_bookings', params|merge({lines: [line.ref]})) }}"{% if line.cents > 0 %} class="text-success"{% endif %}>{{ line.cents|euro }}</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+            <tfoot><tr>
+                <td class="fw-bold">{{ 'statement.transfers_sum'|trans({}, 'finance') }}</td>
+                <td class="text-end vh-num fw-bold"><a href="{{ path('finance_statement_bookings', params|merge({lines: ['t']})) }}"{% if statement.transferCents > 0 %} class="text-success"{% endif %}>{{ statement.transferCents|euro }}</a></td>
+            </tr></tfoot>
+        </table>
+        {% endif %}
+    </twig:Core:Card>
+{% endif %}
+</div>
+{% endblock %}
