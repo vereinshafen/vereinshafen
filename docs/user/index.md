@@ -646,8 +646,8 @@ vor dem Beginn liegt. „Anzeigen“ rechnet neu.
 **Was zählt.** Gezählt werden normale Buchungen nach ihrem Buchungsdatum. Bei
 einer aufgeteilten Buchung zählt jeder Teil in seiner Kategorie und in seinem
 Bereich; liegt nur ein Teil in deiner Auswahl, zählt nur dieser. Jede Kategorie
-mit Buchungen im Zeitraum hat eine Zeile mit Betrag und Zahl der Buchungen,
-archivierte Kategorien eingeschlossen. Einnahmen und Ausgaben stehen getrennt
+mit Buchungen im Zeitraum hat eine Zeile mit ihrem Betrag, archivierte
+Kategorien eingeschlossen. Einnahmen und Ausgaben stehen getrennt
 mit ihrer Summe; der Überschuss ist Einnahmen abzüglich Ausgaben. Über mehrere
 Bereiche ist die Auswertung die Summe der Auswertungen jedes Bereichs.
 
