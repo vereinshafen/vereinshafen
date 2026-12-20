@@ -79,6 +79,15 @@ final class MailingServiceTest extends MassMailTestCase
         self::assertStoredRows(recipients: 2, mails: 2);
     }
 
+    #[Test]
+    public function MASS_01_SavingTheSameDraftTwiceKeepsOne(): void
+    {
+        $id = self::saveDraft();
+
+        self::assertSame($id, self::service(MailingService::class)->saveDraft($id, 'Moin {{nickname}}', 'Hallo {{name}}', new RecipientSelection(true), AdminFixture::USERNAME));
+        self::assertSame(1, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM mass_mail__mailing'));
+    }
+
     private static function saveDraft(): int
     {
         return self::service(MailingService::class)->saveDraft(null, 'Moin {{nickname}}', 'Hallo {{name}}', new RecipientSelection(true), AdminFixture::USERNAME);
