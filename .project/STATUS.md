@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: F2 The members card, the banner, the mark and the filter for missing required values leave out members who have left, and the card's headline number counts only current members.
-- Next: 08 Finances
+- Last done: 08 Receipts (PDF or photo) are attached to bookings and downloaded again; the booking list filters bookings without receipt or category and the dashboard counts them; a finished year can be closed for good, after which its bookings are read-only, and every booking shows its change log.
+- Next: 09 Import of account exports
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.

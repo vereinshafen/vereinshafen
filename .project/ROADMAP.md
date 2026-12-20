@@ -22,14 +22,7 @@
 - [x] 15 Dashboard, and hints on missing required values (UI-05, MEM-13, MEM-14, MASS-09)
 - [x] 07 Finances (FIN-01, FIN-02, FIN-03, FIN-04, FIN-05, FIN-06, FIN-07, FIN-11, FIN-14, FIN-16)
 - [x] F2 Feedback fixes
-- [ ] 08 Finances: receipts, year closing, change log. Requirements: FIN-08,
-      FIN-09, FIN-10, FIN-12, FIN-13, FIN-15, FIN-17. Depends on: 07.
-      Success criteria:
-      1. A receipt is attached to a booking and opened again.
-      2. The list of bookings without receipt shrinks accordingly, and so
-         does the number on its dashboard card.
-      3. After closing a year its bookings cannot be changed, and the
-         change log shows what was changed before.
+- [x] 08 Finances (FIN-08, FIN-09, FIN-10, FIN-12, FIN-13, FIN-15, FIN-17)
 - [ ] 09 Import of account exports. Requirements: IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-12, IMP-13.
       Depends on: 07.
       Success criteria:

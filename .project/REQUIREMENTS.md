@@ -323,14 +323,14 @@ until a milestone takes it in.
 | FIN-07 | 07 | x |
 | FIN-11 | 07 | x |
 | FIN-14 | 07 | x |
-| FIN-08 | 08 | |
-| FIN-09 | 08 | |
-| FIN-10 | 08 | |
-| FIN-12 | 08 | |
-| FIN-13 | 08 | |
-| FIN-15 | 08 | |
+| FIN-08 | 08 | x |
+| FIN-09 | 08 | x |
+| FIN-10 | 08 | x |
+| FIN-12 | 08 | x |
+| FIN-13 | 08 | x |
+| FIN-15 | 08 | x |
 | FIN-16 | 07 | x |
-| FIN-17 | 08 | |
+| FIN-17 | 08 | x |
 | IMP-01 | 09 | |
 | IMP-02 | 09 | |
 | IMP-03 | 09 | |
