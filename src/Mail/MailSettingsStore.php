@@ -73,4 +73,18 @@ final class MailSettingsStore
             $this->settings->set('mail.password', $settings->password, true);
         }
     }
+
+    public function limit(): ?MailLimit
+    {
+        $count = $this->settings->get('mail.limit_count');
+        $period = MailLimitPeriod::tryFrom((string) $this->settings->get('mail.limit_period'));
+
+        return is_int($count) && $count > 0 && $period !== null ? new MailLimit($count, $period) : null;
+    }
+
+    public function saveLimit(?MailLimit $limit): void
+    {
+        $this->settings->set('mail.limit_count', $limit?->count);
+        $this->settings->set('mail.limit_period', $limit?->period->value);
+    }
 }

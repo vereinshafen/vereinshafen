@@ -29,6 +29,7 @@ final class MailSettingsController extends AbstractController
         private readonly MailSettingsStore $store,
         private readonly MailService $mails,
         private readonly MailSender $sender,
+        private readonly MailQuota $quota,
         private readonly Settings $settings,
         private readonly EntityManagerInterface $entityManager,
         private readonly TranslatorInterface $translator,
@@ -76,6 +77,12 @@ final class MailSettingsController extends AbstractController
             return $this->page(null, $form, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        $limit = $this->store->limit();
+        if ($limit !== null && $this->quota->waitSeconds($limit) !== null) {
+            $this->addFlash('warning', $this->translator->trans('mail.settings.test_limit', [], 'core'));
+
+            return $this->redirectToRoute('core_mail_settings', [], Response::HTTP_SEE_OTHER);
+        }
         // Waiting for the server counts against the limit of a web request.
         set_time_limit(self::TEST_LIMIT);
         $id = $this->mails->sendTemplate('core.test', $to, ['club_name' => $this->clubName()]);
