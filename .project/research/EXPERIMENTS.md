@@ -1477,3 +1477,222 @@ Consequence (pitfalls):
 - The application needs a version source it controls (a constant or file set by the release, e.g. `0.1.0-dev` until `v0.1.0`), not Composer's guess; require `composer/semver` directly if MOD-15 uses it.
 - The fixture modules in `tests/Fixtures/modules` extend `Vereinshafen\Core\Tests\Support\FixtureModule`, which is not in the image; a module copied into the running image by an end-to-end test must implement `ModuleInterface` itself.
 - A module's release archive must not contain a `vendor/` built with dev packages: `ModuleAutoloader::registerLibraries()` requires the `autoload_files` of every package the application lacks at every start.
+
+## E59 A `DataPart` from a stream keeps every file name; a MIME type without a slash throws, `message/rfc822` breaks the file
+
+- Result: confirmed with a condition (the stored MIME type has to be checked)
+- Checked on: 2026-12-20 with symfony/mailer and mime 7.4.27, PHP 8.5.14, Mailpit 1.35
+- By: experiment; mails read back through the Mailpit API and with Python's `email`
+- Status: valid
+
+How it was checked: `$email->addPart(new DataPart($stream, $name, $mimeType))` with 3000 random bytes in `php://temp`.
+
+Observed:
+- Names with umlauts (also decomposed), blanks, quotes, backslash, emoji, 200 characters arrive identical (`filename*=utf-8''...`, quotes as `\"`). No name throws: invalid UTF-8 becomes `?`, CR/LF and NUL are encoded (no header injection), path parts (`../../x`) are passed on unchanged, an empty name makes Mailpit list no attachment.
+- Types: `''` or `pdf` (no slash) throws a `TypeError` in the constructor; `null` gives `application/octet-stream`; a parameter in the type passes through; `message/rfc822` and `multipart/*` are misread by mail readers.
+
+Consequence:
+- At upload reduce the name to its base name (after `/` and `\`), remove control characters, require valid UTF-8 and a non-empty name.
+- Pass the stored type only if it matches `~^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$~iD` and does not start with `message/` or `multipart/`; otherwise `application/octet-stream` (an uploaded `.eml` is detected as `message/rfc822`).
+
+## E60 A missing file throws only after `DATA`; a closed stream breaks the next mail, a truncated file is sent empty
+
+- Result: refuted that the exception comes before any SMTP command; confirmed that it is no `TransportExceptionInterface`, so the rule of E52 never retries it
+- Checked on: 2026-12-20, versions as E59, scripted fake SMTP server with its dialogue logged, `TrackingTransport` of E52, timeout 2 s
+- By: experiment
+- Status: valid
+
+Observed (the mail is rendered lazily while it is written):
+- `new File($path)` missing: `InvalidArgumentException` after `DATA`; next mail clean. Unreadable or a directory: thrown in the constructor. `fopen()` gave `false`: `TypeError` in the constructor.
+- Stream closed before `send()`: `TypeError` after `DATA`, the transport stays inside `DATA` (`SmtpTransport::doSend()` closes only for `\Exception`) and the NEXT mail fails with a timeout.
+- File truncated after `fopen`, or the stream of a directory: no exception, sent with an empty attachment. File deleted after `fopen`: sent completely.
+- A write-only stream loops forever in `bodyToIterable()`.
+
+Consequence: open and check every attachment before `transport->send()`:
+
+```php
+$h = is_file($path) ? @fopen($path, 'rb') : false;
+if ($h === false || fstat($h)['size'] !== $storedSize) { if ($h) { fclose($h); } throw new FileUnavailableException(); }
+```
+
+- Pass the opened stream, not `File($path)`; close it in a `finally` after `send()`, never before. `core__file` has to store the size.
+- Any other `Throwable` from `send()` than a `TransportExceptionInterface`: mark the mail failed, never retry, and discard the transport (`MailSender::$transport = null`). The exception text holds the server path: store a translated reason instead.
+
+## E61 One reused transport sends the next mail cleanly after a refused or broken-off mail with an attachment
+
+- Result: confirmed for all failures of the server (the exception is the closed stream of E60)
+- Checked on: 2026-12-20, setup as E60, attachments of 5 KB and 5 MB; refusal of RCPT also against Mailpit (`MP_SMTP_ALLOWED_RECIPIENTS`). Not covered: TLS, `SMTPUTF8`
+- By: experiment: good mail, bad mail, good mail on one transport
+- Status: valid
+
+Observed:
+- 550 on RCPT, 554 on DATA, 552 or 554 after the dot: that code, next mail on the same connection after `RSET`.
+- Connection closed, 421 or 552 and close during DATA, server stops reading, silent after the dot: new connection, next mail intact. With 5 MB the code of a 421/552 followed by a close is lost (code 0, "Unable to write bytes on the wire", `dataEnded` false).
+
+Consequence (pitfalls):
+- Keep the one transport without reset code. Decide by `getCode()`, never by class: `UnexpectedResponseException` can have code 0.
+- A server that refuses a large mail inside DATA and closes is tried three times, then failed: harmless, another reason for a size limit (E55). A stalled server costs up to three times the timeout per mail.
+- After a failure the transport pings with `NOOP`: a fake server in tests has to answer `NOOP` and `RSET`.
+
+Common setup of E62 to E67: 2026-12-20, the installation image built with
+`docker build --target app` at `e7bb38b` (FrankenPHP 1.14.2, PHP 8.5.14 ZTS,
+Caddy 2.11.9, symfony 7.4.27, `APP_ENV=prod`, www-data) with test routes, a
+Live Component and a Stimulus controller on top; clients curl and Chromium
+(`playwright:v1.66.1-noble`). By experiment.
+
+## E62 The installation image runs on PHP defaults; a file in `conf.d` raises the limits for web and cron
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+
+Observed: no php.ini is loaded (`upload_max_filesize` 2M, `post_max_size` 8M, `max_file_uploads` 20, `max_execution_time` 30, `max_input_time` -1). `/usr/local/etc/php/conf.d/zz-vereinshafen.ini` applies to web and CLI; `php_ini` in `FRANKENPHP_CONFIG` only to the web. FrankenPHP and the shipped Caddyfile have no body limit (600 MB arrived).
+
+Consequence: one ini file, copied in the Dockerfile before `USER www-data`; tested together:
+
+```ini
+upload_max_filesize = 25M
+post_max_size = 30M
+max_input_time = 300
+display_errors = Off
+log_errors = On
+```
+
+`post_max_size` counts all files of a request plus the fields. An installation without Docker needs the same values (operation guide), a reverse proxy may have a body limit of its own.
+
+## E63 Over `post_max_size` PHP prints a warning before the page; uploads and downloads end after 30 s of real time
+
+- Result: confirmed; the image of phase 12 is affected
+- Checked on: 2026-12-20
+- Status: valid
+
+Observed:
+- `curl -F f[]=@9MB`: the body starts with `<b>Warning</b>: PHP Request Startup...`, the status is forced to 200, a redirect is lost. Same with more than 20 files. Without php.ini `display_errors` is 1 at startup (`ini_get()` in the application misleads). `display_errors = Off` or `display_startup_errors = Off` removes it.
+- The image has Zend Max Execution Timers, which count waiting: a 43 s upload gives HTTP 500 with an empty body; a 400 MB download is cut after 32 s (`curl --limit-rate`). `max_input_time = 300` and `set_time_limit(0)` first in the download callback cure both.
+
+Consequence: the ini of E62 and `set_time_limit(0)` in the callback. Run the module trial tests after the change: `ModuleProcess` shows the error output of a PHP child process.
+
+## E64 What arrives in an ordinary multipart form, and which German message appears
+
+- Result: confirmed; Symfony brings German messages for both cases
+- Checked on: 2026-12-20
+- Status: valid
+
+Observed (`FileType`, `multiple`, `All([new File()])`):
+- One file over `upload_max_filesize`: fields and other files arrive, this one has `getError() = 1` and an empty path; 422 with the message at the field.
+- Request over `post_max_size`: `$_POST` and `$_FILES` empty; `handleRequest()` recognises it (also without CSRF token); 422 with a form error, all text inputs empty.
+- 21 files: the 21st is dropped silently.
+
+Consequence: a Symfony form of its own with `handleRequest()`, 422 when invalid, `form.vars.errors` printed (`Core:FormRow` shows field errors only), the upload separate from subject and text, a maximum number of files below 20. `UploadedFile::getErrorMessage()` is English: do not show it.
+
+## E65 The effective limit is `UploadedFile::getMaxFilesize()`
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+
+Observed: the smaller of the two settings in bytes, 0 counts as no limit; `1G / -1` gives -1 (treat a value below 1 as unlimited). `ServerParams::getPostMaxSize()` gives the request limit or null.
+
+Consequence: limit per file = `min(limit of the application, getMaxFilesize())`, shown as a hint at the field. `ini_set()` cannot change it at runtime: a test injects the limit or uses `php -d`. The CLI may have other values than the web.
+
+## E66 Files move to the data volume as www-data and `cron` reads them; the MIME type comes from the content
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+
+Observed: `$file->move('<data dir>/files/<owner>', bin2hex(random_bytes(16)))` creates folder (0755) and file (0644), also across file systems; `cron` reads them. `MimeTypes::getDefault()->guessMimeType($path)` works (`fileinfo` loaded): PDF, PNG, SVG, ODT, XLSX correct, a hand-made DOCX `application/zip`, CSV `text/plain`, HTML named `.pdf` `text/html`, empty file `application/x-empty`.
+
+Consequence: `symfony/mime` and `ext-fileinfo` belong into `require` (mime comes only through the mailer). Never use `getClientMimeType()`; never allow or refuse Office files by type alone. Browsers send `"` in a name as `%22`.
+
+## E67 A `StreamedResponse` works in classic mode; names with umlauts need a fallback name
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+
+Observed: parts arrive as sent, 400 MB with 2 MB peak memory, `Content-Length` kept. `HeaderUtils::makeDisposition()` without a fallback gives HTTP 500 for umlauts or `%`; `/` or `\` in the name gives 500 even with one.
+
+```php
+$clean = str_replace(['/', '\\'], '_', $name);
+$fallback = preg_replace('~[^\x20-\x7e]|[%/\\\\]~u', '_', $clean);
+return new StreamedResponse(static function () use ($stream) {
+    set_time_limit(0);
+    while (!feof($stream)) { echo fread($stream, 65536); flush(); }
+    fclose($stream);
+}, 200, ['Content-Type' => $mimeType, 'Content-Length' => (string) $size,
+    'Content-Disposition' => HeaderUtils::makeDisposition('attachment', $clean, $fallback),
+    'X-Content-Type-Options' => 'nosniff']);
+```
+
+Consequence: one shared helper of the core; the rights check stays in the module. Open the stream before creating the response. Always `attachment`: stored HTML or SVG could run script in the application's origin.
+
+## E68 The built-in upload of a Live Component loses files silently; a Stimulus controller with a queue does not
+
+- Result: the built-in `files` modifier is refuted as reliable; the queue is confirmed
+- Checked on: 2026-12-20, setup as E62, ux-live-component 3.9.1, `/_components/*` slowed by 600 to 1500 ms; Chromium only, no drag and drop
+- Status: valid
+
+Observed, built-in way (`<input type="file" multiple name="attachments[]" data-action="change->live#action" data-live-action-param="files|upload">`, action `upload(Request $request)` with `$request->files->all('attachments')`):
+- Subject, text (also typed meanwhile), cursor, ticked groups and the confirmation dialog survive the upload and the re-render; the input is emptied, files are not sent again.
+- Every response empties all registered file inputs: a second pick during an upload, or a pick during a re-render or "Senden", arrives as an action with no file and no error. `data-loading` does not cure it.
+- `change->` must be written out (the default `input` runs too early); without `[]` in the name the answer is 400; a named file input inside the form throws `Invalid model name` in the browser.
+- The files are no form values, the action validates them itself. Over `post_max_size` the action never runs: 400 "Could not decode request body" and the generic error overlay; only a `response:error` handler (`controls.displayError = false`) can replace it.
+
+Observed, queue: no file lost with two and three quick picks, a pick during a render or "Senden", upload and "Senden" in one `_batch`.
+
+```twig
+<input type="file" multiple data-controller="mass-mail--upload" data-action="mass-mail--upload#choose">  {# no name; may stand inside the form #}
+```
+```js
+import { getComponent } from '@symfony/ux-live-component';
+waiting = [];
+attach = (request) => {
+    if (this.waiting.length > 0 && request.actions.some((a) => a.name === 'upload')) {
+        request.files['attachments[]'] = this.waiting; this.waiting = [];
+    }
+};
+async connect() {
+    this.component = await getComponent(this.element.closest('[data-controller~="live"]'));
+    this.component.on('request:started', this.attach);
+}
+disconnect() { this.component?.off('request:started', this.attach); }
+choose() {
+    const first = this.waiting.length === 0;
+    this.waiting.push(...this.element.files); this.element.value = '';
+    if (first && this.waiting.length > 0) { this.component.action('upload'); }
+}
+```
+
+Consequence (pitfalls):
+- Upload through the queue; start `upload` only when the queue was empty, or one `_batch` stores the files twice. Guard a pick before `connect()` has finished (not tested). The argument of `request:started` is typed `any`: recheck on an update.
+- Check `File.size` and the total in `choose()` before sending, with a message on the page; the server checks again. A failed request loses its files from the queue.
+- Inside a `<twig:Core:Card>` block `this` is the card: copy component values to variables at the top of the template.
+- Fallback without a queue: a separate multipart form loses typed text; the compose form itself works with a button after "Senden" with `formaction`, `formmethod="post"`, `formenctype="multipart/form-data"`.
+
+## E69 Requests of one component run one after the other, but an upload after the send creates a second draft
+
+- Result: confirmed for uploads without a draft; refuted when the mailing is sent meanwhile
+- Checked on: 2026-12-20, setup as E68
+- Status: valid
+
+Observed: the first upload creates the draft and sets `draftId`, the next request carries it: one draft in every case. But "Senden", a pick while `confirm` runs, then "Jetzt senden" at once: the upload arrives after the send, and `saveDraft()` creates a new mailing because the id is no draft any more.
+
+Consequence:
+- Attaching needs a method of its own: with an id it locks the row, requires `state = draft`, otherwise attaches nothing and says so; only `draftId === null` may create a draft (proposal, not run).
+- `upload` must not call `submitForm()` (422 with an empty subject), so `formValues` are unvalidated: check the 255 characters of the subject. Return early without a file, so no empty draft appears.
+
+## E70 A PHPUnit test passes files to a Live action (extends E47)
+
+- Result: confirmed
+- Checked on: 2026-12-20, PHPUnit 13.5.4
+- Status: valid
+
+```php
+$c = $this->createLiveComponent('MassMail:Compose', [], $this->client);
+$this->client->catchExceptions(true);
+$c->set('mailing.subject', 'Fest');
+$c->call('upload', [], ['attachments' => [new UploadedFile($tmp, 'a.pdf', 'application/pdf', null, true), $second]]);
+```
+
+Pitfalls: the key has no `[]`, the value is always a list (a single file: 400). A file above `upload_max_filesize` of the container arrives with error 1. Use temporary copies: `move()` would move a fixture. Lost files of the browser side (E68) are invisible here.
