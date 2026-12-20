@@ -1,0 +1,13 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Members\:
+        resource: '../src/'
+        exclude:
+            - '../src/{MembersBundle,MembersModule,InUseException}.php'
+            - '../src/Status/Status.php'
+            - '../src/Rank/{Rank,FeeKind,FeeInterval}.php'
+            - '../src/Field/{Field,FieldType,FieldValue,CustomValue}.php'
+            - '../src/Member/{Member,MemberInput,MemberSaved,MemberDeleted,MemberView}.php'
