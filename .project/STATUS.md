@@ -1,4 +1,4 @@
-STATUS: BLOCKED
+STATUS: IN_PROGRESS
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -7,7 +7,7 @@ STATUS: BLOCKED
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 06 (branch wcc/phase-06, everything but plan 06-12 is done, not merged yet)
+- Phase: 06 (branch wcc/phase-06, plan 06-12 is being built, then the close)
 - Base branch: wcc/milestone-1
 - Last done: 05 Members are created, edited and deleted with status, rank, address and custom fields; the list is searched, filtered, sorted and exported as an Excel file. Statuses, ranks and custom fields have their own pages; the module is switched on on the module page.
 - Next: 06 Mass mail and the complete example module
@@ -46,13 +46,8 @@ STATUS: BLOCKED
   - Options: 1. add the column, number fields sort correctly 2. leave it, number fields stay unsorted
   - Recommendation: 1, because it is cheap as long as no club has entered data; later the column has to be filled for all existing values.
   - Affects: ARCHITECTURE.md "Module: members", MEM-04, UI-03
-- Q11 (06, planning): Should deleting a member also delete the mass mails to that person from the list under "System > Mail"?
-  - Context: You want deleting a member to remove their personal data. The list under "System > Mail" keeps every sent mail with address and text; this was assumed in phase 04 and not asked. With mass mail, address and greeting of a deleted member would stay there for good, and a mail still waiting would still be sent. The mass mail itself already shows only "Gelöschtes Mitglied".
-  - Options: 1. delete the mass mails to this person there too, a waiting one is no longer sent 2. keep them and say so in the user guide 3. delete all sent mails automatically after a fixed time, for example 12 months; until then the data stays
-  - Recommendation: 1, because only then the personal data is really gone.
-  - Affects: MEM-07, MAIL-03, ARCHITECTURE.md "Core: mail", "Extension: mass mail"
 
 ## If BLOCKED
 
-- Reason: Phase 06 is built, tested and documented on the branch `wcc/phase-06` except plan 06-12, which waits for Q11.
-- Decision needed: Q11, whether deleting a member also deletes the mass mails to that person under "System > Mail". Option 1 builds plan 06-12; option 2 drops it, the user guide already describes that; option 3 needs plan 06-12 planned anew. Then the phase is closed and merged.
+- Reason: -
+- Decision needed: -

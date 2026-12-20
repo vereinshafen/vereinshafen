@@ -31,6 +31,23 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Deleting a member deletes every mail to them
+
+- Type: change
+- Phase: phase 06
+- What: Deleting a member deletes every mail to that person under "System > Mail", mass mails and others, a waiting one is not sent any more, and a sent mass mail shows "Gelöschtes Mitglied" without name and address; all other sent mails stay in the list, nothing is deleted by age (answer to Q11, option 1 and wider, user: "Nach DSGVO müssen wir ALLES löschen an solchen Daten.").
+- Why: The GDPR asks for all personal data of a deleted person to go.
+- Cost of change: low
+- Replaces: 2026-12-20 Sent mails are kept; 2026-12-20 A deleted member is cleared from mass mails
+
+## 2026-12-20 Mails to a deleted member are found by address
+
+- Type: decision
+- Phase: phase 06
+- What: The member module removes the mails by the member's address, whatever their state and also with mass mail switched off; when another member has the same address, only mails naming that other member stay; mass mails to an earlier address are found through their recipient.
+- Why: A mail other than a mass mail holds no link to the member, and with a shared address deleting too much is safer than leaving personal data.
+- Cost of change: low
+
 ## 2026-12-20 Placeholders of a mass mail are written exactly
 
 - Type: decision
@@ -253,14 +270,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 06
 - What: The right "Serienmails senden" covers writing, sending and all earlier mass mails with the names and addresses of their recipients, also without the right to see the members.
 - Why: ARCHITECTURE.md names one right, and whoever sends has to see to whom.
-- Cost of change: low
-
-## 2026-12-20 A deleted member is cleared from mass mails
-
-- Type: assumption
-- Phase: phase 06
-- What: A sent mass mail shows "Gelöschtes Mitglied" without name and address; if mass mail was off at the deletion, this happens shortly after it is switched on.
-- Why: MEM-07 removes the personal data of a deleted member.
 - Cost of change: low
 
 ## 2026-12-20 The example module sends a mail only on request
@@ -709,14 +718,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 04
 - What: "Mail" under "System" opens the list of all mails, newest first, with the ways to the failed mails, the settings and the templates, for the administrator only.
 - Why: Keeps the menu short.
-- Cost of change: low
-
-## 2026-12-20 Sent mails are kept
-
-- Type: assumption
-- Phase: phase 04
-- What: Sent mails stay in the list with recipient and text; nothing is deleted automatically.
-- Why: The requirements name no time limit.
 - Cost of change: low
 
 ## 2026-12-20 Placeholders of a template are checked when saving

@@ -72,7 +72,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MEM-04 Custom fields of the types text, number, date, yes/no and choice appear in the member form and list (goal 1) [unit]
 - MEM-05 The member list is searched and filtered by status and rank (goal 1) [unit]
 - MEM-06 The member list is exported as a table file (goal 1) [unit]
-- MEM-07 A member who left stays on record with the date; deleting a member removes the personal data (goal 1) [unit]
+- MEM-07 A member who left stays on record with the date; deleting a member removes the personal data, every mail to them included (goal 1) [unit]
 - MEM-08 In the browser a member with a custom field is created and found again in the list (goal 1) [e2e]
 
 ### Mass mail (`MASS`)
