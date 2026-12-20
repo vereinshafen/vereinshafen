@@ -12,6 +12,7 @@ use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
 use Vereinshafen\Finance\Account\AccountKind;
 use Vereinshafen\Finance\Booking\BookingKind;
+use Vereinshafen\Finance\Booking\BookingService;
 
 final class FinanceAccessTest extends FinanceTestCase
 {
@@ -85,6 +86,11 @@ final class FinanceAccessTest extends FinanceTestCase
         $shared = self::storeBooking($giro, -23800, '2025-02-01', 'Plakate drucken', parts: [[self::area(), null, -6000], [$festival, null, -17800]]);
         $hidden = self::storeBooking($giro, -50000, '2025-01-15', 'Miete Vereinsheim');
         $reader = self::principal('member:1', ['finance.read'], $festival);
+        // A paired transfer whose other side lies in an area the reader may not read.
+        $out = self::storeBooking($cash, -7000, '2025-04-01', 'Einzahlung Kasse');
+        $in = self::storeBooking($giro, 7000, '2025-04-01', 'Geheime Gegenbuchung');
+        self::actAs();
+        self::service(BookingService::class)->markTransfer((int) $out->getId(), (int) $in->getId());
 
         $page = $this->requestAs($reader, '/finance/accounts');
         self::assertResponseStatusCodeSame(200);
@@ -92,11 +98,15 @@ final class FinanceAccessTest extends FinanceTestCase
 
         $page = $this->requestAs($reader, '/finance');
         self::assertResponseStatusCodeSame(200);
-        self::assertRows(['Standgeld', 'Plakate drucken'], $page);
+        self::assertRows(['Einzahlung Kasse', 'Standgeld', 'Plakate drucken'], $page);
         self::assertStringNotContainsString('Giro Nord', $page->filter('[data-list]')->text(), 'The filter offers an account of another area.');
 
         $this->requestAs($reader, '/finance/bookings/' . $hidden->getId());
         self::assertResponseStatusCodeSame(404);
+        $text = $this->requestAs($reader, '/finance/bookings/' . $out->getId())->filter('#content')->text();
+        self::assertStringContainsString('einsehen darfst', $text);
+        self::assertStringNotContainsString('Geheime Gegenbuchung', $text);
+        self::assertStringNotContainsString('Noch keine Gegenbuchung', $text);
         $page = $this->requestAs($reader, '/finance/bookings/' . $shared->getId());
         self::assertResponseStatusCodeSame(200);
         self::assertStringContainsString('Plakate drucken', $page->filter('#content')->text());

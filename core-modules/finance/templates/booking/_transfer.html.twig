@@ -1,0 +1,43 @@
+<div class="card">
+    <div class="card-header"><h2 class="card-title">{{ 'transfer.title'|trans({}, 'finance') }}</h2></div>
+    <div class="card-body">
+        <p class="text-secondary">{{ 'transfer.intro'|trans({}, 'finance') }}</p>
+        {% if booking.kind.value == 'transfer' %}
+            <dl class="row mb-0">
+                <dt class="col-sm-4">{{ 'transfer.partner'|trans({}, 'finance') }}</dt>
+                <dd class="col-sm-8">
+                    {% if partner %}
+                        <a href="{{ path('finance_booking_show', {id: partner.id}) }}">{{ partner.counterparty ?: partner.purpose }}</a>
+                        · {{ partner.account.name }} · <twig:Core:Date :value="partner.bookedOn" :calendar="true" />
+                    {% elseif booking.partner %}
+                        {{ 'transfer.partner_hidden'|trans({}, 'finance') }}
+                    {% else %}
+                        {{ 'transfer.no_partner'|trans({}, 'finance') }}
+                    {% endif %}
+                </dd>
+            </dl>
+        {% endif %}
+        {% if may_change and not booking.partner %}
+            <form method="post" action="{{ path('finance_booking_transfer', {id: booking.id}) }}" class="row g-2 align-items-end mt-1">
+                <input type="hidden" name="_token" value="{{ csrf_token('booking-transfer-' ~ booking.id) }}">
+                <div class="col-12 col-md">
+                    <label class="form-label" for="transfer-partner">{{ 'transfer.partner'|trans({}, 'finance') }}</label>
+                    <select class="form-select" id="transfer-partner" name="partner">
+                        <option value="">{{ 'transfer.no_partner'|trans({}, 'finance') }}</option>
+                        {% for candidate in candidates %}
+                            <option value="{{ candidate.id }}">{{ candidate.bookedOn|date('d.m.Y') }} · {{ candidate.account.name }} · {{ candidate.counterparty ?: candidate.purpose }} · {{ candidate.amountCents|euro }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-md-auto">
+                    <twig:Core:Button type="submit" variant="secondary">{{ (booking.kind.value == 'transfer' ? 'transfer.change' : 'transfer.mark')|trans({}, 'finance') }}</twig:Core:Button>
+                </div>
+            </form>
+            {% if booking.kind.value != 'transfer' %}<div class="form-hint mt-2">{{ 'transfer.mark_hint'|trans({}, 'finance') }}</div>{% endif %}
+        {% endif %}
+        {% if may_change and booking.kind.value == 'transfer' %}
+            <twig:Core:Button class="mt-3" variant="secondary" data-bs-toggle="modal" data-bs-target="#unmark-transfer">{{ 'transfer.unmark'|trans({}, 'finance') }}</twig:Core:Button>
+            <twig:Core:ConfirmDialog id="unmark-transfer" :title="'transfer.unmark_title'|trans({}, 'finance')" :text="'transfer.unmark_text'|trans({}, 'finance')" :confirm="'transfer.unmark'|trans({}, 'finance')" :action="path('finance_booking_regular', {id: booking.id})" :token="csrf_token('booking-regular-' ~ booking.id)" />
+        {% endif %}
+    </div>
+</div>

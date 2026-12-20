@@ -1,7 +1,7 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ booking.kind.value == 'area_transfer' ? 'booking.area_transfer_name'|trans({}, 'finance') : (booking.counterparty ?: booking.purpose) }}{% endblock %}
 {% block subtitle %}<twig:Core:Date :value="booking.bookedOn" :calendar="true" /> · {{ include('@Finance/booking/_amount.html.twig', {cents: amount}) }}{% endblock %}
-{% block actions %}{% if may_edit %}<twig:Core:Button href="{{ path('finance_booking_edit', {id: booking.id}) }}">{{ 'booking.edit_action'|trans({}, 'finance') }}</twig:Core:Button>{% endif %}{% endblock %}
+{% block actions %}{% if may_edit %}<twig:Core:Button variant="secondary" href="{{ path('finance_booking_edit', {id: booking.id}) }}">{{ 'booking.edit_action'|trans({}, 'finance') }}</twig:Core:Button>{% endif %}{% endblock %}
 {% block content %}
 <div class="d-grid gap-4">
     <twig:Core:Card title="{{ 'booking.card'|trans({}, 'finance') }}">
@@ -23,5 +23,6 @@
         {{ include('@Finance/booking/_parts.html.twig') }}
     </div>
     {% endif %}
+    {% if booking.kind.value != 'area_transfer' %}{{ render(controller('Vereinshafen\\Finance\\Booking\\TransferController::card', {id: booking.id})) }}{% endif %}
 </div>
 {% endblock %}
