@@ -44,6 +44,11 @@ hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht nichts an.“
   Konten. Der Name des Kontos führt zu dessen Buchungen, „Zu den Konten“ zur
   Kontenliste. Er erscheint mit dem Recht „Finanzen ansehen“. Die Spalte
   „Letzter Import“ bleibt leer, solange es keinen Import gibt.
+- Die Karte **Buchungen ohne Kategorie** und die Karte **Buchungen ohne Beleg**
+  zählen diese Buchungen unter denen, die du lesen darfst. Über null sind sie
+  gelb mit einem Warnzeichen, bei null grün mit einem Haken. „Buchungen
+  ansehen“ öffnet die Buchungsliste, schon auf diese Buchungen gefiltert. Sie
+  erscheinen mit dem Recht „Finanzen ansehen“.
 
 ## Passwort ändern
 
@@ -66,6 +71,12 @@ Unter „System“ findest du auch „Rollen“. Eine Rolle fasst Rechte zusamme
 „Neue Rolle“ fragt nach einem Namen und zeigt für jedes vorhandene Recht ein
 Kästchen. Solange keine Module Rechte mitbringen, steht dort „Es sind noch
 keine Rechte vorhanden.“ Ein Klick auf den Namen einer Rolle in der Liste öffnet sie; dort änderst du Namen und Rechte und speicherst mit „Speichern“. Die Administration darf alles, auch ohne Rolle.
+
+Welches Recht was erlaubt, steht beim Modul, das es mitbringt: die Rechte
+„Mitglieder ansehen“ und „Mitglieder bearbeiten“ unter [Mitglieder](#mitglieder),
+„Serienmails senden“ unter [Serienmail](#serienmail), „Finanzen ansehen“,
+„Buchungen erfassen“, „Konten und Kategorien einrichten“ und „Jahre
+abschließen“ unter [Finanzen](#finanzen).
 
 ## Module
 
@@ -434,9 +445,9 @@ Grenzen:
 ## Finanzen
 
 Der Menüpunkt „Finanzen“ führt zur Liste der Buchungen. Er erscheint mit dem
-Recht „Finanzen ansehen“. Drei Rechte gehören zum Modul: „Finanzen ansehen“
+Recht „Finanzen ansehen“. Vier Rechte gehören zum Modul: „Finanzen ansehen“
 und „Buchungen erfassen“ gelten je Bereich, „Konten und Kategorien einrichten“
-für den ganzen Verein. Die Administration darf alles.
+und „Jahre abschließen“ für den ganzen Verein. Die Administration darf alles.
 
 ### Konten
 
@@ -472,8 +483,9 @@ Gegenseite, Verwendungszweck und Kategorie. Die Gegenseite darf leer sein, der
 Verwendungszweck nicht, die Kategorie ist freiwillig; jede Kategorie passt zu
 jeder Buchung, eine Erstattung kann also eine Ausgabenkategorie mindern.
 Gespeichert wird eine Ausgabe mit Minus. Die Liste zeigt die neuesten Buchungen
-zuerst und lässt sich nach Konto, Bereich, Jahr und Hinweisen („Umbuchungen“)
-filtern. Ein Klick auf eine Buchung öffnet ihre Seite, „Bearbeiten“ ändert sie.
+zuerst und lässt sich nach Konto, Bereich, Jahr und Hinweisen („Umbuchungen“, „Ohne Beleg“,
+„Ohne Kategorie“) filtern; in der Spalte „Hinweise“ stehen die Marken „ohne
+Beleg“ und „ohne Kategorie“. Ein Klick auf eine Buchung öffnet ihre Seite, „Bearbeiten“ ändert sie.
 Buchungen werden nicht gelöscht.
 
 ### Aufteilen
@@ -508,6 +520,46 @@ einem Bereich in einen anderen, ohne dass ein Konto sich ändert: Von Bereich,
 An Bereich, Betrag, Datum und Verwendungszweck. Eine solche Umbuchung lässt sich
 nicht ändern und nicht aufteilen; eine falsche machst du mit einer in der
 Gegenrichtung rückgängig.
+
+### Belege
+
+Auf der Seite einer Buchung hängt die Karte „Belege“ Nachweise an: Wähle eine
+Datei und klicke auf „Anhängen“ (Recht „Buchungen erfassen“ für alle Bereiche
+der Buchung). Erlaubt sind PDF und Bilder (JPEG, PNG, WebP, HEIC); unter dem
+Feld steht, wie groß die Datei höchstens sein darf. Eine zu große oder falsche
+Datei weist Vereinshafen mit einer Meldung am Feld ab. „Öffnen“ zeigt den
+Beleg (Recht „Finanzen ansehen“), „Entfernen“ löscht ihn nach einer Rückfrage
+endgültig. Eine Buchung kann mehrere Belege haben.
+
+Fehlt einer Buchung der Beleg oder die Kategorie (bei einer aufgeteilten
+Buchung die eines Teils), steht in der Liste die Marke „ohne Beleg“ oder „ohne
+Kategorie“, und die Übersicht zählt sie. Umbuchungen zählen nie. Ein Klick
+auf die Karte der Übersicht oder der Filter „Hinweise“ zeigt genau diese
+Buchungen.
+
+### Jahresabschluss
+
+„Jahresabschluss“ im Kopf der Buchungsliste (Recht „Jahre abschließen“) listet
+jedes Jahr, das vorbei ist, mit der Zahl der Buchungen ohne Kategorie und ohne
+Beleg und mit seinem Stand. Prüfe vorher beides: Öffne über die Zahlen oder die
+Karten der Übersicht die Buchungen, bei denen etwas fehlt, und ergänze sie.
+Der Abschluss gilt endgültig. „Abschließen“ fragt noch einmal nach; danach
+steht „abgeschlossen am … von …“ in der Zeile, und das lässt sich nicht
+rückgängig machen. Ein laufendes Jahr lässt sich nicht abschließen.
+
+In einem abgeschlossenen Jahr lässt sich nichts mehr ändern: Buchungen
+bekommen kein „Bearbeiten“, keine Aufteilung und keine Umbuchung, Belege
+lassen sich nicht anhängen oder entfernen, und eine neue Buchung mit Datum in
+diesem Jahr lehnt Vereinshafen ab. Eine Korrektur erfasst du als neue Buchung
+in einem offenen Jahr.
+
+### Änderungsprotokoll
+
+Am Ende der Seite einer Buchung nennt die Karte „Änderungsprotokoll“, wann wer
+was geändert hat: Feld, alter und neuer Wert, neueste Änderung zuerst. Auch
+das Anhängen und Entfernen eines Belegs steht dort, mit dem Namen der Datei.
+Das Protokoll beginnt mit dem Tag, an dem es eingeführt wurde; frühere
+Änderungen fehlen.
 
 ### Kontostände
 

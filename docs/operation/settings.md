@@ -82,6 +82,12 @@ kleinere Grenze je Datei zeigt das Formular der Serienmail an. Steht ein
 Reverse-Proxy vor der Anwendung, muss er Anfragen bis 30 MB durchlassen,
 bei nginx zum Beispiel `client_max_body_size 30m;`.
 
+Dieselben Grenzen gelten für die Belege des Moduls Finanzen. Ein Beleg ist
+eine einzelne Datei; das Formular zeigt die Grenze je Datei (die kleinere von
+`upload_max_filesize` und `post_max_size`) an und prüft sie schon im Browser.
+Belege liegen ebenfalls unter `files/` im Datenverzeichnis und gehören zur
+Sicherung.
+
 ## Steuerliche Bereiche
 
 Das Modul Finanzen hat einen Schalter, keine Umgebungsvariable: „Steuerliche

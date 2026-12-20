@@ -550,8 +550,8 @@ brauchen `members.write`.
 `core-modules/finance` (Id `finance`, Kernmodul, Namensraum
 `Vereinshafen\Finance`, Paket `webcodingcat/vereinshafen-finance`, braucht
 kein Modul) verwaltet Konten, Kategorien und Buchungen. Rechte:
-`finance.read` und `finance.book` (je Bereich) sowie `finance.configure`
-(ohne Bereichsbezug); die Konstanten stehen in `FinanceModule`. Beträge sind
+`finance.read` und `finance.book` (je Bereich) sowie `finance.configure` und
+`finance.close` (ohne Bereichsbezug); die Konstanten stehen in `FinanceModule`. Beträge sind
 Cent mit Vorzeichen (Ausgabe negativ), Daten Kalendertage.
 
 Tabellen (Migrationen `Version20261225000000` und `Version20261226000000`):
@@ -565,6 +565,11 @@ Tabellen (Migrationen `Version20261225000000` und `Version20261226000000`):
   Zweck, `transfer_partner_id` (einmalig).
 - `finance__booking_part`: Teile einer Buchung mit Bereich, optionaler
   Kategorie und Betrag; ihre Summe ist der Betrag der Buchung.
+- `finance__receipt`: ein Beleg einer Buchung (Verweis auf die gespeicherte
+  Datei); `finance__booking_log`: ein Eintrag je Änderung mit Konto-Schlüssel
+  des Urhebers, Aktion und den geänderten Feldern (Migration
+  `Version20261227000000`); `finance__closed_year`: ein Satz je
+  abgeschlossenem Jahr, `finance__year_guard`: eine Zeile als Sperre aller Schreiber.
 - `finance__intake`: Kopf eines Imports mit Schlussstand; noch ohne Seiten, die
   ihn schreiben.
 
@@ -574,6 +579,20 @@ Dienste (Namensraum je Thema `Account\`, `Category\`, `Booking\`):
   `markTransfer`, `unmarkTransfer`. Er prüft Rechte, Summe der Teile und
   Anfangsdatum und wirft `BookingRefusedException` mit einem `BookingRefusal`;
   Pärchen einer Umbuchung sperrt er mit einer Abfrage.
+  Dazu `attachReceipt` und `removeReceipt`. Jeder Schreiber geht in dieser
+  Reihenfolge vor: `YearLock::shared()`, dann `BookingRepository::lock()` (nicht
+  bei `create()` und `createAreaTransfer()`), dann `YearLock::assertOpen()` mit
+  dem Datum jeder gesperrten und der neuen Buchung, erst danach Lazy Loads,
+  Prüfungen und Schreiben. Ein abgeschlossenes Jahr wird vor dem Recht
+  abgewiesen (`BookingRefusal::YearClosed`). Wer eine weitere schreibende
+  Methode für Buchungen baut, hält diese Reihenfolge ein, damit der Abschluss
+  eines Jahres (`YearClosing::close()`, sperrt die Zeile exklusiv) nie mit
+  einem Schreiber zusammenläuft. Für Seiten gibt es `YearClosing::isClosed()`,
+  das keinen Schutz bietet.
+- `BookingLog` (`snapshot`, `record`, `recordReceipt`) schreibt das
+  Änderungsprotokoll im Aufruf des Dienstes, `BookingLogView` liest es für die
+  Seite. `BookingHints` zählt und filtert Buchungen ohne Beleg oder Kategorie
+  (`BookingHint`) für Liste und Übersicht.
 - `AccountService` und `CategoryService`: Anlegen, Ändern, Archivieren.
   `TaxSpheres`: der Schalter (Einstellung) und die Zuordnung zusammen; gibt die
   Kategorien ohne Bereich zurück, die das Einschalten verhindern.
@@ -586,6 +605,14 @@ Dienste (Namensraum je Thema `Account\`, `Category\`, `Booking\`):
   durch ihn; eine Buchung außerhalb der lesbaren Bereiche antwortet mit 404.
 - `BookingList` (Liste, siehe „Listen“), `FinanceMenu` (Menüpunkt) und
   `BalancesBox` (Slot `core.dashboard.boxes`).
+
+Core: `Security\PrincipalNames::of($key)` gibt zum Schlüssel eines Kontos
+(`PrincipalInterface::key()`) den Anzeigenamen zurück, sonst den Schlüssel
+selbst; das Protokoll und der Jahresabschluss benutzen ihn, und Module dürfen
+es auch. Jedes Dateifeld mit `data-max-size` (Bytes, meist
+`UploadedFile::getMaxFilesize()`) prüft `assets/file_size.js` im Browser und
+zeigt `data-max-size-message`; ein Formular mit Beleg- oder Anhangsfeld setzt
+beide Attribute.
 
 Nichts wird gelöscht; Konten, Kategorien und Buchungen bleiben, Kategorien
 lassen sich archivieren.
