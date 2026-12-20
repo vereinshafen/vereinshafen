@@ -60,7 +60,7 @@ final class ModuleManager
                 $state = $this->intake->take($state, $id);
                 $entry = $this->entry($state, $id);
             } catch (ModuleCheckFailedException $e) {
-                return $state->with($entry->asFaulty($e->getMessage()));
+                return $this->failed($state, $entry, $e->getMessage());
             }
 
             $running = $this->running($state, $this->source->packages());
@@ -94,7 +94,7 @@ final class ModuleManager
                     }
                 }
             } catch (ModuleCheckFailedException $e) {
-                return $state->with($entry->asFaulty($e->getMessage()));
+                return $this->failed($state, $entry, $e->getMessage());
             }
 
             return $candidate;
@@ -129,6 +129,25 @@ final class ModuleManager
         });
 
         return $this->statusOf($id);
+    }
+
+    /**
+     * A step failed: the module is faulty, no longer missing. The set without it may go live now (it did run
+     * with the module), so its cache directory is warmed first when it does not exist; if that fails as well, the
+     * state is written all the same and the message says so.
+     */
+    private function failed(ModuleState $state, ModuleEntry $entry, string $message): ModuleState
+    {
+        $result = $state->with($entry->asFaulty($message)->asMissing(false));
+        if (!is_dir($this->kernel->cacheDirFor($result))) {
+            try {
+                $this->process->check($result);
+            } catch (ModuleCheckFailedException $e) {
+                $result = $state->with($entry->asFaulty(sprintf('%s (The set without the module could not be prepared either: %s)', $message, $e->getMessage()))->asMissing(false));
+            }
+        }
+
+        return $result;
     }
 
     /** @param callable(ModuleState): ModuleState $change */
