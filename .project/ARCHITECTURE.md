@@ -55,7 +55,8 @@ a command that cron calls every minute.
   `Vereinshafen\Core\Money\Euro` parses and formats German notation
   (`1.234,56 €`). No floats anywhere.
 - **Dates.** Calendar dates are `date_immutable` without a time zone;
-  timestamps are stored in UTC and shown in `Europe/Berlin`.
+  timestamps are stored in UTC and shown in `Europe/Berlin`. The kernel sets
+  PHP's default time zone to UTC, whatever php.ini says.
 - **Texts.** Every text of the interface is a translation key in the
   domain of its owner (`core`, or the module id), with a German file
   `translations/<domain>.de.yaml`. The default locale is `de`.
@@ -153,7 +154,13 @@ a command that cron calls every minute.
     folder of its own, arrives switched off and is listed on the module
     page.
     A package name or module id present in both is taken from the
-    application and the copy is reported in the module list. Composer
+    application and the copy is reported in the module list. Of two
+    copies in `<data dir>/modules/` the one in the folder recorded in
+    `modules.json` is used, for a module not known yet the first by
+    name; the others are reported as unused. `packages()` and `unused()` of
+    `ModuleSourceInterface` take the `ModuleState` for this. An enabled
+    entry whose package lies only in another folder counts as missing and
+    waits to be taken over. Composer
     is never run for a module: the kernel registers the `autoload.psr-4`
     entries of every registered module's `composer.json` in its
     constructor on every start, as an appended autoloader of its own,
@@ -193,7 +200,8 @@ a command that cron calls every minute.
     web requests do not keep running the old code (E23). Archives are not
     handled; uploading in the interface is left to HOST-01.
   - State file `<data dir>/modules.json`: per module id `enabled`,
-    `faulty` (message or null), `installedVersion`. The kernel reads it
+    `faulty` (message or null), `installedVersion`, `folder` (name of the
+    folder it was taken in from, empty for a delivered module; optional). The kernel reads it
     before the container is built and loads only bundles of enabled,
     non-faulty modules; the cache directory name contains a hash of the
     application version and the switched-on modules with their
@@ -207,7 +215,10 @@ a command that cron calls every minute.
     is off (MOD-03), then runs a trial start of the application with the
     new set in a separate process and after it the schema step; when one
     fails, the module is marked faulty with the message and stays off
-    (MOD-05).
+    (MOD-05). When only the changed folder of another module that waits to
+    be taken over makes it fail, `enable` refuses with a
+    `ModuleDependencyException` (`takeOverFirst`) that names that module,
+    and marks none faulty.
     The trial builds the container and routes, checks the mappings and
     the syntax of the module's templates, and refuses mail templates with
     a foreign key, a missing file or an undeclared placeholder; an error that only shows when a
