@@ -537,6 +537,42 @@ beginnt von vorn. Eine Aufgabe läuft höchstens einmal pro Minute und wird nich
 unterbrochen. Halte sie kurz: Solange sie läuft, warten alle Mails und
 Nachrichten. Für längere Arbeit schickt sie besser eigene Nachrichten ab.
 
+## Importformate
+
+Das Modul Finanzen liest Kontoauszüge mit Diensten, die `Finance\Import\FileFormatInterface`
+implementieren (das Tag `finance.file_format` setzt die Autokonfiguration). Ein
+Modul fügt so ein Format hinzu, ohne den Kern zu ändern:
+
+```php
+final class LinesFormat implements FileFormatInterface
+{
+    public function key(): string { return 'lines'; }            // steht in finance__intake.source
+    public function label(): string { return 'format.lines'; }   // Übersetzungsschlüssel im Text des Moduls
+    public function recognises(string $fileName, string $head): bool
+    {
+        return str_starts_with($head, 'VEREINSHAFEN-LINES');     // $head: die ersten 4096 Bytes
+    }
+    public function fits(AccountKind $kind): bool { return $kind === AccountKind::Bank; }
+    public function parse(string $path): ParsedStatement { /* ... */ }
+}
+```
+
+- `recognises()` entscheidet an Dateiname und Anfang der Datei; das erste Format,
+  das ja sagt, liest die Datei. In einem ZIP wird jede Datei einzeln befragt.
+- `fits()` sagt, für welche Kontoarten das Format gilt (`Bank`, `Paypal`); sonst
+  lehnt der Import die Datei ab.
+- `parse()` liefert ein `ParsedStatement`: die IBAN oder Adresse des Kontos laut Datei
+  (oder `null`), die `IncomingBooking`s, die `UnreadableEntry`s und den
+  Schlussstand (`StatementBalance` oder `null`). Eine Datei, die sich als Ganzes
+  nicht lesen lässt, meldet `parse()` mit `UnreadableFileException` (Übersetzungsschlüssel
+  und Parameter); sie erscheint in der Vorschau als nicht lesbar.
+- Jede `IncomingBooking` braucht eine stabile `externalId` (innerhalb des Kontos
+  einmalig und bei jedem Export derselben Buchung gleich); daran erkennt der Import
+  bekannte Buchungen. Beträge in Cent mit Vorzeichen.
+- Ein `UnreadableEntry` nennt die Nummer des Eintrags (0 für die ganze Datei), einen
+  Übersetzungsschlüssel und Parameter. Der Text kommt aus dem Übersetzungsbereich
+  des Moduls, das das Format liefert (Modul-Id), `label()` ebenso.
+
 ## Befehle, Übersetzungen, Texte
 
 - Ein Konsolenbefehl ist ein normaler Symfony-Befehl mit `#[AsCommand]`,
