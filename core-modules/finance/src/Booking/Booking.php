@@ -9,12 +9,16 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Vereinshafen\Finance\Account\Account;
+use Vereinshafen\Finance\Intake\IncomingBooking;
+use Vereinshafen\Finance\Intake\Intake;
 use Vereinshafen\Finance\Receipt\Receipt;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'finance__booking')]
 #[ORM\UniqueConstraint(name: 'uniq_finance__booking_partner', columns: ['transfer_partner_id'])]
+#[ORM\UniqueConstraint(name: 'uniq_finance__booking_external', columns: ['account_id', 'external_id'])]
 #[ORM\Index(name: 'idx_finance__booking_account', columns: ['account_id'])]
+#[ORM\Index(name: 'idx_finance__booking_intake', columns: ['intake_id'])]
 final class Booking
 {
     #[ORM\Id]
@@ -25,6 +29,19 @@ final class Booking
     #[ORM\ManyToOne(targetEntity: self::class)]
     #[ORM\JoinColumn(name: 'transfer_partner_id', nullable: true)]
     private ?Booking $partner = null;
+
+    #[ORM\Column(name: 'value_on', type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $valueOn = null;
+
+    #[ORM\Column(name: 'counterparty_account', length: 100, options: ['default' => ''])]
+    private string $counterpartyAccount = '';
+
+    #[ORM\Column(name: 'external_id', length: 100, nullable: true)]
+    private ?string $externalId = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(name: 'intake_id', nullable: true)]
+    private ?Intake $intake = null;
 
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $createdAt;
@@ -58,6 +75,38 @@ final class Booking
         $this->createdAt = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $this->parts = new ArrayCollection();
         $this->receipts = new ArrayCollection();
+    }
+
+    /** A regular booking of an import; the booking starts without parts, the intake adds them. */
+    public static function imported(Account $account, IncomingBooking $incoming, Intake $intake): self
+    {
+        $booking = new self(BookingKind::Regular, $account, $incoming->bookedOn, $incoming->amountCents, mb_substr($incoming->counterparty, 0, 190), $incoming->purpose);
+        $booking->valueOn = $incoming->valueOn;
+        $booking->counterpartyAccount = mb_substr($incoming->counterpartyAccount, 0, 100);
+        $booking->externalId = $incoming->externalId;
+        $booking->intake = $intake;
+
+        return $booking;
+    }
+
+    public function getValueOn(): ?DateTimeImmutable
+    {
+        return $this->valueOn;
+    }
+
+    public function getCounterpartyAccount(): string
+    {
+        return $this->counterpartyAccount;
+    }
+
+    public function getExternalId(): ?string
+    {
+        return $this->externalId;
+    }
+
+    public function getIntake(): ?Intake
+    {
+        return $this->intake;
     }
 
     /** @return list<Receipt> in the order of their ids */

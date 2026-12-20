@@ -22,6 +22,8 @@ account.kinds.cash: Barkasse
 account.area: Bereich
 account.opening_balance: Anfangsstand
 account.opening_balance_help: Der Stand zu Beginn des Tages, der unten steht.
+account.identifier: IBAN oder PayPal-Adresse
+account.identifier_help: Optional. Mit ihr prüft der Import, ob eine Datei zu diesem Konto gehört.
 account.opening_date: Datum des Anfangsstands
 account.opening_date_taken: Es gibt Buchungen vor diesem Tag. Wähle ein früheres Datum.
 account.balance: Stand
@@ -199,6 +201,7 @@ log.field: Feld
 log.before: Alter Wert
 log.after: Neuer Wert
 log.created: Angelegt
+log.imported: Importiert
 log.partner_hidden: Buchung in einem Bereich, den du nicht einsehen darfst
 log.parts: '{1}1 Teil|]1,Inf[%count% Teile'
 log.kinds.regular: Gewöhnliche Buchung

@@ -11,4 +11,5 @@ enum LogAction: string
     case TransferUnmarked = 'transfer_unmarked';
     case ReceiptAttached = 'receipt_attached';
     case ReceiptRemoved = 'receipt_removed';
+    case Imported = 'imported';
 }

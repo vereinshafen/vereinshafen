@@ -30,6 +30,8 @@ final class Account
         private int $openingBalanceCents,
         #[ORM\Column(name: 'opening_date', type: Types::DATE_IMMUTABLE)]
         private DateTimeImmutable $openingDate,
+        #[ORM\Column(length: 100, nullable: true)]
+        private ?string $identifier = null,
     ) {
     }
 
@@ -40,6 +42,16 @@ final class Account
         $this->area = $area;
         $this->openingBalanceCents = $openingBalanceCents;
         $this->openingDate = $openingDate;
+    }
+
+    public function getIdentifier(): ?string
+    {
+        return $this->identifier;
+    }
+
+    public function setIdentifier(?string $identifier): void
+    {
+        $this->identifier = $identifier;
     }
 
     public function getId(): ?int
