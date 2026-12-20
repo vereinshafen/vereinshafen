@@ -126,11 +126,6 @@ final class Booking
         return $this->partner;
     }
 
-    public function getCreatedAt(): DateTimeImmutable
-    {
-        return $this->createdAt;
-    }
-
     /** @return list<BookingPart> in the order of their ids */
     public function getParts(): array
     {
