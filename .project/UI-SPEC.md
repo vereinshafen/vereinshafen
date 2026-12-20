@@ -68,7 +68,22 @@ reused everywhere.
 - Frame: sidebar on the left with the menu in the sections "Verein"
   (dashboard and modules) and "System" (areas, roles, modules, mail,
   settings), top bar with the name of the club and the account menu.
-- Login and setup: one centred card without the frame.
+- Login and setup: one centred card without the frame. The same card
+  serves setting a password from an invitation, "Passwort vergessen",
+  the confirmation of a new e-mail address, the installation in the
+  browser with its steps, the update page and the maintenance page; a
+  run in steps shows a progress bar and the current step in that card.
+- A member's detail page gets the cards "Rollen" (the grants with area,
+  a form to grant one, a button to revoke) with the action "Einladung
+  senden", and "Änderungen" (the change log as a plain table).
+- "Meine Daten" is a form page whose read-only values stand in a card
+  above the form. A role form has, when it holds the right to grant
+  roles, the choice "alle Rollen" or a list of roles to tick.
+- System settings, backup and background work are form pages of cards;
+  the address for background work is shown with a copy button.
+- The menu shows an entry only with its right; a member without further
+  rights sees "Übersicht", "Meine Daten", "Passwort ändern" and
+  "Abmelden".
 - List page: page header with the primary action "new", below it one
   `Core:DataList`.
 - Form page: page header, one or more cards, buttons "Speichern" and

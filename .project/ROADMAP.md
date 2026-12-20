@@ -49,7 +49,8 @@
       2. A click on a number leads to its bookings and receipts.
       3. PDF and table file can be downloaded.
 - [ ] 16 Member login. Requirements: IAM-01, IAM-03, IAM-04, IAM-05,
-      IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, MEM-15, ROLE-06. Depends on: 15.
+      IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, IAM-14, MEM-15, ROLE-06.
+      Depends on: 15.
       Success criteria:
       1. On a member's page a role is granted, and "send invitation" mails
          a link with which the member sets a password and logs in.
@@ -87,7 +88,7 @@
          outside the public folder cannot be fetched.
 - [ ] 20 Shared hosting: update, background work and emergencies.
       Requirements: HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09,
-      HOST-13, HOST-14.
+      HOST-13, HOST-14, OPS-05, OPS-06.
       Depends on: 19.
       Success criteria:
       1. After uploading the files of a new version, the update runs in
@@ -96,15 +97,15 @@
       3. A file puts the installation into maintenance, switches a module
          off and lets the administrator password be set anew.
       4. A copied module is switched on in the interface and works.
-      5. A backup is made and downloaded in the browser, and a fresh
-         installation is restored from it in the browser.
-- [ ] 11 Backup, release and finish. Requirements: OPS-05, OPS-06, REL-02,
-      UI-02, UI-04, HOST-11. Depends on: 10, 06, 17, 18, 20.
+      5. A backup is made by the server command and in the browser, and
+         a fresh installation restored from it, by command or in the
+         browser, shows the same data.
+- [ ] 11 Release and finish. Requirements: REL-02, UI-02, UI-04, HOST-11.
+      Depends on: 10, 06, 17, 18, 20.
       Success criteria:
-      1. A backup restored into a fresh installation shows the same data.
-      2. A version tag produces the Docker image and the release archive.
-      3. Every page works on a phone.
-      4. The guide for the check on the user's Hetzner Webhosting exists
+      1. A version tag produces the Docker image and the release archive.
+      2. Every page works on a phone.
+      3. The guide for the check on the user's Hetzner Webhosting exists
          (installation, a mail, an update).
 
 ## Later

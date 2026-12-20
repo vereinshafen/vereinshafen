@@ -35,21 +35,22 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - ROLE-03 The administrator creates roles that bundle rights (goal 1) [unit]
 - ROLE-04 A role is granted to an account everywhere or limited to one area, several roles per account (goal 1) [unit]
 - ROLE-05 An action is refused when the account lacks the right for the area concerned (goal 1) [unit]
-- ROLE-06 Roles are granted to and revoked from a member on the member's page, everywhere or for one area; an area is asked only when the role holds a right that knows areas (goal 1) [unit]
+- ROLE-06 Roles are granted to and revoked from a member on the member's page, everywhere or for one area; an area is asked only when the role holds a right that knows areas, and the page says so when a member cannot log in for lack of an e-mail address (goal 1) [unit]
 - ROLE-07 A role with the right "grant roles" names the roles its holders may grant, or all roles; a holder grants and revokes only these, and who holds it for one area only for that area (goal 1) [unit]
-- ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, making a backup in the browser, switching modules and the switches "member login" and "edit own data"; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password and the server commands (goal 1) [unit]
+- ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, switching modules and the switch "member login"; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password and the server commands (goal 1) [unit]
 
 ### Member login (`IAM`)
 
 - IAM-01 The login core module is always present; members can log in only while the switch "member login" is on, and with it off only the administrator logs in (goal 2) [unit]
 - IAM-03 A member logs in with the e-mail address of the member record and a password, only while holding a role with the right "may log in" and not having left; wrong passwords are slowed down as for the administrator (goal 1) [unit]
-- IAM-04 "Send invitation" on the member's page mails a link, valid 7 days, with which the member sets the password; it is offered only for a member who may log in and has an e-mail address (goal 1) [unit]
+- IAM-04 "Send invitation" on the member's page mails a link, valid 7 days, with which the member sets the password; it is offered to whoever may grant at least one role, only for a member who may log in and has an e-mail address (goal 1) [unit]
 - IAM-05 "Forgotten password" on the login page mails a member who may log in a link valid one hour and does not reveal whether the address exists (goal 1) [unit]
-- IAM-06 From the day after leaving, or without the login right, a member cannot log in and open sessions end; joining again or getting the right back makes the account work again with the old password; deleting the member deletes the account and the role grants (goal 1) [unit]
+- IAM-06 From the day after leaving, or without the login right, a member cannot log in and open sessions end; joining again or getting the right back makes the account work again with the old password (goal 1) [unit]
 - IAM-07 The administrator is no member and not in the member list; an e-mail address that is the administrator's leads to the administrator account, and a member with that address gets no account (goal 1) [unit]
 - IAM-08 A logged-in member sees only what the roles allow: without further rights a start page with a greeting and the menu entries for the own data, changing the password and logging out (goal 1) [unit]
 - IAM-09 In the browser a member is given a role, invited, sets the password from the mail and logs in (goal 1) [e2e]
 - IAM-10 A logged-in member changes the own password (goal 1) [unit]
+- IAM-14 Deleting a member deletes the account and the role grants of that member (goal 1) [unit]
 
 ### Mail (`MAIL`)
 
@@ -112,7 +113,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 ### Self-service (`SELF`)
 
-- SELF-01 While "edit own data" is on, a logged-in member changes the own address, e-mail address, nickname and the custom fields marked "member may change"; name, status, rank with its fee and membership periods are shown read-only, other custom fields are not shown (goal 1) [unit]
+- SELF-01 While "edit own data" is on, a switch set with the right for modules and switches, a logged-in member changes the own address, e-mail address, nickname and the custom fields marked "member may change"; name, status, rank with its fee and membership periods are shown read-only, other custom fields are not shown (goal 1) [unit]
 - SELF-02 A new e-mail address a member enters holds only after a click on a link mailed to it, valid 24 hours; the old address gets a notice; an address another member has is refused (goal 1) [unit]
 - SELF-03 A change a member makes to the own data mails the administrator who changed which fields, without values (goal 1) [unit]
 - SELF-04 In the browser a member changes the own address and the administrator finds the change in the log of the member (goal 1) [e2e]
@@ -181,7 +182,7 @@ web directory not changeable.
 
 - HOST-01 In the environment without a command line the installation in the browser asks for the database access, sets everything up and creates the administrator (goal 4) [e2e]
 - HOST-02 The release archive holds everything the application needs; unpacked on the web space it runs without Composer or any command; HOST-01 is the proof (goal 4) [none]
-- HOST-03 The application runs on MariaDB 11.8 LTS as on 12.3: the environment without a command line uses 11.8, and the fast tests run against it in the CI (goal 4) [e2e]
+- HOST-03 The application runs on MariaDB 11.8 LTS as on 12.3; the environment without a command line uses 11.8, so HOST-01 is the proof, and the fast tests run against it in the CI (goal 4) [none]
 - HOST-04 In that environment an update is done in the browser after the new files are uploaded (goal 4) [e2e]
 - HOST-05 An update interrupted in a step continues at that step when it is called again (goal 4) [unit]
 - HOST-06 In that environment a queued mail is sent by calls of a web address alone (goal 4) [e2e]
@@ -189,7 +190,7 @@ web directory not changeable.
 - HOST-08 Emergencies need file access only: a file switches the maintenance mode on, switches a module off, and lets the administrator password be set anew (goal 4) [unit]
 - HOST-09 A module copied into the modules directory is switched on in the interface and works, its assets included, without a command (goal 4) [unit]
 - HOST-10 The installation works on a web space whose web directory cannot point to a subfolder, and no file outside the public folder can be fetched there (goal 4) [e2e]
-- HOST-13 A backup is made in the browser: the same archive the server command writes (OPS-05), created in steps that continue after an interruption, kept outside the web directory and downloaded only with the right for it (goal 4) [unit]
+- HOST-13 A backup is made in the browser: the same archive the server command writes (OPS-05), created in steps that continue after an interruption, not fetchable by a web address of its own and downloaded only with the right for backups, which a role can carry (goal 4) [unit]
 - HOST-14 In the environment without a command line the installation in the browser restores a backup into a fresh installation, from an archive put there by file access or uploaded, and shows the same data and files (goal 4) [e2e]
 - HOST-11 On the user's Hetzner Webhosting the installation, a mail and an update work (goal 4) [manual]
 
@@ -209,7 +210,8 @@ far, and belong to no single phase.
 - DOC-04 The documentation builds without warnings and every link in it resolves (goal 3) [unit]
 - DOC-05 The guides can be followed without asking: installation, backup and restore, and the way from the exports to the statement (goal 1) [manual]
 - DOC-06 The developer handbook describes how a module in a repository of its own is tested, released and installed and how it states the versions it fits (goal 3) [unit]
-- DOC-07 The operation guide describes installation, update, background work, backup and restore, and emergencies on shared hosting without a command line (goal 4) [unit]
+- DOC-07 Every way of operating without a command line that is built (installation, update, background work, backup and restore, emergencies) is described in the operation guide (goal 4) [unit]
+- DOC-08 Roles and their granting, the login of members and the own data of a member are described in the user guide as far as they are built (goal 1) [unit]
 
 ## Later
 
@@ -356,6 +358,7 @@ until a milestone takes it in.
 | IAM-08 | 16 | |
 | IAM-09 | 16 | |
 | IAM-10 | 16 | |
+| IAM-14 | 16 | |
 | MEM-15 | 16 | |
 | ROLE-06 | 16 | |
 | ROLE-07 | 17 | |
@@ -377,8 +380,8 @@ until a milestone takes it in.
 | HOST-09 | 20 | |
 | HOST-13 | 20 | |
 | HOST-14 | 20 | |
-| OPS-05 | 11 | |
-| OPS-06 | 11 | |
+| OPS-05 | 20 | |
+| OPS-06 | 20 | |
 | REL-02 | 11 | |
 | UI-02 | 11 | |
 | UI-04 | 11 | |

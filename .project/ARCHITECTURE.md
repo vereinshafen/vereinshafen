@@ -61,8 +61,9 @@ where no command line exists.
 - **Texts.** Every text of the interface is a translation key in the
   domain of its owner (`core`, or the module id), with a German file
   `translations/<domain>.de.yaml`. The default locale is `de`.
-- **URLs.** `/setup`, `/login`, `/logout`, `/` (dashboard) and
-  `/system/...` belong to the core; a module owns `/<module id with
+- **URLs.** `/setup`, `/login`, `/logout`, `/` (dashboard),
+  `/cron/{token}` and `/system/...` belong to the core, and every
+  address answers with the update page while an update is pending; a module owns `/<module id with
   dashes>/...` and names its routes `<module id>_...`. Nothing assumes that
   the installation answers on one host name only.
 - **Folders.** `src/`, `templates/` and `tests/` are ordered by topic, one
@@ -308,10 +309,12 @@ where no command line exists.
     the owner `core`: `core.roles.grant` (area-scoped), `core.roles.manage`
     (roles and areas), `core.mail.manage` (mail settings, templates,
     outbox), `core.modules.manage` (the module page and the switches
-    modules put on the system settings page), `core.backup` (making and
+    on the system settings page, see "Core: interface frame"), `core.backup` (making and
     downloading a backup in the browser). The pages under `/system/...`
     check these rights; nothing but the administrator's own password page
-    checks for the administrator. A settings page of a module checks a
+    checks for the administrator. Phase 16 registers the rights; until
+    phase 17 only the administrator holds them, because no role form
+    offers them before. A settings page of a module checks a
     right of that module.
   - `RoleGranting` (ROLE-06, ROLE-07): `grantable(PrincipalInterface
     $actor): list<GrantOption(role, areas: AreaSelection, needsArea)>`,
@@ -590,7 +593,17 @@ where no command line exists.
     `source('@Icons/<name>.svg')` from `assets/tabler/icons/`.
   - `MenuContributorInterface::items(): iterable<MenuItem>` with
     `MenuItem(labelKey, domain, route, icon, section, order, right)`; an
-    entry shows only when the principal holds the right.
+    entry shows only when the principal holds the right, and one with
+    `right` null to everyone logged in.
+  - System settings page `/system/settings`, created in phase 16: the
+    place for the switches of modules. A tagged service implementing
+    `SettingsContributorInterface` (`key(): string`, `right(): string`,
+    `render(): string`, `handle(Request): bool`) adds a card with its own
+    form; a card shows and saves only for a principal that holds its
+    right, and the menu entry shows when at least one card does. The
+    switches `login.member_login` and `members.self_service` are such
+    cards with the right `core.modules.manage`. A module with a
+    settings page of its own (mass mail) keeps it.
   - Slots: a template marks a place with `{{ slot('<name>', context) }}`;
     services implementing `SlotContributorInterface` (`slots():
     list<string>`, `render(string $slot, array $context): string`) add
