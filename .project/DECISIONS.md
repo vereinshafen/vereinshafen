@@ -31,6 +31,38 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The blank period row is ignored when saving
+
+- Type: decision
+- Phase: phase 12
+- What: The form keeps its empty period row after a refused save; it is skipped when the member is saved.
+- Why: Removing it in the form would take the row away after a refused save.
+- Cost of change: low
+
+## 2026-12-20 Tests of the core run without core modules
+
+- Type: decision
+- Phase: phase 12
+- What: The test kernel loads no core module unless a test installs one; DOC_01 therefore does not see commands a core module brings (none so far).
+- Why: Every core test would otherwise need the tables of members and mass mail.
+- Cost of change: low
+
+## 2026-12-20 The code keeps the name "delivered" for core modules
+
+- Type: decision
+- Phase: phase 12
+- What: `InstalledModule::$delivered` and its relatives are not renamed.
+- Why: Renaming adds nothing.
+- Cost of change: low
+
+## 2026-12-20 DOC-06 gets its test in phase 14
+
+- Type: decision
+- Phase: phase 12
+- What: No test row for DOC-06 in phase 12.
+- Why: What it describes is built in phase 14.
+- Cost of change: low
+
 ## 2026-12-20 The member form shows a row per membership period
 
 - Type: assumption
