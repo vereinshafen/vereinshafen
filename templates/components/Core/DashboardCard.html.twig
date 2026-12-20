@@ -1,0 +1,19 @@
+{# Core:DashboardCard, markup of a card in the first row of .project/mockups/index.html.
+   Brings its own column (col-sm-6 col-xl-3); further attributes (id) go to the column.
+   hint and hintHref: an extra line with a warning icon that is a link of its own; without hint it is left out. #}
+{% props icon, headline, text, href, link, color = 'primary', hint = null, hintHref = null %}
+<div {{ attributes.defaults({class: 'col-sm-6 col-xl-3'}) }}>
+    <div class="card card-sm">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-auto"><span class="avatar bg-{{ color }}-lt">{{ source('@Icons/' ~ icon ~ '.svg')|raw }}</span></div>
+                <div class="col">
+                    <div class="fw-medium">{{ headline }}</div>
+                    <div class="text-secondary">{{ text }}</div>
+                    {% if hint %}<div class="small mt-1"><a href="{{ hintHref }}" class="text-warning">{{ source('@Icons/alert-triangle.svg')|raw }} {{ hint }}</a></div>{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="card-footer py-2"><a href="{{ href }}">{{ link }}</a></div>
+    </div>
+</div>

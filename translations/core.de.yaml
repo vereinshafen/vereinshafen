@@ -34,7 +34,9 @@ error:
         text: Es ist ein Fehler aufgetreten. Versuche es noch einmal; die Meldung steht im Protokoll.
 dashboard:
     title: Übersicht
-    empty: Hier ist noch nichts zu sehen. Sobald Module eingerichtet sind, erscheinen ihre Angaben hier.
+    greeting: Moin %name%, das steht im %club% an.
+    greeting_empty: Moin %name%.
+    empty: Zurzeit steht nichts an.
 login:
     title: Anmelden
     heading_club: '%club% anmelden'

@@ -1,10 +1,12 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'dashboard.title'|trans({}, 'core') }}{% endblock %}
+{% set cards = slot('core.dashboard', {})|trim %}
+{% set boxes = slot('core.dashboard.boxes', {})|trim %}
+{% block subtitle %}{{ (cards is empty and boxes is empty ? 'dashboard.greeting_empty' : 'dashboard.greeting')|trans({'%name%': app.user.displayName, '%club%': club}, 'core') }}{% endblock %}
 {% block content %}
-{% set cards = slot('core.dashboard', {}) %}
-{% if cards|trim is empty %}
+{% if cards is not empty %}<div class="row row-deck row-cards" data-dashboard="cards">{{ cards|raw }}</div>{% endif %}
+{% if boxes is not empty %}<div class="row row-deck row-cards{{ cards is not empty ? ' mt-0' }}" data-dashboard="boxes">{{ boxes|raw }}</div>{% endif %}
+{% if cards is empty and boxes is empty %}
 <twig:Core:EmptyState text="{{ 'dashboard.empty'|trans({}, 'core') }}" />
-{% else %}
-{{ cards|raw }}
 {% endif %}
 {% endblock %}
