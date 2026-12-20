@@ -96,6 +96,43 @@ final class MailPagesTest extends ModuleTestCase
         self::assertCount(0, self::failedMails($client)->filter('[data-list-row]'), 'A sent mail is still listed as failed.');
     }
 
+    #[Test]
+    public function MAIL_03_TimesAreRightInAnyPhpTimeZone(): void
+    {
+        $timeZone = date_default_timezone_get();
+        // As a php.ini sets it, before the application starts.
+        date_default_timezone_set('Europe/Berlin');
+        try {
+            $client = self::createClient();
+            $client->disableReboot();
+            AdminFixture::logIn($client);
+            $claimed = self::send('anna@example.org');
+            $failed = self::send('bert@example.org');
+            self::connection()->update(
+                'core__mail_message',
+                ['state' => MailState::Sending->value, 'claimed_at' => gmdate('Y-m-d H:i:s')],
+                ['id' => $claimed]
+            );
+            self::connection()->update(
+                'core__mail_message',
+                ['state' => MailState::Failed->value, 'error' => self::REASON, 'created_at' => '2026-01-02 10:00:00'],
+                ['id' => $failed]
+            );
+            // The pages read the stored times, not the objects just created.
+            self::service(EntityManagerInterface::class)->clear();
+
+            $page = $client->request('GET', '/system/mail/' . $claimed);
+            self::assertResponseStatusCodeSame(200);
+            $text = $page->filter('body')->text();
+            self::assertStringContainsString('anna@example.org', $text);
+            self::assertStringNotContainsString('unklar', $text, 'A mail that is just being sent is shown as stuck.');
+
+            self::assertStringContainsString('02.01.2026 11:00', self::row(self::failedMails($client), 'bert@example.org')->text());
+        } finally {
+            date_default_timezone_set($timeZone);
+        }
+    }
+
     private static function failedMails(KernelBrowser $client): Crawler
     {
         $page = $client->request('GET', '/system/mail/failed');

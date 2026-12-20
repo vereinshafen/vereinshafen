@@ -5,6 +5,7 @@ namespace Vereinshafen\Core\Tests\Module;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionClass;
 use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Module\InstalledModule;
 use Vereinshafen\Core\Module\ModuleCondition;
@@ -214,6 +215,102 @@ final class ModuleFolderTest extends ModuleTestCase
         self::assertSame([], self::waiting());
     }
 
+    #[Test]
+    public function MOD_11_SecondCopyDoesNotReplaceTheFirst(): void
+    {
+        $on = self::versionedPackage('delta');
+        $off = self::versionedPackage('gamma');
+        $before = self::takeIn('delta');
+        $cacheDir = self::cacheDirFor($before);
+        self::writeState($before);
+        self::assertFalse(class_exists($on->manifest), 'The first folder is known to this process already, so its class shows nothing.');
+
+        self::copyOf($on, 'A-copy-delta', '2.0.0');
+        self::copyOf($off, 'A-copy-gamma', '2.0.0');
+        $state = self::look();
+
+        self::assertSame($on->path, self::runningFolder('delta'), 'The second copy runs.');
+        self::assertEquals($before->modules, $state->modules);
+        self::assertSame($cacheDir, self::cacheDirFor($state));
+        $unused = array_keys($state->rejected);
+        sort($unused);
+        self::assertSame(['modules/A-copy-delta', 'modules/A-copy-gamma'], $unused);
+        self::assertSame([], self::waiting());
+    }
+
+    /** @return iterable<string, array{callable(InstalledModule): string, callable(): void, string}> moves the module to the folder it returns, takes it over, the version then */
+    public static function otherFolders(): iterable
+    {
+        yield 'second copy, switched on' => [
+            static function (InstalledModule $module): string {
+                $copy = self::copyOf($module, 'A-copy', '2.0.0');
+                (new Filesystem())->remove($module->path);
+
+                return $copy;
+            },
+            static fn() => self::switchOn('delta'),
+            '2.0.0',
+        ];
+        yield 'renamed, update' => [
+            static function (InstalledModule $module): string {
+                $renamed = self::dataDir() . '/modules/renamed';
+                (new Filesystem())->rename($module->path, $renamed);
+
+                return $renamed;
+            },
+            static function (): void {
+                self::service(ModuleUpdater::class, ['withoutModules' => true])->update();
+            },
+            '1.0.0',
+        ];
+    }
+
+    /**
+     * @param callable(InstalledModule): string $move
+     * @param callable(): void                  $takeOver
+     */
+    #[Test]
+    #[SkipDatabaseRollback]
+    #[DataProvider('otherFolders')]
+    public function MOD_11_OtherFolderRunsOnlyAfterTakeover(callable $move, callable $takeOver, string $version): void
+    {
+        $module = self::versionedPackage('delta');
+        self::writeState(self::takeIn('delta'));
+        $folder = $move($module);
+
+        $delta = self::look()->modules['delta'];
+        self::assertNull(self::runningFolder('delta'), 'The other folder runs without a check.');
+        self::assertTrue($delta->enabled);
+        self::assertTrue($delta->missing);
+        self::assertSame(['delta'], self::waiting());
+
+        $takeOver();
+        $delta = self::look()->modules['delta'];
+        self::assertSame($folder, self::runningFolder('delta'));
+        self::assertTrue($delta->enabled);
+        self::assertFalse($delta->missing);
+        self::assertSame($version, $delta->installedVersion);
+        self::assertSame([], self::waiting());
+    }
+
+    /** Takes the new folders in and returns the state with this module switched on, without loading its classes here. */
+    private static function takeIn(string $id): ModuleState
+    {
+        $state = self::look();
+        self::assertArrayHasKey($id, $state->modules);
+
+        return $state->with($state->modules[$id]->switched(true));
+    }
+
+    /** The folder the current application loaded the module from, null: it does not run. */
+    private static function runningFolder(string $id): ?string
+    {
+        self::assertInstanceOf(TestKernel::class, self::$kernel);
+        $module = self::$kernel->modules()->loaded()[$id] ?? null;
+
+        return $module === null ? null : dirname((string) (new ReflectionClass($module))->getFileName(), 2);
+    }
+
     /**
      * A service of an application started with the current modules.json.
      *
@@ -275,10 +372,17 @@ final class ModuleFolderTest extends ModuleTestCase
         return $folder;
     }
 
-    private static function copyOf(InstalledModule $module): string
+    /** @param string|null $version takes the place of the 1.0.0 of a versionedPackage() */
+    private static function copyOf(InstalledModule $module, string $name = 'second', ?string $version = null): string
     {
-        $folder = self::dataDir() . '/modules/second';
+        $folder = self::dataDir() . '/modules/' . $name;
         (new Filesystem())->mirror($module->path, $folder);
+        if ($version !== null) {
+            $copy = InstalledModule::fromFolder($folder);
+            foreach ([$folder . '/composer.json', self::manifestFile($copy)] as $file) {
+                self::replaceInFile($file, '1.0.0', $version);
+            }
+        }
 
         return $folder;
     }
