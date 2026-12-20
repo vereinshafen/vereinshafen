@@ -28,12 +28,14 @@ final class AccountType extends AbstractType
                 'label' => 'account.kind',
                 'class' => AccountKind::class,
                 'choice_label' => static fn(AccountKind $kind): string => 'account.kinds.' . $kind->value,
+                'constraints' => [new NotBlank()],
             ])
             ->add('area', EntityType::class, [
                 'label' => 'account.area',
                 'class' => Area::class,
                 'choices' => $options['areas'],
                 'choice_label' => 'name',
+                'constraints' => [new NotBlank()],
             ])
             ->add('opening_balance', EuroType::class, ['label' => 'account.opening_balance', 'help' => 'account.opening_balance_help', 'constraints' => [new NotBlank()]])
             ->add('opening_date', CalendarDateType::class, ['label' => 'account.opening_date', 'constraints' => [new NotBlank()]]);

@@ -60,7 +60,7 @@ final class AccountController extends AbstractController
             'area' => $account->getArea(),
             'opening_balance' => $account->getOpeningBalanceCents(),
             'opening_date' => $account->getOpeningDate(),
-        ], ['areas' => $this->areas->active()]);
+        ], ['areas' => $this->areaChoices($account->getArea())]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             [$name, $kind, $area, $balance, $date] = $this->values($form);
@@ -70,6 +70,17 @@ final class AccountController extends AbstractController
         }
 
         return $this->renderForm($form, $account);
+    }
+
+    /** @return list<Area> active areas plus the one the account has */
+    private function areaChoices(Area $own): array
+    {
+        $areas = $this->areas->active();
+        if (!in_array($own, $areas, true)) {
+            $areas[] = $own;
+        }
+
+        return $areas;
     }
 
     /**
