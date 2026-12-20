@@ -304,7 +304,10 @@ where no command line exists.
     a changed password ends the other sessions of the account, a changed
     e-mail address does not. The one login form `/login` and its rate
     limit serve all providers (E92). What stores who did something
-    stores `key()`.
+    stores `key()`; `PrincipalNames::of(string $key): string` gives the
+    display name behind it, the key itself when nobody has it. Until
+    phase 16 it knows only the administrator, then it asks the account
+    providers.
   - Tables: `core__area(id, name, archived_at)`,
     `core__role(id, name, grants_all bool)`,
     `core__role_right(role_id, right_key)`,
@@ -509,7 +512,8 @@ where no command line exists.
     `Y-m-d H:i:s` in UTC, 64-bit integers as strings), so the image needs
     no dump programs and a backup also restores on the other supported
     database. Restore runs the migrations of the core and of all installed modules,
-    loads the tables in the order of their foreign keys, fills columns
+    empties the tables those migrations fill (e.g. the guard row and the
+    starter categories of the finances), loads the tables in the order of their foreign keys, fills columns
     that reference their own table in a second pass and sets the id
     counters behind the highest id.
     Both commands only call `BackupWriter` and `BackupReader`, which
@@ -638,6 +642,11 @@ where no command line exists.
     `Core:Money` (cents) and `Core:DashboardCard` (icon, headline, text,
     href, link, color, hint, hintHref), which brings its own grid column; icons are read with
     `source('@Icons/<name>.svg')` from `assets/tabler/icons/`.
+  - In the browser: a file field with `data-max-size` (bytes) and
+    `data-max-size-message` refuses a larger file before it is sent
+    (E99); a link that answers with a download carries
+    `data-turbo="false"` (E101); a submit button stays disabled after a
+    successful answer (E100).
   - `MenuContributorInterface::items(): iterable<MenuItem>` with
     `MenuItem(labelKey, domain, route, icon, section, order, right)`; an
     entry shows only when the principal holds the right, and one with
@@ -863,16 +872,25 @@ where no command line exists.
       category. An `area_transfer` has no account, the amount 0 and two
       parts with opposite signs (FIN-07).
     - `finance__receipt(id, booking_id, file_id)`,
-      `finance__closed_year(year, closed_at, closed_by)`,
+      `finance__closed_year(year, closed_at, closed_by)` (a closed year
+      is never reopened), `finance__year_guard(id)` with exactly one row,
+      written by its migration,
       `finance__booking_log(id, booking_id, at, principal_key, action,
       before json, after json)`,
       `finance__intake(id, account_id, source, file_name, created_at,
       created_by, closing_balance_cents NULL, closing_date NULL)`.
+      `before` and `after` hold only the fields that differ, with the
+      names of accounts, areas and categories as text.
   - `BookingService`: `create`, `update`, `split(bookingId,
     list<PartInput>)`, `markTransfer(bookingId, ?partnerBookingId)`,
     `unmarkTransfer(bookingId)`,
     `createAreaTransfer(date, fromAreaId, toAreaId, cents, purpose)`,
-    `attachReceipt`, `removeReceipt`. Every write checks the right
+    `attachReceipt(int $bookingId, UploadedFile $file): Receipt`,
+    `removeReceipt(int $bookingId, int $receiptId)`. Every write, also
+    `BookingIntake::commit`, keeps this order before any other SELECT:
+    guard row shared, lock on its bookings, locking check of the closed
+    years of all days involved (`YearLock`); closing a year takes the
+    guard row exclusively (E93, E94). Every write checks the right
     `finance.book` for the area of the account and of every part, refuses
     a booking dated in a closed year (FIN-12) and writes the log
     (FIN-13). A refusal is a `BookingRefusedException` with a
