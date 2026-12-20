@@ -154,7 +154,7 @@ final class BookingService
         $former = $this->entityManager->find(Booking::class, $bookingId)?->getPartner()?->getId();
         $ids = array_values(array_unique(array_filter([$bookingId, $partnerBookingId, $former])));
         $this->entityManager->wrapInTransaction(function () use ($bookingId, $partnerBookingId, $ids): void {
-            $rows = $this->bookings->lock($ids);
+            $rows = $this->lockForPairing($ids);
             $booking = $rows[$bookingId] ?? throw new InvalidArgumentException('Unknown booking ' . $bookingId);
             $partner = $partnerBookingId === null ? null : ($rows[$partnerBookingId] ?? throw new InvalidArgumentException('Unknown booking ' . $partnerBookingId));
             $this->access->assertMayBook(array_merge(...array_map($this->areaIdsOf(...), $rows)));
@@ -164,10 +164,6 @@ final class BookingService
             if ($partner !== null) {
                 if ($partner === $booking || $partner->getKind() === BookingKind::AreaTransfer || $partner->getAccount()?->getId() === $booking->getAccount()?->getId() || $partner->getAmountCents() !== -$booking->getAmountCents()) {
                     throw new BookingRefusedException(BookingRefusal::PartnerMismatch);
-                }
-                $paired = $partner->getPartner();
-                if ($paired !== null && !in_array($paired->getId(), $ids, true)) {
-                    throw new BookingRefusedException(BookingRefusal::ChangedMeanwhile);
                 }
             }
 
@@ -194,7 +190,7 @@ final class BookingService
         $former = $this->entityManager->find(Booking::class, $bookingId)?->getPartner()?->getId();
         $ids = array_values(array_unique(array_filter([$bookingId, $former])));
         $this->entityManager->wrapInTransaction(function () use ($bookingId, $ids): void {
-            $rows = $this->bookings->lock($ids);
+            $rows = $this->lockForPairing($ids);
             $booking = $rows[$bookingId] ?? throw new InvalidArgumentException('Unknown booking ' . $bookingId);
             $this->access->assertMayBook(array_merge(...array_map($this->areaIdsOf(...), $rows)));
             if ($booking->getKind() === BookingKind::AreaTransfer) {
@@ -205,6 +201,26 @@ final class BookingService
                 $row->setKind(BookingKind::Regular);
             }
         });
+    }
+
+    /**
+     * Locks the bookings and refuses when one has been paired outside of them since they were read (E82).
+     *
+     * @param list<int> $ids
+     *
+     * @return array<int, Booking>
+     */
+    private function lockForPairing(array $ids): array
+    {
+        $rows = $this->bookings->lock($ids);
+        foreach ($rows as $row) {
+            $partner = $row->getPartner();
+            if ($partner !== null && !in_array($partner->getId(), $ids, true)) {
+                throw new BookingRefusedException(BookingRefusal::ChangedMeanwhile);
+            }
+        }
+
+        return $rows;
     }
 
     private function makeTransfer(Booking $booking): void
