@@ -1746,6 +1746,7 @@ docker compose cp example app:/app/var/data/modules/example   # the unpacked fol
 
 Observed:
 - Files are 0644, folders 0755. The Playwright test MOD_01 passes with the copied folder.
+- On GitHub (2026-12-20, `actions/checkout@v7`): a first push with workflow files starts them, a second checkout into `modules/example` of another public repository needs no token, and a tag push creates the release with the ZIP and, through `gh release create --verify-tag --notes-from-tag` after `git fetch --force --tags`, the tag's message. A rerun for an existing release is not tested.
 - A module with libraries, appended to the same ZIP: `git archive --format=tar --prefix=example/ "$TAG" | tar -x`, `composer install -d example --no-dev --optimize-autoloader`, `zip -qr example.zip example/vendor`. PSR-4, PSR-0 and `files` libraries loaded, the dev package was absent.
 
 Consequence (pitfalls):

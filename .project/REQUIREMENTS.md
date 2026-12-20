@@ -224,9 +224,9 @@ until a milestone takes it in.
 | MOD-13 | 12 | x |
 | MOD-17 | 12 | x |
 | MOD-18 | 12 | x |
-| MOD-14 | 14 | |
-| MOD-19 | 14 | |
-| MOD-15 | 14 | |
+| MOD-14 | 14 | x |
+| MOD-19 | 14 | x |
+| MOD-15 | 14 | x |
 | MAIL-01 | 04 | x |
 | MAIL-02 | 04 | x |
 | MAIL-03 | 04 | x |

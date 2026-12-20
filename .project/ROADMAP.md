@@ -18,28 +18,7 @@
 - [x] B1 Backlog
 - [x] 12 Core modules and members rework (MOD-13, MOD-17, MOD-18, MEM-09, MEM-10, MEM-11, MEM-12)
 - [x] 13 Mail and mass mail rework (MAIL-04, MAIL-05, MAIL-06, MAIL-07, MAIL-08, MASS-06, MASS-07, MASS-08)
-- [ ] 14 Example module in a repository of its own. Requirements: MOD-14,
-      MOD-15, MOD-19. Depends on: 12, 13.
-      Reworks what phases 03 and 06 built: MOD-07 changed (the example
-      module leaves this repository). The application gets a version of
-      its own (`0.1.0-dev` until the release sets it) and checks what a
-      module states; the end-to-end tests copy a small self-contained
-      test module in place of the example module and need no network;
-      the developer handbook gets a chapter on a module in a repository
-      of its own (tests, local development, release, version statement)
-      and points to the example repository. The phase creates the public
-      repository `webcodingcat/vereinshafen-example-module` (AGPL-3.0-or-later)
-      with the login of `gh` and pushes the module with its tests, its CI
-      and its release workflow there; the user approved exactly this on
-      2026-12-20.
-      Success criteria:
-      1. This repository holds no example module, and all its tests pass.
-      2. The CI of the example repository is green: it loads the module
-         into the unchanged application and runs the module's tests.
-      3. A module that states a version the application does not fit, or
-         none, cannot be switched on and the module page says why.
-      4. A version tag in the example repository produces a ZIP that,
-         unpacked into the modules directory, appears on the module page.
+- [x] 14 Example module in a repository of its own (MOD-14, MOD-15, MOD-19)
 - [ ] 07 Finances: accounts, bookings, categories. Requirements: FIN-01,
       FIN-02, FIN-03, FIN-04, FIN-05, FIN-06, FIN-07, FIN-11, FIN-14.
       Depends on: 14. Finances are built as the core module `finance` in

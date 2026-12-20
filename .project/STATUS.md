@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 13 A mail is tried up to three times when the server cannot be reached, old mails leave after a period, sending can be limited per minute, hour or day, and a mass mail carries attachments, can be stopped and can be deleted.
-- Next: 14 Example module in a repository of its own
+- Last done: 14 The example module lives in its own public repository, where its tests run against the unchanged application and a version tag produces a ZIP to install; a module that states versions Vereinshafen does not fit, or none, cannot be switched on and the module page says why.
+- Next: 07 Finances
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
