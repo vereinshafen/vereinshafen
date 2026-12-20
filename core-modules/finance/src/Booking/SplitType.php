@@ -59,7 +59,7 @@ final class SplitType extends AbstractType
         $builder->add('parts', LiveCollectionType::class, [
             'label' => false,
             'entry_type' => PartType::class,
-            'entry_options' => ['label' => false, 'areas' => $areas, 'categories' => $categories],
+            'entry_options' => ['label' => false, 'areas' => $areas, 'categories' => $categories, 'with_category' => $booking->getKind() !== BookingKind::Transfer],
             'error_bubbling' => false,
         ]);
     }

@@ -9,17 +9,17 @@
     <div class="card-body">
         {% for error in form.parts.vars.errors %}<div class="alert alert-danger" role="alert">{{ error.message }}</div>{% endfor %}
         {% for part in form.parts %}
-            <div class="row g-2 align-items-start" id="{{ part.vars.id }}">
-                <div class="col-6 col-md-4"><twig:Core:FormRow :field="part.area" /></div>
-                <div class="col-6 col-md-4"><twig:Core:FormRow :field="part.category" /></div>
+            <div class="row g-2 align-items-start finance-part" id="{{ part.vars.id }}">
+                <div class="col-6 col-md-{{ part.category is defined ? 4 : 8 }}"><twig:Core:FormRow :field="part.area" /></div>
+                {% if part.category is defined %}<div class="col-6 col-md-4"><twig:Core:FormRow :field="part.category" /></div>{% endif %}
                 <div class="col-8 col-md-3"><twig:Core:FormRow :field="part.amount" /></div>
                 <div class="col-4 col-md-1 text-end">
-                    <twig:Core:Button variant="secondary" icon="trash" class="btn-icon mt-md-4" aria-label="{{ 'split.remove'|trans({'%number%': loop.index}, 'finance') }}" data-action="live#action" data-live-action-param="removePart" data-live-index-param="{{ part.vars.name }}" />
+                    <twig:Core:Button variant="secondary" icon="trash" class="btn-icon mt-md-4" aria-label="{{ 'split.remove'|trans({'%number%': loop.index}, 'finance') }}" data-action="live#action" data-live-action-param="removePart" data-live-index-param="{{ part.vars.name }}" data-loading="action(removePart)|addAttribute(disabled)"><span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true" data-loading="action(removePart)|removeClass(d-none)"></span></twig:Core:Button>
                 </div>
             </div>
         {% endfor %}
         {% do form.parts.setRendered() %}
-        <twig:Core:Button id="add-part" variant="secondary" icon="plus" data-action="live#action" data-live-action-param="addPart">{{ 'split.add'|trans({}, 'finance') }}</twig:Core:Button>
+        <twig:Core:Button id="add-part" variant="secondary" icon="plus" data-action="live#action" data-live-action-param="addPart" data-loading="action(addPart)|addAttribute(disabled)"><span class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true" data-loading="action(addPart)|removeClass(d-none)"></span>{{ 'split.add'|trans({}, 'finance') }}</twig:Core:Button>
     </div>
     <div class="card-footer">
         <div class="row g-2 align-items-center">

@@ -33,19 +33,21 @@ final class PartType extends AbstractType
                 'choice_translation_domain' => false,
                 'constraints' => [new Assert\NotBlank()],
             ])
-            ->add('category', ChoiceType::class, [
+            ->add('amount', EuroType::class, [
+                'label' => 'split.amount',
+                'required' => false,
+                'attr' => ['inputmode' => 'decimal'],
+                'constraints' => [new Assert\NotNull(message: $message)],
+            ]);
+        if ($options['with_category']) {
+            $builder->add('category', ChoiceType::class, [
                 'label' => 'split.category',
                 'required' => false,
                 'choices' => $options['categories'],
                 'choice_translation_domain' => false,
                 'placeholder' => 'booking.no_category',
-            ])
-            ->add('amount', EuroType::class, [
-                'label' => 'split.amount',
-                'required' => false,
-                'attr' => ['inputmode' => 'decimal', 'class' => 'text-end'],
-                'constraints' => [new Assert\NotNull(message: $message)],
             ]);
+        }
     }
 
     /** Only the amounts follow while typing; the live sum reads them. */
@@ -57,7 +59,7 @@ final class PartType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['translation_domain' => 'finance', 'areas' => [], 'categories' => []]);
+        $resolver->setDefaults(['translation_domain' => 'finance', 'areas' => [], 'categories' => [], 'with_category' => true]);
         $resolver->setAllowedTypes('areas', 'array');
         $resolver->setAllowedTypes('categories', 'array');
     }

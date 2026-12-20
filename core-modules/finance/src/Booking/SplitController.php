@@ -37,10 +37,10 @@ final class SplitController extends AbstractController
         $form = $this->createForm(SplitType::class, SplitType::dataOf($booking), ['booking' => $booking]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{parts: array<array{area: int, category: ?int, amount: int}>} $data */
+            /** @var array{parts: array<array{area: int, category?: ?int, amount: int}>} $data */
             $data = $form->getData();
             $sign = $booking->getAmountCents() < 0 ? -1 : 1;
-            $parts = array_map(static fn(array $part): PartInput => new PartInput($part['area'], $part['category'], $part['amount'] * $sign), array_values($data['parts']));
+            $parts = array_map(static fn(array $part): PartInput => new PartInput($part['area'], $part['category'] ?? null, $part['amount'] * $sign), array_values($data['parts']));
             try {
                 $this->bookings->split($id, $parts);
                 $this->addFlash('success', $this->translator->trans('split.saved', [], 'finance'));
