@@ -9,8 +9,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vereinshafen\Core\Mail\MailMessage;
-use Vereinshafen\Core\Mail\MailState;
 
 #[IsGranted(MassMailModule::SEND)]
 final class MailingController extends AbstractController
@@ -36,18 +34,10 @@ final class MailingController extends AbstractController
             return $this->redirectToRoute('mass_mail_edit', ['id' => $id]);
         }
 
-        $rows = $this->entities->createQuery('SELECT r AS recipient, m.state AS mailState FROM ' . Recipient::class . ' r LEFT JOIN ' . MailMessage::class . ' m WITH m.id = r.mailMessageId WHERE r.mailing = :mailing ORDER BY r.id')
-            ->setParameter('mailing', $mailing)
-            ->getResult();
         $counts = ['queued' => 0, 'sent' => 0, 'failed' => 0, 'no_address' => 0, 'unclear' => 0];
         $recipients = [];
-        foreach ($rows as $row) {
-            $recipient = $row['recipient'];
+        foreach ($this->entities->getRepository(Recipient::class)->findBy(['mailing' => $mailing], ['id' => 'ASC']) as $recipient) {
             $state = $recipient->getState()->value;
-            // A mail that stays in "sending" has an unknown outcome; the tracker marks its recipient as failed.
-            if ($recipient->getState() === RecipientState::Failed && $row['mailState'] === MailState::Sending) {
-                $state = 'unclear';
-            }
             ++$counts[$state];
             $recipients[] = ['name' => $recipient->getName(), 'email' => $recipient->getEmail(), 'state' => $state];
         }
