@@ -1696,3 +1696,87 @@ $c->call('upload', [], ['attachments' => [new UploadedFile($tmp, 'a.pdf', 'appli
 ```
 
 Pitfalls: the key has no `[]`, the value is always a list (a single file: 400). A file above `upload_max_filesize` of the container arrives with error 1. Use temporary copies: `move()` would move a fixture. Lost files of the browser side (E68) are invisible here.
+
+## E71 The example module in its own repository works with the application after phases 12 and 13 (repeats E58)
+
+- Result: confirmed (PostgreSQL and MariaDB)
+- Checked on: 2026-12-20, `wcc/phase-14` at 2834d5a, PHP 8.5.14, PHPUnit 13.5.4, PHP-CS-Fixer 3.95.33, PHPStan 2, `postgres:19`, `mariadb:12.3`
+- By: experiment
+- Status: valid
+
+Setup in a clone: `example-module/*` plus `tests/Example` (as `tests/`, namespace `Vereinshafen\Example\Tests`) as a git repository, copied to `modules/example`; removed the `autoload-dev` line `Vereinshafen\Example\`, `example-module` in `phpstan.dist.neon` and the special case for `example` in `ModuleTestCase::folder()`, whose folders are then `/tests/Fixtures/modules/`, `/core-modules/`, `/modules/`; `composer dump-autoload`.
+
+```sh
+bin/phpunit --testdox modules/example/tests                                # OK (4 tests, 127 assertions), both databases
+vendor/bin/php-cs-fixer check --diff modules/example                       # 0 of 24 files
+vendor/bin/phpstan analyse --no-progress --memory-limit=1G modules/example # 3 errors without bootstrap, none with it
+```
+
+The bootstrap, a file of the application named under `bootstrapFiles` in `phpstan.dist.neon` (harmless without `modules/`):
+
+```php
+use Vereinshafen\Core\Module\{InstalledModule, ModuleAutoloader};
+foreach (glob(__DIR__ . '/modules/*/composer.json') ?: [] as $file) {
+    ModuleAutoloader::register(InstalledModule::fromFolder(dirname($file)));
+}
+```
+
+Observed:
+- MariaDB: `DATABASE_URL` as a real environment variable wins over `.env.test`. Without a `modules/` folder the full suite passes (419 tests).
+- Both linters check the folder although `/modules/` is in `.gitignore` (control with a deliberate error).
+
+Consequence (pitfalls):
+- Helpers and base classes inside a module's `tests/` are not autoloaded: `require_once` them or use the application's support classes. `MembersTestCase` needs the `autoload-dev` entry `Vereinshafen\Members\`.
+- `.dockerignore` must list `modules`, or `COPY . /app` takes it into the image.
+- CS Fixer without a path also checks `modules/`; PHPStan on a module also analyses its `vendor/`. Excludes for both are not tested.
+
+## E72 `git archive` with `export-ignore` gives a module folder that can be copied and switched on
+
+- Result: confirmed
+- Checked on: 2026-12-20, `wcc/phase-14` at 2834d5a, git 2.53.0, Compose 5.8.1
+- By: experiment
+- Status: valid
+
+`.gitattributes` of the module: `* text=auto eol=lf` and `export-ignore` for `/.github`, `/.gitattributes`, `/.gitignore`, `/tests`.
+
+```sh
+git archive --format=zip --prefix=example/ -o example-1.0.0.zip v1.0.0
+docker compose cp example app:/app/var/data/modules/example   # the unpacked folder
+```
+
+Observed:
+- Files are 0644, folders 0755. The Playwright test MOD_01 passes with the copied folder.
+- A module with libraries, appended to the same ZIP: `git archive --format=tar --prefix=example/ "$TAG" | tar -x`, `composer install -d example --no-dev --optimize-autoloader`, `zip -qr example.zip example/vendor`. PSR-4, PSR-0 and `files` libraries loaded, the dev package was absent.
+
+Consequence (pitfalls):
+- `.gitattributes` is read from the archived commit, so the tag must contain it.
+- `vereinshafen:module:list` knows a copied module only after the module page was opened once.
+- Replacing a version: remove the old folder first (`exec -u root`), `docker compose cp` merges.
+- The version stands in `composer.json` and in `ExampleModule::version()`; the release should fail when the tag differs.
+- A module with libraries commits its `composer.lock`. `zip` is not in the tools image.
+- Building with `compose.yaml` retags `ghcr.io/webcodingcat/vereinshafen:latest`; a scratch run needs another `image:`.
+
+## E73 Which version constraints accept `0.1.0-dev`, and what invalid ones do
+
+- Result: confirmed
+- Checked on: 2026-12-20, composer/semver 3
+- By: experiment
+- Status: valid
+
+`Composer\Semver\Semver::satisfies($version, $constraint)`:
+
+| Constraint | 0.1.0-dev | 0.1.0 | 0.2.0-dev | 0.2.0 | 0.3.0 | 1.0.0 |
+|---|---|---|---|---|---|---|
+| `^0.1`, `^0.1.0`, `~0.1.0`, `0.1.*`, `>=0.1 <0.2` | yes | yes | no | no | no | no |
+| `~0.1` | yes | yes | yes | yes | yes | no |
+| `>=0.1`, `>=0.1.0`, `*` | yes | yes | yes | yes | yes | yes |
+| `>=0.1.0 <0.3`, `^0.1 \|\| ^0.2` | yes | yes | yes | yes | no | no |
+| `0.1.0`, `0.1` | no | yes | no | no | no | no |
+
+Observed:
+- Empty, blank or invalid constraints and an empty or invalid version throw `UnexpectedValueException`. Non-strings are not rejected cleanly (`0.1` as float returns true, an object throws `Error`).
+- `composer require composer/semver:^3` changes one line in `composer.json` and the `content-hash` in `composer.lock`, nothing else. The package is in the production image.
+
+Consequence (pitfalls):
+- Check `is_string` and not blank first, then catch `UnexpectedValueException`.
+- `~0.1` means below 1.0; recommend `^0.1` to authors.
