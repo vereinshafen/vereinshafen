@@ -46,7 +46,6 @@ final class ModuleFreeStartTest extends ModuleTestCase
     public static function commandLines(): iterable
     {
         yield 'list' => [['vereinshafen:module:list'], true];
-        yield 'install' => [['vereinshafen:module:install', 'acme/module'], true];
         yield 'enable' => [['vereinshafen:module:enable', 'alpha'], true];
         yield 'disable' => [['vereinshafen:module:disable', 'alpha'], true];
         yield 'update' => [['vereinshafen:update'], true];

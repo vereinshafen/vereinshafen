@@ -116,7 +116,7 @@ final class ModuleUpdater
     private function migrate(ModuleState $state, array &$lines): ModuleState
     {
         // The migrations run with no module loaded: they do not depend on one.
-        $bare = new ModuleState(array_map(static fn(ModuleEntry $entry): ModuleEntry => $entry->switched(false), $state->modules), $state->packages);
+        $bare = new ModuleState(array_map(static fn(ModuleEntry $entry): ModuleEntry => $entry->switched(false), $state->modules));
         foreach ($state->modules as $id => $entry) {
             if ($entry->missing) {
                 continue;
@@ -150,7 +150,7 @@ final class ModuleUpdater
         }
 
         // The whole set fails: add the modules one by one to find the one that does.
-        $accepted = new ModuleState(array_map(static fn(ModuleEntry $entry): ModuleEntry => $entry->switched(false), $state->modules), $state->packages);
+        $accepted = new ModuleState(array_map(static fn(ModuleEntry $entry): ModuleEntry => $entry->switched(false), $state->modules));
         foreach ($running as $id) {
             $trial = $accepted->with($state->modules[$id]);
             try {

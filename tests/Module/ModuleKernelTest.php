@@ -7,22 +7,10 @@ use Symfony\Component\Routing\RouterInterface;
 use Vereinshafen\Core\Access\RightRegistry;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
-use Vereinshafen\Core\Tests\Support\TestKernel;
-use Vereinshafen\Fixture\Alpha\AlphaBundle;
 
 final class ModuleKernelTest extends ModuleTestCase
 {
     private const string MENU_ENTRY = '#sidebar-menu a[href="/alpha"]';
-
-    #[Test]
-    public function MOD_01_BundleIsNotLoadedTwice(): void
-    {
-        self::install(on: ['alpha']);
-        self::assertSame(1, self::loadedAlphaBundles(), 'Switched on, the listed bundle is not loaded exactly once.');
-
-        self::install(on: [], off: ['alpha']);
-        self::assertSame(0, self::loadedAlphaBundles(), 'Switched off, the listed bundle is loaded.');
-    }
 
     #[Test]
     public function MOD_02_OnlySwitchedOnModulesAreThere(): void
@@ -47,21 +35,6 @@ final class ModuleKernelTest extends ModuleTestCase
         self::assertCount(0, $page->filter(self::MENU_ENTRY), 'The menu entry is there although the module is off.');
         self::assertFalse(self::rights()->has('alpha.use'), 'The right is there although the module is off.');
         self::assertSame([], self::alphaRoutes());
-    }
-
-    /** How often the bundle of alpha is loaded when it also stands in the bundle list of the application. */
-    private static function loadedAlphaBundles(): int
-    {
-        $kernel = self::createKernel();
-        self::assertInstanceOf(TestKernel::class, $kernel);
-        $kernel->listBundle(AlphaBundle::class);
-
-        $count = 0;
-        foreach ($kernel->registerBundles() as $bundle) {
-            $count += $bundle instanceof AlphaBundle ? 1 : 0;
-        }
-
-        return $count;
     }
 
     /** @return array<string, string> name => path of every route to a controller of alpha */
