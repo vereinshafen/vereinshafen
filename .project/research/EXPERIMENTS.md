@@ -706,3 +706,69 @@ framework:
 - The image has neither `pcntl` nor `sysvsem`.
 
 Consequence: no new environment variables. A lock is created by the core itself with `new LockFactory(new FlockStore(<folder in the data directory>))`; the default folder is `/tmp` and the file name depends only on the lock name, so two installations on one server would block each other.
+
+## E30 A core migration creates exactly the table the Doctrine transport declares
+
+- Result: confirmed, if the index carries the name DBAL generates
+- Checked on: 2026-12-20, doctrine-messenger 7.4.24, DBAL 4.6.0, PostgreSQL 19.0, MariaDB 12.3.4
+- By: experiment
+- Status: valid
+
+How it was checked: a migration on `AbstractOwnedMigration` run by `vereinshafen:update`, then `SchemaTool::getSchemaFromMetadata()` against `introspectSchema()` as in `SchemaContractTestCase`.
+
+```php
+$this->ensureTable($schema, 'core__messenger_messages', function ($table): void {
+    $this->ensureColumn($table, 'id', Types::BIGINT, ['autoincrement' => true]);
+    $this->ensureColumn($table, 'body', Types::TEXT);
+    $this->ensureColumn($table, 'headers', Types::TEXT);
+    $this->ensureColumn($table, 'queue_name', Types::STRING, ['length' => 190]);
+    $this->ensureColumn($table, 'created_at', Types::DATETIME_IMMUTABLE);
+    $this->ensureColumn($table, 'available_at', Types::DATETIME_IMMUTABLE);
+    $this->ensureColumn($table, 'delivered_at', Types::DATETIME_IMMUTABLE, ['notnull' => false]);
+    if (!$table->getPrimaryKey()) { $table->setPrimaryKey(['id']); }
+    $this->ensureIndex($table, ['queue_name', 'available_at', 'delivered_at', 'id'], 'IDX_DF03D77DFB7336F0E3BD61CE16BA31DBBF396750');
+});
+```
+
+Observed: no difference on either database. With an index name after the project convention exactly one difference, a rename. `OwnerGuard` accepts the migration and refuses a table named `messenger_messages`. The migration runs again without an error.
+
+Consequence: this index is the one exception from the naming convention. Other core tables show 8 known differences, so a schema test has to look at `core__messenger_messages` only.
+
+## E31 A message whose worker was killed is handled again only after `redeliver_timeout`
+
+- Result: confirmed
+- Checked on: 2026-12-20, messenger 7.4.27, PostgreSQL 19.0, MariaDB 12.3.4
+- By: experiment
+- Status: valid
+
+How it was checked: `kill -9` on the worker while the handler of the first of two messages slept.
+
+Observed: the row stays with `delivered_at` set. The next run handles the second message and skips the first; after the timeout (8 s in the test, 3600 s by default) it is handled from the start. It carries no retry stamp.
+
+Consequence: set `redeliver_timeout` explicitly, longer than the longest handler (600 proposed). A handler may run twice and must tolerate it; the mail handler needs its committed `sending` state.
+
+## E32 Messages of a module that does not run stay in the queue with a parking serializer and a skip in the cron command
+
+- Result: confirmed with that design, refuted for the default behaviour
+- Checked on: 2026-12-20, versions as in E31, both databases (the endless loop below on PostgreSQL only)
+- By: experiment
+- Status: valid
+
+How it was checked: a fixture module in the modules directory with a message class marked `#[AsMessage('async')]` (no routing in the core needed), in the cases switched off, safe mode and folder gone, with a core message behind it.
+
+Observed, default:
+- Switched off or safe mode: the class still loads, only the handler is missing. After three retries the row moves to `failed`, and switching the module on does not bring it back.
+- Folder gone: `MessageDecodingFailedException` leaves `Worker::run()` and the row is deleted.
+
+Observed, with the design: the row stays in `async` with the same id and body, messages behind it are handled in the same run, and all are handled once the module runs again.
+
+The design:
+- A serializer on both transports wraps `messenger.transport.native_php_serializer`; `decode()` turns a `MessageDecodingFailedException` into `new Envelope(new ParkedMessage($body, $headers))`, `encode()` writes the original body and headers back.
+- A listener on `WorkerMessageReceivedEvent`, added to the dispatcher by the cron command and removed afterwards, calls `$event->shouldHandle(false)` when `messenger.bus.default.messenger.handlers_locator` has no handler for the envelope, and logs a warning.
+- `new Worker(['async' => $receivers->get('async')], $bus, $dispatcher, $logger)` with `run(['time_limit' => 50])`, `$receivers` being `messenger.receiver_locator`; a `WorkerRunningEvent` listener calls `stop()` when `isWorkerIdle()`; `messenger.listener.reset_services` is added as a subscriber by hand.
+
+Pitfalls:
+- The skip listener registered globally makes `messenger:failed:retry --force` loop without end.
+- `messenger:failed:retry` deletes the messages of a switched-off module after the fourth attempt and still reports OK: switch the module on first.
+- After switching on, waiting messages start within `redeliver_timeout`. A damaged body and a core message without a handler wait too; the warning is the only sign.
+- When repeating: delete `var/cache` after every code change in prod mode.
