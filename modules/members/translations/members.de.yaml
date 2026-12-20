@@ -3,6 +3,23 @@ module.description: Mitglieder des Vereins mit Status, Rang und eigenen Feldern.
 right.read: Mitglieder ansehen
 right.write: Mitglieder bearbeiten
 
+menu: Mitglieder
+member.title: Mitglieder
+member.counts: '{1} %count% Mitglied, davon %left% ausgetreten|[0,Inf[ %count% Mitglieder, davon %left% ausgetreten'
+member.nickname: Spitzname
+member.email: E-Mail
+member.address: Adresse
+member.status: Status
+member.rank: Rang
+member.joined_on: Eintritt
+member.left_on: Austritt
+member.person: Person
+member.address_card: Anschrift
+member.membership: Mitgliedschaft
+member.custom: Weitere Angaben
+member.yes: Ja
+member.no: Nein
+
 status.title: Status
 status.new: Status anlegen
 status.edit: Status bearbeiten
