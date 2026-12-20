@@ -696,6 +696,10 @@ where no command line exists.
     `Vereinshafen\Core\Calendar\CalendarDateType` (TT.MM.JJJJ).
   - `PdfRenderer::render(string $template, array $context): string` and
     `SpreadsheetWriter` wrap Dompdf and OpenSpout for all modules.
+    `SpreadsheetWriter::write()` writes `Euro` values as exact number cells
+    with the format `#,##0.00 "€"`; `writeRows(sheet, list<SheetRow>,
+    widths)` writes rows marked bold or blank and sets column widths in
+    characters (columns from 1).
 - Depends on: accounts and rights.
 
 ### Core module: members (`members`)
