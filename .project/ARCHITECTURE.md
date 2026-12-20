@@ -619,7 +619,7 @@ a command that cron calls every minute.
       area_transfer, booked_on, value_on NULL, amount_cents, counterparty,
       counterparty_account, purpose, external_id NULL, intake_id NULL,
       transfer_partner_id NULL, created_at)` with a unique key on
-      `(account_id, external_id)`.
+      `(account_id, external_id)` and one on `transfer_partner_id`.
     - `finance__booking_part(id, booking_id, area_id, category_id NULL,
       amount_cents, note)`. Every booking has at least one part and the
       parts add up to `amount_cents`. A new booking gets one part with the

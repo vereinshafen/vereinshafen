@@ -1781,3 +1781,350 @@ Observed:
 Consequence (pitfalls):
 - Check `is_string` and not blank first, then catch `UnexpectedValueException`.
 - `~0.1` means below 1.0; recommend `^0.1` to authors.
+
+Setup of E74 to E79 (booking split form, phase 07):
+
+- Checked on 2026-12-20: ux-live-component 3.9.1, symfony/form 7.4.27, PHP 8.5.14, PHPUnit 13.5.4, Playwright 1.66.1 (Chromium only), PostgreSQL 19 only.
+- It ran as a throwaway core module `splitx` in an exported copy of HEAD. The browser checks used the `app` image (`APP_ENV=prod`) and PHPUnit used the tools image.
+- Answers of `/_components/**` were held back 700 to 1200 ms with `page.route`.
+- The stored booking is 238,00 € with parts 0 (100,00), 1 (50,00) and 2 (88,00).
+
+```php
+// BookingType: getBlockPrefix() = 'booking'
+->add('parts', LiveCollectionType::class, ['entry_type' => PartType::class, 'label' => false, 'error_bubbling' => false, 'constraints' => [...]])
+// PartType: area (ChoiceType), category (ChoiceType, required false), amount (EuroType, NotNull)
+#[IsGranted(...)] #[AsLiveComponent(...)] final class Split { use DefaultActionTrait; use LiveCollectionTrait; /* contains ComponentWithFormTrait */ }
+```
+The page passes the form of the controller: `<twig:Splitx:Split :form="form" />`. `instantiateForm()` creates the same form with the same stored data.
+
+## E74 Adding and removing parts in the browser: values survive, indices are fresh, but a late value can bring a removed part back
+
+- Result: confirmed, with one gap (a removed part comes back) that needs a guard
+- Checked on: 2026-12-20, by experiment (PostgreSQL and Chromium only)
+- Status: valid
+
+Observed:
+- **Remove:** after typing 77,7 into part 2 and removing part 1, the value is kept. It travels in the same request as the action, and the DOM node of part 2 is the same one as before.
+- **Fresh index:** remove 1, then add, gives 0, 2, 3. Remove 3, then add, gives 4. `liveCollectionRemovedKeys` remembers the removed ones.
+- **Late answer to a removal:** text typed meanwhile in another part, the focus and the cursor position all survive. The same holds for text and a select in a new part while a second add is running.
+- **Quick clicks:** add, add, remove and a double click on remove all end in the right state. A second removal of the same index does nothing.
+- **Gap:** if a value is typed into a part and the field is left while the removal of that part is still running, the next request sends `booking.parts.1.amount`. The removed part comes back empty, with an error (422).
+
+Consequence: this guard was tested and the part stays away:
+```php
+#[PreReRender(priority: 10)]   // before submitFormOnRender
+public function dropRemoved(): void {
+    foreach ($this->liveCollectionRemovedKeys['booking[parts]'] ?? [] as $i) { unset($this->formValues['parts'][$i]); }
+}
+```
+- The key is the exact `name` the action was called with, so always use the full name `booking[parts]`.
+
+## E75 Rows and buttons by hand with Core:FormRow and Core:Button; rows need an `id`, and the focus needs a small controller
+
+- Result: confirmed; a `key` is not needed
+- Checked on: 2026-12-20, by experiment (PostgreSQL and Chromium only)
+- Status: valid
+
+```twig
+{% for part in form.parts %}
+<div class="row" id="{{ part.vars.id }}">
+  <twig:Core:FormRow :field="part.area" /> ... <twig:Core:FormRow :field="part.amount" />
+  <twig:Core:Button {{ ...part.vars.button_delete.vars.attr }} aria-label="...">...</twig:Core:Button>
+</div>
+{% endfor %}
+<twig:Core:Button icon="plus" {{ ...form.parts.vars.button_add.vars.attr }}>Teil hinzufügen</twig:Core:Button>
+{% do form.parts.setRendered() %}{{ form_end(form) }}
+```
+
+Observed:
+- The spread attributes are:
+  - both buttons: `data-action="live#action"`, `data-live-action-param="addCollectionItem"` or `"removeCollectionItem"`, `data-live-name-param="booking[parts]"`
+  - remove only: `data-live-index-param="1"`
+- `Core:Button` renders `type="button"`. `Core:FormRow` keeps the `attr` of the form type (`inputmode`, `data-model`).
+- Values are never mixed up, with or without a row id, because the morphing finds the rows by the ids of their fields.
+- **Focus after a removal:** without a row id it jumps to the remove button of the NEXT part, so a second Enter would remove that one too. With the id it falls to `<body>`.
+- **Focus after adding:** it stays on the add button.
+
+Consequence (tested): own actions wrap those of the trait and tell the page where the focus goes. They also let a new part start with the rest.
+```php
+use ComponentToolsTrait;
+#[LiveAction] public function addPart(PropertyAccessorInterface $pa): void {
+    $rest = ...;                                            // before the add
+    $this->addCollectionItem($pa, 'booking[parts]');
+    $i = array_key_last($this->formValues['parts']);
+    $this->formValues['parts'][$i] = ['area' => '2', 'category' => '', 'amount' => (new Euro($rest))->format()];  // strings
+    $this->dispatchBrowserEvent('finance:focus', ['id' => "booking_parts_{$i}_amount"]);
+}
+#[LiveAction] public function removePart(PropertyAccessorInterface $pa, #[LiveArg] int $index): void {
+    $this->removeCollectionItem($pa, 'booking[parts]', $index);
+    $this->dispatchBrowserEvent('finance:focus', ['id' => 'add-part']);
+}
+```
+```js
+go(event) { const a = document.activeElement;
+  if (a && a !== document.body && a.tagName !== 'BUTTON') { return; }   // the user is typing elsewhere
+  const e = document.getElementById(event.detail.id); e?.focus(); e?.select?.(); }
+```
+
+Pitfalls:
+- Without the check of `activeElement`, a late answer moved the focus away while the user was typing in another part.
+- With own actions, set the button attributes by hand: `data-live-action-param="removePart" data-live-index-param="{{ part.vars.name }}"`.
+- `Core:Button` defaults to the variant `primary`; set `secondary` or `link` here.
+- `assets/tabler/icons` has `plus.svg` but no trash icon.
+- `EuroType` already shows "50,00 €", so the "€" suffix box of the mock-up would show the sign twice.
+- `setRendered()` is needed, or `form_end` prints the collection a second time.
+
+## E76 Live sum while typing: `on(input)|debounce(300)` works and never rewrites the amount; half-typed amounts need a quiet rule
+
+- Result: confirmed; the flashing error is avoidable
+- Checked on: 2026-12-20, by experiment (PostgreSQL and Chromium only)
+- Status: valid
+
+Observed:
+- **No rewriting:** "1", "12", "12,", "12,5", "12,50" stay as typed, and so does the cursor, even in the middle. This also holds when a late answer arrives during typing. `EuroType` is a model transformer, so the text of the field is returned unchanged; "12" becomes "12,00 €" only when the page loads stored data.
+- **Default `on(change)`:** the sum changes only when the field is left.
+- **Unreadable amount ("12x"):** the text stays, the error shows at the right part, the request answers 422 (a console error, see E45), and the component stays live. It disappears once corrected.
+- **Problem:** with `on(input)`, a pause after "12,", "-" or "1.2" shows the error in the middle of typing.
+
+Only the amounts, the rest stays on `on(change)`:
+```php
+// PartType
+public function finishView(FormView $view, FormInterface $form, array $options): void {
+    $a = $view->children['amount'];
+    $a->vars['attr']['data-model'] = 'on(input)|debounce(300)|' . $a->vars['full_name'];
+}
+```
+The sum reads `$this->formValues['parts']`: raw strings, `Euro::parse()` in a `try`, empty counts as 0, unreadable ones are counted separately.
+
+Quiet rule (tested; put it at the end of the E74 hook). Half-typed amounts then answer 200 without an error, while "12x" still shows one:
+```php
+$this->validatedFields = array_values(array_filter($this->validatedFields, fn($f) => !(
+    preg_match('/^booking\.parts\.(\d+)\.amount$/', $f, $m)
+    && preg_match('/^-?[\d.]*,?$/', $t = trim((string) ($this->formValues['parts'][$m[1]]['amount'] ?? '')))
+    && $t !== '' && !self::readable($t))));   // readable(): Euro::parse() does not throw
+```
+
+Pitfalls:
+- With the quiet rule, "12," stays without an error after leaving the field, until it is saved. An unreadable amount counts as 0 in the sum, so show a hint next to the sum while one is unreadable.
+- The part after the last `|` must be the full field name. `*` works only on the `<form>`.
+- Copy `this.totals` to a variable at the top of the template (E68: `this` inside `Core:Card` is the card).
+
+## E77 Saving as a normal POST with gaps in the indices binds the right parts; a 422 page stays live
+
+- Result: confirmed, with two pitfalls (saving during a removal; index reuse after a 422)
+- Checked on: 2026-12-20, by experiment (PostgreSQL and Chromium only)
+- Status: valid
+
+Observed:
+- **Binding:** after removing 1 and adding 3, the POST with 0, 2, 3 gives 303. Parts 0 and 2 kept a value of their stored entry that is not in the form, and 3 is new. `getData()['parts']` has the keys 0, 2, 3.
+- **422:** the page shows "12," with its error at part 3 and nowhere else. Afterwards remove, correct and save work, and the live error disappears. The sum error (a `Callback` on the collection) goes to `form.parts.vars.errors`.
+- **Back** after saving shows a clean, live form.
+
+Pitfalls:
+- **Saving during a removal:** "Speichern" while a removal is running posts the removed part as well (seen: 422 and the part was back). Tested cure on the submit button: `data-loading="action(removePart)|addAttribute(disabled) action(addPart)|addAttribute(disabled)"`.
+- **Index reuse after a 422:** the component is new and no longer knows the removed indices. Remove the last stored part, get a 422, add one: the new part gets index 2 and binds to the stored entry 2, hidden values included. So never carry a part id through the form data. Give `split()` a plain list (`array_values`) and replace all parts of the booking.
+- After a 422 everything counts as validated, so a newly added empty part shows its error at once. Pre-filling it with the rest avoids that (proposal, not run after a 422).
+- `error_bubbling: false` was set explicitly on the collection so that the sum error stays there. An empty collection answered 422 with both errors (`Count`, sum).
+- Leave the collection option `keep_as_list` off: it renumbers the parts (read in the source, not run).
+
+## E78 Enter in an amount field saves and never adds or removes a part
+
+- Result: confirmed
+- Checked on: 2026-12-20, by experiment (PostgreSQL and Chromium only)
+- Status: valid
+
+Observed:
+- Enter sends the form once through "Speichern", also right after typing, with the new amount. No add or remove action runs.
+- Counter-check: with the first remove button set to `type="submit"`, Enter triggered the removal.
+- With "Speichern" disabled, Enter does nothing (0 POSTs).
+
+Consequence: keep all other buttons in the form at `type="button"`. The mock-up disables "Speichern" while something is not distributed. That works only together with `on(input)`: with `on(change)` the button would stay disabled until the field is left. Proposal: leave it enabled, let the 422 explain, and disable it only while adding or removing.
+
+## E79 PHPUnit drives the parts (extends E47)
+
+- Result: confirmed
+- Checked on: 2026-12-20, by experiment (PostgreSQL and Chromium only)
+- Status: valid
+
+```php
+$c = $this->createLiveComponent('Splitx:Split', [], $this->client);
+$this->client->catchExceptions(true);
+$c->set('booking.parts.1.amount', '12,5');                                        // one value inside a row
+$c->set('booking.parts.3', ['area' => '3', 'category' => '', 'amount' => '138']);  // a whole row
+$c->call('addCollectionItem', ['name' => 'booking[parts]']);
+$c->call('removeCollectionItem', ['name' => 'booking[parts]', 'index' => 1]);
+$c->call('removePart', ['index' => 1]); $this->assertComponentDispatchBrowserEvent($c, 'splitx:focus');
+// save what the component shows
+$values = $this->client->getCrawler()->selectButton('Speichern')->form()->getPhpValues();
+$this->client->request('POST', '/splitx/edit', $values, [], ['HTTP_ORIGIN' => 'http://localhost']);  // 303
+```
+
+Pitfalls:
+- `set()` on an index that does not exist silently creates that part. A wrong index in a test stays unnoticed, so assert the list of parts.
+- `set()` does not mark a field as validated: an unreadable amount answers 200 without an error. Follow it with `$c->set('validatedFields', ['booking.parts.1.amount'])`, which gives 422 and the message. `submitForm()` without an action also showed no error.
+- `$c->render()->crawler()->selectButton()->form()` throws because it has no base address; use `$this->client->getCrawler()`. Its form points to `/_components/...`, so post the values to the page yourself.
+- The browser side (focus, late answers, `data-loading`) is invisible here.
+
+Setup of E80 to E84 (finance tables, phase 07, 2026-12-20):
+- Versions: PHP 8.5.14, ORM 3.8.0, DBAL 4.6.0, Migrations 3.10.0, PHPUnit 13.5.4, images `postgres:19` and `mariadb:12.3`.
+- Application: `git archive HEAD` plus `vendor/`, an empty `.env`, and a throwaway core module `core-modules/finance` with account, category, booking and booking_part.
+- The tests extend `SchemaContractTestCase` with `#[SkipDatabaseRollback]` and run in the image `vereinshafen-tools-php` with `DATABASE_URL` set per database.
+
+## E80 A foreign key to the own table is created, guarded and repeated like any other
+
+- Result: confirmed on both
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment
+
+```php
+// inside ensureTable('finance__booking'), after the primary key
+$this->ensureColumn($t, 'transfer_partner_id', Types::INTEGER, ['notnull' => false]);
+$this->ensureIndex($t, ['transfer_partner_id'], 'uniq_finance__booking_partner', true);
+$this->ensureForeignKey($t, 'finance__booking', ['transfer_partner_id'], ['id'], 'fk_finance__booking_partner');
+// entity
+#[ORM\UniqueConstraint(name: 'uniq_finance__booking_partner', columns: ['transfer_partner_id'])]
+#[ORM\ManyToOne(targetEntity: self::class)] #[ORM\JoinColumn(name: 'transfer_partner_id', nullable: true)]
+```
+
+Observed:
+- One migration creates table, unique key and foreign key, and passes the owner guard. `assertMigrationsMatchEntities('finance')` reports no difference.
+- Repeating works:
+  - A second run does nothing.
+  - With the version row deleted, the migration runs again and changes nothing.
+  - With the foreign key and the table `finance__booking_part` dropped as well, it restores both.
+- The unique key accepts many NULLs.
+- `OneToOne` instead of `ManyToOne`, and `onDelete: 'SET NULL'` on both sides, also leave no difference.
+- The cleanup of `ModuleTestCase` handles the self-reference.
+
+Consequence:
+- Without `onDelete`, removing a paired booking throws `ForeignKeyConstraintViolationException`. Setting the other side to null and removing the booking in one flush works. With `SET NULL` the removal alone works.
+- No service deletes bookings today, so keep the key without `onDelete`.
+
+## E81 The ORM updates in the order of the ids as text: re-pairing in one flush can violate the unique key
+
+- Result: refuted for one flush; confirmed for two flushes in one transaction. Same on both databases.
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment (every order of ids) and ORM source (`UnitOfWork::computeUpdateExecutionOrder`)
+
+| In one flush | Outcome |
+|---|---|
+| Pair two free bookings, existing or new | always works |
+| Release a pair | always works |
+| A from B to the free C | works only if B is updated before C; 3 of 6 id orders fail |
+| A from B to C, while C was paired with D | 18 of 24 id orders fail |
+| A-B, C-D to A-C, B-D | all 24 id orders fail |
+
+The failure is `UniqueConstraintViolationException` (23505 / 1062). The order in which entities are loaded or changed has no influence.
+
+Pitfall: ids are compared as text, so `10` comes before `9`. Changing 8-9 to 8-10 failed although the ids ascend. A test with ids 1 to 3 can pass by luck.
+
+```php
+$em->wrapInTransaction(function () use (...) {
+    // lock first, see E82
+    // set partner = null on every booking involved, on both sides
+    $em->flush();
+    $a->partner = $b; $b->partner = $a;      // flushed by wrapInTransaction
+});
+```
+
+Consequence: `markTransfer` always releases, flushes, then pairs. Test it with a former partner whose id is higher than that of the new one.
+
+## E82 One locking query over all bookings involved, in id order and with refresh, lets exactly one pairing through
+
+- Result: confirmed for the row lock; refuted for the conditional update
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment. Two PHP processes started each round at the same moment, 100 to 150 rounds per case. Cases: the same pair, the pair reversed, and one common booking (the lower id, the higher id, crossed).
+
+```php
+$rows = $em->createQuery('SELECT b FROM '.Booking::class.' b INDEX BY b.id WHERE b.id IN (:ids) ORDER BY b.id')
+    ->setParameter('ids', $ids)
+    ->setLockMode(LockMode::PESSIMISTIC_WRITE)->setHint(Query::HINT_REFRESH, true)->getResult();
+if ($rows[$a]->partner || $rows[$b]->partner) { return false; }   // the loser ends here
+```
+
+| First statement | PostgreSQL | MariaDB |
+|---|---|---|
+| The query above | one winner, no exception | one winner, no exception |
+| The query above, entities loaded before the transaction | the same | the same |
+| Without `HINT_REFRESH`, entities loaded before | same pair: both "win"; common booking: unique violation | the same |
+| A plain SELECT before the lock, inside the transaction | one winner | the loser always gets `DeadlockException` 1020 |
+| `find(..., PESSIMISTIC_WRITE)` one by one, in request order | deadlock 40P01 for the reversed pair (4 of 150) | deadlock for the reversed pair (146 of 150) |
+| `UPDATE ... CASE ... WHERE id IN (a,b) AND transfer_partner_id IS NULL`, count must be 2 | same pair fine; common booking: unique violation every time | the same, with a `DeadlockException` instead in up to 94 of 150 rounds |
+| No lock | same pair: both "win"; common booking: unique violation | the loser gets a `DriverException` |
+
+Re-pairing a booking that already has a partner, no exception on either database:
+1. Read the former partner ids with a plain query before the transaction.
+2. Lock the requested bookings and the former partners together with the query above.
+3. If a locked booking now has a partner outside that set, refuse ("changed meanwhile").
+4. Continue as in E81.
+
+Tested with 1-2 to 1-3 against 1-2 to 2-4. Both succeeded and no one-sided pair was left.
+
+Pitfalls:
+- **No join in the locking query.** With `LEFT JOIN b.account`, PostgreSQL answers `FOR UPDATE cannot be applied to the nullable side of an outer join`; MariaDB accepts it.
+- **On MariaDB a conflict in a `flush()` inside `wrapInTransaction()` hides its cause.** The server has already rolled back, so the `ROLLBACK TO SAVEPOINT` fails with 1305 and arrives as a plain `DriverException`. Catching `DeadlockException` does not help there.
+- **Do not reuse the connection after that error.** When the test process did, later rounds left one-sided pairs; closing it prevented that. Cause inferred: the nesting level stays wrong. This matters for long-running processes such as cron.
+- **The pairing check must come after the lock.** Right and closed-year checks that need queries go before the transaction. Anything that must not change meanwhile is checked again on the locked rows.
+
+## E83 `SUM` over `bigint` returns a string or NULL on both databases
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment
+
+```php
+SELECT a.id, a.opening, COALESCE(SUM(b.amount), 0) AS total FROM Account a
+LEFT JOIN Booking b WITH b.account = a AND b.bookedOn <= :day GROUP BY a.id, a.opening ORDER BY a.id
+->setParameter('day', $day, Types::DATE_IMMUTABLE)
+```
+
+| Expression | Type, the same on both |
+|---|---|
+| `SUM(b.amount)`, also with `CASE`, also through DBAL | string, e.g. `'-1050'` |
+| `SUM` without rows | NULL |
+| `COALESCE(SUM(...), 0)` and `a.opening + COALESCE(SUM(...), 0)` | string, `'0'` |
+| `MAX(b.amount)`, `COUNT`, a plain `bigint` field | int |
+| `AVG` | string with differing decimals; do not use |
+
+Observed:
+- 9007199254740993 + 1 came back exactly, so no float is involved.
+- Accounts without bookings, or with later ones only, appear with `'0'`.
+- `SELECT a, SUM(...) ... GROUP BY a.id` with the whole entity works on both.
+
+Consequence (pitfalls):
+- Use `(int)` on the value of `COALESCE(SUM(...), 0)`. `(int)` silently caps beyond 64 bits, while `filter_var(..., FILTER_VALIDATE_INT)` returns false; amounts of a club never get there.
+- The date condition belongs in `WITH`. In `WHERE` the accounts without matching bookings disappear.
+- Pass dates with `Types::DATE_IMMUTABLE`. Without the type, `bookedOn >= 2027-01-31 23:30` found 2 bookings on PostgreSQL and 1 on MariaDB, which compares the time of day. `<=` gave the same on both.
+- Never join the parts when summing `booking.amount`: a booking of 250 with two parts gave 500. Sum the parts' own amounts instead.
+
+## E84 `EXISTS` filters on parts give one row per booking and correct totals through `ListQuery`
+
+- Result: confirmed, with one limit on combined filters
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment. 200 bookings with 1 to 4 parts, 20 of them `area_transfer`. 60 combinations of area, category, "without category" and sort, all pages, were compared with a model computed in PHP.
+
+```php
+$qb->select('b')->from(Booking::class, 'b')->leftJoin('b.account', 'a');     // LEFT: area_transfer has no account
+$qb->andWhere("EXISTS (SELECT 1 FROM $part pa WHERE pa.booking = b AND pa.area = :f_area)");
+// without category
+$qb->andWhere("b.kind = 'regular' AND EXISTS (SELECT 1 FROM $part pc WHERE pc.booking = b AND pc.category IS NULL)");
+```
+
+Observed on both:
+- Rows and totals matched in all 60 combinations. Search and export (`all()`) work too.
+- Sorting by account name puts `area_transfer` last.
+- `pa.area IN (:areas)` with an integer list works for the area-scoped rights. An empty list gives 0 rows and no error.
+- An inner join on the account lost the 20 `area_transfer` bookings (180 of 200).
+- A join on the parts showed total 200, but the pages held 86 rows with only 80 different bookings.
+
+Consequence (pitfalls):
+- **Area and category as two filters match different parts of one booking:** 48 bookings, but only 27 have one part with both. EUR-07 (a statement line leads to exactly its bookings) needs the 27. A `ListFilter` sees only its own value, so put one combined `EXISTS (... px.area IN (:areas) AND px.category = :c)` into the base query builder; that gave 27. The same holds for rights on areas combined with a category.
+- "Without category" needs `b.kind = 'regular'`, because parts of transfers never have a category.
+- Every subquery needs its own alias. The same alias twice gives `QueryException: 'p' is already defined`, even in separate `EXISTS`.
+- Speed with 50,000 more bookings: 18 to 250 ms per page. On PostgreSQL, directly after the bulk insert, two combined `EXISTS` took 27 s; after `ANALYZE` 44 ms. The server normally analyses by itself shortly afterwards, and a club's amounts are far smaller, so nothing needs to be built.
+
