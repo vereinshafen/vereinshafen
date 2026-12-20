@@ -31,6 +31,142 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The version of a module is compared before the start check
+
+- Type: decision
+- Phase: phase 14
+- What: The comparison runs when a folder is taken in, when a module is switched on or taken over and in every update, not inside the start check.
+- Why: Every way to the start check already passes it, and inside it a fitting module would be blamed for another one.
+- Cost of change: low
+
+## 2026-12-20 The example module is deleted here before its repository is published
+
+- Type: decision
+- Phase: phase 14
+- What: The files of the example repository are taken from commit 53923c3 and tried against the application without the module.
+- Why: So its tests prove that the application does not need the module.
+- Cost of change: low
+
+## 2026-12-20 The tests of the example module move out with it
+
+- Type: decision
+- Phase: phase 14
+- What: `tests/Example/` is deleted here; MOD-06, MOD-09, UI-01 and MEM-07 stay covered by other tests of this repository.
+- Why: The tests belong to the module.
+- Cost of change: low
+
+## 2026-12-20 A pushed release tag of the example module is never moved
+
+- Type: decision
+- Phase: phase 14
+- What: A repair of a release gets the next patch version.
+- Why: Others may already have loaded the tag.
+- Cost of change: low
+
+## 2026-12-20 A module that does not fit is listed as faulty
+
+- Type: assumption
+- Phase: phase 14
+- What: A copied module whose stated versions do not fit is listed as "Fehlerhaft" with the reason once the module page is opened, and trying to switch it on leaves it off with the same reason.
+- Why: MOD-15 asks that the page says why, and faulty modules are already shown this way.
+- Cost of change: low
+
+## 2026-12-20 The reason for a module that does not fit is in English
+
+- Type: assumption
+- Phase: phase 14
+- What: The message names the versions the module fits and the version that runs, in English.
+- Why: Every other message of a faulty module is the program's own, in English.
+- Cost of change: low
+
+## 2026-12-20 An update switches off a module that no longer fits
+
+- Type: assumption
+- Phase: phase 14
+- What: A module that was on and does not fit after an update of Vereinshafen is switched off by that update and shows the reason; its data stays.
+- Why: A module running against a version it does not fit could stop the whole application.
+- Cost of change: low
+
+## 2026-12-20 A module that fits again is switched on by the administrator
+
+- Type: assumption
+- Phase: phase 14
+- What: After an update that makes a module fit again it stays off with its old reason until the administrator switches it on.
+- Why: Nothing is switched on without a step of the administrator.
+- Cost of change: low
+
+## 2026-12-20 A faulty module gets a clean state with a new folder that fits
+
+- Type: assumption
+- Phase: phase 14
+- What: When a faulty module that is off gets a new folder that fits, the old reason disappears and it is listed as "Ausgeschaltet".
+- Why: The old reason belongs to files that are gone.
+- Cost of change: low
+
+## 2026-12-20 Taking over a version that does not fit switches the module off
+
+- Type: assumption
+- Phase: phase 14
+- What: Taking over a new version that does not fit switches the running module off.
+- Why: Any new version that does not start is handled this way.
+- Cost of change: low
+
+## 2026-12-20 A module with unreadable files shows the version as the reason
+
+- Type: assumption
+- Phase: phase 14
+- What: A module for another version whose files this version cannot read is listed under "Nicht verwendet" with the version as the reason.
+- Why: The version is the cause the administrator can act on.
+- Cost of change: low
+
+## 2026-12-20 The tables of a module that does not fit are not touched
+
+- Type: assumption
+- Phase: phase 14
+- What: The update runs no migrations for a module that does not fit.
+- Why: Its migrations were not written for this version.
+- Cost of change: low
+
+## 2026-12-20 Modules copied in before phase 14 have to add their statement
+
+- Type: assumption
+- Phase: phase 14
+- What: A module that states no versions is switched off by the next update until its author adds the statement.
+- Why: MOD-15 refuses a module that states none, and no module of others exists yet.
+- Cost of change: low
+
+## 2026-12-20 The example module starts with release 1.0.0 for ^0.1
+
+- Type: assumption
+- Phase: phase 14
+- What: The first release is 1.0.0, states `^0.1`, and its archive `vereinshafen-example-1.0.0.zip` holds the one folder `example`.
+- Why: 1.0.0 is the version the module already states.
+- Cost of change: low
+
+## 2026-12-20 The example repository starts with a fresh history and a German README
+
+- Type: assumption
+- Phase: phase 14
+- What: Its history does not contain the commits of this repository, and its README is German.
+- Why: The documentation of the project is German, and the old commits mix it with the application.
+- Cost of change: low
+
+## 2026-12-20 The example module is tested on every push, on request and weekly
+
+- Type: assumption
+- Phase: phase 14
+- What: Its tests run on PostgreSQL and MariaDB; GitHub may switch the weekly run off after 60 days without activity.
+- Why: The weekly run notices when a change of the application breaks the module.
+- Cost of change: low
+
+## 2026-12-20 A release of the example module needs green tests and the stated version
+
+- Type: assumption
+- Phase: phase 14
+- What: The release is made only if the tests pass and the tag equals the version the module states.
+- Why: An archive whose version differs from its tag misleads the operator.
+- Cost of change: low
+
 ## 2026-12-20 The test mail may take up to 5 minutes before the page gives up
 
 - Type: decision
