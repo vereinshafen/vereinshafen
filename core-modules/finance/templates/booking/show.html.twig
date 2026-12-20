@@ -25,5 +25,6 @@
     </div>
     {% endif %}
     {% if booking.kind.value != 'area_transfer' %}{{ render(controller('Vereinshafen\\Finance\\Booking\\TransferController::card', {id: booking.id})) }}{% endif %}
+    {{ render(controller('Vereinshafen\\Finance\\Log\\BookingLogController::card', {id: booking.id})) }}
 </div>
 {% endblock %}
