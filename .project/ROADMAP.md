@@ -13,10 +13,7 @@
 - [x] F1 Feedback fixes
 - [x] 03 Module system and example module (MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-06, MOD-08, MOD-09, MOD-10, MOD-11, MOD-12)
 - [x] 04 Mail and background work (MAIL-01, MAIL-02, MAIL-03, OPS-07)
-- [ ] 05 Members. Requirements: MEM-01, MEM-02, MEM-03, MEM-04, MEM-05, MEM-06, MEM-07, MEM-08. Depends on: 03.
-      Success criteria:
-      1. Members are created with status, rank and custom fields.
-      2. The list is searched, filtered and exported.
+- [x] 05 Members (MEM-01, MEM-02, MEM-03, MEM-04, MEM-05, MEM-06, MEM-07, MEM-08)
 - [ ] 06 Mass mail and the complete example module. Requirements: MASS-01, MASS-02, MASS-03, MASS-04, MASS-05, MOD-07. Depends on: 04, 05.
       Success criteria:
       1. A mail to a selection shows its recipients before sending.

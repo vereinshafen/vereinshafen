@@ -204,14 +204,14 @@ until a milestone takes it in.
 | MAIL-02 | 04 | x |
 | MAIL-03 | 04 | x |
 | OPS-07 | 04 | x |
-| MEM-01 | 05 | |
-| MEM-02 | 05 | |
-| MEM-03 | 05 | |
-| MEM-04 | 05 | |
-| MEM-05 | 05 | |
-| MEM-06 | 05 | |
-| MEM-07 | 05 | |
-| MEM-08 | 05 | |
+| MEM-01 | 05 | x |
+| MEM-02 | 05 | x |
+| MEM-03 | 05 | x |
+| MEM-04 | 05 | x |
+| MEM-05 | 05 | x |
+| MEM-06 | 05 | x |
+| MEM-07 | 05 | x |
+| MEM-08 | 05 | x |
 | MASS-01 | 06 | |
 | MASS-02 | 06 | |
 | MASS-03 | 06 | |
