@@ -1,0 +1,39 @@
+<div class="col-lg-8" id="dashboard-balances">
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">{{ 'dashboard.title'|trans({}, 'finance') }}</h2></div>
+        {% if accounts is empty %}
+        <div class="card-body text-secondary">{{ 'account.empty'|trans({}, 'finance') }}</div>
+        {% else %}
+        <div class="table-responsive">
+            <table class="table table-vcenter table-mobile-md card-table">
+                <thead>
+                    <tr>
+                        <th>{{ 'account.name'|trans({}, 'finance') }}</th>
+                        <th>{{ 'account.kind'|trans({}, 'finance') }}</th>
+                        <th>{{ 'account.area'|trans({}, 'finance') }}</th>
+                        <th>{{ 'dashboard.last_import'|trans({}, 'finance') }}</th>
+                        <th class="text-end">{{ 'account.balance'|trans({}, 'finance') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for account in accounts %}
+                    <tr data-account="{{ account.id }}">
+                        <td data-label="{{ 'account.name'|trans({}, 'finance') }}"><a href="{{ path('finance_index', {filters: {account: account.id}}) }}">{{ account.name }}</a></td>
+                        <td data-label="{{ 'account.kind'|trans({}, 'finance') }}">{{ ('account.kinds.' ~ account.kind.value)|trans({}, 'finance') }}</td>
+                        <td data-label="{{ 'account.area'|trans({}, 'finance') }}">{{ account.area.name }}</td>
+                        <td data-label="{{ 'dashboard.last_import'|trans({}, 'finance') }}">–</td>
+                        <td data-label="{{ 'account.balance'|trans({}, 'finance') }}" class="text-md-end"><twig:Core:Money :cents="balances[account.id]" /></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr data-sum>
+                        <td colspan="4" class="fw-medium" data-label="">{{ 'dashboard.sum'|trans({}, 'finance') }}</td>
+                        <td class="text-md-end fw-medium"><twig:Core:Money :cents="sum" /></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
