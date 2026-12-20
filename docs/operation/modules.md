@@ -54,10 +54,11 @@ Liste deshalb leer. Beim ersten Start und bei jedem Update legt
 `vereinshafen:update` ihre Tabellen `members__*` und `mass_mail__*` an und
 führt ihre Migrationen aus; ein Einschalten ist nicht nötig.
 
-Die Befehle `vereinshafen:module:enable` und `:disable` und die Schalter der
-Seite lehnen ihre Ids ab („members gehört zur Anwendung und ist immer
-eingeschaltet.“); es ändert sich nichts. Ein kopiertes Modul, das `members` braucht, zeigt weiter „Braucht:
-Mitglieder“ und lässt sich einschalten, da das Kernmodul immer läuft.
+Die Befehle `vereinshafen:module:enable` und `:disable` lehnen ihre Ids mit
+einer englischen Meldung ab (`"Mitglieder" belongs to the application and is
+always on.`); es ändert sich nichts. Ein kopiertes Modul, das `members`
+braucht, zeigt weiter „Braucht: Mitglieder“ und lässt sich einschalten, da
+das Kernmodul immer läuft.
 Kopierst du einen Ordner mit der Id oder dem Paketnamen eines Kernmoduls in
 das Modulverzeichnis, steht er als „Nicht verwendet“ in der Liste.
 

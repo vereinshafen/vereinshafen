@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 A core module folder without a usable composer.json is also listed as not used
+
+- Type: decision
+- Phase: phase 12
+- What: After a failed update without Docker the module page shows such a folder as "Nicht verwendet" with the reason.
+- Why: It tells the operator why the update stopped; in a healthy installation there is none.
+- Cost of change: low
+
 ## 2026-12-20 The update names the broken core module by trying them one by one
 
 - Type: decision
@@ -204,7 +212,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 12
-- What: The module commands treat all registered modules, core modules included, as switched off and do not look at their classes; safe mode does so for every module but the core modules, and a candidate set of the start check wins over safe mode.
+- What: The module commands treat all registered modules, core modules included, as switched off and do not look at their classes, except for the manifest of a core module that is not stored yet; safe mode does so for every module but the core modules, and a candidate set of the start check wins over safe mode.
 - Why: The commands are the way out when a module crashes the start, and the start check must also work in safe mode.
 - Cost of change: low
 - Replaces: 2026-12-20 A start without modules ignores every module entry
