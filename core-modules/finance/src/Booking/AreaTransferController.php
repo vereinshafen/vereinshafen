@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Finance\Account\BalanceService;
 use Vereinshafen\Finance\FinanceAccess;
 use Vereinshafen\Finance\FinanceModule;
 
@@ -30,7 +31,7 @@ final class AreaTransferController extends AbstractController
         foreach ($this->access->bookableAreas() as $area) {
             $areas[$area->getName()] = (int) $area->getId();
         }
-        $form = $this->createForm(AreaTransferType::class, ['booked_on' => new DateTimeImmutable('today')], ['areas' => $areas]);
+        $form = $this->createForm(AreaTransferType::class, ['booked_on' => new DateTimeImmutable(BalanceService::today()->format('Y-m-d'))], ['areas' => $areas]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var array{booked_on: DateTimeImmutable, from: int, to: int, amount: int, purpose: string} $data */
