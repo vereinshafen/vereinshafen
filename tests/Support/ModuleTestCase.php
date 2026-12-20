@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Vereinshafen\Core\Module\InstalledModule;
+use Vereinshafen\Core\Module\ModuleAutoloader;
 use Vereinshafen\Core\Module\ModuleEntry;
 use Vereinshafen\Core\Module\ModuleInterface;
 use Vereinshafen\Core\Module\ModuleState;
@@ -119,17 +120,22 @@ abstract class ModuleTestCase extends WebTestCase
     /** The packages that are there, by the id of a module of the tests or the repository; modules.json stays as it is. */
     protected static function setPackages(string ...$ids): void
     {
-        self::writePackageList(array_values(array_map(self::folder(...), $ids)));
+        $filesystem = new Filesystem();
+        $filesystem->remove(self::$dataDir . '/modules');
+        foreach ($ids as $id) {
+            $filesystem->symlink(self::folder($id), self::$dataDir . '/modules/' . $id);
+        }
     }
 
     /** The entry of an installed module in modules.json. */
     protected static function entry(string|InstalledModule $module, bool $enabled = true): ModuleEntry
     {
-        $module = is_string($module) ? FolderModuleSource::read(self::folder($module)) : $module;
+        $module = is_string($module) ? InstalledModule::fromFolder(self::folder($module)) : $module;
+        ModuleAutoloader::register($module);
         $manifest = new ($module->manifest)();
         self::assertInstanceOf(ModuleInterface::class, $manifest);
 
-        return new ModuleEntry($manifest->id(), $module->package, $module->manifest, $manifest->bundle(), $manifest->version(), $module->reference, $enabled, requires: $manifest->requires(), optional: $manifest->optional(), name: $manifest->name(), description: $manifest->description());
+        return new ModuleEntry($manifest->id(), $module->package, $module->manifest, $manifest->bundle(), $manifest->version(), $module->reference(), $enabled, requires: $manifest->requires(), optional: $manifest->optional(), name: $manifest->name(), description: $manifest->description());
     }
 
     protected static function readState(): ModuleState
@@ -146,14 +152,15 @@ abstract class ModuleTestCase extends WebTestCase
 
     /**
      * Adds a package written for this test, with any id, to the installed
-     * ones: healthy and without content unless $files says otherwise. A
+     * ones, in modules/ or, delivered, in delivered/ of the data directory,
+     * with a namespace Composer does not know: healthy and without content unless $files says otherwise. A
      * test may change its files afterwards, for example to repair it, and
-     * reads it again with FolderModuleSource::read().
+     * reads it again with InstalledModule::fromFolder().
      *
      * @param array<string, string> $files    path in the package => content, e.g. of config/services.yaml
      * @param list<string>          $requires
      */
-    protected static function writePackage(string $id, array $files = [], array $requires = []): InstalledModule
+    protected static function writePackage(string $id, array $files = [], array $requires = [], bool $delivered = false): InstalledModule
     {
         self::$cacheDirs ??= self::cacheDirs();
 
@@ -207,16 +214,12 @@ abstract class ModuleTestCase extends WebTestCase
             ),
         ];
 
-        $folder = self::$dataDir . '/packages/' . $name;
+        $folder = self::$dataDir . ($delivered ? '/delivered/' : '/modules/') . $name;
         foreach ($files as $path => $content) {
             (new Filesystem())->dumpFile($folder . '/' . $path, $content);
         }
-        $list = self::$dataDir . '/' . FolderModuleSource::LIST;
-        /** @var list<string> $folders */
-        $folders = is_file($list) ? json_decode((string) file_get_contents($list), true, flags: JSON_THROW_ON_ERROR) : [];
-        self::writePackageList([...$folders, $folder]);
 
-        return FolderModuleSource::read($folder);
+        return InstalledModule::fromFolder($folder, $delivered);
     }
 
     protected static function connection(): Connection
@@ -225,12 +228,6 @@ abstract class ModuleTestCase extends WebTestCase
         self::assertInstanceOf(Connection::class, $connection);
 
         return $connection;
-    }
-
-    /** @param list<string> $folders */
-    private static function writePackageList(array $folders): void
-    {
-        (new Filesystem())->dumpFile(self::$dataDir . '/' . FolderModuleSource::LIST, json_encode($folders, JSON_THROW_ON_ERROR));
     }
 
     private static function stateFile(): ModuleStateFile

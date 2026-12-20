@@ -26,7 +26,7 @@ final class ModuleProcess
 
     public function describe(InstalledModule $module): ModuleDescription
     {
-        $output = $this->run(['describe', $module->manifest], new ModuleState());
+        $output = $this->run(['describe', $module->path], new ModuleState());
         try {
             $data = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
         } catch (JsonException) {

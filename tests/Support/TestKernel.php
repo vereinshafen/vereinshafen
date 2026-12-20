@@ -3,13 +3,12 @@
 namespace Vereinshafen\Core\Tests\Support;
 
 use Vereinshafen\Core\Kernel;
-use Vereinshafen\Core\Module\ModuleSourceInterface;
 
-/** The application of the module tests: its modules come from folders instead of Composer. */
+/** The application of the module tests: its delivered modules are in the data directory, so a test chooses them. */
 final class TestKernel extends Kernel
 {
-    public function moduleSource(): ModuleSourceInterface
+    protected function deliveredDir(): string
     {
-        return new FolderModuleSource($this->getProjectDir(), $this->dataDir());
+        return $this->dataDir() . '/delivered';
     }
 }

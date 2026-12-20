@@ -57,7 +57,7 @@ final class ModuleUpdater
         $rejected = [];
         foreach ($packages as $name => $package) {
             $entry = $byPackage[$name] ?? null;
-            if ($entry !== null && $entry->reference === $package->reference) {
+            if ($entry !== null && $entry->reference === $package->reference()) {
                 $state = $state->with($entry->asMissing(false));
                 continue;
             }
@@ -96,7 +96,7 @@ final class ModuleUpdater
                 $package->manifest,
                 $description->bundle,
                 $description->version,
-                $package->reference,
+                $package->reference(),
                 $entry !== null && $entry->enabled,
                 $entry?->faulty,
             ))->described($description));
