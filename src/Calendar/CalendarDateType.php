@@ -4,11 +4,13 @@ namespace Vereinshafen\Core\Calendar;
 
 use DateTimeImmutable;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Text field TT.MM.JJJJ; the model value is ?DateTimeImmutable (a calendar date).
@@ -18,6 +20,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class CalendarDateType extends AbstractType
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event): void {
@@ -27,7 +33,7 @@ final class CalendarDateType extends AbstractType
             }
             $text = trim($text);
             if ($text !== '' && (preg_match('/^\d{1,2}\.\d{1,2}\.(\d{4})$/', $text, $m) !== 1 || (int) $m[1] < 1900)) {
-                $text = 'invalid';
+                throw new TransformationFailedException('Not a date.');
             }
             $event->setData($text);
         });
@@ -42,8 +48,7 @@ final class CalendarDateType extends AbstractType
             'input' => 'datetime_immutable',
             'model_timezone' => 'UTC',
             'view_timezone' => 'UTC',
-            'invalid_message' => 'date.invalid',
-            'translation_domain' => 'core',
+            'invalid_message' => $this->translator->trans('date.invalid', [], 'core'),
         ]);
     }
 

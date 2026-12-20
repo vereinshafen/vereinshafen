@@ -8,6 +8,7 @@ use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Text field for an amount in euro; the model value is ?int (cents).
@@ -16,6 +17,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class EuroType extends AbstractType
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->addModelTransformer(new CallbackTransformer(
@@ -36,9 +41,7 @@ final class EuroType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'compound' => false,
-            'invalid_message' => 'money.invalid',
-            'translation_domain' => 'core',
+            'invalid_message' => $this->translator->trans('money.invalid', [], 'core'),
         ]);
     }
 
