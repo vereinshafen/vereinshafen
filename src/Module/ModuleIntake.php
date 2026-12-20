@@ -265,7 +265,7 @@ final class ModuleIntake
                 continue;
             }
             $unchanged = $print !== '' && ($seen[$name] ?? null) === $print && $entry?->missing !== true && ($entry === null || $entry->livesIn($package));
-            if ($unchanged && ($entry === null ? (!$all && isset($state->rejected[$name])) : (!$all || $entry->faulty === null))) {
+            if ($unchanged && ($entry === null ? (!$all && isset($state->rejected[$name])) : (!$all || ($entry->faulty === null && $package->misfit() === null)))) {
                 if ($entry === null) {
                     $rejected[$name] = $state->rejected[$name];
                 } elseif ($entry->folder !== $package->folder) {

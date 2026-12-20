@@ -105,7 +105,8 @@ final class ModuleFitTest extends ModuleTestCase
     {
         $unfit = self::packageWithTable('gamma', self::OTHER_VERSIONS);
         $fitting = self::packageWithTable('delta', '*');
-        self::writeState((new ModuleState())->with(self::entry($unfit))->with(self::entry($fitting)));
+        // Both run and were seen as they are, as after being switched on through the page.
+        self::writeState((new ModuleState(seen: [$unfit->package => $unfit->fingerprint(), $fitting->package => $fitting->fingerprint()]))->with(self::entry($unfit))->with(self::entry($fitting)));
 
         // As the command does it: in an application without modules.
         self::bootKernel(['withoutModules' => true]);
