@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Tests\Listing;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\Test;
@@ -10,13 +11,14 @@ use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Area\AreaService;
 use Vereinshafen\Core\Listing\Column;
 use Vereinshafen\Core\Listing\ListDefinition;
+use Vereinshafen\Core\Listing\ListFilter;
 use Vereinshafen\Core\Listing\ListPage;
 use Vereinshafen\Core\Listing\ListQuery;
 
 /**
  * The list engine against the test database, with areas as rows: name is
  * searchable and sortable, id is sortable and the default sort, the archive
- * date is neither.
+ * date is neither, except in the test of empty values.
  */
 final class ListQueryTest extends KernelTestCase
 {
@@ -98,6 +100,62 @@ final class ListQueryTest extends KernelTestCase
         }
     }
 
+    #[Test]
+    public function UI_03_Filters(): void
+    {
+        $this->createAreas(['Jugend', 'Jugendfeuerwehr', 'Senioren', 'Tanz']);
+        $this->archive('Jugendfeuerwehr', '2026-01-31');
+        $this->archive('Tanz', '2026-02-28');
+        $definition = new ListDefinition(
+            domain: 'core',
+            columns: [new Column('name', 'area.name', 'a.name', searchable: true, sortable: true)],
+            defaultSort: 'name',
+            filters: [
+                new ListFilter('state', 'area.status', 'area.title', ['current' => 'Aktuell', 'archived' => 'Archiviert'], static function (QueryBuilder $queryBuilder, string $value): void {
+                    $queryBuilder->andWhere($value === 'archived' ? 'a.archivedAt IS NOT NULL' : 'a.archivedAt IS NULL');
+                }),
+            ]
+        );
+
+        $page = $this->listQuery()->fetch($definition, $this->queryBuilder(), '', 'name', 1, ['state' => 'archived']);
+        self::assertSame(['Jugendfeuerwehr', 'Tanz'], $this->names($page), 'A filter narrows the rows.');
+        self::assertSame(2, $page->total, 'A filter narrows the total.');
+
+        $page = $this->listQuery()->fetch($definition, $this->queryBuilder(), 'jug', 'name', 1, ['state' => 'archived']);
+        self::assertSame(['Jugendfeuerwehr'], $this->names($page), 'Filter and search apply together.');
+        self::assertSame(1, $page->total);
+
+        $ignored = [
+            'an unknown filter' => ['unbekannt' => 'archived'],
+            'a value that is no choice' => ['state' => 'unbekannt'],
+            'a nested value' => ['state' => ['archived']],
+        ];
+        foreach ($ignored as $case => $filters) {
+            $page = $this->listQuery()->fetch($definition, $this->queryBuilder(), '', 'name', 1, $filters);
+            self::assertSame(['Jugend', 'Jugendfeuerwehr', 'Senioren', 'Tanz'], $this->names($page), sprintf('%s is ignored.', ucfirst($case)));
+            self::assertSame(4, $page->total);
+        }
+    }
+
+    #[Test]
+    public function UI_03_EmptyValuesLast(): void
+    {
+        $this->createAreas(['Spät', 'Ohne Datum', 'Früh']);
+        $this->archive('Spät', '2026-02-28');
+        $this->archive('Früh', '2026-01-31');
+        $definition = new ListDefinition(
+            domain: 'core',
+            columns: [new Column('archived', 'area.status', 'a.archivedAt', property: 'archivedAt', sortable: true)],
+            defaultSort: 'archived'
+        );
+
+        $page = $this->listQuery()->fetch($definition, $this->queryBuilder(), '', 'archived', 1);
+        self::assertSame(['Früh', 'Spät', 'Ohne Datum'], $this->names($page), 'Ascending, the row without a value comes last.');
+
+        $page = $this->listQuery()->fetch($definition, $this->queryBuilder(), '', '-archived', 1);
+        self::assertSame(['Spät', 'Früh', 'Ohne Datum'], $this->names($page), 'Descending, the row without a value comes last.');
+    }
+
     private function definition(): ListDefinition
     {
         return new ListDefinition(
@@ -121,10 +179,25 @@ final class ListQueryTest extends KernelTestCase
 
     private function fetch(string $search, string $sort, int $page): ListPage
     {
+        return $this->listQuery()->fetch($this->definition(), $this->queryBuilder(), $search, $sort, $page);
+    }
+
+    private function listQuery(): ListQuery
+    {
         /** @var ListQuery $query */
         $query = self::getContainer()->get(ListQuery::class);
 
-        return $query->fetch($this->definition(), $this->queryBuilder(), $search, $sort, $page);
+        return $query;
+    }
+
+    private function archive(string $name, string $date): void
+    {
+        /** @var EntityManagerInterface $entityManager */
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $area = $entityManager->getRepository(Area::class)->findOneBy(['name' => $name]);
+        self::assertInstanceOf(Area::class, $area);
+        $area->archiveAt(new DateTimeImmutable($date));
+        $entityManager->flush();
     }
 
     /** @param list<string> $names created in this order */

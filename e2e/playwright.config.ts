@@ -19,7 +19,7 @@ export default defineConfig({
     locale: 'de-DE',
   },
   projects: [
-    { name: 'postgresql', testMatch: ['installation.spec.ts', 'modules.spec.ts', 'mail.spec.ts'] },
+    { name: 'postgresql', testMatch: ['installation.spec.ts', 'modules.spec.ts', 'mail.spec.ts', 'members.spec.ts'] },
     // The same installation after e2e/run.sh has replaced the container of the application.
     { name: 'recreated', testMatch: 'recreated.spec.ts' },
     { name: 'mariadb', testMatch: 'mariadb.spec.ts' },
