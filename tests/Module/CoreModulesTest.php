@@ -97,6 +97,7 @@ final class CoreModulesTest extends ModuleTestCase
     {
         yield 'start check fails' => ['start check', 'fixture.not_there'];
         yield 'migration fails' => ['migration', 'fixture.migration_fails'];
+        yield 'bundle class missing' => ['bundle class', 'does not exist'];
         yield 'no usable composer.json' => ['composer.json', 'composer.json'];
     }
 
@@ -114,6 +115,7 @@ final class CoreModulesTest extends ModuleTestCase
         self::assertNotSame(0, $exitCode, 'The update went on with a broken core module: ' . $output);
         self::assertMatchesRegularExpression('#' . implode('|', array_map(preg_quote(...), $names)) . '#', $output, 'The message does not name the module.');
         self::assertStringContainsString($reason, $output);
+        self::assertStringNotContainsString('steady', $output, 'The message names a healthy core module.');
         // Omega is in there, switched on and not faulty.
         self::assertSame($before, self::stateJson());
     }
@@ -198,6 +200,12 @@ final class CoreModulesTest extends ModuleTestCase
             $files['config/services.yaml'] = self::BROKEN_SERVICES;
         }
         $module = self::writePackage('sturdy', $files, delivered: true);
+        if ($fault === 'bundle class') {
+            self::writePackage('steady', delivered: true);
+            foreach (glob($module->path . '/src/*Bundle.php') ?: [] as $file) {
+                unlink($file);
+            }
+        }
         if ($fault === 'migration') {
             $namespace = substr($module->manifest, 0, (int) strrpos($module->manifest, '\\'));
             (new Filesystem())->dumpFile($module->path . '/migrations/Version20261219000000.php', sprintf(self::FAILING_MIGRATION, $namespace));

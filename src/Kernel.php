@@ -17,6 +17,7 @@ use Vereinshafen\Core\Environment\EnvironmentCheck;
 use Vereinshafen\Core\Module\CoreModuleBrokenException;
 use Vereinshafen\Core\Module\CoreModules;
 use Vereinshafen\Core\Module\FolderModuleSource;
+use Vereinshafen\Core\Module\InstalledModule;
 use Vereinshafen\Core\Module\ModuleAutoloader;
 use Vereinshafen\Core\Module\ModuleRoutingPass;
 use Vereinshafen\Core\Module\ModuleSet;
@@ -39,10 +40,11 @@ class Kernel extends BaseKernel
     private ?ModuleSourceInterface $source = null;
 
     /**
-     * @param ModuleState|null $candidate      replaces modules.json (the trial of a module set) and wins over safe mode
-     * @param bool             $withoutModules starts bare, for the commands that manage modules
+     * @param ModuleState|null  $candidate      replaces modules.json (the trial of a module set) and wins over safe mode
+     * @param bool              $withoutModules starts bare, for the commands that manage modules
+     * @param list<string>|null $onlyCore       packages of the core modules forced on, in the trial of single ones; null: all
      */
-    public function __construct(string $environment, bool $debug, private readonly ?ModuleState $candidate = null, private readonly bool $withoutModules = false)
+    public function __construct(string $environment, bool $debug, private readonly ?ModuleState $candidate = null, private readonly bool $withoutModules = false, private readonly ?array $onlyCore = null)
     {
         // Doctrine reads stored times (always UTC) in PHP's default zone, so a php.ini with another zone shifts them.
         date_default_timezone_set('UTC');
@@ -63,7 +65,7 @@ class Kernel extends BaseKernel
         $packages = $this->moduleSource()->packages($state);
         if (!$this->withoutModules) {
             try {
-                $state = CoreModules::forceOn($state, $packages);
+                $state = CoreModules::forceOn($state, $this->forcedPackages($packages));
             } catch (CoreModuleBrokenException) {
                 // Reported when the kernel boots.
             }
@@ -131,7 +133,19 @@ class Kernel extends BaseKernel
 
     private function forcedAlways(ModuleState $state): ModuleState
     {
-        return CoreModules::forceOn($state, $this->moduleSource()->packages($state));
+        return CoreModules::forceOn($state, $this->forcedPackages($this->moduleSource()->packages($state)));
+    }
+
+    /**
+     * @param array<string, InstalledModule> $packages
+     *
+     * @return array<string, InstalledModule>
+     */
+    private function forcedPackages(array $packages): array
+    {
+        return $this->onlyCore === null
+            ? $packages
+            : array_filter($packages, fn(InstalledModule $package): bool => !$package->delivered || in_array($package->package, $this->onlyCore, true));
     }
 
     public function isSafeMode(): bool
@@ -279,7 +293,7 @@ class Kernel extends BaseKernel
         }
 
         $packages = $this->moduleSource()->packages($state);
-        $state = CoreModules::forceOn($state, $packages);
+        $state = CoreModules::forceOn($state, $this->forcedPackages($packages));
         if ($this->candidate === null && $this->isSafeMode()) {
             // Only the core modules run.
             return $this->effective = new ModuleState(

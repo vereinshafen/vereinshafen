@@ -14,4 +14,7 @@ interface ModuleSourceInterface
 
     /** @return array<string, string> folder (modules/<name>) => why it is not used: a copy of a delivered package, a package that is there twice, no usable composer.json; the copies packages($state) leaves out */
     public function unused(?ModuleState $state = null): array;
+
+    /** @return array<string, string> folder (core-modules/<name>) => why it is no core module: no usable composer.json */
+    public function brokenCore(): array;
 }

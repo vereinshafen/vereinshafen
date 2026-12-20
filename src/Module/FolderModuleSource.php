@@ -19,6 +19,20 @@ final class FolderModuleSource implements ModuleSourceInterface
         return $this->scan($state)[1];
     }
 
+    public function brokenCore(): array
+    {
+        $broken = [];
+        foreach ($this->folders($this->deliveredDir) as $folder) {
+            try {
+                InstalledModule::fromFolder($folder, true);
+            } catch (ModuleFolderException $e) {
+                $broken[mb_scrub(basename($this->deliveredDir) . '/' . basename($folder), 'UTF-8')] = $e->getMessage();
+            }
+        }
+
+        return $broken;
+    }
+
     /** @return array{array<string, InstalledModule>, array<string, string>} */
     private function scan(?ModuleState $state): array
     {

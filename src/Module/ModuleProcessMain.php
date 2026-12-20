@@ -10,12 +10,12 @@ use Throwable;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Schema\MigrationRunner;
 
-/** The program bin/module-process <describe|check|migrate|assets> [argument]: the state is JSON on standard input, errors go to standard error. */
+/** The program bin/module-process <describe|check|trial|migrate|assets> [arguments]: the state is JSON on standard input, errors go to standard error. */
 final class ModuleProcessMain
 {
     /**
-     * @param list<string>                        $arguments
-     * @param callable(ModuleState, bool): Kernel $kernel
+     * @param list<string>                                           $arguments
+     * @param callable(ModuleState, bool, list<string>|null): Kernel $kernel
      */
     public static function run(array $arguments, string $stdin, callable $kernel): int
     {
@@ -42,8 +42,9 @@ final class ModuleProcessMain
 
                     return 0;
                 case 'check':
+                case 'trial':
                     // The kernel (its class loaders) comes first. It takes a module without its bundle class as missing; for a trial that is a failure.
-                    $app = $kernel($state, false);
+                    $app = $kernel($state, false, $arguments[0] === 'trial' ? array_slice($arguments, 1) : null);
                     foreach ($state->modules as $entry) {
                         if ($entry->enabled && $entry->faulty === null && !$entry->missing && !class_exists($entry->bundle)) {
                             throw new RuntimeException(sprintf('[boot] The class "%s" of the module "%s" does not exist.', $entry->bundle, $entry->id));
@@ -53,7 +54,8 @@ final class ModuleProcessMain
 
                     return 0;
                 case 'migrate':
-                    $app = $kernel($state, false);
+                    // No module is loaded: a broken core module must not fail the migration of another.
+                    $app = $kernel($state, true, null);
                     $app->boot();
                     $runner = $app->getContainer()->get(MigrationRunner::class);
                     if (!$runner instanceof MigrationRunner) {
@@ -63,7 +65,7 @@ final class ModuleProcessMain
 
                     return 0;
                 case 'assets':
-                    $app = $kernel($state, false);
+                    $app = $kernel($state, false, null);
                     $console = new Application($app);
                     $console->setAutoExit(false);
                     $output = new BufferedOutput();
@@ -73,7 +75,7 @@ final class ModuleProcessMain
 
                     return 0;
                 default:
-                    fwrite(STDERR, "Usage: module-process <describe|check|migrate|assets> [argument]\n");
+                    fwrite(STDERR, "Usage: module-process <describe|check|trial|migrate|assets> [arguments]\n");
 
                     return 2;
             }
