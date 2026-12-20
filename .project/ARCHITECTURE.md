@@ -91,7 +91,7 @@ a command that cron calls every minute.
 - Purpose: finds installed modules, loads the switched-on ones, keeps their
   tables in step, protects the application from a broken module.
 - Target vision: operation on shared hosting without a command line
-  (HOST-01) comes later. Every step a server command performs (taking
+  (HOST-01 to HOST-11) is built in phases 19 and 20. Every step a server command performs (taking
   modules in, schema step, assets, switching, cron) is a service the
   command only calls; the module page already calls those for modules, a
   web entry for the others can follow.
@@ -210,7 +210,7 @@ a command that cron calls every minute.
     `modules.json` (E26); a folder changed without either keeps its old
     cache directory. Taking a changed folder in gives the PHP files of a changed folder the current time, so
     web requests do not keep running the old code (E23). Archives are not
-    handled; uploading in the interface is left to HOST-01.
+    handled; uploading in the interface is left to HOST-12.
   - State file `<data dir>/modules.json`: per module id `enabled`,
     `faulty` (message or null), `installedVersion`, `folder` (name of the
     folder it was taken in from, empty for a delivered module; optional). The kernel reads it

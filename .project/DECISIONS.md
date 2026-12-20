@@ -31,6 +31,58 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Member login, self-service and shared hosting move into milestone 1
+
+- Type: change
+- Phase: change
+- What: Milestone 1 also builds the login of members (IAM-01, IAM-03 to IAM-10, ROLE-06 to ROLE-08, MEM-15; phases 16 and 17), the self-service (SELF-01 to SELF-04, MEM-16; phase 18) and operation on shared hosting without a command line (HOST-01 to HOST-11, DOC-07; phases 19 and 20, the check by hand in 11); the login providers with roles as groups, the fee reminder, a second factor and uploading a module as an archive stay "Later". Running the product on shared hosting keeps two ways side by side: commands for an operator with a server or Docker, the browser and file access for an operator without a command line.
+- Why: User: "Wir ziehen übrigens noch folgende Punkte in Meilenstein 1: Login (ohne OIDC, SCIM, LDAP oder SAML) - nur die reine Option für Login; Self-Service - aber ohne Fee Reminder; Operation on Shared Hosting". The user was told that shared hosting is several phases and the riskiest part.
+- Cost of change: medium
+- Replaces: 2026-12-20 Shared hosting without a command line becomes a goal, built later
+
+## 2026-12-20 First version: file import, mass mail, member login, self-service
+
+- Type: change
+- Phase: change
+- What: The first version has manual booking, the statement file import, mass mail, the login of members and the self-service; fee reminder, FinTS, PayPal and the login providers come later.
+- Why: The user picked mass mail and the file import on 2026-12-19 and added login and self-service on 2026-12-20.
+- Cost of change: low
+- Replaces: 2026-12-19 First version: file import and mass mail, no further extensions
+
+## 2026-12-20 How members log in and maintain their data is decided in decisions/member-login.md
+
+- Type: decision
+- Phase: change
+- What: Logging in is a right carried by a role; rights reach a member through roles only, granted on the member's page; access comes by an invitation the administrator sends; the e-mail address is the login name; the administrator stays a separate account; leaving blocks and deleting deletes the account; every administrative task gets a right; a granting role names the roles it may grant and holds where it is held; a member changes contact data and released custom fields, a new e-mail address holds after confirmation, changes are logged without values and mailed to the administrator. Every point with the user's words and the rejected options is in `decisions/member-login.md`, sections 1.1 to 2.6.
+- Why: Answers of the user in the discussion of 2026-12-20; authentication is a decision with high consequences.
+- Cost of change: high
+
+## 2026-12-20 An equal name of members gives a hint, an equal e-mail address is refused
+
+- Type: change
+- Phase: change
+- What: Saving a member whose name another member already has shows a hint and saves (MEM-10); a second member with an e-mail address another member has is refused, an empty address stays allowed (MEM-15), so two members never share an address, also not for mass mails.
+- Why: User: "Ich denke die E-Mail sollte dann eindeutig sein", asked for whom: "Für alle Mitglieder"; the e-mail address is the login name.
+- Cost of change: medium
+- Replaces: 2026-12-20 An equal name or e-mail address of members gives a hint only
+- Replaces: 2026-12-20 Members sharing an address each get their own mail
+
+## 2026-12-20 Shared hosting is tested in a local rebuild and checked once at Hetzner
+
+- Type: decision
+- Phase: change
+- What: The automated tests of shared hosting run in a local environment without a command line (Apache with PHP, MariaDB 11.8, no shell, no Composer, web directory not changeable); at the end of the milestone the user checks installation, a mail and an update by hand on the own Hetzner Webhosting (HOST-11). MariaDB 11.8 LTS becomes supported besides 12.3; MySQL stays unsupported, and shared hosting has no PostgreSQL. The facts are in `research/shared-hosting.md`.
+- Why: User: "Dann beides: lokal testen und am Ende bei Hetzner prüfen".
+- Cost of change: medium
+
+## 2026-12-20 Assumptions of the draft for login, self-service and shared hosting
+
+- Type: assumption
+- Phase: change
+- What: Not confirmed by the user yet: everything marked "Assumed" in `decisions/member-login.md` (among it: invitation valid 7 days, confirmation link 24 hours, password of at least 12 characters, no "my data" page while "edit own data" is off, the member does not see the log, role grants are not in the log, revoking follows the selection of granting, "all roles" includes later roles, rights without areas hold completely in a role granted for one area); a page only the administrator reached so far takes the right of the task or module it belongs to; on shared hosting a module is still copied by file access, the supported web server is Apache, and the backup stays a server command until the user decides on a backup in the browser.
+- Why: The simplest reading of what the user decided; shown to the user with the draft.
+- Cost of change: low
+
 ## 2026-12-20 Members who have left are left out of the hints and the card
 
 - Type: change
@@ -1191,14 +1243,6 @@ in ARCHITECTURE.md or the plan.
 - Cost of change: medium
 - Replaces: 2026-12-20 Custom number fields are shown but not sorted for now
 
-## 2026-12-20 An equal name or e-mail address of members gives a hint only
-
-- Type: change
-- Phase: change
-- What: Saving a member whose name or whose e-mail address another member already has shows a hint and saves.
-- Why: User: "bei beidem sollte ein Hinweis erscheinen. Nur der Hinweis - kein Blocker".
-- Cost of change: low
-
 ## 2026-12-20 What deleting a member deletes and what is kept
 
 - Type: change
@@ -1350,14 +1394,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 06
 - What: The preview shows the number, the first five recipients and on request all of them, and the members without an e-mail address; without any recipient nothing can be sent.
 - Why: MASS-01 and MASS-02 ask for the recipients and the missing addresses, and a long list would hide the form.
-- Cost of change: low
-
-## 2026-12-20 Members sharing an address each get their own mail
-
-- Type: assumption
-- Phase: phase 06
-- What: Two members with the same e-mail address each get their own, personally addressed mail.
-- Why: MASS-02 promises one mail per recipient, and the text addresses a person.
 - Cost of change: low
 
 ## 2026-12-20 Recipients are worked out again when sending
@@ -2025,14 +2061,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Sub-pages such as a form keep their entry highlighted without configuration.
 - Cost of change: low
 
-## 2026-12-20 Shared hosting without a command line becomes a goal, built later
-
-- Type: change
-- Phase: change
-- What: Answering Q5: running the product on shared hosting without a command line (core installed and updated in the browser, modules copied or uploaded with their own libraries) is part of the target vision as HOST-01 and a milestone of its own after the first version; milestone 1 keeps the commands for the core and installs modules by copying them into the modules directory.
-- Why: User: "Wichtig ist, dass es mehrere Wege gibt. Der eine hat es auf seinem eigenen Server am laufen und kann Befehle ausführen, der andere hat es auf einem Shared Hosting laufen und hat gar keine CLI."; asked when, the user chose to record it as a goal and build it later, so the first version is not delayed.
-- Cost of change: medium
-
 ## 2026-12-20 The cache directory is named after the module set
 
 - Type: decision
@@ -2608,14 +2636,6 @@ in ARCHITECTURE.md or the plan.
 - What: There are no accounts for non-members; an account always belongs to a member, besides the administrator of the core.
 - Why: User's answer to who has to log in; people who need access are entered as members.
 - Cost of change: high
-
-## 2026-12-19 First version: file import and mass mail, no further extensions
-
-- Type: decision
-- Phase: idea
-- What: The first version has manual booking, the statement file import and mass mail, all three in core modules; self-service, fee reminder, FinTS and PayPal come later.
-- Why: User picked mass mail only; file import is needed so the statement has bookings.
-- Cost of change: low
 
 ## 2026-12-19 No import of existing member or finance data
 

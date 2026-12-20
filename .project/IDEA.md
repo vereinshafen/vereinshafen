@@ -32,13 +32,15 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
    on, so beyond the base a club only runs what it needs.
 3. Third parties can write modules and extensions and load them without
    changing the core.
-4. Runs on bare metal or in a Docker container; in the target vision also
-   on shared hosting without a command line.
+4. Runs on bare metal, in a Docker container, or on shared hosting
+   without a command line.
 
 ## Scope of the first version
 
 - Core, members, finances with the income surplus statement (EÜR). These
-  are what the user's club needs now.
+  are what the user's club needs now. Added on 2026-12-20: the login of
+  members without its providers, the self-service without the fee
+  reminder, and operation on shared hosting without a command line.
 - The core is complete as described in the target vision: administrator
   login, command line, mail with SMTP and templates, areas, roles and
   rights registered by modules, module and extension loading.
@@ -69,7 +71,24 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
   twice creates no duplicates.
 - The statement is shown on screen and exported as PDF and as a table
   file.
-- Exactly one login, the administrator. Typical use: about once a month
+- Besides the administrator, members log in: with the switch "member
+  login" on, a member who holds a role with the right "may log in" logs
+  in with the e-mail address and a password, set through an invitation
+  the administrator sends. Roles are granted on the member's page; a
+  member with roles works in the modules, and every administrative task
+  has a right, so members of the board can do it. No single sign-on for
+  other applications yet. The decisions are in
+  `decisions/member-login.md`.
+- Self-service: with the switch "edit own data" on, a logged-in member
+  maintains the own contact data and the custom fields released for it;
+  every change to a member is logged without values.
+- The e-mail address of a member is unique among the members.
+- Shared hosting without a command line: installation and update in the
+  browser from a complete release archive, background work by calls of a
+  web address, emergencies by file access only; on MariaDB, because the
+  hosters offer nothing else. It is tested in a local rebuild of such a
+  web space and checked once by hand on the user's Hetzner Webhosting.
+- Typical use: about once a month
   the administrator imports the account exports, assigns categories,
   attaches receipts and marks transfers; at the end of the year the
   statement is produced.
@@ -104,8 +123,10 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
 - No import of existing data: members are entered by hand; the finances
   are filled completely from the online banking exports, because the
   accounts are still young.
-- Not in the first version: self-service, fee reminder, FinTS, PayPal
-  connection, and all later modules. Members do not log in yet.
+- Not in the first version: fee reminder, FinTS, PayPal connection, the
+  login providers (OIDC, SAML, LDAP, SCIM) with roles passed as groups, a
+  second factor, uploading a module as an archive in the interface, and
+  all later modules.
 
 ## Target vision (final scope)
 
@@ -158,9 +179,8 @@ is built for now.
   does) and is then switched on in the interface,
   background work is triggered by a web call, and emergencies (resetting
   the administrator password, switching off a module that crashes) have a
-  way that needs only file access. The modules directory is part of the
-  first version, where the module page already finds a copied module by
-  itself; the rest is built after the first version.
+  way that needs only file access. All of this is part of the first
+  version, except uploading a module as an archive.
 
 Example roles: board (everything, everywhere); auditor (finances read-only,
 everywhere); event team (inventory and general things, own event only);
@@ -211,8 +231,9 @@ addition to "event team").
   providers can be added the same way.
 - OIDC first. LDAP read-only (bind and search users); an application that
   needs LDAP already exists. SCIM later.
-- Idea of the user, not fixed yet: whether a person may log in is a right
-  (for example the board may, ordinary members may not).
+- Whether a person may log in is a right, carried by a role (for example
+  the board may, ordinary members may not); rights reach a member through
+  roles only.
 - Roles are passed to the connected software as groups.
 - Two separate switches: "member login" decides whether members have an
   account at all, and the IAM depends on it; "edit own data" only governs
@@ -260,14 +281,14 @@ addition to "event team").
 1. Core, 2. Members, 3. Finances, 4. Login, 5. Inventory
 **(proposal for the position)**, 6. Password manager, 7. Website builder.
 
-- Until login exists, only the administrator works with the
-  finances.
+- The login of members and the self-service are part of the first
+  version; the login providers follow as the fourth step.
 - Inventory comes after login because it lives on many people
   scanning and looking things up.
 - The password manager is not urgent; Teampass keeps running.
 - The website builder is the biggest part and comes last.
-- Operation on shared hosting without a command line has no fixed
-  position yet; it is a milestone of its own after the first version.
+- Operation on shared hosting without a command line is part of the
+  first version.
 
 ## Non-goals
 
@@ -293,8 +314,8 @@ addition to "event team").
 
 ## Constraints
 
-- Self-hosting on bare metal or in Docker; later also on shared hosting
-  without a command line.
+- Self-hosting on bare metal, in Docker or on shared hosting without a
+  command line.
 - The user's club: founded April 2026, business year is the calendar year;
   the statutes require a settlement of income and expenses per event and
   let events carry a share of the club's overhead. All members have an
@@ -349,6 +370,8 @@ account exports (details and reasons: `decisions/success-criterion.md`):
     any change to the core.
 12. The user guide describes the way from the exports to the statement; the
     operation guide describes installation, backup and restore.
+13. On the user's Hetzner Webhosting, without a command line, the
+    installation in the browser, a mail and an update succeed.
 
 Not part of "done": the installation on the club's server with the real
 members (the user's own step afterwards), the installation without Docker

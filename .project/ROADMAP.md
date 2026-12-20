@@ -6,7 +6,7 @@
      backlog phases (B1, ...) for backlog items the user takes in, and further milestones before "Later".
      A finished phase shrinks to one line. -->
 
-## Milestone 1: first version (core, members, finances with statement)
+## Milestone 1: first version (core, members, finances with statement, member login, shared hosting)
 
 - [x] 01 Walking skeleton (OPS-01, OPS-02, OPS-03, OPS-08, AUTH-01, AUTH-03, UI-01, REL-01)
 - [x] 02 Core (AUTH-02, AUTH-04, OPS-04, ROLE-01, ROLE-02, ROLE-03, ROLE-04, ROLE-05, UI-03)
@@ -48,17 +48,66 @@
       1. The statement is shown for the club as a whole and per event.
       2. A click on a number leads to its bookings and receipts.
       3. PDF and table file can be downloaded.
+- [ ] 16 Member login. Requirements: IAM-01, IAM-03, IAM-04, IAM-05,
+      IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, MEM-15, ROLE-06. Depends on: 15.
+      Success criteria:
+      1. On a member's page a role is granted, and "send invitation" mails
+         a link with which the member sets a password and logs in.
+      2. A member without further rights sees a greeting and the own menu
+         entries only; a member with a finance role works with the finances.
+      3. A member who has left, or lost the login right, cannot log in.
+      4. "Forgotten password" mails a link that sets a new password.
+      5. A second member with an e-mail address already used is refused.
+      Changes documented behaviour: the user guide on members (equal
+      e-mail address) and on roles (no grant page so far).
+- [ ] 17 Administration through roles. Requirements: ROLE-07, ROLE-08.
+      Depends on: 16.
+      Success criteria:
+      1. A member of the board with the fitting roles maintains roles and
+         areas, the mail settings, the modules and the two switches.
+      2. A holder of a granting role limited to one event grants only the
+         roles selected there, and only for that event.
+      3. The administrator still reaches everything.
+- [ ] 18 Self-service. Requirements: SELF-01, SELF-02, SELF-03, SELF-04,
+      MEM-16. Depends on: 16.
+      Success criteria:
+      1. With "edit own data" on, a member changes the own address and a
+         custom field marked for it, and sees rank and fee read-only.
+      2. A new e-mail address holds only after the click on the mailed link.
+      3. The administrator gets a mail about the change and finds it in the
+         log on the member's page.
+- [ ] 19 Shared hosting: archive and installation in the browser.
+      Requirements: HOST-01, HOST-02, HOST-03, HOST-10. Depends on: 10, 18.
+      Success criteria:
+      1. The release archive, unpacked into an environment without a
+         command line, opens an installation page in the browser.
+      2. The page asks for the database access, sets everything up and
+         creates the administrator, on MariaDB 11.8.
+      3. It works where the web directory cannot be changed, and files
+         outside the public folder cannot be fetched.
+- [ ] 20 Shared hosting: update, background work and emergencies.
+      Requirements: HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09.
+      Depends on: 19.
+      Success criteria:
+      1. After uploading the files of a new version, the update runs in
+         the browser, and an interrupted update continues.
+      2. A mass mail is sent by calls of a web address alone.
+      3. A file puts the installation into maintenance, switches a module
+         off and lets the administrator password be set anew.
+      4. A copied module is switched on in the interface and works.
 - [ ] 11 Backup, release and finish. Requirements: OPS-05, OPS-06, REL-02,
-      UI-02, UI-04. Depends on: 10, 06.
+      UI-02, UI-04, HOST-11. Depends on: 10, 06, 17, 18, 20.
       Success criteria:
       1. A backup restored into a fresh installation shows the same data.
       2. A version tag produces the Docker image and the release archive.
       3. Every page works on a phone.
+      4. The guide for the check on the user's Hetzner Webhosting exists
+         (installation, a mail, an update).
 
 ## Later
 
-- Self-service for members; fee reminder
+- Fee reminder
 - FinTS (an extension in a repository of its own) and PayPal connection; further import formats
-- Login as a core module; its providers (OIDC, LDAP, SAML, later SCIM) as modules in repositories of their own
+- The login providers (OIDC, LDAP, SAML, later SCIM) as modules in repositories of their own; roles passed as groups; a second factor; a default role for all members
 - Inventory with QR labels, password manager, website builder: each a module in a repository of its own
-- Operation on shared hosting without a command line
+- Uploading a module as an archive in the interface

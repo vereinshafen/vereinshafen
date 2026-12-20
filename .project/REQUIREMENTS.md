@@ -35,6 +35,21 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - ROLE-03 The administrator creates roles that bundle rights (goal 1) [unit]
 - ROLE-04 A role is granted to an account everywhere or limited to one area, several roles per account (goal 1) [unit]
 - ROLE-05 An action is refused when the account lacks the right for the area concerned (goal 1) [unit]
+- ROLE-06 Roles are granted to and revoked from a member on the member's page, everywhere or for one area; an area is asked only when the role holds a right that knows areas (goal 1) [unit]
+- ROLE-07 A role with the right "grant roles" names the roles its holders may grant, or all roles; a holder grants and revokes only these, and who holds it for one area only for that area (goal 1) [unit]
+- ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, switching modules and the switches "member login" and "edit own data"; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password and the server commands (goal 1) [unit]
+
+### Member login (`IAM`)
+
+- IAM-01 The login core module is always present; members can log in only while the switch "member login" is on, and with it off only the administrator logs in (goal 2) [unit]
+- IAM-03 A member logs in with the e-mail address of the member record and a password, only while holding a role with the right "may log in" and not having left; wrong passwords are slowed down as for the administrator (goal 1) [unit]
+- IAM-04 "Send invitation" on the member's page mails a link, valid 7 days, with which the member sets the password; it is offered only for a member who may log in and has an e-mail address (goal 1) [unit]
+- IAM-05 "Forgotten password" on the login page mails a member who may log in a link valid one hour and does not reveal whether the address exists (goal 1) [unit]
+- IAM-06 From the day after leaving, or without the login right, a member cannot log in and open sessions end; joining again or getting the right back makes the account work again with the old password; deleting the member deletes the account and the role grants (goal 1) [unit]
+- IAM-07 The administrator is no member and not in the member list; an e-mail address that is the administrator's leads to the administrator account, and a member with that address gets no account (goal 1) [unit]
+- IAM-08 A logged-in member sees only what the roles allow: without further rights a start page with a greeting and the menu entries for the own data, changing the password and logging out (goal 1) [unit]
+- IAM-09 In the browser a member is given a role, invited, sets the password from the mail and logs in (goal 1) [e2e]
+- IAM-10 A logged-in member changes the own password (goal 1) [unit]
 
 ### Mail (`MAIL`)
 
@@ -87,11 +102,20 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MEM-07 A member who left stays on record with the membership periods; deleting a member removes the personal data of that person: the record, the custom values, the membership periods and every mail to them, and their entries as recipients of mass mails no longer name them (goal 1) [unit]
 - MEM-08 In the browser a member with a custom field is created and found again in the list (goal 1) [e2e]
 - MEM-09 A member has membership periods, each with the date joined and the date left; joining again adds a period, the earlier ones stay visible, and a member counts as left when the latest period has ended, and a member without a period has not left (goal 1) [unit]
-- MEM-10 Saving a member whose name or whose e-mail address another member already has shows a hint and still saves (goal 1) [unit]
+- MEM-10 Saving a member whose name another member already has shows a hint and still saves (goal 1) [unit]
 - MEM-11 A custom field can be set as required; the member form then does not save without a value for it (goal 1) [unit]
 - MEM-12 The member list is sorted by a custom number field in the order of the numbers (goal 1) [unit]
 - MEM-13 Members who have not left and lack a value for a required custom field are pointed out in the member list: a banner above the list names how many they are and leads to the list filtered to them, and each of them carries a mark in the list (goal 1) [unit]
 - MEM-14 The dashboard shows a members card with the number of members who have not left, how many of them have no e-mail address and how many lack a value for a required custom field; the card leads to the member list, the hint on missing values to the list filtered to these members (goal 1) [unit]
+- MEM-15 No two members have the same e-mail address, compared without regard to case; saving a second one is refused, an empty one stays allowed (goal 1) [unit]
+- MEM-16 Every change to a member is logged with time, who made it and which fields, without values; the log is shown on the member's page to whoever may view members and is deleted with the member (goal 1) [unit]
+
+### Self-service (`SELF`)
+
+- SELF-01 While "edit own data" is on, a logged-in member changes the own address, e-mail address, nickname and the custom fields marked "member may change"; name, status, rank with its fee and membership periods are shown read-only, other custom fields are not shown (goal 1) [unit]
+- SELF-02 A new e-mail address a member enters holds only after a click on a link mailed to it, valid 24 hours; the old address gets a notice; an address another member has is refused (goal 1) [unit]
+- SELF-03 A change a member makes to the own data mails the administrator who changed which fields, without values (goal 1) [unit]
+- SELF-04 In the browser a member changes the own address and the administrator finds the change in the log of the member (goal 1) [e2e]
 
 ### Mass mail (`MASS`)
 
@@ -149,6 +173,24 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - EUR-07 In the browser a number of the statement leads to its bookings and from a booking to its receipt (goal 1) [e2e]
 - EUR-08 The PDF is readable and suited to hand to an auditor (goal 1) [manual]
 
+### Shared hosting without a command line (`HOST`)
+
+The environment without a command line is a local rebuild of a web space:
+Apache with PHP, MariaDB 11.8, no shell, no Composer, no cron command, the
+web directory not changeable.
+
+- HOST-01 In the environment without a command line the installation in the browser asks for the database access, sets everything up and creates the administrator (goal 4) [e2e]
+- HOST-02 The release archive holds everything the application needs; unpacked on the web space it runs without Composer or any command; HOST-01 is the proof (goal 4) [none]
+- HOST-03 The application runs on MariaDB 11.8 LTS as on 12.3: the environment without a command line uses 11.8, and the fast tests run against it in the CI (goal 4) [e2e]
+- HOST-04 In that environment an update is done in the browser after the new files are uploaded (goal 4) [e2e]
+- HOST-05 An update interrupted in a step continues at that step when it is called again (goal 4) [unit]
+- HOST-06 In that environment a queued mail is sent by calls of a web address alone (goal 4) [e2e]
+- HOST-07 The web address for background work needs a secret token, works only a short time per call, and two calls never work at once (goal 4) [unit]
+- HOST-08 Emergencies need file access only: a file switches the maintenance mode on, switches a module off, and lets the administrator password be set anew (goal 4) [unit]
+- HOST-09 A module copied into the modules directory is switched on in the interface and works, its assets included, without a command (goal 4) [unit]
+- HOST-10 The installation works on a web space whose web directory cannot point to a subfolder, and no file outside the public folder can be fetched there (goal 4) [e2e]
+- HOST-11 On the user's Hetzner Webhosting the installation, a mail and an update work (goal 4) [manual]
+
 ### Build and release (`REL`)
 
 - REL-01 Every push runs the linter and the fast tests on the host's CI (goal 3) [none]
@@ -165,24 +207,26 @@ far, and belong to no single phase.
 - DOC-04 The documentation builds without warnings and every link in it resolves (goal 3) [unit]
 - DOC-05 The guides can be followed without asking: installation, backup and restore, and the way from the exports to the statement (goal 1) [manual]
 - DOC-06 The developer handbook describes how a module in a repository of its own is tested, released and installed and how it states the versions it fits (goal 3) [unit]
+- DOC-07 The operation guide describes installation, update, background work and emergencies on shared hosting without a command line (goal 4) [unit]
 
 ## Later
 
 What the target vision in IDEA.md will need, not built yet. No test level
 until a milestone takes it in.
 
-- SELF-01 Members log in and maintain their own data (self-service extension)
 - DUE-01 Fee reminder: claims from the rank, matching of payments, reminder mail. Conditions: a reminder or invoice is a business letter and is kept 6 years, so it is deleted neither with the member nor by the period for sent mails (MAIL-05); deleting a member removes the link between a booking and the member, never the booking
 - IMP-09 FinTS/HBCI retrieval from the bank, as an extension of finances in a repository of its own
 - IMP-10 Retrieval through the PayPal interface
 - IMP-11 Further file formats (MT940, bank CSV)
-- IAM-01 Login as a core module: always present, in use only after it is switched on in the settings; roles as groups
+- IAM-11 Roles are passed to connected software as groups
+- IAM-12 A second factor at login (authenticator app)
+- IAM-13 A default role every member holds, and invitations to all members at once
 - IAM-02 Login providers as modules in repositories of their own, installed by the operator: OIDC, read-only LDAP, SAML, SCIM
 - INV-01 Inventory with QR labels, single and bulk items, as a module in a repository of its own
 - PWD-01 Password manager with OTP, shared by role and area, access log, as a module in a repository of its own
 - WEB-01 Website builder with several websites, addresses and legal pages, as a module in a repository of its own
 - MOD-16 A module the application delivers as optional arrives switched off, also with an update, and is listed on the module page
-- HOST-01 Operation on shared hosting without a command line: installation and update of the core in the browser, modules uploaded as an archive in the interface, background work by web call, emergency ways with file access only
+- HOST-12 A module is uploaded as an archive in the interface
 
 ## Out of scope
 
@@ -301,9 +345,38 @@ until a milestone takes it in.
 | EUR-06 | 10 | |
 | EUR-07 | 10 | |
 | EUR-08 | 10 | |
+| IAM-01 | 16 | |
+| IAM-03 | 16 | |
+| IAM-04 | 16 | |
+| IAM-05 | 16 | |
+| IAM-06 | 16 | |
+| IAM-07 | 16 | |
+| IAM-08 | 16 | |
+| IAM-09 | 16 | |
+| IAM-10 | 16 | |
+| MEM-15 | 16 | |
+| ROLE-06 | 16 | |
+| ROLE-07 | 17 | |
+| ROLE-08 | 17 | |
+| SELF-01 | 18 | |
+| SELF-02 | 18 | |
+| SELF-03 | 18 | |
+| SELF-04 | 18 | |
+| MEM-16 | 18 | |
+| HOST-01 | 19 | |
+| HOST-02 | 19 | |
+| HOST-03 | 19 | |
+| HOST-10 | 19 | |
+| HOST-04 | 20 | |
+| HOST-05 | 20 | |
+| HOST-06 | 20 | |
+| HOST-07 | 20 | |
+| HOST-08 | 20 | |
+| HOST-09 | 20 | |
 | OPS-05 | 11 | |
 | OPS-06 | 11 | |
 | REL-02 | 11 | |
 | UI-02 | 11 | |
 | UI-04 | 11 | |
+| HOST-11 | 11 | |
 | UI-05 | 15 | x |
