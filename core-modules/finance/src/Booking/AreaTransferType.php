@@ -23,8 +23,8 @@ final class AreaTransferType extends AbstractType
         $areas = $options['areas'];
         $builder
             ->add('booked_on', CalendarDateType::class, ['label' => 'area_transfer.booked_on', 'constraints' => [new Assert\NotBlank()]])
-            ->add('from', ChoiceType::class, ['label' => 'area_transfer.from', 'choices' => $areas, 'placeholder' => '', 'constraints' => [new Assert\NotBlank()]])
-            ->add('to', ChoiceType::class, ['label' => 'area_transfer.to', 'choices' => $areas, 'placeholder' => '', 'constraints' => [new Assert\NotBlank()]])
+            ->add('from', ChoiceType::class, ['label' => 'area_transfer.from', 'choices' => $areas, 'choice_translation_domain' => false, 'placeholder' => '', 'constraints' => [new Assert\NotBlank()]])
+            ->add('to', ChoiceType::class, ['label' => 'area_transfer.to', 'choices' => $areas, 'choice_translation_domain' => false, 'placeholder' => '', 'constraints' => [new Assert\NotBlank()]])
             ->add('amount', EuroType::class, ['label' => 'area_transfer.amount', 'constraints' => [new Assert\NotBlank()]])
             ->add('purpose', TextareaType::class, ['label' => 'area_transfer.purpose', 'constraints' => [new Assert\NotBlank()]]);
     }

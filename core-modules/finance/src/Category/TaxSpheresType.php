@@ -8,6 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\StaticMessage;
 
 /**
  * Fields: enabled, spheres[<category id>].
@@ -24,7 +25,7 @@ final class TaxSpheresType extends AbstractType
         $categories = $options['categories'];
         foreach ($categories as $category) {
             $spheres->add((string) $category->getId(), EnumType::class, [
-                'label' => $category->getName(),
+                'label' => new StaticMessage($category->getName()),
                 'class' => TaxSphere::class,
                 'required' => false,
                 'placeholder' => 'sphere.choose',

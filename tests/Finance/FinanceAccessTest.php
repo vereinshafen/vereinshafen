@@ -37,8 +37,9 @@ final class FinanceAccessTest extends FinanceTestCase
         $path = strtr($path, $ids);
         $form = $form === null ? null : strtr($form, $ids);
 
-        // "book" comes last: a form is sent successfully only once.
-        foreach (['none' => [], 'read' => ['finance.read'], 'configure' => ['finance.configure'], 'book' => ['finance.read', 'finance.book']] as $name => $rights) {
+        // Who may comes last: a form is sent successfully only once.
+        $accounts = ['none' => [], 'read' => ['finance.read'], 'configure' => ['finance.configure'], 'book' => ['finance.read', 'finance.book']];
+        foreach (array_diff_key($accounts, array_flip($openTo)) + $accounts as $name => $rights) {
             $principal = $rights === [] ? new TestPrincipal('member:none') : self::principal('member:' . $name, $rights);
             $form === null ? $this->requestAs($principal, $path) : $this->submitAs($principal, $form, $path);
 
