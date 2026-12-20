@@ -63,14 +63,16 @@ final class ModuleController extends AbstractController
         } catch (ModuleNotFoundException) {
             throw $this->createNotFoundException();
         } catch (ModuleDependencyException $e) {
-            $this->addFlash('danger', $e->getMessage());
+            $this->addFlash('danger', $this->translator->trans($on ? 'module.switch_first' : 'module.switch_off_first', ['%names%' => implode(', ', $e->names)], 'core'));
 
             return $this->redirectToRoute('core_module_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        $failed = $on && $status->condition === ModuleCondition::Faulty;
-        $this->addFlash($failed ? 'danger' : 'success', $this->translator->trans(
-            $failed ? 'module.switch_failed' : ($on ? 'module.switched_on' : 'module.switched_off'),
+        // Only a module that now runs (or waits for another one) is a success of switching on; one that is still running is a failure of switching off.
+        $running = $status->condition === ModuleCondition::On || $status->condition === ModuleCondition::Paused;
+        $success = $running === $on;
+        $this->addFlash($success ? 'success' : 'danger', $this->translator->trans(
+            $success ? ($on ? 'module.switched_on' : 'module.switched_off') : ($on ? 'module.switch_failed' : 'module.switch_off_failed'),
             ['%name%' => $status->name],
             'core',
         ));

@@ -71,7 +71,7 @@ final class ModuleManager
                 }
             }
             if ($blocked !== []) {
-                throw new ModuleDependencyException(sprintf('"%s" needs %s switched on and running first.', $this->nameOf($state, $id), implode(', ', $blocked)));
+                throw new ModuleDependencyException(sprintf('"%s" needs %s switched on and running first.', $this->nameOf($state, $id), implode(', ', $blocked)), $blocked);
             }
 
             $candidate = $state->with($entry->switched(true));
@@ -114,7 +114,7 @@ final class ModuleManager
             $entry = $this->entry($state, $id);
             $needing = $this->neededBy($state, $id);
             if ($needing !== []) {
-                throw new ModuleDependencyException(sprintf('"%s" is needed by %s; switch them off first.', $this->nameOf($state, $id), implode(', ', $needing)));
+                throw new ModuleDependencyException(sprintf('"%s" is needed by %s; switch them off first.', $this->nameOf($state, $id), implode(', ', $needing)), $needing);
             }
 
             $candidate = $state->with($entry->switched(false));
@@ -264,7 +264,7 @@ final class ModuleManager
             $requires !== [],
             array_map(fn(string $required): string => $this->nameOf($state, $required), $requires),
             $condition === ModuleCondition::On ? [] : $blockedBy,
-            $condition === ModuleCondition::On ? $this->neededBy($state, $entry->id) : [],
+            $condition === ModuleCondition::On || $condition === ModuleCondition::Paused || $waiting ? $this->neededBy($state, $entry->id) : [],
             $waiting,
         );
     }

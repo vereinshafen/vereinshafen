@@ -11,7 +11,10 @@
 <div class="card"><div class="list-group list-group-flush">
 {% for module in modules %}
     {% set condition = module.condition.value %}
-    {% set color = {on: 'success', off: 'secondary', faulty: 'danger', missing: 'warning', paused: 'warning'}[condition] %}
+    {# A switched-on module whose folder came back is not "missing" for the user: it waits to be taken over. #}
+    {% set back = condition == 'missing' and module.waiting %}
+    {% set shown = back ? 'paused' : condition %}
+    {% set color = {on: 'success', off: 'secondary', faulty: 'danger', missing: 'warning', paused: 'warning'}[shown] %}
     <div class="list-group-item"{% if module.id is not null %} data-module="{{ module.id }}"{% endif %}>
         <div class="row g-3 align-items-center">
             <div class="col-auto d-none d-sm-block"><span class="avatar bg-{{ condition == 'faulty' ? 'danger' : 'primary' }}-lt">{{ source('@Icons/puzzle.svg')|raw }}</span></div>
@@ -21,7 +24,7 @@
                     {% if module.id is null %}
                         <twig:Core:Badge color="danger">{{ 'module.unused'|trans({}, 'core') }}</twig:Core:Badge>
                     {% else %}
-                        <twig:Core:Badge color="{{ color }}">{{ ('module.condition.' ~ condition)|trans({}, 'core') }}</twig:Core:Badge>
+                        <twig:Core:Badge color="{{ color }}">{{ ('module.condition.' ~ shown)|trans({}, 'core') }}</twig:Core:Badge>
                     {% endif %}
                 </div>
                 {% if module.description != '' %}<div class="text-secondary">{{ module.description }}</div>{% endif %}
@@ -33,20 +36,20 @@
                 {% if module.blockedBy is not empty and condition != 'on' %}
                     <div class="text-secondary small mt-1">{{ 'module.switch_first'|trans({'%names%': module.blockedBy|join(', ')}, 'core') }}</div>
                 {% endif %}
-                {% if condition == 'missing' %}<div class="text-secondary small mt-1">{{ 'module.missing_hint'|trans({}, 'core') }}</div>{% endif %}
-                {% if condition == 'paused' %}<div class="text-secondary small mt-1">{{ 'module.paused_hint'|trans({}, 'core') }}</div>{% endif %}
+                {% if condition == 'missing' and not back %}<div class="text-secondary small mt-1">{{ 'module.missing_hint'|trans({}, 'core') }}</div>{% endif %}
+                {% if shown == 'paused' and not back %}<div class="text-secondary small mt-1">{{ 'module.paused_hint'|trans({}, 'core') }}</div>{% endif %}
                 {% if module.id is null %}
                     <div class="text-secondary small mt-1"><code>{{ module.package }}</code></div>
                     <div class="text-secondary small mt-1">{{ 'module.unused_hint'|trans({}, 'core') }}</div>
                 {% endif %}
             </div>
             {% if module.id is not null %}
-                {% set checked = condition == 'on' or condition == 'paused' %}
+                {% set checked = condition == 'on' or condition == 'paused' or back %}
                 {% set blocked = (not checked and (module.blockedBy is not empty or condition == 'missing')) or (checked and module.neededBy is not empty) %}
                 <form method="post" class="col-auto d-flex align-items-center gap-2" action="{{ path(checked ? 'core_module_disable' : 'core_module_enable', {id: module.id}) }}" data-enable="{{ path('core_module_enable', {id: module.id}) }}" data-disable="{{ path('core_module_disable', {id: module.id}) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('module-switch-' ~ module.id) }}">
-                    {% if module.waiting %}
-                        <twig:Core:Button type="submit" variant="primary" formaction="{{ path('core_module_enable', {id: module.id}) }}">{{ 'module.take_over'|trans({}, 'core') }}</twig:Core:Button>
+                    {% if module.waiting and module.blockedBy is empty %}
+                        <twig:Core:Button type="submit" variant="secondary" formaction="{{ path('core_module_enable', {id: module.id}) }}">{{ 'module.take_over'|trans({}, 'core') }}</twig:Core:Button>
                     {% endif %}
                     <label class="form-check form-switch form-check-single m-0"><input class="form-check-input" type="checkbox" aria-label="{{ 'module.switch'|trans({'%name%': module.name}, 'core') }}"{{ checked ? ' checked' }}{{ blocked ? ' disabled' }}></label>
                     {% if not blocked %}
@@ -54,11 +57,17 @@
                     {% endif %}
                 </form>
                 {% if module.waiting %}
-                    <div class="col-12"><div class="text-warning small">{{ 'module.waiting'|trans({}, 'core') }}</div></div>
+                    <div class="col-12"><div class="text-warning small">{{ (back ? 'module.back' : 'module.waiting')|trans({}, 'core') }}</div></div>
                 {% endif %}
             {% endif %}
             {% if module.message is not null %}
-                <div class="col-12"><twig:Core:Alert type="danger" class="mb-0">{{ module.message }}</twig:Core:Alert></div>
+                <div class="col-12">
+                    {% if module.id is null %}
+                        <div class="text-secondary small">{{ module.message }}</div>
+                    {% else %}
+                        <twig:Core:Alert type="danger" class="mb-0"><h4 class="alert-heading">{{ 'module.fault_title'|trans({}, 'core') }}</h4><div class="alert-description">{{ module.message }}</div><div class="alert-description mt-1">{{ 'module.fault_text'|trans({}, 'core') }}</div></twig:Core:Alert>
+                    {% endif %}
+                </div>
             {% endif %}
         </div>
     </div>
