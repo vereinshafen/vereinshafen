@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Members\Field\Field;
 
 #[Autoconfigure(public: true)]
@@ -14,6 +15,8 @@ final class MemberService
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly EventDispatcherInterface $dispatcher,
+        private readonly MailService $mails,
+        private readonly MemberRepository $members,
     ) {
     }
 
@@ -37,8 +40,14 @@ final class MemberService
     public function delete(Member $member): void
     {
         $id = (int) $member->getId();
-        $this->entityManager->remove($member);
-        $this->entityManager->flush();
+        $email = $member->getEmail();
+        $this->entityManager->wrapInTransaction(function () use ($member, $email): void {
+            $this->entityManager->remove($member);
+            $this->entityManager->flush();
+            if ($email !== null && trim($email) !== '') {
+                $this->mails->forgetAddress($email, $this->members->namesWithAddress($email));
+            }
+        });
         $this->dispatcher->dispatch(new MemberDeleted($id));
     }
 

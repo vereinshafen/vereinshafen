@@ -8,13 +8,14 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Vereinshafen\Core\Mail\MailMessage;
+use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Mail\MailState;
 
 /** Keeps the states of the recipients and of the mailings in line with the outbox. */
 #[Autoconfigure(public: true)]
 final readonly class MailingTracker
 {
-    public function __construct(private EntityManagerInterface $entities)
+    public function __construct(private EntityManagerInterface $entities, private MailService $mails)
     {
     }
 
@@ -37,11 +38,35 @@ final readonly class MailingTracker
         $this->finishMailings();
     }
 
-    /** Removes name and address of recipients whose member is gone. */
+    /**
+     * For recipients whose member is gone: their mails are deleted, also those to an earlier address, name and address go.
+     * Every queued recipient whose mail no longer exists counts as failed. Idempotent.
+     */
     public function clearDeleted(): void
     {
-        $this->entities->createQuery('UPDATE ' . Recipient::class . ' r SET r.name = NULL, r.email = NULL WHERE r.member IS NULL AND (r.name IS NOT NULL OR r.email IS NOT NULL)')
-            ->execute();
+        /** @var list<array{id: int, mailMessageId: int|null}> $rows */
+        $rows = $this->entities->createQuery('SELECT r.id, r.mailMessageId FROM ' . Recipient::class . ' r WHERE r.member IS NULL AND (r.mailMessageId IS NOT NULL OR r.name IS NOT NULL OR r.email IS NOT NULL)')->getArrayResult();
+        foreach (array_chunk($rows, 500) as $chunk) {
+            $this->entities->wrapInTransaction(function () use ($chunk): void {
+                $ids = array_map(static fn(array $row): int => (int) $row['id'], $chunk);
+                $mailIds = [];
+                foreach ($chunk as $row) {
+                    if ($row['mailMessageId'] !== null) {
+                        $mailIds[] = (int) $row['mailMessageId'];
+                    }
+                }
+                $this->mails->forget($mailIds);
+                $this->entities->createQuery('UPDATE ' . Recipient::class . ' r SET r.state = :failed WHERE r.id IN (:ids) AND r.state = :queued AND r.mailMessageId IS NOT NULL AND NOT EXISTS (SELECT m.id FROM ' . MailMessage::class . ' m WHERE m.id = r.mailMessageId)')
+                    ->setParameter('failed', RecipientState::Failed)
+                    ->setParameter('queued', RecipientState::Queued)
+                    ->setParameter('ids', $ids)
+                    ->execute();
+                $this->entities->createQuery('UPDATE ' . Recipient::class . ' r SET r.name = NULL, r.email = NULL, r.mailMessageId = NULL WHERE r.id IN (:ids)')
+                    ->setParameter('ids', $ids)
+                    ->execute();
+            });
+        }
+        $this->finishMailings();
     }
 
     /** Everything the events may have missed: outbox states, stuck mails, finished mailings, clearDeleted(). */
