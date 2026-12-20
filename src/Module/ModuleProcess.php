@@ -140,7 +140,7 @@ final class ModuleProcess
     private function message(Process $process): string
     {
         $error = trim($process->getErrorOutput());
-        if ($process->getExitCode() === 1 && preg_match('/^\[(?:boot|container|warmup|controllers|mapping|templates|prefix|describe|migrate|assets)\] /m', $error, $match, PREG_OFFSET_CAPTURE) === 1) {
+        if ($process->getExitCode() === 1 && preg_match('/^\[(?:boot|container|warmup|controllers|mapping|templates|prefix|mail|describe|migrate|assets)\] /m', $error, $match, PREG_OFFSET_CAPTURE) === 1) {
             // Lines of the logger may follow the message.
             $text = (string) preg_replace('/\n\[(?:debug|info|notice|warning|error|critical)\] .*/s', '', substr($error, $match[0][1]));
 

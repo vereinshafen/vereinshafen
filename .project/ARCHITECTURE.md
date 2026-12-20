@@ -28,7 +28,8 @@ a command that cron calls every minute.
   `composer.json` of type `vereinshafen-module`.
 - **Tables.** Every table name is `<owner id>__<name>`, with two
   underscores: `core__...` for the core, `<module id>__...` for a module;
-  names of indexes and keys contain the table name. A module declares its tables as
+  names of indexes and keys contain the table name, except the index of
+  `core__messenger_messages`, whose name Symfony's transport determines (E30). A module declares its tables as
   Doctrine entities in its own bundle. A foreign key from an own table to a
   table of the core or of a required module is allowed; nothing else may
   touch a foreign table; a database view in the own prefix may read
@@ -175,7 +176,8 @@ a command that cron calls every minute.
     fails, the module is marked faulty with the message and stays off
     (MOD-05).
     The trial builds the container and routes, checks the mappings and
-    the syntax of the module's templates; an error that only shows when a
+    the syntax of the module's templates, and refuses mail templates with
+    a foreign key, a missing file or an undeclared placeholder; an error that only shows when a
     page runs is not found by it, safe mode is the way out then.
     `disable` refuses while an enabled module requires it.
   - Server commands: `vereinshafen:module:list`,
@@ -183,9 +185,11 @@ a command that cron calls every minute.
     (the `vereinshafen:module:*` commands start the application without
     any module and work on `modules.json` alone, the way out when a
     module crashes the application), `vereinshafen:update` (schema step for the core and
-    every installed module, assets; run by the container at every start
+    every installed module, assets; run by the `app` container at every start
     and by hand after an update on bare metal). The environment variable
     `VEREINSHAFEN_SAFE_MODE=1` starts without any module.
+  - `vereinshafen:update` runs the core step under the lock of `modules.json`,
+    so two updates at the same time do not collide.
   - Schema step, `MigrationRunner::migrate(owner)`: runs the pending
     Doctrine Migrations of one owner (the core or a module). The
     migrations of an owner are the classes in `migrations/` of its
@@ -251,12 +255,16 @@ a command that cron calls every minute.
     `VEREINSHAFEN_DATA_DIR` (default `var/data`), `TRUSTED_PROXIES`
     (optional), `VEREINSHAFEN_SAFE_MODE` (optional). The start checks them
     and stops with a message naming the variable (OPS-03).
-  - `Settings`: `get(string $key, mixed $default)`, `set(key, value)`,
+  - `Settings`: `get(string $key, mixed $default)`, `set(key,
+    value, bool $secret = false)`; `get()` throws
+    `SecretUnreadableException` for an unreadable secret;
     table `core__setting(name, value, secret bool)`; `name` is the key of
     the setting (`key` is a reserved word in MariaDB) and `value` holds
     JSON in a text column. Values marked
     secret (the SMTP password) are encrypted with a key derived from
-    `APP_SECRET` (libsodium secretbox).
+    `APP_SECRET` (libsodium secretbox). A secret that cannot be opened any
+    more (changed `APP_SECRET`) is reported as unreadable and has to be
+    entered again.
 - Depends on: kernel.
 
 ### Core: mail
@@ -266,7 +274,9 @@ a command that cron calls every minute.
   - SMTP settings are stored settings (`mail.host`, `mail.port`,
     `mail.encryption`, `mail.user`, `mail.password`, `mail.from_address`,
     `mail.from_name`).
-  - `MailTemplateDefinition(key, subjectFile, bodyFile, placeholders)`;
+  - `MailTemplateDefinition(key, labelKey, subjectFile, bodyFile,
+    placeholders)`; the key starts with the module id and a dot, the files
+    are absolute paths. Mail templates must not link assets of modules (E34);
     the administrator's edited version is in
     `core__mail_template(key, subject, body)`. Placeholders are written
     `{{name}}` and replaced as plain text; a template contains no logic.
@@ -279,8 +289,12 @@ a command that cron calls every minute.
     A row is sent at most once: the handler sets it to `sending` in a
     committed step before it talks to the server. A row that stays in
     `sending` because the process died is listed with the failed ones;
-    `retry(int $id)` queues a failed or stuck one again.
-  - Event `MailStateChanged(id, reference, state)`.
+    `retry(int $id)` queues a failed or stuck one again, `retryFailed():
+    int` all failed ones of every owner, not the stuck ones. A row counts as
+    stuck after 10 minutes; a failed mail is not retried automatically. The
+    test mail is delivered in the request through the same outbox.
+  - Event `MailStateChanged(id, reference, state)`, dispatched for queued
+    (by a retry), sent and failed.
 - Depends on: settings, background work.
 
 ### Core: background work
@@ -291,13 +305,21 @@ a command that cron calls every minute.
     `core__messenger_messages`, created by a migration of the core,
     part of the backup) and a failure
     transport; modules dispatch their own message classes on the
-    default bus.
+    default bus and mark them with `#[AsMessage('async')]`. Both
+    transports (`async`, `failed`) share the table, separated by
+    `queue_name`. A message whose worker was killed is handled again after
+    10 minutes, so a handler may run twice and must tolerate it. Messages
+    of a module that does not run stay in the queue and are handled once
+    it runs again (E32).
   - `ScheduledTaskInterface`: `key(): string`, `isDue(DateTimeImmutable
     $now, ?DateTimeImmutable $lastRun): bool`, `run(): void`; last runs in
-    `core__task_run(key, last_run_at)`.
-  - `vereinshafen:cron`: takes a file lock (a second call ends at once),
+    `core__task_run(key, last_run_at)`. The key starts with the module id
+    and a dot; both times passed to `isDue()` are UTC.
+  - `vereinshafen:cron`: takes a file lock in `<data dir>/locks/`
+    (a second call ends at once),
     runs the due tasks, then processes queued messages until the queue is
-    empty, for at most 50 seconds.
+    empty. The messages get what the tasks leave of 50 seconds, at least
+    one second; a task is never interrupted, so it has to stay short.
     Cron calls it every minute; in Docker a second service of the same
     image does. Nothing is lost by a restart because every message stays
     in the database until it is handled (OPS-07).
@@ -344,8 +366,9 @@ a command that cron calls every minute.
     disabled, type, href), `Core:Card` (title, block footer),
     `Core:PageHeader` (title, subtitle, block actions), `Core:FormRow`
     (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
-    block content), `Core:Badge` (color, block content) and `Core:Date` (value, a time in
-    UTC); icons are read with
+    block content), `Core:Badge` (color, block content), `Core:ConfirmDialog` (id, title,
+    text, confirm, action, token) and `Core:Date` (value, a time in UTC);
+    icons are read with
     `source('@Icons/<name>.svg')` from `assets/tabler/icons/`.
   - `MenuContributorInterface::items(): iterable<MenuItem>` with
     `MenuItem(labelKey, domain, route, icon, section, order, right)`; an
@@ -538,12 +561,14 @@ a command that cron calls every minute.
     container (after an image update, and the `cron` service as well)
     has it without an installation step and without internet access
     (MOD-10); the start runs `vereinshafen:update`, which takes it in.
-    The image contains no Composer.
+    The image contains no Composer. `cron` waits for a healthy `app`, calls
+    `vereinshafen:cron` at every full minute and does not run the update.
     The image is `dunglas/frankenphp` pinned to its PHP 8.5 tag with the
-    extensions `pdo_pgsql`, `pdo_mysql`, `intl`, `zip`, `bcmath`, `gd`
+    extensions `pdo_pgsql`, `pdo_mysql`, `intl`, `zip`, `bcmath`, `gd`,
+    `pcntl` (a stop lets the current message finish)
     and `PHP_BINARY` set to the command line PHP. Without Docker the
     same extensions, `mbstring`, `dom`, `sodium` and the function
-    `proc_open` are required.
+    `proc_open` are required; `pcntl` is optional.
   - Release archive: the application with `vendor/` and compiled assets,
     for installation without Docker.
   - `docs/` is a VitePress site with the three guides of SPEC.md.

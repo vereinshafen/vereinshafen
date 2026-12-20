@@ -11,6 +11,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 use Vereinshafen\Core\Module\ModuleCache;
+use Vereinshafen\Core\Module\ModuleStateFile;
 use Vereinshafen\Core\Module\ModuleUpdater;
 
 #[AsCommand(name: 'vereinshafen:update', description: 'Runs the schema step of the core and updates the modules and compiles the assets (production)')]
@@ -19,6 +20,7 @@ final class UpdateCommand extends Command
     public function __construct(
         private readonly MigrationRunner $runner,
         private readonly ModuleUpdater $modules,
+        private readonly ModuleStateFile $stateFile,
         private readonly ModuleCache $cache,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
@@ -35,7 +37,8 @@ final class UpdateCommand extends Command
         $io = new SymfonyStyle($input, $output);
 
         // Only a step of the core stops the update; a module that fails is marked faulty.
-        $versions = $this->runner->migrate('core');
+        // Under the lock of the module state: a second update at the same moment would collide; released before the modules take it.
+        $versions = $this->stateFile->exclusive(fn(): array => $this->runner->migrate('core'));
         $io->writeln($versions === [] ? 'Core schema is up to date.' : 'Core migrations run: ' . implode(', ', $versions));
 
         foreach ($this->modules->update() as $line) {

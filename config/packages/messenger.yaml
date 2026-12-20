@@ -1,0 +1,22 @@
+framework:
+    messenger:
+        failure_transport: failed
+        transports:
+            async:
+                dsn: 'doctrine://default'
+                serializer: Vereinshafen\Core\Background\ParkingSerializer
+                options:
+                    table_name: core__messenger_messages
+                    queue_name: async
+                    auto_setup: false
+                    redeliver_timeout: 600
+                    use_notify: false
+            failed:
+                dsn: 'doctrine://default'
+                serializer: Vereinshafen\Core\Background\ParkingSerializer
+                options:
+                    table_name: core__messenger_messages
+                    queue_name: failed
+                    auto_setup: false
+                    redeliver_timeout: 600
+                    use_notify: false

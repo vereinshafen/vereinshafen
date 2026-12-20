@@ -1,0 +1,20 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ template.labelKey|trans({}, template.domain) }}{% endblock %}
+{% block actions %}<twig:Core:Button href="{{ path('core_mail_template_index') }}" variant="secondary">{{ 'mail.back'|trans({}, 'core') }}</twig:Core:Button>{% endblock %}
+{% block content %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:Card>
+        <twig:Core:FormRow :field="form.subject" />
+        <twig:Core:FormRow :field="form.body" :help="template.placeholders ? 'mail.template.placeholders'|trans({'%list%': template.placeholders|map(p => '{{' ~ p ~ '}}')|join(', ')}, 'core') : 'mail.template.no_placeholders'|trans({}, 'core')" />
+        {{ form_rest(form) }}
+        <twig:block name="footer">
+            <twig:Core:Button type="submit">{{ 'mail.template.submit'|trans({}, 'core') }}</twig:Core:Button>
+            <twig:Core:Button variant="link" href="{{ path('core_mail_template_index') }}">{{ 'mail.template.cancel'|trans({}, 'core') }}</twig:Core:Button>
+        </twig:block>
+    </twig:Core:Card>
+{{ form_end(form, {render_rest: false}) }}
+{% if template.edited %}
+    <twig:Core:Button class="mt-4" variant="secondary" data-bs-toggle="modal" data-bs-target="#reset-template">{{ 'mail.template.reset'|trans({}, 'core') }}</twig:Core:Button>
+    <twig:Core:ConfirmDialog id="reset-template" :title="'mail.template.reset'|trans({}, 'core')" :text="'mail.template.reset_text'|trans({}, 'core')" :confirm="'mail.template.reset'|trans({}, 'core')" :action="path('core_mail_template_reset', {key: template.key})" :token="csrf_token('mail-template-reset-' ~ template.key)" />
+{% endif %}
+{% endblock %}

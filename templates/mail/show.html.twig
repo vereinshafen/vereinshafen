@@ -1,0 +1,19 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ mail.subject }}{% endblock %}
+{% block actions %}<twig:Core:Button href="{{ path('core_mail_index') }}" variant="secondary">{{ 'mail.back'|trans({}, 'core') }}</twig:Core:Button>{% endblock %}
+{% block content %}
+{% if mail.stuck %}
+<twig:Core:Alert type="warning">{{ 'mail.stuck_hint'|trans({}, 'core') }}</twig:Core:Alert>
+{% endif %}
+<div class="card"><div class="card-body">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">{{ 'mail.recipient'|trans({}, 'core') }}</dt><dd class="col-sm-9">{{ mail.recipient }}</dd>
+        <dt class="col-sm-3">{{ 'mail.state'|trans({}, 'core') }}</dt><dd class="col-sm-9">{{ include('mail/_state.html.twig', {row: mail}) }}</dd>
+        <dt class="col-sm-3">{{ 'mail.created'|trans({}, 'core') }}</dt><dd class="col-sm-9"><twig:Core:Date :value="mail.createdAt" /></dd>
+        {% if mail.sentAt %}<dt class="col-sm-3">{{ 'mail.sent_at'|trans({}, 'core') }}</dt><dd class="col-sm-9"><twig:Core:Date :value="mail.sentAt" /></dd>{% endif %}
+        <dt class="col-sm-3">{{ 'mail.attempts'|trans({}, 'core') }}</dt><dd class="col-sm-9">{{ mail.attempts }}</dd>
+        {% if mail.error %}<dt class="col-sm-3">{{ 'mail.reason'|trans({}, 'core') }}</dt><dd class="col-sm-9">{{ mail.error }}</dd>{% endif %}
+        <dt class="col-sm-3">{{ 'mail.body'|trans({}, 'core') }}</dt><dd class="col-sm-9" style="white-space: pre-wrap">{{ mail.body }}</dd>
+    </dl>
+</div></div>
+{% endblock %}

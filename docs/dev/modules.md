@@ -64,6 +64,7 @@ final class ExampleModule implements ModuleInterface
     public function requires(): array { return []; }                  // Ids, die laufen müssen
     public function optional(): array { return []; }                  // Ids, die vor diesem geladen werden, wenn sie laufen
     public function rights(): array { return [new Right(self::USE, 'right.use', false)]; }
+    public function mailTemplates(): array { return []; }              // siehe „Mail-Vorlagen“
 }
 ```
 
@@ -221,6 +222,99 @@ Asset-Namensraum der Id; Stimulus-Controller gehören nach
 `assets/controllers/<id mit Bindestrichen>/`. Beim Einschalten kompiliert
 Vereinshafen die Assets im Produktivbetrieb; ein fehlgeschlagenes Kompilieren
 lässt die früheren Dateien stehen.
+
+## Mail-Vorlagen
+
+Ein Modul, das Mails verschickt, liefert deren Texte als Vorlagen mit.
+`mailTemplates()` ist Pflicht und gibt eine Liste von
+`Mail\MailTemplateDefinition` zurück (leer, wenn das Modul keine hat):
+
+```php
+public function mailTemplates(): array
+{
+    $mail = dirname(__DIR__) . '/mail';
+
+    return [new MailTemplateDefinition('events.invitation', 'mail.invitation',
+        $mail . '/invitation.subject.txt', $mail . '/invitation.body.txt', ['name'])];
+}
+```
+
+Die Argumente: der Schlüssel `<Modul-Id>.<Name>` (höchstens 190 Zeichen), der
+Übersetzungsschlüssel des Namens in der Domäne des Moduls, die absoluten
+Pfade der Betreff- und der Textdatei (UTF-8) und die Platzhalter. Ein
+Platzhalter ist `[a-z][a-z0-9_]*` und steht als `{{name}}` im Text. Die
+Startprüfung lehnt ein Modul ab, dessen Schlüssel nicht mit seiner Id
+beginnt, dessen Datei fehlt oder dessen Text einen nicht deklarierten
+Platzhalter enthält. Die Administration ändert die Texte unter „System >
+Mail > Mail-Vorlagen“; ein geänderter Text hat Vorrang vor der Datei und
+verschwindet nicht mit dem Modul.
+
+## Mail senden
+
+`Mail\MailService` (öffentlicher Dienst) legt jede Mail im Postausgang ab; die
+Hintergrundarbeit sendet sie. Der Aufruf kehrt sofort zurück und liefert die
+Id der Mail:
+
+```php
+$id = $this->mails->sendTemplate('events.invitation', new MailAddress('anna@example.org'), ['name' => 'Anna'], reference: 'invitation:42');
+$id = $this->mails->send(new MailAddress('anna@example.org'), 'Betreff', 'Text');
+```
+
+`sendTemplate` braucht für jeden deklarierten Platzhalter einen Wert; der Wert
+wird unverändert eingesetzt. Die optionale `reference` ist eine freie
+Zeichenfolge, mit der das Modul seine Mail wiederfindet. `retry($id)` und
+`retryFailed()` reihen fehlgeschlagene Mails neu ein. Der Dienst schreibt in
+einer eigenen Transaktion und flusht nichts vom Aufrufer.
+
+Wechselt eine Mail ihren Status (erneut eingereiht, gesendet, fehlgeschlagen),
+löst der Kern das Ereignis `Mail\MailStateChanged` aus (`id`, `reference`,
+`state`). Ein Listener, der eine Ausnahme wirft, wird protokolliert und ändert
+nichts. Setze in einer Mail keine Links auf die Assets eines Moduls; ein
+ausgeschaltetes Modul liefert sie nicht mehr aus.
+
+## Nachrichten im Hintergrund
+
+Arbeit, die nicht in der Anfrage laufen soll, ist eine Symfony-Messenger-Nachricht
+mit einem Handler. Die Nachrichtenklasse trägt `#[AsMessage('async')]`:
+
+```php
+#[AsMessage('async')]
+final readonly class SendInvitation { public function __construct(public int $id) {} }
+```
+
+Der Befehl `vereinshafen:cron` arbeitet die Warteschlange ab. Zwei Folgen:
+
+- Eine Nachricht kann zweimal bearbeitet werden (zum Beispiel nach einem
+  harten Abbruch des Laufs); der Handler muss das vertragen. Der Kern prüft
+  das bei Mails mit einem bedingten Update.
+- Läuft das Modul nicht, bleibt die Nachricht in der Warteschlange und wird
+  nach dem Einschalten bearbeitet, meist innerhalb von zehn Minuten; bis
+  dahin steht eine Warnung im Log.
+
+## Geplante Aufgaben
+
+Eine wiederkehrende Aufgabe implementiert `Background\ScheduledTaskInterface`
+(das Tag setzt die Autokonfiguration):
+
+```php
+final class CleanupTask implements ScheduledTaskInterface
+{
+    public function key(): string { return 'events.cleanup'; }      // beginnt mit der Modul-Id und einem Punkt
+    public function isDue(DateTimeImmutable $now, ?DateTimeImmutable $lastRun): bool
+    {
+        return $lastRun === null || $lastRun < $now->modify('-1 day');   // beide Zeiten in UTC
+    }
+    public function run(): void { /* ... */ }
+}
+```
+
+`vereinshafen:cron` fragt jede Minute alle Aufgaben in der Reihenfolge ihrer
+Schlüssel, ob sie fällig sind. Der Kern merkt sich das Ende jedes Laufs, auch
+eines fehlgeschlagenen; eine Ausnahme wird protokolliert und hält die
+anderen Aufgaben nicht auf. Ein Lauf, der abgebrochen wurde, zählt nicht und
+beginnt von vorn. Eine Aufgabe läuft höchstens einmal pro Minute und wird nicht
+unterbrochen. Halte sie kurz: Solange sie läuft, warten alle Mails und
+Nachrichten. Für längere Arbeit schickt sie besser eigene Nachrichten ab.
 
 ## Befehle, Übersetzungen, Texte
 

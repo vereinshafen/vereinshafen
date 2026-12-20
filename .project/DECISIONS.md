@@ -31,6 +31,206 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Every mail leaves through the outbox, the test mail too
+
+- Type: decision
+- Phase: phase 04
+- What: The test mail is written to the outbox like any other and sent in the request; its queue message then does nothing.
+- Why: One path for all mails.
+- Cost of change: low
+
+## 2026-12-20 A mail template has a name for the interface
+
+- Type: decision
+- Phase: phase 04
+- What: `MailTemplateDefinition` gets a fifth value `labelKey`.
+- Why: The template list needs a readable name.
+- Cost of change: medium
+
+## 2026-12-20 The start check refuses broken mail templates
+
+- Type: decision
+- Phase: phase 04
+- What: A module whose template has a foreign key, a missing file or an undeclared placeholder does not start.
+- Why: The fault shows when switching on, not when a mail is sent.
+- Cost of change: low
+
+## 2026-12-20 The cron service does not run the update
+
+- Type: decision
+- Phase: phase 04
+- What: `cron` waits for a healthy `app`, and the core step of `vereinshafen:update` takes the lock of `modules.json`.
+- Why: Two updates at the same moment collide (E33, E34).
+- Cost of change: low
+
+## 2026-12-20 The image contains pcntl
+
+- Type: decision
+- Phase: phase 04
+- What: The extension is added to the image and stays optional without Docker.
+- Why: A stop lets the running message finish (E34).
+- Cost of change: low
+
+## 2026-12-20 The index of the queue table keeps Doctrine's name
+
+- Type: decision
+- Phase: phase 04
+- What: The index of `core__messenger_messages` is the one exception from the naming of indexes.
+- Why: With another name every schema comparison reports a rename (E30).
+- Cost of change: low
+
+## 2026-12-20 No new environment variables for mail and queue
+
+- Type: decision
+- Phase: phase 04
+- What: The transports are fixed in the configuration, and `framework.lock` stays off so the login throttling is unchanged.
+- Why: The recipe configuration breaks the login where a variable is missing (E29).
+- Cost of change: low
+
+## 2026-12-20 Two tables keep a column named key
+
+- Type: decision
+- Phase: phase 04
+- What: `core__mail_template` and `core__task_run` use `key`, as ARCHITECTURE.md names it, and quote it.
+- Why: The document settles it; Q1 concerned the settings table only.
+- Cost of change: high
+
+## 2026-12-20 The example module gets mail template and task in phase 06
+
+- Type: decision
+- Phase: phase 04
+- What: They follow with MOD-07.
+- Why: The success criteria of phase 06 name them.
+- Cost of change: low
+
+## 2026-12-20 A failed mail is not retried automatically
+
+- Type: assumption
+- Phase: phase 04
+- What: A mail that could not be sent is listed as failed with its reason until the administrator sends it again.
+- Why: An automatic retry could deliver twice and would hide wrong settings.
+- Cost of change: low
+
+## 2026-12-20 Failed mails are sent again one by one or all at once
+
+- Type: assumption
+- Phase: phase 04
+- What: The list of failed mails has a button per mail and one for all.
+- Why: After a wrong setting usually all of them are affected.
+- Cost of change: low
+
+## 2026-12-20 A cut-off mail counts as unclear after 10 minutes
+
+- Type: assumption
+- Phase: phase 04
+- What: A mail whose sending was cut off is shown as "unklar" after 10 minutes with the note that it may have arrived, and is sent again only on request and one by one.
+- Why: Nobody gets a mail twice unnoticed.
+- Cost of change: low
+
+## 2026-12-20 The test mail is sent at once
+
+- Type: assumption
+- Phase: phase 04
+- What: The test mail leaves during the click and the page says whether it was sent or why not; all other mails leave with the next cron run.
+- Why: A wrong setting has to show where it was entered.
+- Cost of change: low
+
+## 2026-12-20 The test mail has a template of its own
+
+- Type: assumption
+- Phase: phase 04
+- What: It uses an editable template and goes to the administrator's address unless another one is entered.
+- Why: It also shows that templates work.
+- Cost of change: low
+
+## 2026-12-20 Mails without usable settings are listed as failed
+
+- Type: assumption
+- Phase: phase 04
+- What: Without mail settings, or with a stored password that cannot be read, a mail is listed as failed with that reason and can be sent again later.
+- Why: No mail is lost and the reason is visible.
+- Cost of change: low
+
+## 2026-12-20 Three kinds of encryption for the mail server
+
+- Type: assumption
+- Phase: phase 04
+- What: None, STARTTLS (default) or TLS; if the chosen one is not possible, nothing is sent.
+- Why: Falling back silently would send the password in the clear.
+- Cost of change: low
+
+## 2026-12-20 The certificate of the mail server is always checked
+
+- Type: assumption
+- Phase: phase 04
+- What: A server with a self-signed certificate does not work with encryption.
+- Why: An unchecked certificate protects nothing.
+- Cost of change: low
+
+## 2026-12-20 The SMTP password is never shown
+
+- Type: assumption
+- Phase: phase 04
+- What: An empty field keeps the stored password, and removing the user name deletes it.
+- Why: The password cannot be read off the page.
+- Cost of change: low
+
+## 2026-12-20 A changed APP_SECRET makes the SMTP password unreadable
+
+- Type: assumption
+- Phase: phase 04
+- What: After a change of `APP_SECRET` the SMTP password has to be entered again.
+- Why: It is encrypted with a key derived from it, as ARCHITECTURE.md says.
+- Cost of change: medium
+
+## 2026-12-20 One menu entry for mail
+
+- Type: assumption
+- Phase: phase 04
+- What: "Mail" under "System" opens the list of all mails, newest first, with the ways to the failed mails, the settings and the templates, for the administrator only.
+- Why: Keeps the menu short.
+- Cost of change: low
+
+## 2026-12-20 Sent mails are kept
+
+- Type: assumption
+- Phase: phase 04
+- What: Sent mails stay in the list with recipient and text; nothing is deleted automatically.
+- Why: The requirements name no time limit.
+- Cost of change: low
+
+## 2026-12-20 Placeholders of a template are checked when saving
+
+- Type: assumption
+- Phase: phase 04
+- What: A template lists its placeholders, a text with an unknown one cannot be saved, and an edited template can be set back to the original.
+- Why: A typing error would otherwise reach the recipients.
+- Cost of change: low
+
+## 2026-12-20 Templates of a switched-off module are hidden
+
+- Type: assumption
+- Phase: phase 04
+- What: They are not shown, and the edited texts are back when the module is switched on again.
+- Why: Same as the data of a module.
+- Cost of change: low
+
+## 2026-12-20 Reasons of the mail server keep its wording
+
+- Type: assumption
+- Phase: phase 04
+- What: They appear as the server sends them, mostly in English.
+- Why: Translating them would lose what a search or the provider needs.
+- Cost of change: low
+
+## 2026-12-20 Background work of a switched-off module waits
+
+- Type: assumption
+- Phase: phase 04
+- What: It stays in the queue and continues after the module is switched on, usually within ten minutes.
+- Why: By default Messenger would drop it (E32).
+- Cost of change: low
+
 ## 2026-12-20 A failed switch leaves a set that is ready
 
 - Type: decision

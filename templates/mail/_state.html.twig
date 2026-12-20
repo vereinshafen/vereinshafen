@@ -1,0 +1,6 @@
+{% if row.stuck %}
+<twig:Core:Badge color="warning">{{ 'mail.unclear'|trans({}, 'core') }}</twig:Core:Badge>
+{% else %}
+{% set color = {queued: 'secondary', sending: 'info', sent: 'success', failed: 'danger'}[row.state.value] %}
+<twig:Core:Badge color="{{ color }}">{{ ('mail.states.' ~ row.state.value)|trans({}, 'core') }}</twig:Core:Badge>
+{% endif %}

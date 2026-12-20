@@ -60,6 +60,56 @@ laufenden Moduls geändert, steht „Der Ordner wurde geändert.“ in der Zeile
 „Übernehmen“ nimmt die neue Version in Betrieb. Braucht ein Modul ein
 anderes, sagt die Seite, welches du zuerst einschalten musst.
 
+## Mail
+
+Unter „System“ öffnet „Mail“ die Liste aller Mails, die Vereinshafen
+verschickt hat oder noch verschicken wird, die neueste zuerst (nur für die
+Administration). Jede Zeile zeigt Empfänger, Betreff, Status und Zeitpunkt;
+ein Klick öffnet die Mail mit ihrem Text. Der Status ist „wartet“, „wird
+gesendet“, „gesendet“ oder „fehlgeschlagen“. Mails werden nicht automatisch
+gelöscht. Gesendet werden sie mit dem nächsten Durchlauf der Hintergrundarbeit,
+also meist innerhalb einer Minute.
+
+### Mail-Einstellungen
+
+Damit Mails den Server verlassen, trägst du unter „Mail“ > „Mail-Einstellungen“
+Server, Port, Verschlüsselung (keine, STARTTLS oder TLS), Benutzername,
+Passwort sowie Absenderadresse und Absendername ein und klickst auf
+„Speichern“. Lässt du das Passwortfeld leer, bleibt das gespeicherte
+Passwort; entfernst du den Benutzernamen, wird auch das Passwort gelöscht.
+Ist das Passwort nicht mehr lesbar (nach einer Änderung von `APP_SECRET`, siehe
+Betriebshandbuch), gib es neu ein.
+
+Darunter sendest du mit „Testmail senden“ eine Mail an eine Adresse
+(vorbelegt mit der der Administration). Sie geht sofort hinaus, und die Seite
+sagt, ob sie gesendet wurde oder warum nicht. Fehlen die Einstellungen,
+bleibt die Testmail aus.
+
+### Fehlgeschlagene Mails
+
+Gibt es fehlgeschlagene Mails, zeigt die Liste oben einen Hinweis, der zur
+Liste „Fehlgeschlagene Mails“ führt. Dort steht der Grund, meist die Meldung
+des Mail-Servers auf Englisch. Beheben kannst du die Ursache in den
+Einstellungen; danach sendet „Erneut senden“ eine Mail noch einmal und „Alle
+erneut senden“ alle auf einmal. Beides geht mit dem nächsten Durchlauf hinaus.
+
+War der Versand unterbrochen, steht eine Mail nach 10 Minuten als „unklar“
+in der Liste, mit dem Hinweis, dass sie möglicherweise angekommen ist. Sie
+wird nur auf Wunsch und einzeln erneut gesendet.
+
+### Vorlagen
+
+„Mail-Vorlagen“ zeigt die Texte, die Vereinshafen und seine Module
+verschicken, mit dem Namen und dem Modul, zu dem sie gehören. Ein Klick auf
+den Namen öffnet die Vorlage: Betreff und Text lassen sich ändern. Die
+Platzhalter der Vorlage stehen unter dem Textfeld, in doppelten geschweiften
+Klammern, zum Beispiel `{{club_name}}`. Ein Text mit einem unbekannten
+Platzhalter lässt sich nicht speichern; die Seite nennt ihn. Eine geänderte
+Vorlage steht als „angepasst“ in der Liste. „Zurücksetzen“ fragt nach und
+stellt danach den mitgelieferten Text wieder her. Schaltest du ein Modul
+aus, verschwinden seine Vorlagen aus der Liste; deine Änderungen sind wieder
+da, sobald du es einschaltest.
+
 ## Abmelden
 
 Öffne das Kontomenü („Kontomenü öffnen“) und wähle „Abmelden“. Nach zwei

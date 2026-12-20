@@ -18,6 +18,10 @@ final class ExtensionPoints
             'slots' => 'Slots',
             'form-extensions' => 'Formularerweiterungen',
             'module-styles' => 'Stylesheets von Modulen',
+            'mail-templates' => 'Mail-Vorlagen',
+            'mail-sending' => 'Mail senden',
+            'messages' => 'Nachrichten im Hintergrund',
+            'scheduled-tasks' => 'Geplante Aufgaben',
         ];
     }
 }

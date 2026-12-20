@@ -49,4 +49,9 @@ final class ExampleModule implements ModuleInterface
     {
         return [new Right(self::USE, 'right.use', false)];
     }
+
+    public function mailTemplates(): array
+    {
+        return [];
+    }
 }

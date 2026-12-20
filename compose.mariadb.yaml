@@ -4,6 +4,10 @@ services:
     environment:
       DATABASE_URL: mysql://vereinshafen:vereinshafen@db:3306/vereinshafen?serverVersion=12.3.0-MariaDB&charset=utf8mb4
 
+  cron:
+    environment:
+      DATABASE_URL: mysql://vereinshafen:vereinshafen@db:3306/vereinshafen?serverVersion=12.3.0-MariaDB&charset=utf8mb4
+
   db:
     image: mariadb:12.3
     environment:
