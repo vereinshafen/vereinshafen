@@ -12,6 +12,7 @@ final readonly class ModuleStatus
      * @param list<string> $requires  names of the required modules
      * @param list<string> $blockedBy names of the modules to switch on first
      * @param list<string> $neededBy  names of the modules to switch off first
+     * @param bool         $waiting   the module is on and its folder changed or came back: switching on takes it over
      */
     public function __construct(
         public ?string $id,
@@ -25,6 +26,7 @@ final readonly class ModuleStatus
         public array $requires,
         public array $blockedBy,
         public array $neededBy,
+        public bool $waiting = false,
     ) {
     }
 }

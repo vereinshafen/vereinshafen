@@ -3,11 +3,14 @@
 namespace Vereinshafen\Core\Module;
 
 use RuntimeException;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Throwable;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Schema\MigrationRunner;
 
-/** The program bin/module-process <describe|check|migrate> [argument]: the state is JSON on standard input, errors go to standard error. */
+/** The program bin/module-process <describe|check|migrate|assets> [argument]: the state is JSON on standard input, errors go to standard error. */
 final class ModuleProcessMain
 {
     /**
@@ -59,8 +62,18 @@ final class ModuleProcessMain
                     $runner->migrate($arguments[1] ?? '');
 
                     return 0;
+                case 'assets':
+                    $app = $kernel($state, false);
+                    $console = new Application($app);
+                    $console->setAutoExit(false);
+                    $output = new BufferedOutput();
+                    if ($console->run(new ArrayInput(['command' => 'asset-map:compile']), $output) !== 0) {
+                        throw new RuntimeException('[assets] ' . mb_substr(trim($output->fetch()), 0, 1000));
+                    }
+
+                    return 0;
                 default:
-                    fwrite(STDERR, "Usage: module-process <describe|check|migrate> [argument]\n");
+                    fwrite(STDERR, "Usage: module-process <describe|check|migrate|assets> [argument]\n");
 
                     return 2;
             }
