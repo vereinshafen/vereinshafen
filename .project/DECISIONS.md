@@ -31,6 +31,46 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The member directory has no search until the mass mail
+
+- Type: decision
+- Phase: phase 05
+- What: Phase 05 builds only `MemberDirectory::get()`; `find()` and `MemberFilter` follow in phase 06.
+- Why: Nothing calls them before.
+- Cost of change: low
+
+## 2026-12-20 Table files have no own yes/no or euro cell
+
+- Type: decision
+- Phase: phase 05
+- What: "Ja" and "Nein" are written as text, and a euro cell follows when an exported amount exists (phase 10).
+- Why: No list needs more yet.
+- Cost of change: low
+
+## 2026-12-20 Lists are exported at `/system/lists/{name}/export`
+
+- Type: decision
+- Phase: phase 05
+- What: One core route serves every exportable list and checks the right of that list, not the administrator role.
+- Why: `/system/...` is the address space of the core.
+- Cost of change: medium
+
+## 2026-12-20 The addresses of the member pages
+
+- Type: decision
+- Phase: phase 05
+- What: The module uses `/members/...` with the addresses, form field names and button texts the plan of phase 05 fixed, as the routes in the module show.
+- Why: ARCHITECTURE.md settles only the prefix.
+- Cost of change: medium
+
+## 2026-12-20 Numbers and amounts are read in German notation only
+
+- Type: decision
+- Phase: phase 05
+- What: "1.234" is 1234, and "1.5" is refused as ambiguous.
+- Why: A misread amount would go unnoticed.
+- Cost of change: low
+
 ## 2026-12-20 Custom number fields are shown but not sorted for now
 
 - Type: decision
