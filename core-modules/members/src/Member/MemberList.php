@@ -51,7 +51,7 @@ final class MemberList implements ListProviderInterface
     {
         $requiredFields = array_values(array_filter($this->fields->ordered(), static fn(Field $field): bool => $field->isRequired() && $field->getType() !== FieldType::Boolean));
         $columns = [
-            new Column('name', 'member.name', 'm.lastName', value: static fn(Member $row): bool => self::lacksValue($row, $requiredFields), sortable: true, template: '@Members/member/_name.html.twig', exported: false),
+            new Column('name', 'member.name', 'm.lastName', value: static fn(Member $row): bool => !$row->hasLeft() && self::lacksValue($row, $requiredFields), sortable: true, template: '@Members/member/_name.html.twig', exported: false),
             new Column('first_name', 'member.first_name', 'm.firstName', property: 'firstName', listed: false),
             new Column('last_name', 'member.last_name', 'm.lastName', property: 'lastName', listed: false),
             new Column('nickname', 'member.nickname', 'm.nickname', property: 'nickname', listed: false),
@@ -127,7 +127,7 @@ final class MemberList implements ListProviderInterface
     private function missingRequiredFilter(): ListFilter
     {
         return new ListFilter('missing_required', 'member.missing_required.label', 'member.missing_required.all', ['1' => $this->translator->trans('member.missing_required.mark', [], 'members')], static function (QueryBuilder $query): void {
-            $query->andWhere(MemberRepository::lacksRequiredValue());
+            MemberRepository::restrictToMissingRequired($query);
         });
     }
 

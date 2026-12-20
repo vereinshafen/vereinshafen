@@ -17,13 +17,14 @@ final class MemberController extends AbstractController
     public function __construct(
         private readonly MemberDirectory $directory,
         private readonly FieldRepository $fields,
+        private readonly MemberRepository $members,
     ) {
     }
 
     #[Route('', name: 'members_index', methods: ['GET'])]
     public function index(): Response
     {
-        return $this->render('@Members/member/index.html.twig', ['counts' => $this->directory->counts()]);
+        return $this->render('@Members/member/index.html.twig', ['counts' => $this->directory->counts(), 'left' => $this->members->countLeft()]);
     }
 
     #[Route('/{id}', name: 'members_show', requirements: ['id' => '\d+'], methods: ['GET'])]
