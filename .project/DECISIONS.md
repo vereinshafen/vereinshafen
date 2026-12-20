@@ -31,6 +31,110 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The hints on members count those who have left too
+
+- Type: assumption
+- Phase: phase 15
+- What: The numbers of members without an e-mail address and of members lacking a required value cover everyone on record, like the total; the hint stays until former members have the value as well or the field is no longer required.
+- Why: All numbers of the card and the filtered list then speak of the same people.
+- Cost of change: low
+
+## 2026-12-20 A member lacking several required values counts once
+
+- Type: assumption
+- Phase: phase 15
+- What: The mark in the member list reads "Pflichtwert fehlt" and does not name the fields; the member form shows them with a star.
+- Why: The number is one of members, and the list stays short.
+- Cost of change: low
+
+## 2026-12-20 The member list has a selection for missing required values
+
+- Type: assumption
+- Phase: phase 15
+- What: Beside status and rank stands a third selection with "Pflichtwert fehlt", only while a required field exists that can be missing; it combines with search, the other filters and the export.
+- Why: Banner and dashboard need a filtered list to open, and filters already work this way.
+- Cost of change: low
+
+## 2026-12-20 Whoever may view members sees the hints on missing values
+
+- Type: assumption
+- Phase: phase 15
+- What: Banner and marks appear also without the right to edit; the banner stays while the list is filtered and disappears once nobody lacks a value.
+- Why: The hint reveals nothing the list does not show.
+- Cost of change: low
+
+## 2026-12-20 The members card always names its numbers, the hint only when needed
+
+- Type: assumption
+- Phase: phase 15
+- What: Active members and those without an e-mail address are named also when the number is 0; the hint on missing required values appears from one member on.
+- Why: A constant card is read faster, and a hint without a cause would be noise.
+- Cost of change: low
+
+## 2026-12-20 The dashboard shows the three newest mass mails without drafts
+
+- Type: assumption
+- Phase: phase 15
+- What: The box lists three mass mails as in the mockup and leaves drafts out.
+- Why: Drafts have not been sent.
+- Cost of change: low
+
+## 2026-12-20 The date of a mass mail on the dashboard is the day its sending ended
+
+- Type: assumption
+- Phase: phase 15
+- What: While it is still being sent it is the day it was created; the newest date comes first.
+- Why: That is the day the members received it.
+- Cost of change: low
+
+## 2026-12-20 Recipients on the dashboard are those with an e-mail address
+
+- Type: assumption
+- Phase: phase 15
+- What: The number of recipients of a mass mail leaves out members without an e-mail address.
+- Why: No mail goes to them.
+- Cost of change: low
+
+## 2026-12-20 Failed mails decide the badge of a mass mail
+
+- Type: assumption
+- Phase: phase 15
+- What: The badge says "<n> fehlgeschlagen" as soon as mails failed, otherwise "Wird gesendet", "Gestoppt", "<n> unklar" or "Gesendet".
+- Why: Failures are what the user has to act on.
+- Cost of change: low
+
+## 2026-12-20 The box of the mass mails leads to their pages
+
+- Type: assumption
+- Phase: phase 15
+- What: The subject opens the page of the mass mail; without any sent so far the box says so and still offers "Serienmail schreiben".
+- Why: The box is the short way to what it shows.
+- Cost of change: low
+
+## 2026-12-20 Each part of the dashboard follows the right of its module
+
+- Type: assumption
+- Phase: phase 15
+- What: The members card needs the right to view members, the box of the mass mails the right to send mass mails; an account with neither sees neither (reading of success criterion 4 of phase 15).
+- Why: Rights are asked where the linked pages ask them.
+- Cost of change: low
+
+## 2026-12-20 An empty dashboard only greets
+
+- Type: assumption
+- Phase: phase 15
+- What: Without any card or box it says "Moin <name>." and below that nothing is pending, instead of the sentence about modules not set up yet.
+- Why: The old sentence is wrong once modules fill the dashboard.
+- Cost of change: low
+
+## 2026-12-20 The order on the dashboard comes from the priority of the service tag
+
+- Type: assumption
+- Phase: phase 15
+- What: Cards and boxes are ordered by the tag priority of their slot contributor, with room left for the finance parts; the slot interface stays unchanged.
+- Why: It is Symfony's own means and breaks no module.
+- Cost of change: low
+
 ## 2026-12-20 The dashboard of the mockup is built, each part with its module
 
 - Type: change
