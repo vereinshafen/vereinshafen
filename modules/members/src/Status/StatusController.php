@@ -68,10 +68,9 @@ final class StatusController extends AbstractController
         try {
             $this->statuses->delete($status);
         } catch (InUseException $e) {
-            $form = $this->createForm(StatusType::class, ['name' => $status->getName(), 'position' => $status->getPosition()]);
             $this->addFlash('danger', $this->translator->trans('status.in_use', ['%count%' => $e->members], 'members'));
 
-            return $this->renderForm($form, $status, Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->redirectToRoute('members_status_edit', ['id' => $id], Response::HTTP_SEE_OTHER);
         }
         $this->addFlash('success', $this->translator->trans('status.deleted', [], 'members'));
 
@@ -112,10 +111,8 @@ final class StatusController extends AbstractController
     }
 
     /** @param FormInterface<mixed> $form */
-    private function renderForm(FormInterface $form, ?Status $status, ?int $code = null): Response
+    private function renderForm(FormInterface $form, ?Status $status): Response
     {
-        $code ??= $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK;
-
-        return $this->render('@Members/status/form.html.twig', ['form' => $form, 'status' => $status], new Response(null, $code));
+        return $this->render('@Members/status/form.html.twig', ['form' => $form, 'status' => $status], new Response(null, $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 }
