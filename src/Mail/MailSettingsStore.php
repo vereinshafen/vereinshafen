@@ -33,6 +33,7 @@ final class MailSettingsStore
             (string) $this->settings->get('mail.password', ''),
             $settings->fromAddress,
             $settings->fromName,
+            $settings->verifyCertificate,
         );
     }
 
@@ -52,6 +53,7 @@ final class MailSettingsStore
             '',
             $from,
             (string) $this->settings->get('mail.from_name', ''),
+            (bool) $this->settings->get('mail.verify_certificate', true),
         );
     }
 
@@ -64,6 +66,7 @@ final class MailSettingsStore
         $this->settings->set('mail.user', $settings->user);
         $this->settings->set('mail.from_address', $settings->fromAddress);
         $this->settings->set('mail.from_name', $settings->fromName);
+        $this->settings->set('mail.verify_certificate', $settings->verifyCertificate);
         if ($settings->user === '') {
             $this->settings->set('mail.password', '', true);
         } elseif (!$keepPassword) {
