@@ -96,7 +96,7 @@ final class MemberType extends AbstractType
         /** @var Field $field */
         foreach ($options['fields'] as $field) {
             $name = 'f' . $field->getId();
-            $needed = $field->isRequired() && $field->getType() !== FieldType::Boolean;
+            $needed = $field->isRequired();
             $blank = $needed ? [new NotBlank()] : [];
             $common = ['label' => $field->getLabel(), 'required' => $needed, 'translation_domain' => false, 'data' => $options['values'][$field->getId()] ?? null];
             match ($field->getType()) {
