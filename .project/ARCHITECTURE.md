@@ -461,7 +461,7 @@ a command that cron calls every minute.
 - Purpose: the common look and the places modules plug into.
 - Interface:
   - Base layout `@Core/layout.html.twig` with the blocks `title`,
-    `stylesheets`, `actions`, `content`; modules extend it and use the building blocks of
+    `subtitle` (optional line under the title), `stylesheets`, `actions`, `content`; modules extend it and use the building blocks of
     UI-SPEC.md as Twig components: `Core:Button` (variant, icon, loading,
     disabled, type, href), `Core:Card` (title, block footer),
     `Core:PageHeader` (title, subtitle, block actions), `Core:FormRow`
@@ -469,7 +469,8 @@ a command that cron calls every minute.
     block content), `Core:Badge` (color, block content), `Core:FileUpload` (id, label, hint), `Core:ConfirmDialog` (id, title,
     text, confirm, action, token) `Core:Date` (value, a time in UTC;
     with `calendar` a calendar date without time zone conversion) and
-    `Core:Money` (cents); icons are read with
+    `Core:Money` (cents) and `Core:DashboardCard` (icon, headline, text,
+    href, link, color, hint, hintHref), which brings its own grid column; icons are read with
     `source('@Icons/<name>.svg')` from `assets/tabler/icons/`.
   - `MenuContributorInterface::items(): iterable<MenuItem>` with
     `MenuItem(labelKey, domain, route, icon, section, order, right)`; an
@@ -484,7 +485,8 @@ a command that cron calls every minute.
     extension stores its own data in its own table (MOD-06). The core's
     own slots are `core.dashboard` (the cards of the dashboard) and
     `core.dashboard.boxes` (the larger boxes below them), both without
-    context; the greeting uses `displayName()` of the principal; a contributor returns nothing when the principal lacks the
+    context; the core puts the row around each, a contribution brings its
+    own column, and the priority of its service tag decides the order; the greeting uses `displayName()` of the principal; a contributor returns nothing when the principal lacks the
     right for what it shows (UI-05). The members module contributes the
     members card (MEM-14), mass mail the box of the latest mailings
     (MASS-09), finances the cards for bookings without category and
