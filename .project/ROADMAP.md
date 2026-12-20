@@ -15,7 +15,7 @@
 - [x] 04 Mail and background work (MAIL-01, MAIL-02, MAIL-03, OPS-07)
 - [x] 05 Members (MEM-01, MEM-02, MEM-03, MEM-04, MEM-05, MEM-06, MEM-07, MEM-08)
 - [x] 06 Mass mail and the complete example module (MASS-01, MASS-02, MASS-03, MASS-04, MASS-05, MOD-07)
-- [ ] B1 Backlog: module copies, broken replaced module, mail times
+- [x] B1 Backlog
 - [ ] 12 Core modules and members rework. Requirements: MOD-13, MOD-17,
       MOD-18, MEM-09, MEM-10, MEM-11, MEM-12. Depends on: 05, 06.
       Reworks what phases 03, 05 and 06 built: the folder `modules/` of the
