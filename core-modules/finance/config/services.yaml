@@ -17,6 +17,10 @@ services:
             - '../src/Log/{LogAction,LogEntry,LogRow}.php'
             - '../src/Booking/BookingHint.php'
 
-    # Read by the tests directly; the statement reader takes it from the tagged iterator.
+    # Read by the tests directly (the statement reader takes it from the tagged iterator, which inlines it).
     Vereinshafen\Finance\Import\CamtFormat:
+        public: true
+
+    # Read by the tests directly until the import service uses it.
+    Vereinshafen\Finance\Import\StatementReader:
         public: true
