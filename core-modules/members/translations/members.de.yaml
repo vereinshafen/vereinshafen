@@ -126,3 +126,6 @@ member.missing_required.mark: Pflichtwert fehlt
 member.missing_required.show: Anzeigen
 member.missing_required.banner: '{1} %count% Mitglied fehlt ein Pflichtwert|[0,Inf[ %count% Mitgliedern fehlt ein Pflichtwert'
 member.actions: Aktionen
+member.card.headline: '{1} %count% Mitglied|[0,Inf[ %count% Mitglieder'
+member.card.text: '%active% aktiv, %count% ohne E-Mail-Adresse'
+member.card.link: Zur Mitgliederliste
