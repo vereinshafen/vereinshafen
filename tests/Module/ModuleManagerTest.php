@@ -78,6 +78,13 @@ final class ModuleManagerTest extends ModuleTestCase
     #[SkipDatabaseRollback]
     public function MOD_05_WaitingModuleIsNotBlamedOnAnother(): void
     {
+        // A module that requires the waiting one: that one is the cause, it is not switched off to make the check pass.
+        $before = self::installBesideBrokenVersion(self::writePackage('needy', requires: ['wobbly']));
+        $refusal = self::refusal(static fn() => self::managerWithoutModules()->enable('needy'));
+        self::assertTrue($refusal->takeOverFirst);
+        self::assertSame(['Wackelmodul'], $refusal->names);
+        self::assertEquals($before, self::readState());
+
         $before = self::installBesideBrokenVersion(self::writePackage('steady'));
 
         $refusal = self::refusal(static fn() => self::managerWithoutModules()->enable('steady'));
@@ -109,16 +116,28 @@ final class ModuleManagerTest extends ModuleTestCase
         self::assertStringContainsString('fixture.own_fault', (string) $state->modules['shaky']->faulty);
         self::assertEquals($before->modules['wobbly'], $state->modules['wobbly']);
         self::assertSame(['wobbly'], self::intake()->waiting($state));
+
+        // The broken module requires the waiting one, whose new folder is healthy: its own fault is found all the same.
+        $before = self::installBesideBrokenVersion(self::writePackage('needy', ['config/services.yaml' => $services], ['wobbly']), "services:\n    wobbly.extra:\n        class: stdClass\n");
+
+        $status = self::managerWithoutModules()->enable('needy');
+        self::assertSame(ModuleCondition::Faulty, $status->condition);
+        self::assertStringContainsString('fixture.own_fault', (string) $status->message);
+        $state = self::readState();
+        self::assertFalse($state->modules['needy']->enabled);
+        self::assertStringContainsString('fixture.own_fault', (string) $state->modules['needy']->faulty);
+        self::assertEquals($before->modules['wobbly'], $state->modules['wobbly']);
+        self::assertSame(['wobbly'], self::intake()->waiting($state));
     }
 
-    /** Registers the module, switched off, beside the running "wobbly", whose folder then gets a broken version that waits. */
-    private static function installBesideBrokenVersion(InstalledModule $module): ModuleState
+    /** Registers the module, switched off, beside the running "wobbly", whose folder then gets a new version (broken, unless $services says otherwise) that waits. */
+    private static function installBesideBrokenVersion(InstalledModule $module, string $services = self::BROKEN_SERVICES): ModuleState
     {
         $wobbly = self::writePackage('wobbly', ['translations/wobbly.de.yaml' => "module.name: Wackelmodul\nmodule.description: Modul eines Tests.\n"]);
         self::writeState((new ModuleState())->with(self::entry($wobbly))->with(self::entry($module, false)));
         // A change is noticed only against a folder seen before.
         self::intake()->look();
-        (new Filesystem())->dumpFile($wobbly->path . '/config/services.yaml', self::BROKEN_SERVICES);
+        (new Filesystem())->dumpFile($wobbly->path . '/config/services.yaml', $services);
 
         $state = self::intake()->look();
         self::assertSame(['wobbly'], self::intake()->waiting($state));

@@ -141,25 +141,55 @@ final class ModuleManager
     }
 
     /**
-     * A step of switching on failed while other modules wait with a changed folder: the step is repeated without
-     * them. When it passes, they are the cause and the switch is refused, else the module is at fault itself.
+     * A step of switching on failed while other modules wait with a changed folder. Those the module does not
+     * require (transitively) are the cause when the step passes without them. Otherwise, when it requires waiting
+     * ones, the step is tried without the module, its dependents and the others: if that fails, a required waiting
+     * module is the cause. In every other case the module is at fault itself and this returns.
      *
      * @throws ModuleDependencyException
      */
     private function refuseIfWaitingCause(ModuleState $before, ModuleState $candidate, string $id, bool $assets): void
     {
-        $waiting = array_filter(
+        $waiting = array_values(array_filter(
             $this->intake->waiting($before),
             static fn(string $other): bool => $other !== $id && !$before->modules[$other]->missing
-        );
+        ));
         if ($waiting === []) {
             return;
         }
 
-        $trial = $candidate;
-        foreach ($waiting as $other) {
-            $trial = $trial->with($trial->modules[$other]->switched(false));
+        $required = $this->requiredBy($candidate, $id);
+        $needed = array_values(array_intersect($waiting, $required));
+        $rest = array_values(array_diff($waiting, $required));
+
+        if ($rest !== [] && $this->passes($this->without($candidate, $rest), $assets)) {
+            $this->refuse($before, $id, $rest);
         }
+        if ($needed === []) {
+            return;
+        }
+
+        // The set without the module: a waiting module in it needs a cache directory of its own, never the live one.
+        $trial = $this->without($candidate, [$id, ...$this->dependentsOf($candidate, $id), ...$rest]);
+        foreach ($needed as $other) {
+            $trial = $trial->with($trial->modules[$other]->withReference('trial-' . bin2hex(random_bytes(4))));
+        }
+        if (!$this->passes($trial, $assets)) {
+            $this->refuse($before, $id, $needed);
+        }
+    }
+
+    /** @param list<string> $names ids */
+    private function refuse(ModuleState $before, string $id, array $names): never
+    {
+        $names = array_map(fn(string $other): string => $this->nameOf($before, $other), $names);
+
+        throw new ModuleDependencyException(sprintf('"%s" was not switched on: take over or repair first: %s.', $this->nameOf($before, $id), implode(', ', $names)), $names, true);
+    }
+
+    /** Repeats the failed step on a trial set, which never goes live. */
+    private function passes(ModuleState $trial, bool $assets): bool
+    {
         $directory = $this->kernel->cacheDirFor($trial);
         try {
             if ($assets) {
@@ -167,16 +197,53 @@ final class ModuleManager
             } else {
                 $this->process->check($trial);
             }
+
+            return true;
         } catch (ModuleCheckFailedException) {
+            return false;
+        } finally {
             $this->cache->discard($directory);
-
-            return;
         }
-        $this->cache->discard($directory);
+    }
 
-        $names = array_map(fn(string $other): string => $this->nameOf($before, $other), array_values($waiting));
+    /** @param list<string> $ids */
+    private function without(ModuleState $state, array $ids): ModuleState
+    {
+        foreach ($ids as $other) {
+            $state = $state->with($state->modules[$other]->switched(false));
+        }
 
-        throw new ModuleDependencyException(sprintf('"%s" was not switched on: take over or repair first: %s.', $this->nameOf($before, $id), implode(', ', $names)), $names, true);
+        return $state;
+    }
+
+    /** @return list<string> ids the module requires, directly or through others */
+    private function requiredBy(ModuleState $state, string $id): array
+    {
+        $found = [];
+        $todo = [$id];
+        while ($todo !== []) {
+            foreach ($state->modules[array_pop($todo)]->requires ?? [] as $required) {
+                if (!in_array($required, $found, true) && isset($state->modules[$required])) {
+                    $found[] = $required;
+                    $todo[] = $required;
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /** @return list<string> ids of the modules that require the module, directly or through others */
+    private function dependentsOf(ModuleState $state, string $id): array
+    {
+        $found = [];
+        foreach (array_keys($state->modules) as $other) {
+            if (in_array($id, $this->requiredBy($state, $other), true)) {
+                $found[] = $other;
+            }
+        }
+
+        return $found;
     }
 
     /**
