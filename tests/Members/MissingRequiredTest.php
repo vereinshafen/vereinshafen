@@ -31,7 +31,7 @@ final class MissingRequiredTest extends MembersTestCase
         yield 'yes/no field not ticked' => [[[FieldType::Boolean, true, null]], false, false];
         yield 'field not required' => [[[FieldType::Text, false, null]], false, false];
         yield 'two values missing' => [[[FieldType::Text, true, null], [FieldType::Number, true, null]], false, true];
-        yield 'member who left' => [[[FieldType::Text, true, null]], true, true];
+        yield 'member who left' => [[[FieldType::Text, true, null]], true, false];
     }
 
     /** @param list<array{FieldType, bool, string|null}> $fields type, required, value */
@@ -73,14 +73,14 @@ final class MissingRequiredTest extends MembersTestCase
 
         $page = $this->list();
         self::assertRows(['Ankerberg', 'Brandt', 'Claasen', 'Dahl'], $page);
-        self::assertSame([false, true, false, true], self::marks($page));
+        self::assertSame([false, true, false, false], self::marks($page));
         $banner = $page->filter('#missing-required');
         self::assertCount(1, $banner, 'The list has no banner.');
-        self::assertStringContainsString('2 Mitgliedern fehlt ein Pflichtwert', $banner->text());
+        self::assertStringContainsString('1 Mitglied fehlt ein Pflichtwert', $banner->text());
 
         $filtered = $this->client->click($banner->selectLink('Anzeigen')->link());
         self::assertResponseStatusCodeSame(200);
-        self::assertRows(['Brandt', 'Dahl'], $filtered);
+        self::assertRows(['Brandt'], $filtered);
     }
 
     #[Test]
