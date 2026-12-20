@@ -46,8 +46,8 @@ final class MailSettingsStore
 
         return new MailSettings(
             $host,
-            (int) $this->settings->get('mail.port', 587),
-            MailEncryption::tryFrom((string) $this->settings->get('mail.encryption', '')) ?? MailEncryption::StartTls,
+            (int) $this->settings->get('mail.port'),
+            MailEncryption::from((string) $this->settings->get('mail.encryption')),
             (string) $this->settings->get('mail.user', ''),
             '',
             $from,
