@@ -57,12 +57,13 @@ final class MemberList implements ListProviderInterface
             new Column('email', 'member.email', 'm.email', property: 'email', searchable: true, sortable: true),
             new Column('status', 'member.status', 's.name', value: static fn(Member $row): ?string => $row->getStatus()?->getName(), sortable: true, template: '@Members/member/_status.html.twig'),
             new Column('rank', 'member.rank', 'r.name', value: static fn(Member $row): ?string => $row->getRank()?->getName(), sortable: true),
-            new Column('joined', 'member.joined_on', 'm.joinedOn', value: static fn(Member $row): ?DateTimeImmutable => $row->getJoinedOn(), sortable: true, template: '@Members/member/_joined.html.twig'),
+            new Column('joined', 'member.joined_on', 'p.joinedOn', value: static fn(Member $row): ?DateTimeImmutable => $row->getJoinedOn(), sortable: true, template: '@Members/member/_joined.html.twig'),
             new Column('street', 'member.street', 'm.street', property: 'street', listed: false),
             new Column('postal_code', 'member.postal_code', 'm.postalCode', property: 'postalCode', listed: false),
             new Column('city', 'member.city', 'm.city', property: 'city', listed: false),
             new Column('country', 'member.country', 'm.country', value: static fn(Member $row): ?string => self::countryName($row->getCountry()), listed: false),
-            new Column('left', 'member.left_on', 'm.leftOn', value: static fn(Member $row): ?DateTimeImmutable => $row->getLeftOn(), listed: false),
+            new Column('left', 'member.left_on', 'p.leftOn', value: static fn(Member $row): ?DateTimeImmutable => $row->getLeftOn(), listed: false),
+            new Column('earlier', 'member.earlier_periods', 'm.id', value: static fn(Member $row): ?string => self::earlierPeriods($row), listed: false),
         ];
         $searchFields = ["CONCAT(m.firstName, ' ', m.lastName)", "CONCAT(m.lastName, ' ', m.firstName)", 'm.nickname'];
         foreach ($this->fields->ordered() as $field) {
@@ -82,7 +83,7 @@ final class MemberList implements ListProviderInterface
             emptyKey: 'member.empty',
             filters: [$this->statusFilter(), $this->rankFilter()],
             searchFields: $searchFields,
-            loadRows: $this->loadValues(...),
+            loadRows: $this->loadRelated(...),
             exportKey: 'member.export',
         );
     }
@@ -94,6 +95,7 @@ final class MemberList implements ListProviderInterface
             ->from(Member::class, 'm')
             ->leftJoin('m.status', 's')
             ->leftJoin('m.rank', 'r');
+        MemberRepository::joinLatestPeriod($query);
         foreach ($this->fields->listed() as $field) {
             $alias = self::alias($field);
             $query->leftJoin(FieldValue::class, $alias, 'WITH', sprintf('%s.member = m AND %s.field = %d', $alias, $alias, $field->getId()));
@@ -113,11 +115,11 @@ final class MemberList implements ListProviderInterface
         return new ListFilter('status', 'member.status', 'member.filter.all_status', $choices, static function (QueryBuilder $query, string $value): void {
             $query->setParameter('filter_today', Member::today(), 'date_immutable');
             if ($value === 'left') {
-                $query->andWhere('m.leftOn < :filter_today');
+                $query->andWhere('p.leftOn < :filter_today');
 
                 return;
             }
-            $query->andWhere('m.status = :filter_status AND (m.leftOn IS NULL OR m.leftOn >= :filter_today)')->setParameter('filter_status', (int) $value);
+            $query->andWhere('m.status = :filter_status AND (p.leftOn IS NULL OR p.leftOn >= :filter_today)')->setParameter('filter_status', (int) $value);
         });
     }
 
@@ -171,18 +173,31 @@ final class MemberList implements ListProviderInterface
     }
 
     /**
-     * Loads the custom values of all these members in one query.
+     * Loads the custom values and the periods of all these members, each in a query of its own: joined together
+     * they would multiply.
      *
      * @param list<object> $rows
      */
-    private function loadValues(array $rows): void
+    private function loadRelated(array $rows): void
     {
         if ($rows === []) {
             return;
         }
-        $this->entityManager->createQuery('SELECT m, v FROM ' . Member::class . ' m LEFT JOIN m.values v WHERE m IN (:rows)')
-            ->setParameter('rows', $rows)
-            ->getResult();
+        foreach (['values', 'periods'] as $relation) {
+            $this->entityManager->createQuery('SELECT m, x FROM ' . Member::class . ' m LEFT JOIN m.' . $relation . ' x WHERE m IN (:rows)')
+                ->setParameter('rows', $rows)
+                ->getResult();
+        }
+    }
+
+    /** All periods but the latest, oldest first: "01.03.2010–31.12.2015; 01.01.2018–30.06.2020". */
+    private static function earlierPeriods(Member $member): ?string
+    {
+        $periods = $member->getPeriods();
+        array_pop($periods);
+        $text = implode('; ', array_map(static fn(Period $period): string => $period->getJoinedOn()->format('d.m.Y') . '–' . ($period->getLeftOn()?->format('d.m.Y') ?? ''), $periods));
+
+        return $text === '' ? null : $text;
     }
 
     private static function alias(Field $field): string

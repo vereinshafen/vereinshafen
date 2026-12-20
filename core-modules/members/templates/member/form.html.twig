@@ -23,8 +23,6 @@
         <div class="row g-3">
         <div class="col-md-6"><twig:Core:FormRow :field="form.status" /></div>
         <div class="col-md-6"><twig:Core:FormRow :field="form.rank" /></div>
-        <div class="col-md-6"><twig:Core:FormRow :field="form.joined_on" /></div>
-        <div class="col-md-6"><twig:Core:FormRow :field="form.left_on" :help="'member.left_on_help'|trans({}, 'members')" /></div>
         </div>
     </twig:Core:Card>
     {% if form.custom|length %}
