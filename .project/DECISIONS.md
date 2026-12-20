@@ -31,6 +31,110 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The remembered folder is the name in the modules directory
+
+- Type: decision
+- Phase: phase B1
+- What: `modules.json` records the folder name as found in the modules directory, not the resolved path.
+- Why: A linked folder would otherwise be recorded under the wrong name.
+- Cost of change: low
+
+## 2026-12-20 The trial without the waiting modules puts the asset files back
+
+- Type: decision
+- Phase: phase B1
+- What: If the asset step fails while another module waits, the second trial always restores the asset files afterwards.
+- Why: The running modules would otherwise lose their assets.
+- Cost of change: low
+
+## 2026-12-20 Only the start check and the asset step can be another module's fault
+
+- Type: decision
+- Phase: phase B1
+- What: A failed migration always counts as the module's own fault, and a waiting module whose folder was missing and came back is left out of the second trial.
+- Why: The start check with the whole set has passed before a migration runs, and a module that is not loaded cannot cause the failure.
+- Cost of change: low
+
+## 2026-12-20 Two small parts of phase B1 have no test
+
+- Type: decision
+- Phase: phase B1
+- What: The asset step beside a waiting module and the date in the name of an exported list get no test; the reviews look at both.
+- Why: The asset step runs only in production, and no requirement names the date.
+- Cost of change: low
+
+## 2026-12-20 A copied module keeps running from its remembered folder
+
+- Type: assumption
+- Phase: phase B1
+- What: The installation remembers which folder a copied module was taken in from and keeps using that one; a second copy is listed as "Nicht verwendet", whatever its folder is called.
+- Why: The first folder by name won, so a second copy could run without a start check.
+- Cost of change: medium
+
+## 2026-12-20 The first folder by name is taken in for a new module
+
+- Type: assumption
+- Phase: phase B1
+- What: Of two copies of a module that is not known yet, the first folder by name is taken in, switched off, as before.
+- Why: Nothing runs yet, so the order does no harm.
+- Cost of change: low
+
+## 2026-12-20 A switched-on module pauses when its remembered folder is gone
+
+- Type: assumption
+- Phase: phase B1
+- What: If the remembered folder is deleted or renamed, also when the module is only moved to a new folder name, a switched-on module pauses until "Übernehmen", the next update or the next container start has checked the other folder.
+- Why: Another folder is other code and must not run without a start check; until now a renamed folder simply ran on.
+- Cost of change: low
+
+## 2026-12-20 Changing to a second copy needs no button of its own
+
+- Type: assumption
+- Phase: phase B1
+- What: To change to the second copy the operator deletes or moves away the old folder and clicks "Übernehmen".
+- Why: The existing way covers it.
+- Cost of change: low
+
+## 2026-12-20 A waiting broken module does not make another one faulty
+
+- Type: assumption
+- Phase: phase B1
+- What: When a module is switched on or taken over, on the page or by command, and only the changed folder of another, waiting module breaks the start check, the switch is refused with a message that names the waiting module, and neither module is marked faulty.
+- Why: The healthy module is not to blame; the waiting one is marked faulty only when its own takeover fails.
+- Cost of change: low
+
+## 2026-12-20 A module that is broken itself is marked faulty as before
+
+- Type: assumption
+- Phase: phase B1
+- What: If the module being switched on fails the start check also without the waiting modules, it is marked faulty with its reason.
+- Why: The waiting folder of another module must not hide its own fault.
+- Cost of change: low
+
+## 2026-12-20 Switching off beside a waiting broken folder stays as it is
+
+- Type: assumption
+- Phase: phase B1
+- What: Switching a module off while the broken folder of another one waits is not changed in phase B1.
+- Why: The backlog item names only switching on.
+- Cost of change: low
+
+## 2026-12-20 The application always calculates in UTC
+
+- Type: assumption
+- Phase: phase B1
+- What: The application sets UTC as PHP's time zone itself, whatever php.ini says, which covers all stored times; times an installation stored in local time before are not corrected.
+- Why: Stored times are UTC, and no installation holds data.
+- Cost of change: low
+
+## 2026-12-20 The date in the name of an exported list is the German day
+
+- Type: assumption
+- Phase: phase B1
+- What: The file name of an exported list carries the calendar day in Europe/Berlin.
+- Why: With UTC, an export shortly after midnight would carry the previous day.
+- Cost of change: low
+
 ## 2026-12-20 The example repository may be created and pushed to
 
 - Type: approval
