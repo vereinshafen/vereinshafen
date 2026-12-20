@@ -1,0 +1,17 @@
+{
+    "name": "webcodingcat/vereinshafen-members",
+    "description": "Members of the club: statuses, ranks, custom fields and the member list.",
+    "type": "vereinshafen-module",
+    "license": "AGPL-3.0-or-later",
+    "version": "1.0.0",
+    "autoload": {
+        "psr-4": {
+            "Vereinshafen\\Members\\": "src/"
+        }
+    },
+    "extra": {
+        "vereinshafen": {
+            "module": "Vereinshafen\\Members\\MembersModule"
+        }
+    }
+}
