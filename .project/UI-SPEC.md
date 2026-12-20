@@ -82,8 +82,24 @@ reused everywhere.
 - Everything else (module list, roles, areas, mail outbox with failed
   mails, change log of a booking) is a list, form or detail page as
   above; no view has a layout of its own.
-- Dashboard: cards that modules contribute through the slot
-  `core.dashboard` (for example bookings without category or receipt).
+- Dashboard ("Übersicht"), as in the mockup: a greeting line under the
+  title ("Moin <display name of the account>, das steht im <club name> an."), then a row
+  of cards that modules contribute through the slot `core.dashboard`,
+  each with an icon, a headline with the number, one line of text and a
+  link in the footer (bookings without category, bookings without
+  receipt, members, last import); below it the larger boxes of the slot
+  `core.dashboard.boxes`: the table "Kontostände" (account, kind, area,
+  last import, balance, and the sum of all accounts; the column of the
+  last import shows "–" for an account without one) and beside it
+  "Letzte Serienmails" (subject, date, recipients, a badge "Gesendet" or
+  "<n> fehlgeschlagen", link "Serienmail schreiben"). A hint inside a
+  card that needs attention (members lacking a required value) is a link
+  of its own. Without any contribution the dashboard shows an empty
+  state.
+- Member list: a warning banner above the list when members lack a value
+  for a required custom field ("<n> Mitgliedern fehlt ein Pflichtwert",
+  with a link that filters the list to them), and a warning badge at
+  each of these members.
 
 ## Behaviour
 

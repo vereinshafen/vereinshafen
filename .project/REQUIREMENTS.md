@@ -74,6 +74,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - UI-02 Every page can be used at phone width without scrolling sideways (goal 1) [e2e]
 - UI-03 Lists share search, sorting and paging (goal 1) [unit]
 - UI-04 The interface looks modern and consistent and reacts without reloading whole pages (goal 1) [manual]
+- UI-05 The dashboard greets the user by name and shows what the modules contribute: a row of cards, each with a headline, one line of text and a link, and below it larger boxes; a card or box appears only for an account that holds the right for what it shows, and without any of them the dashboard says that nothing is pending (goal 1) [unit]
 
 ### Members (`MEM`)
 
@@ -89,6 +90,8 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MEM-10 Saving a member whose name or whose e-mail address another member already has shows a hint and still saves (goal 1) [unit]
 - MEM-11 A custom field can be set as required; the member form then does not save without a value for it (goal 1) [unit]
 - MEM-12 The member list is sorted by a custom number field in the order of the numbers (goal 1) [unit]
+- MEM-13 Members who lack a value for a required custom field are pointed out in the member list: a banner above the list names how many they are and leads to the list filtered to them, and each of them carries a mark in the list (goal 1) [unit]
+- MEM-14 The dashboard shows a members card with the number of members, how many of them are active, how many have no e-mail address and how many lack a value for a required custom field; the card leads to the member list, the hint on missing values to the list filtered to these members (goal 1) [unit]
 
 ### Mass mail (`MASS`)
 
@@ -100,6 +103,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MASS-06 Files are attached to a mass mail and every recipient gets them (goal 1) [unit]
 - MASS-07 A confirmed mass mail can be stopped; the mails not sent yet stay unsent and are shown as such (goal 1) [unit]
 - MASS-08 A sent or stopped mass mail can be deleted by hand after a confirmation, with its recipients and attachments (goal 1) [unit]
+- MASS-09 The dashboard shows the latest mass mails, each with subject, date, number of recipients and whether it was sent or how many mails failed, and leads to writing a new one (goal 1) [unit]
 
 ### Finances (`FIN`)
 
@@ -118,6 +122,8 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - FIN-13 Every change to a booking is logged with time, account and old and new values (goal 1) [unit]
 - FIN-14 A switch, off by default, assigns every category to one of the four tax spheres (goal 1) [unit]
 - FIN-15 In the browser an account is created and a booking is entered, split and given a receipt (goal 1) [e2e]
+- FIN-16 The dashboard shows the balances of all accounts with kind and area and the sum of all accounts; each account leads to its bookings (goal 1) [unit]
+- FIN-17 The dashboard shows one card with the number of bookings without a category and one with the number of bookings without a receipt, each leading to its list (goal 1) [unit]
 
 ### Import of account exports (`IMP`)
 
@@ -130,6 +136,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - IMP-07 In the browser a file is uploaded, previewed and imported (goal 1) [e2e]
 - IMP-08 The real exports of all accounts of the user's club are imported without errors (goal 1) [manual]
 - IMP-12 A ZIP archive from the bank with several statement files is read as one import (goal 1) [unit]
+- IMP-13 The dashboard shows a card with the date of the last import, its account and the number of new bookings, leading to a new import, and the balances on the dashboard name the date of the last import of each account (goal 1) [unit]
 
 ### Income surplus statement (`EUR`)
 
@@ -248,6 +255,8 @@ until a milestone takes it in.
 | MEM-10 | 12 | x |
 | MEM-11 | 12 | x |
 | MEM-12 | 12 | x |
+| MEM-13 | 15 | |
+| MEM-14 | 15 | |
 | MASS-01 | 06 | x |
 | MASS-02 | 06 | x |
 | MASS-03 | 06 | x |
@@ -256,6 +265,7 @@ until a milestone takes it in.
 | MASS-06 | 13 | x |
 | MASS-07 | 13 | x |
 | MASS-08 | 13 | x |
+| MASS-09 | 15 | |
 | FIN-01 | 07 | |
 | FIN-02 | 07 | |
 | FIN-03 | 07 | |
@@ -271,6 +281,8 @@ until a milestone takes it in.
 | FIN-12 | 08 | |
 | FIN-13 | 08 | |
 | FIN-15 | 08 | |
+| FIN-16 | 07 | |
+| FIN-17 | 08 | |
 | IMP-01 | 09 | |
 | IMP-02 | 09 | |
 | IMP-03 | 09 | |
@@ -280,6 +292,7 @@ until a milestone takes it in.
 | IMP-07 | 09 | |
 | IMP-08 | 09 | |
 | IMP-12 | 09 | |
+| IMP-13 | 09 | |
 | EUR-01 | 10 | |
 | EUR-02 | 10 | |
 | EUR-03 | 10 | |
@@ -293,3 +306,4 @@ until a milestone takes it in.
 | REL-02 | 11 | |
 | UI-02 | 11 | |
 | UI-04 | 11 | |
+| UI-05 | 15 | |

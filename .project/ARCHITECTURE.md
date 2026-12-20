@@ -482,7 +482,16 @@ a command that cron calls every minute.
     Symfony form type extension; the owning module dispatches a
     documented event when the record is saved or deleted, and the
     extension stores its own data in its own table (MOD-06). The core's
-    own slot is `core.dashboard`.
+    own slots are `core.dashboard` (the cards of the dashboard) and
+    `core.dashboard.boxes` (the larger boxes below them), both without
+    context; the greeting uses `displayName()` of the principal; a contributor returns nothing when the principal lacks the
+    right for what it shows (UI-05). The members module contributes the
+    members card (MEM-14), mass mail the box of the latest mailings
+    (MASS-09), finances the cards for bookings without category and
+    without receipt, the card of the last import and the box of the
+    balances (FIN-16, FIN-17, IMP-13); the box of the balances has the
+    column of the last import from the start, empty until the import
+    exists.
   - Lists (UI-03): `ListDefinition` (columns, which are searchable and
     sortable, filters, default order, row link) plus a Doctrine query
     builder are rendered by the Live Component `Core:DataList` with
@@ -543,6 +552,12 @@ a command that cron calls every minute.
     appear in a card of their own. The periods are the collection
     `periods` (`periods[<n>][joined_on]`, `periods[<n>][left_on]`), oldest
     first, with one blank row last that is ignored when saving.
+    The member list has the filter `missing_required` (members without a
+    value for a required field), which the banner of the list and the
+    dashboard card link to (MEM-13, MEM-14); `MemberFilter` gets
+    `missingRequired` for it, and `MemberDirectory::counts():
+    MemberCounts(total, active, withoutEmail, missingRequired)` is the
+    one source of the numbers of banner and card.
   - Rights: `members.read`, `members.write` (not area-scoped).
 - Depends on: core.
 

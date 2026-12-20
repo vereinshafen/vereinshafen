@@ -31,6 +31,38 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The dashboard of the mockup is built, each part with its module
+
+- Type: change
+- Phase: change
+- What: The dashboard shows what the agreed mockup shows (greeting, cards for bookings without category and without receipt, members and the last import, the balances and the latest mass mails): members card and mass mails in the new phase 15, the balances in phase 07, the booking cards in phase 08, the import card in phase 09 (UI-05, MEM-14, MASS-09, FIN-16, FIN-17, IMP-13).
+- Why: User pointed to the mockup ("Wenn ich das Mockup so ansehe sollte es aber vorhanden sein") and answered "Ja, die ganze"; no requirement had promised the content of the dashboard, so nothing of it was built.
+- Cost of change: low
+
+## 2026-12-20 Members lacking a required value are pointed out in three places
+
+- Type: change
+- Phase: change
+- What: (Q14) A custom field that becomes required leaves existing members as they are, and they are pointed out by a hint on the members card of the dashboard, a banner above the member list and a mark at each member; banner and dashboard hint lead to the list filtered to them, and the members card also names the members without an e-mail address (MEM-13, MEM-14).
+- Why: User: "Dann aber bitte mit einem Hinweis", named the three places and "Ja, Banner und Dashboard-Hinweis sollen zur gefilterten Liste führen"; that the card shows both hints follows the mockup and was put to the user, who did not object.
+- Cost of change: low
+
+## 2026-12-20 The dashboard has a second slot for the larger boxes
+
+- Type: decision
+- Phase: change
+- What: Besides `core.dashboard` for the cards the core offers `core.dashboard.boxes` for the balances and the latest mass mails; each contribution checks its own right.
+- Why: The mockup has two zones, and one slot cannot keep cards and boxes apart; the existing slot and its contributors stay as they are.
+- Cost of change: medium
+
+## 2026-12-20 "Active" on the members card means not left
+
+- Type: assumption
+- Phase: change
+- What: The members card counts all members on record and, as active, those who have not left (MEM-09); it does not use a status for this.
+- Why: Statuses are freely definable, so none of them can mean "active" by itself; the mockup only shows the word.
+- Cost of change: low
+
 ## 2026-12-20 The version of a module is compared before the start check
 
 - Type: decision

@@ -10,7 +10,7 @@ STATUS: IN_PROGRESS
 - Phase: -
 - Base branch: wcc/milestone-1
 - Last done: 14 The example module lives in its own public repository, where its tests run against the unchanged application and a version tag produces a ZIP to install; a module that states versions Vereinshafen does not fit, or none, cannot be switched on and the module page says why.
-- Next: 07 Finances
+- Next: 15 Dashboard, and hints on missing required values
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -40,11 +40,7 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q14 (feedback): Shall the new dashboard card of the members module also show the members without an e-mail address?
-  - Context: The user decided on 2026-12-20 that members lacking a value for a required custom field are shown in three places: a hint on the dashboard, a banner above the member list and a mark at each member concerned; banner and dashboard hint lead to the member list filtered to these members. The user expected an existing dashboard box for members without an e-mail address, but there is none: no module contributes to `core.dashboard` yet, so the hint needs a new card.
-  - Options: 1. One card with both hints 2. The card shows only missing values of required fields
-  - Recommendation: 1, because the user expected to find the members without an e-mail address there.
-  - Affects: MEM-11, a new requirement for the hints and the phase that builds them; the wording is not decided. A message right after saving the field was proposed and is neither wanted nor ruled out.
+- none
 
 ## If BLOCKED
 
