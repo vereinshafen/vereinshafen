@@ -74,9 +74,7 @@ final class BookingLog
     {
         $now = $this->snapshot($booking);
         if ($before === null) {
-            if ($booking->isNoReceipt() === false) {
-                unset($now['no_receipt']);
-            }
+            unset($now['no_receipt']);
             $this->persist($booking, $action, null, $now);
 
             return;
