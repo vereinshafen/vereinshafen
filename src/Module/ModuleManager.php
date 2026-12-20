@@ -24,7 +24,7 @@ final class ModuleManager
     public function all(): array
     {
         $state = $this->stateFile->read();
-        $packages = $this->source->packages();
+        $packages = $this->source->packages($state);
         $running = $this->running($state, $packages);
         $waiting = $this->intake->waiting($state);
 
@@ -50,7 +50,7 @@ final class ModuleManager
     {
         $this->change(function (ModuleState $state) use ($id): ModuleState {
             $entry = $this->entry($state, $id);
-            $installed = $this->source->packages()[$entry->package] ?? null;
+            $installed = $this->source->packages($state)[$entry->package] ?? null;
             if ($installed === null) {
                 return $state;
             }
@@ -63,7 +63,7 @@ final class ModuleManager
                 return $this->failed($state, $entry, $e->getMessage());
             }
 
-            $running = $this->running($state, $this->source->packages());
+            $running = $this->running($state, $this->source->packages($state));
             $blocked = [];
             foreach ($entry->requires as $required) {
                 if (!isset($running[$required])) {
@@ -184,7 +184,7 @@ final class ModuleManager
             return $id;
         }
 
-        return $this->texts->of($entry, ($this->source->packages()[$entry->package] ?? null)?->path)[0];
+        return $this->texts->of($entry, ($this->source->packages($state)[$entry->package] ?? null)?->path)[0];
     }
 
     /** @return list<string> names of the switched-on modules that require $id */
@@ -211,7 +211,7 @@ final class ModuleManager
     {
         $running = array_filter(
             $state->modules,
-            static fn(ModuleEntry $entry): bool => $entry->enabled && $entry->faulty === null && !$entry->missing && isset($packages[$entry->package])
+            static fn(ModuleEntry $entry): bool => $entry->enabled && $entry->faulty === null && !$entry->missing && $entry->livesIn($packages[$entry->package] ?? null)
         );
         do {
             $removed = false;
@@ -235,7 +235,7 @@ final class ModuleManager
         [$name, $description] = $this->texts->of($entry, ($packages[$entry->package] ?? null)?->path);
         $requires = $entry->requires;
 
-        if ($entry->missing || !isset($packages[$entry->package])) {
+        if ($entry->missing || !$entry->livesIn($packages[$entry->package] ?? null)) {
             $condition = ModuleCondition::Missing;
         } elseif ($entry->faulty !== null) {
             $condition = ModuleCondition::Faulty;

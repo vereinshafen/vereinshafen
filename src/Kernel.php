@@ -58,12 +58,13 @@ class Kernel extends BaseKernel
             // An unreadable modules.json is reported where it is used.
             return;
         }
-        $packages = $this->moduleSource()->packages();
+        $packages = $this->moduleSource()->packages($state);
         $running = [];
         $others = [];
         $missing = [];
         foreach ($state->modules as $entry) {
-            if (isset($packages[$entry->package])) {
+            // A module whose recorded folder is not the one found does not run from the other one.
+            if ($entry->livesIn($packages[$entry->package] ?? null)) {
                 $missing[$entry->package] = $entry->missing;
                 if ($entry->enabled && $entry->faulty === null) {
                     $running[] = $packages[$entry->package];
@@ -149,7 +150,7 @@ class Kernel extends BaseKernel
     {
         $root = InstalledVersions::getRootPackage();
         $modules = [];
-        $packages = $this->moduleSource()->packages();
+        $packages = $this->moduleSource()->packages($state);
         foreach ($state->modules as $id => $entry) {
             if ($entry->enabled && $entry->faulty === null) {
                 $modules[$id] = [$entry->package, $entry->reference, $entry->missing, ($packages[$entry->package] ?? null)?->path];
@@ -202,7 +203,7 @@ class Kernel extends BaseKernel
         $assets = [];
         $controllers = [];
         $entries = $this->effectiveState()->modules;
-        $packages = $entries === [] ? [] : $this->moduleSource()->packages();
+        $packages = $entries === [] ? [] : $this->moduleSource()->packages($this->effectiveState());
         foreach ($entries as $id => $entry) {
             if (!$entry->enabled || $entry->faulty !== null || $entry->missing) {
                 continue;
@@ -251,9 +252,9 @@ class Kernel extends BaseKernel
             );
         }
 
-        $packages = $this->moduleSource()->packages();
+        $packages = $this->moduleSource()->packages($state);
         foreach ($state->modules as $entry) {
-            if ($entry->enabled && $entry->faulty === null && !$entry->missing && (!isset($packages[$entry->package]) || !class_exists($entry->bundle))) {
+            if ($entry->enabled && $entry->faulty === null && !$entry->missing && (!$entry->livesIn($packages[$entry->package] ?? null) || !class_exists($entry->bundle))) {
                 $state = $state->with($entry->asMissing(true));
             }
         }

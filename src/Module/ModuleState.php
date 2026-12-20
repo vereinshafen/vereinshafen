@@ -46,7 +46,8 @@ final readonly class ModuleState
                 self::strings($row, 'requires'),
                 self::strings($row, 'optional'),
                 self::string($row, 'name'),
-                self::string($row, 'description')
+                self::string($row, 'description'),
+                self::string($row, 'folder')
             );
         }
 
@@ -84,6 +85,7 @@ final readonly class ModuleState
                 'optional' => $entry->optional,
                 'name' => $entry->name,
                 'description' => $entry->description,
+                'folder' => $entry->folder,
             ];
         }
 

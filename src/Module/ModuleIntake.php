@@ -32,8 +32,8 @@ final class ModuleIntake
     {
         $state = $this->stateFile->read();
         try {
-            $packages = $this->source->packages();
-            $unused = $this->source->unused();
+            $packages = $this->source->packages($state);
+            $unused = $this->source->unused($state);
             $prints = $this->fingerprints($packages, false);
             if (!$this->stale($state, $packages, $unused, $prints)) {
                 return $state;
@@ -62,9 +62,9 @@ final class ModuleIntake
      */
     public function takeAll(ModuleState $state, array &$lines): ModuleState
     {
-        $packages = $this->source->packages();
+        $packages = $this->source->packages($state);
 
-        return $this->takeIn($state, $packages, $this->source->unused(), $this->fingerprints($packages, true), true, $lines);
+        return $this->takeIn($state, $packages, $this->source->unused($state), $this->fingerprints($packages, true), true, $lines);
     }
 
     /**
@@ -75,7 +75,7 @@ final class ModuleIntake
     public function take(ModuleState $state, string $id): ModuleState
     {
         $entry = $state->modules[$id] ?? throw new ModuleCheckFailedException(sprintf('There is no module "%s".', $id));
-        $package = $this->source->packages()[$entry->package] ?? throw new ModuleCheckFailedException(sprintf('The folder of the package "%s" is not there.', $entry->package));
+        $package = $this->source->packages($state)[$entry->package] ?? throw new ModuleCheckFailedException(sprintf('The folder of the package "%s" is not there.', $entry->package));
         $print = $this->fingerprint($package);
         try {
             $reference = $this->reference($package);
@@ -97,14 +97,14 @@ final class ModuleIntake
     /** @return list<string> ids of switched-on modules whose folder changed or came back and waits to be taken over */
     public function waiting(ModuleState $state): array
     {
-        $packages = $this->source->packages();
+        $packages = $this->source->packages($state);
         $waiting = [];
         foreach ($state->modules as $id => $entry) {
             $package = $packages[$entry->package] ?? null;
             if ($package === null || !$entry->enabled || $package->delivered) {
                 continue;
             }
-            if ($entry->missing || ($state->seen[$entry->package] ?? null) !== $this->fingerprint($package)) {
+            if ($entry->missing || !$entry->livesIn($package) || ($state->seen[$entry->package] ?? null) !== $this->fingerprint($package)) {
                 $waiting[] = $id;
             }
         }
@@ -164,7 +164,7 @@ final class ModuleIntake
             return true;
         }
         foreach ($state->modules as $entry) {
-            if (!isset($packages[$entry->package]) && !$entry->missing) {
+            if (!$entry->missing && !$entry->livesIn($packages[$entry->package] ?? null)) {
                 return true;
             }
         }
@@ -175,7 +175,7 @@ final class ModuleIntake
             $entry = $this->entryOf($state, $name);
             $seen = $state->seen[$name] ?? null;
             if ($entry !== null && $entry->enabled) {
-                if ($seen === null && !$entry->missing) {
+                if (($seen === null && !$entry->missing) || ($entry->folder === '' && $seen === $prints[$name] && !$entry->missing)) {
                     return true;
                 }
                 continue;
@@ -186,7 +186,7 @@ final class ModuleIntake
                 }
                 continue;
             }
-            if ($seen !== $prints[$name] || $entry?->missing === true || ($entry === null && !isset($state->rejected[$name]))) {
+            if ($seen !== $prints[$name] || $entry?->missing === true || ($entry !== null && ($entry->folder !== $package->folder || !$entry->livesIn($package))) || ($entry === null && !isset($state->rejected[$name]))) {
                 return true;
             }
         }
@@ -212,16 +212,23 @@ final class ModuleIntake
             $entry = $this->entryOf($state, $name);
 
             if (!$all && $entry !== null && $entry->enabled) {
-                // Taken over by a click; a stored fingerprint only where nothing changed.
-                if ($print !== '' && !isset($seen[$name]) && !$entry->missing && $this->sameReference($package, $entry)) {
-                    $seen[$name] = $print;
+                // Taken over by a click; a stored fingerprint and folder only where nothing changed.
+                if ($print !== '' && $entry->livesIn($package) && !$entry->missing) {
+                    if (!isset($seen[$name]) && $this->sameReference($package, $entry)) {
+                        $seen[$name] = $print;
+                        $state = $state->with($entry->inFolder($package->folder));
+                    } elseif (($seen[$name] ?? null) === $print && $entry->folder === '') {
+                        $state = $state->with($entry->inFolder($package->folder));
+                    }
                 }
                 continue;
             }
-            $unchanged = $print !== '' && ($seen[$name] ?? null) === $print && $entry?->missing !== true;
+            $unchanged = $print !== '' && ($seen[$name] ?? null) === $print && $entry?->missing !== true && ($entry === null || $entry->livesIn($package));
             if ($unchanged && ($entry === null ? (!$all && isset($state->rejected[$name])) : (!$all || $entry->faulty === null))) {
                 if ($entry === null) {
                     $rejected[$name] = $state->rejected[$name];
+                } elseif ($entry->folder !== $package->folder) {
+                    $state = $state->with($entry->inFolder($package->folder));
                 }
                 continue;
             }
@@ -239,7 +246,7 @@ final class ModuleIntake
                 continue;
             }
             if ($entry !== null && $entry->reference === $reference) {
-                $state = $state->with($entry->asMissing(false));
+                $state = $state->with($entry->asMissing(false)->inFolder($package->folder));
                 $seen[$name] = $print;
                 continue;
             }
@@ -282,7 +289,7 @@ final class ModuleIntake
         }
 
         foreach ($state->modules as $entry) {
-            if (!isset($packages[$entry->package]) && !$entry->missing) {
+            if (!$entry->missing && !$entry->livesIn($packages[$entry->package] ?? null)) {
                 $state = $state->with($entry->asMissing(true));
                 $lines[] = sprintf('Module "%s" is missing: its folder is not there.', $entry->id);
             }
@@ -318,6 +325,7 @@ final class ModuleIntake
             $reference,
             $old !== null && $old->enabled,
             $old?->faulty,
+            folder: $package->folder,
         ))->described($description);
     }
 

@@ -9,21 +9,29 @@ final class FolderModuleSource implements ModuleSourceInterface
     {
     }
 
-    public function packages(): array
+    public function packages(?ModuleState $state = null): array
     {
-        return $this->scan()[0];
+        return $this->scan($state)[0];
     }
 
-    public function unused(): array
+    public function unused(?ModuleState $state = null): array
     {
-        return $this->scan()[1];
+        return $this->scan($state)[1];
     }
 
     /** @return array{array<string, InstalledModule>, array<string, string>} */
-    private function scan(): array
+    private function scan(?ModuleState $state): array
     {
-        $packages = [];
+        $recorded = [];
+        foreach ($state === null ? [] : $state->modules as $entry) {
+            if ($entry->folder !== '') {
+                $recorded[$entry->package] = $entry->folder;
+            }
+        }
+
         $unused = [];
+        $found = [];
+        $chosen = [];
         foreach ([[$this->deliveredDir, true], [$this->copiedDir, false]] as [$directory, $delivered]) {
             foreach ($this->folders($directory) as $folder) {
                 // Valid UTF-8, so the key can be stored and is the same at the next scan.
@@ -34,14 +42,25 @@ final class FolderModuleSource implements ModuleSourceInterface
                     $unused[$key] = $e->getMessage();
                     continue;
                 }
-                if (isset($packages[$module->package])) {
-                    $unused[$key] = sprintf(
-                        $packages[$module->package]->delivered ? 'The package "%s" is delivered with the application.' : 'The package "%s" is there twice.',
-                        $module->package
-                    );
-                    continue;
+                $found[$key] = $module;
+                $current = $chosen[$module->package] ?? null;
+                $wanted = $recorded[$module->package] ?? null;
+                if ($current === null || (!$current->delivered && $wanted === $module->folder && $wanted !== $current->folder)) {
+                    $chosen[$module->package] = $module;
                 }
+            }
+        }
+
+        $packages = [];
+        foreach ($found as $key => $module) {
+            $winner = $chosen[$module->package];
+            if ($winner === $module) {
                 $packages[$module->package] = $module;
+            } else {
+                $unused[$key] = sprintf(
+                    $winner->delivered ? 'The package "%s" is delivered with the application.' : 'The package "%s" is there twice.',
+                    $module->package
+                );
             }
         }
 

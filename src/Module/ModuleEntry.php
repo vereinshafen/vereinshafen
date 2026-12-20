@@ -14,6 +14,7 @@ final readonly class ModuleEntry
      * @param list<string> $optional    ids of modules it uses when they run
      * @param string       $name        translation key of the name; empty: the id is shown
      * @param string       $description translation key of the description
+     * @param string       $folder      the folder it was taken in from, '' when not recorded
      */
     public function __construct(
         public string $id,
@@ -29,7 +30,19 @@ final readonly class ModuleEntry
         public array $optional = [],
         public string $name = '',
         public string $description = '',
+        public string $folder = '',
     ) {
+    }
+
+    /** Whether the package found is the one this entry was taken in from. */
+    public function livesIn(?InstalledModule $package): bool
+    {
+        return $package !== null && ($package->delivered || $this->folder === '' || $this->folder === $package->folder);
+    }
+
+    public function inFolder(string $folder): self
+    {
+        return $this->copy(folder: $folder);
     }
 
     /** Clears faulty. */
@@ -75,6 +88,7 @@ final readonly class ModuleEntry
         ?array $optional = null,
         ?string $name = null,
         ?string $description = null,
+        ?string $folder = null,
     ): self {
         return new self(
             $this->id,
@@ -91,6 +105,7 @@ final readonly class ModuleEntry
             $optional ?? $this->optional,
             $name ?? $this->name,
             $description ?? $this->description,
+            $folder ?? $this->folder,
         );
     }
 }
