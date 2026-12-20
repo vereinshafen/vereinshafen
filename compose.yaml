@@ -13,6 +13,7 @@ services:
       APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
       APP_URL: ${APP_URL:-http://localhost:8080}
       DATABASE_URL: postgresql://vereinshafen:vereinshafen@db:5432/vereinshafen?serverVersion=19&charset=utf8
+      VEREINSHAFEN_SAFE_MODE: ${VEREINSHAFEN_SAFE_MODE:-}
     volumes:
       - app-data:/app/var/data
     depends_on:
