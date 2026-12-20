@@ -9,7 +9,7 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 07 Accounts of all three kinds, bookings that can be split across areas and categories, transfers between accounts and between areas, categories with optional tax spheres, and the balances of all accounts with their sum on the dashboard.
+- Last done: F2 The members card, the banner, the mark and the filter for missing required values leave out members who have left, and the card's headline number counts only current members.
 - Next: 08 Finances
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.

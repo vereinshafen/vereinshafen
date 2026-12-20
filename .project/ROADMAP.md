@@ -21,7 +21,7 @@
 - [x] 14 Example module in a repository of its own (MOD-14, MOD-15, MOD-19)
 - [x] 15 Dashboard, and hints on missing required values (UI-05, MEM-13, MEM-14, MASS-09)
 - [x] 07 Finances (FIN-01, FIN-02, FIN-03, FIN-04, FIN-05, FIN-06, FIN-07, FIN-11, FIN-14, FIN-16)
-- [ ] F2 Feedback fixes
+- [x] F2 Feedback fixes
 - [ ] 08 Finances: receipts, year closing, change log. Requirements: FIN-08,
       FIN-09, FIN-10, FIN-12, FIN-13, FIN-15, FIN-17. Depends on: 07.
       Success criteria:
