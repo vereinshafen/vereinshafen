@@ -21,9 +21,4 @@ final class MailAttachment
         private StoredFile $file,
     ) {
     }
-
-    public function getFile(): StoredFile
-    {
-        return $this->file;
-    }
 }
