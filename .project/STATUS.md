@@ -39,7 +39,11 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q14 (feedback): Shall the new dashboard card of the members module also show the members without an e-mail address?
+  - Context: The user decided on 2026-12-20 that members lacking a value for a required custom field are shown in three places: a hint on the dashboard, a banner above the member list and a mark at each member concerned; banner and dashboard hint lead to the member list filtered to these members. The user expected an existing dashboard box for members without an e-mail address, but there is none: no module contributes to `core.dashboard` yet, so the hint needs a new card.
+  - Options: 1. One card with both hints 2. The card shows only missing values of required fields
+  - Recommendation: 1, because the user expected to find the members without an e-mail address there.
+  - Affects: MEM-11, a new requirement for the hints and the phase that builds them; the wording is not decided. A message right after saving the field was proposed and is neither wanted nor ruled out.
 
 ## If BLOCKED
 
