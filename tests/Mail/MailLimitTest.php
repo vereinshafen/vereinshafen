@@ -45,7 +45,12 @@ final class MailLimitTest extends MembersTestCase
         // The period starts with the first mail, not with the setting.
         self::advance(20);
         $addresses = ['anna@example.org', 'bert@example.org', 'cora@example.org', 'dora@example.org', 'emil@example.org'];
-        $ids = array_map(self::send(...), $addresses);
+        // One second apart: the queue sorts by whole seconds and promises no order within one.
+        $ids = array_map(static function (string $address): int {
+            self::advance(1);
+
+            return self::send($address);
+        }, $addresses);
 
         self::runCron();
         self::assertSame(array_slice($addresses, 0, 2), self::sentTo());
@@ -79,6 +84,7 @@ final class MailLimitTest extends MembersTestCase
         self::assertSame(1, self::stored(MailMessage::class, ['id' => $unreachable])->getAttempts());
 
         self::send('bert@example.org');
+        self::advance(1);
         self::send('cora@example.org');
         self::runCron();
         self::assertSame(['bert@example.org'], self::sentTo());
@@ -97,6 +103,7 @@ final class MailLimitTest extends MembersTestCase
         // Bert's period begins with his mail, not with the attempt that never reached the server.
         self::advance(3000);
         self::send('bert@example.org');
+        self::advance(1);
         self::send('cora@example.org');
         self::runCron();
         self::advance(1000);

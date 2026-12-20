@@ -11,6 +11,7 @@
         "ext-fileinfo": "*",
         "ext-iconv": "*",
         "ext-sodium": "*",
+        "composer/semver": "^3",
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/migrations": "^3.10",
@@ -59,7 +60,6 @@
     "autoload-dev": {
         "psr-4": {
             "Vereinshafen\\Core\\Tests\\": "tests/",
-            "Vereinshafen\\Example\\": "example-module/src/",
             "Vereinshafen\\Members\\": "core-modules/members/src/",
             "Vereinshafen\\MassMail\\": "core-modules/mass_mail/src/",
             "Vereinshafen\\Fixture\\Alpha\\": "tests/Fixtures/modules/alpha/src/",

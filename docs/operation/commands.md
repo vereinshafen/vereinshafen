@@ -18,7 +18,9 @@ Container mit der zugehörigen Meldung an.
 Für die Module legt er das Modulverzeichnis an, nimmt neue Ordner auf
 (ausgeschaltet), weist ungültige mit dem Grund ab, markiert fehlende, führt
 die Migrationen jedes Moduls aus, auch eines ausgeschalteten, und prüft die
-eingeschalteten Module. Die Kernmodule (Ordner `core-modules/`, siehe
+eingeschalteten Module. Ein Modul, das nicht zur laufenden Version passt,
+überspringt er dabei, seine Tabellen bleiben unberührt (siehe
+[Module](./modules#ein-modul-das-nicht-zur-version-passt)). Die Kernmodule (Ordner `core-modules/`, siehe
 [Module](./modules#kernmodule)) nimmt er immer eingeschaltet auf und
 migriert sie zuerst. Läuft ein Kernmodul nicht, endet das Update mit einem
 Fehler und der Meldung, die es nennt; in Docker hält dann der Container an. Ein Modul, das die Prüfung nicht besteht, wird

@@ -101,12 +101,16 @@ a command that cron calls every minute.
     names its manifest class in `extra.vereinshafen.module`. A module
     outside `core-modules/` states the versions of the application it
     fits as a Composer constraint in `extra.vereinshafen.requires-core`
-    (for example `^0.1`); taking a folder in and the start check compare
-    it with the version of the application (composer/semver), and a
+    (for example `^0.1`); it is compared with the version of the
+    application (composer/semver, `InstalledModule::misfit()`) when the
+    folder is taken in, when the module is switched on or taken over and
+    in every update, before the start check, not inside it, and a
     module that does not fit, states nothing or states an unreadable
     constraint is faulty with that reason and cannot be switched on
-    (MOD-15). The application states its version in one place of its
-    own, `0.1.0-dev` until the release workflow sets the released one;
+    (MOD-15); the update switches a running one off and runs the migrations
+    of no module that does not fit, switched on or off. The application states its version in one place of its
+    own, `Vereinshafen\Core\Version::CURRENT`, `0.1.0-dev` until the
+    release workflow sets the released one;
     the cache directory name uses it (E58). The
     manifest implements
     `Vereinshafen\Core\Module\ModuleInterface`:
@@ -242,7 +246,7 @@ a command that cron calls every minute.
     when a module crashes the application; the module commands work on
     `modules.json` and the module folders, and read the manifest of a core
     module only while it is not stored yet), `vereinshafen:update` (schema step for the core and
-    every installed module, assets; run by the `app` container at every start
+    every installed module that fits, assets; run by the `app` container at every start
     and by hand after an update on bare metal). The environment variable
     `VEREINSHAFEN_SAFE_MODE=1` starts with the core modules only.
   - `vereinshafen:update` runs the core step under the lock of `modules.json`,
@@ -704,7 +708,7 @@ a command that cron calls every minute.
   `vendor/` from `composer install --no-dev` when the module brings
   libraries (MOD-14, E58). The tests of this repository use the fixture
   modules in `tests/Fixtures/modules/`; the end-to-end tests copy a
-  self-contained test module from `e2e/fixtures/modules/` in the way
+  self-contained test module, `e2e/fixtures/modules/testnotes`, in the way
   the developer handbook describes for third-party modules (MOD-01,
   MOD-10).
 - Depends on: core.

@@ -43,7 +43,7 @@ Die Tests des Kerns laufen ohne Kernmodule (`TestKernel`, `KERNEL_CLASS` in
 `MembersTestCase` installiert `members` und meldet die Administration an.
 `ModuleTestCase::setPackages()` und `install()` verknüpfen ein Modul aus
 `core-modules/` in `<Datenverzeichnis>/delivered/`, jedes andere (auch
-`example` aus `example-module/` und die Fixtures unter `tests/Fixtures/`) in
+`example` aus `modules/example` und die Fixtures unter `tests/Fixtures/`) in
 `<Datenverzeichnis>/modules/`. Hilfen wie `storeMember()`, `period()`
 (eine Mitgliedschaft für `MemberInput`) und `storeField(..., required: true)`
 stehen in `MembersTestCase`.
@@ -329,8 +329,8 @@ Das Skript fügt `E2E_ADMIN_USER` und `E2E_ADMIN_PASSWORD` zu
 `.env.test.local` hinzu, wenn sie fehlen, und entfernt danach die
 Test-Volumes.
 
-Vor den Tests kopiert das Skript das Beispielmodul (der Ordner
-`example-module/`, mit seinem eigenen
+Vor den Tests kopiert das Skript das Testmodul `testnotes` (der Ordner
+`e2e/fixtures/modules/testnotes`, mit seinem eigenen
 Stylesheet `assets/styles.css`) mit `docker compose cp` in den laufenden Container; weder ein
 Befehl noch ein Neustart ist nötig. `MOD_10` ersetzt den Container und
 prüft, dass das kopierte Modul wieder läuft; `--grep MOD_10` führt deshalb

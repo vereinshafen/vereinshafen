@@ -21,6 +21,7 @@ export default defineConfig({
       "/dev/": [{ text: "Entwicklerhandbuch", items: [
         { text: "Handbuch", link: "/dev/" },
         { text: "Module bauen", link: "/dev/modules" },
+        { text: "Ein Modul im eigenen Repository", link: "/dev/module-repository" },
       ] }],
     },
     socialLinks: [

@@ -3,15 +3,18 @@ includes:
     - vendor/phpstan/phpstan-doctrine/extension.neon
 
 parameters:
+    bootstrapFiles:
+        - phpstan.bootstrap.php
     level: 8
     paths:
         - bin/console
         - config
         - core-modules
-        - example-module
+        - e2e/fixtures/modules
         - public
         - src
         - tests
     excludePaths:
         - config/reference.php
         - tests/Fixtures/modules/broken_*
+        - modules/*/vendor

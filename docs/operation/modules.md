@@ -26,6 +26,14 @@ Schalter schaltet es ein. Das Modulverzeichnis liegt im Volume `app-data` und
 überlebt ein Erneuern des Containers. Ohne Docker ist es der Ordner
 `modules/` im Datenverzeichnis (`VEREINSHAFEN_DATA_DIR`, Standard `var/data`).
 
+Stammt das Modul aus einem Release (ein ZIP-Archiv), entpackst du es zuerst
+und kopierst den darin liegenden Ordner:
+
+```sh
+unzip vereinshafen-example-1.0.0.zip
+docker compose cp example app:/app/var/data/modules/example
+```
+
 Die kopierten Dateien müssen für den Webserver lesbar sein. `docker compose
 cp` übernimmt den Benutzer des Rechners; prüfe bei einer Fehlermeldung die
 Dateirechte.
@@ -43,6 +51,28 @@ alphabetisch zuerst kommt. Willst du zur anderen Kopie wechseln, lösche die
 gültige (Befehl unter „Ein Modul ersetzen oder entfernen“) und öffne die
 Modulseite. Die andere Kopie wird dann übernommen wie ein geänderter
 Ordner (siehe unten).
+
+## Ein Modul, das nicht zur Version passt
+
+Jedes Modul nennt in seiner `composer.json` die Versionen von Vereinshafen,
+zu denen es passt (`requires-core`). Passt die laufende Version nicht, steht
+das Modul beim Öffnen der Modulseite als „Fehlerhaft“ in der Liste, mit einer
+englischen Meldung, die die Versionen des Moduls und die laufende Version
+nennt. Es lässt sich nicht einschalten. Das gilt auch, wenn
+die Angabe fehlt oder keine Versionsbedingung ist. Die Tabellen und Daten des
+Moduls bleiben unberührt.
+
+Ein Update von Vereinshafen prüft jedes kopierte Modul erneut. Ein
+laufendes Modul, das danach nicht mehr passt, schaltet es aus; `vereinshafen:update`
+schreibt dazu eine Zeile mit der Meldung. Das Modul kommt nicht von selbst
+zurück, auch wenn eine spätere Version von Vereinshafen wieder zu ihm passt:
+Schalte es dann selbst ein. Ersetze es sonst durch eine neuere Version des
+Moduls. Ein Ordner, den diese Version gar nicht lesen kann, steht unter
+„Nicht verwendet“ mit der Version als Grund.
+
+Ein Modul, das vor dieser Version kopiert wurde und nichts über die
+Versionen sagt, schaltet das nächste Update aus, bis sein Autor die Angabe
+ergänzt.
 
 ## Kernmodule
 

@@ -9,7 +9,8 @@
     },
     "extra": {
         "vereinshafen": {
-            "module": "Vereinshafen\\Fixture\\Foreign\\ForeignModule"
+            "module": "Vereinshafen\\Fixture\\Foreign\\ForeignModule",
+            "requires-core": "*"
         }
     }
 }

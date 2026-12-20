@@ -2,23 +2,27 @@
 
 Ein Modul ist ein Ordner mit einer `composer.json`, einer Manifest-Klasse
 und einem Symfony-Bundle. Die Schnittstelle ist vorläufig und wird sich
-ändern. Die Vorlage ist das Beispielmodul im Ordner `example-module/` des Repositorys
-(es gehört nicht zum Image; der Ordner ist das Modul): eine Seite mit Notizen, ein Menüpunkt, ein
-Recht, eine Karte auf der Übersicht und ein Befehl. Kopiere es als Anfang.
+ändern. Die Vorlage ist das Beispielmodul im eigenen Repository
+[webcodingcat/vereinshafen-example-module](https://github.com/webcodingcat/vereinshafen-example-module):
+eine Seite mit Notizen, ein Menüpunkt, ein Recht, eine Karte auf der
+Übersicht und ein Befehl. Kopiere es als Anfang. Wie ein Modul in einem
+eigenen Repository entsteht, getestet und freigegeben wird, steht in
+[Ein Modul im eigenen Repository](./module-repository).
 
-Für die Tests im Repository trägst du ein neues Modul in `composer.json` unter
-`autoload-dev` ein (`"Vereinshafen\\MassMail\\": "core-modules/mass_mail/src/"`) und
-führst `composer dump-autoload` aus. In PHPUnit bleiben die Klassen von
-`members` immer ladbar. Die
+Ein Kernmodul entsteht im Ordner `core-modules/` dieses Repositorys; für seine
+Tests trägst du es in `composer.json` unter `autoload-dev` ein
+(`"Vereinshafen\\MassMail\\": "core-modules/mass_mail/src/"`) und führst
+`composer dump-autoload` aus. Ein Modul in `modules/` braucht das nicht. In
+PHPUnit bleiben die Klassen von `members` immer ladbar. Die
 Schema-Prüfung `SchemaContractTestCase` installiert zuerst die Module, die das
 Modul braucht.
 
-Zum Ausprobieren kopierst du den Ordner in das Modulverzeichnis der
+Zum Ausprobieren kopierst du den Ordner (hier das ausgecheckte Beispielmodul) in das Modulverzeichnis der
 laufenden Installation und öffnest „System > Module“ (siehe das
 Betriebshandbuch, Abschnitt „Module“):
 
 ```sh
-docker compose cp example-module app:/app/var/data/modules/example
+docker compose cp ../vereinshafen-example-module app:/app/var/data/modules/example
 ```
 
 `members` und `mass_mail` sind Kernmodule: Sie laufen immer. Ein Modul, das
@@ -31,7 +35,7 @@ steht nicht in der Modulliste.
 Zu jedem Erweiterungspunkt zeigt das Beispielmodul eine Stelle zum Abschauen;
 der Rest dieser Seite erklärt sie.
 
-| Erweiterungspunkt | Stelle in `example-module/` |
+| Erweiterungspunkt | Stelle im Beispielmodul |
 |---|---|
 | Manifest, Rechte, `optional()` | `src/ExampleModule.php` |
 | Bundle, optionaler Teil | `src/ExampleBundle.php`, `config/members.yaml` |
@@ -74,9 +78,13 @@ Die `composer.json` braucht einen Paketnamen, den Typ
     "type": "vereinshafen-module",
     "version": "1.0.0",
     "autoload": { "psr-4": { "Vereinshafen\\Example\\": "src/" } },
-    "extra": { "vereinshafen": { "module": "Vereinshafen\\Example\\ExampleModule" } }
+    "extra": { "vereinshafen": { "module": "Vereinshafen\\Example\\ExampleModule", "requires-core": "^0.1" } }
 }
 ```
+
+`requires-core` nennt die Versionen von Vereinshafen, zu denen das Modul
+passt. Ohne die Angabe lässt sich das Modul nicht einschalten (Einzelheiten
+in [Ein Modul im eigenen Repository](./module-repository#passende-versionen-angeben)).
 
 Vereinshafen lädt die Klassen selbst über diese Zuordnung; Composer läuft
 nicht. Ein Ordner ohne `composer.json`, mit ungültigem JSON, ohne den Typ
@@ -176,7 +184,8 @@ um. Lege in einer Migration die neue an und kopiere die Daten in
 `postUp()`; lösche die alte erst in einer späteren Version.
 
 `vereinshafen:update` und das Einschalten führen die Migrationen aus, das
-Update auch die ausgeschalteter Module.
+Update auch die ausgeschalteter Module. Ein Modul, das nicht zur laufenden
+Version passt, überspringen beide.
 
 ## Menü
 

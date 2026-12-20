@@ -8,7 +8,7 @@ use PhpCsFixer\Finder;
 // be touched by any formatter.
 $finder = (new Finder())
     ->in(__DIR__)
-    ->exclude(['var', 'docs', 'e2e', 'node_modules'])
+    ->exclude(['var', 'docs', 'node_modules'])
     ->notPath([
         'config/bundles.php',
         'config/reference.php',

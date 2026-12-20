@@ -166,10 +166,11 @@ abstract class ModuleTestCase extends WebTestCase
      * test may change its files afterwards, for example to repair it, and
      * reads it again with InstalledModule::fromFolder().
      *
-     * @param array<string, string> $files    path in the package => content, e.g. of config/services.yaml
+     * @param array<string, string> $files        path in the package => content, e.g. of config/services.yaml
      * @param list<string>          $requires
+     * @param mixed                 $requiresCore the versions of the application it states to fit, null: it states nothing
      */
-    protected static function writePackage(string $id, array $files = [], array $requires = [], bool $delivered = false): InstalledModule
+    protected static function writePackage(string $id, array $files = [], array $requires = [], bool $delivered = false, mixed $requiresCore = '*'): InstalledModule
     {
         self::$cacheDirs ??= self::cacheDirs();
 
@@ -182,7 +183,7 @@ abstract class ModuleTestCase extends WebTestCase
                 'type' => 'vereinshafen-module',
                 'version' => '1.0.0',
                 'autoload' => ['psr-4' => [$namespace . '\\' => 'src/']],
-                'extra' => ['vereinshafen' => ['module' => $namespace . '\\' . $name . 'Module']],
+                'extra' => ['vereinshafen' => ['module' => $namespace . '\\' . $name . 'Module'] + ($requiresCore === null ? [] : ['requires-core' => $requiresCore])],
             ], JSON_THROW_ON_ERROR),
             'config/services.yaml' => "services: ~\n",
             sprintf('translations/%s.de.yaml', $id) => "module.name: Testmodul\nmodule.description: Modul eines Tests.\n",
@@ -247,13 +248,10 @@ abstract class ModuleTestCase extends WebTestCase
     private static function folder(string $id): string
     {
         $projectDir = dirname(__DIR__, 2);
-        foreach (['/tests/Fixtures/modules/', '/core-modules/'] as $parent) {
+        foreach (['/tests/Fixtures/modules/', '/core-modules/', '/modules/'] as $parent) {
             if (is_dir($projectDir . $parent . $id)) {
                 return $projectDir . $parent . $id;
             }
-        }
-        if ($id === 'example') {
-            return $projectDir . '/example-module';
         }
 
         throw new LogicException(sprintf('There is no module "%s" for the tests.', $id));

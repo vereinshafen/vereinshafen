@@ -2,16 +2,20 @@
 
 namespace Vereinshafen\Core\Module;
 
+use Composer\Semver\Semver;
 use Symfony\Component\Finder\Finder;
+use UnexpectedValueException;
+use Vereinshafen\Core\Version;
 
 final readonly class InstalledModule
 {
     /**
-     * @param string                      $path     real path of the folder
-     * @param string                      $manifest class name from extra.vereinshafen.module
-     * @param string                      $version  from composer.json, '' without one
-     * @param array<string, list<string>> $autoload autoload.psr-4: prefix => absolute folders
-     * @param string                      $folder   name of the folder in the modules directory (a link keeps its own name), valid UTF-8; '' for a delivered module
+     * @param string                      $path         real path of the folder
+     * @param string                      $manifest     class name from extra.vereinshafen.module
+     * @param string                      $version      from composer.json, '' without one
+     * @param array<string, list<string>> $autoload     autoload.psr-4: prefix => absolute folders
+     * @param mixed                       $requiresCore extra.vereinshafen.requires-core as it stands in composer.json, null without one
+     * @param string                      $folder       name of the folder in the modules directory (a link keeps its own name), valid UTF-8; '' for a delivered module
      */
     public function __construct(
         public string $package,
@@ -21,6 +25,7 @@ final readonly class InstalledModule
         public array $autoload,
         public bool $delivered = false,
         public string $folder = '',
+        public mixed $requiresCore = null,
     ) {
     }
 
@@ -60,7 +65,28 @@ final readonly class InstalledModule
             }
         }
 
-        return new self($package, $path, $manifest, is_string($composer['version'] ?? null) ? $composer['version'] : '', $autoload, $delivered, $delivered ? '' : mb_scrub(basename($folder), 'UTF-8'));
+        return new self($package, $path, $manifest, is_string($composer['version'] ?? null) ? $composer['version'] : '', $autoload, $delivered, $delivered ? '' : mb_scrub(basename($folder), 'UTF-8'), $vereinshafen['requires-core'] ?? null);
+    }
+
+    /** Why the module does not fit this version of the application; null when it fits. A delivered module always fits. */
+    public function misfit(string $version = Version::CURRENT): ?string
+    {
+        if ($this->delivered) {
+            return null;
+        }
+        $constraint = $this->requiresCore;
+        if ($constraint === null) {
+            return 'The module does not state which versions of Vereinshafen it fits (extra.vereinshafen.requires-core in its composer.json).';
+        }
+        $invalid = sprintf('The versions of Vereinshafen the module states (%s) are not a version constraint.', json_encode($constraint, JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        if (!is_string($constraint) || trim($constraint) === '') {
+            return $invalid;
+        }
+        try {
+            return Semver::satisfies($version, $constraint) ? null : sprintf('The module fits Vereinshafen %s, this is %s.', $constraint, $version);
+        } catch (UnexpectedValueException) {
+            return $invalid;
+        }
     }
 
     /** <version>@<xxh128 over the sorted relative paths and contents>; only when a folder is taken in or switched on. */
