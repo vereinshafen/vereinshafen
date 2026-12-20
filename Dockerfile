@@ -6,6 +6,8 @@ FROM dunglas/frankenphp:1.14-php8.5-trixie AS runtime
 
 RUN install-php-extensions pdo_pgsql pdo_mysql intl zip bcmath gd pcntl
 
+COPY docker/php.ini /usr/local/etc/php/conf.d/zz-vereinshafen.ini
+
 ENV PHP_BINARY=/usr/local/bin/php
 
 WORKDIR /app
