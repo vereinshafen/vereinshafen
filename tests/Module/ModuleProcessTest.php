@@ -77,6 +77,7 @@ final class ModuleProcessTest extends ModuleTestCase
         yield 'key of another module' => ['other.greeting', 'greeting.body.txt', ['nickname'], 'other.greeting'];
         yield 'missing file' => ['broken_mail.greeting', 'not_there.txt', ['nickname'], 'not_there.txt'];
         yield 'undeclared placeholder' => ['broken_mail.greeting', 'greeting.body.txt', [], 'nickname'];
+        yield 'placeholder with spaces' => ['broken_mail.greeting', 'spaced.body.txt', ['nickname'], '" nickname "'];
     }
 
     /**
@@ -128,6 +129,7 @@ final class ModuleProcessTest extends ModuleTestCase
             ], JSON_THROW_ON_ERROR),
             'mail/greeting.subject.txt' => 'Moin',
             'mail/greeting.body.txt' => 'Hallo {{nickname}}',
+            'mail/spaced.body.txt' => 'Hallo {{ nickname }}',
             'src/MailBundle.php' => sprintf(
                 "<?php\n\nnamespace %s;\n\nfinal class MailBundle extends \\Vereinshafen\\Core\\Module\\AbstractModuleBundle\n{\n}\n",
                 $namespace

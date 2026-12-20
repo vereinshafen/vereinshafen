@@ -50,8 +50,7 @@ final class MailTemplates
     public function edit(string $key, string $subject, string $body): void
     {
         $template = $this->get($key);
-        preg_match_all(self::PLACEHOLDER, $subject . "\n" . $body, $found);
-        $unknown = array_values(array_diff(array_unique($found[1]), $template->placeholders));
+        $unknown = $this->definition($key)->undeclaredIn($subject . "\n" . $body);
         if ($unknown !== []) {
             throw new UnknownPlaceholderException($unknown);
         }
@@ -97,6 +96,17 @@ final class MailTemplates
         );
 
         return [$replace($template->subject), $replace($template->body)];
+    }
+
+    private function definition(string $key): MailTemplateDefinition
+    {
+        foreach ($this->definitions() as $definition) {
+            if ($definition->key === $key) {
+                return $definition;
+            }
+        }
+
+        throw new MailTemplateNotFoundException($key);
     }
 
     /** @return iterable<string, MailTemplateDefinition> by the domain of the owner */

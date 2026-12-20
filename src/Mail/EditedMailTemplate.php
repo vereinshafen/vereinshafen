@@ -20,11 +20,6 @@ class EditedMailTemplate
     ) {
     }
 
-    public function getKey(): string
-    {
-        return $this->key;
-    }
-
     public function getSubject(): string
     {
         return $this->subject;

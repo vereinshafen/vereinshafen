@@ -108,11 +108,8 @@ final class ModuleStartCheck
                     }
                     $texts[] = $text;
                 }
-                preg_match_all('/\{\{([a-z][a-z0-9_]*)\}\}/', implode("\n", $texts), $found);
-                foreach (array_unique($found[1]) as $name) {
-                    if (!in_array($name, $definition->placeholders, true)) {
-                        throw new RuntimeException(sprintf('[mail] The mail template "%s" uses the placeholder "%s", which it does not declare.', $definition->key, $name));
-                    }
+                foreach ($definition->undeclaredIn(implode("\n", $texts)) as $name) {
+                    throw new RuntimeException(sprintf('[mail] The mail template "%s" uses the placeholder "%s", which it does not declare.', $definition->key, $name));
                 }
             }
         }

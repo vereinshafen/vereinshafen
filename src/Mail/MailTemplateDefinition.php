@@ -15,4 +15,16 @@ final readonly class MailTemplateDefinition
     public function __construct(public string $key, public string $labelKey, public string $subjectFile, public string $bodyFile, public array $placeholders = [])
     {
     }
+
+    /**
+     * What stands between {{ and }} in the text and is not a declared placeholder (also {{Name}} or {{ name }}).
+     *
+     * @return list<string>
+     */
+    public function undeclaredIn(string $text): array
+    {
+        preg_match_all('/\{\{(.*?)\}\}/s', $text, $found);
+
+        return array_values(array_diff(array_unique($found[1]), $this->placeholders));
+    }
 }
