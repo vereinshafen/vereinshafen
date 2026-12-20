@@ -1,0 +1,37 @@
+{% set totals = this.totals %}
+{% set booking = this.booking %}
+<div {{ attributes.defaults({'class': 'card', 'data-controller': 'finance--split', 'data-action': 'finance:focus->finance--split#go'}) }}>
+    {{ form_start(form, {action: path('finance_booking_split', {id: booking.id}), attr: {novalidate: 'novalidate'}}) }}
+    <div class="card-header"><div>
+        <h2 class="card-title">{{ 'split.title'|trans({}, 'finance') }}</h2>
+        <p class="card-subtitle">{{ 'split.intro'|trans({'%amount%': totals.amount|euro}, 'finance') }}</p>
+    </div></div>
+    <div class="card-body">
+        {% for error in form.parts.vars.errors %}<div class="alert alert-danger" role="alert">{{ error.message }}</div>{% endfor %}
+        {% for part in form.parts %}
+            <div class="row g-2 align-items-start" id="{{ part.vars.id }}">
+                <div class="col-6 col-md-4"><twig:Core:FormRow :field="part.area" /></div>
+                <div class="col-6 col-md-4"><twig:Core:FormRow :field="part.category" /></div>
+                <div class="col-8 col-md-3"><twig:Core:FormRow :field="part.amount" /></div>
+                <div class="col-4 col-md-1 text-end">
+                    <twig:Core:Button variant="secondary" icon="trash" class="btn-icon mt-md-4" aria-label="{{ 'split.remove'|trans({'%number%': loop.index}, 'finance') }}" data-action="live#action" data-live-action-param="removePart" data-live-index-param="{{ part.vars.name }}" />
+                </div>
+            </div>
+        {% endfor %}
+        {% do form.parts.setRendered() %}
+        <twig:Core:Button id="add-part" variant="secondary" icon="plus" data-action="live#action" data-live-action-param="addPart">{{ 'split.add'|trans({}, 'finance') }}</twig:Core:Button>
+    </div>
+    <div class="card-footer">
+        <div class="row g-2 align-items-center">
+            <div class="col-12 col-md">
+                <div class="text-secondary">{{ 'split.sum'|trans({'%sum%': totals.sum|euro, '%amount%': totals.amount|euro}, 'finance') }}</div>
+                {% if totals.rest != 0 %}<div class="fw-medium text-warning">{{ 'split.rest'|trans({'%amount%': totals.rest|euro}, 'finance') }}</div>{% endif %}
+                {% if totals.unreadable %}<div class="text-warning">{{ 'split.unreadable'|trans({}, 'finance') }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-auto">
+                <twig:Core:Button type="submit" data-loading="action(removePart)|addAttribute(disabled) action(addPart)|addAttribute(disabled)">{{ 'split.save'|trans({}, 'finance') }}</twig:Core:Button>
+            </div>
+        </div>
+    </div>
+    {{ form_end(form) }}
+</div>
