@@ -2,8 +2,10 @@
 
 namespace Vereinshafen\Core\Module;
 
+use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Finder\Finder;
+use UnexpectedValueException;
 use Vereinshafen\Core\Kernel;
 
 /**
@@ -57,7 +59,20 @@ final class ModuleUpdater
         $rejected = [];
         foreach ($packages as $name => $package) {
             $entry = $byPackage[$name] ?? null;
-            if ($entry !== null && $entry->reference === $package->reference) {
+            // Once, before the manifest is read: files that arrive meanwhile are not counted as read.
+            try {
+                $reference = $package->reference();
+            } catch (RuntimeException|UnexpectedValueException $e) {
+                $message = sprintf('The files of the folder cannot be read: %s', $e->getMessage());
+                if ($entry !== null) {
+                    $state = $state->with($entry->asFaulty($message));
+                } else {
+                    $rejected[$name] = $message;
+                }
+                $lines[] = sprintf('%s: %s', $name, $message);
+                continue;
+            }
+            if ($entry !== null && $entry->reference === $reference) {
                 $state = $state->with($entry->asMissing(false));
                 continue;
             }
@@ -96,7 +111,7 @@ final class ModuleUpdater
                 $package->manifest,
                 $description->bundle,
                 $description->version,
-                $package->reference,
+                $reference,
                 $entry !== null && $entry->enabled,
                 $entry?->faulty,
             ))->described($description));

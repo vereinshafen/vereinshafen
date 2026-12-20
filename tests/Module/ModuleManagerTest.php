@@ -5,10 +5,10 @@ namespace Vereinshafen\Core\Tests\Module;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Filesystem\Filesystem;
+use Vereinshafen\Core\Module\InstalledModule;
 use Vereinshafen\Core\Module\ModuleCondition;
 use Vereinshafen\Core\Module\ModuleDependencyException;
 use Vereinshafen\Core\Module\ModuleManager;
-use Vereinshafen\Core\Tests\Support\FolderModuleSource;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 
 final class ModuleManagerTest extends ModuleTestCase
@@ -61,7 +61,7 @@ final class ModuleManagerTest extends ModuleTestCase
 
         // The repaired version is registered, the fault stays until the module is switched on.
         (new Filesystem())->dumpFile($shaky->path . '/config/services.yaml', "services: ~\n");
-        $repaired = self::entry(FolderModuleSource::read($shaky->path), false);
+        $repaired = self::entry(InstalledModule::fromFolder($shaky->path), false);
         self::writeState($state->with($repaired->asFaulty((string) $state->modules['shaky']->faulty)));
 
         $status = self::manager()->enable('shaky');

@@ -9,10 +9,12 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Throwable;
 use UnitEnum;
 use Vereinshafen\Core\Environment\DataDirectory;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
-use Vereinshafen\Core\Module\ComposerModuleSource;
+use Vereinshafen\Core\Module\FolderModuleSource;
+use Vereinshafen\Core\Module\ModuleAutoloader;
 use Vereinshafen\Core\Module\ModuleRoutingPass;
 use Vereinshafen\Core\Module\ModuleSet;
 use Vereinshafen\Core\Module\ModuleSourceInterface;
@@ -31,6 +33,7 @@ class Kernel extends BaseKernel
 
     private ?ModuleState $effective = null;
     private ?ModuleSet $modules = null;
+    private ?ModuleSourceInterface $source = null;
 
     /**
      * @param ModuleState|null $candidate      replaces modules.json (the trial of a module set) and wins over safe mode
@@ -39,6 +42,32 @@ class Kernel extends BaseKernel
     public function __construct(string $environment, bool $debug, private readonly ?ModuleState $candidate = null, private readonly bool $withoutModules = false)
     {
         parent::__construct($environment, $debug);
+
+        $this->registerLoaders();
+    }
+
+    /** Before any class of a module is asked for: the folders of the registered modules, the running ones first. */
+    private function registerLoaders(): void
+    {
+        try {
+            $state = $this->candidate ?? $this->moduleStateFile()->read();
+        } catch (Throwable) {
+            // An unreadable modules.json is reported where it is used.
+            return;
+        }
+        $packages = $this->moduleSource()->packages();
+        $running = [];
+        $others = [];
+        foreach ($state->modules as $entry) {
+            if (isset($packages[$entry->package])) {
+                if ($entry->enabled && $entry->faulty === null) {
+                    $running[] = $packages[$entry->package];
+                } else {
+                    $others[] = $packages[$entry->package];
+                }
+            }
+        }
+        ModuleAutoloader::register(...$running, ...$others);
     }
 
     public function boot(): void
@@ -75,7 +104,13 @@ class Kernel extends BaseKernel
 
     public function moduleSource(): ModuleSourceInterface
     {
-        return new ComposerModuleSource();
+        return $this->source ??= new FolderModuleSource($this->deliveredDir(), $this->dataDir() . '/modules');
+    }
+
+    /** The folder of the modules that come with the application. */
+    protected function deliveredDir(): string
+    {
+        return $this->getProjectDir() . '/modules';
     }
 
     public function moduleStateFile(): ModuleStateFile
@@ -84,15 +119,18 @@ class Kernel extends BaseKernel
     }
 
     /**
-     * var/cache/<env>-<hash>: the hash covers the application and what the container is built from: the registered
-     * modules (id, package, reference, missing) and which of them run. Fault messages and descriptions are not part of it.
+     * var/cache/<env>-<hash>: the hash covers the application and what the container is built from: the switched-on
+     * modules (id, package, reference, missing) and their folders. Fault messages and descriptions are not part of it.
      */
     public function cacheDirFor(ModuleState $state): string
     {
         $root = InstalledVersions::getRootPackage();
         $modules = [];
+        $packages = $this->moduleSource()->packages();
         foreach ($state->modules as $id => $entry) {
-            $modules[$id] = [$entry->package, $entry->reference, $entry->missing, $entry->enabled && $entry->faulty === null];
+            if ($entry->enabled && $entry->faulty === null) {
+                $modules[$id] = [$entry->package, $entry->reference, $entry->missing, ($packages[$entry->package] ?? null)?->path];
+            }
         }
         $content = static::VERSION . '|' . $root['pretty_version'] . '@' . ($root['reference'] ?? '') . '|' . json_encode($modules, JSON_THROW_ON_ERROR);
 
@@ -143,6 +181,9 @@ class Kernel extends BaseKernel
         $entries = $this->effectiveState()->modules;
         $packages = $entries === [] ? [] : $this->moduleSource()->packages();
         foreach ($entries as $id => $entry) {
+            if (!$entry->enabled || $entry->faulty !== null || $entry->missing) {
+                continue;
+            }
             $path = isset($packages[$entry->package]) ? $packages[$entry->package]->path : null;
             if ($path === null || !is_dir($path . '/assets')) {
                 continue;
@@ -172,7 +213,7 @@ class Kernel extends BaseKernel
         }
     }
 
-    /** The registered modules; the missing bundle class of a module that would run makes it missing. */
+    /** The registered modules; a module that would run without its folder or bundle class is missing. */
     private function effectiveState(): ModuleState
     {
         if ($this->effective !== null) {
@@ -187,8 +228,9 @@ class Kernel extends BaseKernel
             );
         }
 
+        $packages = $this->moduleSource()->packages();
         foreach ($state->modules as $entry) {
-            if ($entry->enabled && $entry->faulty === null && !$entry->missing && !class_exists($entry->bundle)) {
+            if ($entry->enabled && $entry->faulty === null && !$entry->missing && (!isset($packages[$entry->package]) || !class_exists($entry->bundle))) {
                 $state = $state->with($entry->asMissing(true));
             }
         }

@@ -11,7 +11,6 @@ use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Module\InstalledModule;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleUpdater;
-use Vereinshafen\Core\Tests\Support\FolderModuleSource;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 
 #[SkipDatabaseRollback]
@@ -139,6 +138,6 @@ final class ModuleUpdaterTest extends ModuleTestCase
         $namespace = substr($module->manifest, 0, (int) strrpos($module->manifest, '\\'));
         (new Filesystem())->dumpFile($module->path . '/migrations/Version20261219000000.php', sprintf($migration, $namespace, $id));
 
-        return FolderModuleSource::read($module->path);
+        return InstalledModule::fromFolder($module->path);
     }
 }
