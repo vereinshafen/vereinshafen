@@ -9,6 +9,8 @@ use Vereinshafen\Core\Settings\Settings;
 #[Autoconfigure(public: true)]
 final class MailSettingsStore
 {
+    public const int DEFAULT_KEEP_SENT_DAYS = 90;
+
     public function __construct(private readonly Settings $settings)
     {
     }
@@ -86,5 +88,18 @@ final class MailSettingsStore
     {
         $this->settings->set('mail.limit_count', $limit?->count);
         $this->settings->set('mail.limit_period', $limit?->period->value);
+    }
+
+    /** Days a mail stays in the outbox after it was sent; 90 until saved, null (or 0) for ever. */
+    public function keepSentDays(): ?int
+    {
+        $days = $this->settings->get('mail.keep_sent_days', self::DEFAULT_KEEP_SENT_DAYS);
+
+        return is_int($days) ? $days : null;
+    }
+
+    public function saveKeepSentDays(?int $days): void
+    {
+        $this->settings->set('mail.keep_sent_days', $days);
     }
 }

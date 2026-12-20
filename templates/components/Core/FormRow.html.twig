@@ -6,6 +6,7 @@
     {% if 'checkbox' in prefixes %}
         <label class="form-check form-switch">
             {{ form_widget(field, {attr: {class: ('form-check-input' ~ (errors ? ' is-invalid' : ''))|trim}}) }}
+            <span class="form-check-label">{{ field.vars.translation_domain is same as(false) ? field.vars.label : field.vars.label|trans(field.vars.label_translation_parameters, field.vars.translation_domain) }}</span>
         </label>
     {% else %}
         {{ form_label(field, null, {label_attr: {class: 'form-label' ~ (field.vars.required ? ' required' : '')}}) }}
