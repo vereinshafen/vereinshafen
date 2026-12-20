@@ -63,6 +63,50 @@ final readonly class MailService
     }
 
     /**
+     * Deletes the rows in every state; a mail on its way is not recalled, but the sender only updates by id afterwards.
+     *
+     * @param list<int> $ids
+     */
+    public function forget(array $ids): void
+    {
+        foreach (array_chunk($ids, 500) as $chunk) {
+            $this->connection->executeStatement(
+                'DELETE FROM core__mail_message WHERE id IN (' . implode(',', array_fill(0, count($chunk), '?')) . ')',
+                $chunk
+            );
+        }
+    }
+
+    /**
+     * Deletes every mail to the address, whatever its state, reference or case.
+     *
+     * @param list<string> $keepNames a mail naming one of these people stays; a mail without a name goes
+     */
+    public function forgetAddress(string $address, array $keepNames = []): void
+    {
+        $wanted = mb_strtolower(trim($address));
+        if ($wanted === '') {
+            return;
+        }
+        $rows = $this->connection->fetchAllAssociative(
+            "SELECT id, recipient FROM core__mail_message WHERE LOWER(recipient) LIKE ? ESCAPE '!'",
+            ['%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $wanted) . '%']
+        );
+        $ids = [];
+        foreach ($rows as $row) {
+            try {
+                $to = MailAddress::fromString((string) $row['recipient']);
+            } catch (InvalidMailAddressException) {
+                continue;
+            }
+            if (mb_strtolower($to->address) === $wanted && !in_array($to->name, $keepNames, true)) {
+                $ids[] = (int) $row['id'];
+            }
+        }
+        $this->forget($ids);
+    }
+
+    /**
      * Queues a failed or stuck mail again.
      *
      * @return bool false when the mail is in another state, or may still be on its way

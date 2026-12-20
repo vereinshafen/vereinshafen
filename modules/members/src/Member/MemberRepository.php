@@ -15,6 +15,17 @@ final class MemberRepository
         return $this->entityManager->find(Member::class, $id);
     }
 
+    /** @return list<string> "first last" of the members with this address, without case */
+    public function namesWithAddress(string $email): array
+    {
+        /** @var list<Member> $members */
+        $members = $this->entityManager->createQuery('SELECT m FROM ' . Member::class . ' m WHERE LOWER(m.email) = :email')
+            ->setParameter('email', mb_strtolower(trim($email)))
+            ->getResult();
+
+        return array_map(static fn(Member $member): string => $member->getFirstName() . ' ' . $member->getLastName(), $members);
+    }
+
     /**
      * Status, rank and the custom values are loaded with the members, in one query.
      *
