@@ -1,4 +1,10 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'booking.title'|trans({}, 'finance') }}{% endblock %}
+{% block actions %}
+{% if is_granted('finance.configure') %}<twig:Core:Button href="{{ path('finance_category_index') }}" variant="secondary">{{ 'category.title'|trans({}, 'finance') }}</twig:Core:Button>{% endif %}
+<twig:Core:Button href="{{ path('finance_account_index') }}" variant="secondary">{{ 'account.title'|trans({}, 'finance') }}</twig:Core:Button>
+{% if is_granted('finance.book') %}<twig:Core:Button href="{{ path('finance_area_transfer_new') }}" variant="secondary">{{ 'area_transfer.title'|trans({}, 'finance') }}</twig:Core:Button><twig:Core:Button href="{{ path('finance_booking_new') }}" icon="plus">{{ 'booking.new'|trans({}, 'finance') }}</twig:Core:Button>{% endif %}
+{% endblock %}
 {% block content %}
+<twig:Core:DataList list="finance.bookings" />
 {% endblock %}
