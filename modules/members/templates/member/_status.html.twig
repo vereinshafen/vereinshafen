@@ -1,0 +1,2 @@
+{% if row.hasLeft %}<twig:Core:Badge color="orange">{{ 'member.left_mark'|trans({}, 'members') }} <twig:Core:Date :value="row.leftOn" :calendar="true" /></twig:Core:Badge>
+{% elseif value %}<twig:Core:Badge color="success">{{ value }}</twig:Core:Badge>{% endif %}
