@@ -30,4 +30,21 @@ final class PlaceholdersTest extends TestCase
 
         self::assertSame($expected, Placeholders::render($text, $member));
     }
+
+    /** @return iterable<string, array{string, list<string>}> */
+    public static function unknown(): iterable
+    {
+        yield 'known only' => ['Moin {{name}} {{first_name}} {{nickname}}', []];
+        yield 'unknown name' => ['Moin {{kosename}}', ['kosename']];
+        yield 'capital letter' => ['Moin {{Name}}', ['Name']];
+        yield 'brace inside' => ['Moin {{name}, {{nickname}}', ['name}, {{nickname']];
+    }
+
+    /** @param list<string> $expected */
+    #[Test]
+    #[DataProvider('unknown')]
+    public function MASS_03_UnknownPlaceholdersAreFound(string $text, array $expected): void
+    {
+        self::assertSame($expected, Placeholders::unknownIn($text));
+    }
 }

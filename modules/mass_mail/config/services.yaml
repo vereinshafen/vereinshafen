@@ -6,4 +6,4 @@ services:
     Vereinshafen\MassMail\:
         resource: '../src/'
         exclude:
-            - '../src/{MassMailBundle,MassMailModule,Mailing,Recipient,MailingState,RecipientState,RecipientSelection}.php'
+            - '../src/{MassMailBundle,MassMailModule,Mailing,Recipient,MailingState,RecipientState,RecipientSelection,RecipientSet,Placeholders}.php'
