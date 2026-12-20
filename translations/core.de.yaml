@@ -150,6 +150,7 @@ mail:
         no_settings: Die Mail-Einstellungen fehlen. Trage Server und Absender in den Einstellungen ein.
         password_unreadable: Das gespeicherte Passwort des Mail-Servers lässt sich nicht lesen. Speichere es in den Einstellungen neu.
         unexpected: Beim Senden ist ein unerwarteter Fehler aufgetreten.
+        file_unavailable: 'Die Datei %name% ist nicht mehr vorhanden oder lässt sich nicht lesen.'
     title: Mail
     failed_title: Fehlgeschlagene Mails
     recipient: Empfänger
@@ -172,6 +173,7 @@ mail:
     attempts: Versuche
     sent_at: Gesendet
     body: Text
+    attachments: Anhänge
     back: Zurück
     settings:
         title: Mail-Einstellungen
