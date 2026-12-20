@@ -3,6 +3,7 @@
 namespace Vereinshafen\Finance\Statement;
 
 use Doctrine\ORM\EntityManagerInterface;
+use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Category\CategoryKind;
@@ -41,7 +42,7 @@ final class StatementCalculator
                 $noCategory[] = new StatementLine((int) $row['negative'] === 1 ? StatementLine::NO_CATEGORY_EXPENSE : StatementLine::NO_CATEGORY_INCOME, '', $line->cents, $line->bookings);
                 continue;
             }
-            $key = $bySphere ? ($row['sphere']->value ?? '') : '';
+            $key = $bySphere ? ($row['sphere'] ?? throw new LogicException('A category has no sphere.'))->value : '';
             $groups[$key] ??= [[], []];
             $groups[$key][$row['kind'] === CategoryKind::Income ? 0 : 1][] = $line;
         }
@@ -56,8 +57,8 @@ final class StatementCalculator
                     $result[] = $this->group($sphere, $groups[$sphere->value], []);
                 }
             }
-            if ($noCategory !== [] || isset($groups[''])) {
-                $result[] = $this->group(null, $groups[''] ?? [[], []], $noCategory);
+            if ($noCategory !== []) {
+                $result[] = $this->group(null, [[], []], $noCategory);
             }
         }
 

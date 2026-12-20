@@ -23,7 +23,7 @@ final class StatementBookings
     public function find(StatementQuery $query, array $refs): array
     {
         $cents = [];
-        $regular = array_values(array_filter($refs, static fn(string $ref): bool => $ref !== StatementLine::TRANSFERS && !str_starts_with($ref, 't')));
+        $regular = array_values(array_filter($refs, static fn(string $ref): bool => !str_starts_with($ref, 't')));
         if ($regular !== []) {
             $builder = $this->entityManager->createQueryBuilder()
                 ->select('b.id AS id', 'IDENTITY(p.category) AS category', 'p.amountCents AS cents')
