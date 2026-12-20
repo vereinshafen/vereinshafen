@@ -87,7 +87,7 @@ final class ModuleIntake
             throw new ModuleCheckFailedException(sprintf('The manifest names the id "%s", not "%s".', $description->id, $id));
         }
         if ($entry->reference !== $reference) {
-            $this->touchPhpFiles($package->path);
+            [, $print] = $this->touchAndPrint($package, $print);
         }
         $entry = $this->entryFor($description, $package, $reference, $entry);
 
@@ -219,7 +219,7 @@ final class ModuleIntake
                 continue;
             }
             $unchanged = $print !== '' && ($seen[$name] ?? null) === $print && $entry?->missing !== true;
-            if ($unchanged && ($entry === null ? isset($state->rejected[$name]) : (!$all || $entry->faulty === null))) {
+            if ($unchanged && ($entry === null ? (!$all && isset($state->rejected[$name])) : (!$all || $entry->faulty === null))) {
                 if ($entry === null) {
                     $rejected[$name] = $state->rejected[$name];
                 }
@@ -271,7 +271,9 @@ final class ModuleIntake
                     $lines[] = sprintf('Module "%s" registered (switched off).', $description->id);
                 }
             } else {
-                if (!$this->touchPhpFiles($package->path)) {
+                [$touched, $print] = $this->touchAndPrint($package, $print);
+                $seen[$name] = $print;
+                if (!$touched) {
                     $lines[] = sprintf('Some files of "%s" belong to another user and could not be refreshed: restart the application so that running processes load the new code.', $name);
                 }
                 $lines[] = sprintf('Module "%s" changed to version %s.', $description->id, $description->version);
@@ -298,7 +300,7 @@ final class ModuleIntake
     private function refuse(ModuleState &$state, array &$rejected, array &$lines, string $name, ?ModuleEntry $entry, string $message): void
     {
         if ($entry !== null) {
-            $state = $state->with($entry->asFaulty($message));
+            $state = $state->with($entry->asFaulty($message)->asMissing(false));
         } else {
             $rejected[$name] = $message;
         }
@@ -337,6 +339,19 @@ final class ModuleIntake
         }
 
         return null;
+    }
+
+    /**
+     * Touches the files; the fingerprint after that replaces the old one only if the folder still had the old one just before.
+     *
+     * @return array{bool, string} whether every file could be touched, the fingerprint to store
+     */
+    private function touchAndPrint(InstalledModule $package, string $print): array
+    {
+        $unchanged = $print !== '' && $this->fingerprint($package) === $print;
+        $touched = $this->touchPhpFiles($package->path);
+
+        return [$touched, $unchanged ? $this->fingerprint($package) : $print];
     }
 
     /**
