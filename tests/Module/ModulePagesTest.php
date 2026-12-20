@@ -7,10 +7,13 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
@@ -64,12 +67,60 @@ final class ModulePagesTest extends ModuleTestCase
         self::assertResponseStatusCodeSame(200);
     }
 
-    /** Sends the form of alpha on the module page, whose switch stands at $from. */
-    private static function useSwitch(KernelBrowser $client, bool $from): void
+    #[Test]
+    #[SkipDatabaseRollback]
+    public function MOD_11_CopiedFolderIsFoundAndSwitchedOn(): void
+    {
+        $client = self::createClient();
+        $admin = AdminFixture::logIn($client);
+        self::copyAlphaAs('gamma');
+
+        self::useSwitch($client, from: false, id: 'gamma');
+
+        $client = self::clientOf($admin);
+        self::assertTrue(self::connection()->createSchemaManager()->tablesExist(['gamma__item']), 'The tables of the module are missing.');
+        $client->request('GET', '/gamma');
+        self::assertResponseStatusCodeSame(200);
+    }
+
+    #[Test]
+    public function MOD_11_UnusedCopyIsShown(): void
+    {
+        $delivered = self::writePackage('gamma', delivered: true);
+        self::writeState((new ModuleState())->with(self::entry($delivered, false)));
+        (new Filesystem())->mirror($delivered->path, self::dataDir() . '/modules/copied');
+        $client = self::createClient();
+        AdminFixture::logIn($client);
+
+        $page = $client->request('GET', '/system/modules');
+        self::assertResponseStatusCodeSame(200);
+        $reason = self::readState()->rejected['modules/copied'] ?? null;
+        self::assertNotNull($reason, 'The copy was not noticed.');
+        $text = $page->filter('body')->text();
+        self::assertStringContainsString('modules/copied', $text);
+        self::assertStringContainsString($reason, $text);
+        // The only switch is the one of the delivered module.
+        self::assertCount(1, self::module($page, 'gamma')->filter('input[type="checkbox"]'));
+        self::assertCount(1, $page->filter('input[type="checkbox"]'));
+    }
+
+    /** Puts a module like alpha, with its page and table, into the modules directory, under another id and namespace. */
+    private static function copyAlphaAs(string $id): void
+    {
+        $module = self::writePackage($id);
+        $name = substr((string) strrchr($module->manifest, '\\'), 1, -strlen('Module'));
+        $names = ['Alpha' => $name, 'alpha' => $id];
+        foreach ((new Finder())->files()->in(dirname(__DIR__) . '/Fixtures/modules/alpha') as $file) {
+            (new Filesystem())->dumpFile($module->path . '/' . strtr($file->getRelativePathname(), $names), strtr($file->getContents(), $names));
+        }
+    }
+
+    /** Sends the form of a module on the module page, whose switch stands at $from. */
+    private static function useSwitch(KernelBrowser $client, bool $from, string $id = 'alpha'): void
     {
         $page = $client->request('GET', '/system/modules');
         self::assertResponseStatusCodeSame(200);
-        $module = self::module($page, 'alpha');
+        $module = self::module($page, $id);
         self::assertSame($from, $module->filter('input[type="checkbox"]')->attr('checked') !== null, 'The switch shows the wrong position.');
 
         $client->submit($module->filter('form')->form());

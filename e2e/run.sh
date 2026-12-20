@@ -54,12 +54,21 @@ run_specs() {
     "$1" "$2" || FAILED=1
 }
 
-# The way an operator installs a module: by command in the running container, from a folder outside the
-# application. MSYS_NO_PATHCONV keeps Git Bash on Windows from rewriting the path.
-install_example_module() {
-  MSYS_NO_PATHCONV=1 $base exec -T app timeout 120 php bin/console vereinshafen:module:install \
-    webcodingcat/vereinshafen-example --repository=/mnt/example && return
-  echo "The example module could not be installed." >&2
+# The way an operator adds a module: its folder is copied into the modules directory of the running
+# container. The copy gets a stylesheet, which the example module does not bring; MOD_01 looks for its
+# rule (EXAMPLE_STYLE in e2e/support/modules.ts). The source path stays relative, because
+# MSYS_NO_PATHCONV keeps Git Bash on Windows from rewriting any path.
+copy_example_module() {
+  copy=$(mktemp -d e2e/module.XXXXXX) &&
+    cp -R modules/example "$copy/example" &&
+    mkdir -p "$copy/example/assets" &&
+    printf 'body { scroll-margin-top: 7px; }\n' > "$copy/example/assets/styles.css" &&
+    chmod -R a+rX "$copy/example" &&
+    MSYS_NO_PATHCONV=1 $base cp "$copy/example" app:/app/var/data/modules/example
+  copied=$?
+  [ -z "$copy" ] || rm -rf "$copy"
+  [ "$copied" -eq 0 ] && return
+  echo "The example module could not be copied." >&2
   FAILED=1
 }
 
@@ -73,7 +82,7 @@ MOD_10="recreated recreated.spec.ts MOD_10"
 
 if start_installation; then
   if selected "$MOD_01" || selected "$MOD_10"; then
-    install_example_module
+    copy_example_module
   fi
   if selected "$MOD_10"; then
     # MOD_10 looks for what MOD_01 has left behind, so MOD_01 always runs before it.

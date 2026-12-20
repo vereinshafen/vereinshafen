@@ -4,13 +4,15 @@ import {
   EXAMPLE_NOTE,
   addNote,
   exampleMenuEntry,
+  expectExampleStyle,
   expectNote,
   openExamplePage,
   openModuleSwitch,
   switchOn,
 } from '../support/modules';
 
-// e2e/run.sh has installed the example module by command in the running container.
+// e2e/run.sh has copied the folder of the example module into the modules directory of the running container;
+// nothing else has happened since, so opening the module page has to find it.
 test('MOD_01', async ({ page }) => {
   await ensureAdmin(page);
   await login(page);
@@ -21,6 +23,7 @@ test('MOD_01', async ({ page }) => {
 
   await switchOn(page, 'example', toggle);
   await openExamplePage(page);
+  await expectExampleStyle(page);
 
   await addNote(page, EXAMPLE_NOTE);
   await expectNote(page, EXAMPLE_NOTE);

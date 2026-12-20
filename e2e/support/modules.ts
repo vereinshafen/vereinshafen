@@ -7,6 +7,9 @@ const SWITCH_TIMEOUT = 30_000;
 /** The note MOD_01 adds and MOD_10 finds again in the fresh container. */
 export const EXAMPLE_NOTE = 'Steg 3 im Frühjahr streichen';
 
+/** The rule in the stylesheet that e2e/run.sh adds to the copied example module; nothing else sets it. */
+const EXAMPLE_STYLE = { property: 'scroll-margin-top', value: '7px' };
+
 /** Opens the module list and returns the switch of a module; fails if the module is not listed. */
 export async function openModuleSwitch(page: Page, id: string): Promise<Locator> {
   await page.goto('/system/modules', { timeout: STEP_TIMEOUT });
@@ -35,6 +38,13 @@ export function exampleMenuEntry(page: Page): Locator {
 export async function openExamplePage(page: Page): Promise<void> {
   await exampleMenuEntry(page).click({ timeout: STEP_TIMEOUT });
   await expect(page).toHaveURL(/\/example$/, { timeout: STEP_TIMEOUT });
+}
+
+/** Expects the stylesheet of the copied example module to be delivered and applied on the open page. */
+export async function expectExampleStyle(page: Page): Promise<void> {
+  await expect(page.locator('body')).toHaveCSS(EXAMPLE_STYLE.property, EXAMPLE_STYLE.value, {
+    timeout: STEP_TIMEOUT,
+  });
 }
 
 /** Adds a note with the form on the open page of the example module. */
