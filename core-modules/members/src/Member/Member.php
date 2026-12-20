@@ -6,7 +6,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use LogicException;
 use Vereinshafen\Members\Field\CustomValue;
@@ -50,12 +49,6 @@ final class Member
     #[ORM\Column(name: 'email', length: 190, nullable: true)]
     private ?string $email;
 
-    #[ORM\Column(name: 'joined_on', type: Types::DATE_IMMUTABLE, nullable: true)]
-    private ?DateTimeImmutable $joinedOn;
-
-    #[ORM\Column(name: 'left_on', type: Types::DATE_IMMUTABLE, nullable: true)]
-    private ?DateTimeImmutable $leftOn;
-
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(name: 'status_id', nullable: true)]
     private ?Status $status;
@@ -68,9 +61,14 @@ final class Member
     #[ORM\OneToMany(targetEntity: FieldValue::class, mappedBy: 'member', indexBy: 'field_id', cascade: ['persist'], orphanRemoval: true)]
     private Collection $values;
 
+    /** @var Collection<int, Period> */
+    #[ORM\OneToMany(targetEntity: Period::class, mappedBy: 'member', cascade: ['persist'], orphanRemoval: true)]
+    private Collection $periods;
+
     public function __construct(MemberInput $input)
     {
         $this->values = new ArrayCollection();
+        $this->periods = new ArrayCollection();
         $this->update($input);
     }
 
@@ -84,10 +82,39 @@ final class Member
         $this->city = $input->city;
         $this->country = $input->country;
         $this->email = $input->email;
-        $this->joinedOn = $input->joinedOn;
-        $this->leftOn = $input->leftOn;
         $this->status = $input->status;
         $this->rank = $input->rank;
+        $this->replacePeriods($input->periods);
+    }
+
+    /** @param array<int, PeriodInput> $rows */
+    private function replacePeriods(array $rows): void
+    {
+        if (PeriodRules::check($rows) !== []) {
+            throw new LogicException('The periods break the rules of PeriodRules.');
+        }
+        $this->periods->clear();
+        foreach ($rows as $row) {
+            if ($row->joinedOn !== null) {
+                $this->periods->add(new Period($this, $row->joinedOn, $row->leftOn));
+            }
+        }
+    }
+
+    /** @return list<Period> oldest first */
+    public function getPeriods(): array
+    {
+        $periods = $this->periods->toArray();
+        usort($periods, static fn(Period $a, Period $b): int => [$a->getJoinedOn(), $a->getId()] <=> [$b->getJoinedOn(), $b->getId()]);
+
+        return $periods;
+    }
+
+    private function latestPeriod(): ?Period
+    {
+        $periods = $this->getPeriods();
+
+        return $periods === [] ? null : $periods[array_key_last($periods)];
     }
 
     /** null removes the value */
@@ -117,10 +144,12 @@ final class Member
         return new CustomValue($field->getType(), $field->getType()->decode($existing?->getValue()));
     }
 
-    /** From the day after leftOn. */
+    /** From the day after the leaving date of the latest period. */
     public function hasLeft(): bool
     {
-        return $this->leftOn !== null && $this->leftOn->format('Y-m-d') < self::today()->format('Y-m-d');
+        $leftOn = $this->getLeftOn();
+
+        return $leftOn !== null && $leftOn->format('Y-m-d') < self::today()->format('Y-m-d');
     }
 
     /** The calendar day in Europe/Berlin. */
@@ -179,14 +208,16 @@ final class Member
         return $this->email;
     }
 
+    /** Of the latest period. */
     public function getJoinedOn(): ?DateTimeImmutable
     {
-        return $this->joinedOn;
+        return $this->latestPeriod()?->getJoinedOn();
     }
 
+    /** Of the latest period. */
     public function getLeftOn(): ?DateTimeImmutable
     {
-        return $this->leftOn;
+        return $this->latestPeriod()?->getLeftOn();
     }
 
     public function getStatus(): ?Status

@@ -10,7 +10,7 @@ final class Version20261221000100 extends AbstractOwnedMigration
 {
     public function getDescription(): string
     {
-        return 'Custom fields and members.';
+        return 'Custom fields, members and their membership periods.';
     }
 
     public function up(Schema $schema): void
@@ -40,8 +40,6 @@ final class Version20261221000100 extends AbstractOwnedMigration
             $this->ensureColumn($table, 'city', Types::STRING, ['length' => 100, 'notnull' => false]);
             $this->ensureColumn($table, 'country', Types::STRING, ['length' => 2, 'notnull' => false]);
             $this->ensureColumn($table, 'email', Types::STRING, ['length' => 190, 'notnull' => false]);
-            $this->ensureColumn($table, 'joined_on', Types::DATE_IMMUTABLE, ['notnull' => false]);
-            $this->ensureColumn($table, 'left_on', Types::DATE_IMMUTABLE, ['notnull' => false]);
             $this->ensureColumn($table, 'status_id', Types::INTEGER, ['notnull' => false]);
             $this->ensureColumn($table, 'rank_id', Types::INTEGER, ['notnull' => false]);
             if (!$table->getPrimaryKey()) {
@@ -51,6 +49,18 @@ final class Version20261221000100 extends AbstractOwnedMigration
             $this->ensureIndex($table, ['rank_id'], 'idx_members__member_rank');
             $this->ensureForeignKey($table, 'members__status', ['status_id'], ['id'], 'fk_members__member_status');
             $this->ensureForeignKey($table, 'members__rank', ['rank_id'], ['id'], 'fk_members__member_rank');
+        });
+
+        $this->ensureTable($schema, 'members__period', function ($table): void {
+            $this->ensureColumn($table, 'id', Types::INTEGER, ['autoincrement' => true]);
+            $this->ensureColumn($table, 'member_id', Types::INTEGER);
+            $this->ensureColumn($table, 'joined_on', Types::DATE_IMMUTABLE);
+            $this->ensureColumn($table, 'left_on', Types::DATE_IMMUTABLE, ['notnull' => false]);
+            if (!$table->getPrimaryKey()) {
+                $table->setPrimaryKey(['id']);
+            }
+            $this->ensureIndex($table, ['member_id'], 'idx_members__period_member');
+            $this->ensureForeignKey($table, 'members__member', ['member_id'], ['id'], 'fk_members__period_member', ['onDelete' => 'CASCADE']);
         });
 
         $this->ensureTable($schema, 'members__field_value', function ($table): void {
@@ -70,6 +80,7 @@ final class Version20261221000100 extends AbstractOwnedMigration
     public function down(Schema $schema): void
     {
         $this->dropTableIfExists($schema, 'members__field_value');
+        $this->dropTableIfExists($schema, 'members__period');
         $this->dropTableIfExists($schema, 'members__member');
         $this->dropTableIfExists($schema, 'members__field');
     }

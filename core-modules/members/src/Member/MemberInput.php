@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Members\Member;
 
-use DateTimeImmutable;
 use Vereinshafen\Members\Rank\Rank;
 use Vereinshafen\Members\Status\Status;
 
@@ -17,8 +16,8 @@ final class MemberInput
     public ?string $city = null;
     public ?string $country = 'DE';
     public ?string $email = null;
-    public ?DateTimeImmutable $joinedOn = null;
-    public ?DateTimeImmutable $leftOn = null;
+    /** @var array<int, PeriodInput> oldest first when made by of() */
+    public array $periods = [];
     public ?Status $status = null;
     public ?Rank $rank = null;
 
@@ -33,8 +32,7 @@ final class MemberInput
         $input->city = $member->getCity();
         $input->country = $member->getCountry();
         $input->email = $member->getEmail();
-        $input->joinedOn = $member->getJoinedOn();
-        $input->leftOn = $member->getLeftOn();
+        $input->periods = array_map(static fn(Period $period): PeriodInput => new PeriodInput($period->getJoinedOn(), $period->getLeftOn()), $member->getPeriods());
         $input->status = $member->getStatus();
         $input->rank = $member->getRank();
 

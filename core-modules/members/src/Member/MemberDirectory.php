@@ -78,6 +78,7 @@ final class MemberDirectory
             $member->getStatus()?->getName(),
             $member->getRank()?->getName(),
             $custom,
+            array_map(static fn(Period $period): MembershipPeriod => new MembershipPeriod($period->getJoinedOn(), $period->getLeftOn()), $member->getPeriods()),
         );
     }
 }

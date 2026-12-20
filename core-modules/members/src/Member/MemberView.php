@@ -8,9 +8,10 @@ use DateTimeImmutable;
 final readonly class MemberView
 {
     /**
-     * @param ?string                                           $status name
-     * @param ?string                                           $rank   name
-     * @param array<string, string|bool|DateTimeImmutable|null> $custom by field key
+     * @param ?string                                           $status  name
+     * @param ?string                                           $rank    name
+     * @param array<string, string|bool|DateTimeImmutable|null> $custom  by field key
+     * @param list<MembershipPeriod>                            $periods oldest first
      */
     public function __construct(
         public int $id,
@@ -28,6 +29,7 @@ final readonly class MemberView
         public ?string $status,
         public ?string $rank,
         public array $custom,
+        public array $periods = [],
     ) {
     }
 }
