@@ -23,18 +23,7 @@
 - [x] 07 Finances (FIN-01, FIN-02, FIN-03, FIN-04, FIN-05, FIN-06, FIN-07, FIN-11, FIN-14, FIN-16)
 - [x] F2 Feedback fixes
 - [x] 08 Finances (FIN-08, FIN-09, FIN-10, FIN-12, FIN-13, FIN-15, FIN-17)
-- [ ] 09 Import of account exports. Requirements: IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-12, IMP-13.
-      Depends on: 07.
-      Success criteria:
-      1. A bank export and a PayPal export are previewed and imported.
-      2. Importing the same file again adds nothing.
-      3. The computed balance matches the closing balance of the file, where the file states one.
-      4. The dashboard names the last import with its account and the
-         number of new bookings.
-      Before the phase starts, `samples/private/` must hold a real CAMT
-      V8 ZIP (camt.052 or camt.053) of a bank account and a PayPal activity download (CSV); if
-      one is missing, the phase is not started and the run is set to
-      `BLOCKED` with that reason, so the user is asked for them.
+- [x] 09 Import of account exports (IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-12, IMP-13)
 - [ ] 10 Income surplus statement. Requirements: EUR-01, EUR-02, EUR-03, EUR-04, EUR-05, EUR-06, EUR-07, EUR-08.
       Depends on: 08, 09.
       Success criteria:
