@@ -16,7 +16,7 @@ final class MailExpiryTask implements ScheduledTaskInterface
 
     public function key(): string
     {
-        return 'core.mail_expiry';
+        return 'core.mail.expire';
     }
 
     public function isDue(DateTimeImmutable $now, ?DateTimeImmutable $lastRun): bool
