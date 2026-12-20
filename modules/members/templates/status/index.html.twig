@@ -1,0 +1,6 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'status.title'|trans({}, 'members') }}{% endblock %}
+{% block actions %}<twig:Core:Button href="{{ path('members_status_new') }}" icon="plus">{{ 'status.new'|trans({}, 'members') }}</twig:Core:Button>{% endblock %}
+{% block content %}
+<twig:Core:DataList list="members.statuses" />
+{% endblock %}
