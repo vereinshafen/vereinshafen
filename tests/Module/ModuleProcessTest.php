@@ -70,4 +70,100 @@ final class ModuleProcessTest extends ModuleTestCase
             self::assertFileExists($directory . '/live', 'The check deleted the directory of the live set.');
         }
     }
+
+    /** @return iterable<string, array{string, string, list<string>, string}> */
+    public static function brokenTemplates(): iterable
+    {
+        yield 'key of another module' => ['other.greeting', 'greeting.body.txt', ['nickname'], 'other.greeting'];
+        yield 'missing file' => ['broken_mail.greeting', 'not_there.txt', ['nickname'], 'not_there.txt'];
+        yield 'undeclared placeholder' => ['broken_mail.greeting', 'greeting.body.txt', [], 'nickname'];
+    }
+
+    /**
+     * @param list<string> $placeholders
+     * @param string       $cause        what the message has to name
+     */
+    #[Test]
+    #[DataProvider('brokenTemplates')]
+    public function MAIL_02_StartCheckFindsBrokenTemplates(string $key, string $bodyFile, array $placeholders, string $cause): void
+    {
+        $state = self::install(on: []);
+        $candidate = $state->with(self::entry(self::writePackage('broken_mail', self::mailModule($key, $bodyFile, $placeholders))));
+        self::bootKernel();
+        $process = self::getContainer()->get(ModuleProcess::class);
+        self::assertInstanceOf(ModuleProcess::class, $process);
+
+        $failure = null;
+        try {
+            $process->check($candidate);
+        } catch (ModuleCheckFailedException $caught) {
+            $failure = $caught;
+        }
+
+        self::assertNotNull($failure, 'The check passed a module with a broken mail template.');
+        self::assertStringContainsString('[mail]', $failure->getMessage());
+        self::assertStringContainsString($cause, $failure->getMessage());
+    }
+
+    /**
+     * The files of a module with one mail template, for writePackage().
+     *
+     * @param list<string> $placeholders
+     *
+     * @return array<string, string>
+     */
+    private static function mailModule(string $key, string $bodyFile, array $placeholders): array
+    {
+        // Used once: a class stays loaded until the last test has run.
+        $name = 'Mail' . bin2hex(random_bytes(6));
+        $namespace = 'Vereinshafen\Fixture\\' . $name;
+
+        return [
+            'composer.json' => json_encode([
+                'name' => 'fixture/' . strtolower($name),
+                'type' => 'vereinshafen-module',
+                'version' => '1.0.0',
+                'autoload' => ['psr-4' => [$namespace . '\\' => 'src/']],
+                'extra' => ['vereinshafen' => ['module' => $namespace . '\MailModule']],
+            ], JSON_THROW_ON_ERROR),
+            'mail/greeting.subject.txt' => 'Moin',
+            'mail/greeting.body.txt' => 'Hallo {{nickname}}',
+            'src/MailBundle.php' => sprintf(
+                "<?php\n\nnamespace %s;\n\nfinal class MailBundle extends \\Vereinshafen\\Core\\Module\\AbstractModuleBundle\n{\n}\n",
+                $namespace
+            ),
+            'src/MailModule.php' => sprintf(
+                <<<'PHP'
+                    <?php
+
+                    namespace %s;
+
+                    final class MailModule extends \Vereinshafen\Core\Tests\Support\FixtureModule
+                    {
+                        public function id(): string
+                        {
+                            return 'broken_mail';
+                        }
+
+                        public function bundle(): string
+                        {
+                            return MailBundle::class;
+                        }
+
+                        public function mailTemplates(): array
+                        {
+                            $mail = dirname(__DIR__) . '/mail/';
+
+                            return [new \Vereinshafen\Core\Mail\MailTemplateDefinition(%s, 'module.name', $mail . 'greeting.subject.txt', $mail . %s, %s)];
+                        }
+                    }
+
+                    PHP,
+                $namespace,
+                var_export($key, true),
+                var_export($bodyFile, true),
+                var_export($placeholders, true)
+            ),
+        ];
+    }
 }

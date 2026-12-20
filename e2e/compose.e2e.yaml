@@ -8,6 +8,14 @@ services:
       default:
         aliases: [vereinshafen.test]
 
+  mailpit:
+    image: axllent/mailpit:v1.35
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   playwright:
     image: mcr.microsoft.com/playwright:v1.66.1-noble
     profiles: ["e2e"]
@@ -20,4 +28,6 @@ services:
       - ./.env.test.local
     depends_on:
       app:
+        condition: service_healthy
+      mailpit:
         condition: service_healthy

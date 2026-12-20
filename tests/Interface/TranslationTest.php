@@ -9,6 +9,13 @@ use Symfony\Component\HttpKernel\Profiler\Profile;
 use Symfony\Component\Translation\DataCollector\TranslationDataCollector;
 use Symfony\Component\Translation\DataCollectorTranslator;
 use Symfony\Component\VarDumper\Cloner\Data;
+use Vereinshafen\Core\Mail\MailAddress;
+use Vereinshafen\Core\Mail\MailEncryption;
+use Vereinshafen\Core\Mail\MailSender;
+use Vereinshafen\Core\Mail\MailService;
+use Vereinshafen\Core\Mail\MailSettings;
+use Vereinshafen\Core\Mail\MailSettingsStore;
+use Vereinshafen\Core\Mail\MailState;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 
@@ -27,6 +34,11 @@ final class TranslationTest extends WebTestCase
         yield 'areas' => ['/system/areas', 'logged in, one area', 200];
         yield 'roles' => ['/system/roles/new', 'logged in', 200];
         yield 'modules' => ['/system/modules', 'logged in', 200];
+        yield 'mails' => ['/system/mail', 'logged in, one failed mail', 200];
+        yield 'failed mails' => ['/system/mail/failed', 'logged in, one failed mail', 200];
+        yield 'mail settings' => ['/system/mail/settings', 'logged in, mail settings', 200];
+        yield 'mail templates' => ['/system/mail/templates', 'logged in', 200];
+        yield 'mail template' => ['/system/mail/templates/core.test', 'logged in', 200];
     }
 
     #[Test]
@@ -38,10 +50,16 @@ final class TranslationTest extends WebTestCase
         match ($state) {
             'no admin' => AdminFixture::withoutAdmin($client),
             'admin exists' => AdminFixture::create($client),
-            'logged in' => AdminFixture::logIn($client),
+            'logged in', 'logged in, one failed mail', 'logged in, mail settings' => AdminFixture::logIn($client),
             'logged in, one area' => [AdminFixture::logIn($client), AccessFixture::area($client->getContainer(), 'Jugend')],
             default => self::fail(sprintf('Unknown state "%s".', $state)),
         };
+        if ($state === 'logged in, one failed mail') {
+            self::addFailedMail();
+        }
+        if ($state === 'logged in, mail settings') {
+            self::saveMailSettings();
+        }
 
         $client->enableProfiler();
         $page = $client->request('GET', $path);
@@ -67,5 +85,25 @@ final class TranslationTest extends WebTestCase
         self::assertSame([], $wrong, 'Missing or fallback messages.');
         self::assertSame(0, $collector->getCountMissings());
         self::assertSame(0, $collector->getCountFallbacks());
+    }
+
+    /** Without mail settings every mail fails. */
+    private static function addFailedMail(): void
+    {
+        $service = self::getContainer()->get(MailService::class);
+        self::assertInstanceOf(MailService::class, $service);
+        $sender = self::getContainer()->get(MailSender::class);
+        self::assertInstanceOf(MailSender::class, $sender);
+
+        self::assertSame(MailState::Failed, $sender->deliver($service->send(new MailAddress('anna@example.org'), 'Moin', 'Hallo')));
+    }
+
+    /** The test mail is offered once settings are stored. */
+    private static function saveMailSettings(): void
+    {
+        $store = self::getContainer()->get(MailSettingsStore::class);
+        self::assertInstanceOf(MailSettingsStore::class, $store);
+
+        $store->save(new MailSettings('smtp.example.org', 587, MailEncryption::StartTls, '', '', 'verein@example.org', 'Segelverein'), false);
     }
 }

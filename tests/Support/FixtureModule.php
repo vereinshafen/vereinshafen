@@ -36,4 +36,9 @@ abstract class FixtureModule implements ModuleInterface
     {
         return [];
     }
+
+    public function mailTemplates(): array
+    {
+        return [];
+    }
 }
