@@ -255,8 +255,8 @@ until a milestone takes it in.
 | MEM-10 | 12 | x |
 | MEM-11 | 12 | x |
 | MEM-12 | 12 | x |
-| MEM-13 | 15 | |
-| MEM-14 | 15 | |
+| MEM-13 | 15 | x |
+| MEM-14 | 15 | x |
 | MASS-01 | 06 | x |
 | MASS-02 | 06 | x |
 | MASS-03 | 06 | x |
@@ -265,7 +265,7 @@ until a milestone takes it in.
 | MASS-06 | 13 | x |
 | MASS-07 | 13 | x |
 | MASS-08 | 13 | x |
-| MASS-09 | 15 | |
+| MASS-09 | 15 | x |
 | FIN-01 | 07 | |
 | FIN-02 | 07 | |
 | FIN-03 | 07 | |
@@ -306,4 +306,4 @@ until a milestone takes it in.
 | REL-02 | 11 | |
 | UI-02 | 11 | |
 | UI-04 | 11 | |
-| UI-05 | 15 | |
+| UI-05 | 15 | x |

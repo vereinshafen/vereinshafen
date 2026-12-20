@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 14 The example module lives in its own public repository, where its tests run against the unchanged application and a version tag produces a ZIP to install; a module that states versions Vereinshafen does not fit, or none, cannot be switched on and the module page says why.
-- Next: 15 Dashboard, and hints on missing required values
+- Last done: 15 The dashboard greets by name and shows the members card and the three latest mass mails, each only to accounts with the right for it; members lacking a value of a required field are pointed out on the dashboard and in the member list with a banner, a mark and a filter.
+- Next: 07 Finances
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.

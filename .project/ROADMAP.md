@@ -19,23 +19,7 @@
 - [x] 12 Core modules and members rework (MOD-13, MOD-17, MOD-18, MEM-09, MEM-10, MEM-11, MEM-12)
 - [x] 13 Mail and mass mail rework (MAIL-04, MAIL-05, MAIL-06, MAIL-07, MAIL-08, MASS-06, MASS-07, MASS-08)
 - [x] 14 Example module in a repository of its own (MOD-14, MOD-15, MOD-19)
-- [ ] 15 Dashboard, and hints on missing required values. Requirements:
-      UI-05, MEM-13, MEM-14, MASS-09. Depends on: 12, 13.
-      Builds the dashboard of the agreed mockup as far as members and
-      mass mail fill it; the finance parts follow in phases 07, 08 and
-      09. Adds to what phase 12 built: a field that becomes required
-      leaves existing members as they are, and they are pointed out.
-      Success criteria:
-      1. The dashboard greets the user and shows the members card with
-         the numbers of members, active members, members without an
-         e-mail address and members lacking a required value.
-      2. After a custom field is made required, the member list shows a
-         banner with the number of members without a value and a mark at
-         each of them; the banner and the hint on the dashboard open the
-         list filtered to them.
-      3. The dashboard lists the latest mass mails with their state.
-      4. An account without the right for members sees neither the
-         members card nor the mass mails.
+- [x] 15 Dashboard, and hints on missing required values (UI-05, MEM-13, MEM-14, MASS-09)
 - [ ] 07 Finances: accounts, bookings, categories. Requirements: FIN-01,
       FIN-02, FIN-03, FIN-04, FIN-05, FIN-06, FIN-07, FIN-11, FIN-14,
       FIN-16. Depends on: 14, 15. Finances are built as the core module `finance` in
