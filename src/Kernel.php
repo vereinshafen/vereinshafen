@@ -40,10 +40,11 @@ class Kernel extends BaseKernel
     private ?ModuleSourceInterface $source = null;
 
     /**
-     * @param ModuleState|null $candidate      replaces modules.json (the trial of a module set) and wins over safe mode
-     * @param bool             $withoutModules starts bare, for the commands that manage modules
+     * @param ModuleState|null  $candidate      replaces modules.json (the trial of a module set) and wins over safe mode
+     * @param bool              $withoutModules starts bare, for the commands that manage modules
+     * @param list<string>|null $onlyCore       packages of the core modules forced on, in the trial of single ones; null: all
      */
-    public function __construct(string $environment, bool $debug, private readonly ?ModuleState $candidate = null, private readonly bool $withoutModules = false)
+    public function __construct(string $environment, bool $debug, private readonly ?ModuleState $candidate = null, private readonly bool $withoutModules = false, private readonly ?array $onlyCore = null)
     {
         // Doctrine reads stored times (always UTC) in PHP's default zone, so a php.ini with another zone shifts them.
         date_default_timezone_set('UTC');
@@ -136,22 +137,15 @@ class Kernel extends BaseKernel
     }
 
     /**
-     * The trial of one core module: the update names the one that does not run by forcing on only the packages
-     * the child process is told of (VEREINSHAFEN_CORE_ONLY, comma separated).
-     *
      * @param array<string, InstalledModule> $packages
      *
      * @return array<string, InstalledModule>
      */
     private function forcedPackages(array $packages): array
     {
-        $only = $_SERVER['VEREINSHAFEN_CORE_ONLY'] ?? null;
-        if (!is_string($only)) {
-            return $packages;
-        }
-        $names = explode(',', $only);
-
-        return array_filter($packages, static fn(InstalledModule $package): bool => !$package->delivered || in_array($package->package, $names, true));
+        return $this->onlyCore === null
+            ? $packages
+            : array_filter($packages, fn(InstalledModule $package): bool => !$package->delivered || in_array($package->package, $this->onlyCore, true));
     }
 
     public function isSafeMode(): bool

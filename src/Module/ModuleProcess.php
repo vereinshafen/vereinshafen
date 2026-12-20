@@ -78,7 +78,7 @@ final class ModuleProcess
      */
     public function trial(ModuleState $candidate, array $corePackages): void
     {
-        $this->run(['check'], $candidate, self::PROCESS_TIMEOUT, ['VEREINSHAFEN_CORE_ONLY' => implode(',', $corePackages)]);
+        $this->run(['trial', ...$corePackages], $candidate);
     }
 
     public function migrate(ModuleState $candidate, string $id): void
@@ -126,11 +126,8 @@ final class ModuleProcess
         }
     }
 
-    /**
-     * @param list<string>          $arguments
-     * @param array<string, string> $extra     more environment for the child
-     */
-    private function run(array $arguments, ModuleState $state, int $timeout = self::PROCESS_TIMEOUT, array $extra = []): string
+    /** @param list<string> $arguments */
+    private function run(array $arguments, ModuleState $state, int $timeout = self::PROCESS_TIMEOUT): string
     {
         $php = (new PhpExecutableFinder())->find();
         if ($php === false) {
@@ -143,7 +140,7 @@ final class ModuleProcess
             'APP_ENV' => $this->kernel->getEnvironment(),
             'APP_DEBUG' => $this->kernel->isDebug() ? '1' : '0',
             'VEREINSHAFEN_DATA_DIR' => $this->kernel->dataDir(),
-        ] + $extra;
+        ];
         $process = new Process([$php, $this->script, ...$arguments], $this->kernel->getProjectDir(), $environment, $state->toJson(), $timeout);
         try {
             $process->run();
