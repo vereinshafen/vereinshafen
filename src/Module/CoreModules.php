@@ -54,8 +54,6 @@ final class CoreModules
                 $manifest->bundle(),
                 $manifest->version(),
                 '',
-                true,
-                folder: $package->folder,
             ))->described(new ModuleDescription(
                 $manifest->id(),
                 $manifest->version(),
@@ -65,8 +63,6 @@ final class CoreModules
                 $manifest->name(),
                 $manifest->description(),
             ));
-        } catch (CoreModuleBrokenException $e) {
-            throw new CoreModuleBrokenException(sprintf('The core module "%s" cannot run: %s', $package->package, $e->getMessage()), 0, $e);
         } catch (Throwable $e) {
             throw new CoreModuleBrokenException(sprintf('The core module "%s" cannot run: %s', $package->package, $e->getMessage()), 0, $e);
         }
