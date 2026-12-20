@@ -42,7 +42,7 @@ final readonly class MailingAttachments
             $name = $file->getClientOriginalName();
             $reason = match (true) {
                 !$isDraft => AttachmentRefusal::NotADraft,
-                $file->getError() === UPLOAD_ERR_INI_SIZE, $file->getError() === UPLOAD_ERR_FORM_SIZE => AttachmentRefusal::TooLarge,
+                $file->getError() === UPLOAD_ERR_INI_SIZE => AttachmentRefusal::TooLarge,
                 !$file->isValid() => AttachmentRefusal::Failed,
                 default => null,
             };
