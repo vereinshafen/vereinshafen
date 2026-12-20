@@ -1,0 +1,154 @@
+# Ein Modul im eigenen Repository
+
+Ein Modul muss nicht im Repository von Vereinshafen leben. Es kann ein
+eigenes Repository haben, mit eigenen Tests und eigenen Releases. Das
+Vorbild ist das Beispielmodul
+[webcodingcat/vereinshafen-example-module](https://github.com/webcodingcat/vereinshafen-example-module):
+Das Repository enthält das Modul selbst (`composer.json`, `src/`, `config/` und so weiter)
+im Wurzelordner, dazu `tests/` und `.github/workflows/`. Wie ein Modul
+aufgebaut ist, steht in [Module bauen](./modules).
+
+## Lokal entwickeln
+
+Klone die Anwendung und das Modul in deren Ordner `modules/<id>`. Der
+Ordner `modules/` im Wurzelordner einer Kopie wird von Git und Docker
+ignoriert; die Tests und PHPStan finden die Module darin.
+
+```sh
+git clone https://github.com/webcodingcat/vereinshafen.git
+git clone https://github.com/webcodingcat/vereinshafen-example-module.git vereinshafen/modules/example
+cd vereinshafen
+cp .env.example .env
+```
+
+Bis zum ersten Release von Vereinshafen liegt die Anwendung im Zweig
+`wcc/milestone-1` (`git clone -b wcc/milestone-1 ...`), und das Entwicklerhandbuch
+dort.
+
+Fülle in der neuen `.env` die beiden leeren Werte aus. Für die Tests genügen diese:
+
+```sh
+APP_SECRET=nur-fuer-die-entwicklung
+DATABASE_URL="postgresql://vereinshafen:vereinshafen@db:5432/vereinshafen?serverVersion=19&charset=utf8"
+```
+
+Danach installierst du die Abhängigkeiten der Anwendung:
+
+```sh
+docker compose -f compose.tools.yaml run --rm php composer install
+```
+
+Der Ordner `modules/example` bleibt ein eigenes Git-Repository; `git` im
+Wurzelordner übersieht ihn.
+
+## Tests gegen die Anwendung
+
+Tests und Prüfungen nehmen den Ordner des Moduls als Pfad:
+
+```sh
+docker compose -f compose.tools.yaml run --rm php bin/phpunit modules/example/tests
+docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer check --diff modules/example
+docker compose -f compose.tools.yaml run --rm php vendor/bin/phpstan analyse --no-progress --memory-limit=1G modules/example
+```
+
+Die Tests erben von `ModuleTestCase`, `MembersTestCase` oder
+`SchemaContractTestCase` der Anwendung (Namensraum
+`Vereinshafen\Core\Tests\Support`); `ModuleTestCase::install()` findet das Modul
+in `modules/<id>`. Der Namensraum der Tests des Moduls (zum Beispiel
+`Vereinshafen\Example\Tests`) steht in keiner Autoload-Zuordnung: PHPUnit lädt die
+Testdateien selbst, aber eine Hilfsklasse in `tests/` lädt niemand. Lege Hilfen in
+die Testklasse oder binde die Datei mit `require_once` ein.
+
+Auf PostgreSQL und MariaDB prüfst du, indem du `DATABASE_URL` in der
+Umgebung des Befehls setzt (siehe `.github/workflows/ci.yml` des
+Beispielmoduls für die URL zu MariaDB).
+
+Die CI des Beispielmoduls macht dasselbe bei jedem Push, bei jedem Pull
+Request, auf Anfrage und einmal pro Woche: Sie wählt die neueste Version
+`vX.Y.Z` von Vereinshafen (gibt es noch keine, den Zweig `wcc/milestone-1`),
+checkt sie aus, legt das Modul nach `modules/example` und führt Tests auf
+PostgreSQL und MariaDB sowie PHP-CS-Fixer und PHPStan aus. Beim manuellen Start
+gibst du mit `app_ref` einen anderen Zweig oder Tag vor. Das GitHub-Konto kann den
+wöchentlichen Lauf nach 60 Tagen ohne Aktivität abschalten. Kopiere die Datei und
+ändere `modules/example` und `APP_REPOSITORY` für dein Modul.
+
+## Release
+
+Ein Release entsteht aus einem Tag der Form `vX.Y.Z` (Workflow `release.yml`
+des Beispielmoduls). Er läuft nur, wenn die Tests bestehen und der Tag
+mit der Version in `composer.json` und in `ExampleModule::version()` übereinstimmt. Dann
+baut er mit `git archive --prefix=example/` ein ZIP `vereinshafen-example-X.Y.Z.zip`
+mit einem Ordner `example` und hängt es an das GitHub-Release; die
+Beschreibung stammt aus der Annotation des Tags.
+
+Welche Dateien in das Archiv kommen, bestimmt `.gitattributes`: Die Zeilen
+`export-ignore` lassen `.github`, `.gitattributes`, `.gitignore` und `tests`
+weg. Git liest die Datei aus dem Stand des Tags; sie muss also schon darin
+stehen.
+
+Bringt dein Modul Bibliotheken mit (ein Ordner `vendor/`), reicht
+`git archive` nicht, denn das Image enthält weder Composer noch `unzip`.
+Das Beispielmodul hat keine Bibliotheken, deshalb hat sein Workflow keinen
+Schritt dafür. Ergänze ihn so, auf dem Tag mit eingechecktem `composer.lock`:
+
+```sh
+git archive --format=tar --prefix=example/ "$TAG" | tar -x
+composer install -d example --no-dev --optimize-autoloader
+zip -qr example.zip example
+```
+
+Das ZIP enthält dann den Ordner samt `vendor/`.
+
+## Installieren
+
+Wer ein Release nutzt, lädt das ZIP von der Seite der Releases, entpackt es
+und kopiert den Ordner `example` in den Modulordner der Installation:
+
+```sh
+unzip vereinshafen-example-1.0.0.zip
+docker compose cp example app:/app/var/data/modules/example
+```
+
+Danach öffnet er „System > Module“; dort steht das Modul ausgeschaltet. Das
+Betriebshandbuch beschreibt das Ersetzen einer Version, das Entfernen und die
+Meldungen (siehe [Module](../operation/modules)).
+
+## Passende Versionen angeben
+
+Jedes Modul nennt in der `composer.json` unter `extra.vereinshafen` die
+Versionen von Vereinshafen, zu denen es passt:
+
+```json
+"extra": {
+    "vereinshafen": {
+        "module": "Vereinshafen\\Example\\ExampleModule",
+        "requires-core": "^0.1"
+    }
+}
+```
+
+`requires-core` ist eine Versionsbedingung wie in Composer. Gängige Fälle,
+für die Entwicklungsstände `0.1.0-dev` und `0.1.0`:
+
+| Bedingung | passt zu |
+|---|---|
+| `^0.1` (empfohlen), `~0.1.0`, `0.1.*` | `0.1.x`, nicht `0.2` |
+| `~0.1` | alles unter 1.0, ab 0.1 |
+| `>=0.1` | jede Version ab 0.1 |
+| `^0.1 \|\| ^0.2` | `0.1.x` und `0.2.x` |
+| `*` | jede Version |
+| `0.1.0` | genau `0.1.0`, nicht `0.1.0-dev` |
+
+Gib die Bedingung eng an, aber eher `^0.1` als eine einzelne Version:
+Vor 1.0 ändert sich die Schnittstelle zwischen Minor-Versionen.
+`~0.1` heißt „alles unter 1.0“ und ist selten gemeint.
+
+Passt ein Modul nicht, lässt es sich nicht einschalten. Es steht als
+„Fehlerhaft“ in der Liste, mit einer englischen Meldung wie „The module
+fits Vereinshafen ^0.1, this is 0.2.0.“. Ohne `requires-core`, oder mit einer
+Angabe, die keine Versionsbedingung ist, ist es ebenso fehlerhaft („The module
+does not state which versions of Vereinshafen it fits“). Ein Update von
+Vereinshafen schaltet ein laufendes Modul aus, das danach nicht mehr passt; seine Daten
+bleiben. Die Tabellen eines solchen Moduls rührt weder das Update noch das
+Einschalten an. Es kommt nicht von selbst zurück, auch wenn eine spätere Version
+wieder passt: Die Administration schaltet es wieder ein.
