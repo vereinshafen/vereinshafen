@@ -1,0 +1,68 @@
+{% set counts = this.counts %}
+{% set balances = this.balances %}
+<div {{ attributes }}>
+<div class="row row-cards mb-3">
+    {% for kind in ['new', 'known', 'unreadable'] %}
+    <div class="col-sm-4"><div class="card card-sm"><div class="card-body">
+        <div class="h2 mb-0 vh-num" data-import-count="{{ kind }}">{{ counts[kind] }}</div>
+        <div class="fw-medium">{{ ('import.count.' ~ kind)|trans({'%count%': counts[kind]}, 'finance') }}</div>
+        <div class="text-secondary small">{{ ('import.count_hint.' ~ kind)|trans({}, 'finance') }}</div>
+    </div></div></div>
+    {% endfor %}
+</div>
+{% if balances %}
+<div class="card mb-3">
+    <div class="card-header"><h2 class="card-title">{{ 'import.balance.title'|trans({}, 'finance') }}</h2></div>
+    <div class="card-body">
+        <div class="datagrid mb-3">
+            <div class="datagrid-item"><div class="datagrid-title">{{ 'import.balance.file'|trans({}, 'finance') }}</div><div class="datagrid-content">{{ include('@Finance/booking/_amount.html.twig', {cents: balances.cents}) }}</div></div>
+            <div class="datagrid-item"><div class="datagrid-title">{{ 'import.balance.computed'|trans({}, 'finance') }}</div><div class="datagrid-content">{{ include('@Finance/booking/_amount.html.twig', {cents: balances.computed}) }}</div></div>
+            <div class="datagrid-item"><div class="datagrid-title">{{ 'import.balance.difference'|trans({}, 'finance') }}</div><div class="datagrid-content">{{ include('@Finance/booking/_amount.html.twig', {cents: balances.difference}) }}</div></div>
+        </div>
+        {% if balances.difference != 0 %}
+        <div class="alert alert-warning mb-0" role="alert" data-import-warning><h4 class="alert-heading">{{ 'import.balance.warning'|trans({}, 'finance') }}</h4><div class="alert-description">{{ 'import.balance.warning_hint'|trans({}, 'finance') }}</div></div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+<div class="card mb-3">
+    <div class="card-header">
+        <h2 class="card-title">{{ 'import.entries'|trans({}, 'finance') }}</h2>
+        <div class="card-actions">
+            <label class="form-label visually-hidden" for="import-filter">{{ 'import.filter.label'|trans({}, 'finance') }}</label>
+            <select class="form-select" id="import-filter" data-model="filter">
+                {% for value in constant('Vereinshafen\\Finance\\Import\\ImportPreviewList::FILTERS') %}
+                <option value="{{ value }}"{{ this.filter == value ? ' selected' }}>{{ ('import.filter.' ~ value)|trans({}, 'finance') }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead><tr><th>{{ 'import.col.result'|trans({}, 'finance') }}</th><th>{{ 'import.col.date'|trans({}, 'finance') }}</th><th>{{ 'import.col.party'|trans({}, 'finance') }}</th><th class="text-end">{{ 'import.col.amount'|trans({}, 'finance') }}</th></tr></thead>
+            <tbody>
+            {% for entry in this.pageEntries %}
+            <tr data-list-row{{ entry.status == 'known' ? ' class="text-secondary"' }}>
+                <td><span class="badge {{ {new: 'bg-success-lt', known: 'bg-secondary-lt', unreadable: 'bg-danger-lt'}[entry.status] }}">{{ ('import.status.' ~ entry.status)|trans({}, 'finance') }}</span></td>
+                <td>{% if entry.on %}<twig:Core:Date :value="entry.on" :calendar="true" class="vh-num" />{% endif %}</td>
+                <td>
+                    {% if entry.where %}<div class="fw-medium">{{ entry.where }}</div>{% endif %}
+                    {% if entry.party %}<div class="fw-medium">{{ entry.party }}</div>{% endif %}
+                    {% if entry.purpose %}<div class="text-secondary">{{ entry.purpose }}</div>{% endif %}
+                    {% if entry.reason %}<div class="text-danger">{{ entry.reason|trans(entry.parameters, entry.domain) }}</div>{% endif %}
+                </td>
+                <td class="text-end">{% if entry.cents is not null %}{{ include('@Finance/booking/_amount.html.twig', {cents: entry.cents}) }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if this.pages > 1 %}
+    <div class="card-footer"><ul class="pagination m-0">
+        {% for number in 1..this.pages %}
+        <li class="page-item{{ number == this.currentPage ? ' active' }}"><button type="button" class="page-link" data-action="live#action" data-live-action-param="goTo" data-live-page-param="{{ number }}">{{ number }}</button></li>
+        {% endfor %}
+    </ul></div>
+    {% endif %}
+</div>
+</div>
