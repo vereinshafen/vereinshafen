@@ -73,6 +73,10 @@ final class ModuleController extends AbstractController
             $status = $on ? $this->modules->enable($id) : $this->modules->disable($id);
         } catch (ModuleNotFoundException) {
             throw $this->createNotFoundException();
+        } catch (CoreModuleSwitchException $e) {
+            $this->addFlash('danger', $this->translator->trans('module.always_on', ['%name%' => $e->name], 'core'));
+
+            return $this->redirectToRoute('core_module_index', [], Response::HTTP_SEE_OTHER);
         } catch (ModuleDependencyException $e) {
             $this->addFlash('danger', $e->takeOverFirst
                 ? $this->translator->trans('module.take_over_first', ['%name%' => $this->nameOf($id), '%names%' => implode(', ', $e->names)], 'core')
