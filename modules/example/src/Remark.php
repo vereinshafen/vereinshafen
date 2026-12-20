@@ -18,11 +18,6 @@ final class Remark
     ) {
     }
 
-    public function getMemberId(): int
-    {
-        return $this->memberId;
-    }
-
     public function getText(): string
     {
         return $this->text;
