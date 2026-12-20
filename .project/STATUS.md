@@ -37,12 +37,7 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q13 (change): What happens to sent mails and sent mass mails: are they deleted after a period, and do mass mails stay as a record?
-  - In clarification: decisions/mail-retention.md
-  - Context: You chose an adjustable period of 90 days for sent mails; storage is no reason (a few kilobytes per mail), privacy is the only one. A sent mass mail may be needed as a record, for example an invitation to the general meeting. Until the result is there, phase 13 builds what is planned: sent mails and sent mass mails leave after the period.
-  - Options: 1. mass mails stay, single mails leave after the period 2. everything leaves after the period 3. nothing is deleted automatically
-  - Recommendation: 1
-  - Affects: MAIL-05, MASS-04, phase 13
+- none
 
 ## If BLOCKED
 

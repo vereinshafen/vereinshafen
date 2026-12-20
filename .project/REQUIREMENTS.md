@@ -42,7 +42,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MAIL-02 Mail templates with placeholders can be edited; modules bring their own templates (goal 2) [unit]
 - MAIL-03 Mails are sent in the background; failed ones are listed with the reason and can be sent again (goal 1) [unit]
 - MAIL-04 When the mail server cannot be reached or the transport fails before the server took the mail, sending is tried up to three times before the mail counts as failed; a mail whose handing over ended unclear is not sent again by itself (goal 1) [unit]
-- MAIL-05 Sent mails are deleted automatically after a period set in the mail settings, 90 days by default (goal 1) [unit]
+- MAIL-05 Sent mails, and failed ones counted from their creation, are deleted automatically after a period set in the mail settings, 90 days by default; an empty period or 0 keeps them (goal 1) [unit]
 - MAIL-06 The certificate of the mail server is checked by default; a switch in the mail settings turns the check off (goal 1) [unit]
 - MAIL-07 The mail settings limit how many mails are sent per period; mails beyond the limit wait and are sent later (goal 1) [unit]
 - MAIL-08 A mail the mail server refuses counts as failed at once and is not tried again by itself (goal 1) [unit]
@@ -95,10 +95,11 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MASS-01 A mail is written to all members or to a selection by status and rank, with a preview of the recipients (goal 1) [unit]
 - MASS-02 Every recipient gets the mail exactly once; members without an address are listed instead (goal 1) [unit]
 - MASS-03 The text can address each member personally with name or nickname (goal 1) [unit]
-- MASS-04 Sent mass mails are kept with recipients and delivery state until the period for sent mails (MAIL-05) has passed (goal 1) [unit]
+- MASS-04 A sent mass mail stays as a record with subject, text, attachments, counts and every recipient with name, address and delivery state, also after its single mails have left by MAIL-05; a period of its own in the settings, never by default, deletes mass mails automatically (goal 1) [unit]
 - MASS-05 In the browser a mass mail is sent and arrives once per member at the test mail server (goal 1) [e2e]
 - MASS-06 Files are attached to a mass mail and every recipient gets them (goal 1) [unit]
 - MASS-07 A confirmed mass mail can be stopped; the mails not sent yet stay unsent and are shown as such (goal 1) [unit]
+- MASS-08 A sent or stopped mass mail can be deleted by hand after a confirmation, with its recipients and attachments (goal 1) [unit]
 
 ### Finances (`FIN`)
 
@@ -254,6 +255,7 @@ until a milestone takes it in.
 | MASS-05 | 06 | x |
 | MASS-06 | 13 | |
 | MASS-07 | 13 | |
+| MASS-08 | 13 | |
 | FIN-01 | 07 | |
 | FIN-02 | 07 | |
 | FIN-03 | 07 | |

@@ -36,9 +36,10 @@
       4. A required custom field stops the member form until it is filled.
       5. The member list sorts a custom number field as 9 before 10.
 - [ ] 13 Mail and mass mail rework. Requirements: MAIL-04, MAIL-05,
-      MAIL-06, MAIL-07, MAIL-08, MASS-06, MASS-07. Depends on: 12.
-      Reworks what phases 04 and 06 built: MASS-04 changed (sent mass
-      mails leave after the period for sent mails). The migrations of the
+      MAIL-06, MAIL-07, MAIL-08, MASS-06, MASS-07, MASS-08. Depends on: 12.
+      Reworks what phases 04 and 06 built: MASS-04 changed (a sent mass
+      mail stays as a record, with a period of its own that is off by
+      default). The migrations of the
       core's mail tables and of the mass mail module may be rewritten,
       because no installation holds data. The phase also builds the
       `FileStorage` of the core (table `core__file`), which the
@@ -47,8 +48,10 @@
       1. A mail to a server that cannot be reached is tried three times and
          then listed as failed; a refused mail is listed as failed at
          once.
-      2. A sent mail older than the period set in the mail settings is
-         gone, a sent mass mail of that age as well.
+      2. A sent or failed mail older than the period set in the mail
+         settings is gone; the mass mail it belonged to is still there
+         with every recipient and state, and can be deleted by hand
+         after a confirmation.
       3. The mail settings show the switch for the certificate check, on
          by default.
       4. With a limit set, no more mails than the limit leave per period

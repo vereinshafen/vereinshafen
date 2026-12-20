@@ -353,9 +353,10 @@ a command that cron calls every minute.
     `FileStorage` that stay there as long as a row refers to them
     (MASS-06). `cancel(list<int> $ids): int` takes rows that are still
     `queued` out of the sending and reports how many (MASS-07). The
-    scheduled task `core.mail.expire` deletes `sent` rows older than the
-    stored setting `mail.keep_sent_days` (default 90) once a day
-    (MAIL-05). Attachments are rows of `core__mail_attachment(message_id,
+    scheduled task `core.mail.expire` deletes once a day the `sent` rows
+    sent, and the `failed` rows created, longer ago than the stored
+    setting `mail.keep_sent_days` (default 90; empty or 0 deletes
+    nothing) (MAIL-05). Attachments are rows of `core__mail_attachment(message_id,
     file_id)`; the caller owns the files and deletes them when it needs
     them no longer, and the mail service only removes its rows with the
     mail. The
@@ -534,9 +535,15 @@ a command that cron calls every minute.
     whose mail is gone counts as failed. The scheduled task `mass_mail.align` catches up every minute
     on both (a mail is stuck). Stopping a mailing that is `sending` calls
     `MailService::cancel` for its queued mails and sets their recipients
-    to `unsent` (MASS-07). A mailing that is `done` or `stopped` is
-    deleted with its recipients and attachments when the period for sent
-    mails has passed since its last mail (MASS-04, MAIL-05).
+    to `unsent` (MASS-07). A mailing that is `done` or `stopped` stays
+    as a record: when its mails leave the outbox by MAIL-05, the
+    recipient rows keep name, address and state and only lose
+    `mail_message_id`. The scheduled task `mass_mail.expire` deletes such
+    a mailing with its recipients, attachments and their files once the
+    stored setting `mass_mail.keep_days` (empty by default, which deletes
+    nothing) has passed since its last mail (MASS-04). By hand it is
+    deleted the same way after a confirmation (MASS-08); the attachments
+    leave only together with their mailing.
   - Right: `mass_mail.send`.
 - Depends on: core, members.
 

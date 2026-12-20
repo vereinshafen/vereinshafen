@@ -246,14 +246,14 @@ in ARCHITECTURE.md or the plan.
 - Cost of change: low
 - Replaces: 2026-12-20 A failed mail is not retried automatically
 
-## 2026-12-20 Sent mails are deleted after an adjustable period
+## 2026-12-20 Single mails leave after a period, mass mails stay as a record
 
 - Type: change
 - Phase: change
-- What: Sent mails are deleted automatically after the period in the mail settings, 90 days by default; a sent mass mail with its recipients and attachments leaves after the same period. Until then its page shows subject, text, counts and every recipient with name, address and state, including those without an address, and it cannot be deleted by hand.
-- Why: User said no to keeping sent mails without a period and chose "adjustable, 90 days"; nothing in the documents speaks against the same period for mass mails. Whatever deletes automatically gets a setting for its period.
+- What: (Q13) Sent mails under "System > Mail", and failed ones counted from their creation, are deleted automatically after the period in the mail settings, 90 days by default, empty or 0 for never; a sent mass mail stays permanently with subject, text, attachments, counts and every recipient with name, address and state, has a period of its own that is "never" by default, and can be deleted by hand after a confirmation. Deleting a member still deletes every mail to them at once and takes name and address out of the recipient lists.
+- Why: User chose "Variante 1" and confirmed the further points ("Passt so"): privacy is the only reason to delete, the outbox is a technical log, and a mass mail such as the invitation to the general meeting can be needed as proof; reasons and rejected alternatives are in `decisions/mail-retention.md`.
 - Cost of change: low
-- Replaces: 2026-12-20 A sent mass mail has a page and cannot be deleted
+- Replaces: 2026-12-20 Sent mails are deleted after an adjustable period
 
 ## 2026-12-20 The certificate check of the mail server can be switched off
 
@@ -354,7 +354,7 @@ in ARCHITECTURE.md or the plan.
 - Type: decision
 - Phase: phase 06
 - What: If somebody deletes a draft that another person has sent in the meantime, the mass mail stays and the list opens without a message.
-- Why: A sent mass mail cannot be deleted, and the list shows what happened.
+- Why: Deleting a draft must not delete a sent mass mail, which leaves only by its own confirmed deletion (MASS-08), and the list shows what happened.
 - Cost of change: low
 
 ## 2026-12-20 The member directory also names statuses and ranks
