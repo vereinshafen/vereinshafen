@@ -44,7 +44,7 @@ in ARCHITECTURE.md or the plan.
 - Type: assumption
 - Phase: phase 07
 - What: A booking may have no category, and any category fits any booking, so a refund reduces an expense category.
-- Why: Refunds belong to the category they correct, and open categories are found by the filter.
+- Why: A refund belongs to the category it corrects, and a booking can be entered before its category is settled.
 - Cost of change: low
 
 ## 2026-12-20 A booking needs a purpose but no counterparty
