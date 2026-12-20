@@ -878,7 +878,7 @@ where no command line exists.
       `finance__booking_log(id, booking_id, at, principal_key, action,
       before json, after json)`,
       `finance__intake(id, account_id, source, file_name, created_at,
-      created_by, closing_balance_cents NULL, closing_date NULL)`.
+      created_by, closing_balance_cents NULL, closing_date NULL, file_id NULL)`.
       `before` and `after` hold only the fields that differ, with the
       names of accounts, areas and categories as text.
   - `BookingService`: `create`, `update`, `split(bookingId,
@@ -936,6 +936,8 @@ where no command line exists.
 - Interface:
   - `FileFormatInterface` (tagged service): `key(): string`, `label():
     string`, `recognises(string $fileName, string $head): bool`,
+    `fits(AccountKind $kind): bool` (a file of a format that does not
+    fit the kind of the account is refused like one of another account),
     `parse(string $path): ParsedStatement` with
     `ParsedStatement(accountIdentifier NULL, bookings:
     list<IncomingBooking>, unreadable: list<UnreadableEntry(position,
@@ -961,12 +963,13 @@ where no command line exists.
     amount; rows in another currency are reported as unreadable).
   - Flow: upload for one account, preview from `BookingIntake::preview`,
     commit. An uploaded `.zip` (the Sparkasse delivers its CAMT export
-    that way) is unpacked in a temporary directory and every file in it
-    is parsed with the format that recognises it; the results are merged
+    that way) is read in memory (at most 1000 entries, 5 MB per entry and
+    50 MB in all, counted while reading; only flat `*.xml` names), and
+    every entry is parsed with the format that recognises it; the results are merged
     into one preview, the closing balance is that of the latest
     statement or report that states one, and a file no format recognises is listed as unreadable. A file whose `accountIdentifier` differs from the identifier
     of the account is refused (IMP-05). The uploaded file is kept in
-    `FileStorage` with the intake.
+    `FileStorage` with the intake (`finance__intake.file_id`).
   - Uses the right `finance.book`; no tables of its own.
 - Depends on: core.
 
