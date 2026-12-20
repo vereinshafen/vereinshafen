@@ -15,6 +15,45 @@ final class MemberRepository
         return $this->entityManager->find(Member::class, $id);
     }
 
+    /**
+     * Status, rank and the custom values are loaded with the members, in one query.
+     *
+     * @return list<Member> by last name, first name, id
+     */
+    public function findByFilter(MemberFilter $filter): array
+    {
+        $query = $this->entityManager->createQueryBuilder()
+            ->select('m', 's', 'r', 'v')
+            ->from(Member::class, 'm')
+            ->leftJoin('m.status', 's')
+            ->leftJoin('m.rank', 'r')
+            ->leftJoin('m.values', 'v')
+            ->orderBy('m.lastName')->addOrderBy('m.firstName')->addOrderBy('m.id');
+        if ($filter->statusIds !== []) {
+            $query->andWhere('s.id IN (:statusIds)')->setParameter('statusIds', $filter->statusIds);
+        }
+        if ($filter->rankIds !== []) {
+            $query->andWhere('r.id IN (:rankIds)')->setParameter('rankIds', $filter->rankIds);
+        }
+        if (!$filter->includeLeft) {
+            $query->andWhere('m.leftOn IS NULL OR m.leftOn >= :today')->setParameter('today', Member::today(), 'date_immutable');
+        }
+        $search = trim($filter->search);
+        if ($search !== '') {
+            $query->andWhere(
+                "LOWER(CONCAT(m.firstName, ' ', m.lastName)) LIKE :search ESCAPE '!'"
+                . " OR LOWER(CONCAT(m.lastName, ' ', m.firstName)) LIKE :search ESCAPE '!'"
+                . " OR LOWER(m.nickname) LIKE :search ESCAPE '!'"
+                . " OR LOWER(m.email) LIKE :search ESCAPE '!'"
+            )->setParameter('search', '%' . addcslashes(mb_strtolower($search), '!%_') . '%');
+        }
+
+        /** @var list<Member> $members */
+        $members = $query->getQuery()->getResult();
+
+        return $members;
+    }
+
     /** @return array{total: int, left: int} left: those whose leaving date lies before today */
     public function counts(): array
     {
