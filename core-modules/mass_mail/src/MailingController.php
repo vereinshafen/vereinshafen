@@ -76,4 +76,20 @@ final class MailingController extends AbstractController
 
         return $this->redirectToRoute('mass_mail_show', ['id' => $id], Response::HTTP_SEE_OTHER);
     }
+
+    #[Route('/{id}/remove', name: 'mass_mail_remove', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function remove(int $id, Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('mailing-remove-' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        if ($this->entities->find(Mailing::class, $id) === null) {
+            throw $this->createNotFoundException();
+        }
+        if (!$this->mailings->delete($id)) {
+            return $this->redirectToRoute('mass_mail_show', ['id' => $id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->redirectToRoute('mass_mail_index', [], Response::HTTP_SEE_OTHER);
+    }
 }

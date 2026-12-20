@@ -7,6 +7,11 @@
             <twig:Core:Button variant="secondary" data-bs-toggle="modal" data-bs-target="#stop-mailing">{{ 'mailing.stop'|trans({}, 'mass_mail') }}</twig:Core:Button>
             <twig:Core:ConfirmDialog id="stop-mailing" :title="'mailing.stop_title'|trans({}, 'mass_mail')" :text="'mailing.stop_text'|trans({}, 'mass_mail')" :confirm="'mailing.stop_confirm'|trans({}, 'mass_mail')" :action="path('mass_mail_stop', {id: mailing.id})" :token="csrf_token('mailing-stop-' ~ mailing.id)" />
         </div>
+    {% elseif mailing.state.value in ['done', 'stopped'] %}
+        <div>
+            <twig:Core:Button variant="danger" data-bs-toggle="modal" data-bs-target="#remove-mailing">{{ 'mailing.remove'|trans({}, 'mass_mail') }}</twig:Core:Button>
+            <twig:Core:ConfirmDialog id="remove-mailing" :title="'mailing.remove_title'|trans({}, 'mass_mail')" :text="'mailing.remove_text'|trans({}, 'mass_mail')" :confirm="'mailing.remove_confirm'|trans({}, 'mass_mail')" :action="path('mass_mail_remove', {id: mailing.id})" :token="csrf_token('mailing-remove-' ~ mailing.id)" />
+        </div>
     {% endif %}
     <twig:Core:Card title="{{ 'mailing.text'|trans({}, 'mass_mail') }}">
         <p class="text-secondary">{{ 'mailing.sent_by'|trans({'%user%': mailing.createdBy}, 'mass_mail') }}, <twig:Core:Date :value="mailing.createdAt" /></p>
