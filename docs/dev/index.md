@@ -90,7 +90,11 @@ Bisher gibt es:
   im Seitenmenü unter „System“, Einträge „Bereiche“ und „Rollen“ (siehe
   „Rechte und Zugriffsprüfungen“).
 - **Zugriff** (`Access\`) und **Listen** (`Listing\`): die beiden
-  Erweiterungspunkte weiter unten.
+  Erweiterungspunkte weiter unten; dazu **Tabellen** (`Spreadsheet\`),
+  **Beträge** (`Money\`) und **Kalendertage** (`Calendar\`), siehe die
+  Abschnitte „Beträge und Kalendertage“ und „Tabellen schreiben“.
+- **Mitglieder** (`modules/members`): das erste mitgelieferte Modul, siehe
+  „Das Mitgliedermodul als Schnittstelle“.
 - **Layouts, Komponenten und Übersetzungen** (`templates/`,
   `translations/`).
 
@@ -169,7 +173,49 @@ Twig-Komponenten in `templates/components/Core/`, verwendet als
 | `Core:Alert` | `type` (success, info, warning, danger); der Block ist die Meldung |
 | `Core:Badge` | `color` (primary, secondary, success, warning, danger; Standard secondary); der Block ist der Text |
 | `Core:ConfirmDialog` | `id`, `title`, `text`, `confirm` (Beschriftung des Knopfs), `action` (URL), `token` (CSRF-Token); ein Bestätigungsdialog für Löschendes oder Unumkehrbares, der per POST abschickt. Öffne ihn mit einem Knopf, der `data-bs-toggle="modal" data-bs-target="#<id>"` trägt |
-| `Core:Date` | `value` (ein `DateTimeImmutable` in UTC); zeigt Datum und Uhrzeit in deutscher Zeit |
+| `Core:Date` | `value` (ein `DateTimeImmutable`), `calendar` (Standard false). Ohne `calendar`: ein Zeitstempel in UTC, gezeigt als Datum und Uhrzeit in deutscher Zeit. Mit `:calendar="true"`: ein Kalendertag ohne Zeitzone, gezeigt als `TT.MM.JJJJ` ohne Umrechnung |
+| `Core:Money` | `cents` (ganze Zahl); zeigt einen Betrag als `1.234,56 €` (Twig-Filter `euro`) |
+| `Core:DataList` | `list` (Name einer Liste); siehe „Listen“ |
+
+## Beträge und Kalendertage
+
+Beträge sind ganze Cent (`int`), nie Gleitkommazahlen. `Money\Euro` liest und
+schreibt die deutsche Schreibweise:
+
+```php
+Euro::parse('1.234,56 €')->cents;   // 123456
+(new Euro(123456))->format();        // "1.234,56 €" (mit geschütztem Leerzeichen)
+```
+
+`parse()` wirft eine `InvalidAmountException` bei allem, was kein Betrag ist
+(höchstens 13 Stellen vor dem Komma, 2 danach). Im Formular steht `Money\EuroType`
+(Modellwert `?int`, Cent), in Templates `<twig:Core:Money :cents="…" />`.
+
+Ein Kalendertag (ein Eintrittsdatum, kein Zeitpunkt) ist ein
+`DateTimeImmutable` um Mitternacht in der PHP-Zeitzone und wird nicht
+umgerechnet. Im Formular steht `Calendar\CalendarDateType` (Eingabe
+`TT.MM.JJJJ`; unmögliche Daten und Jahre vor 1900 werden abgelehnt), in der
+Ausgabe `<twig:Core:Date :value="…" :calendar="true" />`. Zeitstempel bleiben in
+UTC und gehen ohne `calendar` durch dieselbe Komponente.
+
+## Tabellen schreiben
+
+`Spreadsheet\SpreadsheetWriter` (öffentlicher Dienst, OpenSpout) schreibt eine
+`.xlsx`-Datei mit einem Blatt und fetter Kopfzeile und gibt den Pfad einer
+temporären Datei zurück, die der Aufrufer löscht:
+
+```php
+$path = $writer->write('Mitglieder', ['Name', 'Eintritt'], [
+    ['Anna Beispiel', new DateTimeImmutable('2020-03-01')],
+]);
+```
+
+Ein Wert ist `string`, `int`, `float`, `DateTimeImmutable` oder `null`. Ein Text
+bleibt immer Text, auch wenn er mit `=` beginnt (keine Formeln). Ein
+`DateTimeImmutable` wird ein echtes Datum im Format `TT.MM.JJJJ`, `null` eine
+leere Zelle. Ein Float behält seine volle Genauigkeit; Tabellenprogramme
+runden aber ab etwa 15 gültigen Ziffern, schreibe längere Zahlen als Text.
+Für Listen braucht es den Dienst nicht direkt, siehe „Listen“.
 
 ## Übersetzungen
 
@@ -374,15 +420,84 @@ final class AreaList implements ListProviderInterface
 - `ListDefinition`: die Übersetzungs-`domain` der Beschriftungen, die
   `columns`, die `defaultSort`, ein optionaler `rowLink`-Closure (die erste
   Zelle wird zum Link) und `emptyKey`, der Übersetzungsschlüssel für eine
-  leere Liste.
+  leere Liste. Dazu optional `filters`, `searchFields`, `loadRows` und
+  `exportKey` (siehe unten).
 - `Column`: `name` (im Sortierparameter verwendet), `labelKey`, `field` (ein
   DQL-Ausdruck wie `a.name`), optional `property` (Pfad am Zeilenobjekt,
   Standard der Name), `searchable`, `sortable` und `template` (ein
-  Twig-Template für die Zelle, das `row` und `value` erhält).
+  Twig-Template für die Zelle, das `row` und `value` erhält). Weitere
+  Parameter: `listed: false` (nur im Export, nicht auf der Seite), `exported:
+  false` (nicht im Export), `label` (ein fertiger Titel statt des
+  Übersetzungsschlüssels), `value` (ein Closure `fn(object $row): mixed`
+  statt des Property-Pfads), `exportValue` (ein Closure für den Wert im Export)
+  und `action: true` für eine Spalte, die nur Schaltflächen enthält: Ihre
+  Überschrift ist nur für Screenreader da, und ihre Zellen haben kein
+  `data-label`.
 - Der Query-Builder wählt die Zeilenobjekte unter einem Root-Alias aus. Die
   Suche ist ein „enthält“ ohne Beachtung der Groß- und Kleinschreibung über
-  die durchsuchbaren Spalten; bei Gleichstand entscheidet die Id; 25 Zeilen
-  ergeben eine Seite.
+  die durchsuchbaren Spalten und über `searchFields` (weitere DQL-Ausdrücke,
+  etwa `CONCAT(m.firstName, ' ', m.lastName)`); Akzente werden nicht
+  zusammengeführt: Auf PostgreSQL findet „muller“ nicht „Müller“, auf MariaDB
+  schon. Bei Gleichstand entscheidet die Id; 25 Zeilen ergeben eine Seite.
+  Zeilen ohne Wert in der Sortierspalte stehen in beiden Richtungen am Ende.
 - Die Liste ist eine Live-Komponente; Suche, Sortierung und Seite stehen in
-  der URL (`q`, `sort`, `page`). Die Komponente prüft `access()` bei jeder
-  Anfrage und wirft ohne Recht eine `AccessDeniedException`.
+  der URL (`q`, `sort`, `page`, `filters[<name>]`). Die Komponente prüft
+  `access()` bei jeder Anfrage und wirft ohne Recht eine
+  `AccessDeniedException`.
+
+**Filter.** Ein `Listing\ListFilter` hat `name` (`[a-z][a-z0-9_]*`), `labelKey`,
+`allKey` (die Beschriftung der leeren Auswahl), `choices` (Wert => fertige
+Beschriftung) und `apply`, einen Closure `fn(QueryBuilder $query, string
+$value): void`, der die Bedingung ergänzt. Werte, die nicht in `choices`
+stehen, verwirft die Liste.
+
+**Verwandte Zeilen laden.** `loadRows` ist ein Closure `fn(array $rows): void`,
+das einmal pro Seite (und einmal je Export) mit allen Zeilen läuft; es lädt
+verwandte Objekte in einer Abfrage, statt eine je Zeile abzusetzen. Für einen
+Wert, der in der Liste aus einem `LEFT JOIN … WITH` kommt, setzt der
+Query-Builder den Join, `field` verweist auf dessen Alias.
+
+**Export.** Setzt eine Liste `exportKey` (ein Übersetzungsschlüssel, der
+Dateiname und Blattname liefert), zeigt die Komponente den Knopf
+„Exportieren“. Die Route `core_list_export` (`/system/lists/<name>/export`)
+prüft `access()` und die Filter erneut und liefert alle Treffer in der
+Reihenfolge der Seite als `.xlsx`, über alle Seiten, mit jeder Spalte, die
+nicht `exported: false` hat (auch `listed: false`). Der Wert einer Zelle ist,
+was die Seite zeigt. Ein `exportValue` ist nötig, wenn der Wert kein Text, keine
+Zahl, kein `DateTimeImmutable`, kein `null` und kein `Stringable` ist; der
+Export wirft sonst eine `LogicException`. Eine Spalte nur mit Schaltflächen
+bekommt `exported: false`.
+
+## Das Mitgliedermodul als Schnittstelle
+
+`modules/members` (Id `members`, mitgeliefert, zunächst ausgeschaltet) ist das
+erste Modul, auf dem andere aufbauen. Wer es nutzt, nennt `members` in
+`requires()` oder `optional()` (siehe „Optionale Module“ in [Module
+bauen](./modules#optionale-module)). Seine Rechte sind `members.read` und
+`members.write` (ohne Bereichsbezug); alle Seiten für Status, Ränge und Felder
+brauchen `members.write`.
+
+- **`MemberDirectory`** (öffentlicher Dienst, Namensraum
+  `Vereinshafen\Members\Member`): bisher nur `get(int $id): MemberView`;
+  eine unbekannte Id wirft `MemberNotFoundException`. `MemberView` ist
+  schreibgeschützt und hat `id`, `firstName`, `lastName`, `nickname`,
+  `street`, `postalCode`, `city`, `country` (Zeichencode), `email`,
+  `joinedOn`, `leftOn` (Kalendertage), `hasLeft`, `status` und `rank` (Namen)
+  sowie `custom`, die eigenen Felder nach Schlüssel in PHP-Typen (Text,
+  Auswahl `string`, Ja/Nein `bool`, Datum `DateTimeImmutable`, Zahl als
+  Dezimaltext, `null` ohne Wert).
+- **Ereignisse** `MemberSaved` und `MemberDeleted` (je mit der `id`) laufen
+  nach dem Schreiben in die Datenbank; bei `MemberDeleted` ist es die Id des
+  gelöschten Mitglieds. Ein Listener hängt sich mit dem Symfony-Attribut
+  `#[AsEventListener]` ein.
+- **Slots**: `members.list.actions` (Schaltflächen im Kopf der Liste),
+  `members.member.actions` (Schaltflächen im Kopf der Einzelseite) und
+  `members.member.detail` (ein Abschnitt der Einzelseite); die beiden
+  letzten erhalten den Kontext `member` mit dem Mitglied.
+- **`MemberType`** ist das Formular eines Mitglieds, erweiterbar mit einer
+  `AbstractTypeExtension` (siehe „Formularerweiterungen“). Die Felder heißen
+  `first_name`, `last_name`, `nickname`, `email`, `street`, `postal_code`,
+  `city`, `country`, `status`, `rank`, `joined_on`, `left_on`; die eigenen
+  Felder liegen im nicht abgebildeten Unterformular `custom` (je ein Kind
+  `f<Feld-Id>`), daneben kann eine Erweiterung eigene Felder anfügen.
+- **Die Mitgliederliste** heißt `members.members` (siehe „Listen“).

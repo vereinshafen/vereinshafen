@@ -35,6 +35,17 @@ sind Teil des Images. Hat ein Ordner im Datenverzeichnis denselben
 Paketnamen oder dieselbe Modul-Id wie ein mitgeliefertes Modul, gilt das
 mitgelieferte, und der Ordner steht als „Nicht verwendet“ in der Liste.
 
+## Mitgelieferte Module
+
+Das Image bringt das Modul „Mitglieder“ (Id `members`) mit. Es steht nach
+der Installation ausgeschaltet in der Liste unter „System > Module“; die
+Administration schaltet es dort ein (oder mit `vereinshafen:module:enable
+members`). Beim Einschalten legt Vereinshafen seine Tabellen `members__*` an;
+ausgeschaltet behält es sie samt Daten. Es bringt die Rechte „Mitglieder
+ansehen“ (`members.read`) und „Mitglieder bearbeiten“ (`members.write`) mit,
+die du in Rollen vergibst, und braucht kein anderes Modul. Siehe das
+Benutzerhandbuch, Abschnitt „Mitglieder“.
+
 ## Die Modulseite
 
 Jedes Modul hat eine Zeile mit Namen, Beschreibung, Version und einem
