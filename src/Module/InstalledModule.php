@@ -38,6 +38,9 @@ final readonly class InstalledModule
         if (!is_string($package) || $package === '') {
             throw new ModuleFolderException('The composer.json has no package name.');
         }
+        if (($composer['type'] ?? null) !== 'vereinshafen-module') {
+            throw new ModuleFolderException(sprintf('The composer.json of "%s" does not have the type vereinshafen-module.', $package));
+        }
         $extra = $composer['extra'] ?? null;
         $vereinshafen = is_array($extra) ? ($extra['vereinshafen'] ?? null) : null;
         $manifest = is_array($vereinshafen) ? ($vereinshafen['module'] ?? null) : null;

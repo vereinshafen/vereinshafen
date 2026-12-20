@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Throwable;
 use UnitEnum;
 use Vereinshafen\Core\Environment\DataDirectory;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
@@ -42,8 +43,31 @@ class Kernel extends BaseKernel
     {
         parent::__construct($environment, $debug);
 
-        // Before any class of a module is asked for.
-        ModuleAutoloader::register(...$this->moduleSource()->packages());
+        $this->registerLoaders();
+    }
+
+    /** Before any class of a module is asked for: the folders of the registered modules, the running ones first. */
+    private function registerLoaders(): void
+    {
+        try {
+            $state = $this->candidate ?? $this->moduleStateFile()->read();
+        } catch (Throwable) {
+            // An unreadable modules.json is reported where it is used.
+            return;
+        }
+        $packages = $this->moduleSource()->packages();
+        $running = [];
+        $others = [];
+        foreach ($state->modules as $entry) {
+            if (isset($packages[$entry->package])) {
+                if ($entry->enabled && $entry->faulty === null) {
+                    $running[] = $packages[$entry->package];
+                } else {
+                    $others[] = $packages[$entry->package];
+                }
+            }
+        }
+        ModuleAutoloader::register(...$running, ...$others);
     }
 
     public function boot(): void
