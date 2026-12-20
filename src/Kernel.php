@@ -68,6 +68,14 @@ class Kernel extends BaseKernel
             }
         }
         ModuleAutoloader::register(...$running, ...$others);
+        if ($this->withoutModules || ($this->candidate === null && $this->isSafeMode())) {
+            return;
+        }
+        foreach ($running as $module) {
+            if (!$module->delivered) {
+                ModuleAutoloader::registerLibraries($module);
+            }
+        }
     }
 
     public function boot(): void
