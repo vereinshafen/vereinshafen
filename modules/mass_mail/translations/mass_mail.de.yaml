@@ -46,3 +46,12 @@ compose.cancel: Abbrechen
 compose.unknown_placeholder: 'Unbekannter Platzhalter: {{ names }}'
 compose.nothing_ticked: Wähle mindestens einen Status oder Rang aus.
 compose.no_recipient: Kein Mitglied der Auswahl hat eine E-Mail-Adresse. Es gibt keinen Empfänger.
+compose.placeholder_name: Name
+compose.placeholder_first_name: Vorname
+compose.placeholder_nickname: Spitzname
+compose.confirm_title: Serienmail jetzt senden?
+compose.confirm_text: '„%subject%“ geht an %count% Empfänger. Das lässt sich nicht zurücknehmen.'
+compose.confirm: Jetzt senden
+compose.delete: Entwurf löschen
+compose.delete_title: Entwurf löschen?
+compose.delete_text: Der Entwurf wird gelöscht. Das lässt sich nicht zurücknehmen.

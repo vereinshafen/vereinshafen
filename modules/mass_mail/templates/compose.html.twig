@@ -1,6 +1,6 @@
-<div {{ attributes }}>
+<div {{ attributes.defaults({'data-controller': 'mass-mail--compose', 'data-action': 'mass-mail:confirm->mass-mail--compose#openDialog hidden.bs.modal->mass-mail--compose#refocus'}) }}>
     {{ form_start(form, {attr: {id: 'mailing-form', novalidate: 'novalidate'}}) }}
-    {% set recipients = this.recipients %}{% set shown = this.shown %}{% set nothingTicked = this.nothingTicked %}{% set shownAll = this.shownAll %}
+    {% set draftId = this.draftId %}{% set recipients = this.recipients %}{% set shown = this.shown %}{% set nothingTicked = this.nothingTicked %}{% set shownAll = this.shownAll %}
     {% if form.vars.errors|length %}
         <twig:Core:Alert type="danger">{% for error in form.vars.errors %}<div>{{ error.message }}</div>{% endfor %}</twig:Core:Alert>
     {% endif %}
@@ -8,7 +8,14 @@
         <div class="col-lg-7">
             <twig:Core:Card title="{{ 'compose.message'|trans({}, 'mass_mail') }}">
                 <twig:Core:FormRow :field="form.subject" />
-                <twig:Core:FormRow :field="form.body" :help="'compose.body_hint'|trans({}, 'mass_mail')" />
+                <div data-controller="mass-mail--placeholder">
+                    <div class="btn-list mb-2">
+                        {% for placeholder, text in {'name': '{{name}}', 'first_name': '{{first_name}}', 'nickname': '{{nickname}}'} %}
+                            <twig:Core:Button variant="secondary" data-action="mass-mail--placeholder#insert" data-mass-mail--placeholder-text-param="{{ text }}">{{ ('compose.placeholder_' ~ placeholder)|trans({}, 'mass_mail') }}</twig:Core:Button>
+                        {% endfor %}
+                    </div>
+                    <twig:Core:FormRow :field="form.body" :help="'compose.body_hint'|trans({}, 'mass_mail')" />
+                </div>
             </twig:Core:Card>
         </div>
         <div class="col-lg-5">
@@ -58,10 +65,12 @@
         </div>
         <div class="col-12">
             <div class="btn-list">
-                <twig:Core:Button type="submit" icon="send" data-action="live#action:prevent" data-live-action-param="confirm" data-loading="action(confirm)|addAttribute(disabled)"><span class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true" data-loading="action(confirm)|removeClass(d-none)"></span>{{ 'compose.send'|trans({}, 'mass_mail') }}</twig:Core:Button>
+                <twig:Core:Button type="submit" icon="send" data-mass-mail--compose-target="opener" data-action="live#action:prevent" data-live-action-param="confirm" data-loading="action(confirm)|addAttribute(disabled)"><span class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true" data-loading="action(confirm)|removeClass(d-none)"></span>{{ 'compose.send'|trans({}, 'mass_mail') }}</twig:Core:Button>
                 <twig:Core:Button variant="link" href="{{ path('mass_mail_index') }}">{{ 'compose.cancel'|trans({}, 'mass_mail') }}</twig:Core:Button>
             </div>
         </div>
     </div>
     {{ form_end(form, {render_rest: false}) }}
+    <button type="button" hidden data-mass-mail--compose-target="trigger" data-bs-toggle="modal" data-bs-target="#confirm-send"></button>
+    <twig:Core:ConfirmDialog id="confirm-send" :title="'compose.confirm_title'|trans({}, 'mass_mail')" :text="'compose.confirm_text'|trans({'%subject%': form.subject.vars.value, '%count%': recipients.reachable|length}, 'mass_mail')" :confirm="'compose.confirm'|trans({}, 'mass_mail')" :action="path('mass_mail_send', {id: draftId ?? 0})" :token="csrf_token('mailing-send-' ~ (draftId ?? 0))" />
 </div>
