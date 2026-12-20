@@ -41,6 +41,11 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MAIL-01 The administrator enters the SMTP settings and a test mail arrives (goal 1) [e2e]
 - MAIL-02 Mail templates with placeholders can be edited; modules bring their own templates (goal 2) [unit]
 - MAIL-03 Mails are sent in the background; failed ones are listed with the reason and can be sent again (goal 1) [unit]
+- MAIL-04 When the mail server cannot be reached or the transport fails before the server took the mail, sending is tried up to three times before the mail counts as failed; a mail whose handing over ended unclear is not sent again by itself (goal 1) [unit]
+- MAIL-05 Sent mails are deleted automatically after a period set in the mail settings, 90 days by default (goal 1) [unit]
+- MAIL-06 The certificate of the mail server is checked by default; a switch in the mail settings turns the check off (goal 1) [unit]
+- MAIL-07 The mail settings limit how many mails are sent per period; mails beyond the limit wait and are sent later (goal 1) [unit]
+- MAIL-08 A mail the mail server refuses counts as failed at once and is not tried again by itself (goal 1) [unit]
 
 ### Modules and extensions (`MOD`)
 
@@ -54,8 +59,11 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-08 A module creates and changes only its own tables; a change to tables of the core or of another module is refused (goal 3) [unit]
 - MOD-09 Installing or updating a module runs its pending migrations; each checks what already exists, so an interrupted run can be repeated (goal 3) [unit]
 - MOD-10 In Docker a module copied into the modules directory is there again, switched on as before, when a fresh container of the unchanged image starts, without any installation step (goal 4) [e2e]
-- MOD-11 A module folder copied into the modules directory is found when the module page is opened, without a command, a restart, Composer or internet access, and is switched on there like any other module; a copy with the name of a delivered module is reported and the delivered one is used (goal 3) [unit]
+- MOD-11 A module folder copied into the modules directory is found when the module page is opened, without a command, a restart, Composer or internet access, and is switched on there like any other module; a copy with the name of a core module is reported and the core module is used (goal 3) [unit]
 - MOD-12 A copied module uses the libraries it brings in its own folder; where the application has the same library the application's version is used, and a module that does not work with it is shown as faulty by the start check (goal 3) [unit]
+- MOD-13 Every core module is switched on in a fresh installation and after an update that brings it, without any step of the administrator (goal 2) [unit]
+- MOD-17 A core module cannot be switched off, neither in the interface nor by a server command (goal 2) [unit]
+- MOD-18 The module page and the list of the server command show only modules that can be switched, no core module (goal 2) [unit]
 
 ### Interface (`UI`)
 
@@ -66,22 +74,28 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 ### Members (`MEM`)
 
-- MEM-01 The administrator creates and edits a member with name, address, e-mail, nickname, joined and left (goal 1) [unit]
+- MEM-01 The administrator creates and edits a member with name, address, e-mail and nickname (goal 1) [unit]
 - MEM-02 Statuses are freely definable (goal 1) [unit]
 - MEM-03 Ranks are freely definable, each with its kind of fee: reduced or normal, yearly or monthly, amount (goal 1) [unit]
 - MEM-04 Custom fields of the types text, number, date, yes/no and choice appear in the member form and list (goal 1) [unit]
 - MEM-05 The member list is searched and filtered by status and rank (goal 1) [unit]
 - MEM-06 The member list is exported as a table file (goal 1) [unit]
-- MEM-07 A member who left stays on record with the date; deleting a member removes the personal data, every mail to them included (goal 1) [unit]
+- MEM-07 A member who left stays on record with the membership periods; deleting a member removes the personal data of that person: the record, the custom values, the membership periods and every mail to them, and their entries as recipients of mass mails no longer name them (goal 1) [unit]
 - MEM-08 In the browser a member with a custom field is created and found again in the list (goal 1) [e2e]
+- MEM-09 A member has membership periods, each with the date joined and the date left; joining again adds a period, the earlier ones stay visible, and a member counts as left when the latest period has ended, and a member without a period has not left (goal 1) [unit]
+- MEM-10 Saving a member whose name or whose e-mail address another member already has shows a hint and still saves (goal 1) [unit]
+- MEM-11 A custom field can be set as required; the member form then does not save without a value for it (goal 1) [unit]
+- MEM-12 The member list is sorted by a custom number field in the order of the numbers (goal 1) [unit]
 
 ### Mass mail (`MASS`)
 
 - MASS-01 A mail is written to all members or to a selection by status and rank, with a preview of the recipients (goal 1) [unit]
 - MASS-02 Every recipient gets the mail exactly once; members without an address are listed instead (goal 1) [unit]
 - MASS-03 The text can address each member personally with name or nickname (goal 1) [unit]
-- MASS-04 Sent mass mails are kept with recipients and delivery state (goal 1) [unit]
+- MASS-04 Sent mass mails are kept with recipients and delivery state until the period for sent mails (MAIL-05) has passed (goal 1) [unit]
 - MASS-05 In the browser a mass mail is sent and arrives once per member at the test mail server (goal 1) [e2e]
+- MASS-06 Files are attached to a mass mail and every recipient gets them (goal 1) [unit]
+- MASS-07 A confirmed mass mail can be stopped; the mails not sent yet stay unsent and are shown as such (goal 1) [unit]
 
 ### Finances (`FIN`)
 
@@ -146,15 +160,19 @@ What the target vision in IDEA.md will need, not built yet. No test level
 until a milestone takes it in.
 
 - SELF-01 Members log in and maintain their own data (self-service extension)
-- DUE-01 Fee reminder: claims from the rank, matching of payments, reminder mail
-- IMP-09 FinTS/HBCI retrieval from the bank
+- DUE-01 Fee reminder: claims from the rank, matching of payments, reminder mail. Conditions: a reminder or invoice is a business letter and is kept 6 years, so it is deleted neither with the member nor by the period for sent mails (MAIL-05); deleting a member removes the link between a booking and the member, never the booking
+- IMP-09 FinTS/HBCI retrieval from the bank, as an extension of finances in a repository of its own
 - IMP-10 Retrieval through the PayPal interface
 - IMP-11 Further file formats (MT940, bank CSV)
-- IAM-01 Login module: OIDC provider, read-only LDAP, roles as groups; SCIM later
-- INV-01 Inventory with QR labels, single and bulk items
-- PWD-01 Password manager with OTP, shared by role and area, access log
-- WEB-01 Website builder with several websites, addresses and legal pages
-- HOST-01 Operation on shared hosting without a command line: installation and update of the core in the browser, modules taken in without a command and uploaded as an archive in the interface, background work by web call, emergency ways with file access only
+- IAM-01 Login as a core module: always present, in use only after it is switched on in the settings; roles as groups
+- IAM-02 Login providers as modules in repositories of their own, installed by the operator: OIDC, read-only LDAP, SAML, SCIM
+- INV-01 Inventory with QR labels, single and bulk items, as a module in a repository of its own
+- PWD-01 Password manager with OTP, shared by role and area, access log, as a module in a repository of its own
+- WEB-01 Website builder with several websites, addresses and legal pages, as a module in a repository of its own
+- MOD-14 The example module lives in a repository of its own, like every module an operator installs; the tests of this repository get a module to load another way
+- MOD-15 A module states which Vereinshafen versions it fits, and one that does not fit is not switched on
+- MOD-16 A module the application delivers as optional arrives switched off, also with an update, and is listed on the module page
+- HOST-01 Operation on shared hosting without a command line: installation and update of the core in the browser, modules uploaded as an archive in the interface, background work by web call, emergency ways with file access only
 
 ## Out of scope
 
@@ -200,9 +218,17 @@ until a milestone takes it in.
 | MOD-10 | 03 | x |
 | MOD-11 | 03 | x |
 | MOD-12 | 03 | x |
+| MOD-13 | 12 | |
+| MOD-17 | 12 | |
+| MOD-18 | 12 | |
 | MAIL-01 | 04 | x |
 | MAIL-02 | 04 | x |
 | MAIL-03 | 04 | x |
+| MAIL-04 | 13 | |
+| MAIL-05 | 13 | |
+| MAIL-06 | 13 | |
+| MAIL-07 | 13 | |
+| MAIL-08 | 13 | |
 | OPS-07 | 04 | x |
 | MEM-01 | 05 | x |
 | MEM-02 | 05 | x |
@@ -212,11 +238,17 @@ until a milestone takes it in.
 | MEM-06 | 05 | x |
 | MEM-07 | 05 | x |
 | MEM-08 | 05 | x |
+| MEM-09 | 12 | |
+| MEM-10 | 12 | |
+| MEM-11 | 12 | |
+| MEM-12 | 12 | |
 | MASS-01 | 06 | x |
 | MASS-02 | 06 | x |
 | MASS-03 | 06 | x |
 | MASS-04 | 06 | x |
 | MASS-05 | 06 | x |
+| MASS-06 | 13 | |
+| MASS-07 | 13 | |
 | FIN-01 | 07 | |
 | FIN-02 | 07 | |
 | FIN-03 | 07 | |

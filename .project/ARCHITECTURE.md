@@ -11,8 +11,13 @@ Vereinshafen is one Symfony application. The **core** provides login,
 areas, roles and rights, mail, background work, file storage, backup, the
 interface frame and the module manager. Everything else is a **module**: a
 folder in a modules directory that contains one Symfony bundle and a
-manifest. Composer installs no module. An
-**extension** is a module that requires other modules. Modules talk to the
+manifest. Composer installs no module. A **core module** is a module of
+this repository that is always switched on (`members`, `mass_mail`,
+`finance` with its file import, later the login); every other module is
+copied in by the operator and switched on individually. An
+**extension** is a module that requires other modules. Any module may
+require a core module; two modules that are not core modules are connected
+only by an extension that requires both. Modules talk to the
 core through the interfaces below and to each other only through the
 published interfaces and events of the modules they require. Pages are
 rendered on the server with Twig; Turbo and Live Components make them react
@@ -24,8 +29,9 @@ a command that cron calls every minute.
 - **Names.** Core namespace `Vereinshafen\Core\` in `src/`. A module has an
   id (`[a-z][a-z0-9_]*`, third parties prefix it with their vendor name),
   the namespace `Vereinshafen\<Name>\` for modules of this repository, a
-  bundle class, and lives in `modules/<id>/` of this repository with a
-  `composer.json` of type `vereinshafen-module`.
+  bundle class, and lives in `core-modules/<id>/` of this repository with a
+  `composer.json` of type `vereinshafen-module`. The example module is
+  no core module and lies in `example-module/` of this repository.
 - **Tables.** Every table name is `<owner id>__<name>`, with two
   underscores: `core__...` for the core, `<module id>__...` for a module;
   names of indexes and keys contain the table name, except the index of
@@ -40,7 +46,8 @@ a command that cron calls every minute.
   reference them freely.
 - **Portable schema.** Only Doctrine types that behave the same on
   PostgreSQL and MariaDB: integer and bigint keys, `string`, `text`,
-  `boolean`, `date_immutable`, `datetime_immutable` (UTC), `json` only for
+  `boolean`, `date_immutable`, `datetime_immutable` (UTC), `decimal` with
+  precision 21 and scale 6 (a string in PHP, E57), `json` only for
   data that is never filtered or sorted in SQL. No native SQL in modules;
   case-insensitive search goes through the list component of the core.
 - **Money.** Euro only, stored as a signed integer number of cents
@@ -63,7 +70,7 @@ a command that cron calls every minute.
   `bundles/`) lie at the root of `templates/`; `tests/Support/` holds
   shared helpers. A module follows the same rule; with a single topic its
   classes lie directly in `src/`, topic folders appear with the second.
-- **Names.** The class name carries the kind: `...Exception`,
+- **Class names.** The class name carries the kind: `...Exception`,
   `...Interface`, `Abstract...`, `...Trait`, `...Controller`, `...Type`
   (form), `...Repository`, `...Command`, `...Listener` / `...Subscriber`,
   `...TwigExtension`, `...Voter`. Entities and value objects are plain
@@ -114,18 +121,35 @@ a command that cron calls every minute.
     edits files of the application. The core registers the asset and
     controller paths of the switched-on modules; they are compiled when a
     module is switched on and by `vereinshafen:update`. The layout links the CSS of the switched-on modules.
-  - Modules directories: `modules/` of the application holds the modules
-    delivered with it (replaced with every update of the application),
+  - Modules directories: `core-modules/` of the application holds the
+    core modules (replaced with every update of the application),
     `<data dir>/modules/` those the operator copies in (kept across
     updates, in the data volume and in the backup). Both are found
     through `ModuleSourceInterface`, the only place that finds modules.
+    Every module in `core-modules/` is a core module: the kernel loads it
+    whatever `modules.json` says, also in a fresh installation and when
+    an update brings a new one, `vereinshafen:update` runs its schema
+    step and assets, `ModuleManager::enable` and `disable` and the
+    commands `vereinshafen:module:enable` and `:disable` refuse it,
+    `ModuleManager::all()`, the module page and
+    `vereinshafen:module:list` leave it out, and it
+    counts as switched on wherever a module requires it (MOD-13). The
+    kernel forces every module of `core-modules/` on in its effective
+    state, also in safe mode and when `modules.json` lacks it; a core
+    module that fails the start check stops the update with a message
+    instead of being switched off; the tests install core modules as
+    core modules (E56). Safe mode loads the core modules and no other
+    module. The application
+    delivers no optional module so far; one that comes later lies in a
+    folder of its own, arrives switched off and is listed on the module
+    page.
     A package name or module id present in both is taken from the
     application and the copy is reported in the module list. Composer
     is never run for a module: the kernel registers the `autoload.psr-4`
     entries of every registered module's `composer.json` in its
     constructor on every start, as an appended autoloader of its own,
     because the classes are needed before the bundles are registered
-    (E24). A delivered module uses the libraries of the application. A
+    (E24). A core module uses the libraries of the application. A
     copied module brings what it needs beyond them in its own `vendor/`,
     built by its author with `composer install --no-dev`. The core
     never runs a module's `vendor/autoload.php` (it would put the
@@ -291,7 +315,30 @@ a command that cron calls every minute.
     `sending` because the process died is listed with the failed ones;
     `retry(int $id)` queues a failed or stuck one again, `retryFailed():
     int` all failed ones of every owner, not the stuck ones. A row counts as
-    stuck after 10 minutes; a failed mail is not retried automatically. The
+    stuck after 10 minutes. A mail the server refuses is `failed` at
+    once. A mail that could not be handed over (no connection, no answer,
+    a transport error before the server took the message) is tried again,
+    up to three attempts in all, counted in `attempts`, and is `failed`
+    after the third; a mail whose handing over ended unclear is never
+    sent again by itself, because the server may have taken it (MAIL-04).
+    The SMTP transport notes whether it wrote the end of the data: a
+    reply of 5xx means refused, a 4xx reply or an error before the end of
+    the data is tried again, an error after it is unclear (E52).
+    The stored setting `mail.verify_certificate` (default on) switches
+    the check of the server's certificate (MAIL-06). The stored settings
+    `mail.limit_count` and `mail.limit_period` (a number of mails per
+    period, empty for no limit) hold every mail of every module: what is beyond the limit
+    stays `queued` and leaves in a later period (MAIL-07). `send` and
+    `sendTemplate` take `attachments: list<int>`, ids of files in
+    `FileStorage` that stay there as long as a row refers to them
+    (MASS-06). `cancel(list<int> $ids): int` takes rows that are still
+    `queued` out of the sending and reports how many (MASS-07). The
+    scheduled task `core.mail.expire` deletes `sent` rows older than the
+    stored setting `mail.keep_sent_days` (default 90) once a day
+    (MAIL-05). Attachments are rows of `core__mail_attachment(message_id,
+    file_id)`; the caller owns the files and deletes them when it needs
+    them no longer, and the mail service only removes its rows with the
+    mail. The
     test mail is delivered in the request through the same outbox.
     `forget(list<int> $ids): void` deletes rows in any state,
     `forgetAddress(string $address, list<string> $keepNames = []): void`
@@ -405,17 +452,21 @@ a command that cron calls every minute.
     `SpreadsheetWriter` wrap Dompdf and OpenSpout for all modules.
 - Depends on: accounts and rights.
 
-### Module: members (`members`)
+### Core module: members (`members`)
 
 - Purpose: the members of the club.
 - Interface:
   - Tables: `members__member(id, first_name, last_name, nickname, street,
-    postal_code, city, country, email, joined_on, left_on, status_id,
-    rank_id)`, `members__status(id, name, position)`, `members__rank(id,
+    postal_code, city, country, email, status_id, rank_id)`,
+    `members__period(id, member_id, joined_on, left_on NULL)` (the
+    periods of one member do not overlap; at most one is open), `members__status(id, name, position)`, `members__rank(id,
     name, fee_kind reduced | normal, fee_interval yearly | monthly,
     fee_cents)`, `members__field(id, key, label, type text | number | date
-    | boolean | choice, options json, position, in_list)`,
-    `members__field_value(member_id, field_id, value)`. Everything on a member but
+    | boolean | choice, options json, position, in_list, required)`,
+    `members__field_value(member_id, field_id, value, number_value NULL)`
+    (`number_value` is the portable `decimal` and holds the value of a
+    number field, NULL otherwise; the list sorts number fields by it,
+    MEM-12, E57). Everything on a member but
     the two names may be empty. `value` is text: the text or chosen
     option, `Y-m-d`, a plain decimal with a dot, `1` for yes; no row
     means no value or "no".
@@ -423,12 +474,17 @@ a command that cron calls every minute.
     iterable<MemberView>` with `MemberFilter(statusIds, rankIds,
     includeLeft, search)`, `statuses()` and `ranks()` (id => name);
     `MemberView` carries the fixed fields, status
-    and rank names, `hasLeft` (from the day after the leaving date) and
-    the custom values by field key in PHP types (numbers as decimal
+    and rank names, the membership periods, `joinedOn` and `leftOn` of
+    the latest period, `hasLeft` (the latest period has ended, which it
+    has from the day after its leaving date; never without a period) and the custom values by field key in PHP types (numbers as decimal
     strings, yes/no never null).
   - Events: `MemberSaved(id)`, `MemberDeleted(id)`. Deleting removes the
-    row, its values and, through `MailService::forgetAddress`, every mail
-    to the member's address (MEM-07).
+    row, its values, its periods and, through
+    `MailService::forgetAddress`, every mail to the member's address
+    (MEM-07). A module that keeps data about a member deletes or
+    anonymises it on `MemberDeleted`, and catches up when it was not
+    running then; a record the club is obliged to keep (a booking, a
+    business letter) only loses its link to the member.
   - Slots: `members.member.detail` and `members.member.actions` (context
     `member`, a `MemberView`), `members.list.actions` (no context); form type
     `MemberType` is open to type extensions; its option `member_id` (null for
@@ -437,14 +493,17 @@ a command that cron calls every minute.
   - Rights: `members.read`, `members.write` (not area-scoped).
 - Depends on: core.
 
-### Extension: mass mail (`mass_mail`, requires `members`)
+### Core module: mass mail (`mass_mail`, requires `members`)
 
 - Purpose: one mail to all members or a selection.
 - Interface:
   - Tables: `mass_mail__mailing(id, subject, body, filter json, state
-    draft | sending | done, created_at, created_by)`,
+    draft | sending | stopped | done, created_at, created_by)`,
+    `mass_mail__attachment(mailing_id, file_id)` (MASS-06; the files of
+    one mailing have a limit for their total size),
     `mass_mail__recipient(id, mailing_id, member_id NULL, name, email,
-    state queued | sent | failed | no_address, mail_message_id NULL)`
+    state queued | sent | failed | no_address | unsent, mail_message_id
+    NULL)`
     with a unique key on `(mailing_id, member_id)`, which makes "exactly
     once" a property of the data (MASS-02).
   - Placeholders `{{name}}`, `{{first_name}}`, `{{nickname}}`.
@@ -453,11 +512,15 @@ a command that cron calls every minute.
     `MemberDeleted` the recipient rows of that member lose name and
     address, and their mails leave the outbox; a recipient still queued
     whose mail is gone counts as failed. The scheduled task `mass_mail.align` catches up every minute
-    on both (the module was off, a mail is stuck).
+    on both (a mail is stuck). Stopping a mailing that is `sending` calls
+    `MailService::cancel` for its queued mails and sets their recipients
+    to `unsent` (MASS-07). A mailing that is `done` or `stopped` is
+    deleted with its recipients and attachments when the period for sent
+    mails has passed since its last mail (MASS-04, MAIL-05).
   - Right: `mass_mail.send`.
 - Depends on: core, members.
 
-### Module: finances (`finance`)
+### Core module: finances (`finance`)
 
 - Purpose: accounts, bookings, receipts and the income surplus statement.
 - Interface:
@@ -521,9 +584,10 @@ a command that cron calls every minute.
     booking (FIN-09).
 - Depends on: core.
 
-### Extension: file import (`finance_import`, requires `finance`)
+### Core module: file import (`finance_import`, requires `finance`)
 
-- Purpose: reads exported account statements into the intake.
+- Purpose: reads exported account statements into the intake. It is a
+  core module of its own, always present with finances.
 - Interface:
   - `FileFormatInterface` (tagged service): `key(): string`, `label():
     string`, `recognises(string $fileName, string $head): bool`,
@@ -577,8 +641,8 @@ a command that cron calls every minute.
 
 - Purpose: how the application is delivered and checked.
 - Interface:
-  - One Docker image with the application and the modules of this
-    repository except the example module; `compose.yaml` with the services `app` (web), `cron`
+  - One Docker image with the application and its core modules, without
+    the example module; `compose.yaml` with the services `app` (web), `cron`
     (the same image calling `vereinshafen:cron` every minute) and `db`
     (PostgreSQL); `compose.mariadb.yaml` swaps the database. A
     third-party module gets into Docker by copying its folder into
@@ -604,26 +668,36 @@ a command that cron calls every minute.
 
 ## Extension to the target vision
 
-- Self-service for members: an extension of `members` that owns the member
-  accounts (password hash with a configurable algorithm, the switches
-  "member login" and "edit own data") and registers an
+- Where the parts live: a subject area beyond the core modules (website,
+  password manager, inventory), FinTS and every login provider is a module
+  in a repository of its own, which the operator copies into
+  `<data dir>/modules/`. Such a module will have to state the
+  Vereinshafen versions it fits (MOD-15); the example module moves into
+  a repository of its own as well (MOD-14).
+- Member accounts: the login core module owns them (password hash with a
+  configurable algorithm, the switch "member login"); the self-service
+  extension of `members` owns the data page and the switch "edit own
+  data". The login core module registers an
   `AccountProviderInterface`, so members become principals with the key
   `member:<id>`; roles are granted to that key in the existing tables.
 - Fee reminder: an extension requiring `members` and `finance`; it listens
   to `BookingsImported`, matches payments with `MemberDirectory`, keeps
   claims in its own tables, and sends through `MailService` from a
   `ScheduledTaskInterface`.
-- FinTS and PayPal connection: further extensions that fetch entries on a
+- FinTS and PayPal connection: further extensions (FinTS in a repository
+  of its own) that fetch entries on a
   schedule and hand them to `BookingIntake`, the same way the file import
   does; credentials go into secret settings.
 - Further file formats (MT940, bank CSV): one `FileFormatInterface` each.
-- Login module: a module with OIDC endpoints under its own routes on
-  league/oauth2-server, reading principals through the account providers
-  and groups through `AccessControl::rolesOf`. LDAP is served by GLAuth
-  (a ready-made server, run as one more container or service) reading
-  database views the module creates in its own prefix; that needs
-  bcrypt hashes, which the configurable hasher of the account extension
-  allows. SCIM is another provider in the same module.
+- Login: a core module, in use only after it is switched on in its
+  settings, that owns what the providers share; each provider is a module
+  of its own repository that requires it. OIDC: endpoints under its own
+  routes on league/oauth2-server, reading principals through the account
+  providers and groups through `AccessControl::rolesOf`. LDAP is served
+  by GLAuth (a ready-made server, run as one more container or service)
+  reading database views the module creates in its own prefix; that
+  needs bcrypt hashes, which the configurable hasher of the login core
+  module allows. SAML and SCIM are further provider modules.
 - Inventory: a module with its own tables, areas from the core, labels as
   PDF through `PdfRenderer` and a scan page under its own routes.
 - Password manager: a module with its own tables, shared by role and area
@@ -674,5 +748,19 @@ Checked on 2026-12-19; details and how to repeat each check are in
 - E12 A console command runs while a module breaks the container:
   refuted; therefore the `vereinshafen:module:*` commands start without
   modules.
+- E52 The SMTP transport tells refused, not handed over and unclear apart
+  only when it notes itself whether the end of the data was written:
+  confirmed by experiment with a scripted server.
+- E53 The certificate check is switched off through the stream options of
+  the transport, for STARTTLS and implicit TLS: confirmed by experiment.
+- E54 A sending limit holds by dispatching the message again with a delay
+  before the row is claimed; other messages are not blocked: confirmed by
+  experiment.
+- E55 Memory follows the size of one attachment, not the number of
+  recipients: confirmed by experiment.
+- E56 Nothing in the kernel prevents modules that are always on; the
+  places that use the folder name are listed: confirmed by reading.
+- E57 `decimal(21, 6)` sorts numerically on both databases: confirmed by
+  experiment.
 - E2 (superseded) Schema comparison per prefix; still the basis of
   `SchemaContractTestCase`.

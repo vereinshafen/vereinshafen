@@ -1302,3 +1302,146 @@ Observed: mails sent while `mass_mail` was off left all recipients `queued`; the
 Consequence (pitfalls):
 - Keep the listener and run the alignment in a scheduled task; index `mail_message_id`.
 - A process killed during a delivery leaves the outbox row `sending` without an event: the recipient stays `queued` and the mailing never ends unless a stuck mail (over 10 minutes) counts as failed.
+
+## E52 SMTP outcomes: a reply code tells refused from not handed over; only the moment of the final dot tells unclear
+
+- Result: confirmed with a condition: the exception alone does not separate "not handed over" from "unclear"; the transport has to note that it wrote the end of the data
+- Checked on: 2026-12-20, symfony/mailer v7.4.27, PHP 8.5.14 (image `vereinshafen-tools-php`), a scripted fake SMTP server in PHP, timeout 2 s
+- By: experiment
+- Status: valid
+
+```php
+final class TrackingTransport extends EsmtpTransport {          // EsmtpTransport and executeCommand() are not final
+    public bool $dataEnded = false;
+    public function send(RawMessage $m, ?Envelope $e = null): ?SentMessage { $this->dataEnded = false; return parent::send($m, $e); }
+    public function executeCommand(string $command, array $codes): string {
+        if ($command === "\r\n.\r\n") { $this->dataEnded = true; }     // SmtpTransport::doSend() ends the data with this command
+        return parent::executeCommand($command, $codes);
+    }
+}
+// classify: code >= 500 refused; 400..499 refused for now (safe to retry); code 0 and !dataEnded not handed over; code 0 and dataEnded unclear
+```
+
+| Server behaviour | Exception, code | dataEnded |
+|---|---|---|
+| 550 on RCPT / 554 after the dot | `UnexpectedResponseException` 550 / 554 | no / yes |
+| 451 on RCPT / 452 after the dot / 421 greeting | `UnexpectedResponseException` 451 / 452 / 421 | no / yes / no |
+| 535 on AUTH | `TransportException` 535 (not Unexpected...: `handleAuth` rethrows with the code) | no |
+| no listener, closed or silent at greeting, closed after MAIL, closed during DATA | `TransportException` 0 (`Connection could not be established`, `closed unexpectedly`, `timed out`, `Unable to write bytes on the wire`) | no |
+| closed or silent after the dot | `TransportException` 0 (`closed unexpectedly` / `timed out`) | yes |
+
+Consequence (pitfalls):
+- Decide by `getCode()` of any `TransportExceptionInterface`, not by class: an authentication failure is a plain `TransportException` with 535. An exception that is no `TransportExceptionInterface` (for example `InvalidArgumentException` for a non-ASCII local part) is a refusal, never retried.
+- A 4xx reply (greylisting, 421, 452) is a refusal for now; retrying it cannot duplicate the mail, because the server answered.
+- Unclear is conservative: the kernel buffers writes, so a server that closes during DATA can surface only at the dot and is then reported unclear. That loses a retry, never duplicates.
+- A timeout costs twice the timeout: after the failure `send()` calls `stop()`, whose `QUIT` waits again (4.0 s with 2 s). The project's 5 s timeout applies to the final reply too; servers that scan content may answer later (RFC 5321 allows 10 minutes), and every such mail becomes unclear. A longer timeout (about 30 s) trades that against slower failure on a dead server.
+- A retry puts the row back with a conditional update (`state = 'sending'` to `'queued'`, attempts below 3) and dispatches `SendMail` with a `DelayStamp` (E54); the claim keeps a second delivery out.
+
+## E53 `verify_peer` off through the stream options reaches a self-signed server with STARTTLS and with implicit TLS
+
+- Result: confirmed
+- Checked on: 2026-12-20, symfony/mailer v7.4.27, PHP 8.5.14, Mailpit v1.35 with `MP_SMTP_TLS_CERT=sans:<host>`, `MP_SMTP_TLS_KEY=sans:<host>` and `MP_SMTP_REQUIRE_STARTTLS=true` or `MP_SMTP_REQUIRE_TLS=true`
+- By: experiment (transport built as `SmtpTransportFactory` does)
+- Status: valid
+
+```php
+$options = ['socket' => ['tcp_nodelay' => true]];
+if (!$verify) { $options['ssl'] = ['verify_peer' => false, 'verify_peer_name' => false]; }
+$stream->setStreamOptions($options);   // inside the existing SocketStream check
+```
+
+Observed: with the check on, STARTTLS fails with `TransportException` 0 `Unable to connect with STARTTLS: stream_socket_enable_crypto(): ... certificate verify failed`, implicit TLS with `Connection could not be established with host "ssl://...": ... certificate verify failed`; with it off both mails arrived.
+
+Consequence (pitfalls):
+- `setStreamOptions()` replaces every earlier option: set `tcp_nodelay` (E50) and `ssl` in one call. `SocketStream::initialize()` builds one context that `startTLS()` reuses, so one setting covers both modes.
+- The DSN option `verify_peer` is not usable: the project builds `EsmtpTransport` directly, not through `EsmtpTransportFactory`.
+- A certificate failure has code 0 and counts as "not handed over" (E52): it is tried three times, then failed.
+
+## E54 A sending limit holds with a `DelayStamp` on redispatch; waiting mails stay `queued` and block nothing
+
+- Result: confirmed
+- Checked on: 2026-12-20, symfony/messenger and doctrine-messenger v7.4.24/27, DBAL 4.6, SQLite (the `available_at` filter is the same SQL on every platform)
+- By: experiment (Worker that stops when idle, started every second; limit 3 per 4 s; 8 mails and one other message)
+- Status: valid
+
+```php
+// in SendMailHandler, before MailSender claims the row
+if ($sentInPeriod >= $limit) {
+    $bus->dispatch(new SendMail($id), [new DelayStamp(($periodEnd - time()) * 1000)]);
+    return;                                   // the row stays queued, attempts unchanged
+}
+```
+
+Observed: mails 1-3 and the other message at 0 s, 4-6 at 5 s, 7-8 at 9 s; 15 handler calls for 8 mails (each waiting mail is moved once per period); the idle worker stops at once.
+
+Consequence (pitfalls):
+- `Connection::get()` takes only rows with `available_at <= now`, ordered by `available_at`: delayed rows neither block other messages nor wake the worker; `CronRunner` stops on idle.
+- `available_at` has second precision and is rounded up: a mail leaves up to a second plus one cron interval after the period starts.
+- Messenger's own retry (`RecoverableMessageHandlingException`) does not fit: it counts towards `max_retries` and ends in the failure transport.
+- Count the mails of the period in the database (one worker holds the cron lock, but the test mail is sent in the request). Counting `claimed_at` in `core__mail_message` misses rows deleted by `forget`/`forgetAddress`; a counter per period is exact. Decide whether the test mail counts.
+- If the process dies between the redispatch and the acknowledgement, the old message comes back after `redeliver_timeout`; the claim makes the duplicate a no-op.
+
+## E55 One attachment for hundreds of recipients: memory stays flat; `FileStorage` does not exist yet
+
+- Result: confirmed for memory; refuted that the core already has `FileStorage`
+- Checked on: 2026-12-20, symfony/mailer and mime v7.4.27, PHP 8.5.14, memory_limit 128M, fake SMTP sink on loopback
+- By: experiment and reading `src/`
+- Status: valid
+
+```php
+$email->addPart(new DataPart(new File($path), 'Protokoll.pdf', 'application/pdf'));   // or new DataPart(fopen($path, 'r'), ...)
+```
+
+| Mails | Attachment | Time | Peak memory |
+|---|---|---|---|
+| 200 (File) | 5 MB | 15.0 s | 9 MB after 1, 10 and 200 mails |
+| 200 (stream) | 5 MB | 15.6 s | 8 MB after 1, 10 and 200 mails |
+| 20 (File) | 20 MB | 3.5 s | 24 MB |
+
+Consequence (pitfalls):
+- Memory grows with the size of one attachment, not with the number of recipients; `RawMessage` spools a generated message to `php://temp`. A fresh `Email` and a fresh stream from `FileStorage::open()` per mail; close the stream.
+- Traffic does: 300 recipients x 5 MB is 1.5 GB of upload, and base64 adds a third (20 MB becomes 27 MB, over many servers' size limit). Limit the total size of the attachments of a mass mail.
+- About 75 ms per 5 MB mail on loopback; with a real server a cron run sends far fewer, the rest follows in later runs.
+- No `FileStorage` class or `core__file` table is in `src/` or the migrations; it was planned with the receipts (FIN-08, phase 08), which now comes after phase 13. Phase 13 has to build it.
+
+## E56 Core modules: the folder name sits in a few places; "always on" needs the module state to be forced, not read
+
+- Result: confirmed with conditions
+- Checked on: 2026-12-20, the source on branch `wcc/milestone-1` after phase 06
+- By: reading the source
+- Status: valid
+
+The folder name: `Kernel::deliveredDir()` (`src/Kernel.php:134`, `/modules`), `composer.json` `autoload-dev` (lines 60-62), `.dockerignore` (`modules/example`), `phpstan.dist.neon` `paths`, `tests/Support/ModuleTestCase.php:241` (`folder()` looks in `/modules/`), `e2e/run.sh:63` (`cp -R modules/example`). `FolderModuleSource` keys unused folders as `basename(dir)/name`, so stored keys become `core-modules/<name>`. `TestKernel::deliveredDir()` uses `<data dir>/delivered`.
+
+Switching assumed everywhere:
+- Every running module comes from an entry in `modules.json` (`Kernel::effectiveState()`, `registerLoaders()`, `cacheDirFor()`, `ModuleSet::of()`, `ModuleManager::running()`); the intake registers a new delivered module "switched off" (`ModuleIntake.php:177`).
+- Safe mode and the bare kernel of the module commands switch every entry off (`Kernel.php:74`, `:245`); `ModuleUpdater::check()` bisects a failing set by switching modules off and marking them faulty, and the intake can reject a delivered folder whose description fails.
+- Tests install `members` and `mass_mail` as copied modules in `<data dir>/modules` and switch them (`MembersTestCase::modules()`, `install(on: ['members'], off: ['mass_mail'])` in `MailingTrackerTest.php:90` and `DeletedMemberMailsTest.php:41`, cases "while the module was off"); e2e `members.spec.ts:16` and `mass_mail.spec.ts:38-40` call `ensureSwitchedOn`, which fails when the module is not listed.
+
+Consequence:
+- Make "core" a property of the package (`InstalledModule::$delivered` from `core-modules/`) and force it in one place: `effectiveState()` adds or switches on every delivered entry, also in safe mode and when `modules.json` lacks it; the entrypoint's `vereinshafen:update` registers and migrates it. `requires()` checks then work unchanged.
+- A core module that fails the check or the description cannot be switched off: the update reports that the application does not start (the bisection starts from the core modules), and a rejected core folder is an error, not a note.
+- Tests: `ModuleTestCase` installs core modules into `<data dir>/delivered`; the "module was off" cases and the e2e switching are removed (`Adjusts:`).
+
+## E57 `number_value` as Doctrine `decimal(21, 6)` sorts numerically on both databases
+
+- Result: confirmed with a condition: `decimal` is not in the portable types of ARCHITECTURE.md yet
+- Checked on: 2026-12-20, DBAL 4.6, PHP 8.5.14, `postgres:19`, `mariadb:12.3`
+- By: experiment
+- Status: valid
+
+```php
+$table->addColumn('number_value', Types::DECIMAL, ['precision' => 21, 'scale' => 6, 'notnull' => false]);
+// ORM: #[ORM\Column(type: 'decimal', precision: 21, scale: 6, nullable: true)] ?string
+```
+
+Observed:
+- DDL on both: `NUMERIC(21, 6) DEFAULT NULL`.
+- Ascending on both: `-999999999999999.999999 -10.000000 -5.500000 -5.250000 -5.000000 -0.050000 0.000000 0.000001 0.050000 2.450000 2.500000 9.000000 10.000000 100000.000000 999999999999999.999999`; NULL last on PostgreSQL, first on MariaDB (E38). 600 random values: 0 out of order on both (`bccomp`).
+- PHP gets a string padded to six decimals (`9.000000`) on both.
+- 16 integer digits: `DriverException` SQLSTATE 22003 on both; 7 decimals: rounded silently (`1.1234567` to `1.123457`) on both.
+
+Consequence (pitfalls):
+- Add `decimal` (precision 21, scale 6, PHP string) to the portable types; it replaces the encoded `sort_value` of E37.
+- Keep `value` for display and search; the padded `number_value` is for sorting only. `Listing\Column` has one `field` for search and sort, so a number column needs an optional sort expression (E37).
+- Validate the range (DECISIONS.md "The range of number fields") before saving; the database rounds extra decimals without an error. Rewrite `number_value` whenever `value` of a number field changes, and fill it when a field's type becomes number.

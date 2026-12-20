@@ -31,14 +31,169 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
-## 2026-12-20 Deleting a member deletes every mail to them
+## 2026-12-20 The file import is a core module of its own
+
+- Type: decision
+- Phase: change
+- What: The file import of account statements stays the module `finance_import`, as ARCHITECTURE.md laid it out, and becomes a core module beside `finance`; an extension with a further file format requires `finance_import`.
+- Why: The clarification left it open because the user notices no difference; keeping the approved layout changes no interface.
+- Cost of change: medium
+
+## 2026-12-20 The login core module owns the member accounts
+
+- Type: assumption
+- Phase: change
+- What: The member accounts and the switch "member login" belong to the login core module, the data page and the switch "edit own data" to the self-service extension.
+- Why: The user decided that login is always present and has to be switched on in its settings; nothing of it is built yet.
+- Cost of change: low
+
+## 2026-12-20 A member without a membership period has not left
+
+- Type: assumption
+- Phase: change
+- What: A member can be saved without a period (the joining date is unknown); such a member counts as a current member and gets mass mails.
+- Why: Until now everything but the name could be empty, and a member without dates did not count as left.
+- Cost of change: low
+
+## 2026-12-20 Core modules are always on and cannot be switched
 
 - Type: change
-- Phase: phase 06
-- What: Deleting a member deletes every mail to that person under "System > Mail", mass mails and others, a waiting one is not sent any more, and a sent mass mail shows "Gelöschtes Mitglied" without name and address; all other sent mails stay in the list, nothing is deleted by age (answer to Q11, option 1 and wider, user: "Nach DSGVO müssen wir ALLES löschen an solchen Daten.").
-- Why: The GDPR asks for all personal data of a deleted person to go.
+- Phase: change
+- What: Members, mass mail, finances (with the file import of account statements) and, once built, login are core modules: built like modules with the same module interface, always switched on in a fresh installation and after an update, without a switch for the administrator, refused by the commands that switch modules off, and not listed under "System > Module"; a club cannot leave finances out. Details, reasons and rejected alternatives: `decisions/delivered-modules.md`.
+- Why: User: members, finances and mass mail are the base of a club administration, "ohne sie ist es keine Vereinsverwaltung"; moving them into `src/` would cost a rework of phases 05 and 06 and leave only the example module as proof of the module interface.
+- Cost of change: medium
+- Replaces: 2026-12-20 Waiting mass mails leave also with the module off
+
+## 2026-12-20 The core modules lie in `core-modules/`
+
+- Type: change
+- Phase: change
+- What: The folder of the application that holds the core modules is renamed from `modules/` to `core-modules/`; everything in it is a core module, and a folder of the same package name or module id in the operator's `<data dir>/modules/` is reported in the module list and not used.
+- Why: The user took `modules/` for the folder of third-party modules, which is `<data dir>/modules/`; an update of the software is never overridden by an old copy (user: "Das mitgelieferte Modul soll gewinnen").
+- Cost of change: medium
+- Replaces: 2026-12-20 A delivered module wins over a copy of the same name; 2026-12-20 A delivered module also wins by its module id
+
+## 2026-12-20 Only core modules are on without a step
+
+- Type: change
+- Phase: change
+- What: A module the operator copies into `<data dir>/modules/` starts switched off and is switched on under "System > Module"; a module the application may later deliver as optional also arrives switched off, with an update too, and is listed there. The application delivers no optional module so far.
+- Why: Installing and switching are two steps, and a running club gets no new menu entry and no new rights unasked.
 - Cost of change: low
-- Replaces: 2026-12-20 Sent mails are kept; 2026-12-20 A deleted member is cleared from mass mails
+- Replaces: 2026-12-19 A newly installed module starts switched off
+
+## 2026-12-20 Safe mode loads the core modules and no other module
+
+- Type: assumption
+- Phase: change
+- What: With `VEREINSHAFEN_SAFE_MODE=1` only the core modules run; the module page says that safe mode is on, and a switch of another module takes effect when it ends.
+- Why: Safe mode is the way out when a copied module crashes the application; a core module cannot be switched off, so a fault in one is repaired by an update of the application.
+- Cost of change: low
+- Replaces: 2026-12-19 Safe mode loads no module but lets modules be switched
+
+## 2026-12-20 Further subject areas and providers are repositories of their own
+
+- Type: change
+- Phase: change
+- What: Website, password manager and inventory are modules in repositories of their own and are not delivered with the application; FinTS is an extension of finances in its own repository; login is a core module that has to be switched on in its settings, and OIDC, SAML, LDAP and SCIM are each a module in its own repository. A module may require a core module; two modules that are not core modules are connected only by an extension. The example module is to move into a repository of its own as well.
+- Why: Decided by the user in the clarification on delivered modules (`decisions/delivered-modules.md`): the application delivers the fixed base, everything else is installed on request.
+- Cost of change: medium
+
+## 2026-12-20 A transport error is tried three times, a refusal is final
+
+- Type: change
+- Phase: change
+- What: A mail the mail server refuses counts as failed at once; when the server does not answer or the transport fails before the server took the mail, sending is tried up to three times in all before it counts as failed. A mail whose handing over ended unclear is not sent again by itself. The waiting time between the attempts is for the phase to choose.
+- Why: User: "Wenn der SMTP Server nicht antwortet sollte es bis zu 3x versucht werden - also wenn es Transport Probleme gibt. Lehnt der SMTP Server sie jedoch ab soll nicht erneut versucht werden."; an unclear handing over is left alone so that nobody gets a mail twice (MASS-02).
+- Cost of change: low
+- Replaces: 2026-12-20 A failed mail is not retried automatically
+
+## 2026-12-20 Sent mails are deleted after an adjustable period
+
+- Type: change
+- Phase: change
+- What: Sent mails are deleted automatically after the period in the mail settings, 90 days by default; a sent mass mail with its recipients and attachments leaves after the same period. Until then its page shows subject, text, counts and every recipient with name, address and state, including those without an address, and it cannot be deleted by hand.
+- Why: User said no to keeping sent mails without a period and chose "adjustable, 90 days"; nothing in the documents speaks against the same period for mass mails. Whatever deletes automatically gets a setting for its period.
+- Cost of change: low
+- Replaces: 2026-12-20 A sent mass mail has a page and cannot be deleted
+
+## 2026-12-20 The certificate check of the mail server can be switched off
+
+- Type: change
+- Phase: change
+- What: The mail settings have a switch for the check of the mail server's certificate; it is on by default, and switched off a server with a self-signed certificate works with encryption.
+- Why: User: "Bau dafür mal einen Schalter ein".
+- Cost of change: low
+- Replaces: 2026-12-20 The certificate of the mail server is always checked
+
+## 2026-12-20 A mass mail carries attachments, can be stopped, and sending has a limit
+
+- Type: change
+- Phase: change
+- What: A mass mail is plain text, comes from the sender in the mail settings and can carry attached files; a confirmed mail starts with the next background run, usually within a minute, and can be stopped, after which the mails not sent yet stay unsent; the mail settings limit the number of mails sent per period, for all mails of the installation. The size limit of attachments and the unit of the limit are for the phase to choose.
+- Why: User: "Es sollte die Möglichkeit geben Anhänge auch dort hinzuzufügen" and "Man sollte sie stoppen können und in den Mail-Einstellungen eine Drosselung konfigurierbar machen".
+- Cost of change: medium
+- Replaces: 2026-12-20 A mass mail is plain text without attachments; 2026-12-20 A confirmed mass mail cannot be stopped; 2026-12-20 Sending is not slowed down for mail providers
+
+## 2026-12-20 A membership is a history of periods
+
+- Type: change
+- Phase: change
+- What: A member has membership periods, each with the date joined and the date left; joining again adds a period and the earlier ones stay visible. A member still belongs to the club on a leaving date and counts as left from the next day; a leaving date may lie in the future and not before its joining date; no status is involved. The migration of the members module is rewritten, because no installation holds data.
+- Why: User: "Es kann Mitglieder geben, die mal austreten und dann nach Zeit X wieder eintreten wollen", then chose the history of periods.
+- Cost of change: high
+- Replaces: 2026-12-20 Leaving is recorded only by the date; 2026-12-20 The leaving date may lie in the future
+
+## 2026-12-20 A custom field can be required
+
+- Type: change
+- Phase: change
+- What: Whether a custom field is required is set at the field. A new field is shown in the list unless that is switched off; at most 20 can be shown there (MariaDB limits the joined tables, E36).
+- Why: User: "Ob sie Pflichtfelder sind sollte definierbar sein am Feld".
+- Cost of change: low
+- Replaces: 2026-12-20 Custom fields are never required
+
+## 2026-12-20 Custom number fields sort as numbers
+
+- Type: change
+- Phase: change
+- What: The table of custom values gets a column that holds the value of a number field so that both databases sort it as a number; the member list sorts by number fields with it (answer to Q10, user: "Nehmen wir").
+- Why: Stored as text, 10 would come before 9 (E37); the column is cheap as long as no club has entered data.
+- Cost of change: medium
+- Replaces: 2026-12-20 Custom number fields are shown but not sorted for now
+
+## 2026-12-20 An equal name or e-mail address of members gives a hint only
+
+- Type: change
+- Phase: change
+- What: Saving a member whose name or whose e-mail address another member already has shows a hint and saves.
+- Why: User: "bei beidem sollte ein Hinweis erscheinen. Nur der Hinweis - kein Blocker".
+- Cost of change: low
+
+## 2026-12-20 What deleting a member deletes and what is kept
+
+- Type: change
+- Phase: change
+- What: Deleted with the member: the record, the custom values, the membership periods, every mail to that person under "System > Mail" (a waiting one is not sent any more), the name and address in the recipient entries of mass mails (a sent mass mail stays and shows "Gelöschtes Mitglied") and what modules keep about the member. Kept: bookings with their counterparty texts, receipts, uploaded account exports and the booking log; a later link between a booking and a member is removed, never the booking. A later mail that is a business letter (fee reminder, invoice) is kept 6 years. Bookings are never deleted automatically; the periods of 10 years (booking records) and 6 years (business letters) become settings only when something evaluates them. Exports and backups keep a deleted member until they are deleted themselves, which the operation guide says.
+- Why: User: "Nach DSGVO müssen wir ALLES löschen an solchen Daten", then "Es gibt Daten, die MÜSSEN wir aufheben. Gerade im Bereich Finanzen" and "Wir gehen von 10 und 6 Jahren aus"; the list was confirmed with "Passt so" (answer to Q11).
+- Cost of change: medium
+- Replaces: 2026-12-20 Deleting a member deletes every mail to them
+
+## 2026-12-20 IDEA.md and HOST-01 no longer speak of a command that takes modules in
+
+- Type: change
+- Phase: change
+- What: IDEA.md says that the module page finds a copied module itself, and HOST-01 no longer lists "modules taken in without a command" (answer to Q9, user: "Ja - korrigiere das!").
+- Why: MOD-11 already does it in the first version.
+- Cost of change: low
+
+## 2026-12-20 The rework runs as phases 12 and 13 before the finances
+
+- Type: decision
+- Phase: change
+- What: What the answers of 2026-12-20 change in phases 03 to 06 is built in two planned phases before phase 07: 12 (core modules, members) and 13 (mail, mass mail); phase 07 builds finances as a core module. Until it moves into a repository of its own, the example module lies in `example-module/`.
+- Why: They bring new requirements, which a feedback phase for bugs does not carry, and phase 07 needs the folder of the core modules.
+- Cost of change: low
 
 ## 2026-12-20 Mails to a deleted member are found by address
 
@@ -128,12 +283,12 @@ in ARCHITECTURE.md or the plan.
 - Why: MASS_05 runs before it in the same installation; what MEM_08 checks stays the same.
 - Cost of change: low
 
-## 2026-12-20 Mass mail is a module with its own menu entry
+## 2026-12-20 Mass mail has its own menu entry
 
 - Type: assumption
 - Phase: phase 06
-- What: Mass mail is delivered switched off like the member module and gets its own menu entry, which opens the list of all mass mails, newest first.
-- Why: It is an extension like the others, and the list is where drafts and sent mails are found again.
+- What: Mass mail is a core module with its own menu entry, which opens the list of all mass mails, newest first.
+- Why: The list is where drafts and sent mails are found again.
 - Cost of change: low
 
 ## 2026-12-20 Members who left get no mass mail
@@ -192,14 +347,6 @@ in ARCHITECTURE.md or the plan.
 - Why: MASS-03 asks for name or nickname, and a typing error must not reach all members.
 - Cost of change: low
 
-## 2026-12-20 A mass mail is plain text without attachments
-
-- Type: assumption
-- Phase: phase 06
-- What: A mass mail is plain text without attachments and comes from the sender in the mail settings.
-- Why: No requirement asks for more, and all other mails are like that.
-- Cost of change: medium
-
 ## 2026-12-20 A mass mail is saved as a draft before the confirmation
 
 - Type: assumption
@@ -208,36 +355,12 @@ in ARCHITECTURE.md or the plan.
 - Why: The confirmation needs one saved record, so that it can be sent only once.
 - Cost of change: low
 
-## 2026-12-20 A confirmed mass mail cannot be stopped
-
-- Type: assumption
-- Phase: phase 06
-- What: A confirmed mail starts with the next background run, usually within a minute, and cannot be stopped.
-- Why: No requirement asks for a stop, and most mails would have left already.
-- Cost of change: low
-
 ## 2026-12-20 A repeated confirmation sends nothing
 
 - Type: assumption
 - Phase: phase 06
 - What: If the same confirmation reaches the server twice, only the first one sends and the second opens the mail already sent.
 - Why: MASS-02 promises exactly one mail per recipient.
-- Cost of change: low
-
-## 2026-12-20 Sending is not slowed down for mail providers
-
-- Type: assumption
-- Phase: phase 06
-- What: Nothing slows the sending down for providers that limit mails per hour; what the provider refuses is listed as failed.
-- Why: The limits differ by provider and no requirement names one.
-- Cost of change: medium
-
-## 2026-12-20 A sent mass mail has a page and cannot be deleted
-
-- Type: assumption
-- Phase: phase 06
-- What: The page shows subject, text, counts and every recipient with name, address and state, including those without an address; it is up to date about a minute later, after reloading.
-- Why: MASS-04 keeps sent mass mails with recipients and delivery state.
 - Cost of change: low
 
 ## 2026-12-20 An interrupted delivery counts as not delivered
@@ -254,14 +377,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 06
 - What: Sending again stays with the administrator under "System > Mail"; the recipient shows "wartet" and then the new result, the mass mail stays finished and only its counts change.
 - Why: MAIL-03 already offers it for every mail.
-- Cost of change: low
-
-## 2026-12-20 Waiting mass mails leave also with the module off
-
-- Type: assumption
-- Phase: phase 06
-- What: If the module is switched off while mails are waiting, they still go out, and the states catch up after it is switched on again.
-- Why: The core sends the mails, and the administrator confirmed them.
 - Cost of change: low
 
 ## 2026-12-20 One right covers mass mail
@@ -336,14 +451,6 @@ in ARCHITECTURE.md or the plan.
 - Why: A misread amount would go unnoticed.
 - Cost of change: low
 
-## 2026-12-20 Custom number fields are shown but not sorted for now
-
-- Type: decision
-- Phase: phase 05
-- What: The tables of the members are built as ARCHITECTURE.md lays them out, so a custom number field has no sortable column in the list.
-- Why: Stored as text, 10 would come before 9 (E37), and a further column is the user's decision (Q10).
-- Cost of change: medium
-
 ## 2026-12-20 Only the name of a member is required
 
 - Type: assumption
@@ -406,22 +513,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 05
 - What: A rank with the fee 0 € is for members who pay nothing.
 - Why: Honorary members are common.
-- Cost of change: low
-
-## 2026-12-20 Leaving is recorded only by the date
-
-- Type: assumption
-- Phase: phase 05
-- What: A member still belongs to the club on the leaving date and counts as left from the next day; no status is involved.
-- Why: One source for the same fact.
-- Cost of change: medium
-
-## 2026-12-20 The leaving date may lie in the future
-
-- Type: assumption
-- Phase: phase 05
-- What: It may not be before the joining date.
-- Why: Members give notice ahead of time.
 - Cost of change: low
 
 ## 2026-12-20 The member list shows all members, also those who left
@@ -494,14 +585,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 05
 - What: Germany is preselected, and postal codes are not checked.
 - Why: Uniform values without hindering foreign addresses.
-- Cost of change: low
-
-## 2026-12-20 Custom fields are never required
-
-- Type: assumption
-- Phase: phase 05
-- What: A new one is shown in the list unless that is switched off; at most 20 can be shown there.
-- Why: MariaDB limits the joined tables (E36), and more columns are not readable.
 - Cost of change: low
 
 ## 2026-12-20 The type of a custom field is fixed
@@ -632,14 +715,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The success criteria of phase 06 name them.
 - Cost of change: low
 
-## 2026-12-20 A failed mail is not retried automatically
-
-- Type: assumption
-- Phase: phase 04
-- What: A mail that could not be sent is listed as failed with its reason until the administrator sends it again.
-- Why: An automatic retry could deliver twice and would hide wrong settings.
-- Cost of change: low
-
 ## 2026-12-20 Failed mails are sent again one by one or all at once
 
 - Type: assumption
@@ -686,14 +761,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 04
 - What: None, STARTTLS (default) or TLS; if the chosen one is not possible, nothing is sent.
 - Why: Falling back silently would send the password in the clear.
-- Cost of change: low
-
-## 2026-12-20 The certificate of the mail server is always checked
-
-- Type: assumption
-- Phase: phase 04
-- What: A server with a self-signed certificate does not work with encryption.
-- Why: An unchecked certificate protects nothing.
 - Cost of change: low
 
 ## 2026-12-20 The SMTP password is never shown
@@ -816,12 +883,12 @@ in ARCHITECTURE.md or the plan.
 - Why: The page stays usable while an update runs.
 - Cost of change: low
 
-## 2026-12-20 Only the update lets a delivered module replace a copy
+## 2026-12-20 The update clears the entry of a copy that has the id of a core module
 
 - Type: decision
 - Phase: phase 03
-- What: The entry of a copy is taken over by a delivered module of the same id only in `vereinshafen:update`.
-- Why: Delivered modules change only with the application.
+- What: The entry a copy left in `modules.json` under the id of a core module is removed by `vereinshafen:update`; the copy is reported on every scan and never used.
+- Why: Core modules change only with the application.
 - Cost of change: low
 
 ## 2026-12-20 The module page finds new module folders itself
@@ -836,7 +903,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 03
-- What: `.dockerignore` leaves `modules/example` out of the image and the release archive has to do the same; in a development checkout it counts as a delivered module.
+- What: `.dockerignore` leaves the example module out of the image and the release archive has to do the same; it is no core module.
 - Why: It is a template for authors, not a feature for clubs (ARCHITECTURE "Example module").
 - Cost of change: low
 
@@ -855,14 +922,6 @@ in ARCHITECTURE.md or the plan.
 - What: The module list names each folder that is not used and why, in the program's English wording.
 - Why: Someone who copied the wrong folder level sees why nothing appears.
 - Cost of change: low
-
-## 2026-12-20 A delivered module also wins by its module id
-
-- Type: decision
-- Phase: phase 03
-- What: When a delivered module has the id of an earlier copy, it takes over the entry of the copy and stays switched on or off as before.
-- Why: The rule that the delivered module wins must hold for both names of a module.
-- Cost of change: medium
 
 ## 2026-12-20 Switching on reads the module folder again
 
@@ -912,14 +971,6 @@ in ARCHITECTURE.md or the plan.
 - What: A module in the modules directory ships the libraries it needs inside its folder; a library the application also has is used in the application's version, and a module that does not work with it fails the start check.
 - Why: User chose "Modul bringt sie mit": copying is enough for the operator.
 - Cost of change: high
-
-## 2026-12-20 A delivered module wins over a copy of the same name
-
-- Type: change
-- Phase: change
-- What: Modules delivered with the software lie in the application's own `modules/` folder and are updated with it; a folder of the same name in the operator's modules directory is reported in the module list and not used.
-- Why: User: "Das mitgelieferte Modul soll gewinnen"; an update of the software is never overridden by an old copy.
-- Cost of change: medium
 
 ## 2026-12-20 The operator's modules directory lies in the data directory
 
@@ -1057,14 +1108,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The modules a developer has switched on do not change test results.
 - Cost of change: low
 
-## 2026-12-19 A newly installed module starts switched off
-
-- Type: assumption
-- Phase: phase 03
-- What: The administrator switches a newly installed module on under "System > Module".
-- Why: Installing on the server and switching in the interface are two separate steps; nothing appears unasked.
-- Cost of change: low
-
 ## 2026-12-19 Switching a module off keeps its data
 
 - Type: assumption
@@ -1112,14 +1155,6 @@ in ARCHITECTURE.md or the plan.
 - What: The start check shows whether a module works with the installed version.
 - Why: No requirement asks for it, and the check covers the practical case.
 - Cost of change: medium
-
-## 2026-12-19 Safe mode loads no module but lets modules be switched
-
-- Type: assumption
-- Phase: phase 03
-- What: The module page says that safe mode is on, and a switch takes effect when it ends.
-- Why: The administrator must be able to switch off the module that causes the trouble.
-- Cost of change: low
 
 ## 2026-12-19 Every module brings a short description
 
@@ -1585,11 +1620,11 @@ in ARCHITECTURE.md or the plan.
 - Why: User's answer to who has to log in; people who need access are entered as members.
 - Cost of change: high
 
-## 2026-12-19 First version extensions: file import and mass mail only
+## 2026-12-19 First version: file import and mass mail, no further extensions
 
 - Type: decision
 - Phase: idea
-- What: The first version has manual booking, the statement file import and the mass mail extension; self-service, fee reminder, FinTS and PayPal come later.
+- What: The first version has manual booking, the statement file import and mass mail, all three in core modules; self-service, fee reminder, FinTS and PayPal come later.
 - Why: User picked mass mail only; file import is needed so the statement has bookings.
 - Cost of change: low
 

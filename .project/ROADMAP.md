@@ -15,9 +15,50 @@
 - [x] 04 Mail and background work (MAIL-01, MAIL-02, MAIL-03, OPS-07)
 - [x] 05 Members (MEM-01, MEM-02, MEM-03, MEM-04, MEM-05, MEM-06, MEM-07, MEM-08)
 - [x] 06 Mass mail and the complete example module (MASS-01, MASS-02, MASS-03, MASS-04, MASS-05, MOD-07)
+- [ ] 12 Core modules and members rework. Requirements: MOD-13, MOD-17,
+      MOD-18, MEM-09, MEM-10, MEM-11, MEM-12. Depends on: 05, 06.
+      Reworks what phases 03, 05 and 06 built: the folder `modules/` of the
+      application becomes `core-modules/`; MEM-01 and MEM-07 changed
+      (membership periods instead of the two dates; the list of what
+      deleting a member deletes); MOD-11 names core modules. The
+      migrations of the members module may be rewritten, because no
+      installation holds data. The operation guide says that exports and
+      backups keep a deleted member until they are deleted themselves.
+      Success criteria:
+      1. A fresh installation shows members and mass mail in the menu
+         without any step; the module page lists neither, and no command
+         switches them off.
+      2. A member who left joins again: both periods are shown and the
+         member counts as current.
+      3. Saving a second member with the same name or e-mail address shows
+         a hint and saves.
+      4. A required custom field stops the member form until it is filled.
+      5. The member list sorts a custom number field as 9 before 10.
+- [ ] 13 Mail and mass mail rework. Requirements: MAIL-04, MAIL-05,
+      MAIL-06, MAIL-07, MAIL-08, MASS-06, MASS-07. Depends on: 12.
+      Reworks what phases 04 and 06 built: MASS-04 changed (sent mass
+      mails leave after the period for sent mails). The migrations of the
+      core's mail tables and of the mass mail module may be rewritten,
+      because no installation holds data. The phase also builds the
+      `FileStorage` of the core (table `core__file`), which the
+      attachments need and which the receipts of phase 08 then use.
+      Success criteria:
+      1. A mail to a server that cannot be reached is tried three times and
+         then listed as failed; a refused mail is listed as failed at
+         once.
+      2. A sent mail older than the period set in the mail settings is
+         gone, a sent mass mail of that age as well.
+      3. The mail settings show the switch for the certificate check, on
+         by default.
+      4. With a limit set, no more mails than the limit leave per period
+         and the rest follows later.
+      5. A mass mail with an attachment arrives with it; a mass mail
+         stopped while it is sent leaves the remaining recipients unsent.
 - [ ] 07 Finances: accounts, bookings, categories. Requirements: FIN-01,
       FIN-02, FIN-03, FIN-04, FIN-05, FIN-06, FIN-07, FIN-11, FIN-14.
-      Depends on: 03.
+      Depends on: 12. Finances are built as the core module `finance` in
+      `core-modules/`; MOD-13, MOD-17 and MOD-18 hold for it without a
+      step of its own.
       Success criteria:
       1. Accounts of all three kinds exist with area and opening balance.
       2. A booking is entered, split across two areas and categorised.
@@ -56,9 +97,8 @@
 ## Later
 
 - Self-service for members; fee reminder
-- FinTS and PayPal connection; further import formats
-- Login module (OIDC, LDAP, later SCIM)
-- Inventory with QR labels
-- Password manager
-- Website builder
+- FinTS (an extension in a repository of its own) and PayPal connection; further import formats
+- Login as a core module; its providers (OIDC, LDAP, SAML, later SCIM) as modules in repositories of their own
+- Inventory with QR labels, password manager, website builder: each a module in a repository of its own
+- The example module in a repository of its own; modules state the Vereinshafen versions they fit
 - Operation on shared hosting without a command line

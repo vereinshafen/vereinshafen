@@ -8,9 +8,10 @@ confirmed them as assumptions on 2026-12-19.
 Vereinshafen – "Klar Schiff im Verein".
 
 A web-based management software for clubs (German "Verein"): open source,
-self-hosted, built from a small core, modules for each subject area and
-extensions that extend a module or connect modules. Anyone can write their
-own modules and extensions and plug them in.
+self-hosted, built from a small core, a fixed base of core modules
+(members, mass mail, finances, login), further modules for each subject
+area and extensions that extend a module or connect modules. Anyone can
+write their own modules and extensions and plug them in.
 
 ## Problem
 
@@ -25,8 +26,10 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
 
 1. One self-hosted installation covers the administration of a club instead
    of several separately maintained tools.
-2. Subject areas are modules that can be switched on one by one; a club
-   only runs what it needs.
+2. Members, mass mail, finances and login are the fixed base of every
+   installation: without them it is not a club administration. Every
+   further subject area is a module the operator installs and switches
+   on, so beyond the base a club only runs what it needs.
 3. Third parties can write modules and extensions and load them without
    changing the core.
 4. Runs on bare metal or in a Docker container; in the target vision also
@@ -71,7 +74,13 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
   attaches receipts and marks transfers; at the end of the year the
   statement is produced.
 - Custom fields of members are text, number, date, yes/no or a choice from
-  a list.
+  a list; whether a field is required is set at the field.
+- A member can leave and join again: the membership is a history of
+  periods, each with the date joined and the date left.
+- Deleting a member deletes the personal data of that person, except what
+  the club is obliged to keep: bookings are always kept (tax law, 10
+  years for booking records, 6 years for business letters). Whatever is
+  deleted automatically has a setting for its period.
 - The interface also works on a phone.
 - The interface is German, built translatable, also for modules.
 - A booking can be marked as a transfer between the club's own accounts,
@@ -81,14 +90,15 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
   bookings and from a booking its receipt.
 - Backup and restore.
 - A small example module outside the core, loaded without changing the
-  core. The module interface is documented but declared provisional.
+  core. The module interface is documented but declared provisional. The
+  example module is to move into a repository of its own.
 - A module gets into an installation by copying its folder into the
   modules directory; nothing is installed with Composer, and such a
-  module brings the libraries it needs in its own folder. Modules
-  delivered with the software are part of it and win over a copy of the
-  same name.
-- Extension mass mail, to all members or to a selection by status and
-  rank.
+  module brings the libraries it needs in its own folder. The core
+  modules are part of the software, always switched on and not
+  switchable, and win over a copy of the same name.
+- Mass mail, to all members or to a selection by status and rank, with
+  attachments; a confirmed mass mail can be stopped.
 - No import of existing data: members are entered by hand; the finances
   are filled completely from the online banking exports, because the
   accounts are still young.
@@ -103,18 +113,34 @@ is built for now.
 ### Layers
 
 - **Core**: the common ground every module needs.
-- **Modules**: self-contained subject areas, switched on individually.
-- **Extensions**: extend one module or connect several modules.
-- Principle: modules depend on the core, not on each other. Connections
-  between modules run through extensions.
+- **Core modules**: members, mass mail, finances (with the file import of
+  account statements) and login. They are built like modules, with the
+  same module interface third parties use, but are always switched on:
+  the administrator has no switch for them and takes no step to activate
+  them, neither in a fresh installation nor after an update that brings a
+  new one.
+- **Modules**: self-contained subject areas, installed by the operator
+  and switched on individually. Website, password manager and inventory
+  are such modules, each in a repository of its own; they are not
+  delivered with the application. A module the application may deliver
+  later as optional arrives switched off.
+- **Extensions**: extend one module or connect several modules; an
+  extension requires the modules it extends. FinTS (extends finances) and
+  the login providers OIDC, SAML, LDAP and SCIM (extend login) are
+  extensions in repositories of their own.
+- Principle: modules depend on the core and may depend on core modules,
+  which are always present, but not on each other. Connections between
+  two modules that are not core modules run through extensions.
 
 ### Core
 
 - One general administrator, set during installation, with a local login
-  that stays in the core, independent of the login module.
+  that stays in the core, independent of the login core module.
 - Command line for administration, among other things resetting the
   administrator password (whoever is on the server has the data anyway).
-- Mail: SMTP and templates, because every module sends mail later.
+- Mail: SMTP and templates, because every module sends mail later; a
+  limit for the mails sent per period, and sent mails are deleted after
+  an adjustable period.
 - Roles and rights: every module registers its own rights (e.g. "read
   finances", "book finances"); a role bundles rights; a person can have
   several roles; a role can be granted limited to one area.
@@ -131,8 +157,8 @@ is built for now.
   background work is triggered by a web call, and emergencies (resetting
   the administrator password, switching off a module that crashes) have a
   way that needs only file access. The modules directory is part of the
-  first version, where a command still takes a copied module in; the rest
-  is built after the first version.
+  first version, where the module page already finds a copied module by
+  itself; the rest is built after the first version.
 
 Example roles: board (everything, everywhere); auditor (finances read-only,
 everywhere); event team (inventory and general things, own event only);
@@ -141,13 +167,13 @@ addition to "event team").
 
 ### Members (first module)
 
-- Per member: name, address, e-mail, nickname, joined, left, status, rank,
-  custom fields.
+- Per member: name, address, e-mail, nickname, membership periods (joined,
+  left), status, rank, custom fields.
 - The rank is freely definable and sets the kind of fee: reduced or normal,
   yearly or monthly.
 - Extension self-service: members log in and maintain their own data;
   switch "edit own data".
-- Extension mass mail: write to all members at once from the backend, using
+- Mass mail (core module): write to all members at once from the backend, using
   the mail of the core.
 
 ### Finances
@@ -163,8 +189,9 @@ addition to "event team").
   changes, not the data.
 - All import paths deliver bookings into the same list; the statement only
   computes on that list.
-- Import extensions: file import of statements exported from online banking
-  (first, works with every bank); FinTS/HBCI to the Sparkasse (optional);
+- Import paths: file import of statements exported from online banking
+  (first, works with every bank, always present with finances); FinTS/HBCI
+  to the Sparkasse (optional, an extension in a repository of its own);
   PayPal (optional).
 - Extension fee reminder (connects members, finances, mail): automatic
   reminder mail when the membership fee was not paid. **(proposal)** The
@@ -172,13 +199,18 @@ addition to "event team").
   bookings are matched to the member by the payment reference, otherwise by
   hand; what is still open after a deadline gets a mail.
 
-### Login module (IAM / single sign-on)
+### Login (IAM / single sign-on)
 
-- Optional module that makes the software the identity provider for other
+- Core module: always present, but in use only after it is switched on in
+  the settings. It makes the software the identity provider for other
   applications.
-- Several IAM providers inside the module; own providers can be added.
-- OIDC from the start. LDAP from the start, read-only (bind and search
-  users); an application that needs LDAP already exists. SCIM later.
+- The IAM providers are not part of it: OIDC, SAML, LDAP and SCIM are each
+  a module in a repository of its own that the operator installs; own
+  providers can be added the same way.
+- OIDC first. LDAP read-only (bind and search users); an application that
+  needs LDAP already exists. SCIM later.
+- Idea of the user, not fixed yet: whether a person may log in is a right
+  (for example the board may, ordinary members may not).
 - Roles are passed to the connected software as groups.
 - Two separate switches: "member login" decides whether members have an
   account at all, and the IAM depends on it; "edit own data" only governs
@@ -223,12 +255,12 @@ addition to "event team").
 
 ### Order
 
-1. Core, 2. Members, 3. Finances, 4. Login module, 5. Inventory
+1. Core, 2. Members, 3. Finances, 4. Login, 5. Inventory
 **(proposal for the position)**, 6. Password manager, 7. Website builder.
 
-- Until the login module exists, only the administrator works with the
+- Until login exists, only the administrator works with the
   finances.
-- Inventory comes after the login module because it lives on many people
+- Inventory comes after login because it lives on many people
   scanning and looking things up.
 - The password manager is not urgent; Teampass keeps running.
 - The website builder is the biggest part and comes last.
@@ -328,8 +360,8 @@ None.
 
 - Where member accounts and the switch "member login" live. Fixed: only
   members log in, besides the administrator; an account is always a
-  member; accounts belong to the member side (self-service or login
-  module), not to the core.
+  member; accounts belong to the member side (the self-service extension or the
+  login core module), not to the core.
 - Programming language, framework, database.
 - How modules and extensions are plugged in technically and how
   dependencies are handled (e.g. fee reminder needs members and finances).
