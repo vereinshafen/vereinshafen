@@ -1,0 +1,4 @@
+<form method="post" action="{{ path('core_mail_retry', {id: value}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('mail-retry-' ~ value) }}">
+    <twig:Core:Button type="submit" variant="secondary">{{ 'mail.retry'|trans({}, 'core') }}</twig:Core:Button>
+</form>

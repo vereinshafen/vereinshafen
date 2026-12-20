@@ -3,6 +3,7 @@
 namespace Vereinshafen\Core\Mail;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
 
 /** One row of the outbox. It is written and changed by MailService and MailSender with SQL; the entity is for reading. */
@@ -98,8 +99,10 @@ final class MailMessage
     }
 
     /** A row that stays in `sending` for more than 10 minutes belongs to a process that died. */
-    public function isStuck(DateTimeImmutable $now): bool
+    public function isStuck(?DateTimeImmutable $now = null): bool
     {
+        $now ??= new DateTimeImmutable('now', new DateTimeZone('UTC'));
+
         return $this->state === MailState::Sending
             && $this->claimedAt !== null
             && $this->claimedAt->modify('+' . self::STUCK_SECONDS . ' seconds') < $now;
