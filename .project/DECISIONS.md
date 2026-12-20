@@ -31,6 +31,22 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The update names the broken core module by trying them one by one
+
+- Type: decision
+- Phase: phase 12
+- What: When the core modules together do not start, the update tries each with the core modules it needs, in the internal module process; there is no setting or environment variable that leaves a core module out.
+- Why: The message of the start check often names no module.
+- Cost of change: low
+
+## 2026-12-20 Saving a member writes all membership periods anew
+
+- Type: decision
+- Phase: phase 12
+- What: The stored periods are replaced on every save, so the id of a period changes.
+- Why: Nothing refers to a period by its id.
+- Cost of change: low
+
 ## 2026-12-20 The blank period row is ignored when saving
 
 - Type: decision
