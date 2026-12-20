@@ -31,6 +31,110 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The statement is opened from the bookings page
+
+- Type: decision
+- Phase: phase 10
+- What: A button "Auswertung" on the bookings page opens the income surplus statement; there is no menu entry of its own.
+- Why: Finances are one menu entry by an earlier decision.
+- Cost of change: low
+
+## 2026-12-20 The statement starts with the current year and all readable areas
+
+- Type: decision
+- Phase: phase 10
+- What: Without parameters the statement shows the current calendar year and every area the account may read; the period is a year with bookings or an own from/to, areas are ticked (archived ones included and marked), and no area or a start after the end is an error at the field.
+- Why: It is the simplest default that matches the mockup.
+- Cost of change: low
+
+## 2026-12-20 The statement drops areas the account may not read
+
+- Type: decision
+- Phase: phase 10
+- What: Area ids in the address that the account may not read are dropped before anything is counted.
+- Why: No figures may leak across areas.
+- Cost of change: low
+
+## 2026-12-20 The statement leaves out categories without amounts
+
+- Type: decision
+- Phase: phase 10
+- What: Categories without any amount in the selection are not listed; archived categories with amounts are.
+- Why: Empty lines add nothing to the statement.
+- Cost of change: low
+
+## 2026-12-20 Uncategorised parts show as "Ohne Kategorie" on both sides
+
+- Type: decision
+- Phase: phase 10
+- What: Positive parts without category show as "Ohne Kategorie" under income, negative ones under expenses, each with its number of bookings; with tax spheres on they form a group after the four spheres.
+- Why: This is how the agreed mockup shows them.
+- Cost of change: low
+
+## 2026-12-20 Statement transfers are listed per movement and left out when they net to zero
+
+- Type: decision
+- Phase: phase 10
+- What: The transfers section has one line per area transfer or account transfer (with its other side), date and purpose, and leaves out a movement that nets to 0 inside the selection.
+- Why: It is the simplest reading of "zero when both sides lie inside the selection".
+- Cost of change: medium
+
+## 2026-12-20 Every statement number links to a plain list of its bookings
+
+- Type: decision
+- Phase: phase 10
+- What: Every number, sums, surplus and transfer lines included, links to a page with date, other party, account, amount counted and a "no receipt" badge, each row linking to the booking with its receipts; the core list component is not used because its filters take no period.
+- Why: EUR-07 asks for the way from a number to its bookings and receipts.
+- Cost of change: low
+
+## 2026-12-20 Statement addresses
+
+- Type: decision
+- Phase: phase 10
+- What: The statement uses GET /finance/statement, /finance/statement/bookings, /finance/statement/pdf and /finance/statement/table with year or from/to and areas[] (bookings also lines[]), so they can be bookmarked.
+- Why: They stay inside the module's own prefix like its other pages.
+- Cost of change: medium
+
+## 2026-12-20 Statement download names
+
+- Type: decision
+- Phase: phase 10
+- What: Downloads are named "Einnahmen-Überschuss-Rechnung-<from>-<to>.pdf" and ".xlsx", with ASCII fallbacks statement.pdf and statement.xlsx.
+- Why: The name tells the period like the other exported lists.
+- Cost of change: low
+
+## 2026-12-20 The statement PDF is split into tables and caches under var/
+
+- Type: decision
+- Phase: phase 10
+- What: The PDF carries club name, title, period, areas, creation day, the warning about bookings without category and "Seite X von Y"; long transfer lists are split into tables of at most 100 rows, and Dompdf keeps fonts cache and temporary files under var/dompdf/.
+- Why: One table of 1000 rows needs 148 MB (E109), and shared hosting gives no write access to vendor/.
+- Cost of change: low
+
+## 2026-12-20 The table file writer takes euro cells and formatted rows
+
+- Type: decision
+- Phase: phase 10
+- What: SpreadsheetWriter::write() also accepts Euro values and writes them as exact euro number cells, and a new writeRows() takes rows with bold, blank rows and column widths.
+- Why: It extends the interface without breaking it and delivers the euro cell due in phase 10.
+- Cost of change: low
+
+## 2026-12-20 The statement PDF renderer lives in the finance module
+
+- Type: decision
+- Phase: phase 10
+- What: StatementPdf in the finance module renders the PDF; there is no core PDF component.
+- Why: Nothing else needs PDFs yet, and a phase may not add a component.
+- Cost of change: low
+
+## 2026-12-20 The slot finance.statement.actions is not built yet
+
+- Type: decision
+- Phase: phase 10
+- What: The slot for module actions on the statement named in ARCHITECTURE.md is not built in phase 10.
+- Why: No requirement or test uses it, as with the other finance slots.
+- Cost of change: low
+
 ## 2026-12-20 A pending upload that became refused is dropped with a message
 
 - Type: decision

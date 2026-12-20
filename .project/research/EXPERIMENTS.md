@@ -2632,3 +2632,31 @@ expect((await download).suggestedFilename()).toBe('...');
 - `Reader::from($path, 'r')` with `setHeaderOffset(0)`; the input BOM is skipped by default (never call `includeInputBOM()`, the first key then keeps the BOM). Quoted commas, doubled quotes and embedded newlines read correctly.
 - Duplicate headers and an empty file raise `SyntaxError`, a missing file `UnavailableStream`. Binary, semicolon-separated, unclosed-quote and Latin-1 files read silently; short rows are padded with null, long rows truncated.
 - Consequence: catch `League\Csv\Exception`, check the header for the required columns and valid UTF-8, treat null in a required field as an unreadable row. German and English files give the same records after mapping headers and parsing amounts and dates.
+
+## E109 Dompdf 3.1 renders German statements from a read-only vendor/, safely, with page numbers
+
+- Result: confirmed (one table of 1000 rows needs more than 128 MB)
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment on the tools image (PHP 8.5.14), Composer 2.11.4, dompdf v3.1.6, run with `docker run --rm --user $(id -u):$(id -g) -v "$PWD":/app --entrypoint php vereinshafen-tools-php:latest <script>` in a copy of composer.json/lock
+
+- Install: `composer require dompdf/dompdf:^3.1` adds dompdf 3.1.6, php-font-lib 1.0.2, php-svg-lib 1.0.2, sabberworm/php-css-parser 9.5.0 without updates; masterminds/html5 moves from dev to normal packages.
+- Text: option `defaultFont => 'DejaVu Sans'` plus CSS `font-family: "DejaVu Sans"` renders €, umlauts, ß, U+2212, U+00A0, – and „“; the default `serif` (core Times, not embedded) lacks U+2212. Subsetting is on by default.
+- Folders: default fontDir/fontCache is `vendor/dompdf/dompdf/lib/fonts`, tempDir `sys_get_temp_dir()`. With vendor/ mounted read-only rendering works both with defaults (the metrics cache write fails silently, metrics parsed each run) and with fontDir, fontCache, tempDir under `var/dompdf/` (only `DejaVuSans*.ufm.json` is written there).
+- Page numbers: a `page_script` closure `(int $pageNumber, int $pageCount, Canvas, FontMetrics)` set after `render()` and before `output()` writes "Seite X von Y" without `isPhpEnabled`; `page_text` with `{PAGE_NUM}`/`{PAGE_COUNT}` is simpler. `<thead>` repeats on every page.
+- Safety: `isRemoteEnabled` and `isPhpEnabled` default to false (no request reached a local HTTP server); default chroot is `vendor/dompdf/dompdf`; with chroot set to the template folder, files outside are refused. Warnings go to the global `$_dompdf_warnings`, not exceptions.
+- Cost: 100 rows (3 pages) 0.25 s / 36 MB; 500 rows 1.1 s / 76 MB; 1000 rows in one table 3.0 s / 148 MB (fatal in `Cellmap.php` at 128M); the same rows as 10 tables of 100 1.7 s / 84 MB. Consequence: split long statements into several tables (per section or block of rows).
+- Tests: content streams are FlateDecode (inflate with `gzuncompress`, not `gzinflate`); text is UTF-16BE (Identity-H) inside `( ) Tj` / `[ ] TJ` with PDF escapes, so a plain `strpos` fails even with `compress => 0`. A ~30 line helper extracts it: match `/<<(.*?)>>\s*stream\r?\n(.*?)\r?\nendstream/s`, inflate if `/FlateDecode`, collect Tj/TJ strings, unescape `\ooo` and others, `mb_convert_encoding(..., 'UTF-8', 'UTF-16BE')`.
+
+## E110 OpenSpout 5.16 writes euro amounts as exact number cells, bold rows and column widths
+
+- Result: confirmed (not looked at in Excel or LibreOffice; widths checked in the XML)
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment with openspout v5.16.0 in the `php` service of `compose.tools.yaml`
+
+- Amounts: `Cell::fromValue($cents / 100, (new Style())->withFormat('#,##0.00 "€"'))` with `ini_set('precision', '-1')` (as `SpreadsheetWriter` does) stores exact two-decimal numbers for 18 values up to 1234567890123 cents; at precision 14, 999999999999999 cents is written as `10000000000000`. `#,##0.00 €` and a `[Red]` variant work too.
+- Styles are told apart by object identity: create each style once per file and reuse it (a new Style per cell gave 59 style entries for 57 cells).
+- Reader: cells via the public `$row->cells` (no `getCells()` in 5.x); the cell is a `NumericCell` with the float value, int for whole euros (compare `(int) round($v * 100)`); the euro format is not taken for a date. The format string is only visible in `xl/styles.xml` of the zip.
+- Rows: `Row::fromValuesWithStyle([...], $bold, detectFormulas: false)`; a cell style replaces the row style, so a bold sum cell needs one style with bold and format. `addRow(new Row([]))` leaves a blank row; the reader skips it unless `new Reader(new \OpenSpout\Reader\XLSX\Options(SHOULD_PRESERVE_EMPTY_ROWS: true))`.
+- Widths: `$writer->getCurrentSheet()->setColumnWidth(40, 1)` and `setColumnWidthForRange(16, 2, 4)` (columns from 1, width in characters) work even after rows were added; avoid `Options(DEFAULT_COLUMN_WIDTH: ...)`, it adds `defaultRowHeight="0"`. "-12.345.678,90 €" needs 16 characters.
