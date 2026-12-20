@@ -11,7 +11,8 @@
     },
     "extra": {
         "vereinshafen": {
-            "module": "Vereinshafen\\Testnotes\\TestnotesModule"
+            "module": "Vereinshafen\\Testnotes\\TestnotesModule",
+            "requires-core": "*"
         }
     }
 }
