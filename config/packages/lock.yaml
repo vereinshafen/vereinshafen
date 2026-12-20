@@ -1,0 +1,3 @@
+# No lock service of the framework: the cron run creates its own lock in the data directory.
+framework:
+    lock: false
