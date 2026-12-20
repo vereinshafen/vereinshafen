@@ -69,6 +69,16 @@ final class MailingTrackerTest extends MassMailTestCase
         self::assertSame(MailingState::Done, self::mailingState($over));
         self::assertSame(RecipientState::Queued, self::recipientState($onItsWay));
         self::assertSame(MailingState::Sending, self::mailingState($running));
+
+        // A later result of a mail of a finished mailing moves its end.
+        $criteria = ['id' => $over->getId()];
+        $earlier = '2020-01-01 00:00:00';
+        self::connection()->update('mass_mail__mailing', ['finished_at' => $earlier], $criteria);
+        self::assertTrue(self::service(MailService::class)->retry((int) $failed->getMailMessageId()));
+        self::setMail($failed, MailState::Sending, '-11 minutes');
+        self::runCron();
+        self::assertSame(RecipientState::Unclear, self::recipientState($failed));
+        self::assertGreaterThan($earlier, (string) self::connection()->fetchOne('SELECT finished_at FROM mass_mail__mailing WHERE id = :id', $criteria));
     }
 
     #[Test]
