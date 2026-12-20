@@ -43,7 +43,8 @@ Starte mit beiden Compose-Dateien; alles andere ist gleich:
 docker compose -f compose.yaml -f compose.mariadb.yaml up -d
 ```
 
-## Einstellungen und Befehle
+## Einstellungen, Befehle und Module
 
 - [Einstellungen](./settings): die Umgebungsvariablen
-- [Befehle](./commands): `vereinshafen:update`
+- [Befehle](./commands): `vereinshafen:update` und die Modulbefehle
+- [Module](./modules): Module hinzufügen, schalten, ersetzen; abgesicherter Modus

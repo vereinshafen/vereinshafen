@@ -34,7 +34,7 @@ final class EnableModuleCommand extends Command
         }
 
         if ($status->condition === ModuleCondition::Missing) {
-            $io->error(sprintf('"%s" is missing: its package is not installed here.', $status->id));
+            $io->error(sprintf('"%s" is missing: its folder is not there.', $status->id));
 
             return Command::FAILURE;
         }

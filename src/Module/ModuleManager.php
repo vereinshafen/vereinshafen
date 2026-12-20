@@ -42,7 +42,7 @@ final class ModuleManager
 
     /**
      * The folder is taken in again, then checked, migrated and (in production, with an assets folder) its assets
-     * compiled before the new state is written; a failure of any of them marks the module faulty. A module whose package is not installed is left as it is (condition Missing).
+     * compiled before the new state is written; a failure of any of them marks the module faulty. A module whose folder is not there is left as it is (condition Missing).
      *
      * @throws ModuleNotFoundException|ModuleDependencyException
      */

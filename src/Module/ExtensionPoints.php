@@ -14,6 +14,10 @@ final class ExtensionPoints
             'route-option-public' => 'Öffentliche Routen',
             'rights' => 'Rechte und Zugriffsprüfungen',
             'lists' => 'Listen',
+            'menu' => 'Menü',
+            'slots' => 'Slots',
+            'form-extensions' => 'Formularerweiterungen',
+            'module-styles' => 'Stylesheets von Modulen',
         ];
     }
 }

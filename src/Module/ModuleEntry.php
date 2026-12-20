@@ -9,7 +9,7 @@ final readonly class ModuleEntry
      * What the list and the dependency rules need is kept here, from the description the child process gave
      * (see described()), so the manifest class is only loaded for a module that runs.
      *
-     * @param bool         $missing     registered, but the package is not installed here
+     * @param bool         $missing     registered, but its folder is not there
      * @param list<string> $requires    ids of modules that must run
      * @param list<string> $optional    ids of modules it uses when they run
      * @param string       $name        translation key of the name; empty: the id is shown

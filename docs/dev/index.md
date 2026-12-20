@@ -14,6 +14,15 @@ docker compose -f compose.tools.yaml run --rm php composer install
 docker compose -f compose.tools.yaml run --rm node npm ci
 ```
 
+::: warning Eine Entwicklungsinstallation von vor der Modul-Schnittstelle startet leer
+Die Tabellen des Kerns heißen jetzt `core__...` (vorher `core_...`), die
+Versionstabelle `core__migration_versions`. Eine ältere Entwicklungs-
+datenbank wird nicht umgezogen: Die Installation startet leer und legt die
+Tabellen neu an. Richte Vereinshafen neu ein; die alten Tabellen bleiben
+unbenutzt liegen. Wer sie loswerden will, löscht das Volume mit
+`docker compose down -v` (damit verschwinden alle Daten dieser Installation).
+:::
+
 Das Image setzt `APP_SHARE_DIR` (`var/share` in `.env.example`): das
 Verzeichnis für Sitzungen und die Anmeldesperre. Ohne sie verwendet Symfony
 das Cache-Verzeichnis, das ein Leeren des Caches ebenfalls leert.
@@ -43,11 +52,22 @@ Bisher gibt es:
   `TRUSTED_PROXIES` und hält mit einer Meldung an, die die erste falsche
   Variable nennt. `EnvironmentCheck::variables()` listet sie auf.
 - **Schema-Schritt** (`Schema\MigrationRunner`): führt die ausstehenden
-  Doctrine-Migrationen des Kerns aus `migrations/` aus.
+  Doctrine-Migrationen des Kerns aus `migrations/` und die der Module aus.
   `bin/console vereinshafen:update` ruft ihn auf, und der Container führt
   das bei jedem Start aus.
+- **Module** (`Module\`): Ein Modul ist ein Ordner, mitgeliefert in
+  `modules/` der Anwendung oder kopiert nach `<Datenverzeichnis>/modules/`.
+  `Module\ModuleManager` schaltet es ein und aus, `Module\ModuleIntake` und
+  `Module\ModuleUpdater` nehmen die Ordner auf, `Module\ModuleStartCheck`
+  prüft ein Modul in einem eigenen PHP-Prozess, bevor es läuft. Der Zustand
+  steht in `modules.json` im Datenverzeichnis; der `Kernel` lädt nur
+  eingeschaltete Module und baut ihr Cache-Verzeichnis. Die Modulseite
+  („System > Module“) und die Befehle `vereinshafen:module:*` benutzen
+  denselben Dienst. Siehe [Module bauen](./modules).
+- **Menü** (`Menu\`) und **Slots** (`Slot\`): Module liefern Menüeinträge
+  und Inhalt für Stellen in Seiten.
 - **Einstellungen** (`Settings\Settings`): Schlüssel-Wert-Einstellungen in
-  der Tabelle `core_setting`.
+  der Tabelle `core__setting`.
 - **Anmeldung und Einrichtung** (`Security\`, `Setup\`): eine
   Administration, die auf der Einrichtungsseite angelegt wird, solange es
   keine gibt; jede Route verlangt eine Anmeldung, außer sie ist öffentlich
@@ -73,7 +93,7 @@ final class Version20261201000100 extends AbstractOwnedMigration
 {
     public function up(Schema $schema): void
     {
-        $this->ensureTable($schema, 'core_setting', function ($table): void {
+        $this->ensureTable($schema, 'core__setting', function ($table): void {
             $this->ensureColumn($table, 'name', Types::STRING, ['length' => 190]);
         });
     }
@@ -84,11 +104,14 @@ final class Version20261201000100 extends AbstractOwnedMigration
   Runners unsichtbar. Verschiebe Daten in `postUp()` über die Verbindung.
 - Migrationen sind nicht transaktional. Die Dateien liegen in `migrations/`
   im Namensraum `Vereinshafen\Core\Migrations`.
-- Die ausgeführten Versionen stehen in der Tabelle `core_migration_versions`.
+- Die ausgeführten Versionen stehen in der Tabelle
+  `core__migration_versions`; die eines Moduls in `<id>__migration_versions`.
 - Die Tabellenpräfix-Sperre (`Schema\OwnerGuard`) weist eine Migration ab,
   die eine Tabelle oder Sequenz anlegt, ändert oder löscht, deren Name nicht
-  mit dem Präfix ihres Eigentümers beginnt (`core_` für den Kern), mit der
-  Meldung „Migration refused: touches tables outside core_: ...“.
+  mit dem Präfix ihres Eigentümers beginnt (`core__` für den Kern, `<id>__`
+  für ein Modul), mit der Meldung „Migration refused: touches tables outside
+  core__: ...“. Ein Fremdschlüssel auf eine Tabelle `core__*` ist erlaubt,
+  eine Migration, die eine Tabelle löscht und eine andere anlegt, nicht.
 
 ## Einstellungen
 
@@ -204,7 +227,7 @@ docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer fix
 
 **Sonst.**
 
-- Tabellen des Kerns beginnen mit `core_`.
+- Tabellen des Kerns beginnen mit `core__`, die eines Moduls mit `<id>__`.
 - Eine Route verlangt eine Anmeldung, außer sie ist öffentlich; siehe
   „Öffentliche Routen“.
 - Eine Änderung ist fertig, wenn die Prüfungen oben bestehen.
@@ -224,10 +247,19 @@ Das Skript fügt `E2E_ADMIN_USER` und `E2E_ADMIN_PASSWORD` zu
 `.env.test.local` hinzu, wenn sie fehlen, und entfernt danach die
 Test-Volumes.
 
+Vor den Tests kopiert das Skript das Beispielmodul (mit einem zusätzlichen
+Stylesheet) mit `docker compose cp` in den laufenden Container; weder ein
+Befehl noch ein Neustart ist nötig. `MOD_10` ersetzt den Container und
+prüft, dass das kopierte Modul wieder läuft; `--grep MOD_10` führt deshalb
+`MOD_01` mit aus.
+
 ## Modul-Schnittstelle
 
-Die Modul-Schnittstelle ist vorläufig und wird sich ändern. Heute gibt es
-drei Erweiterungspunkte: öffentliche Routen, Rechte und Listen.
+Die Modul-Schnittstelle ist vorläufig und wird sich ändern. Wie du ein Modul
+baust, steht in [Module bauen](./modules). Heute gibt es diese
+Erweiterungspunkte: öffentliche Routen, Rechte, Listen, das Menü, Slots,
+Formularerweiterungen und Stylesheets von Modulen. Die letzten vier stehen
+in [Module bauen](./modules#menu).
 
 ### Öffentliche Routen
 

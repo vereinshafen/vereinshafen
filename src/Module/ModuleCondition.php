@@ -2,7 +2,7 @@
 
 namespace Vereinshafen\Core\Module;
 
-/** What a module is doing: on, off, off because of a fault, not installed here, or switched on but waiting for a required module. */
+/** What a module is doing: on, off, off because of a fault, its folder not there, or switched on but waiting for a required module. */
 enum ModuleCondition: string
 {
     case On = 'on';

@@ -284,7 +284,7 @@ final class ModuleIntake
         foreach ($state->modules as $entry) {
             if (!isset($packages[$entry->package]) && !$entry->missing) {
                 $state = $state->with($entry->asMissing(true));
-                $lines[] = sprintf('Module "%s" is missing: its package is not installed.', $entry->id);
+                $lines[] = sprintf('Module "%s" is missing: its folder is not there.', $entry->id);
             }
         }
 
