@@ -56,6 +56,12 @@ class Kernel extends BaseKernel
         return $this->modules ??= ModuleSet::of($this->effectiveState());
     }
 
+    /** The modules as registered: the candidate of a trial, otherwise modules.json. */
+    public function registeredModules(): ModuleState
+    {
+        return $this->candidate ?? $this->moduleStateFile()->read();
+    }
+
     public function isSafeMode(): bool
     {
         return ($_SERVER['VEREINSHAFEN_SAFE_MODE'] ?? $_ENV['VEREINSHAFEN_SAFE_MODE'] ?? '') === '1';

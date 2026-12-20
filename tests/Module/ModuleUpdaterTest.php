@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Module\InstalledModule;
+use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleUpdater;
 use Vereinshafen\Core\Tests\Support\FolderModuleSource;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
@@ -27,6 +28,23 @@ final class ModuleUpdaterTest extends ModuleTestCase
         $modules = self::readState()->modules;
         self::assertFalse($modules['broken_service']->enabled);
         self::assertStringContainsString('fixture.not_there', (string) $modules['broken_service']->faulty);
+        self::assertTrue($modules['alpha']->enabled);
+        self::assertNull($modules['alpha']->faulty);
+    }
+
+    #[Test]
+    public function MOD_05_BrokenExtensionBeforeItsModuleLeavesTheModuleOn(): void
+    {
+        $alpha = self::install(on: ['alpha']);
+        $extension = self::writePackage('alpha_ext', ['config/services.yaml' => "services:\n    broken:\n        class: stdClass\n        public: true\n        arguments: ['@fixture.not_there']\n"], ['alpha']);
+        // The extension stands before the module it needs.
+        self::writeState((new ModuleState())->with(self::entry($extension))->with($alpha->modules['alpha']));
+
+        self::update();
+
+        $modules = self::readState()->modules;
+        self::assertFalse($modules['alpha_ext']->enabled);
+        self::assertStringContainsString('fixture.not_there', (string) $modules['alpha_ext']->faulty);
         self::assertTrue($modules['alpha']->enabled);
         self::assertNull($modules['alpha']->faulty);
     }
