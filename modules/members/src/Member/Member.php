@@ -94,7 +94,7 @@ final class Member
     public function setValue(Field $field, ?string $stored): void
     {
         $key = self::keyOf($field);
-        $existing = $this->values->get($key) ?? null;
+        $existing = $this->values->get($key);
         if ($stored === null) {
             if ($existing !== null) {
                 $this->values->remove($key);
