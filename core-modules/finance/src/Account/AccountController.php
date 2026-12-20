@@ -40,8 +40,8 @@ final class AccountController extends AbstractController
         $form = $this->createForm(AccountType::class, ['name' => '', 'opening_balance' => 0, 'opening_date' => new DateTimeImmutable(BalanceService::today()->format('Y-m-d'))], ['areas' => $this->areas->active()]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            [$name, $kind, $area, $balance, $date] = $this->values($form);
-            if ($this->save($form, fn() => $this->accounts->create($name, $kind, $area, $balance, $date))) {
+            [$name, $kind, $area, $balance, $date, $identifier] = $this->values($form);
+            if ($this->save($form, fn() => $this->accounts->create($name, $kind, $area, $balance, $date, $identifier))) {
                 return $this->saved();
             }
         }
@@ -58,13 +58,14 @@ final class AccountController extends AbstractController
             'name' => $account->getName(),
             'kind' => $account->getKind(),
             'area' => $account->getArea(),
+            'identifier' => $account->getIdentifier(),
             'opening_balance' => $account->getOpeningBalanceCents(),
             'opening_date' => $account->getOpeningDate(),
         ], ['areas' => $this->areaChoices($account->getArea())]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            [$name, $kind, $area, $balance, $date] = $this->values($form);
-            if ($this->save($form, fn() => $this->accounts->update($account, $name, $kind, $area, $balance, $date))) {
+            [$name, $kind, $area, $balance, $date, $identifier] = $this->values($form);
+            if ($this->save($form, fn() => $this->accounts->update($account, $name, $kind, $area, $balance, $date, $identifier))) {
                 return $this->saved();
             }
         }
@@ -86,14 +87,14 @@ final class AccountController extends AbstractController
     /**
      * @param FormInterface<mixed> $form
      *
-     * @return array{string, AccountKind, Area, int, DateTimeImmutable}
+     * @return array{string, AccountKind, Area, int, DateTimeImmutable, ?string}
      */
     private function values(FormInterface $form): array
     {
-        /** @var array{name: string, kind: AccountKind, area: Area, opening_balance: int, opening_date: DateTimeImmutable} $data */
+        /** @var array{name: string, kind: AccountKind, area: Area, opening_balance: int, opening_date: DateTimeImmutable, identifier: ?string} $data */
         $data = $form->getData();
 
-        return [$data['name'], $data['kind'], $data['area'], $data['opening_balance'], $data['opening_date']];
+        return [$data['name'], $data['kind'], $data['area'], $data['opening_balance'], $data['opening_date'], $data['identifier']];
     }
 
     /**

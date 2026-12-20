@@ -6,12 +6,14 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Vereinshafen\Core\File\StoredFile;
 use Vereinshafen\Finance\Account\Account;
 
-/** One import of a statement; stays empty until phase 09. */
+/** One import of a statement; by a file or another source. */
 #[ORM\Entity]
 #[ORM\Table(name: 'finance__intake')]
 #[ORM\Index(name: 'idx_finance__intake_account', columns: ['account_id'])]
+#[ORM\Index(name: 'idx_finance__intake_file', columns: ['file_id'])]
 final class Intake
 {
     #[ORM\Id]
@@ -36,6 +38,9 @@ final class Intake
         private ?int $closingBalanceCents = null,
         #[ORM\Column(name: 'closing_date', type: Types::DATE_IMMUTABLE, nullable: true)]
         private ?DateTimeImmutable $closingDate = null,
+        #[ORM\ManyToOne(targetEntity: StoredFile::class)]
+        #[ORM\JoinColumn(name: 'file_id', nullable: true)]
+        private ?StoredFile $file = null,
     ) {
         $this->createdAt = new DateTimeImmutable('now', new DateTimeZone('UTC'));
     }
@@ -48,6 +53,26 @@ final class Intake
     public function getAccount(): Account
     {
         return $this->account;
+    }
+
+    public function getCreatedAt(): DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getSource(): string
+    {
+        return $this->source;
+    }
+
+    public function getFileName(): string
+    {
+        return $this->fileName;
+    }
+
+    public function getFile(): ?StoredFile
+    {
+        return $this->file;
     }
 
     public function getClosingBalanceCents(): ?int
