@@ -134,7 +134,7 @@ class Kernel extends BaseKernel
     /** The folder of the modules that come with the application. */
     protected function deliveredDir(): string
     {
-        return $this->getProjectDir() . '/modules';
+        return $this->getProjectDir() . '/core-modules';
     }
 
     public function moduleStateFile(): ModuleStateFile

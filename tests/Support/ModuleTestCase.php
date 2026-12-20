@@ -121,16 +121,25 @@ abstract class ModuleTestCase extends WebTestCase
     protected static function setPackages(string ...$ids): void
     {
         $filesystem = new Filesystem();
-        $filesystem->remove(self::$dataDir . '/modules');
+        $filesystem->remove([self::$dataDir . '/modules', self::$dataDir . '/delivered']);
+        $filesystem->mkdir([self::$dataDir . '/modules', self::$dataDir . '/delivered']);
         foreach ($ids as $id) {
-            $filesystem->symlink(self::folder($id), self::$dataDir . '/modules/' . $id);
+            $folder = self::folder($id);
+            $parent = str_contains($folder, '/core-modules/') ? '/delivered/' : '/modules/';
+            $filesystem->symlink($folder, self::$dataDir . $parent . $id);
         }
     }
 
     /** The entry of an installed module in modules.json. */
     protected static function entry(string|InstalledModule $module, bool $enabled = true): ModuleEntry
     {
-        $module = is_string($module) ? InstalledModule::fromFolder(self::folder($module)) : $module;
+        if (is_string($module)) {
+            $folder = self::folder($module);
+            $delivered = str_contains($folder, '/core-modules/');
+            // The reference is the name of the folder as it is linked into the data directory.
+            $link = self::$dataDir . '/modules/' . $module;
+            $module = InstalledModule::fromFolder(!$delivered && is_dir($link) ? $link : $folder, $delivered);
+        }
         ModuleAutoloader::register($module);
         $manifest = new ($module->manifest)();
         self::assertInstanceOf(ModuleInterface::class, $manifest);
@@ -238,10 +247,13 @@ abstract class ModuleTestCase extends WebTestCase
     private static function folder(string $id): string
     {
         $projectDir = dirname(__DIR__, 2);
-        foreach (['/tests/Fixtures/modules/', '/modules/'] as $parent) {
+        foreach (['/tests/Fixtures/modules/', '/core-modules/'] as $parent) {
             if (is_dir($projectDir . $parent . $id)) {
                 return $projectDir . $parent . $id;
             }
+        }
+        if ($id === 'example') {
+            return $projectDir . '/example-module';
         }
 
         throw new LogicException(sprintf('There is no module "%s" for the tests.', $id));
