@@ -87,7 +87,7 @@ final class ImportController extends AbstractController
         }
         $this->addFlash('success', $this->translator->trans('import.done', ['%count%' => count($preview->intake->new)], 'finance'));
 
-        return $this->redirectToRoute('finance_booking_list', ['filters' => ['account' => $preview->accountId]], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('finance_index', ['filters' => ['account' => $preview->accountId]], Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/import/{token}/discard', name: 'finance_import_discard', requirements: ['token' => '[0-9a-f]{32}'], methods: ['POST'])]
@@ -104,6 +104,6 @@ final class ImportController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        return $this->redirectToRoute('finance_booking_list', ['filters' => ['account' => $accountId]], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('finance_index', ['filters' => ['account' => $accountId]], Response::HTTP_SEE_OTHER);
     }
 }

@@ -9,7 +9,7 @@
         {{ form_rest(form) }}
         <twig:block name="footer">
             <twig:Core:Button type="submit">{{ 'import.upload'|trans({}, 'finance') }}</twig:Core:Button>
-            <twig:Core:Button variant="link" href="{{ path('finance_booking_list') }}">{{ 'import.cancel'|trans({}, 'finance') }}</twig:Core:Button>
+            <twig:Core:Button variant="link" href="{{ path('finance_index') }}">{{ 'import.cancel'|trans({}, 'finance') }}</twig:Core:Button>
         </twig:block>
     </twig:Core:Card>
 {{ form_end(form, {render_rest: false}) }}

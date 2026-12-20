@@ -38,7 +38,6 @@ final class BookingController extends AbstractController
     }
 
     #[Route('', name: 'finance_index', methods: ['GET'])]
-    #[Route('/bookings', name: 'finance_booking_list', methods: ['GET'])]
     #[IsGranted(FinanceModule::READ)]
     public function index(): Response
     {

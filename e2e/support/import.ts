@@ -43,7 +43,7 @@ export async function expectPreviewCounts(page: Page, counts: PreviewCounts): Pr
 /** Imports the previewed bookings and expects the bookings of the account with the number imported. */
 export async function commitImport(page: Page, imported: number): Promise<void> {
   await page.getByRole('button', { name: 'Importieren', exact: true }).click({ timeout: STEP_TIMEOUT });
-  await expect(page).toHaveURL(/\/finance\/bookings(\?.*)?$/, { timeout: STEP_TIMEOUT });
+  await expect(page).toHaveURL(/\/finance(\?.*)?$/, { timeout: STEP_TIMEOUT });
   await expect(page.locator('#content')).toContainText(`${imported} Buchungen importiert`, {
     timeout: STEP_TIMEOUT,
   });
@@ -52,7 +52,7 @@ export async function commitImport(page: Page, imported: number): Promise<void> 
 /** Discards the previewed upload and expects the bookings. */
 export async function discardImport(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Abbrechen', exact: true }).click({ timeout: STEP_TIMEOUT });
-  await expect(page).toHaveURL(/\/finance\/bookings(\?.*)?$/, { timeout: STEP_TIMEOUT });
+  await expect(page).toHaveURL(/\/finance(\?.*)?$/, { timeout: STEP_TIMEOUT });
 }
 
 /** Expects these other parties in the list of bookings on the open page. */
