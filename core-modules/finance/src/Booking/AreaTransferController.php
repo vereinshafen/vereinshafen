@@ -42,7 +42,11 @@ final class AreaTransferController extends AbstractController
 
                 return $this->redirectToRoute('finance_booking_show', ['id' => $booking->getId()], Response::HTTP_SEE_OTHER);
             } catch (BookingRefusedException $e) {
-                $field = $e->reason === BookingRefusal::SameArea ? 'to' : 'amount';
+                $field = match ($e->reason) {
+                    BookingRefusal::SameArea => 'to',
+                    BookingRefusal::YearClosed => 'booked_on',
+                    default => 'amount',
+                };
                 $form->get($field)->addError(new FormError($this->translator->trans($e->translationKey(), [], 'finance')));
             }
         }

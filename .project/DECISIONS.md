@@ -31,6 +31,142 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Years are closed one by one, in any order and for good
+
+- Type: assumption
+- Phase: phase 08
+- What: Only calendar years that are over can be closed, in any order, after a confirmation, and there is no way to reopen one.
+- Why: FIN-12 asks for protection; a correction is a new booking in an open year.
+- Cost of change: low
+
+## 2026-12-20 The closing page counts what is missing and stops nothing
+
+- Type: assumption
+- Phase: phase 08
+- What: The page for closing shows how many bookings of each year lack a receipt or a category, and the year can be closed anyway.
+- Why: Some receipts never arrive; the hint is enough.
+- Cost of change: low
+
+## 2026-12-20 A closed year takes no receipts
+
+- Type: assumption
+- Phase: phase 08
+- What: In a closed year receipts can be neither added nor removed, so a missing receipt cannot be handed in later.
+- Why: The receipts belong to what was checked when the year was closed.
+- Cost of change: low
+
+## 2026-12-20 No booking moves into or out of a closed year
+
+- Type: assumption
+- Phase: phase 08
+- What: A booking cannot be moved into or out of a closed year, and a transfer whose sides lie in two years can be neither paired nor undone once one of the years is closed.
+- Why: Both would change the closed year.
+- Cost of change: low
+
+## 2026-12-20 Closing protects bookings, not accounts and categories
+
+- Type: assumption
+- Phase: phase 08
+- What: Names of accounts, categories and areas, the sphere of a category and the opening balance of an account can still be changed and change how a closed year is shown.
+- Why: FIN-12 names bookings only.
+- Cost of change: low
+
+## 2026-12-20 What counts as without receipt and without category
+
+- Type: assumption
+- Phase: phase 08
+- What: Every regular booking, income included, counts as without receipt until it has one, and as without category as soon as one part has none; transfers never count, and closed years stay in the numbers.
+- Why: The dashboard and the lists must agree, with one rule that is easy to explain.
+- Cost of change: low
+
+## 2026-12-20 The two finance cards are always shown
+
+- Type: assumption
+- Phase: phase 08
+- What: The cards for missing categories and receipts are always shown and turn green at 0.
+- Why: A card that disappears leaves open whether anything was counted.
+- Cost of change: low
+
+## 2026-12-20 Any number of receipts per booking, one at a time
+
+- Type: assumption
+- Phase: phase 08
+- What: A booking, also a transfer, can have any number of receipts, added one at a time, up to 25 MB each in the Docker installation.
+- Why: The simplest form that covers an invoice with its proof of payment.
+- Cost of change: low
+
+## 2026-12-20 Types of receipts
+
+- Type: assumption
+- Phase: phase 08
+- What: Receipts are PDF, JPEG, PNG, WebP or HEIC and are downloaded, not shown in the page; the file field names the first four only, so that an iPhone hands over a JPEG, and the server also takes HEIC.
+- Why: A photo that arrives unconverted should not be refused; not tried on a real phone.
+- Cost of change: low
+
+## 2026-12-20 Removing a receipt deletes the file for good
+
+- Type: assumption
+- Phase: phase 08
+- What: Removing a receipt asks first and deletes the file; its name stays in the change log.
+- Why: A mistaken upload must not stay on the server.
+- Cost of change: medium
+
+## 2026-12-20 The change log stands on the page of the booking
+
+- Type: assumption
+- Phase: phase 08
+- What: Everyone who may read a booking sees its log, which also shows when it was created and names accounts, areas and categories as they were at that time; bookings from before phase 08 have no entries for the past.
+- Why: Later renaming must not change what the log says.
+- Cost of change: medium
+
+## 2026-12-20 One guard row protects a closed year
+
+- Type: decision
+- Phase: phase 08
+- What: Every write of a booking takes the single row of `finance__year_guard` shared before it locks its bookings, and closing a year takes it exclusively.
+- Why: A second check after the write lets writes through, and a row per year can deadlock (E93 to E95).
+- Cost of change: low
+
+## 2026-12-20 The change log stores changed fields only
+
+- Type: decision
+- Phase: phase 08
+- What: `before` and `after` hold only the fields that differ, with names as text (a category with its kind when one of the other kind has the same name) and the other side of a transfer as its booking number.
+- Why: Keeps the log readable without the records it names.
+- Cost of change: medium
+
+## 2026-12-20 `PrincipalNames` turns an account key into a name
+
+- Type: decision
+- Phase: phase 08
+- What: A class of the core gives the display name behind a stored account key and knows only the administrator until phase 16.
+- Why: The closing of a year and the log show who did it.
+- Cost of change: low
+
+## 2026-12-20 Download links of mass mail bypass Turbo
+
+- Type: decision
+- Phase: phase 08
+- What: The links to attachments in mass mail carry `data-turbo="false"`.
+- Why: Otherwise the progress bar stays (E101).
+- Cost of change: low
+
+## 2026-12-20 A form is sent once
+
+- Type: decision
+- Phase: phase 08
+- What: The submit button of every form stays disabled after a successful answer.
+- Why: A click between the answer and the new page stored a file twice (E100).
+- Cost of change: low
+
+## 2026-12-20 DOC-08 is tested now, DOC-07 in phase 19
+
+- Type: decision
+- Phase: phase 08
+- What: A test checks that the user guide names every right of the core modules; DOC-07 gets its test in phase 19.
+- Why: Nothing DOC-07 describes is built yet.
+- Cost of change: low
+
 ## 2026-12-20 Locks of background work and step runs live in the database
 
 - Type: decision

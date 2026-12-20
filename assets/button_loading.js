@@ -13,5 +13,10 @@ document.addEventListener('turbo:submit-start', (event) => {
 });
 
 document.addEventListener('turbo:submit-end', (event) => {
-    event.detail.formSubmission.submitter?.querySelector('[data-submit-spinner]')?.remove();
+    const { success, formSubmission } = event.detail;
+    formSubmission.submitter?.querySelector('[data-submit-spinner]')?.remove();
+    // After a successful answer the button stays disabled until the next page shows.
+    if (success && formSubmission.submitter) {
+        formSubmission.submitter.disabled = true;
+    }
 });

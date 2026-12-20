@@ -27,7 +27,7 @@
                 </div>
                 {% for file in attached %}
                     <div class="d-flex justify-content-between align-items-center gap-2 py-1" data-attachment="{{ file.id }}">
-                        <span class="text-break"><a href="{{ path('mass_mail_attachment', {id: draftId, file: file.id}) }}">{{ file.originalName }}</a> <span class="text-secondary">({{ (file.size / 1024)|round(0, 'ceil') }} KB)</span></span>
+                        <span class="text-break"><a data-turbo="false" href="{{ path('mass_mail_attachment', {id: draftId, file: file.id}) }}">{{ file.originalName }}</a> <span class="text-secondary">({{ (file.size / 1024)|round(0, 'ceil') }} KB)</span></span>
                         <twig:Core:Button variant="link" data-action="live#action" data-live-action-param="detach" data-live-file-param="{{ file.id }}">{{ 'attachment.remove'|trans({}, 'mass_mail') }}</twig:Core:Button>
                     </div>
                 {% endfor %}

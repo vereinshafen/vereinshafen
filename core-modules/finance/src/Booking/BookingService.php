@@ -6,52 +6,69 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Throwable;
 use Vereinshafen\Core\Area\Area;
+use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Category\Category;
 use Vereinshafen\Finance\FinanceAccess;
+use Vereinshafen\Finance\Log\BookingLog;
+use Vereinshafen\Finance\Log\LogAction;
+use Vereinshafen\Finance\Receipt\Receipt;
+use Vereinshafen\Finance\Year\YearLock;
 
 /** Every method checks finance.book and may refuse; a refused call changes nothing. */
 #[Autoconfigure(public: true)]
 final class BookingService
 {
+    private const string RECEIPT_OWNER = 'finance';
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly BookingRepository $bookings,
         private readonly FinanceAccess $access,
+        private readonly YearLock $yearLock,
+        private readonly BookingLog $log,
+        private readonly FileStorage $storage,
     ) {
     }
 
     /** @throws BookingRefusedException */
     public function create(BookingInput $input): Booking
     {
-        $account = $this->account($input->accountId);
-        $this->access->assertMayBook([(int) $account->getArea()->getId()]);
-        $this->checkInput($account, $input);
-
-        $booking = new Booking(BookingKind::Regular, $account, $input->bookedOn, $input->amountCents, $input->counterparty, $input->purpose);
-        $this->entityManager->wrapInTransaction(function () use ($booking, $account, $input): void {
+        return $this->entityManager->wrapInTransaction(function () use ($input): Booking {
+            $this->yearLock->shared();
+            $this->yearLock->assertOpen($input->bookedOn);
+            $account = $this->account($input->accountId);
+            $this->access->assertMayBook([(int) $account->getArea()->getId()]);
+            $this->checkInput($account, $input);
+            $booking = new Booking(BookingKind::Regular, $account, $input->bookedOn, $input->amountCents, $input->counterparty, $input->purpose);
             $this->entityManager->persist($booking);
             $part = new BookingPart($booking, $account->getArea(), $this->category($input->categoryId), $input->amountCents);
             $this->entityManager->persist($part);
             $booking->replaceParts([$part]);
-        });
+            $this->log->record($booking, LogAction::Created, null);
 
-        return $booking;
+            return $booking;
+        });
     }
 
     /** @throws BookingRefusedException */
     public function update(int $bookingId, BookingInput $input): void
     {
-        $account = $this->account($input->accountId);
-        $category = $this->category($input->categoryId);
-        $this->entityManager->wrapInTransaction(function () use ($bookingId, $input, $account, $category): void {
+        $this->entityManager->wrapInTransaction(function () use ($bookingId, $input): void {
+            $this->yearLock->shared();
             $booking = $this->locked($bookingId);
+            $this->yearLock->assertOpen($booking->getBookedOn(), $input->bookedOn);
+            $account = $this->account($input->accountId);
+            $category = $this->category($input->categoryId);
             $this->access->assertMayBook([...$this->areaIdsOf($booking), (int) $account->getArea()->getId()]);
             if ($booking->getKind() === BookingKind::AreaTransfer) {
                 throw new BookingRefusedException(BookingRefusal::AreaTransferFixed);
             }
             $this->checkInput($account, $input);
+            $before = $this->log->snapshot($booking);
             $oldAccount = $booking->getAccount();
             $parts = $booking->getParts();
             $changesAccount = $oldAccount?->getId() !== $account->getId();
@@ -74,6 +91,7 @@ final class BookingService
                 $booking->replaceParts([$part]);
             }
             $booking->update($account, $input->bookedOn, $input->amountCents, $input->counterparty, $input->purpose);
+            $this->log->record($booking, LogAction::Updated, $before);
         });
     }
 
@@ -87,7 +105,9 @@ final class BookingService
     public function split(int $bookingId, array $parts): void
     {
         $this->entityManager->wrapInTransaction(function () use ($bookingId, $parts): void {
+            $this->yearLock->shared();
             $booking = $this->locked($bookingId);
+            $this->yearLock->assertOpen($booking->getBookedOn());
             $this->access->assertMayBook([...$this->areaIdsOf($booking), ...array_map(static fn(PartInput $part): int => $part->areaId, $parts)]);
             if ($booking->getKind() === BookingKind::AreaTransfer) {
                 throw new BookingRefusedException(BookingRefusal::AreaTransferFixed);
@@ -103,6 +123,7 @@ final class BookingService
                 throw new BookingRefusedException(BookingRefusal::PartsDiffer);
             }
 
+            $before = $this->log->snapshot($booking);
             $isTransfer = $booking->getKind() === BookingKind::Transfer;
             $new = [];
             foreach ($parts as $part) {
@@ -111,7 +132,61 @@ final class BookingService
                 $this->entityManager->persist($new[array_key_last($new)]);
             }
             $booking->replaceParts($new);
+            $this->log->record($booking, LogAction::Split, $before);
         });
+    }
+
+    /**
+     * The caller has checked the type. The file is stored first and deleted again when the booking refuses it.
+     *
+     * @throws BookingRefusedException
+     */
+    public function attachReceipt(int $bookingId, UploadedFile $file): Receipt
+    {
+        $stored = $this->storage->store(self::RECEIPT_OWNER, $file);
+        try {
+            return $this->entityManager->wrapInTransaction(function () use ($bookingId, $stored): Receipt {
+                $this->yearLock->shared();
+                $booking = $this->locked($bookingId);
+                $this->yearLock->assertOpen($booking->getBookedOn());
+                $this->access->assertMayBook($this->areaIdsOf($booking));
+                $receipt = new Receipt($booking, $stored);
+                $this->entityManager->persist($receipt);
+                $this->log->recordReceipt($booking, LogAction::ReceiptAttached, $stored->getOriginalName());
+
+                return $receipt;
+            });
+        } catch (Throwable $exception) {
+            $this->storage->delete((int) $stored->getId());
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * Deletes the file after the commit.
+     *
+     * @throws BookingRefusedException
+     * @throws InvalidArgumentException unknown, or of another booking
+     */
+    public function removeReceipt(int $bookingId, int $receiptId): void
+    {
+        $fileId = $this->entityManager->wrapInTransaction(function () use ($bookingId, $receiptId): int {
+            $this->yearLock->shared();
+            $booking = $this->locked($bookingId);
+            $this->yearLock->assertOpen($booking->getBookedOn());
+            $this->access->assertMayBook($this->areaIdsOf($booking));
+            $receipt = $this->entityManager->find(Receipt::class, $receiptId);
+            if ($receipt === null || $receipt->getBooking()->getId() !== $booking->getId()) {
+                throw new InvalidArgumentException('Unknown receipt ' . $receiptId);
+            }
+            $file = $receipt->getFile();
+            $this->entityManager->remove($receipt);
+            $this->log->recordReceipt($booking, LogAction::ReceiptRemoved, $file->getOriginalName());
+
+            return (int) $file->getId();
+        });
+        $this->storage->delete($fileId);
     }
 
     /**
@@ -121,27 +196,29 @@ final class BookingService
      */
     public function createAreaTransfer(DateTimeImmutable $date, int $fromAreaId, int $toAreaId, int $cents, string $purpose): Booking
     {
-        $this->access->assertMayBook([$fromAreaId, $toAreaId]);
-        if ($fromAreaId === $toAreaId) {
-            throw new BookingRefusedException(BookingRefusal::SameArea);
-        }
-        if ($cents <= 0) {
-            throw new BookingRefusedException(BookingRefusal::Amount);
-        }
-        $from = $this->entityManager->find(Area::class, $fromAreaId) ?? throw new InvalidArgumentException('Unknown area ' . $fromAreaId);
-        $to = $this->entityManager->find(Area::class, $toAreaId) ?? throw new InvalidArgumentException('Unknown area ' . $toAreaId);
-
-        $booking = new Booking(BookingKind::AreaTransfer, null, $date, 0, '', $purpose);
-        $this->entityManager->wrapInTransaction(function () use ($booking, $from, $to, $cents): void {
+        return $this->entityManager->wrapInTransaction(function () use ($date, $fromAreaId, $toAreaId, $cents, $purpose): Booking {
+            $this->yearLock->shared();
+            $this->yearLock->assertOpen($date);
+            $this->access->assertMayBook([$fromAreaId, $toAreaId]);
+            if ($fromAreaId === $toAreaId) {
+                throw new BookingRefusedException(BookingRefusal::SameArea);
+            }
+            if ($cents <= 0) {
+                throw new BookingRefusedException(BookingRefusal::Amount);
+            }
+            $from = $this->entityManager->find(Area::class, $fromAreaId) ?? throw new InvalidArgumentException('Unknown area ' . $fromAreaId);
+            $to = $this->entityManager->find(Area::class, $toAreaId) ?? throw new InvalidArgumentException('Unknown area ' . $toAreaId);
+            $booking = new Booking(BookingKind::AreaTransfer, null, $date, 0, '', $purpose);
             $this->entityManager->persist($booking);
             $parts = [new BookingPart($booking, $from, null, -$cents), new BookingPart($booking, $to, null, $cents)];
             foreach ($parts as $part) {
                 $this->entityManager->persist($part);
             }
             $booking->replaceParts($parts);
-        });
+            $this->log->record($booking, LogAction::Created, null);
 
-        return $booking;
+            return $booking;
+        });
     }
 
     /**
@@ -167,6 +244,7 @@ final class BookingService
                 }
             }
 
+            $before = array_map($this->log->snapshot(...), $rows);
             // Release first, flush, then pair (E81).
             foreach ($rows as $row) {
                 $row->setPartner(null);
@@ -180,6 +258,9 @@ final class BookingService
             if ($partner !== null) {
                 $booking->setPartner($partner);
                 $partner->setPartner($booking);
+            }
+            foreach ($rows as $id => $row) {
+                $this->log->record($row, LogAction::TransferMarked, $before[$id]);
             }
         });
     }
@@ -196,9 +277,11 @@ final class BookingService
             if ($booking->getKind() === BookingKind::AreaTransfer) {
                 throw new BookingRefusedException(BookingRefusal::AreaTransferFixed);
             }
-            foreach ($rows as $row) {
+            foreach ($rows as $id => $row) {
+                $before = $this->log->snapshot($row);
                 $row->setPartner(null);
                 $row->setKind(BookingKind::Regular);
+                $this->log->record($row, LogAction::TransferUnmarked, $before);
             }
         });
     }
@@ -212,7 +295,9 @@ final class BookingService
      */
     private function lockForPairing(array $ids): array
     {
+        $this->yearLock->shared();
         $rows = $this->bookings->lock($ids);
+        $this->yearLock->assertOpen(...array_map(static fn(Booking $row): DateTimeImmutable => $row->getBookedOn(), $rows));
         foreach ($rows as $row) {
             $partner = $row->getPartner();
             if ($partner !== null && !in_array($partner->getId(), $ids, true)) {

@@ -20,7 +20,7 @@
     {% if attachments %}
         <twig:Core:Card title="{{ 'compose.attachments'|trans({}, 'mass_mail') }}">
             {% for file in attachments %}
-                <div data-attachment="{{ file.id }}"><a href="{{ path('mass_mail_attachment', {id: mailing.id, file: file.id}) }}">{{ file.originalName }}</a></div>
+                <div data-attachment="{{ file.id }}"><a data-turbo="false" href="{{ path('mass_mail_attachment', {id: mailing.id, file: file.id}) }}">{{ file.originalName }}</a></div>
             {% endfor %}
         </twig:Core:Card>
     {% endif %}

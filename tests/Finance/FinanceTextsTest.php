@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Core\Tests\Support\GermanTexts;
 use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Booking\BookingInput;
 use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Booking\BookingService;
 use Vereinshafen\Finance\Category\Category;
@@ -21,7 +22,7 @@ final class FinanceTextsTest extends FinanceTestCase
 
     #[Test]
     #[DataProvider('pages')]
-    public function UI_01_PagesUseTheGermanCatalogue(string $path, bool $spheres = false): void
+    public function UI_01_PagesUseTheGermanCatalogue(string $path, bool $spheres = false, bool $closed = false): void
     {
         $club = self::area();
         $festival = self::area('Sommerfest');
@@ -46,6 +47,14 @@ final class FinanceTextsTest extends FinanceTestCase
             self::assertSame([], self::service(TaxSpheres::class)->save(true, array_fill_keys($ids, TaxSphere::Ideal)));
         }
 
+        if ($closed) {
+            // Leaves a log, a receipt and a closed year behind; 2024 stays open.
+            self::service(BookingService::class)->update((int) $split->getId(), new BookingInput((int) $giro->getId(), new DateTimeImmutable('2025-02-02'), -23800, 'Druckerei Blattwerk', 'Plakate'));
+            self::storeReceipt($split);
+            self::storeAccount('Altes Konto', openedOn: '2024-01-01');
+            self::closeYear();
+        }
+
         $this->client->enableProfiler();
         $this->client->request('GET', strtr($path, [
             '{account}' => (string) $giro->getId(),
@@ -60,7 +69,7 @@ final class FinanceTextsTest extends FinanceTestCase
         self::assertTextsAreGerman($this->client, 'finance');
     }
 
-    /** @return iterable<string, array{0: string, 1?: bool}> path, and whether the tax spheres are switched on */
+    /** @return iterable<string, array{0: string, 1?: bool, 2?: bool}> path, whether the tax spheres are switched on, and whether 2025 is closed */
     public static function pages(): iterable
     {
         yield 'bookings' => ['/finance'];
@@ -80,5 +89,7 @@ final class FinanceTextsTest extends FinanceTestCase
         yield 'editing a category' => ['/finance/categories/{category}'];
         yield 'editing an archived category' => ['/finance/categories/{archived}'];
         yield 'tax spheres' => ['/finance/spheres'];
+        yield 'years' => ['/finance/years', false, true];
+        yield 'page of a booking with receipt, log and closed year' => ['/finance/bookings/{split}', false, true];
     }
 }

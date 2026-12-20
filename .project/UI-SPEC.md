@@ -94,6 +94,8 @@ reused everywhere.
   Components that update in place.
 - Statement: selection of period and areas on top, then one table per
   group with sums; every number is a link to its bookings.
+- "Jahresabschluss": one card with a table of years (missing categories and
+  receipts, state) and a button per open year, with a confirmation.
 - Everything else (module list, roles, areas, mail outbox with failed
   mails, change log of a booking) is a list, form or detail page as
   above; no view has a layout of its own.

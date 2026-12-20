@@ -4,6 +4,7 @@
 {% block actions %}{% if may_edit %}<twig:Core:Button variant="secondary" href="{{ path('finance_booking_edit', {id: booking.id}) }}">{{ 'booking.edit_action'|trans({}, 'finance') }}</twig:Core:Button>{% endif %}{% endblock %}
 {% block content %}
 <div class="d-grid gap-4">
+    {% if closed %}<twig:Core:Alert type="info" data-year-closed>{{ 'booking.year_closed'|trans({'%year%': booking.bookedOn|date('Y', false)}, 'finance') }}</twig:Core:Alert>{% endif %}
     <twig:Core:Card title="{{ 'booking.card'|trans({}, 'finance') }}">
         <dl class="row mb-0">
             <dt class="col-sm-4">{{ 'booking.booked_on'|trans({}, 'finance') }}</dt><dd class="col-sm-8"><twig:Core:Date :value="booking.bookedOn" :calendar="true" /></dd>
@@ -24,5 +25,7 @@
     </div>
     {% endif %}
     {% if booking.kind.value != 'area_transfer' %}{{ render(controller('Vereinshafen\\Finance\\Booking\\TransferController::card', {id: booking.id})) }}{% endif %}
+    {{ render(controller('Vereinshafen\\Finance\\Receipt\\ReceiptController::card', {id: booking.id, form: receipt_form|default(null)})) }}
+    {{ render(controller('Vereinshafen\\Finance\\Log\\BookingLogController::card', {id: booking.id})) }}
 </div>
 {% endblock %}

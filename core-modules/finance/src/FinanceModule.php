@@ -10,6 +10,7 @@ final class FinanceModule implements ModuleInterface
 {
     public const string READ = 'finance.read';
     public const string BOOK = 'finance.book';
+    public const string CLOSE = 'finance.close';
     public const string CONFIGURE = 'finance.configure';
 
     public function id(): string
@@ -53,6 +54,7 @@ final class FinanceModule implements ModuleInterface
             new Right(self::READ, 'right.read', true),
             new Right(self::BOOK, 'right.book', true),
             new Right(self::CONFIGURE, 'right.configure', false),
+            new Right(self::CLOSE, 'right.close', false),
         ];
     }
 

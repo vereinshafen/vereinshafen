@@ -9,6 +9,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Vereinshafen\Finance\Account\Account;
+use Vereinshafen\Finance\Receipt\Receipt;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'finance__booking')]
@@ -33,6 +34,11 @@ final class Booking
     #[ORM\OrderBy(['id' => 'ASC'])]
     private Collection $parts;
 
+    /** @var Collection<int, Receipt> */
+    #[ORM\OneToMany(targetEntity: Receipt::class, mappedBy: 'booking')]
+    #[ORM\OrderBy(['id' => 'ASC'])]
+    private Collection $receipts;
+
     /** $account is null only for an area transfer; the booking starts without parts. */
     public function __construct(
         #[ORM\Column(length: 20, enumType: BookingKind::class)]
@@ -51,6 +57,13 @@ final class Booking
     ) {
         $this->createdAt = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $this->parts = new ArrayCollection();
+        $this->receipts = new ArrayCollection();
+    }
+
+    /** @return list<Receipt> in the order of their ids */
+    public function getReceipts(): array
+    {
+        return array_values($this->receipts->toArray());
     }
 
     /**

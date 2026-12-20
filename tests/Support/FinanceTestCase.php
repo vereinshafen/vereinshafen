@@ -4,13 +4,16 @@ namespace Vereinshafen\Core\Tests\Support;
 
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Vereinshafen\Core\Area\Area;
+use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\BalanceService;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Booking\BookingPart;
@@ -20,11 +23,14 @@ use Vereinshafen\Finance\Category\Category;
 use Vereinshafen\Finance\Category\CategoryKind;
 use Vereinshafen\Finance\Category\TaxSphere;
 use Vereinshafen\Finance\Intake\Intake;
+use Vereinshafen\Finance\Log\LogEntry;
+use Vereinshafen\Finance\Receipt\Receipt;
+use Vereinshafen\Finance\Year\ClosedYear;
 
 /**
  * Base of the tests of the module "finance", which runs alone; the starter
- * list of categories is there. Accounts, categories, bookings and intakes are
- * written through the entities, not the services.
+ * list of categories is there. Accounts, categories, bookings, intakes,
+ * receipts and closed years are written through the entities, not the services.
  */
 abstract class FinanceTestCase extends MembersTestCase
 {
@@ -100,6 +106,66 @@ abstract class FinanceTestCase extends MembersTestCase
             $closingCents,
             $closingOn === null ? null : new DateTimeImmutable($closingOn)
         ));
+    }
+
+    /** The smallest file of this format that is recognised by its content: "pdf", "jpg", "png", "webp", "heic" or "heif". */
+    protected static function receiptContent(string $format = 'pdf'): string
+    {
+        if ($format === 'pdf') {
+            return "%PDF-1.4\n%%EOF\n";
+        }
+        if ($format === 'heic' || $format === 'heif') {
+            $brand = $format === 'heic' ? 'heic' : 'mif1';
+
+            return "\0\0\0\x18ftyp" . $brand . "\0\0\0\0mif1heic";
+        }
+
+        $image = imagecreatetruecolor(1, 1);
+        ob_start();
+        match ($format) {
+            'jpg' => imagejpeg($image),
+            'png' => imagepng($image),
+            default => imagewebp($image),
+        };
+
+        return (string) ob_get_clean();
+    }
+
+    /** A receipt of the booking with its file in the storage; without $content it is a PDF. */
+    protected static function storeReceipt(Booking $booking, string $name = 'Quittung.pdf', ?string $content = null): Receipt
+    {
+        $file = self::service(FileStorage::class)->store('finance', self::upload($name, $content ?? self::receiptContent()));
+
+        return self::store(new Receipt(self::current($booking), $file));
+    }
+
+    /** @param string $closedBy the key of an account, e.g. of a principal() */
+    protected static function closeYear(int $year = 2025, string $closedBy = 'admin'): ClosedYear
+    {
+        return self::store(new ClosedYear($year, $closedBy));
+    }
+
+    /** The first day of the current year, which cannot be closed yet. */
+    protected static function openDay(): DateTimeImmutable
+    {
+        return new DateTimeImmutable(BalanceService::today()->format('Y-01-01'));
+    }
+
+    /** @return list<LogEntry> the change log of all bookings as it is in the database now, oldest first */
+    protected static function logEntries(): array
+    {
+        $entityManager = self::service(EntityManagerInterface::class);
+        $entityManager->clear();
+
+        return $entityManager->getRepository(LogEntry::class)->findBy([], ['id' => 'ASC']);
+    }
+
+    /** After a refusal, which may leave the entity manager closed: the next call of a service starts with a new one. */
+    protected static function resetEntityManager(): void
+    {
+        $doctrine = self::getContainer()->get('doctrine');
+        self::assertInstanceOf(ManagerRegistry::class, $doctrine);
+        $doctrine->resetManager();
     }
 
     /**
@@ -186,7 +252,7 @@ abstract class FinanceTestCase extends MembersTestCase
      * The same entity in the entity manager of now: the given one may come
      * from before a request, which has an entity manager of its own.
      *
-     * @template T of Account|Area|Category
+     * @template T of Account|Area|Booking|Category
      *
      * @param T $entity
      *

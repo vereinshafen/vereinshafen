@@ -3,9 +3,11 @@
 namespace Vereinshafen\Core\Tests\Finance;
 
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Account\AccountKind;
 use Vereinshafen\Finance\Booking\BookingKind;
+use Vereinshafen\Finance\Category\CategoryKind;
 
 final class BookingListTest extends FinanceTestCase
 {
@@ -38,5 +40,44 @@ final class BookingListTest extends FinanceTestCase
             self::assertResponseStatusCodeSame(200);
             self::assertRows($purposes, $page);
         }
+    }
+
+    #[Test]
+    public function FIN_10_MissingReceiptOrCategory(): void
+    {
+        $club = self::area();
+        $giro = self::storeAccount();
+        $fees = self::storeCategory('Liegegeld', CategoryKind::Income);
+        $upkeep = self::storeCategory('Bootspflege');
+        $complete = self::storeBooking($giro, -900, '2025-07-01', 'Antifouling', parts: [[$club, $upkeep, -900]]);
+        self::storeBooking($giro, 6000, '2025-06-01', 'Dauerlieger', parts: [[$club, $fees, 6000]]);
+        self::storeBooking($giro, -4500, '2025-05-01', 'Lackierung', parts: [[$club, $upkeep, -4500]]);
+        $donation = self::storeBooking($giro, 10000, '2025-04-01', 'Spende');
+        $split = self::storeBooking($giro, -23800, '2025-03-01', 'Sammelrechnung', parts: [[$club, $upkeep, -17800], [$club, null, -6000]]);
+        self::storeBooking($giro, 30000, '2025-02-01', 'Aufladung', kind: BookingKind::Transfer);
+        self::storeBooking(null, 0, '2025-01-10', 'Startgeld', parts: [[$club, null, -5000], [self::area('Sommerfest'), null, 5000]], kind: BookingKind::AreaTransfer);
+        foreach ([$complete, $donation, $split] as $booking) {
+            self::storeReceipt($booking);
+        }
+
+        $page = $this->client->request('GET', '/finance');
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame('Ohne Beleg', $page->filter('option[value="no_receipt"]')->text());
+        self::assertSame('Ohne Kategorie', $page->filter('option[value="no_category"]')->text());
+        foreach ([
+            'Antifouling' => [],
+            'Dauerlieger' => ['ohne Beleg'],
+            'Lackierung' => ['ohne Beleg'],
+            'Spende' => ['ohne Kategorie'],
+            'Sammelrechnung' => ['ohne Kategorie'],
+            'Aufladung' => [],
+            'Startgeld' => [],
+        ] as $purpose => $badges) {
+            $shown = self::listRow($purpose, $page)->filter('.badge')->each(static fn(Crawler $badge): string => $badge->text());
+            self::assertSame($badges, array_values(array_intersect($shown, ['ohne Beleg', 'ohne Kategorie'])), $purpose);
+        }
+
+        self::assertRows(['Dauerlieger', 'Lackierung'], $this->client->request('GET', '/finance', ['filters' => ['hint' => 'no_receipt']]));
+        self::assertRows(['Spende', 'Sammelrechnung'], $this->client->request('GET', '/finance', ['filters' => ['hint' => 'no_category']]));
     }
 }

@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\DomCrawler\Field\FileFormField;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
@@ -17,7 +18,7 @@ use Vereinshafen\Finance\Booking\BookingService;
 final class FinanceAccessTest extends FinanceTestCase
 {
     /**
-     * @param list<string> $openTo who may open it: "read", "book" (which may read as well) or "configure"
+     * @param list<string> $openTo who may open it: "read", "book" (which may read as well), "configure" or "close"
      * @param string|null  $form   the page with the form that is sent to the path; null: the path is a page
      */
     #[Test]
@@ -28,18 +29,22 @@ final class FinanceAccessTest extends FinanceTestCase
         $archived = self::storeCategory('Altes Vereinsheim');
         $archived->archiveAt(new DateTimeImmutable('2025-06-01'));
         self::service(EntityManagerInterface::class)->flush();
+        $booking = self::storeBooking($account, -5000);
         $ids = [
             '{account}' => (string) $account->getId(),
             '{category}' => (string) self::storeCategory('Bootspflege')->getId(),
             '{archived}' => (string) $archived->getId(),
-            '{booking}' => (string) self::storeBooking($account, -5000)->getId(),
+            '{booking}' => (string) $booking->getId(),
             '{transfer}' => (string) self::storeBooking($account, 3000, kind: BookingKind::Transfer)->getId(),
         ];
+        if (str_contains($path, '{receipt}')) {
+            $ids['{receipt}'] = (string) self::storeReceipt($booking)->getId();
+        }
         $path = strtr($path, $ids);
         $form = $form === null ? null : strtr($form, $ids);
 
         // Who may comes last: a form is sent successfully only once.
-        $accounts = ['none' => [], 'read' => ['finance.read'], 'configure' => ['finance.configure'], 'book' => ['finance.read', 'finance.book']];
+        $accounts = ['none' => [], 'read' => ['finance.read'], 'configure' => ['finance.configure'], 'close' => ['finance.close'], 'book' => ['finance.read', 'finance.book']];
         foreach (array_diff_key($accounts, array_flip($openTo)) + $accounts as $name => $rights) {
             $principal = $rights === [] ? new TestPrincipal('member:none') : self::principal('member:' . $name, $rights);
             $form === null ? $this->requestAs($principal, $path) : $this->submitAs($principal, $form, $path);
@@ -74,6 +79,10 @@ final class FinanceAccessTest extends FinanceTestCase
         yield 'archiving a category' => ['/finance/categories/{category}/archive', ['configure'], '/finance/categories/{category}'];
         yield 'restoring a category' => ['/finance/categories/{archived}/restore', ['configure'], '/finance/categories/{archived}'];
         yield 'tax spheres' => ['/finance/spheres', ['configure']];
+        yield 'years' => ['/finance/years', ['close']];
+        yield 'closing a year' => ['/finance/years/2025/close', ['close'], '/finance/years'];
+        yield 'attaching a receipt' => ['/finance/bookings/{booking}/receipts', ['book'], '/finance/bookings/{booking}'];
+        yield 'removing a receipt' => ['/finance/bookings/{booking}/receipts/{receipt}/remove', ['book'], '/finance/bookings/{booking}'];
     }
 
     #[Test]
@@ -139,6 +148,12 @@ final class FinanceAccessTest extends FinanceTestCase
         $form = $this->client->request('GET', $page)->filter(sprintf('form[action="%s"]', $action));
         self::assertResponseStatusCodeSame(200);
         self::assertCount(1, $form, sprintf('The page has not exactly one form for "%s".', $action));
-        $principal->during($this->client, fn() => $this->client->submit($form->form()));
+        $form = $form->form();
+        if ($form->has('file')) {
+            $file = $form['file'];
+            self::assertInstanceOf(FileFormField::class, $file);
+            $file->upload(self::upload('Quittung.pdf', self::receiptContent())->getPathname());
+        }
+        $principal->during($this->client, fn() => $this->client->submit($form));
     }
 }
