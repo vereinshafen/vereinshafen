@@ -200,6 +200,7 @@ mail:
         test_sent: Die Testmail an %recipient% wurde gesendet.
         test_failed: 'Die Testmail konnte nicht gesendet werden: %reason%'
         test_unclear: 'Die Testmail wurde möglicherweise gesendet, der Server hat den Empfang aber nicht bestätigt: %reason%'
+        test_limit: Die Testmail wurde nicht gesendet, weil das Limit für Mails in diesem Zeitraum erreicht ist. Versuche es später noch einmal.
         test_pending: Die Testmail wird noch gesendet. Sieh in der Liste der Mails nach.
     template:
         title: Mail-Vorlagen

@@ -38,15 +38,41 @@ final class MailSender
         private readonly TranslatorInterface $translator,
         private readonly MessageBusInterface $bus,
         private readonly FileStorage $files,
+        private readonly MailQuota $quota,
     ) {
     }
 
     /**
      * Without $retry a mail that could not be handed over is failed at once.
      *
-     * @return MailState|null Sent, Failed, Queued (tried again later), Sending (unclear); null: the row is not queued (taken by another process, sent, gone)
+     * @return MailState|null Sent, Failed, Queued (tried again later, or beyond the limit), Sending (unclear); null: the row is not queued (taken by another process, sent, gone)
      */
     public function deliver(int $id, bool $retry = true): ?MailState
+    {
+        $limit = $this->store->limit();
+        $place = null;
+        if ($limit !== null) {
+            $place = $this->quota->take($limit);
+            if ($place === null) {
+                // Beyond the limit: the row stays queued with its attempts, and the message comes again with the next period.
+                if ($this->connection->fetchOne('SELECT 1 FROM core__mail_message WHERE id = ? AND state = ?', [$id, MailState::Queued->value]) === false) {
+                    return null;
+                }
+                $this->bus->dispatch(new SendMail($id), [new DelayStamp(($this->quota->waitSeconds($limit) ?? 1) * 1000)]);
+
+                return MailState::Queued;
+            }
+        }
+        $outcome = $this->process($id, $retry);
+        if ($place !== null && $outcome['give']) {
+            $this->quota->give($place);
+        }
+
+        return $outcome['state'];
+    }
+
+    /** @return array{state: MailState|null, give: bool} give: the place was not used, the server never took the mail */
+    private function process(int $id, bool $retry): array
     {
         // The claim is committed before the server is contacted; a second delivery finds the row taken.
         $claimed = $this->connection->executeStatement(
@@ -54,11 +80,11 @@ final class MailSender
             [MailState::Sending->value, self::now(), $id, MailState::Queued->value]
         );
         if ($claimed === 0) {
-            return null;
+            return ['state' => null, 'give' => true];
         }
         $row = $this->connection->fetchAssociative('SELECT recipient, subject, body, reference FROM core__mail_message WHERE id = ?', [$id]);
         if ($row === false) {
-            return null;
+            return ['state' => null, 'give' => true];
         }
         $reference = $row['reference'] === null ? null : (string) $row['reference'];
 
@@ -67,12 +93,12 @@ final class MailSender
             if ($settings === null) {
                 $this->fail($id, $reference, $this->translator->trans('mail.error.no_settings', [], 'core'));
 
-                return MailState::Failed;
+                return ['state' => MailState::Failed, 'give' => true];
             }
         } catch (SecretUnreadableException) {
             $this->fail($id, $reference, $this->translator->trans('mail.error.password_unreadable', [], 'core'));
 
-            return MailState::Failed;
+            return ['state' => MailState::Failed, 'give' => true];
         }
 
         $streams = [];
@@ -92,7 +118,7 @@ final class MailSender
                 } catch (FileUnavailableException) {
                     $this->fail($id, $reference, $this->translator->trans('mail.error.file_unavailable', ['%name%' => $file['original_name']], 'core'));
 
-                    return MailState::Failed;
+                    return ['state' => MailState::Failed, 'give' => true];
                 }
                 $streams[] = $stream;
                 $type = (string) $file['mime_type'];
@@ -106,22 +132,23 @@ final class MailSender
                 [self::reason($exception->getMessage()), $id, MailState::Sending->value]
             );
 
-            return MailState::Sending;
+            return ['state' => MailState::Sending, 'give' => false];
         } catch (TransportExceptionInterface $exception) {
             // Never getDebug(): it holds the dialogue with the server, the password included.
             $reason = $exception->getMessage();
-            if ($exception->getCode() < 500 && $retry && $this->queueAgain($id, $reason)) {
-                return MailState::Queued;
+            $notTaken = $exception->getCode() < 500;
+            if ($notTaken && $retry && $this->queueAgain($id, $reason)) {
+                return ['state' => MailState::Queued, 'give' => true];
             }
             $this->fail($id, $reference, $reason);
 
-            return MailState::Failed;
+            return ['state' => MailState::Failed, 'give' => $notTaken];
         } catch (Throwable) {
             $this->transport = null;
             $this->settings = null;
             $this->fail($id, $reference, $this->translator->trans('mail.error.unexpected', [], 'core'));
 
-            return MailState::Failed;
+            return ['state' => MailState::Failed, 'give' => false];
         } finally {
             foreach ($streams as $stream) {
                 if (is_resource($stream)) {
@@ -136,7 +163,7 @@ final class MailSender
         );
         $this->mails->notify($id, $reference, MailState::Sent);
 
-        return MailState::Sent;
+        return ['state' => MailState::Sent, 'give' => false];
     }
 
     private function transportFor(MailSettings $settings): TransportInterface
