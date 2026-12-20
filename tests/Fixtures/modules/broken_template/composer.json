@@ -9,7 +9,8 @@
     },
     "extra": {
         "vereinshafen": {
-            "module": "Vereinshafen\\Fixture\\BrokenTemplate\\BrokenTemplateModule"
+            "module": "Vereinshafen\\Fixture\\BrokenTemplate\\BrokenTemplateModule",
+            "requires-core": "*"
         }
     }
 }

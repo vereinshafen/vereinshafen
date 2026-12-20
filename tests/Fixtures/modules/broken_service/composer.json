@@ -9,7 +9,8 @@
     },
     "extra": {
         "vereinshafen": {
-            "module": "Vereinshafen\\Fixture\\BrokenService\\BrokenServiceModule"
+            "module": "Vereinshafen\\Fixture\\BrokenService\\BrokenServiceModule",
+            "requires-core": "*"
         }
     }
 }

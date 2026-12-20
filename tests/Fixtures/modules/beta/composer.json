@@ -9,7 +9,8 @@
     },
     "extra": {
         "vereinshafen": {
-            "module": "Vereinshafen\\Fixture\\Beta\\BetaModule"
+            "module": "Vereinshafen\\Fixture\\Beta\\BetaModule",
+            "requires-core": "*"
         }
     }
 }

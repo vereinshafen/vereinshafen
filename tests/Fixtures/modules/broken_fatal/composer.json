@@ -9,7 +9,8 @@
     },
     "extra": {
         "vereinshafen": {
-            "module": "Vereinshafen\\Fixture\\BrokenFatal\\BrokenFatalModule"
+            "module": "Vereinshafen\\Fixture\\BrokenFatal\\BrokenFatalModule",
+            "requires-core": "*"
         }
     }
 }

@@ -62,6 +62,21 @@ final class DocumentationTest extends KernelTestCase
         }
     }
 
+    #[Test]
+    public function DOC_06_ModuleRepositoryIsDescribed(): void
+    {
+        $file = dirname(__DIR__, 2) . '/docs/dev/module-repository.md';
+        self::assertFileExists($file);
+        $page = (string) file_get_contents($file);
+
+        foreach (['Tests gegen die Anwendung', 'Release', 'Installieren', 'Passende Versionen angeben'] as $heading) {
+            self::assertMatchesRegularExpression('/^## ' . $heading . '[ \t]*$/m', $page, sprintf('The page has no heading "%s".', $heading));
+        }
+        foreach (['requires-core', 'modules/', 'webcodingcat/vereinshafen-example-module'] as $name) {
+            self::assertStringContainsString($name, $page);
+        }
+    }
+
     /** All Markdown files of one guide below docs/, concatenated. */
     private static function readGuide(string $guide): string
     {
