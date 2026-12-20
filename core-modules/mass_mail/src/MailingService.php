@@ -260,10 +260,12 @@ final class MailingService
     /** @return list<int> */
     private function fileIds(int $mailingId): array
     {
-        /** @var list<int|string> $ids */
-        $ids = $this->entityManager->getConnection()->fetchFirstColumn('SELECT file_id FROM mass_mail__attachment WHERE mailing_id = ? ORDER BY file_id', [$mailingId]);
+        /** @var list<array{id: int|string}> $rows */
+        $rows = $this->entityManager->createQuery('SELECT IDENTITY(a.file) AS id FROM ' . MailingAttachment::class . ' a WHERE a.mailing = :id ORDER BY id')
+            ->setParameter('id', $mailingId)
+            ->getArrayResult();
 
-        return array_map(intval(...), $ids);
+        return array_map(static fn(array $row): int => (int) $row['id'], $rows);
     }
 
     /**
