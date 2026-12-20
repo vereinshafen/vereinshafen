@@ -167,7 +167,8 @@ Zwei Twig-Layouts, beide erweitern `base.html.twig`:
 
 - `@Core/layout.html.twig`: der Rahmen jeder Seite nach der Anmeldung
   (Seitenmenü, obere Leiste mit dem Vereinsnamen und dem Kontomenü,
-  Seitenkopf, Hinweismeldungen). Blöcke: `title`, `stylesheets`, `actions`
+  Seitenkopf, Hinweismeldungen). Blöcke: `title`, `subtitle` (eine Zeile
+  unter dem Titel, optional), `stylesheets`, `actions`
   (Schaltflächen im Seitenkopf, optional), `content`.
 - `@Core/layout_card.html.twig`: eine zentrierte Karte ohne Rahmen, für
   Anmeldung, Einrichtung und Fehlerseiten. Blöcke: `title`, `stylesheets`,

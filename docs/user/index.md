@@ -14,6 +14,11 @@ Einrichtung geschlossen.
 Auf der Anmeldeseite gibst du Benutzername oder E-Mail-Adresse und das
 Passwort ein. Du landest auf der Übersicht mit dem Namen deines Vereins.
 
+Nach fünf fehlgeschlagenen Versuchen innerhalb von 15 Minuten sperrt
+Vereinshafen die Anmeldung zeitweise. Die Seite meldet „Zu viele
+fehlgeschlagene Anmeldeversuche“ und nennt, wie viele Minuten du warten
+musst. Warte so lange und versuche es dann noch einmal.
+
 ## Übersicht
 
 Unter dem Titel begrüßt dich die Übersicht („Moin …, das steht im … an.“).
@@ -24,18 +29,14 @@ hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht nichts an.“
   sind und wie viele keine E-Mail-Adresse haben. „Zur Mitgliederliste“ öffnet
   die Liste. Sie erscheint mit dem Recht „Mitglieder ansehen“. Fehlt
   Mitgliedern ein Pflichtwert, steht eine Warnzeile mit der Zahl dabei; ein
-  Klick zeigt genau diese Mitglieder.
+  Klick zeigt genau diese Mitglieder. Alle Zahlen außer „aktiv“ zählen
+  Ausgetretene mit.
 - Der Kasten **Letzte Serienmails** zeigt die drei neuesten Serienmails
   (Entwürfe nicht) mit Betreff, Datum, Zahl der
   Empfänger (ohne die ohne Adresse) und einer Marke: „Gesendet“, „Wird
   gesendet“, „Gestoppt“, „N unklar“ oder „N fehlgeschlagen“. Der Betreff führt
   zur Serienmail, „Serienmail schreiben“ zum Formular. Er erscheint mit dem
   Recht „Serienmails senden“.
-
-Nach fünf fehlgeschlagenen Versuchen innerhalb von 15 Minuten sperrt
-Vereinshafen die Anmeldung zeitweise. Die Seite meldet „Zu viele
-fehlgeschlagene Anmeldeversuche“ und nennt, wie viele Minuten du warten
-musst. Warte so lange und versuche es dann noch einmal.
 
 ## Passwort ändern
 
@@ -154,6 +155,8 @@ lassen sich auch ohne anlegen.
   Angabe nicht speichern; die Liste der Felder zeigt, welche Pflicht sind.
   Wird ein Feld erst später Pflicht, bleiben bestehende Mitglieder
   unverändert; das Formular verlangt die Angabe bei der nächsten Bearbeitung.
+  Bis dahin weist die Liste auf sie hin, siehe
+  [Fehlende Pflichtwerte](#fehlende-pflichtwerte).
   Bei Ja/Nein hat „Pflicht“ keine Wirkung, bei einer Zahl zählt 0 als Angabe,
   bei Text nur Leerzeichen nicht. Die Art lässt sich nach dem Anlegen nicht mehr ändern. „In der
   Mitgliederliste anzeigen“ ist vorgewählt; höchstens 20 Felder können in der
@@ -191,8 +194,9 @@ Gibt es ein Pflichtfeld (außer Ja/Nein) und fehlt mindestens einem Mitglied
 dessen Wert, steht über der Liste eine gelbe Meldung, etwa „2 Mitgliedern
 fehlt ein Pflichtwert“, mit dem Link „Anzeigen“. Die betroffenen Mitglieder
 tragen in der Liste die Marke „Pflichtwert fehlt“. Dieselbe Auswahl bietet
-„Pflichtangaben“ neben Status und Rang; „Alle Angaben“ hebt sie auf. Die
-Meldung und die Marken verschwinden, sobald nichts mehr fehlt; die Auswahl
+„Pflichtangaben“ neben Status und Rang; „Alle Angaben“ hebt sie auf.
+Ausgetretene zählen mit: Meldung und Marken verschwinden erst, wenn auch bei
+ihnen nichts mehr fehlt oder das Feld nicht mehr Pflicht ist; die Auswahl
 bleibt, solange es ein solches Pflichtfeld gibt.
 
 ### Exportieren
