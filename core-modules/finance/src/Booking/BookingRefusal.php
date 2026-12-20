@@ -17,4 +17,5 @@ enum BookingRefusal: string
     /** The partner is paired already. */
     case ChangedMeanwhile = 'changed_meanwhile';
     case AreaTransferFixed = 'area_transfer_fixed';
+    case YearClosed = 'year_closed';
 }
