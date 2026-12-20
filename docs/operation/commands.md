@@ -26,6 +26,16 @@ Unterstrich, ist nicht für den Kern reserviert und noch nicht vergeben.
 Gehören Dateien einem anderen Benutzer, sodass PHP sie nicht auffrischen
 kann, bittet die Ausgabe um einen Neustart der Anwendung.
 
+## vereinshafen:cron
+
+Führt die fälligen geplanten Aufgaben aus und arbeitet danach die
+wartenden Nachrichten (zum Beispiel E-Mails) ab, höchstens 50 Sekunden lang.
+Der Befehl gehört in einen Cron-Eintrag, der ihn jede Minute aufruft; in
+Docker übernimmt das der Dienst `cron`. Läuft schon ein Aufruf, endet ein
+zweiter sofort ohne Fehler. Nachrichten bleiben in der Datenbank, bis sie
+bearbeitet sind; ein Neustart verliert also keine. Die Nachricht eines
+ausgeschalteten Moduls wartet und wird nach dem Einschalten bearbeitet.
+
 ## vereinshafen:module:list
 
 Listet die Module mit Id, Paket, Version, Zustand und Meldung:
