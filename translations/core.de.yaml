@@ -216,3 +216,7 @@ mail:
         sending: wird gesendet
         sent: gesendet
         failed: fehlgeschlagen
+money:
+    invalid: Gib einen Betrag ein, zum Beispiel 12,50.
+date:
+    invalid: Gib ein Datum ein, zum Beispiel 31.12.2026.

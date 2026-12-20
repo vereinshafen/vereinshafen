@@ -1,0 +1,3 @@
+{# An amount in euro, cents as an integer: <twig:Core:Money :cents="1250" />. #}
+{% props cents %}
+<span {{ attributes.defaults({class: 'vh-num'}) }}>{{ cents|euro }}</span>
