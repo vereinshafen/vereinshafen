@@ -902,7 +902,10 @@ where no command line exists.
   - `BookingIntake` (what every import path uses): `preview(int
     $accountId, iterable<IncomingBooking>): IntakePreview` (lists `new`,
     `known`, `invalid` with a reason) and `commit(int $accountId, string
-    $source, string $fileName, IntakePreview, ?StatementBalance): int`.
+    $source, string $fileName, IntakePreview, ?StatementBalance, ?int
+    $fileId = null): int` (the id of the intake it writes; it always
+    writes the intake row and dispatches `BookingsImported`, also when
+    nothing is new).
     `IncomingBooking(externalId, bookedOn, valueOn, amountCents,
     counterparty, counterpartyAccount, purpose, parts:
     list<IncomingPart(amountCents, categoryHint)>)`. A booking is known

@@ -31,6 +31,22 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The preview checks known, zero, before opening and closed year in that order
+
+- Type: decision
+- Phase: phase 09
+- What: The intake preview gives an entry the first reason that applies of known, zero amount, before the opening date and closed year; the preview reads closed years without a lock, the commit checks them again with the lock.
+- Why: One reason per entry, and only the commit needs the guarantee of the lock.
+- Cost of change: low
+
+## 2026-12-20 The change log shows an imported booking like a created one
+
+- Type: decision
+- Phase: phase 09
+- What: The change log page shows an entry of the action "Importiert" like one of "Angelegt", with the fields of the booking, under the text "Importiert".
+- Why: Otherwise the first entry of an imported booking would be an empty row.
+- Cost of change: low
+
 ## 2026-12-20 Test fixtures of the import lie in tests/Fixtures/import
 
 - Type: decision
