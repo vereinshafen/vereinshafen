@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 A failed switch leaves a set that is ready
+
+- Type: decision
+- Phase: phase 03
+- What: When switching on or taking over fails, the module is faulty, the previous asset files are put back and the cache directory of the remaining set is built before the state is written.
+- Why: The other modules must keep working without a failing request.
+- Cost of change: Low: one method of ModuleManager and one of ModuleProcess.
+
 ## 2026-12-20 The update reads rejected module folders again
 
 - Type: decision
