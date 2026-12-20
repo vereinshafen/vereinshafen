@@ -9,10 +9,11 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: F1 The code follows the decided conventions (folders by topic, names by kind, one code style), README and all guides are German, and the area test also holds on MariaDB.
-- Next: 03 Module system and example module
+- Last done: 03 A module is a folder: copied into the modules directory it appears on the module page, is switched on and off there, brings its own pages, menu entries, rights, tables and libraries, and a broken one is shown as faulty while everything else keeps running. The example module with notes shows how it is done.
+- Next: 04 Mail and background work
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
-- Since 2026-12-19 the work runs in a checkout inside WSL2 (`/home/saij/dev/vereinshafen`), set up and proven there: build, linter, fast tests (77 tests, about 7 s wall time) and the documentation build pass.
+- Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
+- Since 2026-12-19 the work runs in a checkout inside WSL2 (`/home/saij/dev/vereinshafen`), set up and proven there: build, linter, fast tests and the documentation build pass.
 - Before phase 09 the user must be reminded, blocking: `samples/private/` must hold a real CAMT V8 ZIP and a PayPal CSV. Both lie there since 2026-12-19: three ZIP files with camt.052.001.08 and a PayPal activity download with German column names (UTF-8 with BOM, comma separated); the condition is met as long as they stay there.
 
 ## Open manual checks

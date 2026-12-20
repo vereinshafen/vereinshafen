@@ -11,17 +11,7 @@
 - [x] 01 Walking skeleton (OPS-01, OPS-02, OPS-03, OPS-08, AUTH-01, AUTH-03, UI-01, REL-01)
 - [x] 02 Core (AUTH-02, AUTH-04, OPS-04, ROLE-01, ROLE-02, ROLE-03, ROLE-04, ROLE-05, UI-03)
 - [x] F1 Feedback fixes
-- [ ] 03 Module system and example module. Requirements: MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-06, MOD-08, MOD-09, MOD-10, MOD-11, MOD-12.
-      Depends on: 02.
-      Success criteria:
-      1. The example module is copied into the modules directory, appears
-         in the module list and can be switched on and off.
-      2. Switched on, its page, menu entry and right are there; switched
-         off, they are gone.
-      3. A deliberately broken module is shown as faulty and everything
-         else keeps working.
-      The example module uses the extension points that exist at this
-      point; phase 06 completes it.
+- [x] 03 Module system and example module (MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-06, MOD-08, MOD-09, MOD-10, MOD-11, MOD-12)
 - [ ] 04 Mail and background work. Requirements: MAIL-01, MAIL-02, MAIL-03, OPS-07.
       Depends on: 03.
       Success criteria:
