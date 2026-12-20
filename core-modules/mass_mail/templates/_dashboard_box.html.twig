@@ -1,0 +1,29 @@
+<div class="col-lg-4" id="dashboard-mailings">
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">{{ 'dashboard.title'|trans({}, 'mass_mail') }}</h2></div>
+        {% if mailings is empty %}
+        <div class="card-body text-secondary">{{ 'dashboard.none'|trans({}, 'mass_mail') }}</div>
+        {% else %}
+        <div class="list-group list-group-flush">
+            {% for mailing in mailings %}
+            {% if mailing.failed > 0 %}{% set badge = {color: 'danger', text: 'dashboard.failed'|trans({'%count%': mailing.failed}, 'mass_mail')} %}
+            {% elseif mailing.state.value == 'sending' %}{% set badge = {color: 'info', text: 'dashboard.sending'|trans({}, 'mass_mail')} %}
+            {% elseif mailing.state.value == 'stopped' %}{% set badge = {color: 'warning', text: 'dashboard.stopped'|trans({}, 'mass_mail')} %}
+            {% elseif mailing.unclear > 0 %}{% set badge = {color: 'warning', text: 'dashboard.unclear'|trans({'%count%': mailing.unclear}, 'mass_mail')} %}
+            {% else %}{% set badge = {color: 'success', text: 'dashboard.done'|trans({}, 'mass_mail')} %}
+            {% endif %}
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between gap-2">
+                    <div>
+                        <div><a href="{{ path('mass_mail_show', {id: mailing.id}) }}">{{ mailing.subject }}</a></div>
+                        <div class="text-secondary small">{{ mailing.date|date('d.m.Y', 'Europe/Berlin') }} · {{ 'dashboard.recipients'|trans({'%count%': mailing.recipients}, 'mass_mail') }}</div>
+                    </div>
+                    <div><twig:Core:Badge color="{{ badge.color }}">{{ badge.text }}</twig:Core:Badge></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="card-footer py-2"><a href="{{ path('mass_mail_new') }}">{{ 'dashboard.write'|trans({}, 'mass_mail') }}</a></div>
+    </div>
+</div>
