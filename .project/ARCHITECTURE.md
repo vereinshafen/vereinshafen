@@ -231,7 +231,7 @@ a command that cron calls every minute.
     module crashes the application), `vereinshafen:update` (schema step for the core and
     every installed module, assets; run by the `app` container at every start
     and by hand after an update on bare metal). The environment variable
-    `VEREINSHAFEN_SAFE_MODE=1` starts without any module.
+    `VEREINSHAFEN_SAFE_MODE=1` starts with the core modules only.
   - `vereinshafen:update` runs the core step under the lock of `modules.json`,
     so two updates at the same time do not collide.
   - Schema step, `MigrationRunner::migrate(owner)`: runs the pending
