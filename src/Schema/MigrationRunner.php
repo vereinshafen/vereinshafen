@@ -14,8 +14,8 @@ use Doctrine\Migrations\Provider\SchemaDiffProvider;
 use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Vereinshafen\Core\Module\ModuleSourceInterface;
 use Vereinshafen\Core\Kernel;
+use Vereinshafen\Core\Module\ModuleSourceInterface;
 
 /** The schema step: runs the pending Doctrine Migrations of one owner. */
 #[Autoconfigure(public: true)]
