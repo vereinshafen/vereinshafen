@@ -40,8 +40,8 @@ final readonly class RecipientSelection
         }
         $ids = [];
         foreach ($value as $id) {
-            if (is_int($id) || (is_string($id) && ctype_digit($id))) {
-                $ids[] = (int) $id;
+            if (is_int($id)) {
+                $ids[] = $id;
             }
         }
 
