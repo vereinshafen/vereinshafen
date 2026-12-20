@@ -31,20 +31,38 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The statement starts with the latest year with bookings and all readable areas
+
+- Type: decision
+- Phase: phase 10
+- What: Without parameters the statement shows the latest year with readable bookings and every area the account may read; the year choice lists every year from the first to the last readable booking; areas are ticked (archived ones included and marked), and no readable area or a start after the end is an error at the field without a statement.
+- Why: An empty current year at the start of a year would show nothing useful.
+- Cost of change: low
+- Replaces: 2026-12-20 The statement starts with the current year and all readable areas
+
+## 2026-12-21 A chosen year ignores the dates of the statement form
+
+- Type: decision
+- Phase: phase 10
+- What: A chosen year in the "Zeitraum" select ignores from/to; from/to count only with "Eigener Zeitraum" or when no year is given.
+- Why: The form always sends the dates of the year shown, so they cannot tell an own period from a new year choice.
+- Cost of change: low
+- Replaces: 2026-12-20 Changed dates under a chosen year make an own period
+
+## 2026-12-20 The warning about uncategorised bookings links to the statement's booking list
+
+- Type: decision
+- Phase: phase 10
+- What: The warning links to the statement's list of bookings behind the two "Ohne Kategorie" lines, limited to the chosen period and areas, not to the booking list filter.
+- Why: The booking list filter takes no period.
+- Cost of change: low
+
 ## 2026-12-20 The statement is opened from the bookings page
 
 - Type: decision
 - Phase: phase 10
 - What: A button "Auswertung" on the bookings page opens the income surplus statement; there is no menu entry of its own.
 - Why: Finances are one menu entry by an earlier decision.
-- Cost of change: low
-
-## 2026-12-20 The statement starts with the current year and all readable areas
-
-- Type: decision
-- Phase: phase 10
-- What: Without parameters the statement shows the current calendar year and every area the account may read; the period is a year with bookings or an own from/to, areas are ticked (archived ones included and marked), and no area or a start after the end is an error at the field.
-- Why: It is the simplest default that matches the mockup.
 - Cost of change: low
 
 ## 2026-12-20 The statement drops areas the account may not read
