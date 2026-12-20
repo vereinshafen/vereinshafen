@@ -25,12 +25,14 @@ Unter dem Titel begrüßt dich die Übersicht („Moin …, das steht im … an.
 Darunter stehen oben Karten, darunter Kästen; nur die, für die du das Recht
 hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht nichts an.“
 
-- Die Karte **Mitglieder** nennt die Zahl der Mitglieder, wie viele davon aktiv
-  sind und wie viele keine E-Mail-Adresse haben. „Zur Mitgliederliste“ öffnet
-  die Liste. Sie erscheint mit dem Recht „Mitglieder ansehen“. Fehlt
-  Mitgliedern ein Pflichtwert, steht eine Warnzeile mit der Zahl dabei; ein
-  Klick zeigt genau diese Mitglieder. Alle Zahlen außer „aktiv“ zählen
-  Ausgetretene mit.
+- Die Karte **Mitglieder** nennt die Zahl der Mitglieder, die nicht
+  ausgetreten sind, und wie viele davon keine E-Mail-Adresse haben.
+  „Zur Mitgliederliste“ öffnet die Liste. Sie erscheint mit dem Recht
+  „Mitglieder ansehen“. Fehlt Mitgliedern ein Pflichtwert, steht eine
+  Warnzeile mit der Zahl dabei; ein Klick zeigt genau diese Mitglieder.
+  Ausgetretene zählt die Karte nirgends mit. Die Zeile unter dem Titel der
+  Mitgliederliste nennt deshalb eine höhere Zahl: Sie zählt auch die
+  Ausgetretenen.
 - Der Kasten **Letzte Serienmails** zeigt die drei neuesten Serienmails
   (Entwürfe nicht) mit Betreff, Datum, Zahl der
   Empfänger (ohne die ohne Adresse) und einer Marke: „Gesendet“, „Wird
@@ -200,9 +202,12 @@ dessen Wert, steht über der Liste eine gelbe Meldung, etwa „2 Mitgliedern
 fehlt ein Pflichtwert“, mit dem Link „Anzeigen“. Die betroffenen Mitglieder
 tragen in der Liste die Marke „Pflichtwert fehlt“. Dieselbe Auswahl bietet
 „Pflichtangaben“ neben Status und Rang; „Alle Angaben“ hebt sie auf.
-Ausgetretene zählen mit: Meldung und Marken verschwinden erst, wenn auch bei
-ihnen nichts mehr fehlt oder das Feld nicht mehr Pflicht ist; die Auswahl
-bleibt, solange es ein solches Pflichtfeld gibt.
+Ausgetretene bleiben außen vor: Meldung, Marke und die Auswahl
+„Pflichtangaben“ betreffen nur Mitglieder, die nicht ausgetreten sind. Wer
+„Ausgetreten“ und „Pflichtangaben“ zusammen wählt, findet niemanden. Meldung
+und Marken verschwinden, wenn bei den anderen nichts mehr fehlt oder das Feld
+nicht mehr Pflicht ist; die Auswahl bleibt, solange es ein solches Pflichtfeld
+gibt.
 
 ### Exportieren
 
