@@ -34,7 +34,7 @@ final class CategoryType extends AbstractType
                 'class' => TaxSphere::class,
                 'placeholder' => 'sphere.choose',
                 'choice_label' => static fn(TaxSphere $sphere): string => 'sphere.kinds.' . $sphere->value,
-                'constraints' => [new Assert\NotBlank(message: 'sphere.missing')],
+                'constraints' => [new Assert\NotBlank()],
             ]);
         }
     }
