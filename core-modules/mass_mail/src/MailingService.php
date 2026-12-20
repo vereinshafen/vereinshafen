@@ -137,7 +137,21 @@ final class MailingService
      */
     public function stop(int $id): bool
     {
-        return $this->entityManager->getConnection()->transactional(function () use ($id): bool {
+        // Read before the transaction: a select inside it opens the snapshot of MariaDB (innodb_snapshot_isolation),
+        // and every row the sender commits afterwards makes the later statements fail with error 1020.
+        // The ids of a mailing that is being sent are all committed; those of a draft would not be.
+        $mailing = $this->entityManager->find(Mailing::class, $id);
+        if ($mailing === null || $mailing->getState() !== MailingState::Sending) {
+            return false;
+        }
+        /** @var list<array{mailMessageId: int}> $rows */
+        $rows = $this->entityManager->createQuery('SELECT r.mailMessageId FROM ' . Recipient::class . ' r WHERE r.mailing = :id AND r.state = :queued AND r.mailMessageId IS NOT NULL')
+            ->setParameter('id', $id)
+            ->setParameter('queued', RecipientState::Queued)
+            ->getArrayResult();
+        $mailIds = array_map(static fn(array $row): int => (int) $row['mailMessageId'], $rows);
+
+        return $this->entityManager->getConnection()->transactional(function () use ($id, $mailIds): bool {
             // This has to be the first statement: only one of two parallel stops changes the row.
             $changed = $this->entityManager->createQuery('UPDATE ' . Mailing::class . ' m SET m.state = :stopped, m.finishedAt = :now WHERE m.id = :id AND m.state = :sending')
                 ->setParameter('stopped', MailingState::Stopped)
@@ -148,12 +162,7 @@ final class MailingService
             if ($changed === 0) {
                 return false;
             }
-            /** @var list<array{mailMessageId: int}> $rows */
-            $rows = $this->entityManager->createQuery('SELECT r.mailMessageId FROM ' . Recipient::class . ' r WHERE r.mailing = :id AND r.state = :queued AND r.mailMessageId IS NOT NULL')
-                ->setParameter('id', $id)
-                ->setParameter('queued', RecipientState::Queued)
-                ->getArrayResult();
-            $this->mail->cancel(array_map(static fn(array $row): int => (int) $row['mailMessageId'], $rows));
+            $this->mail->cancel($mailIds);
             $this->entityManager->createQuery('UPDATE ' . Recipient::class . ' r SET r.state = :unsent, r.mailMessageId = NULL WHERE r.mailing = :id AND r.state = :queued AND r.mailMessageId IS NOT NULL AND NOT EXISTS (SELECT m.id FROM ' . MailMessage::class . ' m WHERE m.id = r.mailMessageId)')
                 ->setParameter('unsent', RecipientState::Unsent)
                 ->setParameter('id', $id)
