@@ -1,0 +1,39 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'year.title'|trans({}, 'finance') }}{% endblock %}
+{% block content %}
+{% if rows is empty %}
+<twig:Core:EmptyState :text="'year.empty'|trans({}, 'finance')" />
+{% else %}
+<twig:Core:Card title="{{ 'year.title'|trans({}, 'finance') }}">
+    <p class="text-secondary">{{ 'year.intro'|trans({}, 'finance') }}</p>
+    <table class="table table-vcenter table-mobile-md card-table">
+        <thead><tr>
+            <th>{{ 'year.year'|trans({}, 'finance') }}</th>
+            <th>{{ 'year.no_category'|trans({}, 'finance') }}</th>
+            <th>{{ 'year.no_receipt'|trans({}, 'finance') }}</th>
+            <th>{{ 'year.state'|trans({}, 'finance') }}</th>
+        </tr></thead>
+        <tbody>
+        {% for row in rows %}
+            <tr data-year="{{ row.year }}">
+                <td data-label="{{ 'year.year'|trans({}, 'finance') }}">{{ row.year }}</td>
+                <td data-label="{{ 'year.no_category'|trans({}, 'finance') }}">{{ row.no_category }}</td>
+                <td data-label="{{ 'year.no_receipt'|trans({}, 'finance') }}">{{ row.no_receipt }}</td>
+                <td data-label="{{ 'year.state'|trans({}, 'finance') }}">
+                {% if row.closed_at %}
+                    {{ 'year.closed_by'|trans({'%date%': row.closed_at|date('d.m.Y', 'Europe/Berlin'), '%name%': row.closed_by}, 'finance') }}
+                {% else %}
+                    {{ 'year.open'|trans({}, 'finance') }}
+                    <twig:Core:Button class="ms-2" variant="secondary" data-bs-toggle="modal" data-bs-target="#close-{{ row.year }}">{{ 'year.close'|trans({}, 'finance') }}</twig:Core:Button>
+                {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</twig:Core:Card>
+{% for row in rows %}{% if not row.closed_at %}
+<twig:Core:ConfirmDialog id="close-{{ row.year }}" :title="'year.close_title'|trans({'%year%': row.year}, 'finance')" :text="'year.close_text'|trans({'%year%': row.year}, 'finance')" :confirm="'year.close'|trans({}, 'finance')" :action="path('finance_year_close', {year: row.year})" :token="csrf_token('year-close-' ~ row.year)" />
+{% endif %}{% endfor %}
+{% endif %}
+{% endblock %}

@@ -21,6 +21,7 @@ use Vereinshafen\Finance\Category\Category;
 use Vereinshafen\Finance\Category\CategoryRepository;
 use Vereinshafen\Finance\FinanceAccess;
 use Vereinshafen\Finance\FinanceModule;
+use Vereinshafen\Finance\Year\YearClosing;
 
 final class BookingController extends AbstractController
 {
@@ -31,6 +32,8 @@ final class BookingController extends AbstractController
         private readonly AccountRepository $accounts,
         private readonly CategoryRepository $categories,
         private readonly TranslatorInterface $translator,
+        private readonly BookingPage $page,
+        private readonly YearClosing $years,
     ) {
     }
 
@@ -61,17 +64,7 @@ final class BookingController extends AbstractController
     #[IsGranted(FinanceModule::READ)]
     public function show(int $id): Response
     {
-        $booking = $this->find($id);
-        $amount = $booking->getAmountCents();
-        if ($booking->getKind() === BookingKind::AreaTransfer) {
-            $amount = max([0, ...array_map(static fn(BookingPart $part): int => $part->getAmountCents(), $booking->getParts())]);
-        }
-
-        return $this->render('@Finance/booking/show.html.twig', [
-            'booking' => $booking,
-            'amount' => $amount,
-            'may_edit' => $booking->getKind() !== BookingKind::AreaTransfer && $this->access->mayBook($booking),
-        ]);
+        return $this->render('@Finance/booking/show.html.twig', $this->page->parameters($this->find($id)));
     }
 
     #[Route('/bookings/{id}/edit', name: 'finance_booking_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
@@ -84,6 +77,11 @@ final class BookingController extends AbstractController
         }
         if (!$this->access->mayBook($booking)) {
             throw $this->createAccessDeniedException();
+        }
+        if ($this->years->isClosed($booking->getBookedOn())) {
+            $this->addFlash('danger', $this->translator->trans('booking.refused.year_closed', [], 'finance'));
+
+            return $this->redirectToRoute('finance_booking_show', ['id' => $id], Response::HTTP_SEE_OTHER);
         }
         $form = $this->createForm(BookingType::class, [
             'account' => $booking->getAccount(),
@@ -160,7 +158,7 @@ final class BookingController extends AbstractController
             return $change($input);
         } catch (BookingRefusedException $e) {
             $field = match ($e->reason) {
-                BookingRefusal::BeforeOpening => 'booked_on',
+                BookingRefusal::BeforeOpening, BookingRefusal::YearClosed => 'booked_on',
                 BookingRefusal::PairedFixed => $data['account']->getId() !== $booking?->getAccount()?->getId() ? 'account' : 'amount',
                 default => 'amount',
             };

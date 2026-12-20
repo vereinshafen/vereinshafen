@@ -11,6 +11,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Finance\FinanceAccess;
 use Vereinshafen\Finance\FinanceModule;
+use Vereinshafen\Finance\Year\YearClosing;
 
 final class TransferController extends AbstractController
 {
@@ -22,6 +23,7 @@ final class TransferController extends AbstractController
         private readonly BookingRepository $repository,
         private readonly FinanceAccess $access,
         private readonly TranslatorInterface $translator,
+        private readonly YearClosing $years,
     ) {
     }
 
@@ -31,12 +33,14 @@ final class TransferController extends AbstractController
         $booking = $this->entityManager->find(Booking::class, $id) ?? throw $this->createNotFoundException();
         $partner = $booking->getPartner();
         $partner = $partner !== null && $this->access->mayRead($partner) ? $partner : null;
-        $may = $this->access->mayBook($booking) && ($booking->getPartner() === null || $this->access->mayBook($booking->getPartner()));
+        $may = $this->access->mayBook($booking) && ($booking->getPartner() === null || $this->access->mayBook($booking->getPartner()))
+            && !$this->years->isClosed($booking->getBookedOn())
+            && ($booking->getPartner() === null || !$this->years->isClosed($booking->getPartner()->getBookedOn()));
         $candidates = [];
         if ($may && $booking->getPartner() === null) {
             $candidates = array_slice(array_values(array_filter(
                 $this->repository->transferCandidates($booking),
-                fn(Booking $candidate): bool => $this->access->mayRead($candidate) && $this->access->mayBook($candidate),
+                fn(Booking $candidate): bool => $this->access->mayRead($candidate) && $this->access->mayBook($candidate) && !$this->years->isClosed($candidate->getBookedOn()),
             )), 0, self::MAX_CANDIDATES);
         }
 

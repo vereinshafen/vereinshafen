@@ -20,6 +20,7 @@ final class SplitController extends AbstractController
         private readonly BookingService $bookings,
         private readonly FinanceAccess $access,
         private readonly TranslatorInterface $translator,
+        private readonly BookingPage $page,
     ) {
     }
 
@@ -51,11 +52,6 @@ final class SplitController extends AbstractController
             }
         }
 
-        return $this->render('@Finance/booking/show.html.twig', [
-            'booking' => $booking,
-            'amount' => $booking->getAmountCents(),
-            'may_edit' => true,
-            'split_form' => $form,
-        ], new Response(null, Response::HTTP_UNPROCESSABLE_ENTITY));
+        return $this->render('@Finance/booking/show.html.twig', $this->page->parameters($booking) + ['split_form' => $form], new Response(null, Response::HTTP_UNPROCESSABLE_ENTITY));
     }
 }
