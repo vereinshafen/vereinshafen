@@ -248,7 +248,7 @@ abstract class ModuleTestCase extends WebTestCase
     private static function folder(string $id): string
     {
         $projectDir = dirname(__DIR__, 2);
-        foreach (['/tests/Fixtures/modules/', '/core-modules/'] as $parent) {
+        foreach (['/tests/Fixtures/modules/', '/core-modules/', '/modules/'] as $parent) {
             if (is_dir($projectDir . $parent . $id)) {
                 return $projectDir . $parent . $id;
             }
