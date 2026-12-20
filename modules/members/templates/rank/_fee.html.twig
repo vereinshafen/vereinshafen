@@ -1,1 +1,1 @@
-{{ ('rank.kind.' ~ row.feeKind.value)|trans({}, 'members') }}, <twig:Core:Money :cents="row.feeCents" />, {{ ('rank.interval.' ~ row.feeInterval.value)|trans({}, 'members')|lower }}
+{{ ('rank.kind.' ~ row.feeKind.value)|trans({}, 'members') }}, <twig:Core:Money :cents="row.feeCents" /> {{ ('rank.interval.' ~ row.feeInterval.value)|trans({}, 'members')|lower }}

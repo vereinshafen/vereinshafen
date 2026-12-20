@@ -24,7 +24,7 @@ final class RankController extends AbstractController
     }
 
     #[Route('/ranks', name: 'members_rank_index', methods: ['GET'])]
-    #[IsGranted(MembersModule::READ)]
+    #[IsGranted(MembersModule::WRITE)]
     public function index(): Response
     {
         return $this->render('@Members/rank/index.html.twig');
