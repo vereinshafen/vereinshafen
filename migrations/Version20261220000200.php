@@ -16,11 +16,11 @@ final class Version20261220000200 extends AbstractOwnedMigration
     public function up(Schema $schema): void
     {
         $this->ensureTable($schema, 'core__mail_template', function ($table): void {
-            $this->ensureColumn($table, 'template_key', Types::STRING, ['length' => 190]);
+            $this->ensureColumn($table, '`key`', Types::STRING, ['length' => 190]);
             $this->ensureColumn($table, 'subject', Types::STRING, ['length' => 255]);
             $this->ensureColumn($table, 'body', Types::TEXT);
             if (!$table->getPrimaryKey()) {
-                $table->setPrimaryKey(['template_key']);
+                $table->setPrimaryKey(['`key`']);
             }
         });
     }

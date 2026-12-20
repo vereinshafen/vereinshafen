@@ -11,7 +11,7 @@ class EditedMailTemplate
 {
     public function __construct(
         #[ORM\Id]
-        #[ORM\Column(name: 'template_key', length: 190)]
+        #[ORM\Column(name: '`key`', length: 190)]
         private string $key,
         #[ORM\Column(length: 255)]
         private string $subject,
