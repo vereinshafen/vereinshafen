@@ -1,0 +1,201 @@
+<?php
+
+namespace Vereinshafen\Members\Member;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use LogicException;
+use Vereinshafen\Members\Field\CustomValue;
+use Vereinshafen\Members\Field\Field;
+use Vereinshafen\Members\Field\FieldValue;
+use Vereinshafen\Members\Rank\Rank;
+use Vereinshafen\Members\Status\Status;
+
+#[ORM\Entity]
+#[ORM\Table(name: 'members__member')]
+#[ORM\Index(name: 'idx_members__member_status', columns: ['status_id'])]
+#[ORM\Index(name: 'idx_members__member_rank', columns: ['rank_id'])]
+final class Member
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'integer')]
+    private ?int $id = null;
+
+    #[ORM\Column(name: 'first_name', length: 100)]
+    private string $firstName;
+
+    #[ORM\Column(name: 'last_name', length: 100)]
+    private string $lastName;
+
+    #[ORM\Column(name: 'nickname', length: 100, nullable: true)]
+    private ?string $nickname;
+
+    #[ORM\Column(name: 'street', length: 190, nullable: true)]
+    private ?string $street;
+
+    #[ORM\Column(name: 'postal_code', length: 20, nullable: true)]
+    private ?string $postalCode;
+
+    #[ORM\Column(name: 'city', length: 100, nullable: true)]
+    private ?string $city;
+
+    #[ORM\Column(name: 'country', length: 2, nullable: true)]
+    private ?string $country;
+
+    #[ORM\Column(name: 'email', length: 190, nullable: true)]
+    private ?string $email;
+
+    #[ORM\Column(name: 'joined_on', type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $joinedOn;
+
+    #[ORM\Column(name: 'left_on', type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $leftOn;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(name: 'status_id', nullable: true)]
+    private ?Status $status;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(name: 'rank_id', nullable: true)]
+    private ?Rank $rank;
+
+    /** @var Collection<int, FieldValue> by field id */
+    #[ORM\OneToMany(targetEntity: FieldValue::class, mappedBy: 'member', indexBy: 'field_id', cascade: ['persist'], orphanRemoval: true)]
+    private Collection $values;
+
+    public function __construct(MemberInput $input)
+    {
+        $this->values = new ArrayCollection();
+        $this->update($input);
+    }
+
+    public function update(MemberInput $input): void
+    {
+        $this->firstName = $input->firstName;
+        $this->lastName = $input->lastName;
+        $this->nickname = $input->nickname;
+        $this->street = $input->street;
+        $this->postalCode = $input->postalCode;
+        $this->city = $input->city;
+        $this->country = $input->country;
+        $this->email = $input->email;
+        $this->joinedOn = $input->joinedOn;
+        $this->leftOn = $input->leftOn;
+        $this->status = $input->status;
+        $this->rank = $input->rank;
+    }
+
+    /** null removes the value */
+    public function setValue(Field $field, ?string $stored): void
+    {
+        $key = self::keyOf($field);
+        $existing = $this->values->get($key) ?? null;
+        if ($stored === null) {
+            if ($existing !== null) {
+                $this->values->remove($key);
+            }
+
+            return;
+        }
+        if ($existing !== null) {
+            $existing->changeTo($stored);
+
+            return;
+        }
+        $this->values->set($key, new FieldValue($this, $field, $stored));
+    }
+
+    public function value(Field $field): CustomValue
+    {
+        $existing = $this->values->get(self::keyOf($field));
+
+        return new CustomValue($field->getType(), $field->getType()->decode($existing?->getValue()));
+    }
+
+    /** From the day after leftOn. */
+    public function hasLeft(): bool
+    {
+        return $this->leftOn !== null && $this->leftOn->format('Y-m-d') < self::today()->format('Y-m-d');
+    }
+
+    /** The calendar day in Europe/Berlin. */
+    public static function today(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('today', new DateTimeZone('Europe/Berlin'));
+    }
+
+    private static function keyOf(Field $field): int
+    {
+        return $field->getId() ?? throw new LogicException('The field is not saved yet.');
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getFirstName(): string
+    {
+        return $this->firstName;
+    }
+
+    public function getLastName(): string
+    {
+        return $this->lastName;
+    }
+
+    public function getNickname(): ?string
+    {
+        return $this->nickname;
+    }
+
+    public function getStreet(): ?string
+    {
+        return $this->street;
+    }
+
+    public function getPostalCode(): ?string
+    {
+        return $this->postalCode;
+    }
+
+    public function getCity(): ?string
+    {
+        return $this->city;
+    }
+
+    public function getCountry(): ?string
+    {
+        return $this->country;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function getJoinedOn(): ?DateTimeImmutable
+    {
+        return $this->joinedOn;
+    }
+
+    public function getLeftOn(): ?DateTimeImmutable
+    {
+        return $this->leftOn;
+    }
+
+    public function getStatus(): ?Status
+    {
+        return $this->status;
+    }
+
+    public function getRank(): ?Rank
+    {
+        return $this->rank;
+    }
+}
