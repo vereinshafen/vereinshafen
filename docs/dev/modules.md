@@ -184,7 +184,8 @@ um. Lege in einer Migration die neue an und kopiere die Daten in
 `postUp()`; lösche die alte erst in einer späteren Version.
 
 `vereinshafen:update` und das Einschalten führen die Migrationen aus, das
-Update auch die ausgeschalteter Module.
+Update auch die ausgeschalteter Module. Ein Modul, das nicht zur laufenden
+Version passt, überspringen beide.
 
 ## Menü
 

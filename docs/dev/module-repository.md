@@ -68,9 +68,11 @@ Request, auf Anfrage und einmal pro Woche: Sie wählt die neueste Version
 `vX.Y.Z` von Vereinshafen (gibt es noch keine, den Zweig `wcc/milestone-1`),
 checkt sie aus, legt das Modul nach `modules/example` und führt Tests auf
 PostgreSQL und MariaDB sowie PHP-CS-Fixer und PHPStan aus. Beim manuellen Start
-gibst du mit `app_ref` einen anderen Zweig oder Tag vor. Das GitHub-Konto kann den
+gibst du mit `app_ref` einen anderen Zweig oder Tag vor. GitHub kann den
 wöchentlichen Lauf nach 60 Tagen ohne Aktivität abschalten. Kopiere die Datei und
-ändere `modules/example` und `APP_REPOSITORY` für dein Modul.
+ersetze `modules/example` durch `modules/<id>` deines Moduls; `APP_REPOSITORY`
+bleibt, es nennt das Repository von Vereinshafen. In `release.yml` änderst du
+den Namen des Archivs, den Ordner `example/` und die Datei deiner Modulklasse.
 
 ## Release
 
@@ -87,7 +89,8 @@ weg. Git liest die Datei aus dem Stand des Tags; sie muss also schon darin
 stehen.
 
 Bringt dein Modul Bibliotheken mit (ein Ordner `vendor/`), reicht
-`git archive` nicht, denn das Image enthält weder Composer noch `unzip`.
+`git archive` allein nicht: Der Ordner muss ins Archiv, denn eine Installation
+hat kein Composer, das ihn anlegen könnte.
 Das Beispielmodul hat keine Bibliotheken, deshalb hat sein Workflow keinen
 Schritt dafür. Ergänze ihn so, auf dem Tag mit eingechecktem `composer.lock`:
 

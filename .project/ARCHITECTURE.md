@@ -107,8 +107,8 @@ a command that cron calls every minute.
     in every update, before the start check, not inside it, and a
     module that does not fit, states nothing or states an unreadable
     constraint is faulty with that reason and cannot be switched on
-    (MOD-15); the update switches a running one off and runs none of its
-    migrations. The application states its version in one place of its
+    (MOD-15); the update switches a running one off and runs the migrations
+    of no module that does not fit, switched on or off. The application states its version in one place of its
     own, `Vereinshafen\Core\Version::CURRENT`, `0.1.0-dev` until the
     release workflow sets the released one;
     the cache directory name uses it (E58). The
@@ -246,7 +246,7 @@ a command that cron calls every minute.
     when a module crashes the application; the module commands work on
     `modules.json` and the module folders, and read the manifest of a core
     module only while it is not stored yet), `vereinshafen:update` (schema step for the core and
-    every installed module, assets; run by the `app` container at every start
+    every installed module that fits, assets; run by the `app` container at every start
     and by hand after an update on bare metal). The environment variable
     `VEREINSHAFEN_SAFE_MODE=1` starts with the core modules only.
   - `vereinshafen:update` runs the core step under the lock of `modules.json`,
