@@ -1,0 +1,6 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'rank.title'|trans({}, 'members') }}{% endblock %}
+{% block actions %}{% if is_granted('members.write') %}<twig:Core:Button href="{{ path('members_rank_new') }}" icon="plus">{{ 'rank.new'|trans({}, 'members') }}</twig:Core:Button>{% endif %}{% endblock %}
+{% block content %}
+<twig:Core:DataList list="members.ranks" />
+{% endblock %}
