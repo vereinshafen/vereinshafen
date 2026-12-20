@@ -38,9 +38,9 @@ final readonly class MailingTracker
         $this->finishMailings();
         if ($changed > 0 && $recipientState !== RecipientState::Queued) {
             // A result after the mailing has ended moves its end.
-            $this->entities->createQuery('UPDATE ' . Mailing::class . ' m SET m.finishedAt = :now WHERE m.state = :done AND m.id IN (SELECT IDENTITY(r.mailing) FROM ' . Recipient::class . ' r WHERE r.mailMessageId = :id)')
+            $this->entities->createQuery('UPDATE ' . Mailing::class . ' m SET m.finishedAt = :now WHERE m.state IN (:ended) AND m.id IN (SELECT IDENTITY(r.mailing) FROM ' . Recipient::class . ' r WHERE r.mailMessageId = :id)')
                 ->setParameter('now', new DateTimeImmutable('now', new DateTimeZone('UTC')), Types::DATETIME_IMMUTABLE)
-                ->setParameter('done', MailingState::Done)
+                ->setParameter('ended', [MailingState::Done, MailingState::Stopped])
                 ->setParameter('id', $mailMessageId)
                 ->execute();
         }
@@ -121,9 +121,9 @@ final readonly class MailingTracker
      */
     private function touchDone(string $condition, array $parameters, array $types = []): void
     {
-        $query = $this->entities->createQuery('UPDATE ' . Mailing::class . ' g SET g.finishedAt = :now WHERE g.state = :done AND EXISTS (SELECT r.id FROM ' . Recipient::class . ' r WHERE r.mailing = g AND ' . $condition . ')')
+        $query = $this->entities->createQuery('UPDATE ' . Mailing::class . ' g SET g.finishedAt = :now WHERE g.state IN (:ended) AND EXISTS (SELECT r.id FROM ' . Recipient::class . ' r WHERE r.mailing = g AND ' . $condition . ')')
             ->setParameter('now', new DateTimeImmutable('now', new DateTimeZone('UTC')), Types::DATETIME_IMMUTABLE)
-            ->setParameter('done', MailingState::Done);
+            ->setParameter('ended', [MailingState::Done, MailingState::Stopped]);
         foreach ($parameters as $name => $value) {
             $query->setParameter($name, $value, $types[$name] ?? null);
         }
