@@ -23,3 +23,4 @@ mail.invalid: Das ist keine gültige E-Mail-Adresse.
 mail.link: Notizen per Mail senden
 about.title: Beispielmodul
 about.text: Das Beispielmodul zeigt, wie ein Modul von Vereinshafen aufgebaut ist. Diese Seite ist ohne Anmeldung sichtbar und zeigt keine Daten.
+remark.label: Bemerkung
