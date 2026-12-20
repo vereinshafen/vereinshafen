@@ -1,0 +1,9 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Testnotes\:
+        resource: '../src/'
+        exclude:
+            - '../src/{TestnotesBundle,TestnotesModule,Note}.php'
