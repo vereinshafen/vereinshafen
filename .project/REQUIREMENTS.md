@@ -149,6 +149,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - FIN-15 In the browser an account is created and a booking is entered, split and given a receipt (goal 1) [e2e]
 - FIN-16 The dashboard shows the balances of all accounts with kind and area and the sum of all accounts; each account leads to its bookings (goal 1) [unit]
 - FIN-17 The dashboard shows one card with the number of bookings without a category and one with the number of bookings without a receipt, each leading to its list (goal 1) [unit]
+- FIN-18 A category can be set to need no receipts and a single booking can be marked as needing no receipt; such bookings do not count as without a receipt in the lists, on the dashboard card and on the closing page (goal 1) [unit]
 
 ### Import of account exports (`IMP`)
 
@@ -331,6 +332,7 @@ until a milestone takes it in.
 | FIN-15 | 08 | x |
 | FIN-16 | 07 | x |
 | FIN-17 | 08 | x |
+| FIN-18 | F3 | |
 | IMP-01 | 09 | x |
 | IMP-02 | 09 | x |
 | IMP-03 | 09 | x |

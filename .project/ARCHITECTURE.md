@@ -863,13 +863,16 @@ where no command line exists.
       identifier NULL (IBAN or PayPal address), opening_balance_cents,
       opening_date, archived_at)`
     - `finance__category(id, name, kind income | expense, sphere NULL,
-      position, archived_at)`; `sphere` is one of `ideal`, `asset`,
+      no_receipts, position, archived_at)`; bookings whose parts all lie
+      in categories with `no_receipts` do not count as without receipt
+      (FIN-18); `sphere` is one of `ideal`, `asset`,
       `purpose`, `commercial` and only used when the setting
       `finance.spheres` is on.
     - `finance__booking(id, account_id NULL, kind regular | transfer |
       area_transfer, booked_on, value_on NULL, amount_cents, counterparty,
       counterparty_account, purpose, external_id NULL, intake_id NULL,
-      transfer_partner_id NULL, created_at)` with a unique key on
+      transfer_partner_id NULL, no_receipt, created_at)`; `no_receipt`
+      marks a single booking that needs no receipt (FIN-18); with a unique key on
       `(account_id, external_id)` and one on `transfer_partner_id`.
     - `finance__booking_part(id, booking_id, area_id, category_id NULL,
       amount_cents, note)`. Every booking has at least one part and the

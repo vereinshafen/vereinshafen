@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 Bookings that need no receipt do not count as without receipt
+
+- Type: change
+- Phase: feedback
+- What: A category has a switch "needs no receipts" and a single booking a mark "no receipt needed"; a booking with the mark, or whose parts all lie in such categories, does not count as without receipt; "Mitgliedsbeiträge" comes with the switch set, also in existing installations; the mark is logged like any change of a booking and is read-only in a closed year; attaching a receipt stays possible (FIN-18, Q15, built in phase F3).
+- Why: User: membership fees never have a receipt; "Es gibt Kategorien, die keine Belege benötigen, aber für Buchungen in anderen Kategorien kann ich auch sagen, dass ein Beleg nicht notwendig ist", and on the details "Die Annahmen passen für mich".
+- Cost of change: low
+
 ## 2026-12-20 The statement starts with the latest year with bookings and all readable areas
 
 - Type: decision
@@ -341,7 +349,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 08
-- What: Every regular booking, income included, counts as without receipt until it has one, and as without category as soon as one part has none; transfers never count, and closed years stay in the numbers.
+- What: Every regular booking, income included, counts as without receipt until it has one, unless FIN-18 exempts it, and as without category as soon as one part has none; transfers never count, and closed years stay in the numbers.
 - Why: The dashboard and the lists must agree, with one rule that is easy to explain.
 - Cost of change: low
 
