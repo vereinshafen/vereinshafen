@@ -37,6 +37,46 @@ final class MemberRepository
         return array_map(static fn(Member $member): string => $member->getFirstName() . ' ' . $member->getLastName(), $members);
     }
 
+    /** Another member has the same first and last name, without case; the query narrows, PHP decides. */
+    public function hasNamesake(Member $member): bool
+    {
+        $first = mb_strtolower($member->getFirstName());
+        $last = mb_strtolower($member->getLastName());
+        /** @var list<Member> $others */
+        $others = $this->entityManager->createQuery('SELECT m FROM ' . Member::class . ' m WHERE m.id <> :id AND LOWER(m.firstName) = :first AND LOWER(m.lastName) = :last')
+            ->setParameter('id', $member->getId())
+            ->setParameter('first', $first)
+            ->setParameter('last', $last)
+            ->getResult();
+
+        foreach ($others as $other) {
+            if (mb_strtolower($other->getFirstName()) === $first && mb_strtolower($other->getLastName()) === $last) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<string> "first last" of the other members with this address, without case; the query narrows, PHP decides */
+    public function othersWithAddress(Member $member): array
+    {
+        $email = mb_strtolower(trim((string) $member->getEmail()));
+        if ($email === '') {
+            return [];
+        }
+        /** @var list<Member> $others */
+        $others = $this->entityManager->createQuery('SELECT m FROM ' . Member::class . ' m WHERE m.id <> :id AND LOWER(m.email) = :email ORDER BY m.id')
+            ->setParameter('id', $member->getId())
+            ->setParameter('email', $email)
+            ->getResult();
+
+        return array_values(array_map(
+            static fn(Member $other): string => $other->getFirstName() . ' ' . $other->getLastName(),
+            array_filter($others, static fn(Member $other): bool => mb_strtolower(trim((string) $other->getEmail())) === $email),
+        ));
+    }
+
     /**
      * Status, rank and the custom values are loaded with the members, in one query, the periods in a second.
      *

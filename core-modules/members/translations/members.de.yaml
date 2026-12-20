@@ -91,6 +91,8 @@ member.edit_button: Bearbeiten
 member.save: Speichern
 member.cancel: Abbrechen
 member.saved: Das Mitglied wurde gespeichert.
+member.hint.same_name: Ein anderes Mitglied heißt auch %name%.
+member.hint.same_email: 'Dieselbe E-Mail-Adresse hat auch: %names%'
 member.deleted: Das Mitglied wurde gelöscht.
 member.delete: Mitglied löschen
 member.delete_title: Mitglied löschen?
