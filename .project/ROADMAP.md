@@ -86,7 +86,8 @@
       3. It works where the web directory cannot be changed, and files
          outside the public folder cannot be fetched.
 - [ ] 20 Shared hosting: update, background work and emergencies.
-      Requirements: HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09.
+      Requirements: HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09,
+      HOST-13, HOST-14.
       Depends on: 19.
       Success criteria:
       1. After uploading the files of a new version, the update runs in
@@ -95,6 +96,8 @@
       3. A file puts the installation into maintenance, switches a module
          off and lets the administrator password be set anew.
       4. A copied module is switched on in the interface and works.
+      5. A backup is made and downloaded in the browser, and a fresh
+         installation is restored from it in the browser.
 - [ ] 11 Backup, release and finish. Requirements: OPS-05, OPS-06, REL-02,
       UI-02, UI-04, HOST-11. Depends on: 10, 06, 17, 18, 20.
       Success criteria:

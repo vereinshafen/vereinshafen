@@ -31,6 +31,22 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The draft for login, self-service and shared hosting fits
+
+- Type: approval
+- Phase: change
+- What: The user accepted the draft of the change: the requirements IAM-01, IAM-03 to IAM-10, ROLE-06 to ROLE-08, MEM-15, MEM-16, SELF-01 to SELF-04, HOST-01 to HOST-11, HOST-13, HOST-14 and DOC-07 with their test levels, the phases 16 to 20 before phase 11, and the listed assumptions.
+- Why: User: "Passt so".
+- Cost of change: high
+
+## 2026-12-20 Backup and restore in the browser on shared hosting
+
+- Type: decision
+- Phase: change
+- What: A backup is made in the browser as the same archive the server command writes, in small steps that continue (as the browser update), kept in the data directory outside the web directory and downloaded only with the right for it or fetched by file access (HOST-13); it is restored only into a fresh installation, offered by the installation in the browser, from an archive put into a folder by file access or, if small, uploaded (HOST-14). Not built: backups by schedule and restoring over a running installation.
+- Why: User: "Ja, so bauen", on this proposal; a server command does not exist on shared hosting, and the common archive is the way to move between shared hosting and Docker. Rejected: pointing to the hoster's backup only.
+- Cost of change: medium
+
 ## 2026-12-20 The hints without members who have left are proven by the existing tests
 
 - Type: decision
@@ -103,8 +119,8 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: change
-- What: Not confirmed by the user yet: everything marked "Assumed" in `decisions/member-login.md` (among it: invitation valid 7 days, confirmation link 24 hours, password of at least 12 characters, no "my data" page while "edit own data" is off, the member does not see the log, role grants are not in the log, revoking follows the selection of granting, "all roles" includes later roles, rights without areas hold completely in a role granted for one area); a page only the administrator reached so far takes the right of the task or module it belongs to; on shared hosting a module is still copied by file access, the supported web server is Apache, and the backup stays a server command until the user decides on a backup in the browser.
-- Why: The simplest reading of what the user decided; shown to the user with the draft.
+- What: Shown to the user with the draft on 2026-12-20 and accepted ("Passt so"): everything marked "Assumed" in `decisions/member-login.md` (among it: invitation valid 7 days, confirmation link 24 hours, password of at least 12 characters, no "my data" page while "edit own data" is off, the member does not see the log, role grants are not in the log, revoking follows the selection of granting, "all roles" includes later roles, rights without areas hold completely in a role granted for one area); a page only the administrator reached so far takes the right of the task or module it belongs to; on shared hosting a module is still copied by file access, and the supported web server is Apache.
+- Why: The simplest reading of what the user decided; the user was asked whether the draft with these assumptions fits.
 - Cost of change: low
 
 ## 2026-12-20 Members who have left are left out of the hints and the card

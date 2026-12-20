@@ -37,7 +37,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - ROLE-05 An action is refused when the account lacks the right for the area concerned (goal 1) [unit]
 - ROLE-06 Roles are granted to and revoked from a member on the member's page, everywhere or for one area; an area is asked only when the role holds a right that knows areas (goal 1) [unit]
 - ROLE-07 A role with the right "grant roles" names the roles its holders may grant, or all roles; a holder grants and revokes only these, and who holds it for one area only for that area (goal 1) [unit]
-- ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, switching modules and the switches "member login" and "edit own data"; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password and the server commands (goal 1) [unit]
+- ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, making a backup in the browser, switching modules and the switches "member login" and "edit own data"; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password and the server commands (goal 1) [unit]
 
 ### Member login (`IAM`)
 
@@ -189,6 +189,8 @@ web directory not changeable.
 - HOST-08 Emergencies need file access only: a file switches the maintenance mode on, switches a module off, and lets the administrator password be set anew (goal 4) [unit]
 - HOST-09 A module copied into the modules directory is switched on in the interface and works, its assets included, without a command (goal 4) [unit]
 - HOST-10 The installation works on a web space whose web directory cannot point to a subfolder, and no file outside the public folder can be fetched there (goal 4) [e2e]
+- HOST-13 A backup is made in the browser: the same archive the server command writes (OPS-05), created in steps that continue after an interruption, kept outside the web directory and downloaded only with the right for it (goal 4) [unit]
+- HOST-14 In the environment without a command line the installation in the browser restores a backup into a fresh installation, from an archive put there by file access or uploaded, and shows the same data and files (goal 4) [e2e]
 - HOST-11 On the user's Hetzner Webhosting the installation, a mail and an update work (goal 4) [manual]
 
 ### Build and release (`REL`)
@@ -207,7 +209,7 @@ far, and belong to no single phase.
 - DOC-04 The documentation builds without warnings and every link in it resolves (goal 3) [unit]
 - DOC-05 The guides can be followed without asking: installation, backup and restore, and the way from the exports to the statement (goal 1) [manual]
 - DOC-06 The developer handbook describes how a module in a repository of its own is tested, released and installed and how it states the versions it fits (goal 3) [unit]
-- DOC-07 The operation guide describes installation, update, background work and emergencies on shared hosting without a command line (goal 4) [unit]
+- DOC-07 The operation guide describes installation, update, background work, backup and restore, and emergencies on shared hosting without a command line (goal 4) [unit]
 
 ## Later
 
@@ -373,6 +375,8 @@ until a milestone takes it in.
 | HOST-07 | 20 | |
 | HOST-08 | 20 | |
 | HOST-09 | 20 | |
+| HOST-13 | 20 | |
+| HOST-14 | 20 | |
 | OPS-05 | 11 | |
 | OPS-06 | 11 | |
 | REL-02 | 11 | |
