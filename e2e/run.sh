@@ -55,14 +55,12 @@ run_specs() {
 }
 
 # The way an operator adds a module: its folder is copied into the modules directory of the running
-# container. The copy gets a stylesheet, which the example module does not bring; MOD_01 looks for its
-# rule (EXAMPLE_STYLE in e2e/support/modules.ts). The source path stays relative, because
+# container. The module brings its own stylesheet; MOD_01 looks for its rule (EXAMPLE_STYLE in
+# e2e/support/modules.ts). The source path stays relative, because
 # MSYS_NO_PATHCONV keeps Git Bash on Windows from rewriting any path.
 copy_example_module() {
   copy=$(mktemp -d e2e/module.XXXXXX) &&
     cp -R modules/example "$copy/example" &&
-    mkdir -p "$copy/example/assets" &&
-    printf 'body { scroll-margin-top: 7px; }\n' > "$copy/example/assets/styles.css" &&
     chmod -R a+rX "$copy/example" &&
     MSYS_NO_PATHCONV=1 $base cp "$copy/example" app:/app/var/data/modules/example
   copied=$?

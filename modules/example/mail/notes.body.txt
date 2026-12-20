@@ -1,0 +1,3 @@
+Hier sind die Beispielnotizen ({{count}}):
+
+{{notes}}
