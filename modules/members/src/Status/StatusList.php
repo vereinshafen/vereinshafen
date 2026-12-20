@@ -26,7 +26,7 @@ final class StatusList implements ListProviderInterface
 
     public function access(): string
     {
-        return MembersModule::READ;
+        return MembersModule::WRITE;
     }
 
     public function definition(): ListDefinition

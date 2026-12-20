@@ -24,7 +24,7 @@ final class StatusController extends AbstractController
     }
 
     #[Route('/statuses', name: 'members_status_index', methods: ['GET'])]
-    #[IsGranted(MembersModule::READ)]
+    #[IsGranted(MembersModule::WRITE)]
     public function index(): Response
     {
         return $this->render('@Members/status/index.html.twig');
