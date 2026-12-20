@@ -38,7 +38,6 @@ compose.who_selection: Auswahl nach Status und Rang
 compose.status: Status
 compose.rank: Rang
 compose.preview: Vorschau der Empfänger
-compose.preview_hint: Passt sich an, sobald du die Auswahl änderst.
 compose.count: Empfänger, jede Person bekommt die Mail genau einmal
 compose.show_all: Alle anzeigen
 compose.without_address: Diese Mitglieder der Auswahl haben keine E-Mail-Adresse und bekommen die Mail nicht
