@@ -59,7 +59,7 @@ final class AreaTransferTest extends FinanceTestCase
     private function transfer(string $from, string $to, string $amount): Crawler
     {
         return $this->save('/finance/area-transfers/new', [
-            'booked_on' => '2025-03-01',
+            'booked_on' => '01.03.2025',
             'from' => (string) self::area($from)->getId(),
             'to' => (string) self::area($to)->getId(),
             'amount' => $amount,
