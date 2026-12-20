@@ -11,6 +11,13 @@
     <twig:Core:FormRow :field="form.password" :help="('mail.settings.password_' ~ password)|trans({}, 'core')" />
     <twig:Core:FormRow :field="form.from_address" />
     <twig:Core:FormRow :field="form.from_name" />
+    <div class="mb-3">
+        <label class="form-check form-switch">{{ form_widget(form.verify_certificate, {attr: {class: 'form-check-input'}}) }}<span class="form-check-label">{{ 'mail.settings.verify_certificate'|trans({}, 'core') }}</span></label>
+        <div class="form-hint">{{ 'mail.settings.verify_certificate_help'|trans({}, 'core') }}</div>
+    </div>
+    <twig:Core:FormRow :field="form.limit_count" :help="'mail.settings.limit_help'|trans({}, 'core')" />
+    <twig:Core:FormRow :field="form.limit_period" />
+    <twig:Core:FormRow :field="form.keep_sent_days" :help="'mail.settings.keep_sent_days_help'|trans({}, 'core')" />
     {{ form_rest(form) }}
     <div class="form-footer">
         <twig:Core:Button type="submit">{{ 'mail.settings.submit'|trans({}, 'core') }}</twig:Core:Button>

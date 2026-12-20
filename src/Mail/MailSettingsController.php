@@ -43,12 +43,14 @@ final class MailSettingsController extends AbstractController
         $form = $this->createForm(MailSettingsType::class, $this->formData());
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{host: string, port: int, encryption: MailEncryption, user: string, password: string, from_address: string, from_name: string} $data */
+            /** @var array{host: string, port: int, encryption: MailEncryption, user: string, password: string, from_address: string, from_name: string, verify_certificate: bool, limit_count: int|null, limit_period: MailLimitPeriod, keep_sent_days: int|null} $data */
             $data = $form->getData();
             $this->store->save(
-                new MailSettings($data['host'], $data['port'], $data['encryption'], $data['user'], $data['password'], $data['from_address'], $data['from_name']),
+                new MailSettings($data['host'], $data['port'], $data['encryption'], $data['user'], $data['password'], $data['from_address'], $data['from_name'], $data['verify_certificate']),
                 $data['password'] === ''
             );
+            $this->store->saveLimit($data['limit_count'] === null ? null : new MailLimit($data['limit_count'], $data['limit_period']));
+            $this->store->saveKeepSentDays($data['keep_sent_days']);
             $this->addFlash('success', $this->translator->trans('mail.settings.saved', [], 'core'));
 
             return $this->redirectToRoute('core_mail_settings', [], Response::HTTP_SEE_OTHER);
@@ -106,11 +108,13 @@ final class MailSettingsController extends AbstractController
     private function formData(): array
     {
         $stored = $this->store->loadWithoutPassword();
+        $limit = $this->store->limit();
+        $rest = ['limit_count' => $limit?->count, 'limit_period' => $limit->period ?? MailLimitPeriod::Hour, 'keep_sent_days' => $this->store->keepSentDays()];
         if ($stored === null) {
-            return ['host' => '', 'port' => MailSettingsType::DEFAULT_PORT, 'encryption' => MailEncryption::StartTls, 'user' => '', 'password' => '', 'from_address' => '', 'from_name' => $this->clubName()];
+            return ['host' => '', 'port' => MailSettingsType::DEFAULT_PORT, 'encryption' => MailEncryption::StartTls, 'user' => '', 'password' => '', 'from_address' => '', 'from_name' => $this->clubName(), 'verify_certificate' => true] + $rest;
         }
 
-        return ['host' => $stored->host, 'port' => $stored->port, 'encryption' => $stored->encryption, 'user' => $stored->user, 'password' => '', 'from_address' => $stored->fromAddress, 'from_name' => $stored->fromName];
+        return ['host' => $stored->host, 'port' => $stored->port, 'encryption' => $stored->encryption, 'user' => $stored->user, 'password' => '', 'from_address' => $stored->fromAddress, 'from_name' => $stored->fromName, 'verify_certificate' => $stored->verifyCertificate] + $rest;
     }
 
     /** @return FormInterface<array<string, mixed>> */
