@@ -31,6 +31,22 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Only registered modules get their classes loaded
+
+- Type: decision
+- Phase: phase 03
+- What: The class loaders cover the folders of modules that are registered in modules.json, the running ones first; a folder that merely lies there supplies no class.
+- Why: A copied example module with a new package name but the old namespace would otherwise replace the classes of a running module without any check.
+- Cost of change: Low: one method of the kernel.
+
+## 2026-12-20 Unreadable files never stop the update
+
+- Type: decision
+- Phase: phase 03
+- What: A module folder with an unreadable file makes a registered module faulty and a new one rejected, each with the reason; vereinshafen:update goes on.
+- Why: The update runs at every container start, so one bad copy must not keep the application down.
+- Cost of change: Low: one place in the updater.
+
 ## 2026-12-20 The module page recognises changed folders by a fingerprint
 
 - Type: decision
