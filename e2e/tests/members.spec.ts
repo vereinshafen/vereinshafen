@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { STEP_TIMEOUT, ensureAdmin, login } from '../support/admin';
 import { createMember, createTextField, expectMembersMenuEntry, memberRow, searchUntilGone } from '../support/members';
-import { openModuleSwitch, switchOn } from '../support/modules';
+import { ensureSwitchedOn } from '../support/modules';
 
 const FIELD = 'Bootsname';
 const VALUE = 'Seeschwalbe';
@@ -13,7 +13,7 @@ test('MEM_08', async ({ page }) => {
   await ensureAdmin(page);
   await login(page);
 
-  await switchOn(page, 'members', await openModuleSwitch(page, 'members'));
+  await ensureSwitchedOn(page, 'members');
   await expectMembersMenuEntry(page);
 
   await createTextField(page, FIELD);

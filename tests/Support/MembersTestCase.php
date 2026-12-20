@@ -17,8 +17,9 @@ use Vereinshafen\Members\Rank\Rank;
 use Vereinshafen\Members\Status\Status;
 
 /**
- * Base of the tests of the module "members": it is installed and migrated,
- * and the administrator is logged in with $this->client.
+ * Base of the tests of the module "members" and of those that use it: the
+ * modules() are installed and migrated, and the administrator is logged in
+ * with $this->client.
  *
  * The store...() helpers write through the entities, not the services. They
  * take entities from before a request too; read changes with self::stored().
@@ -32,10 +33,18 @@ abstract class MembersTestCase extends ModuleTestCase
     {
         parent::setUp();
 
-        self::install(on: ['members']);
+        self::install(on: static::modules());
         $this->client = self::createClient();
-        self::service(MigrationRunner::class)->migrate('members');
+        foreach (static::modules() as $id) {
+            self::service(MigrationRunner::class)->migrate($id);
+        }
         AdminFixture::logIn($this->client);
+    }
+
+    /** @return list<string> the modules that run, a required one before those that require it */
+    protected static function modules(): array
+    {
+        return ['members'];
     }
 
     /**
@@ -195,7 +204,7 @@ abstract class MembersTestCase extends ModuleTestCase
      *
      * @return T
      */
-    private static function store(object $entity): object
+    protected static function store(object $entity): object
     {
         $entityManager = self::service(EntityManagerInterface::class);
         $entityManager->persist($entity);
