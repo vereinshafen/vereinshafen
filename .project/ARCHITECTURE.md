@@ -417,10 +417,16 @@ a command that cron calls every minute.
 - Interface:
   - `FileStorage`: `store(string $owner, UploadedFile|string $source):
     StoredFile` (`id`, `owner`, `originalName`, `mimeType`, `size`,
-    `sha256`), `open(int $id): stream`, `delete(int $id)`; table
-    `core__file`; content under `<data dir>/files/<owner>/`. The storage
-    never serves a file itself; the owning module delivers it after its
-    own rights check.
+    `sha256`; a string is the path of a file, which is copied),
+    `get(int $id): ?StoredFile`, `open(int $id): stream`, which throws
+    `FileUnavailableException` when the content is missing or has another
+    size, and `delete(int $id)`, which is called after the commit that
+    removed the references and refuses inside a transaction. Table
+    `core__file(id, owner, original_name, stored_name, mime_type, size,
+    sha256, created_at)`; content under `<data dir>/files/<owner>/` with
+    random names; the type comes from the content, never from the client.
+    The storage never serves a file itself; the owning module delivers it
+    after its own rights check with `FileDownload`, always as a download.
   - `vereinshafen:backup:create [--output=<path>]` writes one `.tar.gz`
     with `manifest.json` (format version, application version, module
     versions, database platform), the database content and the data
