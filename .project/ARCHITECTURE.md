@@ -895,7 +895,10 @@ where no command line exists.
     `unmarkTransfer(bookingId)`,
     `createAreaTransfer(date, fromAreaId, toAreaId, cents, purpose)`,
     `attachReceipt(int $bookingId, UploadedFile $file): Receipt`,
-    `removeReceipt(int $bookingId, int $receiptId)`. Every write, also
+    `removeReceipt(int $bookingId, int $receiptId)`,
+    `markNoReceipt(int $bookingId, bool $noReceipt)` (FIN-18; refused
+    with `BookingRefusal::NotRegular` for transfers and area transfers).
+    Every write, also
     `BookingIntake::commit`, keeps this order before any other SELECT:
     guard row shared, lock on its bookings, locking check of the closed
     years of all days involved (`YearLock`); closing a year takes the
