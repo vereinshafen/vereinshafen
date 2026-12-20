@@ -1,6 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ member.firstName }} {{ member.lastName }}{% endblock %}
-{% block actions %}{{ slot('members.member.actions', {member: member}) }}{% endblock %}
+{% block actions %}{% if is_granted('members.write') %}<twig:Core:Button href="{{ path('members_edit', {id: member.id}) }}">{{ 'member.edit_button'|trans({}, 'members') }}</twig:Core:Button>{% endif %}{{ slot('members.member.actions', {member: member}) }}{% endblock %}
 {% block content %}
 <div class="d-grid gap-4">
     <twig:Core:Card title="{{ 'member.person'|trans({}, 'members') }}">

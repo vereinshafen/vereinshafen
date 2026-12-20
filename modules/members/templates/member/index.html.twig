@@ -1,6 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'member.title'|trans({}, 'members') }}{% endblock %}
-{% block actions %}{{ slot('members.list.actions', {}) }}{% endblock %}
+{% block actions %}{% if is_granted('members.write') %}<twig:Core:Button href="{{ path('members_new') }}" icon="plus">{{ 'member.new'|trans({}, 'members') }}</twig:Core:Button>{% endif %}{{ slot('members.list.actions', {}) }}{% endblock %}
 {% block content %}
 <p class="text-secondary">{{ 'member.counts'|trans({'%count%': counts.total, '%left%': counts.left}, 'members') }}</p>
 {% endblock %}

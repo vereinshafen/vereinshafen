@@ -1,9 +1,18 @@
 {# Label, field, help and error text of one Symfony form field: <twig:Core:FormRow :field="form.name" />. #}
 {% props field, help = null %}
+{% set errors = field.vars.errors|length %}
+{% set prefixes = field.vars.block_prefixes %}
 <div class="mb-3">
-    {{ form_label(field, null, {label_attr: {class: 'form-label' ~ (field.vars.required ? ' required' : '')}}) }}
-    {{ form_widget(field, {attr: {class: ('form-control' ~ (field.vars.errors|length ? ' is-invalid' : ''))|trim}}) }}
-    {% if field.vars.errors|length %}
+    {% if 'checkbox' in prefixes %}
+        <label class="form-check form-switch">
+            {{ form_widget(field, {attr: {class: ('form-check-input' ~ (errors ? ' is-invalid' : ''))|trim}}) }}
+        </label>
+    {% else %}
+        {{ form_label(field, null, {label_attr: {class: 'form-label' ~ (field.vars.required ? ' required' : '')}}) }}
+        {% set base = 'choice' in prefixes and not field.vars.expanded ? 'form-select' : 'form-control' %}
+        {{ form_widget(field, {attr: {class: (base ~ (errors ? ' is-invalid' : ''))|trim}}) }}
+    {% endif %}
+    {% if errors %}
         <div class="invalid-feedback d-block">{% for error in field.vars.errors %}{{ error.message }}{% if not loop.last %} {% endif %}{% endfor %}</div>
     {% endif %}
     {% if help %}<div class="form-hint">{{ help }}</div>{% endif %}
