@@ -30,12 +30,12 @@ final class MailTemplatesTest extends ModuleTestCase
 
         $refusal = null;
         try {
-            $templates->edit(self::KEY, 'Servus {{nmae}}', '{{name}} von {{verein}}');
+            $templates->edit(self::KEY, 'Servus {{nmae}}', '{{name}} von {{verein}} {{ Name }}');
         } catch (UnknownPlaceholderException $caught) {
             $refusal = $caught;
         }
         self::assertNotNull($refusal, 'A text with unknown placeholders was stored.');
-        self::assertEqualsCanonicalizing(['nmae', 'verein'], $refusal->names);
+        self::assertEqualsCanonicalizing(['nmae', 'verein', ' Name '], $refusal->names);
         self::assertSame($edited, $templates->render(self::KEY, ['name' => 'Anna']), 'The refused text is used.');
 
         $templates->reset(self::KEY);

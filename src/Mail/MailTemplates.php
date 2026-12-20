@@ -1,0 +1,150 @@
+<?php
+
+namespace Vereinshafen\Core\Mail;
+
+use Doctrine\ORM\EntityManagerInterface;
+use InvalidArgumentException;
+use RuntimeException;
+use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Vereinshafen\Core\Module\ModuleSet;
+
+/** The templates of the core and of the running modules with the edited texts. */
+#[Autoconfigure(public: true)]
+final class MailTemplates
+{
+    private const string PLACEHOLDER = '/\{\{([a-z][a-z0-9_]*)\}\}/';
+
+    public function __construct(
+        private readonly ModuleSet $modules,
+        private readonly EntityManagerInterface $entities,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
+    ) {
+    }
+
+    /** @return list<MailTemplate> */
+    public function all(): array
+    {
+        $templates = [];
+        foreach ($this->definitions() as $domain => $definition) {
+            $templates[] = $this->build($domain, $definition);
+        }
+
+        return $templates;
+    }
+
+    /** @throws MailTemplateNotFoundException */
+    public function get(string $key): MailTemplate
+    {
+        foreach ($this->definitions() as $domain => $definition) {
+            if ($definition->key === $key) {
+                return $this->build($domain, $definition);
+            }
+        }
+
+        throw new MailTemplateNotFoundException($key);
+    }
+
+    /** @throws MailTemplateNotFoundException|UnknownPlaceholderException */
+    public function edit(string $key, string $subject, string $body): void
+    {
+        $template = $this->get($key);
+        $unknown = $this->definition($key)->undeclaredIn($subject . "\n" . $body);
+        if ($unknown !== []) {
+            throw new UnknownPlaceholderException($unknown);
+        }
+
+        $row = $this->entities->find(EditedMailTemplate::class, $key);
+        if ($row === null) {
+            $this->entities->persist(new EditedMailTemplate($key, $subject, $body));
+        } else {
+            $row->change($subject, $body);
+        }
+        $this->entities->flush();
+    }
+
+    /** Back to the text that came with the program or module. */
+    public function reset(string $key): void
+    {
+        $row = $this->entities->find(EditedMailTemplate::class, $key);
+        if ($row !== null) {
+            $this->entities->remove($row);
+            $this->entities->flush();
+        }
+    }
+
+    /**
+     * One pass, so a {{...}} inside a value stays as it is.
+     *
+     * @param array<string, string> $values one per declared placeholder
+     *
+     * @return array{string, string} subject, body
+     */
+    public function render(string $key, array $values): array
+    {
+        $template = $this->get($key);
+        foreach ($template->placeholders as $name) {
+            if (!isset($values[$name])) {
+                throw new InvalidArgumentException(sprintf('The value of the placeholder "%s" is missing.', $name));
+            }
+        }
+        $replace = static fn(string $text): string => (string) preg_replace_callback(
+            self::PLACEHOLDER,
+            static fn(array $match): string => in_array($match[1], $template->placeholders, true) ? $values[$match[1]] : $match[0],
+            $text
+        );
+
+        return [$replace($template->subject), $replace($template->body)];
+    }
+
+    private function definition(string $key): MailTemplateDefinition
+    {
+        foreach ($this->definitions() as $definition) {
+            if ($definition->key === $key) {
+                return $definition;
+            }
+        }
+
+        throw new MailTemplateNotFoundException($key);
+    }
+
+    /** @return iterable<string, MailTemplateDefinition> by the domain of the owner */
+    private function definitions(): iterable
+    {
+        yield from self::coreDefinitions($this->projectDir);
+        foreach ($this->modules->loaded() as $id => $manifest) {
+            foreach ($manifest->mailTemplates() as $definition) {
+                yield $id => $definition;
+            }
+        }
+    }
+
+    /** @return iterable<string, MailTemplateDefinition> */
+    private static function coreDefinitions(string $projectDir): iterable
+    {
+        yield 'core' => new MailTemplateDefinition('core.test', 'mail.test', $projectDir . '/mail/test.subject.txt', $projectDir . '/mail/test.body.txt', ['club_name']);
+    }
+
+    private function build(string $domain, MailTemplateDefinition $definition): MailTemplate
+    {
+        $row = $this->entities->find(EditedMailTemplate::class, $definition->key);
+        if ($row !== null) {
+            $this->entities->refresh($row);
+        }
+        $subject = $row?->getSubject() ?? $this->read($definition->subjectFile);
+        $body = $row?->getBody() ?? $this->read($definition->bodyFile);
+
+        return new MailTemplate($definition->key, $domain, $definition->labelKey, $subject, $body, $definition->placeholders, $row !== null);
+    }
+
+    private function read(string $file): string
+    {
+        $text = @file_get_contents($file);
+        if ($text === false) {
+            throw new RuntimeException(sprintf('The mail text "%s" cannot be read.', $file));
+        }
+
+        return $text;
+    }
+}

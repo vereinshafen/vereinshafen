@@ -50,6 +50,7 @@ final class ModuleStartCheck
             $this->command($application, 'templates', ['command' => 'lint:twig', 'filename' => $directories]);
         }
         $this->prefixes($kernel, $namespaces);
+        $this->mailTemplates($kernel);
     }
 
     /** @param array<string, mixed> $input */
@@ -88,6 +89,28 @@ final class ModuleStartCheck
             }
             if (!method_exists($class, $method)) {
                 throw new RuntimeException(sprintf('[controllers] The route "%s" points to "%s::%s", which does not exist.', $name, $class, $method));
+            }
+        }
+    }
+
+    private function mailTemplates(Kernel $kernel): void
+    {
+        foreach ($kernel->modules()->loaded() as $id => $manifest) {
+            foreach ($manifest->mailTemplates() as $definition) {
+                if (!str_starts_with($definition->key, $id . '.')) {
+                    throw new RuntimeException(sprintf('[mail] The mail template "%s" of the module "%s" must start with "%s.".', $definition->key, $id, $id));
+                }
+                $texts = [];
+                foreach ([$definition->subjectFile, $definition->bodyFile] as $file) {
+                    $text = is_file($file) ? @file_get_contents($file) : false;
+                    if ($text === false) {
+                        throw new RuntimeException(sprintf('[mail] The file "%s" of the mail template "%s" cannot be read.', $file, $definition->key));
+                    }
+                    $texts[] = $text;
+                }
+                foreach ($definition->undeclaredIn(implode("\n", $texts)) as $name) {
+                    throw new RuntimeException(sprintf('[mail] The mail template "%s" uses the placeholder "%s", which it does not declare.', $definition->key, $name));
+                }
             }
         }
     }
