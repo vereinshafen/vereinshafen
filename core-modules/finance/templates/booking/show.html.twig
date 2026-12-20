@@ -1,0 +1,23 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ booking.kind.value == 'area_transfer' ? 'booking.area_transfer_name'|trans({}, 'finance') : (booking.counterparty ?: booking.purpose) }}{% endblock %}
+{% block subtitle %}<twig:Core:Date :value="booking.bookedOn" :calendar="true" /> · {{ include('@Finance/booking/_amount.html.twig', {cents: amount}) }}{% endblock %}
+{% block actions %}{% if may_edit %}<twig:Core:Button href="{{ path('finance_booking_edit', {id: booking.id}) }}">{{ 'booking.edit_action'|trans({}, 'finance') }}</twig:Core:Button>{% endif %}{% endblock %}
+{% block content %}
+<div class="d-grid gap-4">
+    <twig:Core:Card title="{{ 'booking.card'|trans({}, 'finance') }}">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">{{ 'booking.booked_on'|trans({}, 'finance') }}</dt><dd class="col-sm-8"><twig:Core:Date :value="booking.bookedOn" :calendar="true" /></dd>
+            <dt class="col-sm-4">{{ 'booking.amount'|trans({}, 'finance') }}</dt><dd class="col-sm-8">{{ include('@Finance/booking/_amount.html.twig', {cents: amount}) }}</dd>
+            {% if booking.account %}
+            <dt class="col-sm-4">{{ 'booking.account'|trans({}, 'finance') }}</dt><dd class="col-sm-8">{{ booking.account.name }}</dd>
+            <dt class="col-sm-4">{{ 'booking.counterparty'|trans({}, 'finance') }}</dt><dd class="col-sm-8">{{ booking.counterparty ?: '–' }}</dd>
+            {% endif %}
+            <dt class="col-sm-4">{{ 'booking.purpose'|trans({}, 'finance') }}</dt><dd class="col-sm-8">{{ booking.purpose }}</dd>
+        </dl>
+    </twig:Core:Card>
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">{{ 'split.title'|trans({}, 'finance') }}</h2></div>
+        {{ include('@Finance/booking/_parts.html.twig') }}
+    </div>
+</div>
+{% endblock %}
