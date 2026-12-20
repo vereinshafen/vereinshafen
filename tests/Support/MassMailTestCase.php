@@ -3,17 +3,10 @@
 namespace Vereinshafen\Core\Tests\Support;
 
 use DateTimeImmutable;
-use DateTimeZone;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
-use Vereinshafen\Core\Background\CronRunner;
 use Vereinshafen\Core\Mail\MailAddress;
-use Vereinshafen\Core\Mail\MailEncryption;
 use Vereinshafen\Core\Mail\MailService;
-use Vereinshafen\Core\Mail\MailSettings;
-use Vereinshafen\Core\Mail\MailSettingsStore;
 use Vereinshafen\Core\Mail\MailState;
-use Vereinshafen\Core\Mail\MailTransportFactoryInterface;
 use Vereinshafen\MassMail\Mailing;
 use Vereinshafen\MassMail\MailingState;
 use Vereinshafen\MassMail\Recipient;
@@ -100,12 +93,7 @@ abstract class MassMailTestCase extends MembersTestCase
      */
     protected static function setMail(Recipient $recipient, MailState $state, string $claimed = 'now'): void
     {
-        self::assertSame(1, self::connection()->update(
-            'core__mail_message',
-            ['state' => $state->value, 'claimed_at' => new DateTimeImmutable($claimed, new DateTimeZone('UTC'))],
-            ['id' => $recipient->getMailMessageId()],
-            ['claimed_at' => Types::DATETIME_IMMUTABLE]
-        ));
+        self::setMailState((int) $recipient->getMailMessageId(), $state, $claimed);
     }
 
     protected static function mailingState(Mailing $mailing): MailingState
@@ -116,25 +104,5 @@ abstract class MassMailTestCase extends MembersTestCase
     protected static function recipientState(Recipient $recipient): RecipientState
     {
         return self::stored(Recipient::class, ['id' => $recipient->getId()])->getState();
-    }
-
-    protected static function saveMailSettings(): void
-    {
-        $settings = new MailSettings('smtp.example.org', 587, MailEncryption::StartTls, '', '', 'verein@example.org', 'Segelverein');
-        self::service(MailSettingsStore::class)->save($settings, false);
-    }
-
-    /** One background run: first the due tasks, then the queued mails. */
-    protected static function runCron(): void
-    {
-        self::assertTrue(self::service(CronRunner::class)->run(), 'Another run holds the lock.');
-    }
-
-    protected static function mailServer(): RecordingTransportFactory
-    {
-        $server = self::service(MailTransportFactoryInterface::class);
-        self::assertInstanceOf(RecordingTransportFactory::class, $server);
-
-        return $server;
     }
 }

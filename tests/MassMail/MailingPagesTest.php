@@ -73,7 +73,7 @@ final class MailingPagesTest extends MassMailTestCase
         $deleted = self::storeAddressee('Ilka', 'Iversen', 'ilka@example.org');
         self::storeRecipient($mailing, $deleted);
         self::connection()->delete('members__member', ['id' => $deleted->getId()]);
-        $names['queued'][] = 'Gelöschtes Mitglied';
+        $names['failed'][] = 'Gelöschtes Mitglied';
         self::service(MailingTracker::class)->align();
 
         $list = $this->client->request('GET', '/mass-mail');
