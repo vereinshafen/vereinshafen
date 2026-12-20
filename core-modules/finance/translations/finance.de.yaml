@@ -45,6 +45,8 @@ category.kinds.income: Einnahme
 category.kinds.expense: Ausgabe
 category.position: Position
 category.sphere: Steuerlicher Bereich
+category.no_receipts: Braucht keine Belege
+category.no_receipts_help: Buchungen dieser Kategorie zählen nicht als „ohne Beleg“, zum Beispiel Mitgliedsbeiträge.
 category.archive: Archivieren
 category.archived: Die Kategorie wurde archiviert.
 category.archived_badge: archiviert

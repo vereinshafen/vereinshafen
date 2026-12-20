@@ -46,8 +46,9 @@ final class Category
         $this->noReceipts = $noReceipts;
     }
 
-    public function update(string $name, int $position, ?TaxSphere $sphere): void
+    public function update(string $name, int $position, ?TaxSphere $sphere, ?bool $noReceipts = null): void
     {
+        $this->noReceipts = $noReceipts ?? $this->noReceipts;
         $this->name = $name;
         $this->position = $position;
         $this->sphere = $sphere;

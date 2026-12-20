@@ -33,12 +33,12 @@ final class CategoryController extends AbstractController
     #[Route('/categories/new', name: 'finance_category_new', methods: ['GET', 'POST'])]
     public function new(Request $request): Response
     {
-        $form = $this->createForm(CategoryType::class, ['name' => '', 'kind' => CategoryKind::Expense, 'position' => $this->repository->nextPosition(CategoryKind::Expense)], ['with_kind' => true, 'with_sphere' => $this->spheres->enabled()]);
+        $form = $this->createForm(CategoryType::class, ['name' => '', 'kind' => CategoryKind::Expense, 'position' => $this->repository->nextPosition(CategoryKind::Expense), 'no_receipts' => false], ['with_kind' => true, 'with_sphere' => $this->spheres->enabled()]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{name: string, kind: CategoryKind, position: int, sphere?: TaxSphere} $data */
+            /** @var array{name: string, kind: CategoryKind, position: int, no_receipts: bool, sphere?: TaxSphere} $data */
             $data = $form->getData();
-            if ($this->save($form, fn() => $this->categories->create($data['name'], $data['kind'], $data['position'], $data['sphere'] ?? null))) {
+            if ($this->save($form, fn() => $this->categories->create($data['name'], $data['kind'], $data['position'], $data['sphere'] ?? null, $data['no_receipts']))) {
                 return $this->saved();
             }
         }
@@ -50,12 +50,12 @@ final class CategoryController extends AbstractController
     public function edit(int $id, Request $request): Response
     {
         $category = $this->find($id);
-        $form = $this->createForm(CategoryType::class, ['name' => $category->getName(), 'position' => $category->getPosition(), 'sphere' => $category->getSphere()], ['with_sphere' => $this->spheres->enabled()]);
+        $form = $this->createForm(CategoryType::class, ['name' => $category->getName(), 'position' => $category->getPosition(), 'no_receipts' => $category->isNoReceipts(), 'sphere' => $category->getSphere()], ['with_sphere' => $this->spheres->enabled()]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{name: string, position: int, sphere?: TaxSphere} $data */
+            /** @var array{name: string, position: int, no_receipts: bool, sphere?: TaxSphere} $data */
             $data = $form->getData();
-            if ($this->save($form, fn() => $this->categories->update($category, $data['name'], $data['position'], $data['sphere'] ?? $category->getSphere()))) {
+            if ($this->save($form, fn() => $this->categories->update($category, $data['name'], $data['position'], $data['sphere'] ?? $category->getSphere(), $data['no_receipts']))) {
                 return $this->saved();
             }
         }

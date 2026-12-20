@@ -6,6 +6,7 @@
         <twig:Core:FormRow :field="form.name" />
         {% if form.kind is defined %}<twig:Core:FormRow :field="form.kind" />{% endif %}
         <twig:Core:FormRow :field="form.position" />
+        <twig:Core:FormRow :field="form.no_receipts" />
         {% if form.sphere is defined %}<twig:Core:FormRow :field="form.sphere" />{% endif %}
         {{ form_rest(form) }}
         <twig:block name="footer">
