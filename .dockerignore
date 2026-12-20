@@ -15,5 +15,4 @@ public/assets
 assets/vendor
 compose*.yaml
 samples
-example-module
 modules

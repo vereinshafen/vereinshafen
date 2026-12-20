@@ -55,18 +55,18 @@ run_specs() {
 }
 
 # The way an operator adds a module: its folder is copied into the modules directory of the running
-# container. The module brings its own stylesheet; MOD_01 looks for its rule (EXAMPLE_STYLE in
+# container. The test module brings its own stylesheet; MOD_01 looks for its rule (TEST_MODULE_STYLE in
 # e2e/support/modules.ts). The source path stays relative, because
 # MSYS_NO_PATHCONV keeps Git Bash on Windows from rewriting any path.
-copy_example_module() {
+copy_test_module() {
   copy=$(mktemp -d e2e/module.XXXXXX) &&
-    cp -R example-module "$copy/example" &&
-    chmod -R a+rX "$copy/example" &&
-    MSYS_NO_PATHCONV=1 $base cp "$copy/example" app:/app/var/data/modules/example
+    cp -R e2e/fixtures/modules/testnotes "$copy/testnotes" &&
+    chmod -R a+rX "$copy/testnotes" &&
+    MSYS_NO_PATHCONV=1 $base cp "$copy/testnotes" app:/app/var/data/modules/testnotes
   copied=$?
   [ -z "$copy" ] || rm -rf "$copy"
   [ "$copied" -eq 0 ] && return
-  echo "The example module could not be copied." >&2
+  echo "The test module could not be copied." >&2
   FAILED=1
 }
 
@@ -80,7 +80,7 @@ MOD_10="recreated recreated.spec.ts MOD_10"
 
 if start_installation; then
   if selected "$MOD_01" || selected "$MOD_10"; then
-    copy_example_module
+    copy_test_module
   fi
   if selected "$MOD_10"; then
     # MOD_10 looks for what MOD_01 has left behind, so MOD_01 always runs before it.

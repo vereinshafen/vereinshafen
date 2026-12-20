@@ -1,0 +1,12 @@
+module.name: Testnotizen
+module.description: Testmodul der End-to-End-Tests mit einer Seite für Notizen.
+right.use: Testnotizen benutzen
+menu: Testnotizen
+title: Testnotizen
+note.text: Notiz
+note.created: Angelegt am
+note.save: Speichern
+note.saved: Die Notiz wurde gespeichert.
+note.empty: Noch keine Notizen.
+note.blank: Bitte eine Notiz eingeben.
+note.long: Die Notiz darf höchstens 255 Zeichen lang sein.

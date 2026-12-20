@@ -10,7 +10,7 @@ parameters:
         - bin/console
         - config
         - core-modules
-        - example-module
+        - e2e/fixtures/modules
         - public
         - src
         - tests
