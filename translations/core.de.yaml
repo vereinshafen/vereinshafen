@@ -192,6 +192,22 @@ mail:
         test_sent: Die Testmail an %recipient% wurde gesendet.
         test_failed: 'Die Testmail konnte nicht gesendet werden: %reason%'
         test_pending: Die Testmail wird noch gesendet. Sieh in der Liste der Mails nach.
+    template:
+        title: Mail-Vorlagen
+        name: Name
+        module: Modul
+        core: Kern
+        edited: angepasst
+        subject: Betreff
+        body: Text
+        placeholders: 'Platzhalter: %list%'
+        no_placeholders: Diese Vorlage hat keine Platzhalter.
+        unknown_placeholder: 'Unbekannter Platzhalter: %name%'
+        submit: Speichern
+        cancel: Abbrechen
+        saved: Die Vorlage ist gespeichert.
+        reset: Zurücksetzen
+        reset_done: Die Vorlage ist zurückgesetzt.
     states:
         queued: wartet
         sending: wird gesendet

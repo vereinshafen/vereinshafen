@@ -1,0 +1,23 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'mail.template.title'|trans({}, 'core') }}{% endblock %}
+{% block actions %}<twig:Core:Button href="{{ path('core_mail_index') }}" variant="secondary">{{ 'mail.back'|trans({}, 'core') }}</twig:Core:Button>{% endblock %}
+{% block content %}
+<div class="card"><div class="table-responsive">
+<table class="table table-vcenter card-table">
+    <thead><tr>
+        <th>{{ 'mail.template.name'|trans({}, 'core') }}</th>
+        <th>{{ 'mail.template.module'|trans({}, 'core') }}</th>
+        <th></th>
+    </tr></thead>
+    <tbody>
+    {% for template in templates %}
+        <tr>
+            <td><a href="{{ path('core_mail_template_edit', {key: template.key}) }}">{{ template.labelKey|trans({}, template.domain) }}</a></td>
+            <td>{{ (template.domain == 'core' ? 'mail.template.core' : 'module.name')|trans({}, template.domain == 'core' ? 'core' : template.domain) }}</td>
+            <td>{% if template.edited %}{{ 'mail.template.edited'|trans({}, 'core') }}{% endif %}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div></div>
+{% endblock %}

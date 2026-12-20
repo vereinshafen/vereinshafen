@@ -1,0 +1,22 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ template.labelKey|trans({}, template.domain) }}{% endblock %}
+{% block actions %}<twig:Core:Button href="{{ path('core_mail_template_index') }}" variant="secondary">{{ 'mail.back'|trans({}, 'core') }}</twig:Core:Button>{% endblock %}
+{% block content %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:Card>
+        <twig:Core:FormRow :field="form.subject" />
+        <twig:Core:FormRow :field="form.body" :help="template.placeholders ? 'mail.template.placeholders'|trans({'%list%': template.placeholders|map(p => '{{' ~ p ~ '}}')|join(', ')}, 'core') : 'mail.template.no_placeholders'|trans({}, 'core')" />
+        {{ form_rest(form) }}
+        <twig:block name="footer">
+            <twig:Core:Button type="submit">{{ 'mail.template.submit'|trans({}, 'core') }}</twig:Core:Button>
+            <twig:Core:Button variant="link" href="{{ path('core_mail_template_index') }}">{{ 'mail.template.cancel'|trans({}, 'core') }}</twig:Core:Button>
+        </twig:block>
+    </twig:Core:Card>
+{{ form_end(form, {render_rest: false}) }}
+{% if template.edited %}
+    <form method="post" class="mt-4" action="{{ path('core_mail_template_reset', {key: template.key}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('mail-template-reset-' ~ template.key) }}">
+        <twig:Core:Button type="submit" variant="secondary">{{ 'mail.template.reset'|trans({}, 'core') }}</twig:Core:Button>
+    </form>
+{% endif %}
+{% endblock %}
