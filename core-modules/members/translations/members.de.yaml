@@ -120,4 +120,9 @@ member.left_mark: Ausgetreten zum
 member.filter.all_status: Alle Status
 member.filter.all_ranks: Alle Ränge
 member.filter.left: Ausgetreten
+member.missing_required.label: Pflichtangaben
+member.missing_required.all: Alle Angaben
+member.missing_required.mark: Pflichtwert fehlt
+member.missing_required.show: Anzeigen
+member.missing_required.banner: '{1} %count% Mitglied fehlt ein Pflichtwert|[0,Inf[ %count% Mitgliedern fehlt ein Pflichtwert'
 member.actions: Aktionen
