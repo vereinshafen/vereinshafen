@@ -25,7 +25,7 @@ Betriebshandbuch, Abschnitt „Module“):
 docker compose cp ../vereinshafen-example-module app:/app/var/data/modules/example
 ```
 
-`members` und `mass_mail` sind Kernmodule: Sie laufen immer. Ein Modul, das
+`members`, `mass_mail` und `finance` sind Kernmodule: Sie laufen immer. Ein Modul, das
 `members` in `requires()` nennt, lässt sich daher immer einschalten; eines mit
 `optional()` findet es stets vor. Ein Kernmodul hat keinen Schalter und
 steht nicht in der Modulliste.

@@ -97,7 +97,7 @@ Schaltet ein Modul ein: Startprüfung, Migrationen, Zustand. Es endet mit
 einem Fehler und einer Meldung, wenn das Modul fehlerhaft ist, fehlt oder
 ein anderes Modul zuerst eingeschaltet, übernommen oder repariert werden
 muss; dann bleibt es aus. Mit der Id eines Kernmoduls (`members`,
-`mass_mail`) endet er mit der Meldung, dass es zur Anwendung gehört und immer
+`mass_mail`, `finance`) endet er mit der Meldung, dass es zur Anwendung gehört und immer
 eingeschaltet ist; nichts ändert sich.
 
 ```sh

@@ -634,11 +634,17 @@ a command that cron calls every minute.
       created_by, closing_balance_cents NULL, closing_date NULL)`.
   - `BookingService`: `create`, `update`, `split(bookingId,
     list<PartInput>)`, `markTransfer(bookingId, ?partnerBookingId)`,
+    `unmarkTransfer(bookingId)`,
     `createAreaTransfer(date, fromAreaId, toAreaId, cents, purpose)`,
     `attachReceipt`, `removeReceipt`. Every write checks the right
     `finance.book` for the area of the account and of every part, refuses
     a booking dated in a closed year (FIN-12) and writes the log
-    (FIN-13).
+    (FIN-13). A refusal is a `BookingRefusedException` with a
+    `BookingRefusal` as its reason and changes nothing.
+  - `FinanceAccess` is the one place that decides by area: `readable`,
+    `mayRead`, `mayBook`, `assertMayBook`, `bookableAreas` and
+    `restrict(query, alias)` for lists. A booking is readable when the area
+    of its account or of any of its parts is.
   - `BookingIntake` (what every import path uses): `preview(int
     $accountId, iterable<IncomingBooking>): IntakePreview` (lists `new`,
     `known`, `invalid` with a reason) and `commit(int $accountId, string
@@ -649,7 +655,9 @@ a command that cron calls every minute.
     when the account already has its `externalId` (IMP-03).
   - `BalanceService::balance(int $accountId, DateTimeImmutable $on): int`
     (opening balance plus all bookings of the account up to that day) and
-    `compare(int $intakeId): BalanceCheck` (FIN-11).
+    `compare(int $intakeId): BalanceCheck` (FIN-11); for lists
+    `balances(list<int>, $on)` and `latestChecks(list<int>)`; `today()` is
+    the calendar day in Germany.
   - `StatementCalculator::compute(StatementQuery(from, to, AreaSelection)):
     Statement`. It counts parts of regular bookings by `booked_on`:
     per category the sum, income, expenses, surplus, the parts without

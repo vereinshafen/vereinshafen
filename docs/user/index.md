@@ -491,9 +491,9 @@ noch Ausgabe. Auf der Seite der Buchung markiert „Als Umbuchung markieren“ s
 so und lässt dich die Gegenbuchung wählen: eine Buchung eines anderen Kontos
 mit genau dem entgegengesetzten Betrag, die noch keine Gegenbuchung hat. Beide
 Seiten werden Umbuchungen, ihre Kategorien entfallen. Ohne Gegenbuchung trägt
-die Buchung „ohne Gegenbuchung“. Wählst du später eine andere, wird die frühere
-frei. „Umbuchung aufheben“ macht beide Seiten wieder zu gewöhnlichen Buchungen
-ohne Kategorie. Solange eine Gegenbuchung besteht, bleiben Konto und Betrag
+die Buchung „ohne Gegenbuchung“. Um eine andere Gegenbuchung zu
+wählen, hebst du die Umbuchung zuerst auf: „Umbuchung aufheben“ macht beide
+Seiten wieder zu gewöhnlichen Buchungen ohne Kategorie. Solange eine Gegenbuchung besteht, bleiben Konto und Betrag
 gesperrt.
 
 ### Umbuchungen zwischen Bereichen
