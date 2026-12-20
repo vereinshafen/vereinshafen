@@ -31,6 +31,166 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Bookings are entered as Ausgabe or Einnahme with a positive amount
+
+- Type: assumption
+- Phase: phase 07
+- What: A booking is entered as "Ausgabe" or "Einnahme" with a positive amount, and split parts are typed in the same direction.
+- Why: A forgotten minus sign would go unnoticed.
+- Cost of change: low
+
+## 2026-12-20 The category of a booking is optional and not bound to its direction
+
+- Type: assumption
+- Phase: phase 07
+- What: A booking may have no category, and any category fits any booking, so a refund reduces an expense category.
+- Why: A refund belongs to the category it corrects, and a booking can be entered before its category is settled.
+- Cost of change: low
+
+## 2026-12-20 A booking needs a purpose but no counterparty
+
+- Type: assumption
+- Phase: phase 07
+- What: The counterparty may stay empty, the purpose may not.
+- Why: Cash takings often have no counterparty.
+- Cost of change: low
+
+## 2026-12-20 Accounts, bookings and categories cannot be deleted
+
+- Type: assumption
+- Phase: phase 07
+- What: Only categories can be archived; a booking entered by mistake is edited or offset by a counter-booking.
+- Why: No requirement names deletion, and the year closing corrects by new bookings.
+- Cost of change: low
+
+## 2026-12-20 Split and paired bookings keep their amount
+
+- Type: assumption
+- Phase: phase 07
+- What: A split booking keeps its amount until it is merged into one part, a paired transfer its account and amount until it is undone.
+- Why: Otherwise the parts or the pair would no longer match.
+- Cost of change: low
+
+## 2026-12-20 The area of an unsplit booking follows its account
+
+- Type: assumption
+- Phase: phase 07
+- What: When the account of an unsplit booking changes, its area changes too, if it was the area of the old account.
+- Why: FIN-04 takes the area from the account.
+- Cost of change: low
+
+## 2026-12-20 No booking before the opening balance of its account
+
+- Type: assumption
+- Phase: phase 07
+- What: A booking dated before the account's opening balance is refused.
+- Why: It would count twice.
+- Cost of change: low
+
+## 2026-12-20 Balances count up to today
+
+- Type: assumption
+- Phase: phase 07
+- What: The shown balances leave out bookings dated later than today.
+- Why: A balance says what is there now.
+- Cost of change: low
+
+## 2026-12-20 Both sides of a transfer fit each other
+
+- Type: assumption
+- Phase: phase 07
+- What: The two sides of a transfer lie on different accounts and have exactly opposite amounts.
+- Why: Anything else is no movement between two accounts.
+- Cost of change: low
+
+## 2026-12-20 A transfer may lack its other side, and marking removes the categories
+
+- Type: assumption
+- Phase: phase 07
+- What: A booking can be marked as a transfer before its other side exists and loses its categories; undoing makes both sides regular bookings without a category.
+- Why: The other account may be entered later, and a transfer is neither income nor expense.
+- Cost of change: low
+
+## 2026-12-20 A transfer between areas is corrected by a counter-transfer
+
+- Type: assumption
+- Phase: phase 07
+- What: A transfer between areas cannot be edited or split; one in the other direction corrects it.
+- Why: It is the simplest way that fits the requirements.
+- Cost of change: low
+
+## 2026-12-20 Tax spheres need a sphere on every category first
+
+- Type: assumption
+- Phase: phase 07
+- What: The switch for tax spheres can be turned on only once every category, archived ones included, has a sphere; the starter list comes without spheres.
+- Why: FIN-14 says every category, and choosing spheres for the club would be tax advice.
+- Cost of change: low
+
+## 2026-12-20 The starter list of categories
+
+- Type: assumption
+- Phase: phase 07
+- What: It has 6 income and 8 expense categories, mostly from the mockups, and the kind of a category is fixed once it is created.
+- Why: Changing the kind would turn past income into expense.
+- Cost of change: low
+
+## 2026-12-20 Reading one area shows every booking with a part in it
+
+- Type: assumption
+- Phase: phase 07
+- What: Whoever may read an area sees its accounts and every booking with a part in it, including the parts in other areas.
+- Why: A booking shown in part would not add up.
+- Cost of change: medium
+
+## 2026-12-20 The right finance.configure covers accounts, categories and spheres
+
+- Type: assumption
+- Phase: phase 07
+- What: One right covers setting up accounts, categories and tax spheres.
+- Why: They are set up by the same person.
+- Cost of change: low
+
+## 2026-12-20 Finances are one menu entry
+
+- Type: assumption
+- Phase: phase 07
+- What: "Finanzen" is one entry, and buttons on the booking page lead to the rest, not a dropdown as in the mockup.
+- Why: The menu has no second level.
+- Cost of change: low
+
+## 2026-12-20 The comparison with the closing balance stands in the list of accounts
+
+- Type: assumption
+- Phase: phase 07
+- What: The comparison stands in the list of accounts, not above the bookings as in the mockup.
+- Why: The filter of the booking list works in place, so a balance above it would go stale.
+- Cost of change: low
+
+## 2026-12-20 The table of imports exists before the import
+
+- Type: decision
+- Phase: phase 07
+- What: `finance__intake` is created in phase 07 and stays empty until phase 09.
+- Why: FIN-11 compares with it and is tested with stored rows.
+- Cost of change: low
+
+## 2026-12-20 Parts of the finance schema and interface come with the phase that needs them
+
+- Type: decision
+- Phase: phase 07
+- What: The import columns and account identifier come with phase 09, receipts, closed years, change log and `finance.close` with phase 08; the note on a part, archiving an account and the slots and events of the module have no phase yet and are to be taken up by the phase that first uses them (08 to 10).
+- Why: Nothing uses them in phase 07, and adding them later is a plain migration.
+- Cost of change: low
+
+## 2026-12-20 Phase 07 adds no end-to-end test
+
+- Type: decision
+- Phase: phase 07
+- What: The finance tests of phase 07 run in PHPUnit, the database ones on PostgreSQL and MariaDB.
+- Why: The browser test of the finances is FIN-15 in phase 08.
+- Cost of change: low
+
 ## 2026-12-20 Cards and boxes of the dashboard stand in two rows
 
 - Type: decision

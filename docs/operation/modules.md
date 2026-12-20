@@ -76,13 +76,13 @@ ergänzt.
 
 ## Kernmodule
 
-Die Module „Mitglieder“ (Id `members`) und „Serienmail“ (Id `mass_mail`)
-gehören zur Anwendung und liegen im Ordner `core-modules/` des Images. Sie
+Die Module „Mitglieder“ (Id `members`), „Serienmail“ (Id `mass_mail`) und
+„Finanzen“ (Id `finance`) gehören zur Anwendung und liegen im Ordner `core-modules/` des Images. Sie
 sind immer eingeschaltet: Es gibt keinen Schalter, und sie stehen nicht in
 der Liste unter „System > Module“. In einer frischen Installation ist die
 Liste deshalb leer. Beim ersten Start und bei jedem Update legt
-`vereinshafen:update` ihre Tabellen `members__*` und `mass_mail__*` an und
-führt ihre Migrationen aus; ein Einschalten ist nicht nötig.
+`vereinshafen:update` ihre Tabellen `members__*`, `mass_mail__*` und
+`finance__*` an und führt ihre Migrationen aus; ein Einschalten ist nicht nötig.
 
 Die Befehle `vereinshafen:module:enable` und `:disable` lehnen ihre Ids mit
 einer englischen Meldung ab (`"Mitglieder" belongs to the application and is
@@ -93,11 +93,13 @@ Kopierst du einen Ordner mit der Id oder dem Paketnamen eines Kernmoduls in
 das Modulverzeichnis, steht er als „Nicht verwendet“ in der Liste.
 
 Die Rechte „Mitglieder ansehen“ (`members.read`), „Mitglieder bearbeiten“
-(`members.write`) und „Serienmails senden“ (`mass_mail.send`) vergibst du in
-Rollen. Serienmails gehen über die normale Mail-Warteschlange: Ein Durchlauf
+(`members.write`), „Serienmails senden“ (`mass_mail.send`), „Finanzen ansehen“
+(`finance.read`), „Buchungen erfassen“ (`finance.book`) und „Konten und
+Kategorien einrichten“ (`finance.configure`) vergibst du in Rollen; die beiden
+ersten der Finanzen gelten auf Wunsch nur für einzelne Bereiche. Serienmails gehen über die normale Mail-Warteschlange: Ein Durchlauf
 von `vereinshafen:cron` sendet etwa 850 Mails, der Rest folgt im nächsten
 Durchlauf (jede Minute); die Mail-Einstellungen müssen stimmen. Siehe das
-Benutzerhandbuch, Abschnitte „Mitglieder“ und „Serienmail“.
+Benutzerhandbuch, Abschnitte „Mitglieder“, „Serienmail“ und „Finanzen“.
 
 Läuft ein Kernmodul nicht (unlesbarer Ordner, Fehler beim Start oder beim
 Anlegen der Tabellen), bricht `vereinshafen:update` mit einer Meldung ab, die

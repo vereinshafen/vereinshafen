@@ -61,6 +61,7 @@
         "psr-4": {
             "Vereinshafen\\Core\\Tests\\": "tests/",
             "Vereinshafen\\Members\\": "core-modules/members/src/",
+            "Vereinshafen\\Finance\\": "core-modules/finance/src/",
             "Vereinshafen\\MassMail\\": "core-modules/mass_mail/src/",
             "Vereinshafen\\Fixture\\Alpha\\": "tests/Fixtures/modules/alpha/src/",
             "Vereinshafen\\Fixture\\Beta\\": "tests/Fixtures/modules/beta/src/",

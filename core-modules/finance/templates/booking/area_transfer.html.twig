@@ -1,0 +1,19 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'area_transfer.title'|trans({}, 'finance') }}{% endblock %}
+{% block content %}
+<p class="text-muted">{{ 'area_transfer.intro'|trans({}, 'finance') }}</p>
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:Card>
+        <twig:Core:FormRow :field="form.booked_on" />
+        <twig:Core:FormRow :field="form.from" />
+        <twig:Core:FormRow :field="form.to" />
+        <twig:Core:FormRow :field="form.amount" />
+        <twig:Core:FormRow :field="form.purpose" />
+        {{ form_rest(form) }}
+        <twig:block name="footer">
+            <twig:Core:Button type="submit">{{ 'area_transfer.save'|trans({}, 'finance') }}</twig:Core:Button>
+            <twig:Core:Button variant="link" href="{{ path('finance_index') }}">{{ 'area_transfer.cancel'|trans({}, 'finance') }}</twig:Core:Button>
+        </twig:block>
+    </twig:Core:Card>
+{{ form_end(form, {render_rest: false}) }}
+{% endblock %}

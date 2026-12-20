@@ -1,0 +1,13 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Finance\:
+        resource: '../src/'
+        exclude:
+            - '../src/{FinanceBundle,FinanceModule}.php'
+            - '../src/Account/{Account,AccountKind,BalanceCheck}.php'
+            - '../src/Category/{Category,CategoryKind,TaxSphere}.php'
+            - '../src/Booking/{Booking,BookingPart,BookingKind,BookingInput,PartInput,BookingRefusal,BookingRefusedException}.php'
+            - '../src/Intake/Intake.php'

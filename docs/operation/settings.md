@@ -81,3 +81,15 @@ Ohne Docker setzt du dieselben Werte in der `php.ini` des Servers; eine
 kleinere Grenze je Datei zeigt das Formular der Serienmail an. Steht ein
 Reverse-Proxy vor der Anwendung, muss er Anfragen bis 30 MB durchlassen,
 bei nginx zum Beispiel `client_max_body_size 30m;`.
+
+## Steuerliche Bereiche
+
+Das Modul Finanzen hat einen Schalter, keine Umgebungsvariable: „Steuerliche
+Bereiche verwenden“. Er steht in der Anwendung unter „Finanzen“ > „Kategorien“ >
+„Steuerliche Bereiche“ und braucht das Recht „Konten und Kategorien
+einrichten“. Er ist anfangs aus. Einschalten geht erst, wenn jede Kategorie,
+auch jede archivierte, einen der vier Bereiche (ideeller Bereich,
+Vermögensverwaltung, Zweckbetrieb, wirtschaftlicher Geschäftsbetrieb) hat;
+dann verlangt das Formular der Kategorie einen. Ausschalten behält die
+Zuordnungen. Der Wert liegt in der Tabelle `core__setting` und gehört zur
+Datenbanksicherung.

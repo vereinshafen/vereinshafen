@@ -1,0 +1,151 @@
+module.name: Finanzen
+module.description: Konten, Buchungen und Kategorien des Vereins.
+right.read: Finanzen ansehen
+right.book: Buchungen erfassen
+right.configure: Konten und Kategorien einrichten
+menu: Finanzen
+
+account.title: Konten
+account.new: Konto anlegen
+account.edit: Konto bearbeiten
+account.edit_action: Bearbeiten
+account.save: Speichern
+account.cancel: Abbrechen
+account.saved: Das Konto wurde gespeichert.
+account.empty: Noch kein Konto angelegt.
+account.name: Name
+account.kind: Art
+account.kinds.bank: Bankkonto
+account.kinds.paypal: PayPal-Konto
+account.kinds.cash: Barkasse
+account.area: Bereich
+account.opening_balance: Anfangsstand
+account.opening_balance_help: Der Stand zu Beginn des Tages, der unten steht.
+account.opening_date: Datum des Anfangsstands
+account.opening_date_taken: Es gibt Buchungen vor diesem Tag. Wähle ein früheres Datum.
+account.balance: Stand
+account.check: Abgleich mit dem Import
+account.matches: stimmt überein
+account.differs: 'weicht um %amount% ab'
+account.check_date: 'Schlussstand vom %date%'
+
+category.title: Kategorien
+category.new: Kategorie anlegen
+category.edit: Kategorie bearbeiten
+category.save: Speichern
+category.cancel: Abbrechen
+category.saved: Die Kategorie wurde gespeichert.
+category.empty: Noch keine Kategorie angelegt.
+category.name: Name
+category.kind: Art
+category.kinds.income: Einnahme
+category.kinds.expense: Ausgabe
+category.position: Position
+category.sphere: Steuerlicher Bereich
+category.archive: Archivieren
+category.archived: Die Kategorie wurde archiviert.
+category.archived_badge: archiviert
+category.status: Status
+category.restore: Wiederherstellen
+category.restored: Die Kategorie wurde wiederhergestellt.
+
+sphere.title: Steuerliche Bereiche
+sphere.intro: Gemeinnützige Vereine ordnen jede Kategorie einem von vier steuerlichen Bereichen zu.
+sphere.enabled: Steuerliche Bereiche verwenden
+sphere.choose: Bitte wählen
+sphere.missing: Wähle für diese Kategorie einen Bereich.
+sphere.save: Speichern
+sphere.cancel: Abbrechen
+sphere.saved: Die Einstellung wurde gespeichert.
+sphere.kinds.ideal: Ideeller Bereich
+sphere.kinds.asset: Vermögensverwaltung
+sphere.kinds.purpose: Zweckbetrieb
+sphere.kinds.commercial: Wirtschaftlicher Geschäftsbetrieb
+
+booking.title: Buchungen
+booking.new: Buchung anlegen
+booking.edit: Buchung bearbeiten
+booking.edit_action: Bearbeiten
+booking.save: Speichern
+booking.cancel: Abbrechen
+booking.saved: Die Buchung wurde gespeichert.
+booking.empty: Noch keine Buchung erfasst.
+booking.card: Buchung
+booking.account: Konto
+booking.direction: Art
+booking.directions.expense: Ausgabe
+booking.directions.income: Einnahme
+booking.amount: Betrag
+booking.booked_on: Datum
+booking.counterparty: Gegenseite
+booking.purpose: Verwendungszweck
+booking.category: Kategorie
+booking.no_category: Ohne Kategorie
+booking.party: Gegenseite und Zweck
+booking.area: Bereich
+booking.hint: Hinweise
+booking.split_count: 'Aufgeteilt in %count% Teile'
+booking.transfer_badge: Umbuchung
+booking.unpaired_badge: ohne Gegenbuchung
+booking.area_transfer_name: Umbuchung zwischen Bereichen
+booking.filter.account: Konto
+booking.filter.all_accounts: Alle Konten
+booking.filter.area: Bereich
+booking.filter.all_areas: Alle Bereiche
+booking.filter.year: Jahr
+booking.filter.all_years: Alle Jahre
+booking.filter.hint: Hinweise
+booking.filter.all_hints: Alle Buchungen
+booking.filter.transfers: Umbuchungen
+booking.refused.amount: Gib einen Betrag über 0 ein.
+booking.refused.before_opening: Das Konto beginnt erst später. Wähle ein Datum ab dem Anfangsstand des Kontos.
+booking.refused.amount_while_split: Die Buchung ist aufgeteilt. Führe sie zu einem Teil zusammen, bevor du den Betrag änderst.
+booking.refused.paired_fixed: Die Umbuchung hat eine Gegenbuchung. Hebe die Umbuchung auf, bevor du Konto oder Betrag änderst.
+booking.refused.parts_differ: Die Teile müssen zusammen den Betrag der Buchung ergeben, und kein Teil darf 0 sein.
+booking.refused.same_area: Wähle zwei verschiedene Bereiche.
+booking.refused.partner_mismatch: Die Gegenbuchung muss auf einem anderen Konto liegen und den entgegengesetzten Betrag haben.
+booking.refused.changed_meanwhile: Die Gegenbuchung gehört inzwischen zu einer anderen Umbuchung. Wähle eine andere.
+booking.refused.area_transfer_fixed: Eine Umbuchung zwischen Bereichen kann nicht geändert werden. Erfasse eine in der Gegenrichtung.
+
+split.title: Aufteilung
+split.intro: 'Verteile den Betrag auf Bereiche und Kategorien. Die Teile müssen zusammen %amount% ergeben.'
+split.area: Bereich
+split.category: Kategorie
+split.amount: Betrag
+split.add: Teil hinzufügen
+split.remove: 'Teil %number% entfernen'
+split.save: Speichern
+split.sum: 'Summe der Teile: %sum% von %amount%'
+split.rest: 'Noch nicht verteilt: %amount%'
+split.unreadable: Ein Betrag ist noch nicht lesbar und zählt nicht mit.
+split.saved: Die Aufteilung wurde gespeichert.
+
+transfer.title: Umbuchung
+transfer.intro: Eine Umbuchung zwischen eigenen Konten ist weder Einnahme noch Ausgabe.
+transfer.mark: Als Umbuchung markieren
+transfer.change: Gegenbuchung übernehmen
+transfer.partner: Gegenbuchung
+transfer.no_partner: Noch keine Gegenbuchung
+transfer.partner_hidden: Die Gegenbuchung liegt in einem Bereich, den du nicht einsehen darfst.
+transfer.mark_hint: Die Kategorien der Buchung und der Gegenbuchung werden dabei entfernt.
+transfer.unmark: Umbuchung aufheben
+transfer.unmark_title: Umbuchung aufheben?
+transfer.unmark_text: Beide Seiten werden wieder gewöhnliche Buchungen ohne Kategorie.
+transfer.marked: Die Buchung ist eine Umbuchung.
+transfer.unmarked: Die Umbuchung wurde aufgehoben.
+
+area_transfer.title: Zwischen Bereichen umbuchen
+area_transfer.intro: Verschiebt Geld von einem Bereich zum anderen, ohne dass sich ein Konto ändert.
+area_transfer.from: Von Bereich
+area_transfer.to: An Bereich
+area_transfer.amount: Betrag
+area_transfer.booked_on: Datum
+area_transfer.purpose: Verwendungszweck
+area_transfer.save: Speichern
+area_transfer.cancel: Abbrechen
+area_transfer.saved: Die Umbuchung wurde gespeichert.
+
+dashboard.title: Kontostände
+dashboard.last_import: Letzter Import
+dashboard.sum: Summe aller Konten
+dashboard.accounts: Zu den Konten
