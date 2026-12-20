@@ -4,7 +4,7 @@
 # from this stage and contains no Composer, git or unzip.
 FROM dunglas/frankenphp:1.14-php8.5-trixie AS runtime
 
-RUN install-php-extensions pdo_pgsql pdo_mysql intl zip bcmath gd
+RUN install-php-extensions pdo_pgsql pdo_mysql intl zip bcmath gd pcntl
 
 ENV PHP_BINARY=/usr/local/bin/php
 
@@ -40,6 +40,7 @@ FROM runtime AS app
 RUN chown -R www-data:www-data /app /data /config
 COPY --from=build --chown=www-data:www-data /app /app
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/vereinshafen-entrypoint
+COPY --chmod=755 docker/cron.sh /usr/local/bin/vereinshafen-cron
 
 ENV APP_ENV=prod \
     APP_SHARE_DIR=/app/var/share \
