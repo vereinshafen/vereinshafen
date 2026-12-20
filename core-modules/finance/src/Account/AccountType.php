@@ -8,13 +8,14 @@ use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Calendar\CalendarDateType;
 use Vereinshafen\Core\Money\EuroType;
 
 /**
- * Fields: name, kind, area, opening_balance, opening_date. The name itself is checked by the AccountService.
+ * Fields: name, kind, area, identifier, opening_balance, opening_date. The name itself is checked by the AccountService.
  *
  * @extends AbstractType<array<string, mixed>>
  */
@@ -37,6 +38,7 @@ final class AccountType extends AbstractType
                 'choice_label' => 'name',
                 'constraints' => [new NotBlank()],
             ])
+            ->add('identifier', TextType::class, ['label' => 'account.identifier', 'help' => 'account.identifier_help', 'required' => false, 'empty_data' => '', 'constraints' => [new Length(max: 100)]])
             ->add('opening_balance', EuroType::class, ['label' => 'account.opening_balance', 'help' => 'account.opening_balance_help', 'constraints' => [new NotBlank()]])
             ->add('opening_date', CalendarDateType::class, ['label' => 'account.opening_date', 'constraints' => [new NotBlank()]]);
     }

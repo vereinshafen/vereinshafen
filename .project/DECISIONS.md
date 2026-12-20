@@ -31,6 +31,150 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 A pending upload that became refused is dropped with a message
+
+- Type: decision
+- Phase: phase 09
+- What: When a pending upload is refused at its preview, import or discard (another import set the IBAN meanwhile, a year was closed), the upload is dropped, the reason is shown as a message and the upload page opens again.
+- Why: A refused file stays refused, so keeping it would only repeat the error.
+- Cost of change: low
+
+## 2026-12-20 Entries the intake refuses count as unreadable in the preview
+
+- Type: decision
+- Phase: phase 09
+- What: Entries the intake will not book (before the opening date, in a closed year, amount zero) are counted and shown under "Nicht lesbar" with their own reason; after an import or a discard the page returns to the booking list at `/finance`, filtered to the account.
+- Why: Three counts as in the mockup, and no new address for the booking list.
+- Cost of change: low
+
+## 2026-12-20 A ZIP without any recognised file is refused
+
+- Type: decision
+- Phase: phase 09
+- What: A ZIP in which no format recognises any entry is refused as not recognised, like a single unrecognised file.
+- Why: There is nothing to preview and no source to report.
+- Cost of change: low
+
+## 2026-12-20 The reasons of an import format are translated in its module's domain
+
+- Type: decision
+- Phase: phase 09
+- What: The translation domain of the unreadable reasons of a format is the module named in its namespace (`finance` for the shipped formats).
+- Why: `FileFormatInterface` has no method for it; a `domain()` method would be the later replacement.
+- Cost of change: low
+
+## 2026-12-20 The preview checks known, zero, before opening and closed year in that order
+
+- Type: decision
+- Phase: phase 09
+- What: The intake preview gives an entry the first reason that applies of known, zero amount, before the opening date and closed year; the preview reads closed years without a lock, the commit checks them again with the lock.
+- Why: One reason per entry, and only the commit needs the guarantee of the lock.
+- Cost of change: low
+
+## 2026-12-20 The change log shows an imported booking like a created one
+
+- Type: decision
+- Phase: phase 09
+- What: The change log page shows an entry of the action "Importiert" like one of "Angelegt", with the fields of the booking, under the text "Importiert".
+- Why: Otherwise the first entry of an imported booking would be an empty row.
+- Cost of change: low
+
+## 2026-12-20 Test fixtures of the import lie in tests/Fixtures/import
+
+- Type: decision
+- Phase: phase 09
+- What: The synthetic import files lie in the existing folder `tests/Fixtures/import/`, not in `tests/fixtures/` as SPEC.md writes.
+- Why: The fixture folder of the tests already exists with that spelling.
+- Cost of change: low
+
+## 2026-12-20 Where the import is reached
+
+- Type: decision
+- Phase: phase 09
+- What: The import is opened from a button "Importieren" on the bookings page, an action "Import" per bank or PayPal account in the account list and the dashboard card (which shows "Noch kein Import" before the first); the menu stays; dates on the card and in the balances column are the day of the import.
+- Why: The places where the treasurer already looks at accounts, without a new menu entry.
+- Cost of change: low
+
+## 2026-12-20 Imported bookings are logged as "Importiert"; the preview shows the balance after the import
+
+- Type: decision
+- Phase: phase 09
+- What: Imported bookings get their own change-log action "Importiert", and the preview shows the balance computed after the import next to the file's closing balance, as in the mockup.
+- Why: The change log tells imported from typed bookings; the comparison is what IMP-04 asks for before importing.
+- Cost of change: low
+
+## 2026-12-20 Uploads waiting for their preview are kept 24 hours
+
+- Type: decision
+- Phase: phase 09
+- What: An upload waiting for its preview lies under `<data dir>/import/<token>/`, readable only by the person who uploaded it, and anything older than 24 hours is deleted at the next upload; on import the file goes into FileStorage, linked by `finance__intake.file_id`.
+- Why: The preview and the import are two requests; the simplest store that needs no table.
+- Cost of change: low
+
+## 2026-12-20 Rules of the import preview
+
+- Type: decision
+- Phase: phase 09
+- What: Entries dated before the account's opening date or in a closed year are shown with that reason and not imported; an id repeated within one upload counts as known; "Importieren" with nothing new still records an import.
+- Why: The preview never offers what the booking rules would refuse, and the balance check and dashboard card stay current.
+- Cost of change: low
+
+## 2026-12-20 Broken and unrecognised import files
+
+- Type: decision
+- Phase: phase 09
+- What: A file a format recognises but cannot read becomes one unreadable line in the preview, inside a ZIP or alone; a single file no format recognises is refused.
+- Why: genkgo/camt cannot tell the two apart, so recognition is decided by the namespace first (E104).
+- Cost of change: low
+
+## 2026-12-20 How camt entries become bookings
+
+- Type: decision
+- Phase: phase 09
+- What: Only booked entries in EUR with a booking date are imported (the rest are unreadable); each entry becomes one booking from its first transaction detail; the purpose is all text lines joined with a space; the bank's booking label stands in for a missing counterparty or purpose.
+- Why: The bank's files have one detail per entry and fee entries without parties (E103).
+- Cost of change: low
+
+## 2026-12-20 PayPal fees get the category "Gebühren" when it exists
+
+- Type: decision
+- Phase: phase 09
+- What: The fee part of a PayPal booking gets the expense category "Gebühren" when it exists and is not archived, otherwise none.
+- Why: The category hint `fee` of ARCHITECTURE needs a concrete category, and one named so is the obvious one.
+- Cost of change: low
+
+## 2026-12-20 How PayPal rows become bookings
+
+- Type: decision
+- Phase: phase 09
+- What: A row is decided by its balance impact: Credit/Haben and Debit/Soll rows are imported whatever their status, Memo rows, unknown values and other currencies are unreadable, and without that column the sign of the net amount decides; the closing balance is the balance of the latest row, the counterparty the name or else the other e-mail address, the purpose the first filled of subject, item title, note and type, the date as stated.
+- Why: A pending withdrawal is already in PayPal's balance, and the type texts are not reliable (E107).
+- Cost of change: low
+
+## 2026-12-20 The identifier of an account is optional and learned from the first import
+
+- Type: decision
+- Phase: phase 09
+- What: The account form gets an optional field "IBAN oder PayPal-Adresse", stored normalised; an account without one accepts any fitting file and takes the IBAN of its first import; a PayPal file is checked only by account kind.
+- Why: A PayPal file names no account, and existing accounts have no identifier yet.
+- Cost of change: low
+
+## 2026-12-20 Import formats say which kind of account they fit
+
+- Type: decision
+- Phase: phase 09
+- What: `FileFormatInterface` gets `fits(AccountKind)`, and a file whose format does not fit the account's kind is refused as belonging to another account.
+- Why: A PayPal file names no account, so the IBAN check alone would let it into a bank account.
+- Cost of change: low
+
+## 2026-12-20 The import reads a ZIP in memory
+
+- Type: decision
+- Phase: phase 09
+- What: A ZIP is read in memory with at most 1000 entries, 5 MB per entry and 50 MB in all, only flat `*.xml` names, instead of being unpacked into a temporary folder; each entry is written to a temporary file only for `parse(path)`.
+- Why: No temporary folder to clean up, no path tricks in entry names, and a guard against oversized archives (E106).
+- Cost of change: low
+
 ## 2026-12-20 Years are closed one by one, in any order and for good
 
 - Type: assumption

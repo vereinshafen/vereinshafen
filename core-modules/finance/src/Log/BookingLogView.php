@@ -49,6 +49,9 @@ final class BookingLogView
         if ($entry->getAction() === LogAction::Created) {
             return [['booking', self::DASH, $this->t('log.created')]];
         }
+        if ($entry->getAction() === LogAction::Imported) {
+            return [['booking', self::DASH, $this->t('log.imported')]];
+        }
         $fields = [];
         foreach ($after as $field => $value) {
             $old = $before[$field] ?? null;

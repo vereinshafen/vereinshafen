@@ -570,8 +570,13 @@ Tabellen (Migrationen `Version20261225000000` und `Version20261226000000`):
   des Urhebers, Aktion und den geänderten Feldern (Migration
   `Version20261227000000`); `finance__closed_year`: ein Satz je
   abgeschlossenem Jahr, `finance__year_guard`: eine Zeile als Sperre aller Schreiber.
-- `finance__intake`: Kopf eines Imports mit Schlussstand; noch ohne Seiten, die
-  ihn schreiben.
+- `finance__intake`: Kopf eines Imports mit Schlussstand; jede importierte
+  Buchung trägt ihre externe Kennung (Eindeutigkeit je Konto).
+- Import (`Import\`, `Intake\`): `ImportController` (`/import`, Vorschau,
+  Bestätigen, Verwerfen), `ImportService`, `StatementReader` (liest Datei oder
+  ZIP mit dem Format, das sie erkennt), `CamtFormat` und `PayPalCsvFormat`,
+  `BookingIntake` (legt die Buchungen an). Weitere Formate: siehe
+  „Importformate“ im Handbuch für Module.
 
 Dienste (Namensraum je Thema `Account\`, `Category\`, `Booking\`):
 

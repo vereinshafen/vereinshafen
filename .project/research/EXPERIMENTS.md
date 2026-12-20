@@ -2552,3 +2552,83 @@ expect((await download).suggestedFilename()).toBe('...');
 ```
 
 - One click, no `dblclick()`. A receipt with a missing file or without the right answers with a normal full error page, because Turbo is not involved (follows from the attribute, not tested).
+
+## E102 genkgo/camt 2.x installs cleanly on PHP 8.5 and reads the bank's camt.052.001.08 files
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment in the tools container (PHP 8.5.14) on a copy of composer.json/lock, with three real camt.052.001.08 ZIPs of the club's bank (53 XML files)
+
+- `composer require genkgo/camt:^2` gave 2.11.0 and added jschaedl/iban-validation 3.2 and moneyphp/money 4.10; no locked package changed.
+- The library picks `Camt052\MessageFormat\V08` and returns `Camt052\DTO\Report`; camt.053 returns `Camt053\DTO\Statement`; both extend `RecordWithBalances`, so one code path serves both.
+- XSD validation passes on all bank files (about 3.7 ms per file, 0.4 ms without); `disableXsdValidation()` is not needed.
+
+## E103 Field mapping of a camt record and entry through genkgo/camt
+
+- Result: confirmed, with pitfalls
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment, setup as in E102
+
+- Own IBAN: `getAccount()->getIban()`. Balances: type strings `'opening'` (OPBD) and `'closing'` (CLBD), signed `Money`, date from `Bal/Dt/Dt`.
+- Entry: `AcctSvcrRef` present in every entry and unique across all files; status `'BOOK'`; amount a signed `Money`; `BookgDt` and `ValDt` are plain dates (`format('Y-m-d')` is timezone-safe). `BookgDt` is optional in the XSD and comes back null when missing: such an entry is unreadable.
+- Counterparty: both Creditor and Debtor are always returned; take the Debtor for credits and the Creditor for debits, chosen with `instanceof`, not by position. Fee and card debits can have no party at all.
+- Purpose: `getUnstructuredBlocks()` gives every `Ustrd` line (up to 17 seen) and they must be joined; the deprecated `getMessage()` gives only the first. `AddtlNtryInf` is a booking-type label (e.g. GUTSCHRIFT ÜBERWEISUNG), only a fallback.
+- Several `TxDtls` stay one `Entry` with several `EntryTransactionDetail`; the bank files never had more than one.
+
+## E104 genkgo/camt cannot tell an unrecognised file from a broken one
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment, setup as in E102
+
+- One `ReaderException` covers an unknown namespace, XML without namespace and broken XML; broken XML first raises PHP warnings, which Symfony turns into `ErrorException`. An empty string throws `ValueError`, a counterparty IBAN with a bad checksum throws `InvalidArgumentException` (the whole file fails), an unknown currency throws a Money exception.
+- Without XSD validation, a missing `CdtDbtInd` yields a positive amount and a missing `Amt` yields 0, silently.
+- Consequence: decide recognition by the camt namespace in the file head; load the DOM ourselves (`libxml_use_internal_errors(true)`, `LIBXML_NONET`) and pass it to `Reader::readDom()`; after recognition any `\Throwable` means "recognised but unreadable"; an entry without credit/debit indicator, amount or booking date is unreadable.
+
+## E105 Synthetic camt.052/053 V08 fixtures read like the bank's files
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment, setup as in E102, with invented documents
+
+- Smallest set the library reads: `Document@xmlns`, `GrpHdr/CreDtTm`, `Rpt|Stmt/CreDtTm`, `Acct/Id/IBAN`, per entry `Amt@Ccy`, `CdtDbtInd`, `Sts/Cd`, `BookgDt/Dt`. To pass the XSD add `GrpHdr/MsgId`, `Rpt|Stmt/Id`, `Ntry/BkTxCd` (may be empty); camt.053 also needs one `Bal`.
+- IBANs in fixtures need valid check digits, or the library throws.
+
+## E106 The bank's CAMT ZIPs are flat lists of one file per day; read them in memory
+
+- Result: confirmed, with a correction
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment, setup as in E102
+
+- ZIP names: `YYYYMMDD-YYYYMMDD-<8 digits>-camt52v8Booked.ZIP` (upper-case extension, so compare case-insensitively). Entries: `YYYY.MM.DD.xml` with dots, flat, ascending by name; 3 to 28 entries, at most about 103 KB unpacked per ZIP.
+- The entry-name date equals the closing-balance date and every booking date in the file; `CreDtTm` is the export time and differs per file, so it must not decide which file is latest. Latest is the greatest closing-balance date, ties broken by entry name.
+- `ZipArchive::getFromIndex()`/`getStream()` give the same bytes as `extractTo()`. Reading in memory needs no temporary folder and avoids path tricks in entry names; limit the number of entries, accept only flat `*.xml` names without `/` or `..`, and cap the size per entry and in total while reading through `getStream()` + `fread` (the declared size can lie).
+
+## E107 The PayPal activity download (German) is the English default report with translated headers
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment on one real German PayPal activity download (41 columns, 23 rows) and PayPal's developer documentation (activity download, changed fields, T-codes)
+
+- UTF-8 with BOM, comma separated, every field quoted, CRLF. The 41 columns are the English default header in the same order, e.g. Datum = Date, Uhrzeit = Time, Zeitzone = TimeZone, Brutto = Gross, Gebühr = Fee, Netto = Net, Guthaben = Balance, Transaktionscode = Transaction ID, Zugehöriger Transaktionscode = Reference Txn ID, Auswirkung auf Guthaben = Balance Impact, Zollnummer = Custom Number. Only 15 columns are mandatory (Balance, Subject, Note and Balance Impact can be removed), so read columns by header name.
+- Balance Impact: Haben = Credit, Soll = Debit; the German word for Memo was not observed. Status: Abgeschlossen = Completed, Wird bearbeitet = Pending; a pending withdrawal already reduces the balance.
+- Gross and Net are signed; Fee is negative or 0,00; Net = Gross + Fee in every row; Balance is the running balance after the row (documented as possibly "...").
+- German format: `DD.MM.YYYY`, `HH:MM:SS`, decimal comma, leading minus (thousands separator not observed); English per documentation `M/D/YYYY` with decimal point. The time zone column mixes `CEST` and `GMT+01:00`: a display string.
+- Row order is not reliable (the sample is oldest first, older documentation says newest first): sort by date and time, file position as tie-breaker. Refunds point to the original through Reference Txn ID; currency conversion gives one row per currency.
+
+## E108 league/csv 9 reads the PayPal file; a non-CSV file raises no error
+
+- Result: confirmed
+- Checked on: 2026-12-20
+- Status: valid
+- By: experiment, setup as in E102, league/csv 9.31.1 (installs without changing locked packages), with invented German and English CSVs
+
+- `Reader::from($path, 'r')` with `setHeaderOffset(0)`; the input BOM is skipped by default (never call `includeInputBOM()`, the first key then keeps the BOM). Quoted commas, doubled quotes and embedded newlines read correctly.
+- Duplicate headers and an empty file raise `SyntaxError`, a missing file `UnavailableStream`. Binary, semicolon-separated, unclosed-quote and Latin-1 files read silently; short rows are padded with null, long rows truncated.
+- Consequence: catch `League\Csv\Exception`, check the header for the required columns and valid UTF-8, treat null in a required field as an unreadable row. German and English files give the same records after mapping headers and parsing amounts and dates.

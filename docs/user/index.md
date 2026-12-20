@@ -42,8 +42,9 @@ hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht nichts an.“
 - Der Kasten **Kontostände** zeigt jedes Konto aus den Bereichen, die du
   lesen darfst, mit Art, Bereich und Stand von heute, darunter die Summe aller
   Konten. Der Name des Kontos führt zu dessen Buchungen, „Zu den Konten“ zur
-  Kontenliste. Er erscheint mit dem Recht „Finanzen ansehen“. Die Spalte
-  „Letzter Import“ bleibt leer, solange es keinen Import gibt.
+  Kontenliste. Er erscheint mit dem Recht „Finanzen ansehen“. In der Spalte
+  „Letzter Import“ steht je Konto der Tag des letzten Imports, ohne Import ein
+  Strich.
 - Die Karte **Buchungen ohne Kategorie** und die Karte **Buchungen ohne Beleg**
   zählen diese Buchungen unter denen, die du lesen darfst. Über null sind sie
   gelb mit einem Warnzeichen, bei null grün mit einem Haken. „Buchungen
@@ -561,13 +562,64 @@ das Anhängen und Entfernen eines Belegs steht dort, mit dem Namen der Datei.
 Das Protokoll beginnt mit dem Tag, an dem es eingeführt wurde; frühere
 Änderungen fehlen.
 
+### Import
+
+Mit „Import“ im Kopf der Buchungsliste übernimmst du die Umsätze eines Bankkontos
+oder eines PayPal-Kontos aus einer Datei. Du brauchst dafür „Buchungen erfassen“
+für den Bereich des Kontos. Eine Barkasse lässt sich nicht importieren.
+
+Die Dateien holst du dort, wo du sonst deine Umsätze ansiehst:
+
+- Bank: die Kontoumsätze als camt.052- oder camt.053-Datei, entweder als XML
+  oder als ZIP, wie die Bank sie liefert (camt in Version 08). Ein ZIP darf
+  mehrere Dateien enthalten; Vereinshafen liest alle.
+- PayPal: die Aktivitätsdatei als CSV (deutsche oder englische Spaltennamen).
+
+Trage am Bankkonto die IBAN ein („IBAN oder PayPal-Adresse“, optional). Dann
+prüft der Import, dass die Datei zu diesem Konto gehört, und lehnt eine Datei
+mit einer anderen IBAN ab. Fehlt die IBAN, übernimmt das Konto sie beim ersten
+Import. Eine PayPal-Datei nennt kein Konto: Bei einem PayPal-Konto prüft der
+Import nur, dass es eine PayPal-Datei ist; die PayPal-Adresse dient dort nur
+der Übersicht.
+
+So gehst du vor:
+
+1. Wähle das Konto und die Datei und klicke auf „Datei prüfen“. Passt die Datei
+   nicht (unbekanntes Format, anderes Konto, falsche Kontoart, zu großes ZIP),
+   steht der Grund am Feld „Datei“. Nichts ist gespeichert.
+2. Die Vorschau „Import prüfen“ zählt die Einträge: neue (werden importiert),
+   „bereits bekannt“ (werden übersprungen) und „nicht lesbar“ (werden nicht
+   importiert). Die Tabelle lässt sich auf „Nur neue“, „Nur bekannte“ oder
+   „Nur nicht lesbare“ filtern; bei nicht lesbaren Einträgen steht der Grund
+   da, etwa ein fehlendes Datum, eine andere Währung als Euro oder eine noch
+   nicht gebuchte Zeile. Einträge, die vor dem Anfangsstand des Kontos liegen,
+   in einem abgeschlossenen Jahr oder mit Betrag null, gelten ebenfalls als
+   nicht lesbar.
+3. Liefert die Datei einen Schlussstand, vergleicht die Vorschau ihn mit dem
+   Stand, der nach dem Import berechnet wird. Bei einer Abweichung steht eine
+   Warnung da: Vermutlich fehlt ein nicht lesbarer Eintrag. Du kannst trotzdem
+   importieren und die Buchung danach von Hand anlegen.
+4. „Importieren“ speichert die neuen Buchungen und führt zur Buchungsliste,
+   gefiltert auf das Konto; „Abbrechen“ verwirft die Vorschau. Bis du auf
+   „Importieren“ klickst, wird nichts gespeichert.
+
+Lädst du dieselbe Datei oder einen überlappenden Zeitraum noch einmal hoch,
+erkennt Vereinshafen die Buchungen wieder und legt sie nicht doppelt an.
+Importierte Buchungen stehen wie eigene in der Liste; im Änderungsprotokoll
+steht „Importiert“. Kategorie, Beleg und Aufteilung ergänzt du danach von Hand.
+
+Die Karte **Letzter Import** der Übersicht nennt Konto, Tag und Zahl der neuen
+Buchungen des letzten Imports; ohne Import lädt sie zum ersten ein. Dieselbe
+Auskunft je Konto steht in der Spalte „Letzter Import“ des Kastens
+„Kontostände“.
+
 ### Kontostände
 
 Der Stand eines Kontos ist der Anfangsstand plus alle Buchungen bis heute;
 spätere Buchungen zählen noch nicht. Du siehst ihn in der Kontenliste und im
 Kasten „Kontostände“ der Übersicht. Ein Abgleich mit dem Schlussstand eines
-Kontoauszugs ist vorbereitet; solange es keinen Import gibt, zeigt die Seite
-dazu nichts.
+Kontoauszugs zeigt die Kontenliste („Abgleich mit dem Import“), sobald ein
+Import einen Schlussstand mitbrachte; siehe „Import“.
 
 ### Wer was sieht
 

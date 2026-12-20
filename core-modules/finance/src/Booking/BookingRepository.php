@@ -34,6 +34,28 @@ final class BookingRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param list<string> $ids
+     *
+     * @return list<string> those of $ids the account already has
+     */
+    public function externalIdsOf(int $accountId, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        /** @var list<string> $found */
+        $found = $this->createQueryBuilder('b')
+            ->select('b.externalId')
+            ->where('b.account = :account AND b.externalId IN (:ids)')
+            ->setParameter('account', $accountId)
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return $found;
+    }
+
+    /**
      * Possible other sides, nearest date first, ties by id.
      *
      * @return list<Booking>

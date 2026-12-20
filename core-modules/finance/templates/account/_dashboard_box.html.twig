@@ -21,7 +21,7 @@
                         <td data-label="{{ 'booking.account'|trans({}, 'finance') }}"><a href="{{ path('finance_index', {filters: {account: account.id}}) }}">{{ account.name }}</a></td>
                         <td data-label="{{ 'account.kind'|trans({}, 'finance') }}">{{ ('account.kinds.' ~ account.kind.value)|trans({}, 'finance') }}</td>
                         <td data-label="{{ 'account.area'|trans({}, 'finance') }}">{{ account.area.name }}</td>
-                        <td data-label="{{ 'dashboard.last_import'|trans({}, 'finance') }}">–</td>
+                        <td data-label="{{ 'dashboard.last_import'|trans({}, 'finance') }}">{{ imports[account.id] is defined ? imports[account.id]|date('d.m.Y', 'Europe/Berlin') : '–' }}</td>
                         <td data-label="{{ 'account.balance'|trans({}, 'finance') }}" class="text-md-end"><twig:Core:Money :cents="balances[account.id]" /></td>
                     </tr>
                     {% endfor %}

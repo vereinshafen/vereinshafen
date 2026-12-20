@@ -22,6 +22,8 @@ account.kinds.cash: Barkasse
 account.area: Bereich
 account.opening_balance: Anfangsstand
 account.opening_balance_help: Der Stand zu Beginn des Tages, der unten steht.
+account.identifier: IBAN oder PayPal-Adresse
+account.identifier_help: Optional. Eine IBAN prüft der Import bei Bankdateien gegen die Datei; eine PayPal-Adresse dient nur der Übersicht und wird nicht geprüft.
 account.opening_date: Datum des Anfangsstands
 account.opening_date_taken: Es gibt Buchungen vor diesem Tag. Wähle ein früheres Datum.
 account.balance: Stand
@@ -199,6 +201,7 @@ log.field: Feld
 log.before: Alter Wert
 log.after: Neuer Wert
 log.created: Angelegt
+log.imported: Importiert
 log.partner_hidden: Buchung in einem Bereich, den du nicht einsehen darfst
 log.parts: '{1}1 Teil|]1,Inf[%count% Teile'
 log.kinds.regular: Gewöhnliche Buchung
@@ -224,3 +227,70 @@ dashboard.no_receipt: '{0}Keine Buchung ohne Beleg|{1}1 Buchung ohne Beleg|]1,In
 dashboard.no_receipt_text: Für die Kassenprüfung fehlt der Nachweis.
 dashboard.no_receipt_done: Jede Buchung hat einen Beleg.
 dashboard.show_bookings: Buchungen ansehen
+dashboard.last_import_count: '{0}0 neue Buchungen|{1}1 neue Buchung|]1,Inf[%count% neue Buchungen'
+dashboard.last_import_text: 'Letzter Import: %account%, %date%'
+dashboard.last_import_none: Noch kein Import
+dashboard.last_import_none_text: Lade einen Kontoauszug hoch, um Buchungen zu übernehmen.
+dashboard.new_import: Neuer Import
+
+import.title: Import
+import.action: Import
+import.intro: Wähle das Konto und die heruntergeladene Datei. Die Buchungen werden erst gespeichert, wenn du sie in der Vorschau bestätigst.
+import.account: Konto
+import.account_placeholder: Konto wählen
+import.account_missing: Bitte wähle ein Konto.
+import.file: Datei
+import.file_help: 'Kontoumsätze als camt.052- oder camt.053-Datei (XML oder ZIP) oder die Aktivitätsdatei von PayPal (CSV).'
+import.file_missing: Bitte wähle eine Datei.
+import.upload: Datei prüfen
+import.cancel: Abbrechen
+import.preview_title: Import prüfen
+import.commit: Importieren
+import.discard: Abbrechen
+import.nothing_stored: Bis du auf „Importieren“ klickst, wird nichts gespeichert.
+import.done: '{0}0 Buchungen importiert|{1}1 Buchung importiert|]1,Inf[%count% Buchungen importiert'
+import.format.camt: Bankexport (camt)
+import.format.paypal_csv: PayPal-Aktivitätsdatei (CSV)
+import.count.new: '{0}neue Buchungen|{1}neue Buchung|]1,Inf[neue Buchungen'
+import.count.known: bereits bekannt
+import.count.unreadable: nicht lesbar
+import.count_hint.new: werden importiert
+import.count_hint.known: werden übersprungen
+import.count_hint.unreadable: werden nicht importiert
+import.balance.title: Abgleich des Kontostands
+import.balance.file: Schlussstand laut Datei
+import.balance.computed: Berechneter Stand nach dem Import
+import.balance.difference: Abweichung
+import.balance.warning: Der berechnete Stand weicht vom Schlussstand der Datei ab.
+import.balance.warning_hint: Vermutlich fehlt ein Eintrag, der nicht lesbar ist. Du kannst trotzdem importieren und die Buchung danach von Hand anlegen.
+import.entries: Vorschau der Einträge
+import.filter.label: Einträge filtern
+import.filter.all: Alle Einträge
+import.filter.new: Nur neue
+import.filter.known: Nur bekannte
+import.filter.unreadable: Nur nicht lesbare
+import.col.result: Ergebnis
+import.col.date: Datum
+import.col.party: Gegenseite und Zweck
+import.col.amount: Betrag
+import.status.new: Neu
+import.status.known: Bereits bekannt
+import.status.unreadable: Nicht lesbar
+import.unreadable.no_date: Das Buchungsdatum fehlt. Dieser Eintrag wird nicht importiert.
+import.unreadable.not_booked: Der Eintrag ist noch nicht gebucht. Dieser Eintrag wird nicht importiert.
+import.unreadable.currency: 'Die Währung %currency% wird nicht unterstützt, nur Euro. Dieser Eintrag wird nicht importiert.'
+import.unreadable.no_amount: Der Betrag fehlt. Dieser Eintrag wird nicht importiert.
+import.unreadable.memo: Ein Hinweis von PayPal ohne Buchung. Diese Zeile wird nicht importiert.
+import.unreadable.balance_impact: 'Die Zeile hat den unbekannten Wert „%value%“ bei der Auswirkung auf den Kontostand und wird nicht importiert.'
+import.unreadable.short_row: Die Zeile hat zu wenige Spalten und wird nicht importiert.
+import.unreadable.missing_column: 'Die Spalte „%column%“ fehlt in der Datei.'
+import.unreadable.broken_file: 'Die Datei ist beschädigt und kann nicht gelesen werden. %detail%'
+import.unreadable.not_recognised: Das Format der Datei ist unbekannt. Sie wird nicht importiert.
+import.refused.not_recognised: Das Format der Datei ist unbekannt. Unterstützt werden camt.052, camt.053 (XML oder ZIP) und die PayPal-Aktivitätsdatei (CSV).
+import.refused.other_account: Die Datei gehört zu einem anderen Konto als dem gewählten.
+import.refused.wrong_kind: Die Datei passt nicht zur Art des gewählten Kontos.
+import.refused.archive_too_large: Das ZIP-Archiv ist zu groß oder enthält zu viele Dateien.
+import.refused.not_importable: In dieses Konto kann nichts importiert werden.
+intake.invalid.before_opening: Das Datum liegt vor dem Anfangsstand des Kontos. Dieser Eintrag wird nicht importiert.
+intake.invalid.closed_year: Das Jahr ist abgeschlossen. Dieser Eintrag wird nicht importiert.
+intake.invalid.zero_amount: Der Betrag ist null. Dieser Eintrag wird nicht importiert.

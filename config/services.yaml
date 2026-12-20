@@ -49,6 +49,8 @@ when@test:
             public: true
         Vereinshafen\Core\Module\ModuleManager:
             public: true
+        Vereinshafen\Finance\Import\PayPalCsvFormat:
+            public: true
         Vereinshafen\Core\Mail\MailTransportFactoryInterface:
             alias: Vereinshafen\Core\Tests\Support\RecordingTransportFactory
             public: true

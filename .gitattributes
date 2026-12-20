@@ -7,3 +7,6 @@
 *.zip binary
 *.xlsx binary
 *.pdf binary
+# Import fixtures keep the bytes of the real exports (CRLF line ends).
+tests/Fixtures/import/*.csv binary
+e2e/fixtures/import/*.csv binary

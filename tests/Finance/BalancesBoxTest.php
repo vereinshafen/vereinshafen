@@ -2,6 +2,9 @@
 
 namespace Vereinshafen\Core\Tests\Finance;
 
+use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\DBAL\Types\Types;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
@@ -59,5 +62,24 @@ final class BalancesBoxTest extends FinanceTestCase
         self::assertCount(2, $box->filter('[data-account]'));
         self::assertStringNotContainsString('Giro Nord', $box->text());
         self::assertStringContainsString("295,00\u{A0}€", $box->filter('[data-sum]')->text());
+    }
+
+    #[Test]
+    public function IMP_13_LastImportColumn(): void
+    {
+        $giro = self::storeAccount('Giro Nord');
+        foreach (['2026-12-10 10:00:00', '2026-12-14 10:00:00'] as $at) {
+            self::connection()->update('finance__intake', ['created_at' => new DateTimeImmutable($at, new DateTimeZone('UTC'))], ['id' => self::storeIntake($giro)->getId()], ['created_at' => Types::DATETIME_IMMUTABLE]);
+        }
+        self::storeAccount('Festkasse', kind: AccountKind::Cash);
+
+        $box = $this->client->request('GET', '/')->filter(self::BOX);
+        self::assertResponseStatusCodeSame(200);
+        self::assertCount(1, $box, 'The dashboard does not show the box of the balances once.');
+        $row = static fn(string $name): string => $box->filter('[data-account]')->reduce(static fn(Crawler $row): bool => str_contains($row->text(), $name))->text();
+        self::assertStringContainsString('Letzter Import', $box->text());
+        self::assertStringContainsString('14.12.2026', $row('Giro Nord'));
+        self::assertStringNotContainsString('10.12.2026', $row('Giro Nord'));
+        self::assertStringContainsString('–', $row('Festkasse'));
     }
 }

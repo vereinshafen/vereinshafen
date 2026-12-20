@@ -1,0 +1,17 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'import.preview_title'|trans({}, 'finance') }}{% endblock %}
+{% block content %}
+<div class="card mb-3"><div class="card-body">
+    <div class="fw-medium text-break">{{ preview.fileName }}</div>
+    <div class="text-secondary">{{ preview.formatLabel|trans({}, preview.formatDomain) }}</div>
+</div></div>
+<twig:Finance:ImportPreviewList :token="token" />
+<form method="post" action="{{ path('finance_import_commit', {token: token}) }}" class="d-inline">
+    <input type="hidden" name="_token" value="{{ csrf_token('import-' ~ token) }}">
+    <div class="btn-list">
+        <twig:Core:Button type="submit">{{ 'import.commit'|trans({}, 'finance') }}</twig:Core:Button>
+        <button type="submit" class="btn btn-link" formaction="{{ path('finance_import_discard', {token: token}) }}">{{ 'import.discard'|trans({}, 'finance') }}</button>
+        <span class="text-secondary align-self-center">{{ 'import.nothing_stored'|trans({}, 'finance') }}</span>
+    </div>
+</form>
+{% endblock %}

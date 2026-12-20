@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.052.001.08">
+  <BkToCstmrAcctRpt>
+    <GrpHdr><MsgId>M</MsgId><CreDtTm>2026-03-03T08:15:00</CreDtTm></GrpHdr>
+    <Rpt>
+      <Id>R</Id>
+      <CreDtTm>2026-03-03T08:15:00</CreDtTm>
+      <Acct><Id><IBAN>DE89370400440532013000</IBAN></Id></Acct>
+      <Ntry>
+        <Amt Ccy="EUR">48.00</Amt>
+        <CdtDbtInd>CRDT</CdtDbtInd>
+        <Sts><Cd>BOOK</Cd></Sts>
+        <BookgDt><Dt>2026-03-02</Dt></BookgDt>
+        <BkTxCd/>
+      </Ntry>
+    </Rpt>
+  </BkToCstmrAcctRpt>
+</Document>

@@ -10,8 +10,13 @@ services:
             - '../src/Account/{Account,AccountKind,BalanceCheck}.php'
             - '../src/Category/{Category,CategoryKind,TaxSphere}.php'
             - '../src/Booking/{Booking,BookingPart,BookingKind,BookingInput,PartInput,BookingRefusal,BookingRefusedException}.php'
-            - '../src/Intake/Intake.php'
+            - '../src/Intake/{Intake,IncomingPart,IncomingBooking,StatementBalance,IntakeReason,InvalidBooking,IntakePreview,BookingsImported}.php'
+            - '../src/Import/{ParsedStatement,UnreadableEntry,UnreadableFileException,ImportRefusal,ImportRefusedException,StatementReading,ImportPreview}.php'
             - '../src/Receipt/Receipt.php'
             - '../src/Year/{ClosedYear,YearGuard,YearRow,YearRefusal,YearRefusedException}.php'
             - '../src/Log/{LogAction,LogEntry,LogRow}.php'
             - '../src/Booking/BookingHint.php'
+
+    # Read by the tests directly (the statement reader takes it from the tagged iterator, which inlines it).
+    Vereinshafen\Finance\Import\CamtFormat:
+        public: true

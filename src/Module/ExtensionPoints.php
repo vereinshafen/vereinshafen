@@ -23,6 +23,7 @@ final class ExtensionPoints
             'file-storage' => 'Dateien speichern',
             'messages' => 'Nachrichten im Hintergrund',
             'scheduled-tasks' => 'Geplante Aufgaben',
+            'import-formats' => 'Importformate',
         ];
     }
 }
