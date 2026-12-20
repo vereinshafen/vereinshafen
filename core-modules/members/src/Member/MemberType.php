@@ -27,7 +27,8 @@ use Vereinshafen\Members\Status\Status;
 
 /**
  * Fields: first_name, last_name, nickname, email, street, postal_code, city, country, status, rank,
- * periods (one PeriodType row per stored period, oldest first, and one blank row; a blank row is ignored) * and the sub-form custom with one field f<id> per custom field. The data is a MemberInput.
+ * periods (one PeriodType row per stored period, oldest first, and one blank row; a blank row is ignored)
+ * and the sub-form custom with one field f<id> per custom field. The data is a MemberInput.
  * Options: statuses and ranks (what can be chosen), fields (the custom fields shown),
  * values (their current values by field id), member_id (id of the member being edited, null for a new one;
  * an extension reads it to show its stored value).
@@ -66,7 +67,7 @@ final class MemberType extends AbstractType
 
         $builder->add('periods', CollectionType::class, [
             'entry_type' => PeriodType::class,
-            'entry_options' => ['label' => false, 'placeholder' => 'member.date_placeholder'],
+            'entry_options' => ['label' => false],
             'allow_add' => true,
             'allow_delete' => false,
             'prototype' => false,

@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Members\Member;
 
-use DateTimeImmutable;
 use Vereinshafen\Members\Rank\Rank;
 use Vereinshafen\Members\Status\Status;
 
@@ -33,16 +32,10 @@ final class MemberInput
         $input->city = $member->getCity();
         $input->country = $member->getCountry();
         $input->email = $member->getEmail();
-        $input->periods = array_map(static fn(Period $period): PeriodInput => new PeriodInput(self::day($period->getJoinedOn()), self::day($period->getLeftOn())), $member->getPeriods());
+        $input->periods = array_map(static fn(Period $period): PeriodInput => new PeriodInput($period->getJoinedOn(), $period->getLeftOn()), $member->getPeriods());
         $input->status = $member->getStatus();
         $input->rank = $member->getRank();
 
         return $input;
-    }
-
-    /** The calendar day as midnight in PHP's own zone, which the date input expects. */
-    private static function day(?DateTimeImmutable $date): ?DateTimeImmutable
-    {
-        return $date === null ? null : new DateTimeImmutable($date->format('Y-m-d'));
     }
 }

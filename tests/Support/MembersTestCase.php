@@ -105,7 +105,10 @@ abstract class MembersTestCase extends ModuleTestCase
     /** Both dates are days like "2019-03-01", or count from today like "-1 day". */
     protected static function period(string $joinedOn, ?string $leftOn = null): PeriodInput
     {
-        return new PeriodInput(Member::today()->modify($joinedOn), $leftOn === null ? null : Member::today()->modify($leftOn));
+        // Midnight in PHP's own zone, as the form and the database deliver a day.
+        $day = static fn(string $date): DateTimeImmutable => new DateTimeImmutable(Member::today()->modify($date)->format('Y-m-d'));
+
+        return new PeriodInput($day($joinedOn), $leftOn === null ? null : $day($leftOn));
     }
 
     /** @param array<int, string> $values field id => stored text, e.g. "2026-12-31" or "1" */
