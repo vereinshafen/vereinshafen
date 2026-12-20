@@ -1,3 +1,26 @@
 module.name: Serienmail
 module.description: Persönlich angeschriebene Mail an Mitglieder, ausgewählt nach Status und Rang.
 right.send: Serienmails senden
+
+menu: Serienmail
+mailing.title: Serienmail
+mailing.subject: Betreff
+mailing.state: Stand
+mailing.created: Erstellt
+mailing.empty: Es gibt noch keine Serienmail.
+mailing.states.draft: Entwurf
+mailing.states.sending: Wird versendet
+mailing.states.done: Versendet
+mailing.text: Text
+mailing.sent_by: Von %user%
+mailing.result: Stand des Versands
+mailing.recipients: Empfänger
+mailing.failed_link: Fehlgeschlagene Mails ansehen
+mailing.no_recipients: Es gibt keine Empfänger, die erreichbar sind. Der Entwurf wurde nicht gesendet.
+recipient.deleted: Gelöschtes Mitglied
+recipient.states.queued: wartet
+recipient.states.sent: gesendet
+recipient.states.failed: fehlgeschlagen
+recipient.states.no_address: keine Adresse
+recipient.states.unclear: unklar
+recipient.unclear_note: Bei unklaren Mails ist nicht bekannt, ob sie angekommen sind. Der Versand wurde unterbrochen, während die Mail unterwegs war.

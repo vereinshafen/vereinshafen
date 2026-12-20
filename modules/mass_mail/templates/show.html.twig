@@ -1,0 +1,35 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ mailing.subject }}{% endblock %}
+{% block content %}
+<div class="d-grid gap-4">
+    <twig:Core:Card title="{{ 'mailing.text'|trans({}, 'mass_mail') }}">
+        <p class="text-secondary">{{ 'mailing.sent_by'|trans({'%user%': mailing.createdBy}, 'mass_mail') }}, <twig:Core:Date :value="mailing.createdAt" /></p>
+        <div style="white-space: pre-wrap">{{ mailing.body }}</div>
+    </twig:Core:Card>
+    <twig:Core:Card title="{{ 'mailing.result'|trans({}, 'mass_mail') }}">
+        <div class="d-flex flex-wrap gap-3">
+            {% for state, count in counts %}
+                <span>{{ count }} {{ include('@MassMail/_state.html.twig', {state: state}) }}</span>
+            {% endfor %}
+        </div>
+        {% if (counts.failed > 0 or counts.unclear > 0) and is_granted('ROLE_ADMIN') %}
+            <p class="mt-3 mb-0"><a href="{{ path('core_mail_failed') }}">{{ 'mailing.failed_link'|trans({}, 'mass_mail') }}</a></p>
+        {% endif %}
+        {% if counts.unclear > 0 %}
+            <p class="mt-3 mb-0 text-secondary">{{ 'recipient.unclear_note'|trans({}, 'mass_mail') }}</p>
+        {% endif %}
+    </twig:Core:Card>
+    <twig:Core:Card title="{{ 'mailing.recipients'|trans({}, 'mass_mail') }}">
+        <table class="table">
+            <tbody>
+            {% for recipient in recipients %}
+                <tr data-recipient data-state="{{ recipient.state }}">
+                    <td>{{ recipient.name ?? 'recipient.deleted'|trans({}, 'mass_mail') }}{% if recipient.email %} <span class="text-secondary">{{ recipient.email }}</span>{% endif %}</td>
+                    <td>{{ include('@MassMail/_state.html.twig', {state: recipient.state}) }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </twig:Core:Card>
+</div>
+{% endblock %}
