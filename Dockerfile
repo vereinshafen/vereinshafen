@@ -31,15 +31,14 @@ RUN touch /app/.env && composer install --no-dev --no-interaction --no-progress 
     && APP_ENV=prod APP_SECRET=build-time-placeholder APP_URL=http://localhost \
        DATABASE_URL="postgresql://u:p@localhost:5432/d?serverVersion=19&charset=utf8" \
        sh -c "bin/console importmap:install && bin/console asset-map:compile && bin/console cache:warmup" \
-    && mkdir -p /app/var/data/modules /app/var/share \
-    && chown -R www-data:www-data /app /data /config
+    && mkdir -p /app/var/data /app/var/share
 
 # App: the installation image; the built application belongs to www-data.
 FROM runtime AS app
 
+# COPY leaves the owner of a directory that already exists as it is.
+RUN chown -R www-data:www-data /app /data /config
 COPY --from=build --chown=www-data:www-data /app /app
-COPY --from=build --chown=www-data:www-data /data /data
-COPY --from=build --chown=www-data:www-data /config /config
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/vereinshafen-entrypoint
 
 ENV APP_ENV=prod \
