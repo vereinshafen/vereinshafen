@@ -15,7 +15,7 @@ use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Vereinshafen\Core\Module\ModuleSourceInterface;
-use Vereinshafen\Core\Module\ModuleStateFile;
+use Vereinshafen\Core\Kernel;
 
 /** The schema step: runs the pending Doctrine Migrations of one owner. */
 #[Autoconfigure(public: true)]
@@ -25,7 +25,8 @@ final class MigrationRunner
         private readonly Connection $connection,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
-        private readonly ModuleStateFile $stateFile,
+        #[Autowire(service: 'kernel')]
+        private readonly Kernel $kernel,
         private readonly ModuleSourceInterface $source,
     ) {
     }
@@ -56,7 +57,7 @@ final class MigrationRunner
             $namespace = 'Vereinshafen\Core\Migrations';
             $directory = $this->projectDir . '/migrations';
         } else {
-            $entry = $this->stateFile->read()->modules[$owner] ?? null;
+            $entry = $this->kernel->registeredModules()->modules[$owner] ?? null;
             if ($entry === null) {
                 throw new InvalidArgumentException(sprintf('Unknown migration owner "%s".', $owner));
             }

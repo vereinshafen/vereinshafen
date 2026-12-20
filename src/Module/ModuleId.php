@@ -7,8 +7,7 @@ final class ModuleId
 {
     /** The core and the first URL segments and asset folders of the core. */
     private const array RESERVED = [
-        'core', 'system', 'login', 'logout', 'setup', 'assets', 'styles', 'controllers', 'vendor', 'tabler',
-        'bundles', 'build', 'public', 'api', 'profiler', 'wdt',
+        'core', 'system', 'login', 'logout', 'setup', 'assets', 'styles', 'controllers', 'vendor', 'tabler', 'bundles',
     ];
 
     /**

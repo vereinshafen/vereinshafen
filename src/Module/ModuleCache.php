@@ -39,7 +39,8 @@ final class ModuleCache
      */
     public function retire(string $directory): void
     {
-        if (!in_array($directory, $this->live(), true) && is_dir($directory)) {
+        // An existing mark stays: the hour runs from the first one.
+        if (!in_array($directory, $this->live(), true) && is_dir($directory) && !is_file($directory . '/' . self::MARK)) {
             touch($directory . '/' . self::MARK);
         }
     }

@@ -61,12 +61,11 @@ final class UpdateCommand extends Command
         return Command::SUCCESS;
     }
 
-    /** Cache directories of earlier versions and module sets (their names carry a hash) are removed after an hour. */
+    /** Cache directories of earlier versions and module sets (their names carry a hash) are marked; the update removes them after an hour. */
     private function retireOldCaches(): void
     {
         foreach (glob(dirname($this->cacheDir) . '/' . $this->environment . '-*', GLOB_ONLYDIR) ?: [] as $directory) {
             $this->cache->retire($directory);
         }
-        $this->cache->prune();
     }
 }

@@ -33,9 +33,8 @@ final class ModuleUpdater
     {
         $lines = [];
         $before = $this->stateFile->read();
+        // Nothing goes live before the set is checked and its cache directory is built (E22).
         $state = $this->register($before, $lines);
-        $this->stateFile->write($state);
-
         $state = $this->migrate($state, $lines);
         $state = $this->check($state, $lines);
         $this->stateFile->write($state);
@@ -65,12 +64,18 @@ final class ModuleUpdater
             try {
                 $description = $this->process->describe($package);
             } catch (ModuleCheckFailedException $e) {
-                $rejected[$name] = $e->getMessage();
+                if ($entry !== null) {
+                    $state = $state->with($entry->asFaulty($e->getMessage()));
+                } else {
+                    $rejected[$name] = $e->getMessage();
+                }
                 $lines[] = sprintf('%s: %s', $name, $e->getMessage());
                 continue;
             }
             if ($entry !== null && $entry->id !== $description->id) {
-                $rejected[$name] = sprintf('The id of the module changed from "%s" to "%s".', $entry->id, $description->id);
+                $message = sprintf('The id of the module changed from "%s" to "%s".', $entry->id, $description->id);
+                $state = $state->with($entry->asFaulty($message));
+                $lines[] = sprintf('%s: %s', $name, $message);
                 continue;
             }
             if ($entry === null) {
@@ -85,7 +90,7 @@ final class ModuleUpdater
                 $this->touchPhpFiles($package->path);
                 $lines[] = sprintf('Module "%s" changed to version %s.', $description->id, $description->version);
             }
-            $state = $state->with(new ModuleEntry(
+            $state = $state->with((new ModuleEntry(
                 $description->id,
                 $name,
                 $package->manifest,
@@ -94,7 +99,7 @@ final class ModuleUpdater
                 $package->reference,
                 $entry !== null && $entry->enabled,
                 $entry?->faulty,
-            ));
+            ))->described($description));
         }
 
         foreach ($state->modules as $entry) {
@@ -130,15 +135,18 @@ final class ModuleUpdater
     /** @param list<string> $lines */
     private function check(ModuleState $state, array &$lines): ModuleState
     {
-        $running = array_keys(array_filter($state->modules, static fn(ModuleEntry $entry): bool => $entry->enabled && $entry->faulty === null && !$entry->missing));
-        if ($running === []) {
-            return $state;
-        }
         try {
             $this->process->check($state);
 
             return $state;
-        } catch (ModuleCheckFailedException) {
+        } catch (ModuleCheckFailedException $e) {
+            $whole = $e;
+        }
+        $running = $this->running($state);
+        if ($running === []) {
+            $lines[] = 'The application does not start: ' . $whole->getMessage();
+
+            return $state;
         }
 
         // The whole set fails: add the modules one by one to find the one that does.
@@ -160,6 +168,29 @@ final class ModuleUpdater
         }
 
         return $state;
+    }
+
+    /** @return list<string> ids of the modules that are on, those a module needs before the module */
+    private function running(ModuleState $state): array
+    {
+        $ordered = [];
+        $seen = [];
+        $visit = function (string $id) use (&$visit, &$ordered, &$seen, $state): void {
+            $entry = $state->modules[$id] ?? null;
+            if ($entry === null || !$entry->enabled || $entry->faulty !== null || $entry->missing || isset($seen[$id])) {
+                return;
+            }
+            $seen[$id] = true;
+            foreach ([...$entry->requires, ...$entry->optional] as $other) {
+                $visit($other);
+            }
+            $ordered[] = $id;
+        };
+        foreach (array_keys($state->modules) as $id) {
+            $visit($id);
+        }
+
+        return $ordered;
     }
 
     /** The files get the current time, so running requests do not keep the old code. */
