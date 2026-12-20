@@ -89,9 +89,9 @@ bleiben in der Liste, markiert mit „Ausgetreten zum …“.
 
 „Mitglied löschen“ im Formular fragt nach und entfernt das Mitglied mit
 allen Angaben und eigenen Feldern endgültig; es gibt keinen Papierkorb. Willst
-du die Daten behalten, trage stattdessen einen Austritt ein. Serienmails an
-das Mitglied bleiben erhalten; die Serienmail zeigt dann „Gelöschtes
-Mitglied“ ohne Namen und Adresse (siehe „Serienmail“).
+du die Daten behalten, trage stattdessen einen Austritt ein. Alle Mails an
+das Mitglied werden mit gelöscht, auch wartende (siehe „Gelöschte
+Mitglieder“ unter „Serienmail“).
 
 ### Status, Ränge und eigene Felder
 
@@ -276,11 +276,21 @@ nächsten.
 
 ### Gelöschte Mitglieder
 
-Wird ein Mitglied gelöscht, zeigt die Serienmail „Gelöschtes Mitglied“ ohne
-Namen und Adresse, wenige Augenblicke später (war „Serienmail“ ausgeschaltet,
-kurz nach dem Einschalten). Die Mails an das Mitglied bleiben aber unter
-„System > Mail“ mit Adresse und Text stehen; Vereinshafen löscht sie dort
-nicht. Eine noch wartende Mail geht trotzdem hinaus.
+Wird ein Mitglied gelöscht, löscht Vereinshafen alle Mails an seine Adresse
+unter „System > Mail“, Serienmails und andere. Eine wartende Mail geht nicht
+mehr hinaus. Die Serienmail zeigt „Gelöschtes Mitglied“ ohne Namen und
+Adresse, wenige Augenblicke später (war „Serienmail“ ausgeschaltet, kurz nach
+dem Einschalten).
+
+Grenzen:
+
+- Mails an eine frühere Adresse des Mitglieds, die keine Serienmails sind,
+  findet Vereinshafen nicht; sie bleiben stehen.
+- Solange „Serienmail“ oder das Beispielmodul ausgeschaltet ist, bleiben
+  deren eigene Angaben zum Mitglied stehen, bis das Modul wieder läuft.
+- Kopien außerhalb von Vereinshafen bleiben unberührt: das Postfach des
+  Empfängers, der Mailserver, exportierte Dateien und Sicherungen der
+  Datenbank.
 
 ## Abmelden
 

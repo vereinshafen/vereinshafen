@@ -65,7 +65,8 @@ Bisher gibt es:
   („System > Module“) und die Befehle `vereinshafen:module:*` benutzen
   denselben Dienst. Siehe [Module bauen](./modules).
 - **Mail** (`Mail\`): `MailService` legt jede Mail im Postausgang ab
-  (Tabelle `core__mail_message`), `SendMailHandler` sendet sie über
+  (Tabelle `core__mail_message`) und löscht sie mit `forget` und
+  `forgetAddress`, `SendMailHandler` sendet sie über
   `MailSender` und `SmtpTransportFactory`. Die Seiten unter „System > Mail“
   (Liste, Einstellungen, Vorlagen) sind `MailController`,
   `MailSettingsController` und `MailTemplateController`. Vorlagen kommen aus

@@ -352,9 +352,15 @@ Migration setzt `onDelete` mit `ensureForeignKey`), `name` und `email`
 werden bei Bedarf kopiert. Ein gelöschtes Mitglied erkennst du an
 `member_id IS NULL`, nie an seiner Id: `MemberDeleted` kommt erst nach dem
 Löschen. Räume nach dem Ereignis und in einer geplanten Aufgabe auf, denn das
-Einschalten eines Moduls hat keinen Haken. Mails, die du über `MailService`
-sendest, behalten Adresse, Betreff und Text in `core__mail_message`, auch
-wenn das Mitglied gelöscht wird; eine wartende Mail geht noch hinaus.
+Einschalten eines Moduls hat keinen Haken. Beim Löschen eines Mitglieds
+löscht `MemberService` in derselben Transaktion jede Mail an seine Adresse
+(`MailService::forgetAddress`, ohne Rücksicht auf Zustand, Verweis und
+Schreibweise; hat ein anderes Mitglied dieselbe Adresse, bleiben die Mails, die es beim
+Namen nennen).
+Hältst du die Id einer Mail, räume sie mit `MailService::forget($ids)` auf und
+behandle eine Mail, die es nicht mehr gibt, als fehlgeschlagen; `mass_mail`
+tut das in `MailingTracker::clearDeleted`. Eine Mail an eine frühere Adresse
+findet `forgetAddress` nicht.
 
 Um den Stand der Empfänger nachzuführen, genügt `MailStateChanged` nicht:
 Wurde das Modul ausgeschaltet, während Mails gesendet wurden, oder starb der
