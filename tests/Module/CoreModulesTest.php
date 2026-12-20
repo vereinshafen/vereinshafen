@@ -92,6 +92,20 @@ final class CoreModulesTest extends ModuleTestCase
         self::assertAlphaAnswers();
     }
 
+    /** The core modules as delivered: the tables of mass mail refer to those of members. */
+    #[Test]
+    #[SkipDatabaseRollback]
+    public function MOD_13_UpdateBuildsOnRequiredCoreModules(): void
+    {
+        self::setPackages('mass_mail', 'members');
+
+        [$exitCode, $output] = self::runCommand('vereinshafen:update');
+
+        self::assertSame(0, $exitCode, $output);
+        self::assertEqualsCanonicalizing(['members', 'mass_mail'], self::loaded());
+        self::assertTrue(self::connection()->createSchemaManager()->tablesExist(['members__member', 'mass_mail__recipient']));
+    }
+
     /** @return iterable<string, array{string, string}> the fault and what the message has to say about it */
     public static function faults(): iterable
     {

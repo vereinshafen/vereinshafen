@@ -48,7 +48,7 @@ final class ModuleUpdater
         return $lines;
     }
 
-    /** @return list<string> ids of the core modules, which the kernel switches on */
+    /** @return list<string> ids of the core modules, which the kernel switches on, those a module needs before the module */
     private function coreIds(ModuleState $state): array
     {
         $ids = [];
@@ -62,7 +62,7 @@ final class ModuleUpdater
             }
         }
 
-        return $ids;
+        return array_values(array_intersect($this->running($state), $ids));
     }
 
     /**
