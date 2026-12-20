@@ -103,3 +103,10 @@ member.error.email: Gib eine gültige E-Mail-Adresse ein, zum Beispiel name@exam
 member.error.left_before_joined: Der Austritt darf nicht vor dem Eintritt liegen.
 member.left_on_help: Leer lassen, solange die Mitgliedschaft besteht.
 member.date_placeholder: TT.MM.JJJJ
+member.name: Name
+member.empty: Noch kein Mitglied angelegt.
+member.export: Mitglieder
+member.left_mark: Ausgetreten zum
+member.filter.all_status: Alle Status
+member.filter.all_ranks: Alle Ränge
+member.filter.left: Ausgetreten

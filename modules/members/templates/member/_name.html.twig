@@ -1,0 +1,2 @@
+<a href="{{ path('members_show', {id: row.id}) }}" class="fw-medium text-nowrap">{{ row.lastName }}, {{ row.firstName }}</a>
+{% if row.nickname %}<div class="text-secondary small">„{{ row.nickname }}“</div>{% endif %}
