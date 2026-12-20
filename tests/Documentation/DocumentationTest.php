@@ -9,8 +9,13 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
+use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Module\ExtensionPoints;
+use Vereinshafen\Core\Module\ModuleInterface;
+use Vereinshafen\Core\Module\ModuleState;
 
 final class DocumentationTest extends KernelTestCase
 {
@@ -75,6 +80,37 @@ final class DocumentationTest extends KernelTestCase
         foreach (['requires-core', 'modules/', 'webcodingcat/vereinshafen-example-module'] as $name) {
             self::assertStringContainsString($name, $page);
         }
+    }
+
+    #[Test]
+    public function DOC_08_RolesAreDescribed(): void
+    {
+        // Not the kernel of the tests, which has no core modules of its own.
+        $kernel = new Kernel('test', false);
+        $kernel->boot();
+        $rights = [];
+        foreach ($kernel->moduleSource()->packages(new ModuleState()) as $package) {
+            if ($package->delivered) {
+                $manifest = new ($package->manifest)();
+                self::assertInstanceOf(ModuleInterface::class, $manifest);
+                $rights = [...$rights, ...$manifest->rights()];
+            }
+        }
+        self::assertNotEmpty($rights, 'The core modules bring no right.');
+
+        $guide = self::readGuide('user');
+        self::assertMatchesRegularExpression('/^## Rollen[ \t]*$/m', $guide);
+        $guide = (string) preg_replace('/\s+/', ' ', $guide);
+        $container = $kernel->getContainer()->get('test.service_container');
+        self::assertInstanceOf(ContainerInterface::class, $container);
+        $translator = $container->get(TranslatorInterface::class);
+        self::assertInstanceOf(TranslatorInterface::class, $translator);
+        foreach ($rights as $right) {
+            $label = $translator->trans($right->labelKey, [], $right->domain(), 'de');
+            self::assertNotSame($right->labelKey, $label, 'The right has no German label.');
+            self::assertStringContainsString($label, $guide, sprintf('The right %s ("%s") is not described in docs/user/.', $right->key, $label));
+        }
+        $kernel->shutdown();
     }
 
     /** All Markdown files of one guide below docs/, concatenated. */

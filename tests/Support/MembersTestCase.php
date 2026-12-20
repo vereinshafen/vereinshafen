@@ -11,6 +11,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Mime\Email;
 use Vereinshafen\Core\Background\CronRunner;
 use Vereinshafen\Core\Mail\MailEncryption;
@@ -303,5 +304,26 @@ abstract class MembersTestCase extends ModuleTestCase
         self::assertInstanceOf(RecordingTransportFactory::class, $server);
 
         return $server;
+    }
+
+    /** A file as the browser uploads it. */
+    protected static function upload(string $name, string $content): UploadedFile
+    {
+        $path = self::dataDir() . '/upload-' . bin2hex(random_bytes(6));
+        file_put_contents($path, $content);
+
+        return new UploadedFile($path, $name, 'application/octet-stream', test: true);
+    }
+
+    /** The storage holds exactly the files with these names, each with its content. */
+    protected static function assertStorageHolds(string ...$names): void
+    {
+        $files = self::connection()->fetchAllAssociative('SELECT owner, stored_name, original_name FROM core__file');
+        self::assertEqualsCanonicalizing($names, array_column($files, 'original_name'));
+        self::assertEqualsCanonicalizing(
+            array_map(static fn(array $file): string => sprintf('%s/files/%s/%s', self::dataDir(), $file['owner'], $file['stored_name']), $files),
+            glob(self::dataDir() . '/files/*/*') ?: [],
+            'The contents on the disk are not those of the files.'
+        );
     }
 }
