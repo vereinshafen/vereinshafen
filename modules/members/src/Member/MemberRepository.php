@@ -45,7 +45,7 @@ final class MemberRepository
                 . " OR LOWER(CONCAT(m.lastName, ' ', m.firstName)) LIKE :search ESCAPE '!'"
                 . " OR LOWER(m.nickname) LIKE :search ESCAPE '!'"
                 . " OR LOWER(m.email) LIKE :search ESCAPE '!'"
-            )->setParameter('search', '%' . addcslashes(mb_strtolower($search), '!%_') . '%');
+            )->setParameter('search', '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($search)) . '%');
         }
 
         /** @var list<Member> $members */
