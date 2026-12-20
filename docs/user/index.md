@@ -49,7 +49,8 @@ Beschreibung und Zustand in der Liste: „Eingeschaltet“, „Ausgeschaltet“,
 „Fehlerhaft“, „Fehlt“ oder „Pausiert“. Ein Schalter schaltet es ein oder
 aus; das dauert einige Sekunden, die Seite zeigt dabei, dass sie arbeitet,
 und lädt dann neu. Ein ausgeschaltetes Modul zeigt nichts, behält aber seine
-Daten.
+Daten. „Mitglieder“ und „Serienmail“ gehören zur Anwendung, sind immer
+eingeschaltet und stehen nicht in der Liste.
 
 Ein neues Modul legt die Person an, die die Installation betreibt (siehe das
 Betriebshandbuch); es steht danach ausgeschaltet in der Liste. Ist ein
@@ -65,9 +66,8 @@ Installation betreibt.
 
 ## Mitglieder
 
-Das Modul „Mitglieder“ gehört zum Lieferumfang und ist zunächst
-ausgeschaltet. Schalte es unter „System > Module“ ein (siehe „Module“); danach
-steht „Mitglieder“ im Menü. Die Rechte „Mitglieder ansehen“ und „Mitglieder
+„Mitglieder“ gehört zur Anwendung und ist immer eingeschaltet; du musst nichts
+einschalten, und es steht nicht in der Liste unter „System > Module“. Die Rechte „Mitglieder ansehen“ und „Mitglieder
 bearbeiten“ vergibst du in einer Rolle. Wer nur ansehen darf, sieht Liste,
 Einzelseite und Export, aber keine Schaltflächen zum Ändern. Alle Seiten für
 Status, Ränge und Felder brauchen das Recht „Mitglieder bearbeiten“.
@@ -75,20 +75,43 @@ Status, Ränge und Felder brauchen das Recht „Mitglieder bearbeiten“.
 ### Mitglieder anlegen und bearbeiten
 
 „Mitglied anlegen“ öffnet das Formular. Nur Vorname und Nachname sind
-Pflicht; Spitzname, E-Mail-Adresse, Anschrift, Land (vorbelegt mit
+Pflicht (dazu Felder, die als Pflichtfeld gelten, siehe unten); Spitzname, E-Mail-Adresse, Anschrift, Land (vorbelegt mit
 Deutschland), Status, Rang, Eintritt und Austritt sind frei. Daten tippst du
 als TT.MM.JJJJ; unmögliche Daten, zweistellige Jahre und Jahre vor 1900
 nimmt das Feld nicht an. Zwei Mitglieder dürfen denselben Namen oder dieselbe
-E-Mail-Adresse haben; Vereinshafen warnt nicht. Ein Klick auf den Namen in
+E-Mail-Adresse haben; nach dem Speichern weist Vereinshafen darauf hin (siehe
+„Gleicher Name oder gleiche Adresse“). Ein Klick auf den Namen in
 der Liste öffnet die Einzelseite mit allen Angaben; „Bearbeiten“ öffnet
 das Formular.
 
-### Austritt und Löschen
+### Mitgliedschaften, Austritt und Wiedereintritt
 
-Ein Austritt ist nur ein Datum im Feld „Austritt“. Das Mitglied gehört am
-Austrittstag noch zum Verein und gilt ab dem nächsten Tag als ausgetreten. Das
-Datum darf in der Zukunft liegen, aber nicht vor dem Eintritt. Ausgetretene
-bleiben in der Liste, markiert mit „Ausgetreten zum …“.
+Jede Mitgliedschaft ist eine Zeile mit „Eintritt“ und „Austritt“ im Formular;
+darunter steht immer eine leere Zeile. Tritt jemand aus, trägst du den
+Austritt der Zeile ein. Tritt er später wieder ein, füllst du die leere
+Zeile mit dem neuen Eintritt und speicherst. Eine Zeile entfernst du, indem
+du beide Daten leerst und speicherst; es gibt keine Rückfrage.
+
+Jede Zeile braucht einen Eintritt; ein Austritt allein wird abgelehnt. Die
+Zeiten dürfen sich nicht überschneiden: Ein neuer Eintritt liegt frühestens
+am Tag nach dem letzten Austritt, und nur die letzte Mitgliedschaft darf
+ohne Austritt sein. Sonst nennt das Formular den Grund am Feld und speichert
+nichts. Der Austritt darf in der Zukunft liegen, aber nicht vor dem Eintritt.
+
+Das Mitglied gehört am Austrittstag noch zum Verein und gilt ab dem nächsten
+Tag als ausgetreten. Die Einzelseite zeigt alle Mitgliedschaften, die neueste
+zuerst. Die Liste zeigt den Eintritt der neuesten Mitgliedschaft und markiert
+Ausgetretene mit „Ausgetreten zum …“ (dem Austritt der neuesten).
+Ausgetretene bleiben in der Liste.
+
+### Gleicher Name oder gleiche Adresse
+
+Hat ein anderes Mitglied denselben Vor- und Nachnamen oder dieselbe
+E-Mail-Adresse (Groß- und Kleinschreibung ist egal, Ausgetretene zählen mit),
+zeigt die Seite des Mitglieds nach dem Speichern eine gelbe Meldung, etwa „Ein
+anderes Mitglied heißt auch Anna Beispiel.“ oder „Dieselbe E-Mail-Adresse hat
+auch: …“ mit den Namen der anderen. Die Meldung erscheint bei jedem Speichern,
+solange die Übereinstimmung besteht; gespeichert wird immer.
 
 „Mitglied löschen“ im Formular fragt nach und entfernt das Mitglied mit
 allen Angaben und eigenen Feldern endgültig; es gibt keinen Papierkorb. Willst
@@ -108,8 +131,13 @@ lassen sich auch ohne anlegen.
   die Zahlweise (Jährlich oder Monatlich) und den Beitrag. Der Beitrag darf
   0 € sein. Ränge sind nach Name sortiert.
 - **Felder** ergänzen die Angaben eines Mitglieds. Es gibt Text, Zahl, Datum,
-  Ja/Nein und Auswahl (eine Möglichkeit pro Zeile). Ein Feld ist nie
-  Pflicht. Die Art lässt sich nach dem Anlegen nicht mehr ändern. „In der
+  Ja/Nein und Auswahl (eine Möglichkeit pro Zeile). Ein Feld kann „Pflichtfeld“ sein:
+  Das Mitgliederformular markiert es mit einem Stern und lässt sich ohne
+  Angabe nicht speichern; die Liste der Felder zeigt, welche Pflicht sind.
+  Wird ein Feld erst später Pflicht, bleiben bestehende Mitglieder
+  unverändert; das Formular verlangt die Angabe bei der nächsten Bearbeitung.
+  Bei Ja/Nein hat „Pflicht“ keine Wirkung, bei einer Zahl zählt 0 als Angabe,
+  bei Text nur Leerzeichen nicht. Die Art lässt sich nach dem Anlegen nicht mehr ändern. „In der
   Mitgliederliste anzeigen“ ist vorgewählt; höchstens 20 Felder können in der
   Liste stehen. Zahlen nehmen ein Komma, bis zu 15 Stellen davor und 6 danach.
   Ein nicht angehaktes Ja/Nein-Feld bedeutet „Nein“, auch bei Mitgliedern, die
@@ -137,14 +165,15 @@ Installation betreibt, welche Datenbank läuft.
 Die Auswahl „Status“ zeigt nur aktuelle Mitglieder mit diesem Status; wer
 ausgetreten ist, steht unter der zusätzlichen Auswahl „Ausgetreten“. „Rang“
 filtert nach einem Rang. Beide lassen sich mit der Suche verbinden.
-Zahlenfelder stehen in der Liste, lassen sich aber nicht sortieren.
+Auch Zahlenfelder in der Liste lassen sich sortieren, nach ihrem Wert.
 
 ### Exportieren
 
 „Exportieren“ lädt eine Excel-Datei (`Mitglieder-JJJJ-MM-TT.xlsx`) mit allen
 Mitgliedern, die zu Suche und Filtern passen, über alle Seiten und in der
-aktuellen Reihenfolge. Sie enthält alle Angaben, auch Anschrift, Austritt und
-alle eigenen Felder, nicht nur die in der Liste gezeigten. Daten sind echte
+aktuellen Reihenfolge. Sie enthält alle Angaben, auch Anschrift, Eintritt und Austritt der neuesten
+Mitgliedschaft, die Spalte „Frühere Mitgliedschaften“ (die älteren Zeiten
+als Text) und alle eigenen Felder, nicht nur die in der Liste gezeigten. Daten sind echte
 Daten, Ja/Nein steht als „Ja“ und „Nein“. Eine Zahl mit mehr als 15 gültigen
 Ziffern steht als Text, damit die Tabellenkalkulation sie nicht rundet. Wer
 Mitglieder ansehen darf, darf sie auch exportieren.
@@ -201,9 +230,8 @@ da, sobald du es einschaltest.
 
 ## Serienmail
 
-Das Modul „Serienmail“ (`mass_mail`) gehört zum Lieferumfang und ist zunächst
-ausgeschaltet. Es braucht das Modul „Mitglieder“; die Seite „System > Module“
-sagt, was du zuerst einschalten musst. Danach steht „Serienmail“ im Menü; es
+„Serienmail“ gehört wie „Mitglieder“ zur Anwendung und ist immer
+eingeschaltet. „Serienmail“ steht im Menü und
 öffnet die Liste aller Serienmails, die neueste zuerst, mit Betreff, Stand
 („Entwurf“, „Wird versendet“, „Versendet“) und Zeitpunkt. Das Recht
 „Serienmails senden“ vergibst du in einer Rolle. Es gilt für Schreiben,
@@ -282,15 +310,14 @@ nächsten.
 Wird ein Mitglied gelöscht, löscht Vereinshafen alle Mails an seine Adresse
 unter „System > Mail“, Serienmails und andere. Eine wartende Mail geht nicht
 mehr hinaus. Die Serienmail zeigt „Gelöschtes Mitglied“ ohne Namen und
-Adresse, wenige Augenblicke später (war „Serienmail“ ausgeschaltet, kurz nach
-dem Einschalten).
+Adresse, wenige Augenblicke später.
 
 Grenzen:
 
 - Mails an eine frühere Adresse des Mitglieds, die keine Serienmails sind,
   findet Vereinshafen nicht; sie bleiben stehen.
-- Solange „Serienmail“ oder das Beispielmodul ausgeschaltet ist, bleiben
-  deren eigene Angaben zum Mitglied stehen, bis das Modul wieder läuft.
+- Solange das Beispielmodul ausgeschaltet ist, bleiben seine eigenen
+  Angaben zum Mitglied stehen, bis das Modul wieder läuft.
 - Kopien außerhalb von Vereinshafen bleiben unberührt: das Postfach des
   Empfängers, der Mailserver, exportierte Dateien und Sicherungen der
   Datenbank.
