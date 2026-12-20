@@ -64,10 +64,24 @@ Bisher gibt es:
   eingeschaltete Module und baut ihr Cache-Verzeichnis. Die Modulseite
   („System > Module“) und die Befehle `vereinshafen:module:*` benutzen
   denselben Dienst. Siehe [Module bauen](./modules).
+- **Mail** (`Mail\`): `MailService` legt jede Mail im Postausgang ab
+  (Tabelle `core__mail_message`), `SendMailHandler` sendet sie über
+  `MailSender` und `SmtpTransportFactory`. Die Seiten unter „System > Mail“
+  (Liste, Einstellungen, Vorlagen) sind `MailController`,
+  `MailSettingsController` und `MailTemplateController`. Vorlagen kommen aus
+  `MailTemplates` (Kern und laufende Module); siehe [Module bauen](./modules).
+- **Hintergrundarbeit** (`Background\`): `vereinshafen:cron` führt fällige
+  `ScheduledTaskInterface`-Aufgaben aus und arbeitet danach die
+  Messenger-Warteschlange `async` ab (Tabelle `core__messenger_messages`,
+  50 Sekunden je Lauf, eine Sperre in `<Datenverzeichnis>/locks`). In Docker
+  ruft der Dienst `cron` ihn jede Minute auf, sonst die Crontab. Nachrichten
+  eines nicht laufenden Moduls bleiben liegen (`ParkingSerializer`).
 - **Menü** (`Menu\`) und **Slots** (`Slot\`): Module liefern Menüeinträge
   und Inhalt für Stellen in Seiten.
 - **Einstellungen** (`Settings\Settings`): Schlüssel-Wert-Einstellungen in
-  der Tabelle `core__setting`.
+  der Tabelle `core__setting`. Geheime Werte (das SMTP-Passwort) verschlüsselt
+  `Settings\SecretBox` mit einem aus `APP_SECRET` abgeleiteten Schlüssel; nach
+  einer Änderung von `APP_SECRET` sind sie unlesbar.
 - **Anmeldung und Einrichtung** (`Security\`, `Setup\`): eine
   Administration, die auf der Einrichtungsseite angelegt wird, solange es
   keine gibt; jede Route verlangt eine Anmeldung, außer sie ist öffentlich
@@ -154,6 +168,7 @@ Twig-Komponenten in `templates/components/Core/`, verwendet als
 | `Core:EmptyState` | `text`, `icon`; der Block enthält die Aktion |
 | `Core:Alert` | `type` (success, info, warning, danger); der Block ist die Meldung |
 | `Core:Badge` | `color` (primary, secondary, success, warning, danger; Standard secondary); der Block ist der Text |
+| `Core:ConfirmDialog` | `id`, `title`, `text`, `confirm` (Beschriftung des Knopfs), `action` (URL), `token` (CSRF-Token); ein Bestätigungsdialog für Löschendes oder Unumkehrbares, der per POST abschickt. Öffne ihn mit einem Knopf, der `data-bs-toggle="modal" data-bs-target="#<id>"` trägt |
 | `Core:Date` | `value` (ein `DateTimeImmutable` in UTC); zeigt Datum und Uhrzeit in deutscher Zeit |
 
 ## Übersetzungen
@@ -259,7 +274,9 @@ prüft, dass das kopierte Modul wieder läuft; `--grep MOD_10` führt deshalb
 Die Modul-Schnittstelle ist vorläufig und wird sich ändern. Wie du ein Modul
 baust, steht in [Module bauen](./modules). Heute gibt es diese
 Erweiterungspunkte: öffentliche Routen, Rechte, Listen, das Menü, Slots,
-Formularerweiterungen und Stylesheets von Modulen. Die letzten vier stehen
+Formularerweiterungen und Stylesheets von Modulen; dazu kommen Mail-Vorlagen,
+Mails, Nachrichten im Hintergrund und geplante Aufgaben, die in
+[Module bauen](./modules) stehen. Die letzten vier stehen
 in [Module bauen](./modules#menu).
 
 ### Öffentliche Routen

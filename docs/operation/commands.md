@@ -30,11 +30,51 @@ kann, bittet die Ausgabe um einen Neustart der Anwendung.
 
 Führt die fälligen geplanten Aufgaben aus und arbeitet danach die
 wartenden Nachrichten (zum Beispiel E-Mails) ab, höchstens 50 Sekunden lang.
-Der Befehl gehört in einen Cron-Eintrag, der ihn jede Minute aufruft; in
-Docker übernimmt das der Dienst `cron`. Läuft schon ein Aufruf, endet ein
-zweiter sofort ohne Fehler. Nachrichten bleiben in der Datenbank, bis sie
-bearbeitet sind; ein Neustart verliert also keine. Die Nachricht eines
-ausgeschalteten Moduls wartet und wird nach dem Einschalten bearbeitet.
+Er muss jede Minute laufen, sonst werden keine Mails gesendet. Läuft schon
+ein Aufruf, endet ein zweiter sofort ohne Fehler.
+
+In Docker übernimmt das der Dienst `cron` (er wartet auf einen gesunden
+`app` und führt das Update nicht aus). Ein Modul, das du in der Oberfläche
+einschaltest, nutzt der nächste Lauf ohne Neustart. Ohne Docker trägst du
+eine Zeile in die Crontab des Benutzers ein, der auch den Webserver
+betreibt; der Pfad ist der Ordner der Installation:
+
+```
+* * * * * cd /pfad/zu/vereinshafen && php bin/console vereinshafen:cron
+```
+
+Der Befehl braucht dieselben Umgebungsvariablen wie die Anwendung (siehe
+[Einstellungen](./settings)); setze sie in der Crontab. Mit der
+PHP-Erweiterung `pcntl` beendet ein Stopp (SIGTERM) den Lauf sauber nach der
+Nachricht in Arbeit; das Docker-Image hat sie. Ohne sie bricht ein Stopp
+mitten in der Nachricht ab, und die Nachricht kommt nach 10 Minuten noch
+einmal an die Reihe.
+
+Nachrichten bleiben in der Datenbank, bis sie bearbeitet sind; ein Neustart
+verliert also keine. Eine Nachricht kann in seltenen Fällen (etwa nach einem
+harten Abbruch) zweimal bearbeitet werden. Die Nachricht eines
+ausgeschalteten Moduls wartet und wird nach dem Einschalten bearbeitet,
+meist innerhalb von zehn Minuten. Dass sie wartet, steht als Warnung im Log.
+
+## messenger:failed:show und messenger:failed:retry
+
+Scheitert eine Nachricht dreimal, landet sie in der Liste der gescheiterten
+Nachrichten. Das sind die Befehle von Symfony:
+
+```sh
+docker compose exec app php bin/console messenger:failed:show
+docker compose exec app php bin/console messenger:failed:retry
+```
+
+Ohne gescheiterte Nachrichten meldet der erste „No failed messages were
+found.“ Fehlgeschlagene E-Mails verwaltest du nicht hier, sondern unter
+„System > Mail“ (siehe Benutzerhandbuch).
+
+::: warning Modul zuerst einschalten
+`messenger:failed:retry` löscht die Nachrichten eines ausgeschalteten
+Moduls nach dem vierten Versuch und meldet trotzdem Erfolg. Schalte das
+Modul daher ein, bevor du eine Nachricht erneut versuchst.
+:::
 
 ## vereinshafen:module:list
 

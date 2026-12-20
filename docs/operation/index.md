@@ -31,6 +31,10 @@ des Vereins sowie Benutzername, E-Mail-Adresse und Passwort (mindestens 12
 Zeichen) der Administration ein. Danach ist die Einrichtung geschlossen (sie
 antwortet mit „nicht gefunden“) und du meldest dich unter `/login` an.
 
+`docker compose up -d` startet drei Dienste: `app` (die Anwendung), `db` und
+`cron`. `cron` ruft jede Minute `vereinshafen:cron` auf; ohne ihn bleiben
+Mails in der Warteschlange (siehe [Befehle](./commands#vereinshafen-cron)).
+
 Die Datenbank (PostgreSQL) und das Datenverzeichnis liegen in den
 Docker-Volumes `db-data` und `app-data`. Sie bleiben nach
 `docker compose down` erhalten; `down -v` löscht sie.
@@ -46,5 +50,5 @@ docker compose -f compose.yaml -f compose.mariadb.yaml up -d
 ## Einstellungen, Befehle und Module
 
 - [Einstellungen](./settings): die Umgebungsvariablen
-- [Befehle](./commands): `vereinshafen:update` und die Modulbefehle
+- [Befehle](./commands): `vereinshafen:update`, `vereinshafen:cron` und die Modulbefehle
 - [Module](./modules): Module hinzufügen, schalten, ersetzen; abgesicherter Modus
