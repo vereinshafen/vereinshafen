@@ -19,6 +19,9 @@ final class Category
     #[ORM\Column(name: 'archived_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?DateTimeImmutable $archivedAt = null;
 
+    #[ORM\Column(name: 'no_receipts', type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $noReceipts;
+
     public function __construct(
         #[ORM\Column(length: 100)]
         private string $name,
@@ -28,7 +31,19 @@ final class Category
         private int $position,
         #[ORM\Column(length: 20, nullable: true, enumType: TaxSphere::class)]
         private ?TaxSphere $sphere = null,
+        bool $noReceipts = false,
     ) {
+        $this->noReceipts = $noReceipts;
+    }
+
+    public function isNoReceipts(): bool
+    {
+        return $this->noReceipts;
+    }
+
+    public function setNoReceipts(bool $noReceipts): void
+    {
+        $this->noReceipts = $noReceipts;
     }
 
     public function update(string $name, int $position, ?TaxSphere $sphere): void

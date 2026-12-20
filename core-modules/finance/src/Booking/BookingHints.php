@@ -25,7 +25,24 @@ final class BookingHints
         $sub = $alias . '_hint';
         $query->andWhere(match ($hint) {
             BookingHint::NoCategory => sprintf("%s.kind = 'regular' AND EXISTS (SELECT 1 FROM %s %s WHERE %s.booking = %s AND %s.category IS NULL)", $alias, BookingPart::class, $sub, $sub, $alias, $sub),
-            BookingHint::NoReceipt => sprintf("%s.kind = 'regular' AND NOT EXISTS (SELECT 1 FROM %s %s WHERE %s.booking = %s)", $alias, Receipt::class, $sub, $sub, $alias),
+            BookingHint::NoReceipt => sprintf(
+                "%s.kind = 'regular' AND %s.noReceipt = false AND NOT EXISTS (SELECT 1 FROM %s %s WHERE %s.booking = %s)"
+                . ' AND EXISTS (SELECT 1 FROM %s %s_p LEFT JOIN %s_p.category %s_c WHERE %s_p.booking = %s AND (%s_c.id IS NULL OR %s_c.noReceipts = false))',
+                $alias,
+                $alias,
+                Receipt::class,
+                $sub,
+                $sub,
+                $alias,
+                BookingPart::class,
+                $sub,
+                $sub,
+                $sub,
+                $sub,
+                $alias,
+                $sub,
+                $sub,
+            ),
         });
     }
 
@@ -36,9 +53,22 @@ final class BookingHints
         }
 
         return match ($hint) {
-            BookingHint::NoReceipt => $booking->getReceipts() === [],
+            BookingHint::NoReceipt => $booking->getReceipts() === [] && self::exemption($booking) === null,
             BookingHint::NoCategory => array_any($booking->getParts(), static fn(BookingPart $part): bool => $part->getCategory() === null),
         };
+    }
+
+    /** Why a booking needs no receipt: 'mark', 'category' or null (it needs one, or it is no regular booking). */
+    public static function exemption(Booking $booking): ?string
+    {
+        if ($booking->getKind() !== BookingKind::Regular) {
+            return null;
+        }
+        if ($booking->isNoReceipt()) {
+            return 'mark';
+        }
+
+        return array_all($booking->getParts(), static fn(BookingPart $part): bool => $part->getCategory()?->isNoReceipts() === true) ? 'category' : null;
     }
 
     /** Among the bookings the account may read. */

@@ -52,7 +52,7 @@ final class BookingList implements ListProviderInterface
                 new Column('party', 'booking.party', 'b.counterparty', value: static fn(Booking $row): Booking => $row, searchable: true, sortable: true, sortField: 'shown_party', template: '@Finance/booking/_party.html.twig'),
                 new Column('area', 'booking.area', 'b.id', value: static fn(Booking $row): string => self::areaNames($row)),
                 new Column('category', 'booking.category', 'b.id', value: static fn(Booking $row): array => self::category($row), template: '@Finance/booking/_category.html.twig'),
-                new Column('hint', 'booking.hint', 'b.kind', value: fn(Booking $row): array => ['booking' => $row, 'no_receipt' => $row->getKind() === BookingKind::Regular && !isset($this->withReceipt[(int) $row->getId()]), 'no_category' => BookingHints::applies($row, BookingHint::NoCategory)], template: '@Finance/booking/_hint.html.twig'),
+                new Column('hint', 'booking.hint', 'b.kind', value: fn(Booking $row): array => ['booking' => $row, 'no_receipt' => $row->getKind() === BookingKind::Regular && !isset($this->withReceipt[(int) $row->getId()]) && BookingHints::exemption($row) === null, 'no_category' => BookingHints::applies($row, BookingHint::NoCategory)], template: '@Finance/booking/_hint.html.twig'),
                 new Column('amount', 'booking.amount', 'b.amountCents', value: static fn(Booking $row): int => $row->getKind() === BookingKind::AreaTransfer ? max([0, ...array_map(static fn(BookingPart $part): int => $part->getAmountCents(), $row->getParts())]) : $row->getAmountCents(), template: '@Finance/booking/_list_amount.html.twig'),
             ],
             defaultSort: '-date',
