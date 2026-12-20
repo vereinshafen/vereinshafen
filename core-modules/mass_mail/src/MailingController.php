@@ -34,7 +34,7 @@ final class MailingController extends AbstractController
             return $this->redirectToRoute('mass_mail_edit', ['id' => $id]);
         }
 
-        $counts = ['queued' => 0, 'sent' => 0, 'failed' => 0, 'no_address' => 0, 'unclear' => 0];
+        $counts = ['queued' => 0, 'sent' => 0, 'failed' => 0, 'no_address' => 0, 'unclear' => 0, 'unsent' => 0];
         $recipients = [];
         foreach ($this->entities->getRepository(Recipient::class)->findBy(['mailing' => $mailing], ['id' => 'ASC']) as $recipient) {
             $state = $recipient->getState()->value;
@@ -59,6 +59,20 @@ final class MailingController extends AbstractController
 
             return $this->redirectToRoute('mass_mail_index', [], Response::HTTP_SEE_OTHER);
         }
+
+        return $this->redirectToRoute('mass_mail_show', ['id' => $id], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id}/stop', name: 'mass_mail_stop', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function stop(int $id, Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('mailing-stop-' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        if ($this->entities->find(Mailing::class, $id) === null) {
+            throw $this->createNotFoundException();
+        }
+        $this->mailings->stop($id);
 
         return $this->redirectToRoute('mass_mail_show', ['id' => $id], Response::HTTP_SEE_OTHER);
     }

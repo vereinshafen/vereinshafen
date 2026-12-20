@@ -11,6 +11,11 @@ mailing.empty: Es gibt noch keine Serienmail.
 mailing.states.draft: Entwurf
 mailing.states.sending: Wird versendet
 mailing.states.done: Versendet
+mailing.states.stopped: Gestoppt
+mailing.stop: Versand stoppen
+mailing.stop_title: Versand stoppen?
+mailing.stop_text: Die Mails, die noch warten, werden nicht mehr gesendet. Eine Mail, die gerade unterwegs ist, kann noch ankommen. Der Versand lässt sich nicht fortsetzen.
+mailing.stop_confirm: Jetzt stoppen
 mailing.text: Text
 mailing.sent_by: Von %user%
 mailing.result: Stand des Versands
@@ -23,6 +28,7 @@ recipient.states.sent: gesendet
 recipient.states.failed: fehlgeschlagen
 recipient.states.no_address: keine Adresse
 recipient.states.unclear: unklar
+recipient.states.unsent: nicht gesendet
 recipient.unclear_note: Bei unklaren Mails ist nicht bekannt, ob sie angekommen sind. Der Versand wurde unterbrochen, während die Mail unterwegs war.
 mailing.recipient: Empfänger
 compose.new: Serienmail schreiben

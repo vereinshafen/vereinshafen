@@ -2,11 +2,15 @@
 
 namespace Vereinshafen\MassMail;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\DBAL\LockMode;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Throwable;
 use Vereinshafen\Core\Mail\MailAddress;
+use Vereinshafen\Core\Mail\MailMessage;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Members\Member\Member;
 
@@ -124,5 +128,48 @@ final class MailingService
         $this->entityManager->refresh($mailing);
 
         return SendResult::Sent;
+    }
+
+    /**
+     * Stops a mailing that is being sent: the mails still waiting are deleted, their recipients stay unsent. A mail on its way arrives or fails as it will.
+     *
+     * @return bool false: the mailing is not being sent (any more)
+     */
+    public function stop(int $id): bool
+    {
+        // Read before the transaction: a select inside it opens the snapshot of MariaDB (innodb_snapshot_isolation),
+        // and every row the sender commits afterwards makes the later statements fail with error 1020.
+        // The ids of a mailing that is being sent are all committed; those of a draft would not be.
+        $mailing = $this->entityManager->find(Mailing::class, $id);
+        if ($mailing === null || $mailing->getState() !== MailingState::Sending) {
+            return false;
+        }
+        /** @var list<array{mailMessageId: int}> $rows */
+        $rows = $this->entityManager->createQuery('SELECT r.mailMessageId FROM ' . Recipient::class . ' r WHERE r.mailing = :id AND r.state = :queued AND r.mailMessageId IS NOT NULL')
+            ->setParameter('id', $id)
+            ->setParameter('queued', RecipientState::Queued)
+            ->getArrayResult();
+        $mailIds = array_map(static fn(array $row): int => (int) $row['mailMessageId'], $rows);
+
+        return $this->entityManager->getConnection()->transactional(function () use ($id, $mailIds): bool {
+            // This has to be the first statement: only one of two parallel stops changes the row.
+            $changed = $this->entityManager->createQuery('UPDATE ' . Mailing::class . ' m SET m.state = :stopped, m.finishedAt = :now WHERE m.id = :id AND m.state = :sending')
+                ->setParameter('stopped', MailingState::Stopped)
+                ->setParameter('now', new DateTimeImmutable('now', new DateTimeZone('UTC')), Types::DATETIME_IMMUTABLE)
+                ->setParameter('id', $id)
+                ->setParameter('sending', MailingState::Sending)
+                ->execute();
+            if ($changed === 0) {
+                return false;
+            }
+            $this->mail->cancel($mailIds);
+            $this->entityManager->createQuery('UPDATE ' . Recipient::class . ' r SET r.state = :unsent, r.mailMessageId = NULL WHERE r.mailing = :id AND r.state = :queued AND r.mailMessageId IS NOT NULL AND NOT EXISTS (SELECT m.id FROM ' . MailMessage::class . ' m WHERE m.id = r.mailMessageId)')
+                ->setParameter('unsent', RecipientState::Unsent)
+                ->setParameter('id', $id)
+                ->setParameter('queued', RecipientState::Queued)
+                ->execute();
+
+            return true;
+        });
     }
 }
