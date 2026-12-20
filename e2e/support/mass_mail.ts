@@ -52,6 +52,19 @@ export async function writeMail(
   await expect(body).toHaveValue(mail.text + placeholder.inserts, { timeout: STEP_TIMEOUT });
 }
 
+/** Chooses a file in the form and expects it among the attached ones. */
+export async function attachFile(page: Page, file: { name: string; content: string }): Promise<void> {
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles(
+      { name: file.name, mimeType: 'text/plain', buffer: Buffer.from(file.content) },
+      { timeout: STEP_TIMEOUT },
+    );
+  await expect(page.locator('[data-attachment]').filter({ hasText: file.name })).toHaveCount(1, {
+    timeout: STEP_TIMEOUT,
+  });
+}
+
 /** Sends the written mail through the confirmation and expects to land on the page of the mailing. */
 export async function sendAndConfirm(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Senden', exact: true }).click({ timeout: STEP_TIMEOUT });

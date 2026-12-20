@@ -24,7 +24,8 @@ final class MailingAccessTest extends MassMailTestCase
         self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org');
         $draft = self::storeMailing('Sommerfest', state: MailingState::Draft);
         $sent = self::storeMailing('Ansegeln');
-        $path = strtr($path, ['{draft}' => (string) $draft->getId(), '{sent}' => (string) $sent->getId()]);
+        $done = self::storeMailing('Absegeln', state: MailingState::Done);
+        $path = strtr($path, ['{draft}' => (string) $draft->getId(), '{sent}' => (string) $sent->getId(), '{done}' => (string) $done->getId()]);
         $container = self::getContainer();
         $writer = new TestPrincipal('member:2');
         AccessFixture::grant($container, AccessFixture::role($container, 'Schriftwart', ['mass_mail.send']), $writer->key(), null);
@@ -48,9 +49,11 @@ final class MailingAccessTest extends MassMailTestCase
         yield 'component' => [self::COMPONENT, 200];
         yield 'sending' => ['/mass-mail/{draft}/send', 303];
         yield 'deletion' => ['/mass-mail/{draft}/delete', 303];
+        yield 'stopping' => ['/mass-mail/{sent}/stop', 303];
+        yield 'deletion of a sent one' => ['/mass-mail/{done}/remove', 303];
     }
 
-    /** Opens the address with this account; what is posted comes from the page of the draft as the administrator sees it. */
+    /** Opens the address with this account; what is posted comes from the page of the draft or of the mailing as the administrator sees it. */
     private function openAs(TestPrincipal $principal, string $path, int $draft): void
     {
         $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
@@ -61,6 +64,11 @@ final class MailingAccessTest extends MassMailTestCase
             $request = fn(): Crawler => $this->client->request('POST', $path, ['data' => sprintf('{"props":%s}', $props)], [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
         } elseif (preg_match('~/(send|delete)$~', $path) === 1) {
             $form = $this->draftPage($draft)->filter(sprintf('form[action="%s"]', $path))->form();
+            $request = fn(): Crawler => $this->client->submit($form);
+        } elseif (preg_match('~^(.+)/(stop|remove)$~', $path, $parts) === 1) {
+            $page = $this->client->request('GET', $parts[1]);
+            self::assertResponseStatusCodeSame(200);
+            $form = $page->filter(sprintf('form[action="%s"]', $path))->form();
             $request = fn(): Crawler => $this->client->submit($form);
         }
 

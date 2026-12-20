@@ -8,6 +8,8 @@ use DateTimeZone;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\Clock\Clock;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Mime\Email;
 use Vereinshafen\Core\Background\CronRunner;
@@ -280,6 +282,19 @@ abstract class MembersTestCase extends ModuleTestCase
     protected static function runCron(): void
     {
         self::assertTrue(self::service(CronRunner::class)->run(), 'Another run holds the lock.');
+    }
+
+    /** Lets time pass for the messages that wait in the queue, which follow the real clock, and for the mocked clock of a test that has one. */
+    protected static function advance(int $seconds): void
+    {
+        $clock = Clock::get();
+        if ($clock instanceof MockClock) {
+            $clock->sleep($seconds);
+        }
+        foreach (self::connection()->fetchAllKeyValue('SELECT id, available_at FROM core__messenger_messages') as $id => $time) {
+            $earlier = (new DateTimeImmutable((string) $time))->modify('-' . $seconds . ' seconds');
+            self::connection()->update('core__messenger_messages', ['available_at' => $earlier->format('Y-m-d H:i:s')], ['id' => $id]);
+        }
     }
 
     protected static function mailServer(): RecordingTransportFactory

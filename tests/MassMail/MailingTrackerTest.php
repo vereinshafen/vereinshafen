@@ -3,6 +3,7 @@
 namespace Vereinshafen\Core\Tests\MassMail;
 
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Mail\MailState;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
@@ -64,10 +65,50 @@ final class MailingTrackerTest extends MassMailTestCase
 
         self::assertSame(RecipientState::Sent, self::recipientState($sent));
         self::assertSame(RecipientState::Failed, self::recipientState($failed));
-        self::assertSame(RecipientState::Failed, self::recipientState($stuck));
+        self::assertSame(RecipientState::Unclear, self::recipientState($stuck));
         self::assertSame(MailingState::Done, self::mailingState($over));
         self::assertSame(RecipientState::Queued, self::recipientState($onItsWay));
         self::assertSame(MailingState::Sending, self::mailingState($running));
+    }
+
+    #[Test]
+    public function MASS_04_RecordOutlivesItsMails(): void
+    {
+        $mailing = self::storeMailing('Sommerfest', 'Wir treffen uns um neun Uhr am Steg.');
+        $recipient = static fn(string $firstName, string $lastName): Recipient => self::storeRecipient($mailing, self::storeAddressee($firstName, $lastName, strtolower($firstName) . '@example.org'));
+        self::setMail($recipient('Anna', 'Ankerberg'), MailState::Sent);
+        self::setMail($recipient('Bert', 'Brandt'), MailState::Sent);
+        self::setMail($recipient('Cora', 'Carstens'), MailState::Failed);
+        self::setMail($recipient('Dora', 'Dahl'), MailState::Sending, '-11 minutes');
+        self::storeRecipient($mailing, self::storeAddressee('Emil', 'Ewald'));
+        self::service(MailingTracker::class)->align();
+
+        self::service(MailService::class)->forget(self::mailIds());
+        self::assertSame([], self::mailIds());
+        self::runCron();
+
+        self::assertSame(MailingState::Done, self::mailingState($mailing));
+        $page = $this->client->request('GET', '/mass-mail/' . $mailing->getId())->filter('main');
+        self::assertResponseStatusCodeSame(200);
+        self::assertStringContainsString('Sommerfest', $page->text());
+        self::assertStringContainsString('Wir treffen uns um neun Uhr am Steg.', $page->text());
+        foreach (['gesendet' => 2, 'fehlgeschlagen' => 1, 'unklar' => 1, 'keine Adresse' => 1] as $label => $count) {
+            self::assertMatchesRegularExpression(sprintf('/\b%1$d\s*%2$s|%2$s:?\s*%1$d\b/', $count, $label), $page->text());
+        }
+        $rows = $page->filter('[data-recipient]');
+        self::assertCount(5, $rows);
+        foreach ([
+            ['Anna Ankerberg', 'anna@example.org', 'sent'],
+            ['Bert Brandt', 'bert@example.org', 'sent'],
+            ['Cora Carstens', 'cora@example.org', 'failed'],
+            ['Dora Dahl', 'dora@example.org', 'unclear'],
+            ['Emil Ewald', '', 'no_address'],
+        ] as [$name, $address, $state]) {
+            $row = $rows->reduce(static fn(Crawler $row): bool => str_contains($row->text(), $name));
+            self::assertCount(1, $row, sprintf('The page does not show "%s" once.', $name));
+            self::assertStringContainsString($address, $row->text());
+            self::assertSame($state, $row->attr('data-state'), $name);
+        }
     }
 
     #[Test]
