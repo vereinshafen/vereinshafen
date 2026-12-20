@@ -11,3 +11,4 @@ are deleted.
 
 - [ ] <severity>: <component>: <what goes wrong for whom> (source: <phase> <plan> review)
 - [ ] later: kernel: after an update from a release archive with unchanged modules the operator would keep running the old compiled container, because `composer.json` has no version for the name of the cache directory; the release build of phase 11 (REL-02) has to set one (source: 03 03-02 review)
+- [ ] bug: module source: an operator who puts a second copy of a running copied module next to it under a name that sorts earlier (`backup-notes` beside `notes`) runs that second copy from the next request on, without a start check, because the first folder by name wins (source: 03 03-18 review)
