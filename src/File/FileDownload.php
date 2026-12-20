@@ -19,8 +19,8 @@ final readonly class FileDownload
     {
         $file = $this->storage->get($id);
         $stream = $this->storage->open($id);
-        $name = str_replace(['/', '\\'], '_', $file->getOriginalName());
-        $fallback = (string) preg_replace('~[^\x20-\x7e]|[%/\\\\]~u', '_', $name);
+        $name = $file->getOriginalName();
+        $fallback = (string) preg_replace('~[^\x20-\x7e]|%~u', '_', $name);
 
         return new StreamedResponse(static function () use ($stream): void {
             set_time_limit(0);
