@@ -4,6 +4,7 @@ namespace Vereinshafen\Core\Module;
 
 use JsonException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
@@ -75,6 +76,39 @@ final class ModuleProcess
         $this->run(['migrate', $id], $candidate);
     }
 
+    /**
+     * Compiles the assets with the candidate set (asset-map:compile). The command deletes the manifest, the importmap
+     * and the entrypoint files first; when it fails (or is stopped by the time limit) they are put back, a file
+     * that did not exist before is removed. The digest files they name are never deleted by the command.
+     */
+    public function compileAssets(ModuleState $candidate): void
+    {
+        $directory = $this->kernel->getProjectDir() . '/public/assets';
+        $filesystem = new Filesystem();
+        $keep = $directory . '/.keep-' . bin2hex(random_bytes(4));
+        $kept = [];
+        foreach (glob($directory . '/{manifest,importmap,entrypoint.*}.json', GLOB_BRACE) ?: [] as $file) {
+            $filesystem->copy($file, $keep . '/' . basename($file), true);
+            $kept[] = basename($file);
+        }
+        try {
+            $this->run(['assets'], $candidate);
+        } catch (ModuleCheckFailedException $e) {
+            foreach (glob($directory . '/{manifest,importmap,entrypoint.*}.json', GLOB_BRACE) ?: [] as $file) {
+                if (!in_array(basename($file), $kept, true)) {
+                    $filesystem->remove($file);
+                }
+            }
+            foreach ($kept as $name) {
+                $filesystem->rename($keep . '/' . $name, $directory . '/' . $name, true);
+            }
+
+            throw $e;
+        } finally {
+            $filesystem->remove($keep);
+        }
+    }
+
     /** @param list<string> $arguments */
     private function run(array $arguments, ModuleState $state, int $timeout = self::PROCESS_TIMEOUT): string
     {
@@ -106,7 +140,7 @@ final class ModuleProcess
     private function message(Process $process): string
     {
         $error = trim($process->getErrorOutput());
-        if ($process->getExitCode() === 1 && preg_match('/^\[(?:boot|container|warmup|controllers|mapping|templates|prefix|describe|migrate)\] /m', $error, $match, PREG_OFFSET_CAPTURE) === 1) {
+        if ($process->getExitCode() === 1 && preg_match('/^\[(?:boot|container|warmup|controllers|mapping|templates|prefix|describe|migrate|assets)\] /m', $error, $match, PREG_OFFSET_CAPTURE) === 1) {
             // Lines of the logger may follow the message.
             $text = (string) preg_replace('/\n\[(?:debug|info|notice|warning|error|critical)\] .*/s', '', substr($error, $match[0][1]));
 

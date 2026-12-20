@@ -12,6 +12,7 @@ final class ModuleManager
         private readonly ModuleStateFile $stateFile,
         private readonly ModuleSourceInterface $source,
         private readonly ModuleProcess $process,
+        private readonly ModuleIntake $intake,
         private readonly ModuleCache $cache,
         private readonly ModuleTexts $texts,
         #[Autowire(service: 'kernel')]
@@ -25,10 +26,11 @@ final class ModuleManager
         $state = $this->stateFile->read();
         $packages = $this->source->packages();
         $running = $this->running($state, $packages);
+        $waiting = $this->intake->waiting($state);
 
         $statuses = [];
         foreach ($state->modules as $entry) {
-            $statuses[] = $this->status($entry, $state, $packages, $running);
+            $statuses[] = $this->status($entry, $state, $packages, $running, in_array($entry->id, $waiting, true));
         }
         foreach ($state->rejected as $package => $why) {
             $statuses[] = new ModuleStatus(null, $package, $package, '', '', ModuleCondition::Faulty, $why, false, [], [], []);
@@ -39,8 +41,8 @@ final class ModuleManager
     }
 
     /**
-     * The module is described again, then checked and migrated before the new state is written; a failure of
-     * any of them marks the module faulty. A module whose package is not installed is left as it is (condition Missing).
+     * The folder is taken in again, then checked, migrated and (in production, with an assets folder) its assets
+     * compiled before the new state is written; a failure of any of them marks the module faulty. A module whose package is not installed is left as it is (condition Missing).
      *
      * @throws ModuleNotFoundException|ModuleDependencyException
      */
@@ -53,15 +55,12 @@ final class ModuleManager
                 return $state;
             }
 
+            // The folder as it is now (also a changed or returned one of a module that is on) replaces the description.
             try {
-                $description = $this->process->describe($installed);
-                if ($description->id !== $id) {
-                    throw new ModuleCheckFailedException(sprintf('The manifest names the id "%s", not "%s".', $description->id, $id));
-                }
-                $entry = $entry->described($description);
-                $state = $state->with($entry);
+                $state = $this->intake->take($state, $id);
+                $entry = $this->entry($state, $id);
             } catch (ModuleCheckFailedException $e) {
-                return $state->with($entry->asFaulty($e->getMessage()));
+                return $this->failed($state, $entry, $e->getMessage());
             }
 
             $running = $this->running($state, $this->source->packages());
@@ -85,8 +84,17 @@ final class ModuleManager
 
                     throw $e;
                 }
+                if ($this->kernel->getEnvironment() === 'prod' && is_dir($installed->path . '/assets')) {
+                    try {
+                        $this->process->compileAssets($candidate);
+                    } catch (ModuleCheckFailedException $e) {
+                        $this->cache->discard($this->kernel->cacheDirFor($candidate));
+
+                        throw $e;
+                    }
+                }
             } catch (ModuleCheckFailedException $e) {
-                return $state->with($entry->asFaulty($e->getMessage()));
+                return $this->failed($state, $entry, $e->getMessage());
             }
 
             return $candidate;
@@ -121,6 +129,25 @@ final class ModuleManager
         });
 
         return $this->statusOf($id);
+    }
+
+    /**
+     * A step failed: the module is faulty, no longer missing. The set without it may go live now (it did run
+     * with the module), so its cache directory is warmed first when it does not exist; if that fails as well, the
+     * state is written all the same and the message says so.
+     */
+    private function failed(ModuleState $state, ModuleEntry $entry, string $message): ModuleState
+    {
+        $result = $state->with($entry->asFaulty($message)->asMissing(false));
+        if (!is_dir($this->kernel->cacheDirFor($result))) {
+            try {
+                $this->process->check($result);
+            } catch (ModuleCheckFailedException $e) {
+                $result = $state->with($entry->asFaulty(sprintf('%s (The set without the module could not be prepared either: %s)', $message, $e->getMessage()))->asMissing(false));
+            }
+        }
+
+        return $result;
     }
 
     /** @param callable(ModuleState): ModuleState $change */
@@ -203,7 +230,7 @@ final class ModuleManager
      * @param array<string, InstalledModule> $packages
      * @param array<string, ModuleEntry>     $running
      */
-    private function status(ModuleEntry $entry, ModuleState $state, array $packages, array $running): ModuleStatus
+    private function status(ModuleEntry $entry, ModuleState $state, array $packages, array $running, bool $waiting): ModuleStatus
     {
         [$name, $description] = $this->texts->of($entry, ($packages[$entry->package] ?? null)?->path);
         $requires = $entry->requires;
@@ -238,6 +265,7 @@ final class ModuleManager
             array_map(fn(string $required): string => $this->nameOf($state, $required), $requires),
             $condition === ModuleCondition::On ? [] : $blockedBy,
             $condition === ModuleCondition::On ? $this->neededBy($state, $entry->id) : [],
+            $waiting,
         );
     }
 }
