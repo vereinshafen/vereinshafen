@@ -33,7 +33,7 @@ final class NoteMailController extends AbstractController
             }
             if (isset($to)) {
                 $texts = $entityManager->createQueryBuilder()->select('n.text')->from(Note::class, 'n')->orderBy('n.createdAt', 'DESC')->addOrderBy('n.id', 'DESC')->getQuery()->getSingleColumnResult();
-                $mails->sendTemplate('example.notes', $to, ['count' => (string) count($texts), 'notes' => implode("\n", array_map(static fn (string $text): string => '- ' . $text, $texts))]);
+                $mails->sendTemplate('example.notes', $to, ['count' => (string) count($texts), 'notes' => implode("\n", array_map(static fn(string $text): string => '- ' . $text, $texts))]);
                 $this->addFlash('success', $translator->trans('mail.sent', [], 'example'));
 
                 return $this->redirectToRoute('example_mail', [], Response::HTTP_SEE_OTHER);
