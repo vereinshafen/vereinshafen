@@ -33,11 +33,6 @@ final class Period
         return $this->id;
     }
 
-    public function getMember(): Member
-    {
-        return $this->member;
-    }
-
     public function getJoinedOn(): DateTimeImmutable
     {
         return $this->joinedOn;
