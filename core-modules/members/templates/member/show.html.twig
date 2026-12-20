@@ -18,8 +18,9 @@
         <dl class="row mb-0">
             <dt class="col-sm-4">{{ 'member.status'|trans({}, 'members') }}</dt><dd class="col-sm-8">{{ member.status }}</dd>
             <dt class="col-sm-4">{{ 'member.rank'|trans({}, 'members') }}</dt><dd class="col-sm-8">{{ member.rank }}</dd>
-            <dt class="col-sm-4">{{ 'member.joined_on'|trans({}, 'members') }}</dt><dd class="col-sm-8">{% if member.joinedOn %}<twig:Core:Date :value="member.joinedOn" :calendar="true" />{% endif %}</dd>
-            <dt class="col-sm-4">{{ 'member.left_on'|trans({}, 'members') }}</dt><dd class="col-sm-8">{% if member.leftOn %}<twig:Core:Date :value="member.leftOn" :calendar="true" />{% endif %}</dd>
+            {% for period in member.periods|reverse %}
+            <dt class="col-sm-4">{{ 'member.period'|trans({}, 'members') }}</dt><dd class="col-sm-8" data-period><twig:Core:Date :value="period.joinedOn" :calendar="true" /> – {% if period.leftOn %}<twig:Core:Date :value="period.leftOn" :calendar="true" />{% endif %}</dd>
+            {% endfor %}
         </dl>
     </twig:Core:Card>
     {% if custom %}

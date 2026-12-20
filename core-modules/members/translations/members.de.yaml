@@ -105,6 +105,8 @@ member.error.left_before_joined: Der Austritt darf nicht vor dem Eintritt liegen
 member.error.joined_missing: Gib zum Austritt auch den Eintritt an.
 member.error.period_open: Trage hier den Austritt ein; nur die letzte Mitgliedschaft darf offen sein.
 member.error.period_overlap: Die Mitgliedschaften dürfen sich nicht überschneiden. Der Eintritt muss nach dem letzten Austritt liegen.
+member.period: Mitgliedschaft
+member.periods_help: Eine weitere Zeile für einen erneuten Eintritt füllst du erst aus, wenn die Mitgliedschaft davor einen Austritt hat. Leere beide Daten einer Zeile, um sie zu entfernen.
 member.earlier_periods: Frühere Mitgliedschaften
 member.date_placeholder: TT.MM.JJJJ
 member.name: Name
