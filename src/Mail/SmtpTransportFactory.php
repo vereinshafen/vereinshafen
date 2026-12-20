@@ -3,6 +3,7 @@
 namespace Vereinshafen\Core\Mail;
 
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
+use Symfony\Component\Mailer\Transport\Smtp\Stream\SocketStream;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 
 final class SmtpTransportFactory implements MailTransportFactoryInterface
@@ -22,7 +23,9 @@ final class SmtpTransportFactory implements MailTransportFactoryInterface
             $transport->setUsername($settings->user)->setPassword($settings->password);
         }
         $stream = $transport->getStream();
-        $stream->setTimeout(self::NETWORK_TIMEOUT);
+        if ($stream instanceof SocketStream) {
+            $stream->setTimeout(self::NETWORK_TIMEOUT);
+        }
         $transport->setPingThreshold(self::PING_AFTER_SECONDS);
 
         return $transport;
