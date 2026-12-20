@@ -54,10 +54,11 @@ final class CronRunner
             return false;
         }
 
+        $end = microtime(true) + self::SECONDS;
         try {
             $this->tasks->runDue();
-            if (!$this->stopped) {
-                $this->handleMessages();
+            if (!$this->stopped && $end - microtime(true) > 0) {
+                $this->handleMessages($end - microtime(true));
             }
         } finally {
             $lock->release();
@@ -73,7 +74,7 @@ final class CronRunner
         $this->worker?->stop();
     }
 
-    private function handleMessages(): void
+    private function handleMessages(float $seconds): void
     {
         $skip = function (WorkerMessageReceivedEvent $event): void {
             $envelope = $event->getEnvelope();
@@ -94,7 +95,7 @@ final class CronRunner
 
         try {
             $this->worker = new Worker(['async' => $this->receivers->get('async')], $this->bus, $this->dispatcher, $this->logger);
-            $this->worker->run(['time_limit' => self::SECONDS]);
+            $this->worker->run(['time_limit' => $seconds]);
         } finally {
             $this->worker = null;
             $this->dispatcher->removeListener(WorkerMessageReceivedEvent::class, $skip);

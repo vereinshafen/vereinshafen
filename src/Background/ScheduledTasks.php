@@ -34,8 +34,9 @@ final readonly class ScheduledTasks
         $utc = new DateTimeZone('UTC');
         foreach ($tasks as $key => $task) {
             $now = new DateTimeImmutable('now', $utc);
+            $lastRun = $this->lastRun($key);
             try {
-                if (!$task->isDue($now, $this->lastRun($key))) {
+                if (!$task->isDue($now, $lastRun)) {
                     continue;
                 }
                 $task->run();
@@ -44,7 +45,7 @@ final readonly class ScheduledTasks
                 $this->reopenManagers();
             }
             // Recorded after it ended, also when it failed; a killed run is not recorded and starts again.
-            $this->record($key, new DateTimeImmutable('now', $utc));
+            $this->record($key, new DateTimeImmutable('now', $utc), $lastRun !== null);
         }
     }
 
@@ -55,12 +56,14 @@ final readonly class ScheduledTasks
         return $value === false ? null : new DateTimeImmutable((string) $value, new DateTimeZone('UTC'));
     }
 
-    private function record(string $key, DateTimeImmutable $time): void
+    private function record(string $key, DateTimeImmutable $time, bool $known): void
     {
+        $column = $this->connection->quoteSingleIdentifier('key');
         $value = $time->format('Y-m-d H:i:s');
-        $changed = $this->connection->update('core__task_run', ['last_run_at' => $value], ['key' => $key]);
-        if ($changed === 0) {
-            $this->connection->insert('core__task_run', ['key' => $key, 'last_run_at' => $value]);
+        if ($known) {
+            $this->connection->update('core__task_run', ['last_run_at' => $value], [$column => $key]);
+        } else {
+            $this->connection->insert('core__task_run', [$column => $key, 'last_run_at' => $value]);
         }
     }
 
