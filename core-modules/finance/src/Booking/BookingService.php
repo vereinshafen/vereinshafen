@@ -144,6 +144,93 @@ final class BookingService
         return $booking;
     }
 
+    /**
+     * Pairs the booking with another side; null makes it a transfer without a partner. A former partner is freed.
+     *
+     * @throws BookingRefusedException
+     */
+    public function markTransfer(int $bookingId, ?int $partnerBookingId): void
+    {
+        $former = $this->entityManager->find(Booking::class, $bookingId)?->getPartner()?->getId();
+        $ids = array_values(array_unique(array_filter([$bookingId, $partnerBookingId, $former])));
+        $this->entityManager->wrapInTransaction(function () use ($bookingId, $partnerBookingId, $ids): void {
+            $rows = $this->lockForPairing($ids);
+            $booking = $rows[$bookingId] ?? throw new InvalidArgumentException('Unknown booking ' . $bookingId);
+            $partner = $partnerBookingId === null ? null : ($rows[$partnerBookingId] ?? throw new InvalidArgumentException('Unknown booking ' . $partnerBookingId));
+            $this->access->assertMayBook(array_merge(...array_map($this->areaIdsOf(...), $rows)));
+            if ($booking->getKind() === BookingKind::AreaTransfer) {
+                throw new BookingRefusedException(BookingRefusal::AreaTransferFixed);
+            }
+            if ($partner !== null) {
+                if ($partner === $booking || $partner->getKind() === BookingKind::AreaTransfer || $partner->getAccount()?->getId() === $booking->getAccount()?->getId() || $partner->getAmountCents() !== -$booking->getAmountCents()) {
+                    throw new BookingRefusedException(BookingRefusal::PartnerMismatch);
+                }
+            }
+
+            // Release first, flush, then pair (E81).
+            foreach ($rows as $row) {
+                $row->setPartner(null);
+            }
+            $this->entityManager->flush();
+            foreach ([$booking, $partner] as $side) {
+                if ($side !== null) {
+                    $this->makeTransfer($side);
+                }
+            }
+            if ($partner !== null) {
+                $booking->setPartner($partner);
+                $partner->setPartner($booking);
+            }
+        });
+    }
+
+    /** @throws BookingRefusedException */
+    public function unmarkTransfer(int $bookingId): void
+    {
+        $former = $this->entityManager->find(Booking::class, $bookingId)?->getPartner()?->getId();
+        $ids = array_values(array_unique(array_filter([$bookingId, $former])));
+        $this->entityManager->wrapInTransaction(function () use ($bookingId, $ids): void {
+            $rows = $this->lockForPairing($ids);
+            $booking = $rows[$bookingId] ?? throw new InvalidArgumentException('Unknown booking ' . $bookingId);
+            $this->access->assertMayBook(array_merge(...array_map($this->areaIdsOf(...), $rows)));
+            if ($booking->getKind() === BookingKind::AreaTransfer) {
+                throw new BookingRefusedException(BookingRefusal::AreaTransferFixed);
+            }
+            foreach ($rows as $row) {
+                $row->setPartner(null);
+                $row->setKind(BookingKind::Regular);
+            }
+        });
+    }
+
+    /**
+     * Locks the bookings and refuses when one has been paired outside of them since they were read (E82).
+     *
+     * @param list<int> $ids
+     *
+     * @return array<int, Booking>
+     */
+    private function lockForPairing(array $ids): array
+    {
+        $rows = $this->bookings->lock($ids);
+        foreach ($rows as $row) {
+            $partner = $row->getPartner();
+            if ($partner !== null && !in_array($partner->getId(), $ids, true)) {
+                throw new BookingRefusedException(BookingRefusal::ChangedMeanwhile);
+            }
+        }
+
+        return $rows;
+    }
+
+    private function makeTransfer(Booking $booking): void
+    {
+        $booking->setKind(BookingKind::Transfer);
+        foreach ($booking->getParts() as $part) {
+            $part->dropCategory();
+        }
+    }
+
     /** @throws BookingRefusedException */
     private function checkInput(Account $account, BookingInput $input): void
     {

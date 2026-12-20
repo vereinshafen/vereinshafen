@@ -32,4 +32,28 @@ final class BookingRepository extends ServiceEntityRepository
             ->setHint(Query::HINT_REFRESH, true)
             ->getResult();
     }
+
+    /**
+     * Possible other sides, nearest date first, ties by id.
+     *
+     * @return list<Booking>
+     */
+    public function transferCandidates(Booking $booking): array
+    {
+        /** @var list<Booking> $found */
+        $found = $this->createQueryBuilder('b')
+            ->where('b.kind IN (:kinds)')
+            ->andWhere('b.account IS NOT NULL AND b.account <> :account')
+            ->andWhere('b.amountCents = :amount')
+            ->andWhere('b.partner IS NULL')
+            ->setParameter('kinds', [BookingKind::Regular, BookingKind::Transfer])
+            ->setParameter('account', $booking->getAccount())
+            ->setParameter('amount', -$booking->getAmountCents())
+            ->getQuery()
+            ->getResult();
+        $day = $booking->getBookedOn()->getTimestamp();
+        usort($found, static fn(Booking $a, Booking $b): int => [abs($a->getBookedOn()->getTimestamp() - $day), $a->getId()] <=> [abs($b->getBookedOn()->getTimestamp() - $day), $b->getId()]);
+
+        return $found;
+    }
 }
