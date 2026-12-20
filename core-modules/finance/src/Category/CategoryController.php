@@ -19,6 +19,7 @@ final class CategoryController extends AbstractController
     public function __construct(
         private readonly CategoryService $categories,
         private readonly CategoryRepository $repository,
+        private readonly TaxSpheres $spheres,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -32,12 +33,12 @@ final class CategoryController extends AbstractController
     #[Route('/categories/new', name: 'finance_category_new', methods: ['GET', 'POST'])]
     public function new(Request $request): Response
     {
-        $form = $this->createForm(CategoryType::class, ['name' => '', 'kind' => CategoryKind::Expense, 'position' => $this->repository->nextPosition(CategoryKind::Expense)], ['with_kind' => true]);
+        $form = $this->createForm(CategoryType::class, ['name' => '', 'kind' => CategoryKind::Expense, 'position' => $this->repository->nextPosition(CategoryKind::Expense)], ['with_kind' => true, 'with_sphere' => $this->spheres->enabled()]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{name: string, kind: CategoryKind, position: int} $data */
+            /** @var array{name: string, kind: CategoryKind, position: int, sphere?: TaxSphere} $data */
             $data = $form->getData();
-            if ($this->save($form, fn() => $this->categories->create($data['name'], $data['kind'], $data['position']))) {
+            if ($this->save($form, fn() => $this->categories->create($data['name'], $data['kind'], $data['position'], $data['sphere'] ?? null))) {
                 return $this->saved();
             }
         }
@@ -49,12 +50,12 @@ final class CategoryController extends AbstractController
     public function edit(int $id, Request $request): Response
     {
         $category = $this->find($id);
-        $form = $this->createForm(CategoryType::class, ['name' => $category->getName(), 'position' => $category->getPosition()]);
+        $form = $this->createForm(CategoryType::class, ['name' => $category->getName(), 'position' => $category->getPosition(), 'sphere' => $category->getSphere()], ['with_sphere' => $this->spheres->enabled()]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{name: string, position: int} $data */
+            /** @var array{name: string, position: int, sphere?: TaxSphere} $data */
             $data = $form->getData();
-            if ($this->save($form, fn() => $this->categories->update($category, $data['name'], $data['position'], $category->getSphere()))) {
+            if ($this->save($form, fn() => $this->categories->update($category, $data['name'], $data['position'], $data['sphere'] ?? $category->getSphere()))) {
                 return $this->saved();
             }
         }

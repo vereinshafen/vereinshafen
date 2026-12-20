@@ -16,6 +16,7 @@ final class CategoryList implements ListProviderInterface
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly UrlGeneratorInterface $urls,
+        private readonly TaxSpheres $spheres,
     ) {
     }
 
@@ -37,6 +38,7 @@ final class CategoryList implements ListProviderInterface
                 new Column('name', 'category.name', 'c.name', searchable: true, sortable: true),
                 new Column('kind', 'category.kind', 'c.kind', sortable: true, template: '@Finance/category/_kind.html.twig'),
                 new Column('position', 'category.position', 'c.position', sortable: true),
+                ...($this->spheres->enabled() ? [new Column('sphere', 'category.sphere', 'c.sphere', sortable: true, template: '@Finance/category/_sphere.html.twig')] : []),
                 new Column('status', 'category.status', 'c.archivedAt', property: 'archived', template: '@Finance/category/_status.html.twig'),
             ],
             defaultSort: 'position',

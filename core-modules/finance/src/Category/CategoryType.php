@@ -11,7 +11,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Fields: name, kind (only for a new category), position. The name itself is checked by the CategoryService.
+ * Fields: name, kind (only for a new category), position, sphere (only while the tax spheres are on). The name itself is checked by the CategoryService.
  *
  * @extends AbstractType<array<string, mixed>>
  */
@@ -28,11 +28,20 @@ final class CategoryType extends AbstractType
             ]);
         }
         $builder->add('position', IntegerType::class, ['label' => 'category.position', 'required' => false, 'constraints' => [new Assert\NotBlank()]]);
+        if ($options['with_sphere']) {
+            $builder->add('sphere', EnumType::class, [
+                'label' => 'category.sphere',
+                'class' => TaxSphere::class,
+                'placeholder' => 'sphere.choose',
+                'choice_label' => static fn(TaxSphere $sphere): string => 'sphere.kinds.' . $sphere->value,
+                'constraints' => [new Assert\NotBlank(message: 'sphere.missing')],
+            ]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['translation_domain' => 'finance', 'with_kind' => false]);
+        $resolver->setDefaults(['translation_domain' => 'finance', 'with_kind' => false, 'with_sphere' => false]);
     }
 
     public function getBlockPrefix(): string

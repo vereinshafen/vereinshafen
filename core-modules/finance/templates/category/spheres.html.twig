@@ -1,0 +1,18 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'sphere.title'|trans({}, 'finance') }}{% endblock %}
+{% block content %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:Card>
+        <p class="text-secondary">{{ 'sphere.intro'|trans({}, 'finance') }}</p>
+        <twig:Core:FormRow :field="form.enabled" />
+        {% for field in form.spheres %}
+            <twig:Core:FormRow :field="field" />
+        {% endfor %}
+        {{ form_rest(form) }}
+        <twig:block name="footer">
+            <twig:Core:Button type="submit">{{ 'sphere.save'|trans({}, 'finance') }}</twig:Core:Button>
+            <twig:Core:Button variant="link" href="{{ path('finance_category_index') }}">{{ 'sphere.cancel'|trans({}, 'finance') }}</twig:Core:Button>
+        </twig:block>
+    </twig:Core:Card>
+{{ form_end(form, {render_rest: false}) }}
+{% endblock %}
