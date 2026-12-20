@@ -29,6 +29,8 @@ final class MemberDirectoryTest extends MembersTestCase
         yield 'last and first name' => [[], [], false, 'brandt bert', ['Bert']];
         yield 'nickname' => [[], [], false, 'lotse', ['Cora']];
         yield 'e-mail' => [[], [], false, 'ANNA@example', ['Anna']];
+        yield 'underscore in e-mail' => [[], [], false, 'bert_b@', ['Bert']];
+        yield 'underscore is no wildcard' => [[], [], false, 'bertxb@', []];
     }
 
     /**
@@ -53,7 +55,9 @@ final class MemberDirectoryTest extends MembersTestCase
         $withNickname->nickname = 'Lotse';
         $withEmail = self::input('Anna', 'Ankerberg', $active, $full);
         $withEmail->email = 'anna@example.org';
-        foreach ([$left, $leavesToday, $withNickname, self::input('Bert', 'Brandt', $active, $youth), $withEmail] as $input) {
+        $underscore = self::input('Bert', 'Brandt', $active, $youth);
+        $underscore->email = 'bert_b@example.org';
+        foreach ([$left, $leavesToday, $withNickname, $underscore, $withEmail] as $input) {
             self::storeMember($input);
         }
 
