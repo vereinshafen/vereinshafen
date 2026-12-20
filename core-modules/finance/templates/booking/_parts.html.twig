@@ -1,0 +1,14 @@
+<div class="table-responsive">
+    <table class="table table-vcenter card-table">
+        <thead><tr><th>{{ 'split.area'|trans({}, 'finance') }}</th><th>{{ 'split.category'|trans({}, 'finance') }}</th><th class="text-end">{{ 'split.amount'|trans({}, 'finance') }}</th></tr></thead>
+        <tbody>
+        {% for part in booking.parts %}
+            <tr data-part>
+                <td>{{ part.area.name }}</td>
+                <td>{{ part.category ? part.category.name : '–' }}</td>
+                <td class="text-end">{{ include('@Finance/booking/_amount.html.twig', {cents: part.amountCents}) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>

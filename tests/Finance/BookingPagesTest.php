@@ -45,6 +45,7 @@ final class BookingPagesTest extends FinanceTestCase
         yield 'amount of 0' => ['amount', '0,00'];
         yield 'negative amount' => ['amount', '-5,00'];
         yield 'unreadable amount' => ['amount', 'zwölf'];
+        yield 'counterparty of 191 characters' => ['counterparty', str_repeat('x', 191)];
         yield 'date before the opening of the account' => ['booked_on', '31.12.2024'];
     }
 
@@ -62,6 +63,9 @@ final class BookingPagesTest extends FinanceTestCase
             'counterparty' => 'Druckerei Blattwerk',
             'purpose' => 'Plakate',
         ]));
+        if ($field === 'amount' && $typed !== 'zwölf') {
+            self::assertStringContainsString('Gib einen Betrag über 0 ein.', $this->client->getResponse()->getContent() ?: '');
+        }
         self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__booking'));
     }
 
