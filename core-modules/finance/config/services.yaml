@@ -11,7 +11,7 @@ services:
             - '../src/Category/{Category,CategoryKind,TaxSphere}.php'
             - '../src/Booking/{Booking,BookingPart,BookingKind,BookingInput,PartInput,BookingRefusal,BookingRefusedException}.php'
             - '../src/Intake/{Intake,IncomingPart,IncomingBooking,StatementBalance,IntakeReason,InvalidBooking,IntakePreview,BookingsImported}.php'
-            - '../src/Import/{ParsedStatement,UnreadableEntry,UnreadableFileException,ImportRefusal,ImportRefusedException,StatementReading}.php'
+            - '../src/Import/{ParsedStatement,UnreadableEntry,UnreadableFileException,ImportRefusal,ImportRefusedException,StatementReading,ImportPreview}.php'
             - '../src/Receipt/Receipt.php'
             - '../src/Year/{ClosedYear,YearGuard,YearRow,YearRefusal,YearRefusedException}.php'
             - '../src/Log/{LogAction,LogEntry,LogRow}.php'
@@ -19,8 +19,4 @@ services:
 
     # Read by the tests directly (the statement reader takes it from the tagged iterator, which inlines it).
     Vereinshafen\Finance\Import\CamtFormat:
-        public: true
-
-    # Read by the tests directly until the import service uses it.
-    Vereinshafen\Finance\Import\StatementReader:
         public: true
