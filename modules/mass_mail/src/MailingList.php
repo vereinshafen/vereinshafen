@@ -38,7 +38,7 @@ final class MailingList implements ListProviderInterface
                 new Column('created', 'mailing.created', 'm.createdAt', property: 'createdAt', sortable: true, template: 'components/Core/Date.html.twig'),
             ],
             defaultSort: '-created',
-            rowLink: fn(object $row): string => $this->urls->generate('mass_mail_show', ['id' => $row instanceof Mailing ? $row->getId() : 0]),
+            rowLink: fn(object $row): string => $this->urls->generate($row instanceof Mailing && $row->getState() === MailingState::Draft ? 'mass_mail_edit' : 'mass_mail_show', ['id' => $row instanceof Mailing ? $row->getId() : 0]),
             emptyKey: 'mailing.empty',
         );
     }
