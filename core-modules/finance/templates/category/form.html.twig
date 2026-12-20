@@ -1,0 +1,22 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ (category ? 'category.edit' : 'category.new')|trans({}, 'finance') }}{% endblock %}
+{% block content %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:Card>
+        <twig:Core:FormRow :field="form.name" />
+        {% if form.kind is defined %}<twig:Core:FormRow :field="form.kind" />{% endif %}
+        <twig:Core:FormRow :field="form.position" />
+        {{ form_rest(form) }}
+        <twig:block name="footer">
+            <twig:Core:Button type="submit">{{ 'category.save'|trans({}, 'finance') }}</twig:Core:Button>
+            <twig:Core:Button variant="link" href="{{ path('finance_category_index') }}">{{ 'category.cancel'|trans({}, 'finance') }}</twig:Core:Button>
+        </twig:block>
+    </twig:Core:Card>
+{{ form_end(form, {render_rest: false}) }}
+{% if category %}
+    <form method="post" class="mt-4" action="{{ path(category.archived ? 'finance_category_restore' : 'finance_category_archive', {id: category.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token((category.archived ? 'category-restore-' : 'category-archive-') ~ category.id) }}">
+        <twig:Core:Button type="submit" variant="secondary">{{ (category.archived ? 'category.restore' : 'category.archive')|trans({}, 'finance') }}</twig:Core:Button>
+    </form>
+{% endif %}
+{% endblock %}
