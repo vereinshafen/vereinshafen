@@ -23,6 +23,7 @@ final class Version20261221000100 extends AbstractOwnedMigration
             $this->ensureColumn($table, 'options', Types::JSON);
             $this->ensureColumn($table, 'position', Types::INTEGER);
             $this->ensureColumn($table, 'in_list', Types::BOOLEAN);
+            $this->ensureColumn($table, 'required', Types::BOOLEAN);
             if (!$table->getPrimaryKey()) {
                 $table->setPrimaryKey(['id']);
             }

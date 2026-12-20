@@ -120,6 +120,13 @@ final class MemberFormController extends AbstractController
     private function saved(Member $member): Response
     {
         $this->addFlash('success', $this->translator->trans('member.saved', [], 'members'));
+        if ($this->repository->hasNamesake($member)) {
+            $this->addFlash('warning', $this->translator->trans('member.hint.same_name', ['%name%' => $member->getFirstName() . ' ' . $member->getLastName()], 'members'));
+        }
+        $others = $this->repository->othersWithAddress($member);
+        if ($others !== []) {
+            $this->addFlash('warning', $this->translator->trans('member.hint.same_email', ['%names%' => implode(', ', $others)], 'members'));
+        }
 
         return $this->redirectToRoute('members_show', ['id' => $member->getId()], Response::HTTP_SEE_OTHER);
     }

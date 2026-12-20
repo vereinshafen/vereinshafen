@@ -8,6 +8,7 @@
         <twig:Core:FormRow :field="form.options" :help="'field.options_help'|trans({}, 'members')" />
         <twig:Core:FormRow :field="form.position" />
         <twig:Core:FormRow :field="form.in_list" />
+        <twig:Core:FormRow :field="form.required" :help="'field.required_help'|trans({}, 'members')" />
         {{ form_rest(form) }}
         <twig:block name="footer">
             <twig:Core:Button type="submit">{{ 'field.save'|trans({}, 'members') }}</twig:Core:Button>
