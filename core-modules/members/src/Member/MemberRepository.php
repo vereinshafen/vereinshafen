@@ -142,7 +142,7 @@ final class MemberRepository
     public function counts(): MemberCounts
     {
         $query = $this->entityManager->createQueryBuilder()
-            ->select('COUNT(m.id) AS total', 'COALESCE(SUM(CASE WHEN p.leftOn < :today THEN 1 ELSE 0 END), 0) AS left_count', "COALESCE(SUM(CASE WHEN m.email IS NULL OR m.email = '' THEN 1 ELSE 0 END), 0) AS no_email")
+            ->select('COUNT(m.id) AS total', 'COALESCE(SUM(CASE WHEN p.leftOn < :today THEN 1 ELSE 0 END), 0) AS left_count', 'COALESCE(SUM(CASE WHEN m.email IS NULL THEN 1 ELSE 0 END), 0) AS no_email')
             ->from(Member::class, 'm')
             ->setParameter('today', Member::today(), 'date_immutable');
         self::joinLatestPeriod($query);

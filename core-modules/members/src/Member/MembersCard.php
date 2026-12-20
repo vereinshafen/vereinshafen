@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Members\Member;
 
-use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Environment;
@@ -27,9 +26,6 @@ final class MembersCard implements SlotContributorInterface
 
     public function render(string $slot, array $context): string
     {
-        if ($slot !== 'core.dashboard') {
-            throw new LogicException(sprintf('Unexpected slot "%s".', $slot));
-        }
         if (!$this->authorization->isGranted(MembersModule::READ)) {
             return '';
         }
