@@ -1,0 +1,105 @@
+<?php
+
+namespace Vereinshafen\Core\Tests\File;
+
+use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Vereinshafen\Core\File\FileDownload;
+use Vereinshafen\Core\File\FileStorage;
+use Vereinshafen\Core\File\StoredFile;
+use Vereinshafen\Core\Tests\Support\ModuleTestCase;
+
+final class FileStorageTest extends ModuleTestCase
+{
+    private const string HTML = "<!DOCTYPE html>\n<html><head><title>Moin</title></head><body><script>alert(1)</script></body></html>\n";
+    private const string PDF = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n";
+
+    /** @return iterable<string, array{string, string, string, string}> */
+    public static function uploads(): iterable
+    {
+        yield 'umlauts' => ['Grüße für Änne.txt', "Moin Änne,\r\nbis Sonnabend!\n", 'Grüße für Änne.txt', 'text/plain'];
+        yield 'a path in the name' => ['../../Vorstand\Satzung.pdf', self::PDF, 'Satzung.pdf', 'application/pdf'];
+        yield 'HTML named .pdf' => ['Rechnung.pdf', self::HTML, 'Rechnung.pdf', 'text/html'];
+    }
+
+    #[Test]
+    #[DataProvider('uploads')]
+    public function MASS_06_StoredFileComesBack(string $name, string $content, string $storedAs, string $type): void
+    {
+        $id = (int) self::upload($name, $content)->getId();
+        self::service(EntityManagerInterface::class)->clear();
+
+        $storage = self::service(FileStorage::class);
+        $file = $storage->get($id);
+        self::assertSame($storedAs, $file->getOriginalName());
+        self::assertSame($type, $file->getMimeType());
+        self::assertSame(strlen($content), $file->getSize());
+        self::assertSame(hash('sha256', $content), $file->getSha256());
+        $stream = $storage->open($id);
+        try {
+            self::assertSame($content, stream_get_contents($stream));
+        } finally {
+            fclose($stream);
+        }
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function downloads(): iterable
+    {
+        yield 'name with umlauts' => ['Grüße für Änne.pdf', self::PDF];
+        yield 'HTML file' => ['Seite.html', self::HTML];
+    }
+
+    #[Test]
+    #[DataProvider('downloads')]
+    public function MASS_06_FileIsDownloaded(string $name, string $content): void
+    {
+        $response = self::service(FileDownload::class)->response((int) self::upload($name, $content)->getId());
+
+        self::assertSame(200, $response->getStatusCode());
+        $disposition = (string) $response->headers->get('Content-Disposition');
+        self::assertStringStartsWith('attachment;', $disposition);
+        self::assertStringContainsString(rawurlencode($name), $disposition, 'The download has another name.');
+        self::assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+
+        $sent = '';
+        // The callback takes what the response flushes as well.
+        ob_start(static function (string $part) use (&$sent): string {
+            $sent .= $part;
+
+            return '';
+        });
+        try {
+            $response->sendContent();
+        } finally {
+            ob_end_clean();
+        }
+        self::assertSame($content, $sent);
+    }
+
+    /** Stores an upload whose browser calls everything a PDF. */
+    private static function upload(string $name, string $content): StoredFile
+    {
+        $path = self::dataDir() . '/upload';
+        file_put_contents($path, $content);
+
+        return self::service(FileStorage::class)->store('alpha', new UploadedFile($path, $name, 'application/pdf', test: true));
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $class
+     *
+     * @return T
+     */
+    private static function service(string $class): object
+    {
+        $service = self::getContainer()->get($class);
+        self::assertInstanceOf($class, $service);
+
+        return $service;
+    }
+}

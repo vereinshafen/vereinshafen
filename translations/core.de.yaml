@@ -149,6 +149,8 @@ mail:
     error:
         no_settings: Die Mail-Einstellungen fehlen. Trage Server und Absender in den Einstellungen ein.
         password_unreadable: Das gespeicherte Passwort des Mail-Servers lässt sich nicht lesen. Speichere es in den Einstellungen neu.
+        unexpected: Beim Senden ist ein unerwarteter Fehler aufgetreten.
+        file_unavailable: 'Die Datei %name% ist nicht mehr vorhanden oder lässt sich nicht lesen.'
     title: Mail
     failed_title: Fehlgeschlagene Mails
     recipient: Empfänger
@@ -171,6 +173,7 @@ mail:
     attempts: Versuche
     sent_at: Gesendet
     body: Text
+    attachments: Anhänge
     back: Zurück
     settings:
         title: Mail-Einstellungen
@@ -188,6 +191,17 @@ mail:
         password_unreadable: Das gespeicherte Passwort lässt sich nicht lesen. Gib es neu ein.
         from_address: Absenderadresse
         from_name: Absendername
+        verify_certificate: Zertifikat des Servers prüfen
+        verify_certificate_help: Ist die Prüfung ausgeschaltet, prüft niemand, ob der Server der richtige ist. Der Schalter wirkt nur bei einer Verschlüsselung.
+        limit_count: Höchstens so viele Mails
+        limit_period: pro Zeitraum
+        limit_help: Lass das Feld leer, wenn die Zahl der Mails nicht begrenzt sein soll. Eine Stunde sind 60 Minuten ab der ersten Mail, die in ihr gesendet wurde.
+        periods:
+            minute: Minute
+            hour: Stunde
+            day: Tag
+        keep_sent_days: Gesendete Mails aufbewahren (Tage)
+        keep_sent_days_help: Ältere Mails werden gelöscht, ebenso fehlgeschlagene und unklare. Wartende Mails bleiben. Lass das Feld leer oder trage 0 ein, um nichts zu löschen.
         submit: Speichern
         cancel: Abbrechen
         saved: Die Mail-Einstellungen sind gespeichert.
@@ -196,6 +210,8 @@ mail:
         recipient_invalid: Das ist keine gültige Adresse.
         test_sent: Die Testmail an %recipient% wurde gesendet.
         test_failed: 'Die Testmail konnte nicht gesendet werden: %reason%'
+        test_unclear: 'Die Testmail wurde möglicherweise gesendet, der Server hat den Empfang aber nicht bestätigt: %reason%'
+        test_limit: Die Testmail wurde nicht gesendet, weil das Limit für Mails in diesem Zeitraum erreicht ist. Versuche es später noch einmal.
         test_pending: Die Testmail wird noch gesendet. Sieh in der Liste der Mails nach.
     template:
         title: Mail-Vorlagen

@@ -11,6 +11,11 @@ mailing.empty: Es gibt noch keine Serienmail.
 mailing.states.draft: Entwurf
 mailing.states.sending: Wird versendet
 mailing.states.done: Versendet
+mailing.states.stopped: Gestoppt
+mailing.stop: Versand stoppen
+mailing.stop_title: Versand stoppen?
+mailing.stop_text: Die Mails, die noch warten, werden nicht mehr gesendet. Eine Mail, die gerade unterwegs ist, kann noch ankommen. Der Versand lässt sich nicht fortsetzen.
+mailing.stop_confirm: Jetzt stoppen
 mailing.text: Text
 mailing.sent_by: Von %user%
 mailing.result: Stand des Versands
@@ -23,6 +28,7 @@ recipient.states.sent: gesendet
 recipient.states.failed: fehlgeschlagen
 recipient.states.no_address: keine Adresse
 recipient.states.unclear: unklar
+recipient.states.unsent: nicht gesendet
 recipient.unclear_note: Bei unklaren Mails ist nicht bekannt, ob sie angekommen sind. Der Versand wurde unterbrochen, während die Mail unterwegs war.
 mailing.recipient: Empfänger
 compose.new: Serienmail schreiben
@@ -55,3 +61,28 @@ compose.confirm: Jetzt senden
 compose.delete: Entwurf löschen
 compose.delete_title: Entwurf löschen?
 compose.delete_text: Der Entwurf wird gelöscht. Das lässt sich nicht zurücknehmen.
+mailing.remove: Serienmail löschen
+mailing.remove_title: Serienmail löschen?
+mailing.remove_text: Die Serienmail wird mit ihren Empfängern und den Mails im Postausgang gelöscht. Das lässt sich nicht zurücknehmen.
+mailing.remove_confirm: Endgültig löschen
+settings.link: Einstellungen
+settings.title: Einstellungen der Serienmail
+settings.keep_days: Serienmails aufbewahren (Tage)
+settings.keep_days_help: Versendete und gestoppte Serienmails, die länger zurückliegen, werden mit dem nächsten täglichen Lauf gelöscht. Lass das Feld leer oder trage 0 ein, um nichts zu löschen.
+settings.submit: Speichern
+settings.cancel: Abbrechen
+settings.saved: Die Einstellungen wurden gespeichert.
+compose.attachments: Anhänge
+compose.attachments_hint: 'Bis zu %files% Dateien, zusammen höchstens %total% MB, jede Datei höchstens %file% MB.'
+attachment.remove: Entfernen
+attachment.client_too_large: '„%name%“ ist zu groß und wurde nicht angehängt.'
+attachment.client_too_many: '„%name%“ wurde nicht angehängt: Es sind höchstens 10 Dateien erlaubt.'
+attachment.client_failed: Die Dateien konnten nicht übertragen werden. Bitte wähle sie noch einmal aus.
+attachment.refused.empty: '„%name%“ ist leer und wurde nicht angehängt.'
+attachment.refused.too_large: '„%name%“ ist zu groß und wurde nicht angehängt.'
+attachment.refused.too_many: '„%name%“ wurde nicht angehängt: Es sind höchstens 10 Dateien erlaubt.'
+attachment.refused.not_a_draft: '„%name%“ wurde nicht angehängt: Die Serienmail wurde schon gesendet.'
+attachment.refused.failed: '„%name%“ konnte nicht gespeichert werden.'
+mailing.no_subject: (ohne Betreff)
+compose.attachments_label: Dateien auswählen
+attachment.client_lost: Die Verbindung ist abgebrochen. Bitte lade die Seite neu. Nicht gespeicherter Text geht dabei verloren.

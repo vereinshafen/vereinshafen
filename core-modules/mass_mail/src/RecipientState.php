@@ -8,4 +8,6 @@ enum RecipientState: string
     case Sent = 'sent';
     case Failed = 'failed';
     case NoAddress = 'no_address';
+    case Unclear = 'unclear';
+    case Unsent = 'unsent';
 }

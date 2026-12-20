@@ -15,6 +15,7 @@ final readonly class MailSettings
         public string $password,
         public string $fromAddress,
         public string $fromName,
+        public bool $verifyCertificate = true,
     ) {
     }
 }

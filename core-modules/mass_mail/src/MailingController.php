@@ -9,8 +9,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vereinshafen\Core\Mail\MailMessage;
-use Vereinshafen\Core\Mail\MailState;
+use Vereinshafen\Core\File\FileDownload;
+use Vereinshafen\Core\File\FileUnavailableException;
+use Vereinshafen\Core\File\StoredFile;
 
 #[IsGranted(MassMailModule::SEND)]
 final class MailingController extends AbstractController
@@ -18,6 +19,8 @@ final class MailingController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $entities,
         private readonly MailingService $mailings,
+        private readonly MailingAttachments $attachments,
+        private readonly FileDownload $downloads,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -36,23 +39,29 @@ final class MailingController extends AbstractController
             return $this->redirectToRoute('mass_mail_edit', ['id' => $id]);
         }
 
-        $rows = $this->entities->createQuery('SELECT r AS recipient, m.state AS mailState FROM ' . Recipient::class . ' r LEFT JOIN ' . MailMessage::class . ' m WITH m.id = r.mailMessageId WHERE r.mailing = :mailing ORDER BY r.id')
-            ->setParameter('mailing', $mailing)
-            ->getResult();
-        $counts = ['queued' => 0, 'sent' => 0, 'failed' => 0, 'no_address' => 0, 'unclear' => 0];
+        $counts = ['queued' => 0, 'sent' => 0, 'failed' => 0, 'no_address' => 0, 'unclear' => 0, 'unsent' => 0];
         $recipients = [];
-        foreach ($rows as $row) {
-            $recipient = $row['recipient'];
+        foreach ($this->entities->getRepository(Recipient::class)->findBy(['mailing' => $mailing], ['id' => 'ASC']) as $recipient) {
             $state = $recipient->getState()->value;
-            // A mail that stays in "sending" has an unknown outcome; the tracker marks its recipient as failed.
-            if ($recipient->getState() === RecipientState::Failed && $row['mailState'] === MailState::Sending) {
-                $state = 'unclear';
-            }
             ++$counts[$state];
             $recipients[] = ['name' => $recipient->getName(), 'email' => $recipient->getEmail(), 'state' => $state];
         }
 
-        return $this->render('@MassMail/show.html.twig', ['mailing' => $mailing, 'counts' => $counts, 'recipients' => $recipients]);
+        return $this->render('@MassMail/show.html.twig', ['mailing' => $mailing, 'counts' => $counts, 'recipients' => $recipients, 'attachments' => $this->attachments->of($id)]);
+    }
+
+    #[Route('/{id}/attachments/{file}', name: 'mass_mail_attachment', requirements: ['id' => '\d+', 'file' => '\d+'], methods: ['GET'])]
+    public function attachment(int $id, int $file): Response
+    {
+        $belongs = array_filter($this->attachments->of($id), static fn(StoredFile $stored): bool => $stored->getId() === $file) !== [];
+        if (!$belongs) {
+            throw $this->createNotFoundException();
+        }
+        try {
+            return $this->downloads->response($file);
+        } catch (FileUnavailableException) {
+            throw $this->createNotFoundException();
+        }
     }
 
     #[Route('/{id}/send', name: 'mass_mail_send', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -71,5 +80,35 @@ final class MailingController extends AbstractController
         }
 
         return $this->redirectToRoute('mass_mail_show', ['id' => $id], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id}/stop', name: 'mass_mail_stop', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function stop(int $id, Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('mailing-stop-' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        if ($this->entities->find(Mailing::class, $id) === null) {
+            throw $this->createNotFoundException();
+        }
+        $this->mailings->stop($id);
+
+        return $this->redirectToRoute('mass_mail_show', ['id' => $id], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id}/remove', name: 'mass_mail_remove', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function remove(int $id, Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('mailing-remove-' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        if ($this->entities->find(Mailing::class, $id) === null) {
+            throw $this->createNotFoundException();
+        }
+        if (!$this->mailings->delete($id)) {
+            return $this->redirectToRoute('mass_mail_show', ['id' => $id], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->redirectToRoute('mass_mail_index', [], Response::HTTP_SEE_OTHER);
     }
 }

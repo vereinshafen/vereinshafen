@@ -32,6 +32,9 @@ final class Mailing
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     private DateTimeImmutable $createdAt;
 
+    #[ORM\Column(name: 'finished_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $finishedAt = null;
+
     public function __construct(
         string $subject,
         string $body,
@@ -73,6 +76,11 @@ final class Mailing
     public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getFinishedAt(): ?DateTimeImmutable
+    {
+        return $this->finishedAt;
     }
 
     public function getCreatedBy(): string

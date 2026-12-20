@@ -1,6 +1,6 @@
 <div {{ attributes.defaults({'data-controller': 'mass-mail--compose', 'data-action': 'mass-mail:confirm->mass-mail--compose#openDialog hidden.bs.modal->mass-mail--compose#refocus'}) }}>
     {{ form_start(form, {attr: {id: 'mailing-form', novalidate: 'novalidate'}}) }}
-    {% set draftId = this.draftId %}{% set recipients = this.recipients %}{% set shown = this.shown %}{% set nothingTicked = this.nothingTicked %}{% set shownAll = this.shownAll %}
+    {% set draftId = this.draftId %}{% set recipients = this.recipients %}{% set shown = this.shown %}{% set nothingTicked = this.nothingTicked %}{% set shownAll = this.shownAll %}{% set attached = this.attached %}{% set refused = this.refused %}{% set fileLimit = this.fileLimit %}
     {% if form.vars.errors|length %}
         <twig:Core:Alert type="danger">{% for error in form.vars.errors %}<div>{{ error.message }}</div>{% endfor %}</twig:Core:Alert>
     {% endif %}
@@ -16,6 +16,21 @@
                     </div>
                     <twig:Core:FormRow :field="form.body" :help="'compose.body_hint'|trans({}, 'mass_mail')" />
                 </div>
+            </twig:Core:Card>
+            <twig:Core:Card class="mt-3" title="{{ 'compose.attachments'|trans({}, 'mass_mail') }}">
+                {% for refusal in refused %}
+                    <twig:Core:Alert type="danger">{{ ('attachment.refused.' ~ refusal.reason.value)|trans({'%name%': refusal.name}, 'mass_mail') }}</twig:Core:Alert>
+                {% endfor %}
+                <div data-controller="mass-mail--upload" data-mass-mail--upload-max-file-value="{{ fileLimit }}" data-mass-mail--upload-max-files-value="10" data-mass-mail--upload-max-total-value="{{ 10 * 1024 * 1024 }}" data-mass-mail--upload-held-value="{{ attached|length }}" data-mass-mail--upload-held-bytes-value="{{ attached|map(f => f.size)|reduce((sum, size) => sum + size, 0) }}" data-mass-mail--upload-too-large-value="{{ 'attachment.client_too_large'|trans({}, 'mass_mail') }}" data-mass-mail--upload-too-many-value="{{ 'attachment.client_too_many'|trans({}, 'mass_mail') }}" data-mass-mail--upload-lost-value="{{ 'attachment.client_lost'|trans({}, 'mass_mail') }}" data-mass-mail--upload-failed-value="{{ 'attachment.client_failed'|trans({}, 'mass_mail') }}">
+                    <twig:Core:FileUpload id="mailing-attachments" :label="'compose.attachments_label'|trans({}, 'mass_mail')" multiple data-mass-mail--upload-target="input" data-action="change->mass-mail--upload#choose" :hint="'compose.attachments_hint'|trans({'%files%': 10, '%total%': 10, '%file%': (fileLimit / 1048576)|round(1)}, 'mass_mail')" />
+                    <div class="text-danger mb-2" role="alert" data-live-ignore data-mass-mail--upload-target="message"></div>
+                </div>
+                {% for file in attached %}
+                    <div class="d-flex justify-content-between align-items-center gap-2 py-1" data-attachment="{{ file.id }}">
+                        <span class="text-break"><a href="{{ path('mass_mail_attachment', {id: draftId, file: file.id}) }}">{{ file.originalName }}</a> <span class="text-secondary">({{ (file.size / 1024)|round(0, 'ceil') }} KB)</span></span>
+                        <twig:Core:Button variant="link" data-action="live#action" data-live-action-param="detach" data-live-file-param="{{ file.id }}">{{ 'attachment.remove'|trans({}, 'mass_mail') }}</twig:Core:Button>
+                    </div>
+                {% endfor %}
             </twig:Core:Card>
         </div>
         <div class="col-lg-5">
@@ -72,5 +87,5 @@
     </div>
     {{ form_end(form, {render_rest: false}) }}
     <button type="button" hidden data-mass-mail--compose-target="trigger" data-bs-toggle="modal" data-bs-target="#confirm-send"></button>
-    <twig:Core:ConfirmDialog id="confirm-send" :title="'compose.confirm_title'|trans({}, 'mass_mail')" :text="'compose.confirm_text'|trans({'%subject%': form.subject.vars.value, '%count%': recipients.reachable|length}, 'mass_mail')" :confirm="'compose.confirm'|trans({}, 'mass_mail')" :action="path('mass_mail_send', {id: draftId ?? 0})" :token="csrf_token('mailing-send-' ~ (draftId ?? 0))" />
+    <twig:Core:ConfirmDialog id="confirm-send" :title="'compose.confirm_title'|trans({}, 'mass_mail')" :text="'compose.confirm_text'|trans({'%subject%': form.subject.vars.value|default('mailing.no_subject'|trans({}, 'mass_mail')), '%count%': recipients.reachable|length}, 'mass_mail')" :confirm="'compose.confirm'|trans({}, 'mass_mail')" :action="path('mass_mail_send', {id: draftId ?? 0})" :token="csrf_token('mailing-send-' ~ (draftId ?? 0))" />
 </div>

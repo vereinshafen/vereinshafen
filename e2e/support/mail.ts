@@ -17,12 +17,19 @@ interface MailpitAddress {
   Address: string;
 }
 
+interface MailpitAttachment {
+  PartID: string;
+  FileName: string;
+}
+
 /** The part of a message of the Mailpit API that the tests use. */
 export interface ReceivedMail {
+  ID: string;
   From: MailpitAddress;
   To: MailpitAddress[];
   Subject: string;
   Text: string;
+  Attachments: MailpitAttachment[];
 }
 
 /** Enters the test mail server (no encryption, no login) on the settings page and saves. */
@@ -59,4 +66,20 @@ export async function receivedMail(request: APIRequestContext, recipient: string
   const message = await request.get(`${MAILPIT_API}/message/${id}`, { timeout: API_TIMEOUT });
   expect(message.ok()).toBe(true);
   return (await message.json()) as ReceivedMail;
+}
+
+/** The files of a received mail with their content, in their order. */
+export async function receivedFiles(
+  request: APIRequestContext,
+  mail: ReceivedMail,
+): Promise<{ name: string; content: string }[]> {
+  const files = [];
+  for (const attachment of mail.Attachments) {
+    const part = await request.get(`${MAILPIT_API}/message/${mail.ID}/part/${attachment.PartID}`, {
+      timeout: API_TIMEOUT,
+    });
+    expect(part.ok()).toBe(true);
+    files.push({ name: attachment.FileName, content: (await part.body()).toString('utf8') });
+  }
+  return files;
 }

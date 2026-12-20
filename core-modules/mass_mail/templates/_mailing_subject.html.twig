@@ -1,0 +1,1 @@
+<a href="{{ path(row.state.value == 'draft' ? 'mass_mail_edit' : 'mass_mail_show', {id: row.id}) }}" class="fw-medium">{{ row.subject|default('mailing.no_subject'|trans({}, 'mass_mail')) }}</a>

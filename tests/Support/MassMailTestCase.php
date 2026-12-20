@@ -4,6 +4,8 @@ namespace Vereinshafen\Core\Tests\Support;
 
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Mail\MailState;
@@ -107,5 +109,42 @@ abstract class MassMailTestCase extends MembersTestCase
     protected static function recipientState(Recipient $recipient): RecipientState
     {
         return self::stored(Recipient::class, ['id' => $recipient->getId()])->getState();
+    }
+
+    /**
+     * Opens the page of the mailing, presses the button in the dialog of the form with this action, and returns the page it leads to.
+     *
+     * @param string $action "stop" or "remove"
+     */
+    protected function confirm(Mailing $mailing, string $action, string $button): Crawler
+    {
+        $page = $this->client->request('GET', '/mass-mail/' . $mailing->getId());
+        self::assertResponseStatusCodeSame(200);
+        $this->client->submit($page->filter(sprintf('form[action$="/%s"]', $action))->selectButton($button)->form());
+        $page = LoginForm::followRedirects($this->client);
+        self::assertResponseStatusCodeSame(200);
+
+        return $page;
+    }
+
+    /** A file as the browser uploads it. */
+    protected static function upload(string $name, string $content): UploadedFile
+    {
+        $path = self::dataDir() . '/upload-' . bin2hex(random_bytes(6));
+        file_put_contents($path, $content);
+
+        return new UploadedFile($path, $name, 'application/octet-stream', test: true);
+    }
+
+    /** The storage holds exactly the files with these names, each with its content. */
+    protected static function assertStorageHolds(string ...$names): void
+    {
+        $files = self::connection()->fetchAllKeyValue('SELECT stored_name, original_name FROM core__file');
+        self::assertEqualsCanonicalizing($names, array_values($files));
+        self::assertEqualsCanonicalizing(
+            array_map(strval(...), array_keys($files)),
+            array_map(basename(...), glob(self::dataDir() . '/files/mass_mail/*') ?: []),
+            'The contents on the disk are not those of the files.'
+        );
     }
 }

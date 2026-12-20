@@ -361,13 +361,18 @@ a command that cron calls every minute.
     the check of the server's certificate (MAIL-06). The stored settings
     `mail.limit_count` and `mail.limit_period` (a number of mails per
     period, empty for no limit) hold every mail of every module: what is beyond the limit
-    stays `queued` and leaves in a later period (MAIL-07). `send` and
+    stays `queued` and leaves in a later period (MAIL-07). The places of
+    the running period are counted under the internal setting
+    `mail.quota`; a mail takes none when it was not handed over
+    (no connection, a 4xx reply, a missing file), a refused or unclear
+    one does. `send` and
     `sendTemplate` take `attachments: list<int>`, ids of files in
     `FileStorage` that stay there as long as a row refers to them
     (MASS-06). `cancel(list<int> $ids): int` takes rows that are still
-    `queued` out of the sending and reports how many (MASS-07). The
+    `queued` out of the sending and reports how many; a row in `sending`
+    gets no further attempt (MASS-07). The
     scheduled task `core.mail.expire` deletes once a day the `sent` rows
-    sent, and the `failed` rows created, longer ago than the stored
+    sent, and the `failed` and stuck rows created, longer ago than the stored
     setting `mail.keep_sent_days` (default 90; empty or 0 deletes
     nothing) (MAIL-05). Attachments are rows of `core__mail_attachment(message_id,
     file_id)`; the caller owns the files and deletes them when it needs
@@ -417,10 +422,16 @@ a command that cron calls every minute.
 - Interface:
   - `FileStorage`: `store(string $owner, UploadedFile|string $source):
     StoredFile` (`id`, `owner`, `originalName`, `mimeType`, `size`,
-    `sha256`), `open(int $id): stream`, `delete(int $id)`; table
-    `core__file`; content under `<data dir>/files/<owner>/`. The storage
-    never serves a file itself; the owning module delivers it after its
-    own rights check.
+    `sha256`; a string is the path of a file, which is copied),
+    `get(int $id): StoredFile`, `open(int $id): stream`, which throws
+    `FileUnavailableException` when the content is missing or has another
+    size, and `delete(int $id)`, which is called after the commit that
+    removed the references and refuses inside a transaction. Table
+    `core__file(id, owner, original_name, stored_name, mime_type, size,
+    sha256, created_at)`; content under `<data dir>/files/<owner>/` with
+    random names; the type comes from the content, never from the client.
+    The storage never serves a file itself; the owning module delivers it
+    after its own rights check with `FileDownload`, always as a download.
   - `vereinshafen:backup:create [--output=<path>]` writes one `.tar.gz`
     with `manifest.json` (format version, application version, module
     versions, database platform), the database content and the data
@@ -451,7 +462,7 @@ a command that cron calls every minute.
     disabled, type, href), `Core:Card` (title, block footer),
     `Core:PageHeader` (title, subtitle, block actions), `Core:FormRow`
     (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
-    block content), `Core:Badge` (color, block content), `Core:ConfirmDialog` (id, title,
+    block content), `Core:Badge` (color, block content), `Core:FileUpload` (id, label, hint), `Core:ConfirmDialog` (id, title,
     text, confirm, action, token) `Core:Date` (value, a time in UTC;
     with `calendar` a calendar date without time zone conversion) and
     `Core:Money` (cents); icons are read with
@@ -536,12 +547,14 @@ a command that cron calls every minute.
 - Purpose: one mail to all members or a selection.
 - Interface:
   - Tables: `mass_mail__mailing(id, subject, body, filter json, state
-    draft | sending | stopped | done, created_at, created_by)`,
+    draft | sending | stopped | done, created_at, created_by,
+    finished_at NULL)`, where `finished_at` is the time of its last
+    result or of its stop,
     `mass_mail__attachment(mailing_id, file_id)` (MASS-06; the files of
     one mailing have a limit for their total size),
     `mass_mail__recipient(id, mailing_id, member_id NULL, name, email,
-    state queued | sent | failed | no_address | unsent, mail_message_id
-    NULL)`
+    state queued | sent | failed | unclear | no_address | unsent,
+    mail_message_id NULL)`
     with a unique key on `(mailing_id, member_id)`, which makes "exactly
     once" a property of the data (MASS-02).
   - Placeholders `{{name}}`, `{{first_name}}`, `{{nickname}}`.
@@ -550,7 +563,7 @@ a command that cron calls every minute.
     `MemberDeleted` the recipient rows of that member lose name and
     address, and their mails leave the outbox; a recipient still queued
     whose mail is gone counts as failed. The scheduled task `mass_mail.align` catches up every minute
-    on both (a mail is stuck). Stopping a mailing that is `sending` calls
+    on both and makes the recipient of a stuck mail `unclear`. Stopping a mailing that is `sending` calls
     `MailService::cancel` for its queued mails and sets their recipients
     to `unsent` (MASS-07). A mailing that is `done` or `stopped` stays
     as a record: when its mails leave the outbox by MAIL-05, the
@@ -558,10 +571,15 @@ a command that cron calls every minute.
     `mail_message_id`. The scheduled task `mass_mail.expire` deletes such
     a mailing with its recipients, attachments and their files once the
     stored setting `mass_mail.keep_days` (empty by default, which deletes
-    nothing) has passed since its last mail (MASS-04). By hand it is
+    nothing) has passed since `finished_at` (MASS-04). By hand it is
     deleted the same way after a confirmation (MASS-08); the attachments
     leave only together with their mailing.
-  - Right: `mass_mail.send`.
+  - Right: `mass_mail.send`; the settings page of the period needs the
+    administrator.
+  - Inside a transaction the conditional or locking statement on the
+    mailing comes first and ids are read before it: on MariaDB a plain
+    select opens a snapshot, and changing a row the background work
+    touched since then fails (E49).
 - Depends on: core, members.
 
 ### Core module: finances (`finance`)

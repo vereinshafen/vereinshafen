@@ -31,11 +31,19 @@ final readonly class MailingTracker
         if ($recipientState === null) {
             return;
         }
-        $this->entities->createQuery('UPDATE ' . Recipient::class . ' r SET r.state = :state WHERE r.mailMessageId = :id AND r.state <> :state')
+        $changed = $this->entities->createQuery('UPDATE ' . Recipient::class . ' r SET r.state = :state WHERE r.mailMessageId = :id AND r.state <> :state')
             ->setParameter('state', $recipientState)
             ->setParameter('id', $mailMessageId)
             ->execute();
         $this->finishMailings();
+        if ($changed > 0 && $recipientState !== RecipientState::Queued) {
+            // A result after the mailing has ended moves its end.
+            $this->entities->createQuery('UPDATE ' . Mailing::class . ' m SET m.finishedAt = :now WHERE m.state IN (:ended) AND m.id IN (SELECT IDENTITY(r.mailing) FROM ' . Recipient::class . ' r WHERE r.mailMessageId = :id)')
+                ->setParameter('now', new DateTimeImmutable('now', new DateTimeZone('UTC')), Types::DATETIME_IMMUTABLE)
+                ->setParameter('ended', [MailingState::Done, MailingState::Stopped])
+                ->setParameter('id', $mailMessageId)
+                ->execute();
+        }
     }
 
     /**
@@ -73,25 +81,60 @@ final readonly class MailingTracker
     public function align(): void
     {
         foreach ([[MailState::Sent, RecipientState::Sent], [MailState::Failed, RecipientState::Failed], [MailState::Queued, RecipientState::Queued]] as [$mail, $recipient]) {
+            if ($recipient !== RecipientState::Queued) {
+                $this->touchDone('r.state <> :recipient AND r.mailMessageId IN (SELECT m.id FROM ' . MailMessage::class . ' m WHERE m.state = :mail)', ['recipient' => $recipient, 'mail' => $mail]);
+            }
             $this->entities->createQuery('UPDATE ' . Recipient::class . ' r SET r.state = :recipient WHERE r.state <> :recipient AND r.mailMessageId IN (SELECT m.id FROM ' . MailMessage::class . ' m WHERE m.state = :mail)')
                 ->setParameter('recipient', $recipient)
                 ->setParameter('mail', $mail)
                 ->execute();
         }
         $limit = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-' . MailMessage::STUCK_SECONDS . ' seconds');
-        $this->entities->createQuery('UPDATE ' . Recipient::class . ' r SET r.state = :failed WHERE r.state <> :failed AND r.mailMessageId IN (SELECT m.id FROM ' . MailMessage::class . ' m WHERE m.state = :sending AND m.claimedAt < :limit)')
-            ->setParameter('failed', RecipientState::Failed)
+        $this->touchDone('r.state <> :unclear AND r.mailMessageId IN (SELECT m.id FROM ' . MailMessage::class . ' m WHERE m.state = :sending AND m.claimedAt < :limit)', ['unclear' => RecipientState::Unclear, 'sending' => MailState::Sending, 'limit' => $limit], ['limit' => Types::DATETIME_IMMUTABLE]);
+        $this->entities->createQuery('UPDATE ' . Recipient::class . ' r SET r.state = :unclear WHERE r.state <> :unclear AND r.mailMessageId IN (SELECT m.id FROM ' . MailMessage::class . ' m WHERE m.state = :sending AND m.claimedAt < :limit)')
+            ->setParameter('unclear', RecipientState::Unclear)
             ->setParameter('sending', MailState::Sending)
             ->setParameter('limit', $limit, Types::DATETIME_IMMUTABLE)
             ->execute();
+        $this->releaseGoneMails();
         $this->finishMailings();
         $this->clearDeleted();
     }
 
+    /** A recipient whose mail has left the outbox keeps its state; one still queued counts as failed. */
+    private function releaseGoneMails(): void
+    {
+        $gone = 'r.mailMessageId IS NOT NULL AND NOT EXISTS (SELECT m.id FROM ' . MailMessage::class . ' m WHERE m.id = r.mailMessageId)';
+        $this->entities->createQuery('UPDATE ' . Recipient::class . ' r SET r.state = :failed WHERE r.state = :queued AND ' . $gone)
+            ->setParameter('failed', RecipientState::Failed)
+            ->setParameter('queued', RecipientState::Queued)
+            ->execute();
+        $this->entities->createQuery('UPDATE ' . Recipient::class . ' r SET r.mailMessageId = NULL WHERE r.state <> :queued AND ' . $gone)
+            ->setParameter('queued', RecipientState::Queued)->execute();
+    }
+
+    /**
+     * Moves the end of every finished mailing with a recipient that matches the condition, before that recipient changes.
+     *
+     * @param array<string, mixed>  $parameters
+     * @param array<string, string> $types
+     */
+    private function touchDone(string $condition, array $parameters, array $types = []): void
+    {
+        $query = $this->entities->createQuery('UPDATE ' . Mailing::class . ' g SET g.finishedAt = :now WHERE g.state IN (:ended) AND EXISTS (SELECT r.id FROM ' . Recipient::class . ' r WHERE r.mailing = g AND ' . $condition . ')')
+            ->setParameter('now', new DateTimeImmutable('now', new DateTimeZone('UTC')), Types::DATETIME_IMMUTABLE)
+            ->setParameter('ended', [MailingState::Done, MailingState::Stopped]);
+        foreach ($parameters as $name => $value) {
+            $query->setParameter($name, $value, $types[$name] ?? null);
+        }
+        $query->execute();
+    }
+
     private function finishMailings(): void
     {
-        $this->entities->createQuery('UPDATE ' . Mailing::class . ' m SET m.state = :done WHERE m.state = :sending AND NOT EXISTS (SELECT q.id FROM ' . Recipient::class . ' q WHERE q.mailing = m AND q.state = :queued)')
+        $this->entities->createQuery('UPDATE ' . Mailing::class . ' m SET m.state = :done, m.finishedAt = :now WHERE m.state = :sending AND NOT EXISTS (SELECT q.id FROM ' . Recipient::class . ' q WHERE q.mailing = m AND q.state = :queued)')
             ->setParameter('done', MailingState::Done)
+            ->setParameter('now', new DateTimeImmutable('now', new DateTimeZone('UTC')), Types::DATETIME_IMMUTABLE)
             ->setParameter('sending', MailingState::Sending)
             ->setParameter('queued', RecipientState::Queued)
             ->execute();

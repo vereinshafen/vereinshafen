@@ -49,4 +49,30 @@ final class SmtpTransportFactoryTest extends TestCase
         self::assertSame($user, $transport->getUsername());
         self::assertSame($user === '' ? '' : 'geheim', $transport->getPassword());
     }
+
+    /** @return iterable<string, array{bool}> */
+    public static function certificateChecks(): iterable
+    {
+        yield 'on, the default' => [true];
+        yield 'off' => [false];
+    }
+
+    #[Test]
+    #[DataProvider('certificateChecks')]
+    public function MAIL_06_CertificateCheckFollowsTheSwitch(bool $check): void
+    {
+        $settings = $check
+            ? new MailSettings('smtp.example.org', 587, MailEncryption::StartTls, '', '', 'verein@example.org', 'Verein')
+            : new MailSettings('smtp.example.org', 587, MailEncryption::StartTls, '', '', 'verein@example.org', 'Verein', verifyCertificate: false);
+
+        $transport = (new SmtpTransportFactory())->create($settings);
+
+        self::assertInstanceOf(EsmtpTransport::class, $transport);
+        $stream = $transport->getStream();
+        self::assertInstanceOf(SocketStream::class, $stream);
+        $options = $stream->getStreamOptions()['ssl'] ?? [];
+        // PHP checks both unless it is told otherwise.
+        self::assertSame($check, $options['verify_peer'] ?? true, 'The check of the certificate is not what was chosen.');
+        self::assertSame($check, $options['verify_peer_name'] ?? true, 'The check of the name in the certificate is not what was chosen.');
+    }
 }

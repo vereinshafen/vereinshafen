@@ -33,7 +33,7 @@ final class MailingList implements ListProviderInterface
         return new ListDefinition(
             domain: 'mass_mail',
             columns: [
-                new Column('subject', 'mailing.subject', 'm.subject', searchable: true, sortable: true),
+                new Column('subject', 'mailing.subject', 'm.subject', template: '@MassMail/_mailing_subject.html.twig', searchable: true, sortable: true),
                 new Column('state', 'mailing.state', 'm.state', template: '@MassMail/_mailing_state.html.twig'),
                 new Column('created', 'mailing.created', 'm.createdAt', property: 'createdAt', sortable: true, template: 'components/Core/Date.html.twig'),
             ],

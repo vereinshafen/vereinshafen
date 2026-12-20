@@ -1,7 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { STEP_TIMEOUT, ensureAdmin, login } from '../support/admin';
-import { receivedMail, saveMailSettings } from '../support/mail';
-import { chooseStatus, expectMassMailMenuEntry, sendAndConfirm, waitUntilSent, writeMail } from '../support/mass_mail';
+import { receivedFiles, receivedMail, saveMailSettings } from '../support/mail';
+import {
+  attachFile,
+  chooseStatus,
+  expectMassMailMenuEntry,
+  sendAndConfirm,
+  waitUntilSent,
+  writeMail,
+} from '../support/mass_mail';
 import { createMember, createStatus, expectMembersMenuEntry } from '../support/members';
 
 const SENDER = { address: 'vorstand@example.org', name: 'Vorstand' };
@@ -24,6 +31,7 @@ const WITHOUT_NICKNAME = {
 const NOT_CHOSEN = { firstName: 'Gesa', lastName: 'Priel', email: 'gesa.priel@example.org' };
 const CHOSEN = [WITH_NICKNAME, WITHOUT_NICKNAME];
 const MAIL = { subject: 'Treffen vor der Regatta', text: 'Wir treffen uns um neun Uhr am Steg. Ahoi ' };
+const FILE = { name: 'Törnplan.txt', content: 'Start um zehn Uhr, Ziel ist die Außenmole.' };
 
 test('MASS_05', async ({ page, request }) => {
   // The mails leave with the next background run, which starts at the full minute.
@@ -44,6 +52,7 @@ test('MASS_05', async ({ page, request }) => {
 
   await chooseStatus(page, STATUS, CHOSEN);
   await writeMail(page, MAIL, { button: 'Spitzname', inserts: '{{nickname}}' });
+  await attachFile(page, FILE);
   await sendAndConfirm(page);
   await waitUntilSent(page, CHOSEN);
 
@@ -53,5 +62,6 @@ test('MASS_05', async ({ page, request }) => {
     expect(mail.To.map((to) => to.Address)).toEqual([member.email]);
     expect(mail.Subject).toBe(MAIL.subject);
     expect(mail.Text).toContain(`${MAIL.text}${addressedAs}`);
+    expect(await receivedFiles(request, mail)).toEqual([FILE]);
   }
 });

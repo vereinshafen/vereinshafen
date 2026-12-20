@@ -1,0 +1,15 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'settings.title'|trans({}, 'mass_mail') }}{% endblock %}
+{% block actions %}<twig:Core:Button href="{{ path('mass_mail_index') }}" variant="secondary">{{ 'mailing.title'|trans({}, 'mass_mail') }}</twig:Core:Button>{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body">
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:FormRow :field="form.keep_days" :help="'settings.keep_days_help'|trans({}, 'mass_mail')" />
+    {{ form_rest(form) }}
+    <div class="form-footer">
+        <twig:Core:Button type="submit">{{ 'settings.submit'|trans({}, 'mass_mail') }}</twig:Core:Button>
+        <twig:Core:Button variant="link" href="{{ path('mass_mail_index') }}">{{ 'settings.cancel'|trans({}, 'mass_mail') }}</twig:Core:Button>
+    </div>
+{{ form_end(form, {render_rest: false}) }}
+</div></div>
+{% endblock %}

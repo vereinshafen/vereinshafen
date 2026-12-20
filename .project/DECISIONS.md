@@ -31,6 +31,262 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The test mail may take up to 5 minutes before the page gives up
+
+- Type: decision
+- Phase: phase 13
+- What: The time limit of the request that sends the test mail is 300 instead of 90 seconds.
+- Why: Each step of the handing over may wait 30 seconds for the mail server.
+- Cost of change: low
+
+## 2026-12-20 MASS_05 also sends an attachment chosen in the browser
+
+- Type: decision
+- Phase: phase 13
+- What: The end-to-end test MASS_05 picks a file in the form and checks that it arrives.
+- Why: PHPUnit cannot see files lost by the browser's upload queue (E68).
+- Cost of change: low
+
+## 2026-12-20 The PHP limits of uploads apply to every image
+
+- Type: decision
+- Phase: phase 13
+- What: 25M per file, 30M per request and no error display are set in the `runtime` stage of the Dockerfile, so the tools image has them too and needs a rebuild.
+- Why: Tests and installation run with the same limits.
+- Cost of change: low
+
+## 2026-12-20 An unreachable server does not use up the sending limit
+
+- Type: decision
+- Phase: phase 13
+- What: A mail that was not handed over (no connection, a temporary refusal, a missing file) gives its place back; a finally refused or unclear one uses it up.
+- Why: An outage could otherwise use up a daily limit.
+- Cost of change: low
+
+## 2026-12-20 Choosing several files attaches those that fit
+
+- Type: decision
+- Phase: phase 13
+- What: The files that fit are attached and the others are named; the text typed so far is saved into the draft as well.
+- Why: One file too large should not cost the others.
+- Cost of change: low
+
+## 2026-12-20 10 MB of attachments are 10 x 1024 x 1024 bytes
+
+- Type: decision
+- Phase: phase 13
+- What: The limit counts all files of a mass mail together in binary megabytes.
+- Why: PHP and the file managers people compare with count this way.
+- Cost of change: low
+
+## 2026-12-20 Files are deleted after the caller's commit
+
+- Type: decision
+- Phase: phase 13
+- What: A crash in between can leave an unused file on disk, never a mass mail without its file.
+- Why: The unused file is the harmless side.
+- Cost of change: low
+
+## 2026-12-20 `FileStorage::store()` takes a path when it gets a string
+
+- Type: decision
+- Phase: phase 13
+- What: The file at that path is copied into the storage; content as a string is not accepted.
+- Why: ARCHITECTURE.md left it open, and large files stay out of the memory.
+- Cost of change: medium
+
+## 2026-12-20 The addresses of the mass mail rework
+
+- Type: decision
+- Phase: phase 13
+- What: POST `/mass-mail/{id}/stop` and `/remove`, `/mass-mail/settings` and `/mass-mail/{id}/attachments/{fileId}` are new; `/delete` stays for drafts only.
+- Why: Deleting a draft that was just sent still does nothing.
+- Cost of change: low
+
+## 2026-12-20 `FileStorage` is a documented extension point
+
+- Type: decision
+- Phase: phase 13
+- What: The developer handbook describes it under "Dateien speichern".
+- Why: Modules use it.
+- Cost of change: low
+
+## 2026-12-20 Waiting times between the three attempts of a mail
+
+- Type: assumption
+- Phase: phase 13
+- What: When the mail server cannot be reached, the second attempt follows about 5 minutes after the first and the third about 30 minutes after the second; until then the mail is shown as "wartet", and its page shows the last reason and the number of attempts.
+- Why: Short outages pass within half an hour, and the reason is visible meanwhile.
+- Cost of change: low
+
+## 2026-12-20 "Erneut senden" gives a failed mail three new attempts
+
+- Type: assumption
+- Phase: phase 13
+- What: A mail sent again by hand starts with three attempts of its own.
+- Why: It is treated like a new mail.
+- Cost of change: low
+
+## 2026-12-20 Refused login data of the mail server count as a refusal
+
+- Type: assumption
+- Phase: phase 13
+- What: With a wrong user name or password the mail is listed as failed at once.
+- Why: Repeating the same login cannot succeed and may lock the account.
+- Cost of change: low
+
+## 2026-12-20 Up to 30 seconds for an answer of the mail server
+
+- Type: assumption
+- Phase: phase 13
+- What: Vereinshafen waits up to 30 seconds instead of 5; with a server that does not answer at all the test mail can take about a minute to say so, and waiting mails are worked through slowly.
+- Why: Slow servers no longer make delivered mails look "unklar".
+- Cost of change: low
+
+## 2026-12-20 A connection lost at the very end of a mail makes it unclear
+
+- Type: assumption
+- Phase: phase 13
+- What: Such a mail is listed as "unklar" after 10 minutes, like a mail that was cut off, and is sent again only on request.
+- Why: It may have arrived, and an automatic attempt could deliver it twice.
+- Cost of change: low
+
+## 2026-12-20 The test mail is tried only once
+
+- Type: assumption
+- Phase: phase 13
+- What: The page says at once whether the test mail worked; there are no further attempts.
+- Why: The administrator waits for the answer in front of the page.
+- Cost of change: low
+
+## 2026-12-20 The sending limit is a number per minute, hour or day
+
+- Type: assumption
+- Phase: phase 13
+- What: Number and period are chosen in the mail settings; an empty number means no limit, which is the default.
+- Why: Mail providers state their limits this way.
+- Cost of change: low
+
+## 2026-12-20 A period of the limit starts with its first mail
+
+- Type: assumption
+- Phase: phase 13
+- What: An hour means 60 minutes from the first mail sent in it, not the full hour.
+- Why: No more mails than the limit leave at a change of the hour.
+- Cost of change: low
+
+## 2026-12-20 All mails share the sending limit without priority
+
+- Type: assumption
+- Phase: phase 13
+- What: A single mail may wait behind a large mass mail and is shown as "wartet".
+- Why: The simplest rule; the provider counts all mails alike.
+- Cost of change: low
+
+## 2026-12-20 The test mail counts towards the limit
+
+- Type: assumption
+- Phase: phase 13
+- What: When the limit is used up, the test mail is not sent and the page says so.
+- Why: The limit would otherwise be exceeded.
+- Cost of change: low
+
+## 2026-12-20 A changed limit applies at once to new mails
+
+- Type: assumption
+- Phase: phase 13
+- What: Mails already held back leave only when the period running at the change has ended.
+- Why: Waiting mails need no rescheduling.
+- Cost of change: low
+
+## 2026-12-20 Old mails are deleted once a day
+
+- Type: assumption
+- Phase: phase 13
+- What: "Unklar" mails are deleted like failed ones; waiting mails are never deleted.
+- Why: A waiting mail still has to leave.
+- Cost of change: low
+
+## 2026-12-20 The switch for the certificate check carries a warning
+
+- Type: assumption
+- Phase: phase 13
+- What: A note says that with the check off nobody checks whether the server is the right one; the switch has no effect without encryption.
+- Why: The administrator should know what is given up.
+- Cost of change: low
+
+## 2026-12-20 Up to 10 attachments with 10 MB in all
+
+- Type: assumption
+- Phase: phase 13
+- What: A mass mail carries up to 10 files of any type with 10 MB in all; an empty file is refused, and a smaller limit of the server per file is shown in the form.
+- Why: Many mail servers refuse larger mails.
+- Cost of change: low
+
+## 2026-12-20 Choosing a file uploads it and saves the draft
+
+- Type: assumption
+- Phase: phase 13
+- What: A file is uploaded as soon as it is chosen, which saves the mass mail as a draft; files can be removed until it is sent.
+- Why: No extra step, and nothing typed is lost.
+- Cost of change: low
+
+## 2026-12-20 Who may open the attachments of a mass mail
+
+- Type: assumption
+- Phase: phase 13
+- What: Whoever may send mass mails can download the attachments from the draft and the sent mass mail; the single mail under "System > Mail" only lists their names.
+- Why: Follows the one right of the module.
+- Cost of change: low
+
+## 2026-12-20 A missing attachment makes the mail fail
+
+- Type: assumption
+- Phase: phase 13
+- What: If an attachment is missing on the server at sending, the mail is listed as failed with that reason.
+- Why: It must not leave incomplete without anyone noticing.
+- Cost of change: low
+
+## 2026-12-20 "Versand stoppen" asks for a confirmation
+
+- Type: assumption
+- Phase: phase 13
+- What: A mail on its way at that moment may still arrive; all others are shown as "nicht gesendet".
+- Why: A mail being handed over cannot be called back.
+- Cost of change: low
+
+## 2026-12-20 A stopped mass mail cannot be continued
+
+- Type: assumption
+- Phase: phase 13
+- What: It shows "Gestoppt", and its unsent mails disappear from "System > Mail"; whoever wants to reach the rest writes a new one.
+- Why: No requirement asks for continuing.
+- Cost of change: medium
+
+## 2026-12-20 A mass mail being sent is stopped before it is deleted
+
+- Type: assumption
+- Phase: phase 13
+- What: Deleting is offered only once sending has ended or was stopped.
+- Why: Nothing leaves for a mass mail that is gone.
+- Cost of change: low
+
+## 2026-12-20 Deleting a mass mail deletes its single mails
+
+- Type: assumption
+- Phase: phase 13
+- What: This holds by hand and by its period; mails still waiting for a new attempt are not sent.
+- Why: They belong to the record that is deleted.
+- Cost of change: low
+
+## 2026-12-20 The period for mass mails has a small settings page
+
+- Type: assumption
+- Phase: phase 13
+- What: It is opened from the list of mass mails, for the administrator only, counts from the end of sending, and never deletes drafts.
+- Why: It belongs to the module, not to the mail settings of the core.
+- Cost of change: low
+
 ## 2026-12-20 A core module folder without a usable composer.json is also listed as not used
 
 - Type: decision

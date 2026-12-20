@@ -9,6 +9,8 @@ use Vereinshafen\Core\Settings\Settings;
 #[Autoconfigure(public: true)]
 final class MailSettingsStore
 {
+    public const int DEFAULT_KEEP_SENT_DAYS = 90;
+
     public function __construct(private readonly Settings $settings)
     {
     }
@@ -33,6 +35,7 @@ final class MailSettingsStore
             (string) $this->settings->get('mail.password', ''),
             $settings->fromAddress,
             $settings->fromName,
+            $settings->verifyCertificate,
         );
     }
 
@@ -52,6 +55,7 @@ final class MailSettingsStore
             '',
             $from,
             (string) $this->settings->get('mail.from_name', ''),
+            (bool) $this->settings->get('mail.verify_certificate', true),
         );
     }
 
@@ -64,10 +68,38 @@ final class MailSettingsStore
         $this->settings->set('mail.user', $settings->user);
         $this->settings->set('mail.from_address', $settings->fromAddress);
         $this->settings->set('mail.from_name', $settings->fromName);
+        $this->settings->set('mail.verify_certificate', $settings->verifyCertificate);
         if ($settings->user === '') {
             $this->settings->set('mail.password', '', true);
         } elseif (!$keepPassword) {
             $this->settings->set('mail.password', $settings->password, true);
         }
+    }
+
+    public function limit(): ?MailLimit
+    {
+        $count = $this->settings->get('mail.limit_count');
+        $period = MailLimitPeriod::tryFrom((string) $this->settings->get('mail.limit_period'));
+
+        return is_int($count) && $count > 0 && $period !== null ? new MailLimit($count, $period) : null;
+    }
+
+    public function saveLimit(?MailLimit $limit): void
+    {
+        $this->settings->set('mail.limit_count', $limit?->count);
+        $this->settings->set('mail.limit_period', $limit?->period->value);
+    }
+
+    /** Days a mail stays in the outbox after it was sent; 90 until saved, null (or 0) for ever. */
+    public function keepSentDays(): ?int
+    {
+        $days = $this->settings->get('mail.keep_sent_days', self::DEFAULT_KEEP_SENT_DAYS);
+
+        return is_int($days) ? $days : null;
+    }
+
+    public function saveKeepSentDays(?int $days): void
+    {
+        $this->settings->set('mail.keep_sent_days', $days);
     }
 }
