@@ -47,7 +47,7 @@ final readonly class MailService
         // The row and the message are committed together; nothing of the caller is flushed.
         return $this->connection->transactional(function () use ($to, $subject, $textBody, $reference): int {
             $this->connection->insert('core__mail_message', [
-                'recipient' => $to->toMime()->toString(),
+                'recipient' => $to->toString(),
                 'subject' => $subject,
                 'body' => $textBody,
                 'state' => MailState::Queued->value,
@@ -71,17 +71,27 @@ final readonly class MailService
      */
     public function retry(int $id): bool
     {
+        return $this->retryRow($id, true);
+    }
+
+    private function retryRow(int $id, bool $stuckToo): bool
+    {
         $row = $this->connection->fetchAssociative('SELECT reference FROM core__mail_message WHERE id = ?', [$id]);
         if ($row === false) {
             throw new MailNotFoundException($id);
         }
 
-        $changed = $this->connection->transactional(function () use ($id): bool {
+        $changed = $this->connection->transactional(function () use ($id, $stuckToo): bool {
             $cutOff = self::now()->modify('-' . MailMessage::STUCK_SECONDS . ' seconds')->format('Y-m-d H:i:s');
+            $condition = 'state = ?';
+            $params = [MailState::Queued->value, $id, MailState::Failed->value];
+            if ($stuckToo) {
+                $condition .= ' OR (state = ? AND claimed_at < ?)';
+                array_push($params, MailState::Sending->value, $cutOff);
+            }
             $rows = $this->connection->executeStatement(
-                'UPDATE core__mail_message SET state = ?, error = NULL, claimed_at = NULL'
-                . ' WHERE id = ? AND (state = ? OR (state = ? AND claimed_at < ?))',
-                [MailState::Queued->value, $id, MailState::Failed->value, MailState::Sending->value, $cutOff]
+                'UPDATE core__mail_message SET state = ?, error = NULL, claimed_at = NULL WHERE id = ? AND (' . $condition . ')',
+                $params
             );
             if ($rows === 0) {
                 return false;
@@ -95,6 +105,25 @@ final readonly class MailService
         }
 
         return $changed;
+    }
+
+    /**
+     * Queues all failed mails again, not the stuck ones.
+     *
+     * @return int how many
+     */
+    public function retryFailed(): int
+    {
+        $ids = $this->connection->fetchFirstColumn('SELECT id FROM core__mail_message WHERE state = ?', [MailState::Failed->value]);
+        $count = 0;
+        foreach ($ids as $id) {
+            try {
+                $count += $this->retryRow((int) $id, false) ? 1 : 0;
+            } catch (MailNotFoundException) {
+            }
+        }
+
+        return $count;
     }
 
     /** A listener that throws is logged and changes nothing. */

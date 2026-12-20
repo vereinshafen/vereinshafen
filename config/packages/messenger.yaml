@@ -20,5 +20,3 @@ framework:
                     auto_setup: false
                     redeliver_timeout: 600
                     use_notify: false
-        routing:
-            Vereinshafen\Core\Mail\SendMail: async

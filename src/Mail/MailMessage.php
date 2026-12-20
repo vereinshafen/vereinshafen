@@ -8,7 +8,8 @@ use Doctrine\ORM\Mapping as ORM;
 /** One row of the outbox. It is written and changed by MailService and MailSender with SQL; the entity is for reading. */
 #[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: 'core__mail_message')]
-class MailMessage
+#[ORM\Index(name: 'idx_core__mail_message_state', columns: ['state', 'claimed_at'])]
+final class MailMessage
 {
     public const int STUCK_SECONDS = 600;
 
@@ -18,7 +19,7 @@ class MailMessage
     private ?int $id = null;
 
     public function __construct(
-        #[ORM\Column(length: 500)]
+        #[ORM\Column(length: 600)]
         private string $recipient,
         #[ORM\Column(length: 255)]
         private string $subject,
@@ -28,7 +29,7 @@ class MailMessage
         private MailState $state,
         #[ORM\Column(type: 'text', nullable: true)]
         private ?string $error,
-        #[ORM\Column]
+        #[ORM\Column(options: ['default' => 0])]
         private int $attempts,
         #[ORM\Column(length: 190, nullable: true)]
         private ?string $reference,

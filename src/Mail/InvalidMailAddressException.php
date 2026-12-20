@@ -2,8 +2,8 @@
 
 namespace Vereinshafen\Core\Mail;
 
-use InvalidArgumentException;
+use RuntimeException;
 
-final class InvalidMailAddressException extends InvalidArgumentException
+final class InvalidMailAddressException extends RuntimeException
 {
 }

@@ -5,6 +5,7 @@ namespace Vereinshafen\Core\Mail;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
@@ -12,7 +13,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use Vereinshafen\Core\Settings\SecretUnreadableException;
 
-/** Sends one row of the outbox, at most once. */
+/** Claims one queued row, sends it and stores the outcome. */
+#[Autoconfigure(public: true)]
 final class MailSender
 {
     private const int REASON_LENGTH = 1000;
@@ -29,7 +31,8 @@ final class MailSender
     ) {
     }
 
-    public function send(int $id): void
+    /** @return MailState|null Sent or Failed; null: the row is not queued (taken by another process, sent, gone) */
+    public function deliver(int $id): ?MailState
     {
         // The claim is committed before the server is contacted; a second delivery finds the row taken.
         $claimed = $this->connection->executeStatement(
@@ -37,11 +40,11 @@ final class MailSender
             [MailState::Sending->value, self::now(), $id, MailState::Queued->value]
         );
         if ($claimed === 0) {
-            return;
+            return null;
         }
         $row = $this->connection->fetchAssociative('SELECT recipient, subject, body, reference FROM core__mail_message WHERE id = ?', [$id]);
         if ($row === false) {
-            return;
+            return null;
         }
         $reference = $row['reference'] === null ? null : (string) $row['reference'];
 
@@ -50,28 +53,26 @@ final class MailSender
             if ($settings === null) {
                 $this->fail($id, $reference, $this->translator->trans('mail.error.no_settings', [], 'core'));
 
-                return;
+                return MailState::Failed;
             }
         } catch (SecretUnreadableException) {
             $this->fail($id, $reference, $this->translator->trans('mail.error.password_unreadable', [], 'core'));
 
-            return;
+            return MailState::Failed;
         }
 
         try {
             $email = (new Email())
                 ->from(new Address($settings->fromAddress, $settings->fromName))
-                ->to(Address::create((string) $row['recipient']))
+                ->to(MailAddress::fromString((string) $row['recipient'])->toMime())
                 ->subject((string) $row['subject'])
                 ->text((string) $row['body']);
             $this->transportFor($settings)->send($email);
         } catch (Throwable $exception) {
-            $this->transport = null;
-            $this->settings = null;
             // Never getDebug(): it holds the dialogue with the server, the password included.
             $this->fail($id, $reference, $exception->getMessage());
 
-            return;
+            return MailState::Failed;
         }
 
         $this->connection->executeStatement(
@@ -79,6 +80,8 @@ final class MailSender
             [MailState::Sent->value, self::now(), $id]
         );
         $this->mails->notify($id, $reference, MailState::Sent);
+
+        return MailState::Sent;
     }
 
     private function transportFor(MailSettings $settings): TransportInterface

@@ -11,16 +11,38 @@ final readonly class MailAddress
     public string $address;
     public string $name;
 
-    /** @throws InvalidMailAddressException */
+    /**
+     * Trims; control characters and <>" are removed from the name.
+     *
+     * @throws InvalidMailAddressException
+     */
     public function __construct(string $address, string $name = '')
     {
+        $name = trim((string) preg_replace('/[\p{Cc}<>"]/u', '', $name));
         try {
-            $checked = new Address($address, $name);
+            $checked = new Address(trim($address), $name);
         } catch (ExceptionInterface $exception) {
             throw new InvalidMailAddressException($exception->getMessage(), 0, $exception);
         }
         $this->address = $checked->getAddress();
         $this->name = $checked->getName();
+    }
+
+    /** "Name <address>" or the address. */
+    public function toString(): string
+    {
+        return $this->name === '' ? $this->address : $this->name . ' <' . $this->address . '>';
+    }
+
+    /** @throws InvalidMailAddressException */
+    public static function fromString(string $value): self
+    {
+        $value = trim($value);
+        if (preg_match('/^(.*)<([^<>]*)>$/s', $value, $match) === 1) {
+            return new self($match[2], $match[1]);
+        }
+
+        return new self($value);
     }
 
     public function toMime(): Address

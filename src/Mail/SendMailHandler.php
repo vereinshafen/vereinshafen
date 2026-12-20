@@ -13,6 +13,6 @@ final readonly class SendMailHandler
 
     public function __invoke(SendMail $message): void
     {
-        $this->sender->send($message->id);
+        $this->sender->deliver($message->id);
     }
 }
