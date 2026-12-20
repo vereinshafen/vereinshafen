@@ -9,7 +9,7 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 10 Under Finanzen → Buchungen → Auswertung the income surplus statement is shown for a chosen year or own period and for the whole club or chosen areas (an event), with income and expenses by category, the surplus, a warning about bookings without category and the transfers between areas; every number opens its bookings with their receipts, and the statement downloads as PDF and as table file.
+- Last done: F3 A category can be set to "Braucht keine Belege" ("Mitgliedsbeiträge" comes with it set) and a single booking can be marked "Kein Beleg nötig" in its receipts card; such bookings no longer count as without receipt in the booking list, its filter, the dashboard card, the closing page and the statement.
 - Next: 16 Member login
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
@@ -23,6 +23,7 @@ STATUS: IN_PROGRESS
 - Since phase 07 `composer install` is needed (the module `finance` in `autoload-dev`).
 - Since phase 09 `composer install` is needed (genkgo/camt, league/csv) and the new migration of `finance` runs on an existing installation. The real exports for the manual check IMP-08 lie in `samples/private/` (never committed).
 - Since phase 10 `composer install` is needed (dompdf/dompdf).
+- Since phase F3 a new migration of `finance` runs on an existing installation and sets "Braucht keine Belege" on the income category "Mitgliedsbeiträge".
 
 ## Open manual checks
 

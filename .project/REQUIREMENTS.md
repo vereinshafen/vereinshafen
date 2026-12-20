@@ -332,7 +332,7 @@ until a milestone takes it in.
 | FIN-15 | 08 | x |
 | FIN-16 | 07 | x |
 | FIN-17 | 08 | x |
-| FIN-18 | F3 | |
+| FIN-18 | F3 | x |
 | IMP-01 | 09 | x |
 | IMP-02 | 09 | x |
 | IMP-03 | 09 | x |

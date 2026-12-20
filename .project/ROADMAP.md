@@ -25,7 +25,7 @@
 - [x] 08 Finances (FIN-08, FIN-09, FIN-10, FIN-12, FIN-13, FIN-15, FIN-17)
 - [x] 09 Import of account exports (IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-12, IMP-13)
 - [x] 10 Income surplus statement (EUR-01, EUR-02, EUR-03, EUR-04, EUR-05, EUR-06, EUR-07, EUR-08)
-- [ ] F3 Feedback fixes. Requirements: FIN-18.
+- [x] F3 Feedback fixes (FIN-18)
 - [ ] 16 Member login. Requirements: IAM-01, IAM-03, IAM-04, IAM-05,
       IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, IAM-14, MEM-15, ROLE-06.
       Depends on: 15.
