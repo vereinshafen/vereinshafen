@@ -167,6 +167,30 @@ mail:
     sent_at: Gesendet
     body: Text
     back: Zurück
+    settings:
+        title: Mail-Einstellungen
+        host: Server
+        port: Port
+        encryption: Verschlüsselung
+        encryptions:
+            none: keine
+            starttls: STARTTLS
+            tls: TLS
+        user: Benutzername
+        password: Passwort
+        password_none: Es ist kein Passwort gespeichert.
+        password_stored: Ein Passwort ist gespeichert. Lass das Feld leer, um es zu behalten.
+        password_unreadable: Das gespeicherte Passwort lässt sich nicht lesen. Gib es neu ein.
+        from_address: Absenderadresse
+        from_name: Absendername
+        submit: Speichern
+        saved: Die Mail-Einstellungen sind gespeichert.
+        test_title: Testmail
+        test_submit: Testmail senden
+        recipient_invalid: Das ist keine gültige Adresse.
+        test_sent: Die Testmail an %recipient% wurde gesendet.
+        test_failed: 'Die Testmail konnte nicht gesendet werden: %reason%'
+        test_pending: Die Testmail wird noch gesendet. Sieh in der Liste der Mails nach.
     states:
         queued: wartet
         sending: wird gesendet
