@@ -418,7 +418,7 @@ a command that cron calls every minute.
   - `FileStorage`: `store(string $owner, UploadedFile|string $source):
     StoredFile` (`id`, `owner`, `originalName`, `mimeType`, `size`,
     `sha256`; a string is the path of a file, which is copied),
-    `get(int $id): ?StoredFile`, `open(int $id): stream`, which throws
+    `get(int $id): StoredFile`, `open(int $id): stream`, which throws
     `FileUnavailableException` when the content is missing or has another
     size, and `delete(int $id)`, which is called after the commit that
     removed the references and refuses inside a transaction. Table
