@@ -76,13 +76,13 @@ final class BookingIntake
     /**
      * Stores the new bookings of the preview; one that exists meanwhile is skipped.
      *
-     * @return int the number of bookings stored
+     * @return int the id of the intake
      *
      * @throws \Vereinshafen\Finance\Booking\BookingRefusedException a day lies in a closed year
      */
     public function commit(int $accountId, string $source, string $fileName, IntakePreview $preview, ?StatementBalance $balance, ?int $fileId = null): int
     {
-        $result = $this->entityManager->wrapInTransaction(function () use ($accountId, $source, $fileName, $preview, $balance, $fileId): array {
+        $result = $this->entityManager->wrapInTransaction(function () use ($accountId, $source, $fileName, $preview, $balance, $fileId): int {
             $this->yearLock->shared();
             $days = array_map(static fn(IncomingBooking $booking): DateTimeImmutable => $booking->bookedOn, $preview->new);
             if ($days !== []) {
@@ -99,12 +99,10 @@ final class BookingIntake
             $this->entityManager->persist($intake);
             $existing = array_flip($this->bookings->externalIdsOf($accountId, array_map(static fn(IncomingBooking $booking): string => $booking->externalId, $preview->new)));
             $fee = $this->feeCategory();
-            $count = 0;
             foreach ($preview->new as $incoming) {
                 if (isset($existing[$incoming->externalId])) {
                     continue;
                 }
-                $existing[$incoming->externalId] = true;
                 $booking = Booking::imported($account, $incoming, $intake);
                 $this->entityManager->persist($booking);
                 $parts = [];
@@ -114,15 +112,14 @@ final class BookingIntake
                 }
                 $booking->replaceParts($parts);
                 $this->log->record($booking, LogAction::Imported, null);
-                ++$count;
             }
             $this->entityManager->flush();
 
-            return [$count, (int) $intake->getId()];
+            return (int) $intake->getId();
         });
-        $this->events->dispatch(new BookingsImported($result[1]));
+        $this->events->dispatch(new BookingsImported($result));
 
-        return $result[0];
+        return $result;
     }
 
     private function feeCategory(): ?Category
