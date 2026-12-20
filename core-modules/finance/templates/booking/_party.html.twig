@@ -1,0 +1,3 @@
+{# Counterparty, or the purpose when it is empty; below it the purpose. #}
+<a href="{{ path('finance_booking_show', {id: row.id}) }}" class="fw-medium">{{ row.counterparty ?: row.purpose }}</a>
+{% if row.counterparty %}<div class="text-secondary">{{ row.purpose }}</div>{% endif %}

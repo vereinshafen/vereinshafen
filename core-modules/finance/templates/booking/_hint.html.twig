@@ -1,0 +1,2 @@
+{% if value.kind.value != 'regular' %}<twig:Core:Badge color="azure">{{ 'booking.transfer_badge'|trans({}, 'finance') }}</twig:Core:Badge>{% endif %}
+{% if value.kind.value == 'transfer' and value.partner is null %}<twig:Core:Badge color="warning">{{ 'booking.unpaired_badge'|trans({}, 'finance') }}</twig:Core:Badge>{% endif %}

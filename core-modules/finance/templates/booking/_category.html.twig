@@ -1,0 +1,3 @@
+{% if value.count > 1 %}{{ 'booking.split_count'|trans({'%count%': value.count}, 'finance') }}
+{% elseif value.name %}{{ value.name }}
+{% else %}<span class="text-secondary">–</span>{% endif %}
