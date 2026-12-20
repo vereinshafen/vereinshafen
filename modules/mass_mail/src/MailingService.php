@@ -2,9 +2,10 @@
 
 namespace Vereinshafen\MassMail;
 
-use Doctrine\DBAL\Types\Types;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Throwable;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Members\Member\Member;
@@ -26,27 +27,26 @@ final class MailingService
      */
     public function saveDraft(?int $id, string $subject, string $body, RecipientSelection $selection, string $createdBy): int
     {
-        // Conditional in the database: a send that is running holds the row and wins.
-        if ($id !== null) {
-            $changed = $this->entityManager->createQuery('UPDATE ' . Mailing::class . ' m SET m.subject = :subject, m.body = :body, m.filter = :filter WHERE m.id = :id AND m.state = :draft')
-                ->setParameter('subject', $subject)
-                ->setParameter('body', $body)
-                ->setParameter('filter', $selection->toArray(), Types::JSON)
-                ->setParameter('id', $id)
-                ->setParameter('draft', MailingState::Draft)
-                ->execute();
-            if ($changed > 0) {
-                $loaded = $this->entityManager->getUnitOfWork()->tryGetById($id, Mailing::class);
-                if ($loaded instanceof Mailing) {
-                    $this->entityManager->refresh($loaded);
-                }
-
-                return $id;
+        // The locking read comes first: a send that is running holds the row, and the state is read after it.
+        $this->entityManager->getConnection()->beginTransaction();
+        try {
+            $mailing = $id === null ? null : $this->entityManager->find(Mailing::class, $id, LockMode::PESSIMISTIC_WRITE);
+            if ($mailing !== null) {
+                $this->entityManager->refresh($mailing, LockMode::PESSIMISTIC_WRITE);
             }
+            if ($mailing !== null && $mailing->getState() === MailingState::Draft) {
+                $mailing->change($subject, $body, $selection);
+            } else {
+                $mailing = new Mailing($subject, $body, $selection, $createdBy);
+                $this->entityManager->persist($mailing);
+            }
+            $this->entityManager->flush();
+            $this->entityManager->getConnection()->commit();
+        } catch (Throwable $exception) {
+            $this->entityManager->getConnection()->rollBack();
+
+            throw $exception;
         }
-        $mailing = new Mailing($subject, $body, $selection, $createdBy);
-        $this->entityManager->persist($mailing);
-        $this->entityManager->flush();
 
         return (int) $mailing->getId();
     }
