@@ -24,7 +24,7 @@ final class RecipientFinder
         $reachable = [];
         $withoutAddress = [];
         foreach ($this->members->find($filter) as $member) {
-            if ($member->email === null || trim($member->email) === '') {
+            if ($member->email === null) {
                 $withoutAddress[] = $member;
             } else {
                 $reachable[] = $member;

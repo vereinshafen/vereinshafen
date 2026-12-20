@@ -13,7 +13,7 @@ final class Placeholders
     /** @return list<string> what stands between {{ and }} and is not a placeholder (also {{Name}}) */
     public static function unknownIn(string $text): array
     {
-        preg_match_all(self::PATTERN, $text, $matches);
+        preg_match_all('/\{\{(.*?)\}\}/s', $text, $matches);
 
         return array_values(array_unique(array_filter(
             $matches[1],
@@ -27,7 +27,7 @@ final class Placeholders
         $values = [
             'name' => $member->firstName . ' ' . $member->lastName,
             'first_name' => $member->firstName,
-            'nickname' => $member->nickname === null || $member->nickname === '' ? $member->firstName : $member->nickname,
+            'nickname' => $member->nickname ?? $member->firstName,
         ];
 
         return (string) preg_replace_callback(
