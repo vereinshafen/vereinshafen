@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The update reads rejected module folders again
+
+- Type: decision
+- Phase: phase 03
+- What: vereinshafen:update reads every rejected or faulty module folder again, also an unchanged one; the module page reads it again only when it changed.
+- Why: A module that needed a newer application would otherwise stay rejected after the update with the old message.
+- Cost of change: Low: one condition in ModuleIntake.
+
 ## 2026-12-20 Only registered modules get their classes loaded
 
 - Type: decision
