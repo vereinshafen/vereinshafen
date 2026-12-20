@@ -16,25 +16,7 @@
 - [x] 05 Members (MEM-01, MEM-02, MEM-03, MEM-04, MEM-05, MEM-06, MEM-07, MEM-08)
 - [x] 06 Mass mail and the complete example module (MASS-01, MASS-02, MASS-03, MASS-04, MASS-05, MOD-07)
 - [x] B1 Backlog
-- [ ] 12 Core modules and members rework. Requirements: MOD-13, MOD-17,
-      MOD-18, MEM-09, MEM-10, MEM-11, MEM-12. Depends on: 05, 06.
-      Reworks what phases 03, 05 and 06 built: the folder `modules/` of the
-      application becomes `core-modules/`; MEM-01 and MEM-07 changed
-      (membership periods instead of the two dates; the list of what
-      deleting a member deletes); MOD-11 names core modules. The
-      migrations of the members module may be rewritten, because no
-      installation holds data. The operation guide says that exports and
-      backups keep a deleted member until they are deleted themselves.
-      Success criteria:
-      1. A fresh installation shows members and mass mail in the menu
-         without any step; the module page lists neither, and no command
-         switches them off.
-      2. A member who left joins again: both periods are shown and the
-         member counts as current.
-      3. Saving a second member with the same name or e-mail address shows
-         a hint and saves.
-      4. A required custom field stops the member form until it is filled.
-      5. The member list sorts a custom number field as 9 before 10.
+- [x] 12 Core modules and members rework (MOD-13, MOD-17, MOD-18, MEM-09, MEM-10, MEM-11, MEM-12)
 - [ ] 13 Mail and mass mail rework. Requirements: MAIL-04, MAIL-05,
       MAIL-06, MAIL-07, MAIL-08, MASS-06, MASS-07, MASS-08. Depends on: 12.
       Reworks what phases 04 and 06 built: MASS-04 changed (a sent mass

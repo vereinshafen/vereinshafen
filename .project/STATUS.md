@@ -9,14 +9,15 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: B1 A second copy of a running module is no longer used in its place, a broken new folder of one module no longer marks another module faulty, and mail times are right whatever time zone the server's php.ini sets.
-- Next: 12 Core modules and members rework
+- Last done: 12 Members and mass mail are always there without switching anything on, a member can leave and join again with every membership period kept, equal names or addresses give a hint, and custom fields can be required and sort as numbers.
+- Next: 13 Mail and mass mail rework
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
 - Since 2026-12-19 the work runs in a checkout inside WSL2 (`/home/saij/dev/vereinshafen`), set up and proven there: build, linter, fast tests and the documentation build pass.
 - Since phase 05 `composer install` is needed (OpenSpout, symfony/intl).
 - Since phase 06 `composer install` is needed (the module `mass_mail` in `autoload-dev`).
+- Since phase 12 the migrations of the members module are rewritten: a local installation from before starts with an empty database and is set up again; `composer install` (or `composer dump-autoload`) is needed, because the modules moved to `core-modules/` and `example-module/`.
 - Before phase 09 the user must be reminded, blocking: `samples/private/` must hold a real CAMT V8 ZIP and a PayPal CSV. Both lie there since 2026-12-19: three ZIP files with camt.052.001.08 and a PayPal activity download with German column names (UTF-8 with BOM, comma separated); the condition is met as long as they stay there.
 
 ## Open manual checks
