@@ -17,6 +17,7 @@ final readonly class Column
      * @param string|null  $label       literal heading, shown instead of the translated $labelKey
      * @param Closure|null $value       (object $row): mixed, replaces the property path
      * @param Closure|null $exportValue (object $row): string|int|float|DateTimeImmutable|null, default: as on the page
+     * @param bool         $action      a column of buttons: its heading is visually hidden and its cells have no data-label
      */
     public function __construct(
         public string $name,
@@ -31,6 +32,7 @@ final readonly class Column
         public ?string $label = null,
         public ?Closure $value = null,
         public ?Closure $exportValue = null,
+        public bool $action = false,
     ) {
     }
 }

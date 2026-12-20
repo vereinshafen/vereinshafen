@@ -6,11 +6,13 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\Intl\Countries;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Listing\Column;
 use Vereinshafen\Core\Listing\ListDefinition;
 use Vereinshafen\Core\Listing\ListFilter;
 use Vereinshafen\Core\Listing\ListProviderInterface;
+use Vereinshafen\Members\Field\CustomValue;
 use Vereinshafen\Members\Field\Field;
 use Vereinshafen\Members\Field\FieldRepository;
 use Vereinshafen\Members\Field\FieldType;
@@ -28,6 +30,7 @@ final class MemberList implements ListProviderInterface
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly TranslatorInterface $translator,
+        private readonly AuthorizationCheckerInterface $authorization,
         private readonly FieldRepository $fields,
         private readonly StatusRepository $statuses,
         private readonly RankRepository $ranks,
@@ -54,7 +57,7 @@ final class MemberList implements ListProviderInterface
             new Column('email', 'member.email', 'm.email', property: 'email', searchable: true, sortable: true),
             new Column('status', 'member.status', 's.name', value: static fn(Member $row): ?string => $row->getStatus()?->getName(), sortable: true, template: '@Members/member/_status.html.twig'),
             new Column('rank', 'member.rank', 'r.name', value: static fn(Member $row): ?string => $row->getRank()?->getName(), sortable: true),
-            new Column('joined', 'member.joined_on', 'm.joinedOn', value: static fn(Member $row): ?string => $row->getJoinedOn()?->format('d.m.Y'), exportValue: static fn(Member $row): ?DateTimeImmutable => $row->getJoinedOn(), sortable: true),
+            new Column('joined', 'member.joined_on', 'm.joinedOn', value: static fn(Member $row): ?DateTimeImmutable => $row->getJoinedOn(), sortable: true, template: '@Members/member/_joined.html.twig'),
             new Column('street', 'member.street', 'm.street', property: 'street', listed: false),
             new Column('postal_code', 'member.postal_code', 'm.postalCode', property: 'postalCode', listed: false),
             new Column('city', 'member.city', 'm.city', property: 'city', listed: false),
@@ -68,7 +71,9 @@ final class MemberList implements ListProviderInterface
                 $searchFields[] = self::alias($field) . '.value';
             }
         }
-        $columns[] = new Column('actions', 'member.edit_button', 'm.id', property: 'id', template: '@Members/member/_actions.html.twig', exported: false);
+        if ($this->authorization->isGranted(MembersModule::WRITE)) {
+            $columns[] = new Column('actions', 'member.actions', 'm.id', property: 'id', template: '@Members/member/_actions.html.twig', exported: false, action: true);
+        }
 
         return new ListDefinition(
             domain: 'members',
@@ -144,39 +149,24 @@ final class MemberList implements ListProviderInterface
             sortable: $listed && $type !== FieldType::Number,
             listed: $listed,
             label: $field->getLabel(),
-            value: fn(Member $row): ?string => $this->shown($field, $row),
+            template: '@Members/field/_value.html.twig',
+            value: static fn(Member $row): CustomValue => $row->value($field),
             exportValue: fn(Member $row): string|float|DateTimeImmutable|null => $this->exported($field, $row),
         );
-    }
-
-    /** As the page shows it. */
-    private function shown(Field $field, Member $row): ?string
-    {
-        $value = $row->value($field)->value;
-
-        return match (true) {
-            $value === null => null,
-            is_bool($value) => $this->yesNo($value),
-            $value instanceof DateTimeImmutable => $value->format('d.m.Y'),
-            $field->getType() === FieldType::Number => str_replace('.', ',', $value),
-            default => $value,
-        };
     }
 
     private function exported(Field $field, Member $row): string|float|DateTimeImmutable|null
     {
         $value = $row->value($field)->value;
+        if (is_bool($value)) {
+            return $this->translator->trans($value ? 'member.yes' : 'member.no', [], 'members');
+        }
         if ($field->getType() !== FieldType::Number || !is_string($value)) {
-            return $value instanceof DateTimeImmutable ? $value : $this->shown($field, $row);
+            return $value;
         }
         $digits = strlen(ltrim(str_replace(['-', '.'], '', $value), '0'));
 
         return $digits > self::EXACT_DIGITS ? str_replace('.', ',', $value) : (float) $value;
-    }
-
-    private function yesNo(bool $value): string
-    {
-        return $this->translator->trans($value ? 'member.yes' : 'member.no', [], 'members');
     }
 
     /**

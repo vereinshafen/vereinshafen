@@ -33,6 +33,9 @@ final class SpreadsheetWriter
         $writer = new Writer();
         $dateStyle = (new Style())->withFormat('dd.mm.yyyy');
 
+        // OpenSpout writes a float as text with PHP's precision, which would round it (14 digits by default).
+        $precision = ini_set('precision', '-1');
+
         try {
             $writer->openToFile($path);
             $writer->getCurrentSheet()->setName($sheet);
@@ -51,6 +54,9 @@ final class SpreadsheetWriter
             throw $e;
         } finally {
             $writer->close();
+            if ($precision !== false) {
+                ini_set('precision', $precision);
+            }
         }
 
         return $path;

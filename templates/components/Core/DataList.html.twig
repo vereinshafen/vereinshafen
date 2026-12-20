@@ -52,8 +52,10 @@
                     <thead>
                         <tr>
                             {% for column in columns %}
-                                <th>
-                                    {% if column.sortable %}
+                                <th{{ column.action ? ' class="w-1"' }}>
+                                    {% if column.action %}
+                                        <span class="visually-hidden">{{ column.label ?? column.labelKey|trans({}, definition.domain) }}</span>
+                                    {% elseif column.sortable %}
                                         <button type="button" class="table-sort {{ sorted == column.name ? (result.sort starts with '-' ? 'desc' : 'asc') }}"
                                                 data-sort="{{ column.name }}"
                                                 data-action="live#action" data-live-action-param="sortBy" data-live-column-param="{{ column.name }}">{{ column.label ?? column.labelKey|trans({}, definition.domain) }}</button>
@@ -70,7 +72,7 @@
                             <tr data-list-row>
                                 {% for column in columns %}
                                     {% set value = this.value(row, column) %}
-                                    <td data-label="{{ column.label ?? column.labelKey|trans({}, definition.domain) }}">
+                                    <td{% if not column.action %} data-label="{{ column.label ?? column.labelKey|trans({}, definition.domain) }}"{% endif %}>
                                         {% if column.template %}
                                             {{ include(column.template, {row: row, value: value}) }}
                                         {% elseif loop.first and link %}
