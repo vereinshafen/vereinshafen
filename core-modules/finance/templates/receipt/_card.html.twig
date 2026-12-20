@@ -1,0 +1,37 @@
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">{{ 'receipt.title'|trans({}, 'finance') }}</h2>
+        <div class="card-actions"><span class="badge {{ receipts|length ? 'bg-success-lt' : 'bg-secondary-lt' }}">{{ 'receipt.count'|trans({'%count%': receipts|length}, 'finance') }}</span></div>
+    </div>
+    {% if receipts %}
+    <div class="list-group list-group-flush">
+        {% for receipt in receipts %}
+        <div class="list-group-item" data-receipt="{{ receipt.id }}">
+            <div class="row align-items-center g-2">
+                <div class="col text-truncate">
+                    <span class="d-block text-truncate">{{ receipt.file.originalName }}</span>
+                    <div class="text-secondary small">{{ (receipt.file.size / 1024)|round(0, 'ceil') }} KB</div>
+                </div>
+                <div class="col-auto"><div class="btn-list">
+                    <a href="{{ path('finance_receipt_download', {id: booking.id, receipt: receipt.id}) }}" class="btn btn-sm" data-turbo="false">{{ 'receipt.open'|trans({}, 'finance') }}</a>
+                    {% if may_change %}<button type="button" class="btn btn-sm btn-ghost-danger" data-bs-toggle="modal" data-bs-target="#remove-receipt-{{ receipt.id }}">{{ 'receipt.remove'|trans({}, 'finance') }}</button>{% endif %}
+                </div></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% if form %}
+    {{ form_start(form) }}
+    <div class="card-body">
+        <twig:Core:FormRow :field="form.file" />
+    </div>
+    <div class="card-footer text-end">
+        <twig:Core:Button type="submit" variant="primary">{{ 'receipt.add'|trans({}, 'finance') }}</twig:Core:Button>
+    </div>
+    {{ form_end(form) }}
+    {% endif %}
+</div>
+{% if may_change %}{% for receipt in receipts %}
+<twig:Core:ConfirmDialog id="remove-receipt-{{ receipt.id }}" :title="'receipt.remove_title'|trans({}, 'finance')" :text="'receipt.remove_text'|trans({'%name%': receipt.file.originalName}, 'finance')" :confirm="'receipt.remove'|trans({}, 'finance')" :action="path('finance_receipt_remove', {id: booking.id, receipt: receipt.id})" :token="csrf_token('receipt-remove-' ~ receipt.id)" />
+{% endfor %}{% endif %}
