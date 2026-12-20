@@ -8,6 +8,6 @@
     <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
         <h6 class="dropdown-header">{{ club_name|default('Vereinshafen') }}</h6>
         <a href="{{ path('core_password') }}" class="dropdown-item">{{ 'layout.account.password'|trans({}, 'core') }}</a>
-        <button type="submit" form="logout-form" class="dropdown-item">{{ source('@Icons/logout.svg')|raw|replace({'class="icon': 'class="icon dropdown-item-icon'}) }}{{ 'layout.account.logout'|trans({}, 'core') }}</button>
+        <button type="submit" form="logout-form" class="dropdown-item">{{ source('@Icons/logout.svg')|replace({'class="icon': 'class="icon dropdown-item-icon'})|raw }}{{ 'layout.account.logout'|trans({}, 'core') }}</button>
     </div>
 </div>
