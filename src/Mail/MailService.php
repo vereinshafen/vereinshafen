@@ -92,6 +92,7 @@ final readonly class MailService
             "SELECT id, recipient FROM core__mail_message WHERE LOWER(recipient) LIKE ? ESCAPE '!'",
             ['%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $wanted) . '%']
         );
+        $keepNames = array_map(static fn(string $name): string => (new MailAddress($address, $name))->name, $keepNames);
         $ids = [];
         foreach ($rows as $row) {
             try {

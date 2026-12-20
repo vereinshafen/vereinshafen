@@ -17,7 +17,7 @@ final class DeletedMemberMailsTest extends MembersTestCase
     {
         self::saveMailSettings();
         // Bert has the same address as Ana.
-        foreach (['Ana', 'Bert'] as $firstName) {
+        foreach (['Ana', 'Bert "Bertie"'] as $firstName) {
             $input = self::input($firstName, 'Ankerberg');
             $input->email = 'ana@example.org';
             self::storeMember($input);
@@ -29,7 +29,7 @@ final class DeletedMemberMailsTest extends MembersTestCase
         self::setMailState(self::queueMail('ana@example.org', 'Ana Ankerberg'), MailState::Failed);
         self::queueMail('ana@example.org');
         $kept = [
-            self::queueMail('ana@example.org', 'Bert Ankerberg'),
+            self::queueMail('ana@example.org', 'Bert "Bertie" Ankerberg'),
             self::queueMail('hana@example.org', 'Hana Holm'),
             self::queueMail('hana@example.org'),
         ];
