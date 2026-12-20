@@ -384,10 +384,6 @@ None.
 
 ## Open for the SPEC
 
-- Where member accounts and the switch "member login" live. Fixed: only
-  members log in, besides the administrator; an account is always a
-  member; accounts belong to the member side (the self-service extension or the
-  login core module), not to the core.
 - Programming language, framework, database.
 - How modules and extensions are plugged in technically and how
   dependencies are handled (e.g. fee reminder needs members and finances).
