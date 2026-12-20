@@ -9,12 +9,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Module\ModuleSet;
 
 #[IsGranted('ROLE_ADMIN')]
 final class MailTemplateController extends AbstractController
 {
     public function __construct(
         private readonly MailTemplates $templates,
+        private readonly ModuleSet $modules,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -22,7 +24,12 @@ final class MailTemplateController extends AbstractController
     #[Route('/system/mail/templates', name: 'core_mail_template_index', methods: ['GET'])]
     public function index(): Response
     {
-        return $this->render('mail/templates.html.twig', ['templates' => $this->templates->all()]);
+        $owners = [];
+        foreach ($this->modules->loaded() as $id => $manifest) {
+            $owners[$id] = $manifest->name();
+        }
+
+        return $this->render('mail/templates.html.twig', ['templates' => $this->templates->all(), 'owners' => $owners]);
     }
 
     #[Route('/system/mail/templates/{key}', name: 'core_mail_template_edit', methods: ['GET', 'POST'])]
@@ -41,8 +48,10 @@ final class MailTemplateController extends AbstractController
                 return $this->redirectToRoute('core_mail_template_edit', ['key' => $key], Response::HTTP_SEE_OTHER);
             } catch (UnknownPlaceholderException $e) {
                 foreach ($e->names as $name) {
-                    $field = str_contains($data['body'], '{{' . $name . '}}') ? 'body' : 'subject';
-                    $form->get($field)->addError(new FormError($this->translator->trans('mail.template.unknown_placeholder', ['%name%' => $name], 'core')));
+                    $fields = array_filter(['subject', 'body'], static fn(string $field): bool => str_contains($data[$field], '{{' . $name . '}}'));
+                    foreach ($fields === [] ? ['subject'] : $fields as $field) {
+                        $form->get($field)->addError(new FormError($this->translator->trans('mail.template.unknown_placeholder', ['%name%' => $name], 'core')));
+                    }
                 }
             }
         }

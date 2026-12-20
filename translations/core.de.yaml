@@ -139,6 +139,8 @@ module:
     switch_failed: '%name% konnte nicht eingeschaltet werden.'
     switch_off_failed: '%name% konnte nicht ausgeschaltet werden.'
     empty: Es sind keine Module vorhanden.
+confirm:
+    cancel: Abbrechen
 mail:
     test: Testmail
     error:
@@ -207,6 +209,7 @@ mail:
         cancel: Abbrechen
         saved: Die Vorlage ist gespeichert.
         reset: Zurücksetzen
+        reset_text: Der angepasste Text wird gelöscht. Die Vorlage hat danach wieder den mitgelieferten Text.
         reset_done: Die Vorlage ist zurückgesetzt.
     states:
         queued: wartet

@@ -14,9 +14,7 @@
     </twig:Core:Card>
 {{ form_end(form, {render_rest: false}) }}
 {% if template.edited %}
-    <form method="post" class="mt-4" action="{{ path('core_mail_template_reset', {key: template.key}) }}">
-        <input type="hidden" name="_token" value="{{ csrf_token('mail-template-reset-' ~ template.key) }}">
-        <twig:Core:Button type="submit" variant="secondary">{{ 'mail.template.reset'|trans({}, 'core') }}</twig:Core:Button>
-    </form>
+    <twig:Core:Button class="mt-4" variant="secondary" data-bs-toggle="modal" data-bs-target="#reset-template">{{ 'mail.template.reset'|trans({}, 'core') }}</twig:Core:Button>
+    <twig:Core:ConfirmDialog id="reset-template" :title="'mail.template.reset'|trans({}, 'core')" :text="'mail.template.reset_text'|trans({}, 'core')" :confirm="'mail.template.reset'|trans({}, 'core')" :action="path('core_mail_template_reset', {key: template.key})" :token="csrf_token('mail-template-reset-' ~ template.key)" />
 {% endif %}
 {% endblock %}
