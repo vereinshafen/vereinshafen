@@ -1,0 +1,5 @@
+{% if intake is null %}
+<twig:Core:DashboardCard id="dashboard-last-import" icon="download" color="secondary" :headline="'dashboard.last_import_none'|trans({}, 'finance')" :text="'dashboard.last_import_none_text'|trans({}, 'finance')" :href="path('finance_import')" :link="'import.action'|trans({}, 'finance')" />
+{% else %}
+<twig:Core:DashboardCard id="dashboard-last-import" icon="download" color="success" :headline="'dashboard.last_import_count'|trans({'%count%': count}, 'finance')" :text="'dashboard.last_import_text'|trans({'%account%': intake.account.name, '%date%': day|date('d.m.Y')}, 'finance')" :href="path('finance_import', {account: intake.account.id})" :link="'dashboard.new_import'|trans({}, 'finance')" />
+{% endif %}

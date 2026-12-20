@@ -227,6 +227,11 @@ dashboard.no_receipt: '{0}Keine Buchung ohne Beleg|{1}1 Buchung ohne Beleg|]1,In
 dashboard.no_receipt_text: Für die Kassenprüfung fehlt der Nachweis.
 dashboard.no_receipt_done: Jede Buchung hat einen Beleg.
 dashboard.show_bookings: Buchungen ansehen
+dashboard.last_import_count: '{0}0 neue Buchungen|{1}1 neue Buchung|]1,Inf[%count% neue Buchungen'
+dashboard.last_import_text: 'Letzter Import: %account%, %date%'
+dashboard.last_import_none: Noch kein Import
+dashboard.last_import_none_text: Lade einen Kontoauszug hoch, um Buchungen zu übernehmen.
+dashboard.new_import: Neuer Import
 
 import.title: Import
 import.action: Import

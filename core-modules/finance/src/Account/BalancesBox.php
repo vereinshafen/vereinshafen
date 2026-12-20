@@ -2,6 +2,8 @@
 
 namespace Vereinshafen\Finance\Account;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -9,6 +11,7 @@ use Twig\Environment;
 use Vereinshafen\Core\Slot\SlotContributorInterface;
 use Vereinshafen\Finance\FinanceAccess;
 use Vereinshafen\Finance\FinanceModule;
+use Vereinshafen\Finance\Intake\IntakeRepository;
 
 /** The box "Kontostände" on the dashboard, for the accounts of the areas the user may read. */
 #[AsTaggedItem(priority: 200)]
@@ -19,6 +22,7 @@ final class BalancesBox implements SlotContributorInterface
         private readonly FinanceAccess $access,
         private readonly AccountRepository $accounts,
         private readonly BalanceService $balances,
+        private readonly IntakeRepository $intakes,
         private readonly Environment $twig,
     ) {
     }
@@ -38,14 +42,14 @@ final class BalancesBox implements SlotContributorInterface
         }
 
         $accounts = $this->accounts->inAreas($this->access->readable());
-        $balances = $this->balances->balances(
-            array_map(static fn(Account $account): int => (int) $account->getId(), $accounts),
-            BalanceService::today(),
-        );
+        $ids = array_map(static fn(Account $account): int => (int) $account->getId(), $accounts);
+        $balances = $this->balances->balances($ids, BalanceService::today());
+        $berlin = new DateTimeZone('Europe/Berlin');
 
         return $this->twig->render('@Finance/account/_dashboard_box.html.twig', [
             'accounts' => $accounts,
             'balances' => $balances,
+            'imports' => array_map(static fn(DateTimeImmutable $at): DateTimeImmutable => $at->setTimezone($berlin), $this->intakes->lastImports($ids)),
             'sum' => array_sum($balances),
         ]);
     }
