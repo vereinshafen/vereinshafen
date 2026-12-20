@@ -17,21 +17,41 @@ export default class extends Controller {
         tooLarge: String,
         tooMany: String,
         failed: String,
+        lost: String,
     };
 
     waiting = [];
     component = null;
+    carried = false;
+    lost = false;
 
     attach = (request) => {
+        this.carried = false;
         if (this.waiting.length > 0 && request.actions.some((action) => action.name === 'upload')) {
             request.files['attachments[]'] = this.waiting;
             this.waiting = [];
+            this.carried = true;
+            // In a batch with "confirm" the 422 of an invalid form would stop "upload" from running.
+            request.actions.sort((a, b) => (b.name === 'upload') - (a.name === 'upload'));
         }
     };
 
+    // A request that got an answer, but not a rendered component.
     fail = () => {
-        this.waiting = [];
-        this.show([this.failedValue]);
+        if (this.carried || this.waiting.length > 0) {
+            this.waiting = [];
+            this.show([this.failedValue]);
+        }
+        this.carried = false;
+    };
+
+    // A request that got no answer at all (connection lost): the component stays busy, so the page must be loaded again.
+    watch = (element, request) => {
+        request.promise.catch(() => {
+            this.lost = true;
+            this.waiting = [];
+            this.show([this.lostValue]);
+        });
     };
 
     async connect() {
@@ -39,20 +59,22 @@ export default class extends Controller {
         this.component = component;
         component.on('request:started', this.attach);
         component.on('response:error', this.fail);
+        component.on('loading.state:started', this.watch);
     }
 
     disconnect() {
         this.component?.off('request:started', this.attach);
         this.component?.off('response:error', this.fail);
+        this.component?.off('loading.state:started', this.watch);
     }
 
     choose() {
         const input = this.inputTarget;
         const picked = [...input.files];
         input.value = '';
-        // Not connected yet: the files are not taken, the message asks for another pick.
-        if (this.component === null) {
-            this.show([this.failedValue]);
+        // Not connected yet: the files are not taken, the message asks for another pick. After a lost request nothing is taken either.
+        if (this.component === null || this.lost) {
+            this.show([this.lost ? this.lostValue : this.failedValue]);
             return;
         }
         const messages = [];

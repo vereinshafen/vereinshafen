@@ -1,5 +1,5 @@
 {% extends 'layout.html.twig' %}
-{% block title %}{{ mailing.subject }}{% endblock %}
+{% block title %}{{ mailing.subject|default('mailing.no_subject'|trans({}, 'mass_mail')) }}{% endblock %}
 {% block content %}
 <div class="d-grid gap-4">
     {% if mailing.state.value == 'sending' %}

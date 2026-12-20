@@ -83,3 +83,6 @@ attachment.refused.too_large: '„%name%“ ist zu groß und wurde nicht angehä
 attachment.refused.too_many: '„%name%“ wurde nicht angehängt: Es sind höchstens 10 Dateien erlaubt.'
 attachment.refused.not_a_draft: '„%name%“ wurde nicht angehängt: Die Serienmail wurde schon gesendet.'
 attachment.refused.failed: '„%name%“ konnte nicht gespeichert werden.'
+mailing.no_subject: (ohne Betreff)
+compose.attachments_label: Dateien auswählen
+attachment.client_lost: Die Verbindung ist abgebrochen. Bitte lade die Seite neu. Nicht gespeicherter Text geht dabei verloren.
