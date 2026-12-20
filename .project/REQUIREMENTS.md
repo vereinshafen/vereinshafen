@@ -194,7 +194,7 @@ until a milestone takes it in.
 | MOD-04 | 03 | x |
 | MOD-05 | 03 | x |
 | MOD-06 | 03 | x |
-| MOD-07 | 06 | |
+| MOD-07 | 06 | x |
 | MOD-08 | 03 | x |
 | MOD-09 | 03 | x |
 | MOD-10 | 03 | x |
@@ -212,11 +212,11 @@ until a milestone takes it in.
 | MEM-06 | 05 | x |
 | MEM-07 | 05 | x |
 | MEM-08 | 05 | x |
-| MASS-01 | 06 | |
-| MASS-02 | 06 | |
-| MASS-03 | 06 | |
-| MASS-04 | 06 | |
-| MASS-05 | 06 | |
+| MASS-01 | 06 | x |
+| MASS-02 | 06 | x |
+| MASS-03 | 06 | x |
+| MASS-04 | 06 | x |
+| MASS-05 | 06 | x |
 | FIN-01 | 07 | |
 | FIN-02 | 07 | |
 | FIN-03 | 07 | |
