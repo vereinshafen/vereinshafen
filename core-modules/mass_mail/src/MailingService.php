@@ -9,6 +9,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Throwable;
+use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailMessage;
 use Vereinshafen\Core\Mail\MailService;
@@ -24,6 +25,7 @@ final class MailingService
         private readonly EntityManagerInterface $entityManager,
         private readonly RecipientFinder $finder,
         private readonly MailService $mail,
+        private readonly FileStorage $files,
     ) {
     }
 
@@ -58,9 +60,42 @@ final class MailingService
         return (int) $mailing->getId();
     }
 
+    /**
+     * Creates a draft ($id null) or changes an open one.
+     *
+     * @return int|null null: the mailing is no draft any more
+     */
+    public function keepDraft(?int $id, string $subject, string $body, RecipientSelection $selection, string $createdBy): ?int
+    {
+        if ($id === null) {
+            return $this->saveDraft(null, $subject, $body, $selection, $createdBy);
+        }
+        // The locking read comes first, as in saveDraft().
+        $this->entityManager->getConnection()->beginTransaction();
+        try {
+            $mailing = $this->entityManager->find(Mailing::class, $id, LockMode::PESSIMISTIC_WRITE);
+            if ($mailing !== null) {
+                $this->entityManager->refresh($mailing, LockMode::PESSIMISTIC_WRITE);
+            }
+            $open = $mailing !== null && $mailing->getState() === MailingState::Draft;
+            if ($open) {
+                $mailing->change($subject, $body, $selection);
+                $this->entityManager->flush();
+            }
+            $this->entityManager->getConnection()->commit();
+        } catch (Throwable $exception) {
+            $this->entityManager->getConnection()->rollBack();
+
+            throw $exception;
+        }
+
+        return $open ? $id : null;
+    }
+
     /** @return bool false: there is no such draft */
     public function deleteDraft(int $id): bool
     {
+        $fileIds = $this->fileIds($id);
         $deleted = $this->entityManager->createQuery('DELETE ' . Mailing::class . ' m WHERE m.id = :id AND m.state = :draft')
             ->setParameter('id', $id)
             ->setParameter('draft', MailingState::Draft)
@@ -72,6 +107,7 @@ final class MailingService
         if ($loaded instanceof Mailing) {
             $this->entityManager->detach($loaded);
         }
+        $this->deleteFiles($fileIds);
 
         return true;
     }
@@ -97,6 +133,8 @@ final class MailingService
                 return false;
             }
 
+            // After the conditional update: the draft cannot change any more, the files are those to send.
+            $fileIds = $this->fileIds($id);
             $recipients = [];
             foreach ([...$set->reachable, ...$set->withoutAddress] as $view) {
                 $member = $this->entityManager->getReference(Member::class, $view->id);
@@ -118,7 +156,8 @@ final class MailingService
                     new MailAddress($view->email, $recipient->getName() ?? ''),
                     Placeholders::render($mailing->getSubject(), $view),
                     Placeholders::render($mailing->getBody(), $view),
-                    'mass_mail:' . $recipient->getId()
+                    'mass_mail:' . $recipient->getId(),
+                    $fileIds
                 ));
             }
             $this->entityManager->flush();
@@ -195,6 +234,7 @@ final class MailingService
             ->setParameter('id', $id)
             ->getArrayResult();
         $mailIds = array_map(static fn(array $row): int => (int) $row['mailMessageId'], $rows);
+        $fileIds = $this->fileIds($id);
 
         $deleted = $this->entityManager->getConnection()->transactional(function () use ($id, $mailIds): bool {
             // This has to be the first statement: only one of two parallel deletions changes the row.
@@ -211,8 +251,30 @@ final class MailingService
         });
         if ($deleted) {
             $this->entityManager->clear();
+            $this->deleteFiles($fileIds);
         }
 
         return $deleted;
+    }
+
+    /** @return list<int> */
+    private function fileIds(int $mailingId): array
+    {
+        /** @var list<int|string> $ids */
+        $ids = $this->entityManager->getConnection()->fetchFirstColumn('SELECT file_id FROM mass_mail__attachment WHERE mailing_id = ? ORDER BY file_id', [$mailingId]);
+
+        return array_map(intval(...), $ids);
+    }
+
+    /**
+     * After the commit that removed the references.
+     *
+     * @param list<int> $ids
+     */
+    private function deleteFiles(array $ids): void
+    {
+        foreach ($ids as $id) {
+            $this->files->delete($id);
+        }
     }
 }
