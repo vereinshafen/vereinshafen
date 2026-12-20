@@ -31,6 +31,30 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Cards and boxes of the dashboard stand in two rows
+
+- Type: decision
+- Phase: phase 15
+- What: The boxes start a row of their own below the cards, not in one row as in the mockup.
+- Why: UI-05 wants the boxes below the cards, and with few cards a single row would put a box beside them.
+- Cost of change: low
+
+## 2026-12-20 Places of the dashboard parts
+
+- Type: decision
+- Phase: phase 15
+- What: Priorities of the cards: 400 bookings without category, 300 without receipt, 200 members, 100 last import; of the boxes: 200 balances, 100 mass mails.
+- Why: The order of the mockup, with gaps for other modules.
+- Cost of change: low
+
+## 2026-12-20 Choices of the filter for missing required values
+
+- Type: decision
+- Phase: phase 15
+- What: The selection offers "Alle Angaben" and "Pflichtwert fehlt".
+- Why: Same form as "Alle Status" and "Alle Ränge".
+- Cost of change: low
+
 ## 2026-12-20 The hints on members count those who have left too
 
 - Type: assumption
@@ -83,7 +107,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 15
-- What: While it is still being sent it is the day it was created; the newest date comes first.
+- What: The date is the day the sending ended or was stopped, and the day of creation while it is still being sent; the newest date comes first.
 - Why: That is the day the members received it.
 - Cost of change: low
 
