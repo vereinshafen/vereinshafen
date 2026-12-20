@@ -100,7 +100,7 @@ final class BookingController extends AbstractController
                 $this->bookings->update((int) $booking->getId(), $input);
 
                 return $booking;
-            });
+            }, $booking);
             if ($saved !== null) {
                 return $this->saved($booking);
             }
@@ -148,19 +148,20 @@ final class BookingController extends AbstractController
      *
      * @param FormInterface<mixed>            $form
      * @param callable(BookingInput): Booking $change
+     * @param Booking|null                    $booking the booking being edited
      */
-    private function save(FormInterface $form, callable $change): ?Booking
+    private function save(FormInterface $form, callable $change, ?Booking $booking = null): ?Booking
     {
         /** @var array{account: Account, direction: string, amount: int, booked_on: DateTimeImmutable, counterparty: string, purpose: string, category?: ?Category} $data */
         $data = $form->getData();
         $cents = $data['direction'] === 'expense' ? -$data['amount'] : $data['amount'];
-        $input = new BookingInput((int) $data['account']->getId(), $data['booked_on'], $cents, trim($data['counterparty']), trim($data['purpose']), ($data['category'] ?? null)?->getId());
+        $input = new BookingInput((int) $data['account']->getId(), $data['booked_on'], $cents, $data['counterparty'], $data['purpose'], ($data['category'] ?? null)?->getId());
         try {
             return $change($input);
         } catch (BookingRefusedException $e) {
             $field = match ($e->reason) {
                 BookingRefusal::BeforeOpening => 'booked_on',
-                BookingRefusal::PairedFixed => 'account',
+                BookingRefusal::PairedFixed => $data['account']->getId() !== $booking?->getAccount()?->getId() ? 'account' : 'amount',
                 default => 'amount',
             };
             $form->get($field)->addError(new FormError($this->translator->trans($e->translationKey(), [], 'finance')));

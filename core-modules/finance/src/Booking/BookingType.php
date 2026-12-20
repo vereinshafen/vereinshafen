@@ -9,6 +9,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Calendar\CalendarDateType;
 use Vereinshafen\Core\Money\EuroType;
 use Vereinshafen\Finance\Account\Account;
@@ -22,8 +23,13 @@ use Vereinshafen\Finance\Category\Category;
  */
 final class BookingType extends AbstractType
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $amountMessage = $this->translator->trans('booking.refused.amount', [], 'finance');
         $builder
             ->add('account', ChoiceType::class, [
                 'label' => 'booking.account',
@@ -39,9 +45,9 @@ final class BookingType extends AbstractType
                 'choices' => ['booking.directions.expense' => 'expense', 'booking.directions.income' => 'income'],
                 'constraints' => [new Assert\NotBlank()],
             ])
-            ->add('amount', EuroType::class, ['label' => 'booking.amount', 'required' => false, 'constraints' => [new Assert\NotBlank(message: 'booking.refused.amount'), new Assert\Positive(message: 'booking.refused.amount')]])
+            ->add('amount', EuroType::class, ['label' => 'booking.amount', 'required' => false, 'constraints' => [new Assert\NotBlank(message: $amountMessage), new Assert\Positive(message: $amountMessage)]])
             ->add('booked_on', CalendarDateType::class, ['label' => 'booking.booked_on', 'required' => false, 'constraints' => [new Assert\NotBlank()]])
-            ->add('counterparty', TextType::class, ['label' => 'booking.counterparty', 'required' => false, 'empty_data' => ''])
+            ->add('counterparty', TextType::class, ['label' => 'booking.counterparty', 'required' => false, 'empty_data' => '', 'constraints' => [new Assert\Length(max: 190)]])
             ->add('purpose', TextareaType::class, ['label' => 'booking.purpose', 'required' => false, 'empty_data' => '', 'constraints' => [new Assert\NotBlank()]]);
         if ($options['with_category']) {
             $builder->add('category', ChoiceType::class, [
@@ -51,7 +57,7 @@ final class BookingType extends AbstractType
                 'choice_value' => static fn(?Category $category): string => (string) $category?->getId(),
                 'choice_label' => static fn(Category $category): string => $category->getName(),
                 'choice_translation_domain' => false,
-                'group_by' => static fn(Category $category): string => 'category.kinds.' . $category->getKind()->value,
+                'group_by' => fn(Category $category): string => $this->translator->trans('category.kinds.' . $category->getKind()->value, [], 'finance'),
                 'placeholder' => 'booking.no_category',
             ]);
         }
