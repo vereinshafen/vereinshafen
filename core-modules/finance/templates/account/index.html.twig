@@ -1,0 +1,6 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'account.title'|trans({}, 'finance') }}{% endblock %}
+{% block actions %}{% if is_granted('finance.configure') %}<twig:Core:Button href="{{ path('finance_account_new') }}" icon="plus">{{ 'account.new'|trans({}, 'finance') }}</twig:Core:Button>{% endif %}{% endblock %}
+{% block content %}
+<twig:Core:DataList list="finance.accounts" />
+{% endblock %}

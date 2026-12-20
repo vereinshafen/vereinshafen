@@ -1,0 +1,18 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ (account ? 'account.edit' : 'account.new')|trans({}, 'finance') }}{% endblock %}
+{% block content %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:Card>
+        <twig:Core:FormRow :field="form.name" />
+        <twig:Core:FormRow :field="form.kind" />
+        <twig:Core:FormRow :field="form.area" />
+        <twig:Core:FormRow :field="form.opening_balance" />
+        <twig:Core:FormRow :field="form.opening_date" />
+        {{ form_rest(form) }}
+        <twig:block name="footer">
+            <twig:Core:Button type="submit">{{ 'account.save'|trans({}, 'finance') }}</twig:Core:Button>
+            <twig:Core:Button variant="link" href="{{ path('finance_account_index') }}">{{ 'account.cancel'|trans({}, 'finance') }}</twig:Core:Button>
+        </twig:block>
+    </twig:Core:Card>
+{{ form_end(form, {render_rest: false}) }}
+{% endblock %}

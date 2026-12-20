@@ -1,0 +1,1 @@
+{% if value %}{% if value.matches %}{{ 'account.matches'|trans({}, 'finance') }}{% else %}{{ 'account.differs'|trans({'%amount%': value.differenceCents|euro}, 'finance') }}{% endif %}<br><small class="text-body-secondary">{{ 'account.check_date'|trans({'%date%': value.on|date('d.m.Y')}, 'finance') }}</small>{% endif %}

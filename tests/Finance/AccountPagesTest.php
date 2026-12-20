@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Tests\Finance;
 
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
@@ -27,7 +28,7 @@ final class AccountPagesTest extends FinanceTestCase
         $area = self::area('Sommerfest');
         $other = self::area('Wintermarkt');
 
-        $this->save(self::LIST . '/new', ['name' => 'Testkonto', 'kind' => $kind, 'area' => (string) $area->getId(), 'opening_balance' => $typed, 'opening_date' => (new \DateTimeImmutable(self::OPENED))->format('d.m.Y')]);
+        $this->save(self::LIST . '/new', ['name' => 'Testkonto', 'kind' => $kind, 'area' => (string) $area->getId(), 'opening_balance' => $typed, 'opening_date' => (new DateTimeImmutable(self::OPENED))->format('d.m.Y')]);
         self::assertResponseRedirects(self::LIST);
         $row = self::listRow('Testkonto', $this->client->followRedirect())->text();
         foreach ([$kindText, 'Sommerfest', $shown] as $text) {
@@ -65,6 +66,18 @@ final class AccountPagesTest extends FinanceTestCase
         $this->save($path, ['opening_date' => '10.02.2025']);
         self::assertResponseRedirects(self::LIST);
         self::assertSame('2025-02-10', self::stored(Account::class, ['name' => 'Girokonto'])->getOpeningDate()->format('Y-m-d'));
+
+        // An empty area is refused at its field, not answered with an error page.
+        $form = $this->client->request('GET', $path)->selectButton('Speichern')->form();
+        $this->client->request('POST', $path, ['area' => ''] + $form->getPhpValues());
+        self::assertRefusedAt('area', $this->client->getCrawler());
+
+        // The area of an account stays offered, and selected, after it was archived.
+        $area = self::stored(\Vereinshafen\Core\Area\Area::class, ['id' => $account->getArea()->getId()]);
+        $area->archiveAt(new DateTimeImmutable());
+        self::service(\Doctrine\ORM\EntityManagerInterface::class)->flush();
+        $page = $this->client->request('GET', $path);
+        self::assertCount(1, $page->filter(sprintf('select[name="area"] option[value="%d"][selected]', $area->getId())));
     }
 
     #[Test]
