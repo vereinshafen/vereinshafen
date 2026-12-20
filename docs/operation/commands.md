@@ -89,7 +89,8 @@ docker compose exec app php bin/console vereinshafen:module:list
 
 Schaltet ein Modul ein: Startprüfung, Migrationen, Zustand. Es endet mit
 einem Fehler und einer Meldung, wenn das Modul fehlerhaft ist, fehlt oder
-ein anderes Modul zuerst eingeschaltet werden muss; dann bleibt es aus.
+ein anderes Modul zuerst eingeschaltet, übernommen oder repariert werden
+muss; dann bleibt es aus.
 
 ```sh
 docker compose exec app php bin/console vereinshafen:module:enable example
