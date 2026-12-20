@@ -42,6 +42,8 @@ class Kernel extends BaseKernel
      */
     public function __construct(string $environment, bool $debug, private readonly ?ModuleState $candidate = null, private readonly bool $withoutModules = false)
     {
+        // Doctrine reads stored times (always UTC) in PHP's default zone, so a php.ini with another zone shifts them.
+        date_default_timezone_set('UTC');
         parent::__construct($environment, $debug);
 
         $this->registerLoaders();
