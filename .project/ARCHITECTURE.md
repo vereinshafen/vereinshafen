@@ -361,7 +361,9 @@ a command that cron calls every minute.
     the check of the server's certificate (MAIL-06). The stored settings
     `mail.limit_count` and `mail.limit_period` (a number of mails per
     period, empty for no limit) hold every mail of every module: what is beyond the limit
-    stays `queued` and leaves in a later period (MAIL-07). `send` and
+    stays `queued` and leaves in a later period (MAIL-07). The places of
+    the running period are counted under the internal setting
+    `mail.quota`; a mail that never reached the server takes none. `send` and
     `sendTemplate` take `attachments: list<int>`, ids of files in
     `FileStorage` that stay there as long as a row refers to them
     (MASS-06). `cancel(list<int> $ids): int` takes rows that are still
@@ -569,7 +571,12 @@ a command that cron calls every minute.
     nothing) has passed since `finished_at` (MASS-04). By hand it is
     deleted the same way after a confirmation (MASS-08); the attachments
     leave only together with their mailing.
-  - Right: `mass_mail.send`.
+  - Right: `mass_mail.send`; the settings page of the period needs the
+    administrator.
+  - Inside a transaction the conditional or locking statement on the
+    mailing comes first and ids are read before it: on MariaDB a plain
+    select opens a snapshot, and changing a row the background work
+    touched since then fails (E49).
 - Depends on: core, members.
 
 ### Core module: finances (`finance`)
