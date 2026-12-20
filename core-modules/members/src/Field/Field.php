@@ -30,6 +30,8 @@ final class Field
         private int $position,
         #[ORM\Column(name: 'in_list', type: 'boolean')]
         private bool $inList,
+        #[ORM\Column(type: 'boolean')]
+        private bool $required = false,
     ) {
     }
 
@@ -69,12 +71,18 @@ final class Field
         return $this->inList;
     }
 
+    public function isRequired(): bool
+    {
+        return $this->required;
+    }
+
     /** @param list<string> $options */
-    public function update(string $label, array $options, int $position, bool $inList): void
+    public function update(string $label, array $options, int $position, bool $inList, bool $required = false): void
     {
         $this->label = $label;
         $this->options = $options;
         $this->position = $position;
         $this->inList = $inList;
+        $this->required = $required;
     }
 }

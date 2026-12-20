@@ -80,6 +80,8 @@ field.options: Auswahl
 field.options_help: Eine Möglichkeit pro Zeile.
 field.position: Position
 field.in_list: In der Mitgliederliste anzeigen
+field.required: Pflichtfeld
+field.required_help: Das Mitgliederformular lässt sich ohne Angabe nicht speichern. Bei Ja/Nein ohne Wirkung.
 field.error.no_options: Gib mindestens eine Möglichkeit an.
 field.error.duplicate_option: Jede Möglichkeit darf nur einmal vorkommen.
 field.error.too_many_listed: In der Liste können höchstens 20 Felder stehen.

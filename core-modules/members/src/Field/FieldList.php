@@ -36,6 +36,7 @@ final class FieldList implements ListProviderInterface
             columns: [
                 new Column('label', 'field.label', 'f.label', searchable: true, sortable: true),
                 new Column('type', 'field.type', 'f.type', template: '@Members/field/_type.html.twig'),
+                new Column('required', 'field.required', 'f.required', template: '@Members/field/_required.html.twig'),
                 new Column('position', 'field.position', 'f.position', sortable: true),
             ],
             defaultSort: 'position',

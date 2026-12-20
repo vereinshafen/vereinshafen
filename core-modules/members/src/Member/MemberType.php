@@ -96,13 +96,15 @@ final class MemberType extends AbstractType
         /** @var Field $field */
         foreach ($options['fields'] as $field) {
             $name = 'f' . $field->getId();
-            $common = ['label' => $field->getLabel(), 'required' => false, 'translation_domain' => false, 'data' => $options['values'][$field->getId()] ?? null];
+            $needed = $field->isRequired() && $field->getType() !== FieldType::Boolean;
+            $blank = $needed ? [new NotBlank()] : [];
+            $common = ['label' => $field->getLabel(), 'required' => $needed, 'translation_domain' => false, 'data' => $options['values'][$field->getId()] ?? null];
             match ($field->getType()) {
-                FieldType::Text => $custom->add($name, TextType::class, $common + ['constraints' => [new Length(max: 1000)]]),
-                FieldType::Number => $custom->add($name, NumberInputType::class, $common),
-                FieldType::Date => $custom->add($name, CalendarDateType::class, $common + ['attr' => ['placeholder' => $this->translator->trans('member.date_placeholder', [], 'members'), 'inputmode' => 'numeric']]),
+                FieldType::Text => $custom->add($name, TextType::class, $common + ['constraints' => [...$blank, new Length(max: 1000)]]),
+                FieldType::Number => $custom->add($name, NumberInputType::class, $common + ['constraints' => $blank]),
+                FieldType::Date => $custom->add($name, CalendarDateType::class, $common + ['constraints' => $blank, 'attr' => ['placeholder' => $this->translator->trans('member.date_placeholder', [], 'members'), 'inputmode' => 'numeric']]),
                 FieldType::Boolean => $custom->add($name, CheckboxType::class, ['data' => $options['values'][$field->getId()] ?? false] + $common),
-                FieldType::Choice => $custom->add($name, ChoiceType::class, $common + ['placeholder' => '', 'choices' => array_combine($field->getOptions(), $field->getOptions())]),
+                FieldType::Choice => $custom->add($name, ChoiceType::class, $common + ['constraints' => $blank, 'placeholder' => '', 'choices' => array_combine($field->getOptions(), $field->getOptions())]),
             };
         }
         $builder->add($custom);
