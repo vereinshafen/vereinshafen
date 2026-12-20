@@ -20,3 +20,8 @@
   border: 0;
   cursor: pointer;
 }
+
+/* Buttons that only a browser without the script needs (assets/module_switch.js adds the class). */
+.js [data-no-js] {
+  display: none;
+}

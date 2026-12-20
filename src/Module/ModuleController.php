@@ -1,0 +1,80 @@
+<?php
+
+namespace Vereinshafen\Core\Module;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Kernel;
+
+/**
+ * The module page. A module switched by a request is not in the kernel of that request, so switching answers
+ * with a redirect. The time limit of the request is renewed by every child process (see ModuleProcess).
+ */
+#[IsGranted('ROLE_ADMIN')]
+final class ModuleController extends AbstractController
+{
+    private const string ID = '[a-z][a-z0-9_]*';
+
+    public function __construct(
+        private readonly ModuleManager $modules,
+        private readonly ModuleIntake $intake,
+        private readonly TranslatorInterface $translator,
+        #[Autowire(service: 'kernel')]
+        private readonly Kernel $kernel,
+    ) {
+    }
+
+    #[Route('/system/modules', name: 'core_module_index', methods: ['GET'])]
+    public function index(): Response
+    {
+        $this->intake->look();
+
+        return $this->render('module/index.html.twig', [
+            'modules' => $this->modules->all(),
+            'safe_mode' => $this->kernel->isSafeMode(),
+        ]);
+    }
+
+    #[Route('/system/modules/{id}/enable', name: 'core_module_enable', requirements: ['id' => self::ID], methods: ['POST'])]
+    public function enable(string $id, Request $request): Response
+    {
+        return $this->switch($id, $request, true);
+    }
+
+    #[Route('/system/modules/{id}/disable', name: 'core_module_disable', requirements: ['id' => self::ID], methods: ['POST'])]
+    public function disable(string $id, Request $request): Response
+    {
+        return $this->switch($id, $request, false);
+    }
+
+    private function switch(string $id, Request $request, bool $on): Response
+    {
+        if (!$this->isCsrfTokenValid('module-switch-' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        try {
+            $status = $on ? $this->modules->enable($id) : $this->modules->disable($id);
+        } catch (ModuleNotFoundException) {
+            throw $this->createNotFoundException();
+        } catch (ModuleDependencyException $e) {
+            $this->addFlash('danger', $e->getMessage());
+
+            return $this->redirectToRoute('core_module_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $failed = $on && $status->condition === ModuleCondition::Faulty;
+        $this->addFlash($failed ? 'danger' : 'success', $this->translator->trans(
+            $failed ? 'module.switch_failed' : ($on ? 'module.switched_on' : 'module.switched_off'),
+            ['%name%' => $status->name],
+            'core',
+        ));
+
+        return $this->redirectToRoute('core_module_index', [], Response::HTTP_SEE_OTHER);
+    }
+}
