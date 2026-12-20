@@ -102,7 +102,7 @@ wird nur auf Wunsch und einzeln erneut gesendet.
 „Mail-Vorlagen“ zeigt die Texte, die Vereinshafen und seine Module
 verschicken, mit dem Namen und dem Modul, zu dem sie gehören. Ein Klick auf
 den Namen öffnet die Vorlage: Betreff und Text lassen sich ändern. Die
-Platzhalter der Vorlage stehen darüber, im Text in doppelten geschweiften
+Platzhalter der Vorlage stehen unter dem Textfeld, in doppelten geschweiften
 Klammern, zum Beispiel `{{club_name}}`. Ein Text mit einem unbekannten
 Platzhalter lässt sich nicht speichern; die Seite nennt ihn. Eine geänderte
 Vorlage steht als „angepasst“ in der Liste. „Zurücksetzen“ fragt nach und

@@ -28,7 +28,7 @@ Containers setzt die Zähler zurück.
 
 Server, Port, Verschlüsselung (keine, STARTTLS oder TLS), Benutzername,
 Passwort, Absenderadresse und Absendername trägt die Administration in der
-Oberfläche unter „System > Mail > Einstellungen“ ein; es gibt dafür keine
+Oberfläche unter „System > Mail > Mail-Einstellungen“ ein; es gibt dafür keine
 Umgebungsvariablen. Sie liegen in der Datenbank, das Passwort verschlüsselt
 mit einem Schlüssel aus `APP_SECRET`.
 

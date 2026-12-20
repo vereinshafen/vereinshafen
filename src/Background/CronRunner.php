@@ -57,8 +57,9 @@ final class CronRunner
         $end = microtime(true) + self::SECONDS;
         try {
             $this->tasks->runDue();
-            if (!$this->stopped && $end - microtime(true) > 0) {
-                $this->handleMessages($end - microtime(true));
+            if (!$this->stopped) {
+                // At least a second, so a task that always takes the whole run cannot hold back the messages for good.
+                $this->handleMessages(max(1.0, $end - microtime(true)));
             }
         } finally {
             $lock->release();

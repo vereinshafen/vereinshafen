@@ -29,7 +29,8 @@ kann, bittet die Ausgabe um einen Neustart der Anwendung.
 ## vereinshafen:cron
 
 Führt die fälligen geplanten Aufgaben aus und arbeitet danach die
-wartenden Nachrichten (zum Beispiel E-Mails) ab, höchstens 50 Sekunden lang.
+wartenden Nachrichten (zum Beispiel E-Mails) ab. Neue Nachrichten beginnt er
+nur in den ersten 50 Sekunden; eine Aufgabe unterbricht er nicht.
 Er muss jede Minute laufen, sonst werden keine Mails gesendet. Läuft schon
 ein Aufruf, endet ein zweiter sofort ohne Fehler.
 
@@ -58,7 +59,7 @@ meist innerhalb von zehn Minuten. Dass sie wartet, steht als Warnung im Log.
 
 ## messenger:failed:show und messenger:failed:retry
 
-Scheitert eine Nachricht dreimal, landet sie in der Liste der gescheiterten
+Scheitert eine Nachricht auch nach drei Wiederholungen, landet sie in der Liste der gescheiterten
 Nachrichten. Das sind die Befehle von Symfony:
 
 ```sh

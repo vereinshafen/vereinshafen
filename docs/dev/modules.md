@@ -312,8 +312,9 @@ final class CleanupTask implements ScheduledTaskInterface
 Schlüssel, ob sie fällig sind. Der Kern merkt sich das Ende jedes Laufs, auch
 eines fehlgeschlagenen; eine Ausnahme wird protokolliert und hält die
 anderen Aufgaben nicht auf. Ein Lauf, der abgebrochen wurde, zählt nicht und
-beginnt von vorn. Rechne damit, dass eine Aufgabe höchstens einmal pro Minute
-und nur so lange läuft, wie der Lauf von 50 Sekunden zulässt.
+beginnt von vorn. Eine Aufgabe läuft höchstens einmal pro Minute und wird nicht
+unterbrochen. Halte sie kurz: Solange sie läuft, warten alle Mails und
+Nachrichten. Für längere Arbeit schickt sie besser eigene Nachrichten ab.
 
 ## Befehle, Übersetzungen, Texte
 

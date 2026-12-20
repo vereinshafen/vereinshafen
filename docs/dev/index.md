@@ -276,8 +276,8 @@ baust, steht in [Module bauen](./modules). Heute gibt es diese
 Erweiterungspunkte: öffentliche Routen, Rechte, Listen, das Menü, Slots,
 Formularerweiterungen und Stylesheets von Modulen; dazu kommen Mail-Vorlagen,
 Mails, Nachrichten im Hintergrund und geplante Aufgaben, die in
-[Module bauen](./modules) stehen. Die letzten vier stehen
-in [Module bauen](./modules#menu).
+[Module bauen](./modules) stehen. Auch Menü, Slots, Formularerweiterungen und
+Stylesheets sind dort beschrieben, ab [Menü](./modules#menu).
 
 ### Öffentliche Routen
 
