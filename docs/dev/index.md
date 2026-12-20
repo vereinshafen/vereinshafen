@@ -104,7 +104,7 @@ Bisher gibt es:
   Erweiterungspunkte weiter unten; dazu **Tabellen** (`Spreadsheet\`),
   **Beträge** (`Money\`) und **Kalendertage** (`Calendar\`), siehe die
   Abschnitte „Beträge und Kalendertage“ und „Tabellen schreiben“.
-- **Kernmodule** (`core-modules/`): `members` und `mass_mail` gehören zur
+- **Kernmodule** (`core-modules/`): `members`, `mass_mail` und `finance` gehören zur
   Anwendung. Der Kern erzwingt sie als eingeschaltet, an der einen Stelle,
   die den wirksamen Zustand berechnet (`CoreModules`); weder Liste noch
   Befehle schalten sie, und der abgesicherte Modus lädt sie. Ein Kernmodul,
@@ -112,6 +112,7 @@ Bisher gibt es:
   wie jedes andere über `requires()`.
 - **Mitglieder** (`core-modules/members`): das erste Kernmodul, siehe
   „Das Mitgliedermodul als Schnittstelle“.
+- **Finanzen** (`core-modules/finance`): siehe „Das Finanzmodul“.
 - **Layouts, Komponenten und Übersetzungen** (`templates/`,
   `translations/`).
 
@@ -542,3 +543,53 @@ brauchen `members.write`.
   Erweiterung ihren Wert. Felder einer Erweiterung zeigt das Formular in einer
   eigenen Karte „Weitere Angaben“ (Beispiel: `RemarkFormExtension`).
 - **Die Mitgliederliste** heißt `members.members` (siehe „Listen“).
+
+## Das Finanzmodul
+
+`core-modules/finance` (Id `finance`, Kernmodul, Namensraum
+`Vereinshafen\Finance`, Paket `webcodingcat/vereinshafen-finance`, braucht
+kein Modul) verwaltet Konten, Kategorien und Buchungen. Rechte:
+`finance.read` und `finance.book` (je Bereich) sowie `finance.configure`
+(ohne Bereichsbezug); die Konstanten stehen in `FinanceModule`. Beträge sind
+Cent mit Vorzeichen (Ausgabe negativ), Daten Kalendertage.
+
+Tabellen (Migrationen `Version20261225000000` und `Version20261226000000`):
+
+- `finance__account`: Name (einmalig), Art, Bereich, Anfangsstand und -datum.
+- `finance__category`: Art (Einnahme oder Ausgabe), Name, Position, optional
+  der steuerliche Bereich, `archived_at`. Die Startliste legt die Migration an,
+  solange die Tabelle leer ist.
+- `finance__booking`: Konto (leer nur bei einer Umbuchung zwischen Bereichen),
+  Art (`regular`, `transfer`, `area_transfer`), Datum, Betrag, Gegenseite,
+  Zweck, `transfer_partner_id` (einmalig).
+- `finance__booking_part`: Teile einer Buchung mit Bereich, optionaler
+  Kategorie und Betrag; ihre Summe ist der Betrag der Buchung.
+- `finance__intake`: Kopf eines Imports mit Schlussstand; noch ohne Seiten, die
+  ihn schreiben.
+
+Dienste (Namensraum je Thema `Account\`, `Category\`, `Booking\`):
+
+- `BookingService`: `create`, `update`, `split`, `createAreaTransfer`,
+  `markTransfer`, `unmarkTransfer`. Er prüft Rechte, Summe der Teile und
+  Anfangsdatum und wirft `BookingRefusedException` mit einem `BookingRefusal`;
+  Pärchen einer Umbuchung sperrt er mit einer Abfrage.
+- `AccountService` und `CategoryService`: Anlegen, Ändern, Archivieren.
+  `TaxSpheres`: der Schalter (Einstellung) und die Zuordnung zusammen; gibt die
+  Kategorien ohne Bereich zurück, die das Einschalten verhindern.
+- `BalanceService`: `balance` und `balances` bis zu einem Tag (heute:
+  `BalanceService::today()`, Europe/Berlin), `compare` und `latestChecks`
+  vergleichen mit dem Schlussstand eines `Intake` (zeigt nichts, solange kein
+  Import ihn anlegt).
+- `FinanceAccess`: `readable()`, `mayRead`, `mayBook`, `assertMayBook`,
+  `bookableAreas` und `restrict` für Abfragen. Jede Seite und Liste geht
+  durch ihn; eine Buchung außerhalb der lesbaren Bereiche antwortet mit 404.
+- `BookingList` (Liste, siehe „Listen“), `FinanceMenu` (Menüpunkt) und
+  `BalancesBox` (Slot `core.dashboard.boxes`).
+
+Nichts wird gelöscht; Konten, Kategorien und Buchungen bleiben, Kategorien
+lassen sich archivieren.
+
+Tests des Moduls erben von `Tests\Support\FinanceTestCase`: sie booten nur das
+Modul `finance` und legen Bereiche, Konten, Kategorien und Buchungen über
+die Entitäten an (`storeAccount`, `storeCategory`, `storeBooking`), nicht
+über die Dienste. Die Tests liegen in `tests/Finance/`.

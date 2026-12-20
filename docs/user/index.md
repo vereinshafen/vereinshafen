@@ -37,6 +37,11 @@ hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht nichts an.“
   gesendet“, „Gestoppt“, „N unklar“ oder „N fehlgeschlagen“. Der Betreff führt
   zur Serienmail, „Serienmail schreiben“ zum Formular. Er erscheint mit dem
   Recht „Serienmails senden“.
+- Der Kasten **Kontostände** zeigt jedes Konto aus den Bereichen, die du
+  lesen darfst, mit Art, Bereich und Stand von heute, darunter die Summe aller
+  Konten. Der Name des Kontos führt zu dessen Buchungen, „Zu den Konten“ zur
+  Kontenliste. Er erscheint mit dem Recht „Finanzen ansehen“. Die Spalte
+  „Letzter Import“ bleibt leer, solange es keinen Import gibt.
 
 ## Passwort ändern
 
@@ -420,6 +425,102 @@ Grenzen:
 - Kopien außerhalb von Vereinshafen bleiben unberührt: das Postfach des
   Empfängers, der Mailserver, exportierte Dateien und Sicherungen der
   Datenbank.
+
+## Finanzen
+
+Der Menüpunkt „Finanzen“ führt zur Liste der Buchungen. Er erscheint mit dem
+Recht „Finanzen ansehen“. Drei Rechte gehören zum Modul: „Finanzen ansehen“
+und „Buchungen erfassen“ gelten je Bereich, „Konten und Kategorien einrichten“
+für den ganzen Verein. Die Administration darf alles.
+
+### Konten
+
+Über „Konten“ im Kopf der Buchungsliste (Recht „Konten und Kategorien
+einrichten“) legst du mit „Konto anlegen“ ein Konto an: Name (einmalig), Art
+(Bankkonto, PayPal-Konto oder Barkasse), Bereich, Anfangsstand und das Datum
+des Anfangsstands (TT.MM.JJJJ). Der Anfangsstand gilt zu Beginn dieses Tages.
+Eine Buchung des Kontos vor diesem Tag lehnt Vereinshafen ab, und das Datum
+lässt sich nicht hinter die älteste Buchung schieben. Konten lassen sich
+bearbeiten, aber nicht löschen.
+
+### Kategorien
+
+„Kategorien“ steht ebenfalls im Kopf der Buchungsliste. Eine Kategorie ist
+eine Einnahme oder eine Ausgabe; eine Liste von Kategorien liegt schon bereit
+(zum Beispiel „Mitgliedsbeiträge“, „Raumkosten“). Name und Position lassen
+sich ändern. „Archivieren“ nimmt eine Kategorie aus der Auswahl, ohne dass
+Buchungen sie verlieren; „Wiederherstellen“ holt sie zurück. Gelöscht wird
+nichts.
+
+Gemeinnützige Vereine können jede Kategorie einem steuerlichen Bereich
+zuordnen (ideeller Bereich, Vermögensverwaltung, Zweckbetrieb, wirtschaftlicher
+Geschäftsbetrieb). Das schaltest du unter „Kategorien“ > „Steuerliche
+Bereiche“ ein. Einschalten geht erst, wenn jede Kategorie, auch jede
+archivierte, einen Bereich hat; danach verlangt das Formular der Kategorie
+einen. Ausschalten behält die Zuordnungen.
+
+### Buchungen erfassen
+
+„Buchung anlegen“ (Recht „Buchungen erfassen“ für den Bereich des Kontos)
+fragt nach Konto, Art („Ausgabe“ oder „Einnahme“), Betrag über 0, Datum,
+Gegenseite, Verwendungszweck und Kategorie. Die Gegenseite darf leer sein, der
+Verwendungszweck nicht, die Kategorie ist freiwillig; jede Kategorie passt zu
+jeder Buchung, eine Erstattung kann also eine Ausgabenkategorie mindern.
+Gespeichert wird eine Ausgabe mit Minus. Die Liste zeigt die neuesten Buchungen
+zuerst und lässt sich nach Konto, Bereich, Jahr und Hinweisen („Umbuchungen“)
+filtern. Ein Klick auf eine Buchung öffnet ihre Seite, „Bearbeiten“ ändert sie.
+Buchungen werden nicht gelöscht.
+
+### Aufteilen
+
+Auf der Seite einer Buchung verteilt „Aufteilung“ den Betrag auf mehrere
+Teile, jeder mit Bereich, Kategorie und Betrag. „Teil hinzufügen“ und „Teil N
+entfernen“ ändern die Zahl der Teile; unter der Tabelle steht, wie viel noch
+nicht verteilt ist. Gespeichert wird nur, wenn die Teile zusammen den Betrag
+ergeben und kein Teil 0 ist. Ein Teil wird in der Richtung der Buchung
+eingegeben: In einer Ausgabe von 238,00 € ist „178,00“ eine Ausgabe, „-5,00“
+eine Erstattung. Solange eine Buchung aufgeteilt ist, bleibt ihr Betrag
+gesperrt; führe sie zuerst zu einem Teil zusammen. Wer ein Konto ändert, nimmt
+einen einzelnen Teil, der im Bereich des alten Kontos lag, in den Bereich des
+neuen mit.
+
+### Umbuchungen zwischen Konten
+
+Geld, das von einem eigenen Konto auf ein anderes geht, ist weder Einnahme
+noch Ausgabe. Auf der Seite der Buchung markiert „Als Umbuchung markieren“ sie
+so und lässt dich die Gegenbuchung wählen: eine Buchung eines anderen Kontos
+mit genau dem entgegengesetzten Betrag, die noch keine Gegenbuchung hat. Beide
+Seiten werden Umbuchungen, ihre Kategorien entfallen. Ohne Gegenbuchung trägt
+die Buchung „ohne Gegenbuchung“. Wählst du später eine andere, wird die frühere
+frei. „Umbuchung aufheben“ macht beide Seiten wieder zu gewöhnlichen Buchungen
+ohne Kategorie. Solange eine Gegenbuchung besteht, bleiben Konto und Betrag
+gesperrt.
+
+### Umbuchungen zwischen Bereichen
+
+„Zwischen Bereichen umbuchen“ im Kopf der Buchungsliste verschiebt Geld von
+einem Bereich in einen anderen, ohne dass ein Konto sich ändert: Von Bereich,
+An Bereich, Betrag, Datum und Verwendungszweck. Eine solche Umbuchung lässt sich
+nicht ändern und nicht aufteilen; eine falsche machst du mit einer in der
+Gegenrichtung rückgängig.
+
+### Kontostände
+
+Der Stand eines Kontos ist der Anfangsstand plus alle Buchungen bis heute;
+spätere Buchungen zählen noch nicht. Du siehst ihn in der Kontenliste und im
+Kasten „Kontostände“ der Übersicht. Ein Abgleich mit dem Schlussstand eines
+Kontoauszugs ist vorbereitet; solange es keinen Import gibt, zeigt die Seite
+dazu nichts.
+
+### Wer was sieht
+
+Du siehst Konten aus Bereichen, für die du „Finanzen ansehen“ hast, und
+Buchungen, wenn der Bereich des Kontos oder eines Teils dazugehört. Schreiben
+darfst du, wenn du „Buchungen erfassen“ für den Bereich des Kontos und aller
+Teile hast, vorher wie nachher. Eine Buchung außerhalb deiner Bereiche gibt
+es für dich nicht: Die Seite meldet „nicht gefunden“. Liegt die Gegenbuchung
+einer Umbuchung in einem Bereich, den du nicht sehen darfst, steht dort ein
+Hinweis statt ihrer Angaben.
 
 ## Abmelden
 
