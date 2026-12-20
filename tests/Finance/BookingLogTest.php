@@ -13,6 +13,7 @@ use Vereinshafen\Finance\Booking\BookingRefusal;
 use Vereinshafen\Finance\Booking\BookingService;
 use Vereinshafen\Finance\Booking\PartInput;
 use Vereinshafen\Finance\Category\Category;
+use Vereinshafen\Finance\Category\CategoryKind;
 
 final class BookingLogTest extends FinanceTestCase
 {
@@ -151,6 +152,24 @@ final class BookingLogTest extends FinanceTestCase
         self::assertSame(BookingRefusal::BeforeOpening, self::refusalOf(static fn() => $bookings->update($id, $tooEarly)));
         self::assertCount(1, self::logEntries(), 'A refused change left an entry.');
         self::assertSame(-6000, self::stored(Booking::class, ['id' => $id])->getAmountCents());
+    }
+
+    #[Test]
+    public function FIN_13_CategoryOfTheOtherKindWithTheSameNameIsShown(): void
+    {
+        self::actAs();
+        $account = self::storeAccount();
+        $expense = self::storeCategory('Sommerfest');
+        $income = self::storeCategory('Sommerfest', CategoryKind::Income);
+        $id = (int) self::storeBooking($account, -5000, parts: [[self::area(), $expense, -5000]])->getId();
+        $bookings = self::service(BookingService::class);
+
+        $bookings->update($id, new BookingInput((int) $account->getId(), new DateTimeImmutable('2025-02-01'), -5000, '', 'Testbuchung', $income->getId()));
+
+        $entries = self::logEntries();
+        self::assertCount(1, $entries);
+        self::assertSame(['parts' => [self::part('Verein', 'Sommerfest (Ausgabe)', -5000)]], $entries[0]->getBefore());
+        self::assertSame(['parts' => [self::part('Verein', 'Sommerfest (Einnahme)', -5000)]], $entries[0]->getAfter());
     }
 
     private static function bookingInput(Account $account, string $day, int $cents, ?Category $category = null): BookingInput

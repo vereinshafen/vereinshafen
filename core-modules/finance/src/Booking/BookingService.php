@@ -10,6 +10,8 @@ use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Category\Category;
 use Vereinshafen\Finance\FinanceAccess;
+use Vereinshafen\Finance\Log\BookingLog;
+use Vereinshafen\Finance\Log\LogAction;
 use Vereinshafen\Finance\Year\YearLock;
 
 /** Every method checks finance.book and may refuse; a refused call changes nothing. */
@@ -21,6 +23,7 @@ final class BookingService
         private readonly BookingRepository $bookings,
         private readonly FinanceAccess $access,
         private readonly YearLock $yearLock,
+        private readonly BookingLog $log,
     ) {
     }
 
@@ -38,6 +41,7 @@ final class BookingService
             $part = new BookingPart($booking, $account->getArea(), $this->category($input->categoryId), $input->amountCents);
             $this->entityManager->persist($part);
             $booking->replaceParts([$part]);
+            $this->log->record($booking, LogAction::Created, null);
 
             return $booking;
         });
@@ -57,6 +61,7 @@ final class BookingService
                 throw new BookingRefusedException(BookingRefusal::AreaTransferFixed);
             }
             $this->checkInput($account, $input);
+            $before = $this->log->snapshot($booking);
             $oldAccount = $booking->getAccount();
             $parts = $booking->getParts();
             $changesAccount = $oldAccount?->getId() !== $account->getId();
@@ -79,6 +84,7 @@ final class BookingService
                 $booking->replaceParts([$part]);
             }
             $booking->update($account, $input->bookedOn, $input->amountCents, $input->counterparty, $input->purpose);
+            $this->log->record($booking, LogAction::Updated, $before);
         });
     }
 
@@ -110,6 +116,7 @@ final class BookingService
                 throw new BookingRefusedException(BookingRefusal::PartsDiffer);
             }
 
+            $before = $this->log->snapshot($booking);
             $isTransfer = $booking->getKind() === BookingKind::Transfer;
             $new = [];
             foreach ($parts as $part) {
@@ -118,6 +125,7 @@ final class BookingService
                 $this->entityManager->persist($new[array_key_last($new)]);
             }
             $booking->replaceParts($new);
+            $this->log->record($booking, LogAction::Split, $before);
         });
     }
 
@@ -147,6 +155,7 @@ final class BookingService
                 $this->entityManager->persist($part);
             }
             $booking->replaceParts($parts);
+            $this->log->record($booking, LogAction::Created, null);
 
             return $booking;
         });
@@ -175,6 +184,7 @@ final class BookingService
                 }
             }
 
+            $before = array_map($this->log->snapshot(...), $rows);
             // Release first, flush, then pair (E81).
             foreach ($rows as $row) {
                 $row->setPartner(null);
@@ -188,6 +198,9 @@ final class BookingService
             if ($partner !== null) {
                 $booking->setPartner($partner);
                 $partner->setPartner($booking);
+            }
+            foreach ($rows as $id => $row) {
+                $this->log->record($row, LogAction::TransferMarked, $before[$id]);
             }
         });
     }
@@ -204,9 +217,11 @@ final class BookingService
             if ($booking->getKind() === BookingKind::AreaTransfer) {
                 throw new BookingRefusedException(BookingRefusal::AreaTransferFixed);
             }
-            foreach ($rows as $row) {
+            foreach ($rows as $id => $row) {
+                $before = $this->log->snapshot($row);
                 $row->setPartner(null);
                 $row->setKind(BookingKind::Regular);
+                $this->log->record($row, LogAction::TransferUnmarked, $before);
             }
         });
     }
