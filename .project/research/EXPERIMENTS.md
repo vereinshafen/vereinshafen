@@ -1261,6 +1261,7 @@ Observed: an exception halfway and a request cut off at 30 s left nothing behind
 
 Consequence (pitfalls):
 - With a SELECT in the transaction before the update, the loser on MariaDB gets a `DeadlockException` (1020) instead of 0 rows. Load and check the mailing before the transaction.
+- pdo_mysql counts only rows whose values really changed: an update with unchanged values reports 0 on MariaDB. Decide by the count only when the statement always changes a value (the state); otherwise lock the row first (seen in plan 06-08).
 - After an exception in `flush()` the entity manager is closed: redirect.
 - The limit of 30 s is reached at roughly 7000 recipients (extrapolated).
 
