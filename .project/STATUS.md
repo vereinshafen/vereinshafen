@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: BLOCKED
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 06 (branch wcc/phase-06)
+- Phase: 06 (branch wcc/phase-06, everything but plan 06-12 is done, not merged yet)
 - Base branch: wcc/milestone-1
 - Last done: 05 Members are created, edited and deleted with status, rank, address and custom fields; the list is searched, filtered, sorted and exported as an Excel file. Statuses, ranks and custom fields have their own pages; the module is switched on on the module page.
 - Next: 06 Mass mail and the complete example module
@@ -54,5 +54,5 @@ STATUS: IN_PROGRESS
 
 ## If BLOCKED
 
-- Reason: -
-- Decision needed: -
+- Reason: Phase 06 is built, tested and documented on the branch `wcc/phase-06` except plan 06-12, which waits for Q11.
+- Decision needed: Q11, whether deleting a member also deletes the mass mails to that person under "System > Mail". Option 1 builds plan 06-12; option 2 drops it, the user guide already describes that; option 3 needs plan 06-12 planned anew. Then the phase is closed and merged.
