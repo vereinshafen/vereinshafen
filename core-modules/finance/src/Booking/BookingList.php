@@ -15,10 +15,14 @@ use Vereinshafen\Core\Listing\ListProviderInterface;
 use Vereinshafen\Finance\Account\AccountRepository;
 use Vereinshafen\Finance\FinanceAccess;
 use Vereinshafen\Finance\FinanceModule;
+use Vereinshafen\Finance\Receipt\Receipt;
 
 /** The bookings that lie in the readable areas, newest first; the parts of a page are loaded once. */
 final class BookingList implements ListProviderInterface
 {
+    /** @var array<int, true> the bookings of the page that have a receipt; read from the table, not from a collection that may be loaded already */
+    private array $withReceipt = [];
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly UrlGeneratorInterface $urls,
@@ -48,7 +52,7 @@ final class BookingList implements ListProviderInterface
                 new Column('party', 'booking.party', 'b.counterparty', value: static fn(Booking $row): Booking => $row, searchable: true, sortable: true, sortField: 'shown_party', template: '@Finance/booking/_party.html.twig'),
                 new Column('area', 'booking.area', 'b.id', value: static fn(Booking $row): string => self::areaNames($row)),
                 new Column('category', 'booking.category', 'b.id', value: static fn(Booking $row): array => self::category($row), template: '@Finance/booking/_category.html.twig'),
-                new Column('hint', 'booking.hint', 'b.kind', value: static fn(Booking $row): Booking => $row, template: '@Finance/booking/_hint.html.twig'),
+                new Column('hint', 'booking.hint', 'b.kind', value: fn(Booking $row): array => ['booking' => $row, 'no_receipt' => $row->getKind() === BookingKind::Regular && !isset($this->withReceipt[(int) $row->getId()]), 'no_category' => BookingHints::applies($row, BookingHint::NoCategory)], template: '@Finance/booking/_hint.html.twig'),
                 new Column('amount', 'booking.amount', 'b.amountCents', value: static fn(Booking $row): int => $row->getKind() === BookingKind::AreaTransfer ? max([0, ...array_map(static fn(BookingPart $part): int => $part->getAmountCents(), $row->getParts())]) : $row->getAmountCents(), template: '@Finance/booking/_list_amount.html.twig'),
             ],
             defaultSort: '-date',
@@ -116,7 +120,19 @@ final class BookingList implements ListProviderInterface
 
     private function hintFilter(): ListFilter
     {
-        return new ListFilter('hint', 'booking.filter.hint', 'booking.filter.all_hints', ['transfer' => $this->translator->trans('booking.filter.transfers', [], 'finance')], static function (QueryBuilder $query): void {
+        $choices = [
+            'transfer' => $this->translator->trans('booking.filter.transfers', [], 'finance'),
+            BookingHint::NoReceipt->value => $this->translator->trans('booking.filter.no_receipt', [], 'finance'),
+            BookingHint::NoCategory->value => $this->translator->trans('booking.filter.no_category', [], 'finance'),
+        ];
+
+        return new ListFilter('hint', 'booking.filter.hint', 'booking.filter.all_hints', $choices, static function (QueryBuilder $query, string $value): void {
+            $hint = BookingHint::tryFrom($value);
+            if ($hint !== null) {
+                BookingHints::restrict($query, 'b', $hint);
+
+                return;
+            }
             $query->andWhere('b.kind IN (:filter_kinds)')->setParameter('filter_kinds', [BookingKind::Transfer->value, BookingKind::AreaTransfer->value]);
         });
     }
@@ -141,7 +157,7 @@ final class BookingList implements ListProviderInterface
     }
 
     /**
-     * Loads the parts of all bookings of the page into them, in one query.
+     * Loads the parts of all bookings of the page into them, and finds those with a receipt, one query each.
      *
      * @param list<object> $rows
      */
@@ -161,5 +177,13 @@ final class BookingList implements ListProviderInterface
             ->where('b.id IN (:ids)')->setParameter('ids', $ids)
             ->orderBy('p.id')
             ->getQuery()->getResult();
+        $this->withReceipt = [];
+        $booked = $this->entityManager->createQueryBuilder()
+            ->select('IDENTITY(r.booking) AS booking')->distinct()->from(Receipt::class, 'r')
+            ->where('IDENTITY(r.booking) IN (:ids)')->setParameter('ids', $ids)
+            ->getQuery()->getSingleColumnResult();
+        foreach ($booked as $id) {
+            $this->withReceipt[(int) $id] = true;
+        }
     }
 }

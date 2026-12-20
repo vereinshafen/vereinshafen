@@ -1,2 +1,4 @@
-{% if value.kind.value != 'regular' %}<twig:Core:Badge color="azure">{{ 'booking.transfer_badge'|trans({}, 'finance') }}</twig:Core:Badge>{% endif %}
-{% if value.kind.value == 'transfer' and value.partner is null %}<twig:Core:Badge color="warning">{{ 'booking.unpaired_badge'|trans({}, 'finance') }}</twig:Core:Badge>{% endif %}
+{% if value.booking.kind.value != 'regular' %}<twig:Core:Badge color="azure">{{ 'booking.transfer_badge'|trans({}, 'finance') }}</twig:Core:Badge>{% endif %}
+{% if value.booking.kind.value == 'transfer' and value.booking.partner is null %}<twig:Core:Badge color="warning">{{ 'booking.unpaired_badge'|trans({}, 'finance') }}</twig:Core:Badge>{% endif %}
+{% if value.no_receipt %}<twig:Core:Badge color="warning">{{ 'booking.no_receipt_badge'|trans({}, 'finance') }}</twig:Core:Badge>{% endif %}
+{% if value.no_category %}<twig:Core:Badge color="warning">{{ 'booking.no_category_badge'|trans({}, 'finance') }}</twig:Core:Badge>{% endif %}

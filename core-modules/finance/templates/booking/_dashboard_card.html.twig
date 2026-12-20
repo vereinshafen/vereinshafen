@@ -1,0 +1,2 @@
+{% set key = hint.value %}
+<twig:Core:DashboardCard id="dashboard-{{ key|replace({'_': '-'}) }}" :icon="count > 0 ? 'alert-triangle' : 'check'" :color="count > 0 ? 'warning' : 'success'" :headline="('dashboard.' ~ key)|trans({'%count%': count}, 'finance')" :text="(count > 0 ? 'dashboard.' ~ key ~ '_text' : 'dashboard.' ~ key ~ '_done')|trans({}, 'finance')" :href="path('finance_index', {filters: {hint: key}})" :link="'dashboard.show_bookings'|trans({}, 'finance')" />
