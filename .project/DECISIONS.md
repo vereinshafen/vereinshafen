@@ -328,7 +328,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 15
-- What: Active members and those without an e-mail address are named also when the number is 0; the hint on missing required values appears from one member on.
+- What: The number of members and of those without an e-mail address are named also when they are 0; the hint on missing required values appears from one member on.
 - Why: A constant card is read faster, and a hint without a cause would be noise.
 - Cost of change: low
 
