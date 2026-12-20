@@ -555,9 +555,10 @@ a command that cron calls every minute.
     `periods` (`periods[<n>][joined_on]`, `periods[<n>][left_on]`), oldest
     first, with one blank row last that is ignored when saving.
     The member list has the filter `missing_required` (members without a
-    value for a required field), which the banner of the list and the
-    dashboard card link to (MEM-13, MEM-14); `MemberFilter` gets
-    `missingRequired` for it, and `MemberDirectory::counts():
+    value for a required field, never those who have left), which the banner
+    of the list and the dashboard card link to (MEM-13, MEM-14);
+    `MemberFilter` gets `missingRequired` for it, which leaves them out also
+    with `includeLeft`, and `MemberDirectory::counts():
     MemberCounts(total, withoutEmail, missingRequired)`, all three without
     the members who have left, is the one source of the numbers of banner
     and card.

@@ -511,9 +511,10 @@ brauchen `members.write`.
   Rang zusammen engen ein, eine leere Liste schränkt nicht ein),
   `includeLeft` (Standard `false`: Ausgetretene fehlen), `search` und
   `missingRequired` (Standard `false`; `true` zeigt nur Mitglieder, denen der Wert
-  eines Pflichtfelds fehlt, ausgenommen Ja/Nein). `counts(): MemberCounts` liefert
-  `total` (alle, auch Ausgetretene), `active` (nicht ausgetreten),
-  `withoutEmail` und `missingRequired` (Zahl der Mitglieder, nicht der Werte).
+  eines Pflichtfelds fehlt, ausgenommen Ja/Nein; Ausgetretene fehlen dann auch
+  mit `includeLeft`). `counts(): MemberCounts` liefert `total`, `withoutEmail`
+  und `missingRequired` (Zahl der Mitglieder, nicht der Werte), alle ohne
+  Ausgetretene.
   `MemberView` ist
   schreibgeschützt und hat `id`, `firstName`, `lastName`, `nickname`,
   `street`, `postalCode`, `city`, `country` (Zeichencode), `email`,

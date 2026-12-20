@@ -31,6 +31,30 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The hints without members who have left are proven by the existing tests
+
+- Type: decision
+- Phase: phase F2
+- What: Card, banner, mark and filter are corrected in one plan, the existing tests of MEM-13 and MEM-14 are changed to the new promise instead of adding new ones, and they run once against MariaDB too.
+- Why: All four share one query condition, and each promise already has its test.
+- Cost of change: low
+
+## 2026-12-20 Status "Ausgetreten" with "Pflichtwert fehlt" gives an empty list
+
+- Type: assumption
+- Phase: phase F2
+- What: Choosing the status "Ausgetreten" together with the filter for missing required values shows the usual empty list; neither selection is hidden or switched off because of the other.
+- Why: It follows from leaving out members who have left and needs no special case in the list.
+- Cost of change: low
+
+## 2026-12-20 The members card and the member list name different totals
+
+- Type: assumption
+- Phase: phase F2
+- What: Once somebody has left, the card counts only the current members while the line above the list still names all members and how many have left; the user guide explains the difference.
+- Why: The list keeps showing everybody, the card only those the club still looks after.
+- Cost of change: low
+
 ## 2026-12-20 Member login, self-service and shared hosting move into milestone 1
 
 - Type: change
@@ -304,7 +328,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 15
-- What: Active members and those without an e-mail address are named also when the number is 0; the hint on missing required values appears from one member on.
+- What: The number of members and of those without an e-mail address are named also when they are 0; the hint on missing required values appears from one member on.
 - Why: A constant card is read faster, and a hint without a cause would be noise.
 - Cost of change: low
 

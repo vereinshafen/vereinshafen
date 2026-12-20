@@ -105,7 +105,7 @@ final class MemberRepository
             $query->andWhere('p.leftOn IS NULL OR p.leftOn >= :today')->setParameter('today', Member::today(), 'date_immutable');
         }
         if ($filter->missingRequired) {
-            $query->andWhere(self::lacksRequiredValue());
+            self::restrictToMissingRequired($query);
         }
         $search = trim($filter->search);
         if ($search !== '') {
@@ -128,28 +128,44 @@ final class MemberRepository
         return $members;
     }
 
-    /** DQL condition on the alias m: a required field that is not yes/no exists for which m has no value row. */
-    public static function lacksRequiredValue(): string
+    /** Restricts the query to members who have not left and lack a required value: a required field that is not yes/no exists for which m has no value row. Needs joinLatestPeriod() with the alias p. */
+    public static function restrictToMissingRequired(QueryBuilder $query): void
     {
-        return sprintf(
+        $query->andWhere('p.leftOn IS NULL OR p.leftOn >= :missing_today')->setParameter('missing_today', Member::today(), 'date_immutable');
+        $query->andWhere(sprintf(
             "EXISTS (SELECT lf.id FROM %s lf WHERE lf.required = true AND lf.type <> '%s' AND NOT EXISTS (SELECT lv.value FROM %s lv WHERE lv.member = m AND lv.field = lf))",
             Field::class,
             FieldType::Boolean->value,
             FieldValue::class
-        );
+        ));
     }
 
+    /** Members who have left (MEM-09). */
+    public function countLeft(): int
+    {
+        $query = $this->entityManager->createQueryBuilder()
+            ->select('COUNT(m.id)')
+            ->from(Member::class, 'm')
+            ->andWhere('p.leftOn < :today')->setParameter('today', Member::today(), 'date_immutable');
+        self::joinLatestPeriod($query);
+
+        return (int) $query->getQuery()->getSingleScalarResult();
+    }
+
+    /** Only members who have not left. */
     public function counts(): MemberCounts
     {
         $query = $this->entityManager->createQueryBuilder()
-            ->select('COUNT(m.id) AS total', 'COALESCE(SUM(CASE WHEN p.leftOn < :today THEN 1 ELSE 0 END), 0) AS left_count', 'COALESCE(SUM(CASE WHEN m.email IS NULL THEN 1 ELSE 0 END), 0) AS no_email')
+            ->select('COUNT(m.id) AS total', 'COALESCE(SUM(CASE WHEN m.email IS NULL THEN 1 ELSE 0 END), 0) AS no_email')
             ->from(Member::class, 'm')
-            ->setParameter('today', Member::today(), 'date_immutable');
+            ->andWhere('p.leftOn IS NULL OR p.leftOn >= :today')->setParameter('today', Member::today(), 'date_immutable');
         self::joinLatestPeriod($query);
-        /** @var array{total: int|string|null, left_count: int|string|null, no_email: int|string|null} $row */
+        /** @var array{total: int|string|null, no_email: int|string|null} $row */
         $row = $query->getQuery()->getSingleResult();
-        $missing = (int) $this->entityManager->createQuery('SELECT COUNT(m.id) FROM ' . Member::class . ' m WHERE ' . self::lacksRequiredValue())->getSingleScalarResult();
+        $missing = $this->entityManager->createQueryBuilder()->select('COUNT(m.id)')->from(Member::class, 'm');
+        self::joinLatestPeriod($missing);
+        self::restrictToMissingRequired($missing);
 
-        return new MemberCounts((int) $row['total'], (int) $row['total'] - (int) $row['left_count'], (int) $row['no_email'], $missing);
+        return new MemberCounts((int) $row['total'], (int) $row['no_email'], (int) $missing->getQuery()->getSingleScalarResult());
     }
 }
