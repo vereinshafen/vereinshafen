@@ -1,0 +1,98 @@
+# Shared hosting without a command line: research
+
+Researched 2026-12-20. Repository state read: SPEC.md "Stack", `composer.json`, `config/packages/doctrine.yaml`, `src/Background/CronRunner.php`, `src/Schema/UpdateCommand.php`, DBAL 4.6 in `vendor/`.
+Hoster pages are partly undated and change often; every figure below must be checked in a real account before it is promised in documentation.
+
+## Verdict
+
+Feasible, with three conditions that decide it:
+
+1. The database must be MariaDB (11.8 or newer). The big German hosters have moved (or are moving) to MariaDB 11.8 LTS and drop MySQL. DBAL 4.6 treats 11.8 and 12.3 identically (same platform class chain, only the reserved-word list differs). The code is not tied to 12.3. PostgreSQL is not offered by any of the hosters checked.
+2. Background work needs a web-call trigger. IONOS' own cron manager only calls URLs and cuts each call at 60 s; all-inkl's cron manager also only calls an HTTP URL. Real PHP-CLI cron exists at STRATO, Hetzner and IONOS (crontab), but not everywhere. `CronRunner` already works in ~50 s slices under a file lock, so a token-protected URL that calls it fits.
+3. Install and update must not use Composer, `proc_open` or a PHP CLI binary. Every comparable product that does (Contao Manager, Shopware web updater) requires `proc_open` and a CLI PHP binary, and Nextcloud's web updater is documented as unreliable on shared hosting because of timeouts. A release archive with a complete `vendor/` and a PHP-only in-process updater avoids that. Cost: moderate, mostly new code (web installer, web updater, web cron endpoint), nothing in the stack blocks it.
+
+## 1. What German shared hosting offers today
+
+| Hoster | PHP | Database | Cron | Document root | Source |
+|---|---|---|---|---|---|
+| STRATO | Customer login offers 8.3, 8.4, 8.5, 8.6 | MySQL 5.7/8.0 are being converted to MariaDB 11.8 LTS ("only MariaDB in future"), no dates given | Cron jobs with PHP, run time limited to 15 min; minimum interval not stated | Domain can be pointed to any subfolder; on the new platform a subfolder is mandatory | [PHP](https://www.strato.de/faq/hosting/wie-aendere-ich-meine-php-einstellungen-in-meinem-hosting-paket/), [MariaDB](https://www.strato.de/faq/hosting/mysql-datenbanken-umstellung-auf-mariadb-11-8/), [cron](https://www.strato.de/faq/article/935/Kann-ich-bei-STRATO-auch-Cron-Jobs-einsetzen.html), [domains](https://www.strato.de/faq/domains/alles-zur-domainumleitung/) |
+| IONOS | 8.5 listed (8.4 recommended); path `/usr/bin/php8.5-cli` (contracts before 2026-07-21) or `/usr/bin/php8.5` (after); plain `php` is 4.4. 8.6 appears only on the Extended Support page | MySQL 5.7/8.0 converted to MariaDB 11.8, MariaDB only for new databases | Account cron manager: URL calls only, 60 s per call, up to 500 jobs. Crontab with PHP binary exists on Linux hosting; IONOS advises 5 min minimum; `php.ini` values are ignored for CLI | Domain destination can be changed ("Adjust Destination"); a subfolder target is possible, the page does not say `public/` explicitly | [CLI](https://www.ionos.com/help/hosting/using-php-for-web-projects/executing-php-files-via-the-command-line-php-cli/), [cron best practices](https://www.ionos.de/hilfe/hosting/cronjobs/best-practices-fuer-die-einrichtung-von-cronjobs/), [cron manager](https://www.ionos.com/help/hosting/cron-jobs/cron-job-manager/), [MariaDB 11.8](https://www.ionos.com/help/hosting/setting-up-mysql-databases/mysql-databases-migration-to-mariadb-118/), [destination](https://www.ionos.com/help/domains/general-information-about-domain-usage/modifying-a-domains-destination/) |
+| all-inkl | 8.5 not announced; indirect evidence only (a security notice names 8.5.12 as patched; version chosen per domain in KAS). CLI list seen only up to 8.2, possibly outdated | MariaDB only, no MySQL (forum report: 10.6.18 on one server, newer servers on request; not official) | KAS cron: calls a script by HTTP URL only; not in all plans; shell scripts via a wrapper script; minimum interval not documented | KAS domain edit: a subfolder can be entered in the "Webspace" field | [cron](https://all-inkl.com/en/support/tutorials/kas/tools/cronjobs/setup_479.html), [domain settings](https://all-inkl.com/en/support/tutorials/kas/domain/edit-settings/settings-overview_503.html), [PHP check](https://all-inkl.com/wichtig/anleitungen/skripte/sonstiges/migration-der-php-version/pruefung-der-php-version-im-kas_436.html) |
+| Hetzner Webhosting (konsoleH) | 8.6, 8.5, 8.4, 8.3, 8.2, 8.1, 8.0, 7.4 ... per default or per directory via `.htaccess`; CLI `/usr/bin/php85`, `/usr/bin/php86` | Managed update moves all MariaDB databases from 10.11 to 11.8 (notice period 6 weeks, cannot be postponed) | Cron manager: PHP binaries and curl/wget; minimum 1 min; jobs less than 2 h apart run exclusively; resource-heavy jobs are killed; no fixed run time stated | Default `public_html`; changing it to a subfolder: not confirmed | [PHP](https://docs.hetzner.com/de/managed/webserver/php-configuration), [cron](https://docs.hetzner.com/de/managed/administration-on-konsoleh/cronmanager), [update](https://docs.hetzner.com/managed/general/softwareupdates/) |
+| netcup Webhosting | 8.5 available since 2025-12-01 | Version not confirmed | Cron ("scheduled tasks") in the Webhosting Control Panel (Plesk); details only found for older plans | Document root can be changed | [8.5](https://www.netcup.com/en/blog/news/php-8-5-published-at-netcup), [interface](https://www.netcup.com/en/helpcenter/documentation/web-hosting/interface) |
+| mittwald | 8.5, 8.4, 8.3, 8.2 listed (page undated); Tideways doc names 8.5.9 | MySQL 8.0 selectable in the CLI docs; MariaDB documented as container (`mariadb:lts-ubi9`); managed version not confirmed | Cron jobs in mStudio/CLI (command with interpreter, interval, or URL); limits not confirmed | `--document-root /public` supported when creating a PHP app | [webhosting](https://www.mittwald.de/webhosting), [PHP apps](https://developer.mittwald.de/docs/v2/platform/workloads/php/), [MySQL](https://developer.mittwald.de/docs/v2/platform/databases/mysql/), [cron CLI](https://developer.mittwald.de/docs/v2/cli/reference/cronjob/) |
+
+Limits that matter (what could be confirmed):
+- STRATO PHP defaults (8.0 to 8.3 rows): `memory_limit` 512 MB, `max_execution_time` 240 s, `upload_max_filesize`/`post_max_size` 128 MB. No figures for 8.4 to 8.6, no word on `open_basedir` or disabled functions.
+- IONOS: older package generations 20 to 60 s execution time and 30 to 512 MB memory; current defaults not found. Cron by URL: 60 s.
+- Hetzner: upload and memory settable in konsoleH or `.htaccess`; defaults not stated.
+- all-inkl: only a 2019 user report (128 MB, 3600 s). Not official.
+- `open_basedir`, `disable_functions` (`exec`, `proc_open`) and outgoing SMTP rules: not documented on any page found. Unclear for all six. Must be tested in real accounts. The design should simply not need `proc_open` and should send mail through the SMTP server of the hoster or the club's mail provider.
+- Real "typical" cron is the exception on cheap plans: URL-only cron (IONOS account cron, all-inkl) is common. A web-triggered run is the only common denominator. Where no cron exists at all, an external pinger (a free cron-URL service) or running the job on visits to the app are the fallbacks.
+- Not found anywhere: PostgreSQL offered on shared hosting.
+
+## 2. Symfony 7.4 without a console on the host
+
+What Symfony says:
+- Deployment steps are `composer install --no-dev -o`, `cache:clear` (warms the cache), `dotenv:dump` instead of `composer dump-env` when Composer is absent, `asset-map:compile`, migrations; for Apache shared hosting add `symfony/apache-pack`; if the host requires another web folder, override the public dir; in production serve `public/` as document root and check `index.php` is not reachable directly. [Symfony deployment](https://symfony.com/doc/7.4/deployment.html), [web server](https://symfony.com/doc/7.4/setup/web_server_configuration.html)
+- Calling a command from a controller is a documented pattern (`Application` from `KernelInterface`, `setAutoExit(false)`, `BufferedOutput`). [docs](https://symfony.com/doc/7.1/console/command_in_controller.html) Calling the underlying services (migration runner, module updater) directly is cleaner and avoids a second process.
+
+What comparable products do:
+- Contao Manager: one `.phar` uploaded into the web folder, runs Composer in the background; needs `proc_open`/`proc_close`, `allow_url_fopen`, a PHP binary path; offers a cloud resolver for low memory; the domain's document root must be set to `public/` in the hosting panel; "hung manager" fixed by deleting `task.json`. [docs](https://docs.contao.org/5.x/manual/en/installation/contao-manager/)
+- Shopware 6 web installer/updater: a Symfony phar that runs `composer update` through `proc_open` and needs a PHP-CLI binary; maintenance mode on, composer, DB update, maintenance mode off. Its predecessor (Slim updater unpacking a zip) was dropped because the files diverged from the autoloader. A June 2026 forum thread reports the update on a Hetzner shared host opening the installer again. [ADR](https://developer.shopware.com/docs/resources/references/adr/2022-11-09-composer-based-web-updater.html)
+- Nextcloud: web updater (`updater.phar`) backs up, downloads, replaces files, with maintenance mode; the admin manual itself says web mode is not reliable behind web server timeouts and CLI is not always possible on shared hosting; failed runs leave maintenance mode on (recovery needed `occ`, i.e. a shell). [manual](https://docs.nextcloud.com/server/stable/admin_manual/maintenance/update.html)
+- Kimai: official docs say installing by ZIP/FTP is not supported because management runs through the console. [docs](https://www.kimai.org/documentation/shared-hosting.html) (As found through search; it shows this is not a path others take.)
+
+Pitfalls for the pattern "release archive with `vendor/`, update from the browser":
+- Compiled cache holds absolute paths (`kernel.project_dir`). Never ship `var/cache`; build it on first request on the host (lazy) or rebuild after unpacking. Symfony's page does not say this explicitly; it is general practice and the existing `UpdateCommand` already uses cache directories named by hash.
+- Web request time limits (60 s at IONOS cron, `max_execution_time` 240 s at STRATO, 20 to 60 s on old IONOS packages). The update has to be resumable in steps (one step per request, state in a file or table), like Nextcloud's step list. Replacing thousands of files in `vendor/` in one request is the failure mode reported for Nextcloud.
+- OPcache: PHP's `restrict_api` is `INI_SYSTEM`, so `opcache_reset()` may be blocked on shared hosting; with `validate_timestamps=1` (usual on shared hosts) new files are picked up after `revalidate_freq` seconds (default value not confirmed from the PHP manual in this search). Unpack into a new versioned directory or swap files at the end in one quick step, avoid half-written code being served. [PHP manual](https://www.php.net/manual/en/opcache.configuration.php)
+- File permissions: PHP runs as the account owner on most shared hosts, so PHP can overwrite its own code; on some (STRATO PHP Boost, FastCGI) `php.ini` handling differs. Not blocking.
+- `.env`: Symfony reads `.env` only if the file exists; on a host without CLI the web installer must write `.env.local` (or a `.env.local.php`, as `dotenv:dump` would) outside `public/` and set `APP_SECRET`. The file must not be reachable by the web server.
+- Document root: some hosters can point the domain to `public/` (STRATO, all-inkl, mittwald, netcup, IONOS likely), some perhaps not (Hetzner: not confirmed). Fallback is a root `.htaccess` that rewrites everything to `public/` and denies access to `var/`, `vendor/`, `.env*`, `data` folders (Apache only; nginx-only hosts need the panel setting). Also keep user data and module folder outside the web root, or deny it by `.htaccess`.
+- `UpdateCommand` today starts `bin/console asset-map:compile` with `Symfony\Component\Process` and `PhpExecutableFinder`. That needs `proc_open` and a PHP CLI binary: not possible on a host without them. For a shared-hosting release the assets must be compiled at build time into the archive (`public/assets`), and modules copied in later would need a precompiled-assets rule or an in-process compile of the AssetMapper (not tested here).
+
+## 3. Messenger and scheduled work without a daemon
+
+- Symfony recommends Supervisor/systemd for `messenger:consume` and bounding workers with `--time-limit`, `--limit`, `--memory-limit`, `--failure-limit`; the page documents no mode without a process manager. [docs](https://symfony.com/doc/7.4/messenger.html)
+- Doctrine transport: set `auto_setup=false` in production and create the table by migration; `redeliver_timeout` default 3600 s must exceed the longest handler; `use_notify` is PostgreSQL only. A worker killed by the host (resource limit, 60 s cut) leaves a message "in flight" until `redeliver_timeout` expires: keep handlers short or set the timeout near the longest allowed request.
+- Symfony Scheduler runs only inside `messenger:consume scheduler_default`; state is in memory unless `stateful()` (Cache) is used; lock TTL 300 s default. [docs](https://symfony.com/doc/7.4/scheduler.html) Not useful here: the app already has its own `ScheduledTasks` plus `CronRunner`.
+- `CronRunner` (already in the repository): takes a file lock (`FlockStore` in the data dir), runs due tasks, then handles messages in a `Worker` until the queue is empty or 50 s are over. That is exactly the web-trigger shape. Needed:
+  - an HTTP endpoint (secret token in the URL, constant-time comparison, rate limited) that calls `CronRunner::run()` and returns at once if the lock is held;
+  - `ignore_user_abort(true)` and `set_time_limit` as far as the host allows; the slice must stay below the lowest limit (IONOS cron URL: 60 s; the current 50 s fits with little margin; consider 25 to 30 s for web calls);
+  - `FlockStore` works on local disks; on some shared hosts the home may be on NFS where `flock` is unreliable. Not confirmed per hoster; a DB lock (Symfony Lock `PdoStore`/`DoctrineDbalStore`) would be the safe alternative;
+  - `SignalableCommandInterface` uses `pcntl`, irrelevant for the web path.
+- Fallback when the hoster has no usable cron: a "poor man's cron" called on page visits, or an external URL pinger. Both are weaker; document that mass mail then sends only while someone visits or the pinger runs.
+- Restarting workers after an update (`messenger:stop-workers`) is moot without long-lived workers.
+
+## 4. Database support
+
+- Hosters really run MariaDB: STRATO, IONOS (11.8, converted from MySQL 5.7/8.0), Hetzner (10.11 to 11.8 update), all-inkl (MariaDB only; version uncertain, a user reported 10.6). mittwald offers MySQL 8.0 for its hosting; netcup not confirmed. MySQL 8.0 reaches end of life in 2026 (from general knowledge, not re-checked here).
+- MariaDB support dates: 10.11 until 2028-02-16, 11.4 until 2029-05-29, 11.8 until 2028-06-04 (community) with enterprise to 2030-10-22, 12.3 GA 2026-05-28. [mariadb.org](https://mariadb.org/about/#maintenance-policy)
+- DBAL 4.6 (`vendor/doctrine/dbal/src/Driver/AbstractMySQLDriver.php`): picks `MariaDB120300Platform` from 12.3, `MariaDB110700Platform` from 11.7, `MariaDB1010Platform` from 10.10 (also 10.6 to 10.9 `MariaDB1060Platform`). The 12.3 and 11.7 classes differ only in the (deprecated) reserved-word list. So 11.8 needs only `serverVersion=mariadb-11.8.x` in `DATABASE_URL`, no code change. Doctrine Migrations and the Messenger Doctrine transport use `FOR UPDATE SKIP LOCKED` on MariaDB 10.6 and newer, which is fine.
+- What the repository ties to MariaDB behaviour:
+  - collation `utf8mb4_uca1400_ai_ci` in `doctrine.yaml` (E2). UCA 14 collations exist since MariaDB 10.10, so 11.8 is fine; 10.6/10.11 are not; MySQL does not have them at all. This is the hard floor: MariaDB 10.10 or newer, in practice 11.8 since hosters jump from 10.11 to 11.8.
+  - code comments in `MailingService` about snapshot isolation (`innodb_snapshot_isolation`): the variable appeared in 10.6.18, 10.11.8 and 11.4.2 as OFF by default and is ON by default from 11.6.2 on (MDEV-35124, AWS/Arch sources found; one Percona text says 11.8, the 11.6.2 sources agree with each other). So 11.8 behaves like 12.3. On 10.11 or 11.4 the setting is OFF and the tests were not run there.
+  - `EXPERIMENTS.md` records tests on PostgreSQL 19.0 and MariaDB 12.3.4 only. Nothing was run on 11.8: the CI matrix would have to add an 11.8 job before it is declared supported.
+- MySQL 8.0/8.4: DBAL has `MySQL80Platform` and `MySQL84Platform`, but the collation, the locking comments and the tests are MariaDB-specific. Supporting MySQL means a second collation (`utf8mb4_0900_ai_ci`), different identity/JSON behaviour checks and a third CI database. Not needed if the hosters are on MariaDB 11.8; recommended: keep "MySQL unsupported", change "MariaDB 12.3 LTS" to "MariaDB 11.8 LTS or newer" after a CI run on 11.8.
+- PostgreSQL is not available on these shared hosting products; the shared-hosting package is MariaDB only.
+
+## 5. What makes it costly or infeasible
+
+Not infeasible with this stack. Costly items:
+1. Installation and update from the browser: new web installer (check requirements, write `.env.local`, create tables via the existing core migrations, create the first admin) and a resumable web updater (upload or download archive, unpack, migrate, cache rebuild, assets). The migration runner and module updater already exist as services (`MigrationRunner`, `ModuleUpdater`); `UpdateCommand` needs a web counterpart without `Process`.
+2. Release archive: complete `vendor/` (no dev packages), precompiled `public/assets`, no `var/cache`, `.env` template. Composer is not needed at run time, because modules already bring their own `vendor/` (ARCHITECTURE: modules are copied into `<data dir>/modules/`).
+3. Web cron endpoint on top of `CronRunner`, with slices below the lowest host limit.
+4. Hosting layout: a root `.htaccess` for hosts that cannot change the document root; keep `data/`, `var/`, `.env*` outside or denied.
+5. Test matrix: MariaDB 11.8 in CI; PHP version floor: code requires `>=8.4`, all hosters checked either offer 8.4+ or are expected to (all-inkl 8.5 unconfirmed).
+6. Unconfirmed items that could change the picture: `disable_functions` (esp. `exec`/`proc_open`) and `open_basedir` on each hoster, outgoing SMTP (port 465/587 to a third party), reliability of `flock`, real `max_execution_time` for web requests, extension availability (`sodium`, `fileinfo`, `iconv`, `ctype` required in `composer.json`; `bcmath` for camt; `zip`/`xml` for OpenSpout; `intl` optional through polyfills) on each plan.
+7. Recovery: "emergency ways with file access only" needs designed-in switches, e.g. a `maintenance` flag file, a `disable module` file marker, an admin password reset by a token file, and a migration retry marker, since no `vereinshafen:*` command can run. The existing module state file (`ModuleStateFile`) is a good base.
+
+## Could not confirm
+
+- PHP 8.5 at all-inkl (indirect only); PHP 8.5/8.6 at mittwald (page undated); IONOS 8.6.
+- Database version at netcup, mittwald (managed MariaDB) and all-inkl (official).
+- `open_basedir`, `disable_functions`, outgoing SMTP, per-request time and memory limits for 8.4+ on all six hosters.
+- Whether Hetzner webhosting allows `public/` as web root.
+- Minimum cron interval at STRATO, all-inkl, netcup, mittwald.
+- Default `opcache.revalidate_freq` from the manual (2 s from memory, not confirmed in this search).
