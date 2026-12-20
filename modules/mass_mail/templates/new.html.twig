@@ -1,0 +1,5 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'compose.title'|trans({}, 'mass_mail') }}{% endblock %}
+{% block content %}
+<twig:MassMail:Compose :draftId="draftId" />
+{% endblock %}

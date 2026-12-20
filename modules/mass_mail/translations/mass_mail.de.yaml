@@ -25,3 +25,24 @@ recipient.states.no_address: keine Adresse
 recipient.states.unclear: unklar
 recipient.unclear_note: Bei unklaren Mails ist nicht bekannt, ob sie angekommen sind. Der Versand wurde unterbrochen, während die Mail unterwegs war.
 mailing.recipient: Empfänger
+compose.new: Serienmail schreiben
+compose.title: Serienmail schreiben
+compose.message: Nachricht
+compose.subject: Betreff
+compose.body: Text
+compose.body_hint: 'Platzhalter werden für jedes Mitglied ersetzt: {{name}}, {{first_name}}, {{nickname}}. Fehlt der Spitzname, steht dort der Vorname.'
+compose.recipients: Empfänger
+compose.who: Wer bekommt die Mail?
+compose.who_all: Alle Mitglieder
+compose.who_selection: Auswahl nach Status und Rang
+compose.status: Status
+compose.rank: Rang
+compose.preview: Vorschau der Empfänger
+compose.count: Empfänger, jede Person bekommt die Mail genau einmal
+compose.show_all: Alle anzeigen
+compose.without_address: Diese Mitglieder der Auswahl haben keine E-Mail-Adresse und bekommen die Mail nicht
+compose.send: Senden
+compose.cancel: Abbrechen
+compose.unknown_placeholder: 'Unbekannter Platzhalter: {{ names }}'
+compose.nothing_ticked: Wähle mindestens einen Status oder Rang aus.
+compose.no_recipient: Kein Mitglied der Auswahl hat eine E-Mail-Adresse. Es gibt keinen Empfänger.

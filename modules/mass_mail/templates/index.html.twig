@@ -1,5 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'mailing.title'|trans({}, 'mass_mail') }}{% endblock %}
+{% block actions %}<twig:Core:Button href="{{ path('mass_mail_new') }}" icon="send">{{ 'compose.new'|trans({}, 'mass_mail') }}</twig:Core:Button>{% endblock %}
 {% block content %}
 <twig:Core:DataList list="mass_mail.mailings" />
 {% endblock %}
