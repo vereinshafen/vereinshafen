@@ -1,0 +1,6 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'category.title'|trans({}, 'finance') }}{% endblock %}
+{% block actions %}<twig:Core:Button href="{{ path('finance_category_new') }}" icon="plus">{{ 'category.new'|trans({}, 'finance') }}</twig:Core:Button>{% endblock %}
+{% block content %}
+<twig:Core:DataList list="finance.categories" />
+{% endblock %}
