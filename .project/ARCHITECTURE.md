@@ -426,7 +426,9 @@ a command that cron calls every minute.
     row and its values (MEM-07).
   - Slots: `members.member.detail` and `members.member.actions` (context
     `member`, a `MemberView`), `members.list.actions` (no context); form type
-    `MemberType` is open to type extensions.
+    `MemberType` is open to type extensions; its option `member_id` (null for
+    a new member) tells them which member it is for, and their fields
+    appear in a card of their own.
   - Rights: `members.read`, `members.write` (not area-scoped).
 - Depends on: core.
 
