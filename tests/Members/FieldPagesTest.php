@@ -4,6 +4,7 @@ namespace Vereinshafen\Core\Tests\Members;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Tests\Support\MembersTestCase;
 use Vereinshafen\Members\Field\Field;
 use Vereinshafen\Members\Field\FieldService;
@@ -86,6 +87,41 @@ final class FieldPagesTest extends MembersTestCase
         self::assertRouteSame('members_field_index');
         self::assertRows(['Beruf'], $page);
         self::assertSame(array_fill_keys($members, [$jobId => 'Segelmacher']), self::storedValues());
+    }
+
+    #[Test]
+    public function MEM_11_RequiredIsSet(): void
+    {
+        // Label => type, "Pflichtfeld" when created, when changed, and as stored after each.
+        $fields = [
+            'Beruf' => ['text', true, false, [true, false]],
+            'Bootslänge' => ['number', false, true, [false, true]],
+            'Bootsführerschein' => ['boolean', true, true, [false, false]],
+        ];
+        $position = 0;
+        foreach ($fields as $label => [$type, $created]) {
+            $this->save('/members/fields/new', ['label' => $label, 'type' => $type, 'position' => (string) ++$position, 'required' => $created]);
+            self::assertResponseRedirects('/members/fields');
+        }
+        $this->assertRequired(array_map(static fn(array $field): bool => $field[3][0], $fields));
+
+        foreach ($fields as $label => [, , $changed]) {
+            $this->save(sprintf('/members/fields/%d', self::stored(Field::class, ['label' => $label])->getId()), ['required' => $changed]);
+            self::assertResponseRedirects('/members/fields');
+        }
+        $this->assertRequired(array_map(static fn(array $field): bool => $field[3][1], $fields));
+    }
+
+    /** @param array<string, bool> $required label => whether the field is stored and listed as required, in the order of the list */
+    private function assertRequired(array $required): void
+    {
+        $page = $this->client->request('GET', '/members/fields');
+        self::assertRows(array_keys($required), $page);
+        $cells = $page->filter('[data-list-row] td[data-label="Pflichtfeld"]')->each(static fn(Crawler $cell): string => $cell->text());
+        self::assertSame(array_map(static fn(bool $is): string => $is ? 'Ja' : 'Nein', array_values($required)), $cells);
+        foreach ($required as $label => $is) {
+            self::assertSame($is, self::stored(Field::class, ['label' => $label])->isRequired(), $label);
+        }
     }
 
     private static function countFields(): int
