@@ -119,6 +119,10 @@ final class ModuleIntake
         } catch (ModuleFolderException $e) {
             throw new ModuleCheckFailedException($e->getMessage(), 0, $e);
         }
+        $misfit = $package->misfit();
+        if ($misfit !== null) {
+            throw new ModuleCheckFailedException($misfit);
+        }
         $description = $this->process->describe($package);
         if ($description->id !== $id) {
             throw new ModuleCheckFailedException(sprintf('The manifest names the id "%s", not "%s".', $description->id, $id));
@@ -282,8 +286,14 @@ final class ModuleIntake
                 $this->refuse($state, $rejected, $lines, $name, $entry, $package->folder, $e->getMessage());
                 continue;
             }
+            $misfit = $package->misfit();
             if ($entry !== null && $entry->reference === $reference) {
-                $state = $state->with($entry->asMissing(false)->inFolder($package->folder));
+                $entry = $entry->asMissing(false)->inFolder($package->folder);
+                if ($misfit !== null && $entry->faulty !== $misfit) {
+                    $entry = $entry->asFaulty($misfit);
+                    $lines[] = sprintf('%s: %s', $name, $misfit);
+                }
+                $state = $state->with($entry);
                 $seen[$name] = $print;
                 continue;
             }
@@ -291,7 +301,7 @@ final class ModuleIntake
                 $description = $this->process->describe($package);
             } catch (ModuleCheckFailedException $e) {
                 $seen[$name] = $print;
-                $this->refuse($state, $rejected, $lines, $name, $entry, $package->folder, $e->getMessage());
+                $this->refuse($state, $rejected, $lines, $name, $entry, $package->folder, $misfit ?? $e->getMessage());
                 continue;
             }
             $seen[$name] = $print;
@@ -315,7 +325,12 @@ final class ModuleIntake
                 }
                 $lines[] = sprintf('Module "%s" changed to version %s.', $description->id, $description->version);
             }
-            $state = $state->with($this->entryFor($description, $package, $reference, $entry));
+            $entry = $this->entryFor($description, $package, $reference, $entry);
+            if ($misfit !== null) {
+                $entry = $entry->asFaulty($misfit);
+                $lines[] = sprintf('%s: %s', $name, $misfit);
+            }
+            $state = $state->with($entry);
         }
 
         foreach ($state->modules as $entry) {
@@ -354,7 +369,6 @@ final class ModuleIntake
             $description->version,
             $reference,
             $old !== null && $old->enabled,
-            $old?->faulty,
             folder: $package->folder,
         ))->described($description);
     }

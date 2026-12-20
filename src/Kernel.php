@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Core;
 
-use Composer\InstalledVersions;
 use ReflectionClass;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -188,7 +187,6 @@ class Kernel extends BaseKernel
 
     private function cacheDirOf(ModuleState $state): string
     {
-        $root = InstalledVersions::getRootPackage();
         $modules = [];
         $packages = $this->moduleSource()->packages($state);
         foreach ($state->modules as $id => $entry) {
@@ -196,7 +194,7 @@ class Kernel extends BaseKernel
                 $modules[$id] = [$entry->package, $entry->reference, $entry->missing, ($packages[$entry->package] ?? null)?->path];
             }
         }
-        $content = static::VERSION . '|' . $root['pretty_version'] . '@' . ($root['reference'] ?? '') . '|' . json_encode($modules, JSON_THROW_ON_ERROR);
+        $content = static::VERSION . '|' . Version::CURRENT . '|' . json_encode($modules, JSON_THROW_ON_ERROR);
 
         return $this->coreCacheDir() . '-' . substr(hash('xxh128', $content), 0, 12);
     }
