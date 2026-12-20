@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The test mail may take up to 5 minutes before the page gives up
+
+- Type: decision
+- Phase: phase 13
+- What: The time limit of the request that sends the test mail is 300 instead of 90 seconds.
+- Why: Each step of the handing over may wait 30 seconds for the mail server.
+- Cost of change: low
+
 ## 2026-12-20 MASS_05 also sends an attachment chosen in the browser
 
 - Type: decision
