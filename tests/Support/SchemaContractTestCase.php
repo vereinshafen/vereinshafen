@@ -27,7 +27,7 @@ abstract class SchemaContractTestCase extends ModuleTestCase
         $migrated = $schemaManager->introspectSchema();
         $declared = (new SchemaTool($entityManager))->getSchemaFromMetadata($entityManager->getMetadataFactory()->getAllMetadata());
 
-        $own = static fn(string $name): bool => str_starts_with($name, $id . '_');
+        $own = static fn(string $name): bool => str_starts_with($name, $id . '__');
         $names = [];
         foreach ($declared->getTables() as $table) {
             $names[] = $table->getName();

@@ -82,17 +82,18 @@ a command that cron calls every minute.
 - Purpose: finds installed modules, loads the switched-on ones, keeps their
   tables in step, protects the application from a broken module.
 - Target vision: operation on shared hosting without a command line
-  (HOST-01) comes later. Until then every step a server command performs
-  (taking modules in, schema step, assets, switching, cron) stays a service the
-  command only calls, so a web entry can call it later.
+  (HOST-01) comes later. Every step a server command performs (taking
+  modules in, schema step, assets, switching, cron) is a service the
+  command only calls; the module page already calls those for modules, a
+  web entry for the others can follow.
 - Interface:
   - A module is a direct subfolder of a modules directory whose
     `composer.json` has the type `vereinshafen-module`, a `name` and
     names its manifest class in `extra.vereinshafen.module`. The
     manifest implements
     `Vereinshafen\Core\Module\ModuleInterface`:
-    - `id(): string`, `name(): string` (translation key),
-      `version(): string`, `bundle(): class-string`
+    - `id(): string`, `name(): string` and `description(): string`
+      (translation keys), `version(): string`, `bundle(): class-string`
     - `requires(): list<string>` ids of modules that must be switched on
     - `optional(): list<string>` ids of modules it uses when they are on;
       the kernel loads those first, and the bundle registers the
@@ -316,7 +317,8 @@ a command that cron calls every minute.
   - `vereinshafen:backup:create [--output=<path>]` writes one `.tar.gz`
     with `manifest.json` (format version, application version, module
     versions, database platform), the database content and the data
-    directory (files and `modules.json`).
+    directory (files, `modules.json` and the copied modules in
+    `modules/`).
     `vereinshafen:backup:restore <file>` loads it into an installation
     that is empty (tables may exist, but no administrator has been set
     up) and refuses otherwise. The database content is
@@ -342,7 +344,8 @@ a command that cron calls every minute.
     disabled, type, href), `Core:Card` (title, block footer),
     `Core:PageHeader` (title, subtitle, block actions), `Core:FormRow`
     (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
-    block content) and `Core:Badge` (color, block content); icons are read with
+    block content), `Core:Badge` (color, block content) and `Core:Date` (value, a time in
+    UTC); icons are read with
     `source('@Icons/<name>.svg')` from `assets/tabler/icons/`.
   - `MenuContributorInterface::items(): iterable<MenuItem>` with
     `MenuItem(labelKey, domain, route, icon, section, order, right)`; an
@@ -369,13 +372,13 @@ a command that cron calls every minute.
 
 - Purpose: the members of the club.
 - Interface:
-  - Tables: `members_member(id, first_name, last_name, nickname, street,
+  - Tables: `members__member(id, first_name, last_name, nickname, street,
     postal_code, city, country, email, joined_on, left_on, status_id,
-    rank_id)`, `members_status(id, name, position)`, `members_rank(id,
+    rank_id)`, `members__status(id, name, position)`, `members__rank(id,
     name, fee_kind reduced | normal, fee_interval yearly | monthly,
-    fee_cents)`, `members_field(id, key, label, type text | number | date
+    fee_cents)`, `members__field(id, key, label, type text | number | date
     | boolean | choice, options json, position, in_list)`,
-    `members_field_value(member_id, field_id, value)`.
+    `members__field_value(member_id, field_id, value)`.
   - `MemberDirectory`: `get(int $id): MemberView`, `find(MemberFilter):
     iterable<MemberView>` with `MemberFilter(statusIds, rankIds,
     includeLeft, search)`; `MemberView` carries the fixed fields, status
@@ -392,9 +395,9 @@ a command that cron calls every minute.
 
 - Purpose: one mail to all members or a selection.
 - Interface:
-  - Tables: `mass_mail_mailing(id, subject, body, filter json, state
+  - Tables: `mass_mail__mailing(id, subject, body, filter json, state
     draft | sending | done, created_at, created_by)`,
-    `mass_mail_recipient(id, mailing_id, member_id NULL, name, email,
+    `mass_mail__recipient(id, mailing_id, member_id NULL, name, email,
     state queued | sent | failed | no_address, mail_message_id NULL)`
     with a unique key on `(mailing_id, member_id)`, which makes "exactly
     once" a property of the data (MASS-02).
@@ -526,8 +529,8 @@ a command that cron calls every minute.
 
 - Purpose: how the application is delivered and checked.
 - Interface:
-  - One Docker image with the application and all modules of this
-    repository; `compose.yaml` with the services `app` (web), `cron`
+  - One Docker image with the application and the modules of this
+    repository except the example module; `compose.yaml` with the services `app` (web), `cron`
     (the same image calling `vereinshafen:cron` every minute) and `db`
     (PostgreSQL); `compose.mariadb.yaml` swaps the database. A
     third-party module gets into Docker by copying its folder into
@@ -598,9 +601,9 @@ Checked on 2026-12-19; details and how to repeat each check are in
   finish after an interruption with guarded changes, and a migration that
   touches a foreign table is refused before any SQL runs: confirmed by
   experiment on PostgreSQL 19.0 and MariaDB 12.3.
-- E4 Assets of all installed modules compile once and resolve for any set
-  of switched-on modules: confirmed in the AssetMapper source, when the
-  core registers the paths. The core also imports the route of the Live
+- E4 Assets of modules compile when the core registers their paths; it
+  registers those of the switched-on modules only and compiles again at
+  every switch: confirmed in the AssetMapper source. The core also imports the route of the Live
   Components (`/_components`).
 - E5 The database queue hands a message to one worker only and keeps it
   until handled: confirmed by experiment with two workers on both

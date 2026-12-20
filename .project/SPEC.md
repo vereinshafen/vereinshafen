@@ -70,8 +70,7 @@ touches here instead of relying on memory.
 - Symfony 7.4 documentation: https://symfony.com/doc/7.4/ ; Symfony UX:
   https://symfony.com/bundles/ux-live-component/current/ ; Tabler:
   https://docs.tabler.io/ (version 1.8).
-- Module interface: `docs/dev/` of this repository, once phase 03 has
-  written it.
+- Module interface: `docs/dev/modules.md` of this repository.
 
 ## Accounts and secrets
 

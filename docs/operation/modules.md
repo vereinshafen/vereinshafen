@@ -117,11 +117,12 @@ ihre Version nicht kann, ist nach dem Einschalten „Fehlerhaft“.
 ## Abgesicherter Modus
 
 Stürzt ein eingeschaltetes Modul den Start der Anwendung ab, setze in `.env`
-`VEREINSHAFEN_SAFE_MODE=1` und starte neu. Die Anwendung läuft dann ohne
+`VEREINSHAFEN_SAFE_MODE=1` und führe `docker compose up -d` aus (ein
+`docker compose restart` übernimmt die Einstellung nicht). Die Anwendung läuft dann ohne
 jedes Modul, die Modulseite warnt, und die Schalter ändern die Einstellung,
 die erst wirkt, wenn der Modus endet. Schalte das fehlerhafte Modul aus
 (Modulseite oder `vereinshafen:module:disable <id>`), entferne die Variable
-und starte neu.
+und führe `docker compose up -d` erneut aus.
 
 ## Was die Startprüfung findet
 

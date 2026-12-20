@@ -175,8 +175,7 @@ einen Abschnitt in dessen Seite). Dazu registriert es eine Symfony-`AbstractType
 Formulartyp des anderen Moduls und nennt das andere Modul in `requires()`:
 Eine Erweiterung läuft nur, solange das Modul läuft, das sie braucht; ist es
 ausgeschaltet, fehlerhaft oder weg, ist sie aus und wird auf der Modulseite
-„Pausiert“. `optional()` nennt Module, die vor diesem geladen werden, wenn
-sie laufen, aber nicht Bedingung sind.
+„Pausiert“.
 
 ```php
 final class ItemTypeExtension extends AbstractTypeExtension
@@ -192,6 +191,26 @@ final class ItemTypeExtension extends AbstractTypeExtension
 
 Aktion und Abschnitt kommen über Slots, die das andere Modul in seiner Seite
 aufruft (Aufruf von `slot` mit dem Namen `alpha.actions`).
+
+## Optionale Module
+
+`optional()` nennt Module, die dieses nutzt, wenn sie laufen, aber nicht
+braucht. Der Kern lädt sie dann vorher. Was ein solches Modul voraussetzt,
+registriert das Bundle nur, wenn dessen Id im Container-Parameter
+`vereinshafen.modules.enabled` steht (die Ids der laufenden Module):
+
+```php
+public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
+{
+    parent::loadExtension($config, $container, $builder);
+    if (in_array('members', $builder->getParameter('vereinshafen.modules.enabled'), true)) {
+        $container->import($this->getPath() . '/config/members.yaml');
+    }
+}
+```
+
+Nimm die Klassen dafür in `config/services.yaml` mit `exclude` aus, sonst
+werden sie immer registriert.
 
 ## Stylesheets von Modulen
 

@@ -48,8 +48,8 @@ und Doctrine DBAL für die Datenbank. Sie läuft mit PostgreSQL und MariaDB.
 Bisher gibt es:
 
 - **Umgebungsprüfung** (`Environment\EnvironmentCheck`): validiert beim
-  Start `DATABASE_URL`, `APP_SECRET`, `APP_URL`, `VEREINSHAFEN_DATA_DIR` und
-  `TRUSTED_PROXIES` und hält mit einer Meldung an, die die erste falsche
+  Start `DATABASE_URL`, `APP_SECRET`, `APP_URL`, `VEREINSHAFEN_DATA_DIR`,
+  `TRUSTED_PROXIES` und `VEREINSHAFEN_SAFE_MODE` und hält mit einer Meldung an, die die erste falsche
   Variable nennt. `EnvironmentCheck::variables()` listet sie auf.
 - **Schema-Schritt** (`Schema\MigrationRunner`): führt die ausstehenden
   Doctrine-Migrationen des Kerns aus `migrations/` und die der Module aus.
@@ -154,6 +154,7 @@ Twig-Komponenten in `templates/components/Core/`, verwendet als
 | `Core:EmptyState` | `text`, `icon`; der Block enthält die Aktion |
 | `Core:Alert` | `type` (success, info, warning, danger); der Block ist die Meldung |
 | `Core:Badge` | `color` (primary, secondary, success, warning, danger; Standard secondary); der Block ist der Text |
+| `Core:Date` | `value` (ein `DateTimeImmutable` in UTC); zeigt Datum und Uhrzeit in deutscher Zeit |
 
 ## Übersetzungen
 
@@ -265,17 +266,19 @@ in [Module bauen](./modules#menu).
 
 Jede Route verlangt eine Anmeldung, außer `/login`, `/setup` und Routen mit
 der Routen-Option `public: true`. Ein Modul setzt sie für Seiten, die für
-alle gedacht sind:
+alle gedacht sind. Der Kern setzt `/<id>` voran, die Seite des Moduls
+`events` steht also unter `/events/list`:
 
 ```php
-#[Route('/events', name: 'events_list', options: ['public' => true])]
+#[Route('/list', name: 'events_list', options: ['public' => true])]
 ```
 
 ### Rechte und Zugriffsprüfungen
 
-Ein Modul bietet Rechte an, indem es `Access\RightProviderInterface`
-implementiert; die Klasse wird per Autokonfiguration erkannt, eine
-Registrierung ist nicht nötig. Ein Recht hat einen Schlüssel
+Ein Modul nennt seine Rechte in der Methode `rights()` seines Manifests
+(siehe [Module bauen](./modules#manifest-und-bundle)); mehr ist nicht nötig.
+`Access\RightProviderInterface` ist nur für den Kern: Ein Modul, das es
+zusätzlich implementiert, meldet seine Rechte doppelt an. Ein Recht hat einen Schlüssel
 `<owner>.<name>` (Kleinbuchstaben, Ziffern und `_`, zum Beispiel
 `events.edit`), einen Übersetzungsschlüssel für seine Beschriftung und ein
 Flag `areaScoped` (Standard true). Die Beschriftung wird in der
@@ -283,13 +286,12 @@ Flag `areaScoped` (Standard true). Die Beschriftung wird in der
 braucht seine Beschriftung also in `translations/events.de.yaml`.
 
 ```php
-final class EventRights implements RightProviderInterface
+public function rights(): array
 {
-    public function rights(): iterable
-    {
-        yield new Right('events.edit', 'right.edit');
-        yield new Right('events.export', 'right.export', areaScoped: false);
-    }
+    return [
+        new Right('events.edit', 'right.edit'),
+        new Right('events.export', 'right.export', areaScoped: false),
+    ];
 }
 ```
 
