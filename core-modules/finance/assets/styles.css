@@ -1,0 +1,4 @@
+/* The amounts of the parts of a split booking are right-aligned. */
+.finance-part input[inputmode="decimal"] {
+    text-align: end;
+}

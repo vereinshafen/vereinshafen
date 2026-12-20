@@ -10,6 +10,7 @@ use Symfony\UX\LiveComponent\Test\TestLiveComponent;
 use Vereinshafen\Core\Money\Euro;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Booking\Booking;
+use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Booking\BookingPart;
 
 final class SplitTest extends FinanceTestCase
@@ -49,6 +50,12 @@ final class SplitTest extends FinanceTestCase
         $this->post($booking, $values);
         self::assertResponseRedirects('/finance/bookings/' . $booking->getId(), 303);
         self::assertSame([[$market, $posters, -17800], [$club, $paper, -6000]], self::storedParts());
+
+        // The parts of a transfer have no category, so the form offers none.
+        $transfer = self::storeBooking($account, -5000, kind: BookingKind::Transfer);
+        $this->split($transfer);
+        self::assertCount(1, $this->client->getCrawler()->filter('[name^="booking[parts]"][name$="[amount]"]'));
+        self::assertCount(0, $this->client->getCrawler()->filter('[name^="booking[parts]"][name$="[category]"]'));
     }
 
     #[Test]

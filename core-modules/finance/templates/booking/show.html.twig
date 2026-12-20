@@ -15,9 +15,13 @@
             <dt class="col-sm-4">{{ 'booking.purpose'|trans({}, 'finance') }}</dt><dd class="col-sm-8">{{ booking.purpose }}</dd>
         </dl>
     </twig:Core:Card>
+    {% if may_edit %}
+        <twig:Finance:Split :bookingId="booking.id" :form="split_form|default(null)" />
+    {% else %}
     <div class="card">
         <div class="card-header"><h2 class="card-title">{{ 'split.title'|trans({}, 'finance') }}</h2></div>
         {{ include('@Finance/booking/_parts.html.twig') }}
     </div>
+    {% endif %}
 </div>
 {% endblock %}
