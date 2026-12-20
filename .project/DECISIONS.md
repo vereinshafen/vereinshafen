@@ -31,12 +31,20 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 Creating a booking does not log its no-receipt mark
+
+- Type: decision
+- Phase: phase F3
+- What: The "created" entry of a booking's change log leaves out the field `no_receipt`; later changes of the mark are logged.
+- Why: Otherwise every new booking's log would show "Kein Beleg nötig: nein".
+- Cost of change: low
+
 ## 2026-12-21 New category parameter for no receipts is last and optional
 
 - Type: decision
 - Phase: phase F3
-- What: The new `$noReceipts` parameter of the Category constructor, `CategoryService::create` and `CategoryService::update` is last and defaults to false.
-- Why: Extends the interface without changing existing callers.
+- What: The new `$noReceipts` parameter of the Category constructor and `CategoryService::create` is last and defaults to false; in `Category::update` and `CategoryService::update` it defaults to null, which keeps the stored value.
+- Why: Extends the interface without changing existing callers; saving tax spheres must not clear the switch.
 - Cost of change: low
 
 ## 2026-12-21 Marking a transfer as needing no receipt is refused
