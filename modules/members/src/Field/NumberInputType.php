@@ -12,7 +12,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Text field for a number in German notation (1.234,5); the model value is the plain decimal with a dot ("1234.5")
- * with at most 15 digits, 6 of them after the comma. A string, never a float.
+ * with at most 15 digits before the comma and 6 after it. A string, never a float.
  *
  * @extends AbstractType<string|null>
  */
@@ -36,7 +36,7 @@ final class NumberInputType extends AbstractType
                 }
                 $whole = ltrim(str_replace('.', '', $m[2]), '0');
                 $fraction = rtrim($m[3] ?? '', '0');
-                if (strlen($whole) + strlen($fraction) > 15) {
+                if (strlen($whole) > 15) {
                     throw new TransformationFailedException(sprintf('"%s" has too many digits.', $text));
                 }
                 $plain = ($whole === '' ? '0' : $whole) . ($fraction === '' ? '' : '.' . $fraction);

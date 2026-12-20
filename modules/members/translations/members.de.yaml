@@ -98,6 +98,8 @@ member.street: Straße und Hausnummer
 member.postal_code: Postleitzahl
 member.city: Ort
 member.country: Land
-member.error.number: Gib eine Zahl ein, zum Beispiel 12,5 (höchstens 15 Stellen, davon 6 nach dem Komma).
+member.error.number: Gib eine Zahl ein, zum Beispiel 12,5 (höchstens 15 Stellen vor und 6 nach dem Komma).
 member.error.email: Gib eine gültige E-Mail-Adresse ein, zum Beispiel name@example.org.
 member.error.left_before_joined: Der Austritt darf nicht vor dem Eintritt liegen.
+member.left_on_help: Leer lassen, solange die Mitgliedschaft besteht.
+member.date_placeholder: TT.MM.JJJJ

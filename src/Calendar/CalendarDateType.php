@@ -46,8 +46,9 @@ final class CalendarDateType extends AbstractType
             'html5' => false,
             'format' => 'dd.MM.yyyy',
             'input' => 'datetime_immutable',
-            'model_timezone' => 'UTC',
-            'view_timezone' => 'UTC',
+            // A calendar date is midnight in PHP's own zone, as Doctrine and the field types read it.
+            'model_timezone' => date_default_timezone_get(),
+            'view_timezone' => date_default_timezone_get(),
             'invalid_message' => $this->translator->trans('date.invalid', [], 'core'),
         ]);
     }
