@@ -1,0 +1,3 @@
+module.name: Importformat
+module.description: Testmodul mit einem eigenen Dateiformat für den Import.
+format.lines: Zeilenformat

@@ -11,6 +11,8 @@ export interface NewAccount {
   area: string;
   openingBalance: string;
   openingDate: string;
+  /** The kind of account, `bank` when left out. */
+  kind?: 'bank' | 'paypal' | 'cash';
 }
 
 /** What a test enters for a new expense; the account by its name. */
@@ -45,7 +47,7 @@ export async function createArea(page: Page, name: string): Promise<void> {
 export async function createAccount(page: Page, account: NewAccount): Promise<void> {
   await page.goto('/finance/accounts/new', { timeout: STEP_TIMEOUT });
   await page.locator('[name="name"]').fill(account.name, { timeout: STEP_TIMEOUT });
-  await page.locator('select[name="kind"]').selectOption('bank', { timeout: STEP_TIMEOUT });
+  await page.locator('select[name="kind"]').selectOption(account.kind ?? 'bank', { timeout: STEP_TIMEOUT });
   await page.locator('select[name="area"]').selectOption({ label: account.area }, { timeout: STEP_TIMEOUT });
   await page.locator('[name="opening_balance"]').fill(account.openingBalance, { timeout: STEP_TIMEOUT });
   await page.locator('[name="opening_date"]').fill(account.openingDate, { timeout: STEP_TIMEOUT });

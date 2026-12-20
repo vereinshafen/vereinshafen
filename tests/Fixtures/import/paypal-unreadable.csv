@@ -1,0 +1,7 @@
+"Date","Time","TimeZone","Name","Type","Status","Currency","Gross","Fee","Net","From Email Address","To Email Address","Transaction ID","Balance","Subject","Balance Impact"
+"02/01/2026","09:00:00","GMT+01:00","Anna Beispiel","Donation Payment","Completed","EUR","20.00","-0.60","19.40","anna@example.org","kasse@example.org","5EF67890GH1234567","119.40","Spende","Credit"
+"02/02/2026","09:00:00","GMT+01:00","John Example","Donation Payment","Completed","USD","10.00","-0.50","9.50","john@example.org","kasse@example.org","6FG78901HI2345678","9.50","Donation","Credit"
+"02/03/2026","09:00:00","GMT+01:00","Anna Beispiel","General Authorization","Completed","EUR","-5.00","0.00","-5.00","kasse@example.org","anna@example.org","7GH89012IJ3456789","119.40","","Memo"
+"02/04/2026","09:00:00","GMT+01:00","Anna Beispiel","Payment Hold","Completed","EUR","-7.00","0.00","-7.00","kasse@example.org","anna@example.org","8HI90123JK4567890","119.40","","Hold"
+"02/05/2026","09:00:00","GMT+01:00","Anna Beispiel","Donation Payment"
+"02/06/2026","10:00:00","GMT+01:00","Muster Shop","Express Checkout Payment","Completed","EUR","-15.00","0.00","-15.00","kasse@example.org","shop@example.org","9IJ01234KL5678901","104.40","Plakate","Debit"

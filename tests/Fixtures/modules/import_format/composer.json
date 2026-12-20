@@ -1,0 +1,16 @@
+{
+    "name": "fixture/import-format",
+    "type": "vereinshafen-module",
+    "version": "1.0.0",
+    "autoload": {
+        "psr-4": {
+            "Vereinshafen\\Fixture\\ImportFormat\\": "src/"
+        }
+    },
+    "extra": {
+        "vereinshafen": {
+            "module": "Vereinshafen\\Fixture\\ImportFormat\\ImportFormatModule",
+            "requires-core": "*"
+        }
+    }
+}

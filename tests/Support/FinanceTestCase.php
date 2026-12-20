@@ -22,10 +22,15 @@ use Vereinshafen\Finance\Booking\BookingRefusedException;
 use Vereinshafen\Finance\Category\Category;
 use Vereinshafen\Finance\Category\CategoryKind;
 use Vereinshafen\Finance\Category\TaxSphere;
+use Vereinshafen\Finance\Import\ImportRefusal;
+use Vereinshafen\Finance\Import\ImportRefusedException;
+use Vereinshafen\Finance\Intake\IncomingBooking;
+use Vereinshafen\Finance\Intake\IncomingPart;
 use Vereinshafen\Finance\Intake\Intake;
 use Vereinshafen\Finance\Log\LogEntry;
 use Vereinshafen\Finance\Receipt\Receipt;
 use Vereinshafen\Finance\Year\ClosedYear;
+use ZipArchive;
 
 /**
  * Base of the tests of the module "finance", which runs alone; the starter
@@ -50,10 +55,18 @@ abstract class FinanceTestCase extends MembersTestCase
         return $area ?? AccessFixture::area(self::getContainer(), $name);
     }
 
-    /** @param Area|null $area null: "Verein" */
-    protected static function storeAccount(string $name = 'Girokonto', ?Area $area = null, AccountKind $kind = AccountKind::Bank, int $openingCents = 0, string $openedOn = self::OPENED): Account
+    /**
+     * @param Area|null   $area       null: "Verein"
+     * @param string|null $identifier the IBAN or PayPal address as it is written, null: none
+     */
+    protected static function storeAccount(string $name = 'Girokonto', ?Area $area = null, AccountKind $kind = AccountKind::Bank, int $openingCents = 0, string $openedOn = self::OPENED, ?string $identifier = null): Account
     {
-        return self::store(new Account($name, $kind, self::current($area ?? self::area()), $openingCents, new DateTimeImmutable($openedOn)));
+        $account = new Account($name, $kind, self::current($area ?? self::area()), $openingCents, new DateTimeImmutable($openedOn));
+        if ($identifier !== null) {
+            $account->setIdentifier($identifier);
+        }
+
+        return self::store($account);
     }
 
     /** The name must not be one of the starter list; the position puts it behind that list. */
@@ -106,6 +119,91 @@ abstract class FinanceTestCase extends MembersTestCase
             $closingCents,
             $closingOn === null ? null : new DateTimeImmutable($closingOn)
         ));
+    }
+
+    /**
+     * A booking as an import source delivers it.
+     *
+     * @param list<IncomingPart> $parts empty: one part with the full amount
+     */
+    protected static function incoming(string $externalId, int $cents = 4800, string $bookedOn = '2026-03-02', array $parts = [], string $counterparty = 'Erika Musterfrau', string $purpose = 'Mitgliedsbeitrag'): IncomingBooking
+    {
+        return new IncomingBooking($externalId, new DateTimeImmutable($bookedOn), null, $cents, $counterparty, '', $purpose, $parts);
+    }
+
+    /** A booking imported into the account with this external id, with one part in the area of the account; without $intake in an intake of its own. */
+    protected static function storeImportedBooking(Account $account, string $externalId, int $cents = 4800, string $bookedOn = '2026-03-02', ?Intake $intake = null): Booking
+    {
+        $account = self::current($account);
+        $intake ??= self::storeIntake($account);
+        $booking = Booking::imported($account, self::incoming($externalId, $cents, $bookedOn), $intake);
+        $entityManager = self::service(EntityManagerInterface::class);
+        $entityManager->persist($booking);
+        $part = new BookingPart($booking, $account->getArea(), null, $cents);
+        $entityManager->persist($part);
+        $booking->replaceParts([$part]);
+
+        return self::store($booking);
+    }
+
+    /** The path of a file of tests/Fixtures/import/. */
+    protected static function importFixture(string $file): string
+    {
+        return dirname(__DIR__) . '/Fixtures/import/' . $file;
+    }
+
+    /**
+     * The content of a file of tests/Fixtures/import/, with these texts replaced,
+     * e.g. ['DE89370400440532013000' => 'DE02120300000000202051'] for another account.
+     *
+     * @param array<string, string> $replacements
+     */
+    protected static function importFixtureContent(string $file, array $replacements = []): string
+    {
+        return strtr((string) file_get_contents(self::importFixture($file)), $replacements);
+    }
+
+    /** A file with this content in the data directory of the test; returns its path. */
+    protected static function importFile(string $content): string
+    {
+        $path = self::dataDir() . '/import-' . bin2hex(random_bytes(6));
+        file_put_contents($path, $content);
+
+        return $path;
+    }
+
+    /**
+     * A ZIP in the data directory of the test with these entries in this order; returns its path.
+     *
+     * @param array<string, string> $entries name => content
+     */
+    protected static function zipOf(array $entries): string
+    {
+        $path = self::dataDir() . '/import-' . bin2hex(random_bytes(6)) . '.zip';
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open($path, ZipArchive::CREATE | ZipArchive::EXCL));
+        foreach ($entries as $name => $content) {
+            self::assertTrue($zip->addFromString($name, $content));
+        }
+        self::assertTrue($zip->close());
+
+        return $path;
+    }
+
+    /**
+     * Makes the call and returns why the import was refused, null when it was not.
+     *
+     * @param callable(): mixed $call
+     */
+    protected static function importRefusalOf(callable $call): ?ImportRefusal
+    {
+        try {
+            $call();
+        } catch (ImportRefusedException $exception) {
+            return $exception->refusal;
+        }
+
+        return null;
     }
 
     /** The smallest file of this format that is recognised by its content: "pdf", "jpg", "png", "webp", "heic" or "heif". */
