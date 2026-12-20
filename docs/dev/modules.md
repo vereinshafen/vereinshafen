@@ -419,14 +419,61 @@ $id = $this->mails->send(new MailAddress('anna@example.org'), 'Betreff', 'Text')
 `sendTemplate` braucht für jeden deklarierten Platzhalter einen Wert; der Wert
 wird unverändert eingesetzt. Die optionale `reference` ist eine freie
 Zeichenfolge, mit der das Modul seine Mail wiederfindet. `retry($id)` und
-`retryFailed()` reihen fehlgeschlagene Mails neu ein. Der Dienst schreibt in
+`retryFailed()` reihen fehlgeschlagene Mails neu ein; `retry` beginnt wieder
+mit drei Versuchen, `retryFailed` lässt unklare Mails aus. Der Dienst schreibt in
 einer eigenen Transaktion und flusht nichts vom Aufrufer.
+
+Beide Methoden nehmen als letzten Parameter `attachments`, eine Liste von Ids
+aus `FileStorage` (siehe „Dateien speichern“). Die Mail verweist nur auf die
+Dateien; beim Senden liest der Kern sie. Fehlt eine, ist die Mail
+fehlgeschlagen, mit dem Grund. `cancel($ids)` löscht die wartenden Mails unter
+den Ids und beendet die automatischen Versuche der Mails, die gerade gesendet
+werden; es liefert die Zahl der gelöschten Mails. Eine Mail, die in diesem
+Augenblick unterwegs ist, kann noch ankommen. `forget($ids)` löscht dagegen
+Mails in jedem Stand.
+
+Der gespeicherte Stand einer Mail ist `queued`, `sending`, `sent` oder
+`failed`. Hat der Server den Empfang nicht eindeutig bestätigt, bleibt die Mail
+in `sending` und wird nach 10 Minuten als unklar angezeigt; ein Modul, das
+eigene Stände pflegt, speichert dafür `unclear` (so macht es das Serienmail-Modul
+in `RecipientState`), denn die Mail im Postausgang kann verfallen. Konnte der
+Server nicht erreicht werden, setzt der Kern die Mail nach etwa 5 und etwa 30
+Minuten wieder auf `queued`; `MailStateChanged` kommt dabei nicht.
 
 Wechselt eine Mail ihren Status (erneut eingereiht, gesendet, fehlgeschlagen),
 löst der Kern das Ereignis `Mail\MailStateChanged` aus (`id`, `reference`,
 `state`). Ein Listener, der eine Ausnahme wirft, wird protokolliert und ändert
 nichts. Setze in einer Mail keine Links auf die Assets eines Moduls; ein
 ausgeschaltetes Modul liefert sie nicht mehr aus.
+
+## Dateien speichern
+
+Ein Modul, das Dateien von Benutzern aufbewahrt, nutzt `File\FileStorage`
+(öffentlicher Dienst). Der Dienst legt die Datei unter
+`<Datenverzeichnis>/files/<Modul-Id>/` mit zufälligem Namen ab und merkt sich
+eine Zeile in `core__file` mit Namen, Typ (aus dem Inhalt erkannt), Größe und
+Prüfsumme:
+
+```php
+$file = $this->files->store('events', $uploadedFile);   // UploadedFile oder Pfad einer Datei
+$id = $file->getId();
+$stream = $this->files->open($id);                       // der Aufrufer schließt ihn
+$this->files->delete($id);                               // nach dem Commit, nicht in einer Transaktion
+```
+
+Der Besitzer ist die Modul-Id (Kleinbuchstaben, Ziffern, Unterstriche). Der
+Name wird bereinigt gespeichert: ohne Pfad, ohne Steuerzeichen, höchstens 255
+Zeichen. `get($id)` und `open($id)` werfen `FileUnavailableException`, wenn es
+die Datei nicht gibt, ihr Inhalt fehlt oder ihre Größe nicht mehr stimmt.
+`delete($id)` entfernt zuerst die Zeile, dann den Inhalt; vorher löschst du
+deine Verweise und committest, sonst wirft es eine `LogicException`.
+
+Der Dienst liefert keine Datei aus. Das tut der Besitzer nach seiner eigenen
+Rechteprüfung, mit `File\FileDownload::response($id)`: eine
+`StreamedResponse`, immer als Anhang (`Content-Disposition: attachment`, mit
+`nosniff`), nie im Browser angezeigt. Fremdschlüssel auf `core__file` legt das
+Modul selbst an; Beispiele sind `core__mail_attachment` und
+`mass_mail__attachment`.
 
 ## Nachrichten im Hintergrund
 

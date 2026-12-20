@@ -184,9 +184,16 @@ Unter „System“ öffnet „Mail“ die Liste aller Mails, die Vereinshafen
 verschickt hat oder noch verschicken wird, die neueste zuerst (nur für die
 Administration). Jede Zeile zeigt Empfänger, Betreff, Status und Zeitpunkt;
 ein Klick öffnet die Mail mit ihrem Text. Der Status ist „wartet“, „wird
-gesendet“, „gesendet“ oder „fehlgeschlagen“. Mails werden nicht automatisch
-gelöscht. Gesendet werden sie mit dem nächsten Durchlauf der Hintergrundarbeit,
-also meist innerhalb einer Minute.
+gesendet“, „gesendet“, „fehlgeschlagen“ oder „unklar“. Gesendet werden sie mit dem
+nächsten Durchlauf der Hintergrundarbeit, also meist innerhalb einer Minute.
+Die Seite einer Mail zeigt auch die Namen ihrer Anhänge (zum Herunterladen
+siehe „Serienmail“) sowie bei einer wartenden Mail den letzten Grund und die
+Zahl der Versuche.
+
+Gesendete Mails löscht Vereinshafen nach der Zahl von Tagen, die du unter
+„Mail-Einstellungen“ bei „Gesendete Mails aufbewahren (Tage)“ einträgst
+(ohne Eintrag 90), ebenso fehlgeschlagene und unklare Mails. Wartende Mails
+bleiben. Ein leeres Feld oder 0 löscht nichts.
 
 ### Mail-Einstellungen
 
@@ -201,9 +208,29 @@ Betriebshandbuch), gib es neu ein.
 Darunter sendest du mit „Testmail senden“ eine Mail an eine Adresse
 (vorbelegt mit der der Administration). Sie geht sofort hinaus, und die Seite
 sagt, ob sie gesendet wurde oder warum nicht. Fehlen die Einstellungen,
-bleibt die Testmail aus.
+bleibt die Testmail aus, ebenso wenn das Limit (siehe unten) erreicht ist.
+Die Seite sagt sofort, ob die Testmail gesendet wurde; weitere Versuche gibt
+es nicht. Antwortet der Server gar nicht, kann das etwa eine Minute dauern.
 
-### Fehlgeschlagene Mails
+Mit „Zertifikat des Servers prüfen“ prüft Vereinshafen, ob der Server der
+richtige ist. Schaltest du es aus (nötig bei einem selbstsignierten Zertifikat),
+prüft niemand das; der Schalter wirkt nur bei einer Verschlüsselung.
+
+Unter „Höchstens so viele Mails“ und „pro Zeitraum“ (Minute, Stunde, Tag)
+begrenzt du die Zahl der Mails, die hinausgehen. Lass das Feld leer, wenn
+nichts begrenzt sein soll. Eine Stunde sind 60 Minuten ab der ersten Mail,
+die in ihr gesendet wurde. Ist das Limit erreicht, bleiben die übrigen Mails
+„wartet“ und gehen im nächsten Zeitraum hinaus; große Serienmails können
+einzelne Mails warten lassen.
+
+### Versuche und fehlgeschlagene Mails
+
+Erreicht Vereinshafen den Mail-Server nicht, versucht es die Mail dreimal:
+etwa 5 Minuten nach dem ersten und etwa 30 Minuten nach dem zweiten Versuch.
+Bis dahin steht sie als „wartet“ in der Liste. Bei falschem Benutzernamen
+oder Passwort ist sie sofort „fehlgeschlagen“. Wenn du eine Mail von Hand
+erneut sendest, hat sie wieder drei Versuche.
+
 
 Gibt es fehlgeschlagene Mails, zeigt die Liste oben einen Hinweis, der zur
 Liste „Fehlgeschlagene Mails“ führt. Dort steht der Grund, meist die Meldung
@@ -211,9 +238,10 @@ des Mail-Servers auf Englisch. Beheben kannst du die Ursache in den
 Einstellungen; danach sendet „Erneut senden“ eine Mail noch einmal und „Alle
 erneut senden“ alle auf einmal. Beides geht mit dem nächsten Durchlauf hinaus.
 
-War der Versand unterbrochen, steht eine Mail nach 10 Minuten als „unklar“
-in der Liste, mit dem Hinweis, dass sie möglicherweise angekommen ist. Sie
-wird nur auf Wunsch und einzeln erneut gesendet.
+Hat der Server eine Mail nicht eindeutig angenommen oder abgelehnt, oder war
+der Versand unterbrochen, steht sie nach 10 Minuten als „unklar“ in der Liste,
+mit dem Hinweis, dass sie möglicherweise angekommen ist. Sie wird nur auf
+Wunsch und einzeln erneut gesendet; „Alle erneut senden“ lässt sie aus.
 
 ### Vorlagen
 
@@ -257,8 +285,22 @@ Haben zwei Mitglieder dieselbe Adresse, bekommt jedes seine eigene, persönlich
 angesprochene Mail. Wer beim Senden dazugehört, wird erst dann bestimmt; eine
 Änderung nach der Vorschau zählt also.
 
-Die Mail ist reiner Text ohne Anhänge und kommt vom Absender aus den
-Mail-Einstellungen.
+Die Mail ist Text und kommt vom Absender aus den Mail-Einstellungen.
+
+### Anhänge
+
+Unter „Anhänge“ wählst du mit „Dateien auswählen“ bis zu 10 Dateien beliebigen
+Typs, zusammen höchstens 10 MB. Das Formular nennt auch die Grenze je Datei,
+falls der Server eine kleinere hat. Eine leere Datei, eine zu große Datei
+oder eine elfte Datei wird mit einer Meldung abgelehnt. Eine Datei wird
+hochgeladen, sobald du sie wählst; dabei speichert Vereinshafen die Serienmail
+als Entwurf. Mit „Entfernen“ nimmst du eine Datei wieder weg, solange die
+Serienmail nicht gesendet ist. Fehlt eine Datei beim Senden auf dem Server,
+steht die Mail als „fehlgeschlagen“ mit diesem Grund da.
+
+Wer Serienmails senden darf, kann die Anhänge im Entwurf und in der
+versendeten Serienmail herunterladen. Unter „System > Mail“ stehen nur ihre
+Namen.
 
 ### Platzhalter
 
@@ -275,7 +317,29 @@ senden?“ mit Betreff und Zahl der Empfänger. „Jetzt senden“ ist nicht
 rückgängig zu machen. „Abbrechen“ lässt den Entwurf in der Liste; ein Klick darauf setzt ihn
 fort, und „Entwurf löschen“ auf dieser Seite löscht ihn. Doppelte Klicks senden nur
 einmal. Gesendet wird mit dem nächsten Durchlauf der Hintergrundarbeit, meist
-innerhalb einer Minute; danach lässt sich der Versand nicht anhalten.
+innerhalb einer Minute. Ein Entwurf ohne Betreff steht in der Liste als
+„(ohne Betreff)“.
+
+### Anhalten und löschen
+
+Solange eine Serienmail „Wird versendet“ zeigt, hält „Versand stoppen“ sie
+nach einer Rückfrage an. Eine Mail, die gerade unterwegs ist, kann noch
+ankommen; alle anderen stehen als „nicht gesendet“ da und verschwinden aus
+„System > Mail“. Die Serienmail zeigt „Gestoppt“ und lässt sich nicht
+fortsetzen; wer die übrigen erreichen will, schreibt eine neue. Auch Mails,
+die auf einen neuen Versuch warten, gehen nicht mehr hinaus.
+
+Ist der Versand zu Ende oder gestoppt, löscht „Serienmail löschen“ sie nach
+einer Rückfrage mit ihren Empfängern, Anhängen und Mails endgültig. Stoppen
+und Löschen braucht das Recht „Serienmails senden“.
+
+### Aufbewahrung
+
+Die Administration öffnet in der Liste der Serienmails „Einstellungen“ und
+trägt bei „Serienmails aufbewahren (Tage)“ ein, wie lange versendete und
+gestoppte Serienmails nach dem Ende des Versands bleiben. Danach löscht sie der
+nächste tägliche Lauf. Entwürfe löscht er nie; ein leeres Feld oder 0 löscht
+nichts.
 
 ### Stand des Versands
 
@@ -288,8 +352,9 @@ Empfänger mit Name, Adresse und Stand:
   „System > Mail > Fehlgeschlagene Mails“. Dorthin kommt nur der
   Administrator; ihm zeigt die Seite einen Link.
 - „keine Adresse“: das Mitglied hatte keine E-Mail-Adresse.
-- „unklar“: der Versand war unterbrochen, während die Mail unterwegs war; sie
-  ist möglicherweise angekommen.
+- „unklar“: der Versand war unterbrochen, während die Mail unterwegs war;
+  sie ist möglicherweise angekommen.
+- „nicht gesendet“: die Serienmail wurde gestoppt, bevor die Mail hinausging.
 
 Die Anzeige hinkt um etwa eine Minute nach; lade die Seite neu. Nach 10
 Minuten gilt auch eine unterbrochene Mail als „unklar“, und die Serienmail
@@ -300,10 +365,11 @@ wieder auf „wartet“ und zeigt danach das neue Ergebnis, die Serienmail bleib
 
 ### Grenzen
 
-Nichts bremst den Versand. Begrenzt dein Mail-Anbieter die Mails pro Stunde,
-lehnt er die übrigen ab, und sie stehen als „fehlgeschlagen“ da. Ein
-Durchlauf der Hintergrundarbeit sendet etwa 850 Mails; der Rest folgt im
-nächsten.
+Begrenzt du die Mails in den Mail-Einstellungen (siehe „Mail-Einstellungen“),
+gehen sie im Takt des Limits hinaus; die übrigen stehen als „wartet“ da. Ohne
+Limit begrenzt höchstens dein Mail-Anbieter die Mails; was er ablehnt, steht
+als „fehlgeschlagen“ da. Ein Durchlauf der Hintergrundarbeit sendet etwa 850
+Mails; der Rest folgt im nächsten.
 
 ### Gelöschte Mitglieder
 

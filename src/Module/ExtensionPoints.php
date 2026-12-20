@@ -20,6 +20,7 @@ final class ExtensionPoints
             'module-styles' => 'Stylesheets von Modulen',
             'mail-templates' => 'Mail-Vorlagen',
             'mail-sending' => 'Mail senden',
+            'file-storage' => 'Dateien speichern',
             'messages' => 'Nachrichten im Hintergrund',
             'scheduled-tasks' => 'Geplante Aufgaben',
         ];

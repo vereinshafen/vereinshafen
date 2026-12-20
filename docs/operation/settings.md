@@ -34,5 +34,50 @@ mit einem Schlüssel aus `APP_SECRET`.
 
 Ändert sich `APP_SECRET`, ist das gespeicherte Passwort unlesbar. Mails
 bleiben dann als fehlgeschlagen in der Liste, mit dem Grund; gib das Passwort
-unter „Mail-Einstellungen“ neu ein und sende die Mails erneut. Ein Server mit
-selbstsigniertem Zertifikat funktioniert nur ohne Verschlüsselung.
+unter „Mail-Einstellungen“ neu ein und sende die Mails erneut.
+
+### Zertifikat, Limit und Aufbewahrung
+
+- **Zertifikat des Servers prüfen** ist standardmäßig an. Für einen Server
+  mit selbstsigniertem Zertifikat schaltest du die Prüfung aus; dann prüft
+  niemand, ob der Server der richtige ist. Der Schalter wirkt nur mit
+  Verschlüsselung (STARTTLS oder TLS).
+- **Höchstens so viele Mails pro Minute, Stunde oder Tag** begrenzt, wie
+  viele Mails hinausgehen. Ein leeres Feld heißt: kein Limit (Standard). Ein
+  Zeitraum beginnt mit der ersten Mail, die in ihm gesendet wird; eine Stunde
+  sind also 60 Minuten ab dieser Mail, nicht die volle Stunde. Ist das Limit
+  erreicht, bleiben Mails „wartend“ und gehen im nächsten Zeitraum hinaus; die
+  Testmail wird dann nicht gesendet, und die Seite sagt es. Mails, die schon
+  warten, gehen erst hinaus, wenn der Zeitraum zum Zeitpunkt der Änderung
+  vorbei ist.
+- **Gesendete Mails aufbewahren (Tage)**: Ältere Mails löscht der tägliche Lauf
+  aus der Liste unter „System > Mail“, ebenso fehlgeschlagene und unklare.
+  Wartende Mails bleiben. Ohne gespeicherte Einstellung gilt 90; ein leeres
+  Feld oder 0 löscht nichts.
+- **Serienmails aufbewahren (Tage)** steht in den Einstellungen unter
+  „Serienmail“ (nur für die Administration). Versendete und gestoppte
+  Serienmails werden so viele Tage nach dem Ende des Versands gelöscht;
+  Entwürfe nie. Ein leeres Feld oder 0 löscht nichts (Standard).
+
+Kann der Mail-Server nicht erreicht werden, versucht Vereinshafen die Mail
+höchstens dreimal: etwa 5 Minuten nach dem ersten und etwa 30 Minuten nach
+dem zweiten Versuch. Bis dahin steht die Mail als „wartet“ in der Liste, mit
+dem letzten Grund und der Zahl der Versuche. Bei falschem Benutzernamen oder
+Passwort ist sie sofort „fehlgeschlagen“. Vereinshafen wartet bis zu 30
+Sekunden auf den Server; antwortet er gar nicht, kann die Testmail etwa eine
+Minute brauchen, bis die Seite es sagt.
+
+## Dateianhänge und Upload-Grenzen
+
+Serienmails können Anhänge tragen (bis zu 10 Dateien, zusammen 10 MB).
+Vereinshafen speichert sie im Datenverzeichnis unter `files/`, getrennt nach
+Modul, mit zufälligen Dateinamen; sie liegen nie im Web-Verzeichnis. Nimm
+`files/` in jede Sicherung des Datenverzeichnisses auf. Vereinshafen löscht
+eine Datei, wenn ihr Anhang entfernt oder die Serienmail gelöscht wird.
+
+Das Docker-Image bringt die nötigen PHP-Grenzen mit (`docker/php.ini`):
+`upload_max_filesize = 25M`, `post_max_size = 30M` und `max_input_time = 300`.
+Ohne Docker setzt du dieselben Werte in der `php.ini` des Servers; eine
+kleinere Grenze je Datei zeigt das Formular der Serienmail an. Steht ein
+Reverse-Proxy vor der Anwendung, muss er Anfragen bis 30 MB durchlassen,
+bei nginx zum Beispiel `client_max_body_size 30m;`.
