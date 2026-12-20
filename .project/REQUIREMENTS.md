@@ -200,10 +200,10 @@ until a milestone takes it in.
 | MOD-10 | 03 | x |
 | MOD-11 | 03 | x |
 | MOD-12 | 03 | x |
-| MAIL-01 | 04 | |
-| MAIL-02 | 04 | |
-| MAIL-03 | 04 | |
-| OPS-07 | 04 | |
+| MAIL-01 | 04 | x |
+| MAIL-02 | 04 | x |
+| MAIL-03 | 04 | x |
+| OPS-07 | 04 | x |
 | MEM-01 | 05 | |
 | MEM-02 | 05 | |
 | MEM-03 | 05 | |

@@ -12,12 +12,7 @@
 - [x] 02 Core (AUTH-02, AUTH-04, OPS-04, ROLE-01, ROLE-02, ROLE-03, ROLE-04, ROLE-05, UI-03)
 - [x] F1 Feedback fixes
 - [x] 03 Module system and example module (MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-06, MOD-08, MOD-09, MOD-10, MOD-11, MOD-12)
-- [ ] 04 Mail and background work. Requirements: MAIL-01, MAIL-02, MAIL-03, OPS-07.
-      Depends on: 03.
-      Success criteria:
-      1. A test mail arrives after entering the SMTP settings.
-      2. A template is edited and used by the next mail.
-      3. A failed mail is listed and can be sent again.
+- [x] 04 Mail and background work (MAIL-01, MAIL-02, MAIL-03, OPS-07)
 - [ ] 05 Members. Requirements: MEM-01, MEM-02, MEM-03, MEM-04, MEM-05, MEM-06, MEM-07, MEM-08. Depends on: 03.
       Success criteria:
       1. Members are created with status, rank and custom fields.
