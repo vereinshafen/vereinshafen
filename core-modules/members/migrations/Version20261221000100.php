@@ -57,6 +57,7 @@ final class Version20261221000100 extends AbstractOwnedMigration
             $this->ensureColumn($table, 'member_id', Types::INTEGER);
             $this->ensureColumn($table, 'field_id', Types::INTEGER);
             $this->ensureColumn($table, 'value', Types::TEXT);
+            $this->ensureColumn($table, 'number_value', Types::DECIMAL, ['precision' => 21, 'scale' => 6, 'notnull' => false]);
             if (!$table->getPrimaryKey()) {
                 $table->setPrimaryKey(['member_id', 'field_id']);
             }

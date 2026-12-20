@@ -22,7 +22,10 @@ final class FieldValue
         private Field $field,
         #[ORM\Column(type: 'text')]
         private string $value,
+        #[ORM\Column(name: 'number_value', type: 'decimal', precision: 21, scale: 6, nullable: true)]
+        private ?string $numberValue = null,
     ) {
+        $this->numberValue = self::numberOf($field, $value);
     }
 
     public function getMember(): Member
@@ -43,5 +46,12 @@ final class FieldValue
     public function changeTo(string $value): void
     {
         $this->value = $value;
+        $this->numberValue = self::numberOf($this->field, $value);
+    }
+
+    /** The sort key of a number field; the database rounds to six decimals. */
+    private static function numberOf(Field $field, string $value): ?string
+    {
+        return $field->getType() === FieldType::Number ? $value : null;
     }
 }
