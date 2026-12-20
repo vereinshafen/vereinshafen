@@ -31,6 +31,22 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Placeholders of a mass mail are written exactly
+
+- Type: decision
+- Phase: phase 06
+- What: `{{name}}`, `{{first_name}}` and `{{nickname}}` count only in exactly this spelling, without blanks or capitals; anything else between the braces is refused as unknown.
+- Why: One spelling is easy to check, and the form names the wrong one before anything is sent.
+- Cost of change: low
+
+## 2026-12-20 Deleting a draft that was just sent does nothing
+
+- Type: decision
+- Phase: phase 06
+- What: If somebody deletes a draft that another person has sent in the meantime, the mass mail stays and the list opens without a message.
+- Why: A sent mass mail cannot be deleted, and the list shows what happened.
+- Cost of change: low
+
 ## 2026-12-20 The member directory also names statuses and ranks
 
 - Type: decision

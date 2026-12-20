@@ -446,7 +446,8 @@ a command that cron calls every minute.
   - Sends through `MailService::send` with the reference
     `mass_mail:<recipient id>` and follows `MailStateChanged`. On
     `MemberDeleted` the recipient rows of that member lose name and
-    address.
+    address. The scheduled task `mass_mail.align` catches up every minute
+    on both (the module was off, a mail is stuck).
   - Right: `mass_mail.send`.
 - Depends on: core, members.
 
