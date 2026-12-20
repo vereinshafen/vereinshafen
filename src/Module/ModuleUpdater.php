@@ -8,7 +8,8 @@ use Vereinshafen\Core\Kernel;
 
 /**
  * The module part of the update: takes in the module folders, marks missing ones, migrates every module,
- * and checks the set that is switched on. A module that fails is marked faulty and the update goes on.
+ * and checks the set that is switched on. A module that fails is marked faulty and the update goes on;
+ * a core module that fails stops the update.
  */
 final class ModuleUpdater
 {
@@ -22,7 +23,7 @@ final class ModuleUpdater
     ) {
     }
 
-    /** @return list<string> lines for the console */
+    /** @return list<string> lines for the console; a broken core module throws CoreModuleBrokenException and nothing is written */
     public function update(): array
     {
         return $this->stateFile->exclusive(fn(): array => $this->run());
@@ -36,8 +37,9 @@ final class ModuleUpdater
         // Nothing goes live before the set is checked and its cache directory is built (E22).
         (new Filesystem())->mkdir($this->kernel->dataDir() . '/modules');
         $state = $this->intake->takeAll($before, $lines);
-        $state = $this->migrate($state, $lines);
-        $state = $this->check($state, $lines);
+        $core = $this->coreIds($state);
+        $state = $this->migrate($state, $core, $lines);
+        $state = $this->check($state, $core, $lines);
         $this->stateFile->write($state);
 
         $this->cache->retire($this->kernel->cacheDirFor($before));
@@ -46,18 +48,44 @@ final class ModuleUpdater
         return $lines;
     }
 
-    /** @param list<string> $lines */
-    private function migrate(ModuleState $state, array &$lines): ModuleState
+    /** @return list<string> ids of the core modules, which the kernel switches on */
+    private function coreIds(ModuleState $state): array
+    {
+        $ids = [];
+        foreach ($this->kernel->moduleSource()->packages($state) as $package) {
+            if ($package->delivered) {
+                foreach ($state->modules as $id => $entry) {
+                    if ($entry->package === $package->package) {
+                        $ids[] = $id;
+                    }
+                }
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param list<string> $core
+     * @param list<string> $lines
+     */
+    private function migrate(ModuleState $state, array $core, array &$lines): ModuleState
     {
         // The migrations run with no module loaded: they do not depend on one.
         $bare = new ModuleState(array_map(static fn(ModuleEntry $entry): ModuleEntry => $entry->switched(false), $state->modules));
-        foreach ($state->modules as $id => $entry) {
+        // Core modules first: one that fails stops the update.
+        $ids = [...$core, ...array_diff(array_keys($state->modules), $core)];
+        foreach ($ids as $id) {
+            $entry = $state->modules[$id];
             if ($entry->missing) {
                 continue;
             }
             try {
                 $this->process->migrate($bare, $id);
             } catch (ModuleCheckFailedException $e) {
+                if (in_array($id, $core, true)) {
+                    throw new CoreModuleBrokenException(sprintf('The core module "%s" cannot be migrated: %s', $id, $e->getMessage()), 0, $e);
+                }
                 $state = $state->with($state->modules[$id]->asFaulty($e->getMessage()));
                 $lines[] = sprintf('Module "%s" is faulty: %s', $id, $e->getMessage());
             }
@@ -66,8 +94,11 @@ final class ModuleUpdater
         return $state;
     }
 
-    /** @param list<string> $lines */
-    private function check(ModuleState $state, array &$lines): ModuleState
+    /**
+     * @param list<string> $core
+     * @param list<string> $lines
+     */
+    private function check(ModuleState $state, array $core, array &$lines): ModuleState
     {
         try {
             $this->process->check($state);
@@ -76,7 +107,14 @@ final class ModuleUpdater
         } catch (ModuleCheckFailedException $e) {
             $whole = $e;
         }
-        $running = $this->running($state);
+        // The set without any other module: the kernel adds the core modules.
+        $others = new ModuleState(array_map(static fn(ModuleEntry $entry): ModuleEntry => $entry->switched(false), $state->modules));
+        try {
+            $this->process->check($others);
+        } catch (ModuleCheckFailedException $e) {
+            throw new CoreModuleBrokenException('The core modules cannot run: ' . $e->getMessage(), 0, $e);
+        }
+        $running = array_values(array_diff($this->running($state), $core));
         if ($running === []) {
             $lines[] = 'The application does not start: ' . $whole->getMessage();
 

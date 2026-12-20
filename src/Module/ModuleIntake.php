@@ -62,9 +62,46 @@ final class ModuleIntake
      */
     public function takeAll(ModuleState $state, array &$lines): ModuleState
     {
+        foreach ($this->source->brokenCore() as $folder => $reason) {
+            throw new CoreModuleBrokenException(sprintf('The core module folder "%s" has no usable composer.json: %s', $folder, $reason));
+        }
         $packages = $this->source->packages($state);
+        $state = $this->takeCore($state, $packages, $lines);
 
         return $this->takeIn($state, $packages, $this->source->unused($state), $this->fingerprints($packages, true), true, $lines);
+    }
+
+    /**
+     * A core module is always stored switched on, with folder, reference and description; a stored fault is cleared.
+     *
+     * @param array<string, InstalledModule> $packages
+     * @param list<string>                   $lines
+     *
+     * @throws CoreModuleBrokenException
+     */
+    private function takeCore(ModuleState $state, array $packages, array &$lines): ModuleState
+    {
+        foreach ($packages as $name => $package) {
+            if (!$package->delivered) {
+                continue;
+            }
+            $entry = $this->entryOf($state, $name);
+            try {
+                $reference = $this->reference($package);
+                $description = $this->process->describe($package);
+            } catch (ModuleFolderException|ModuleCheckFailedException $e) {
+                throw new CoreModuleBrokenException(sprintf('The core module "%s" cannot be taken in: %s', $name, $e->getMessage()), 0, $e);
+            }
+            if ($entry !== null && $entry->id !== $description->id) {
+                throw new CoreModuleBrokenException(sprintf('The core module "%s" cannot be taken in: its id changed from "%s" to "%s".', $name, $entry->id, $description->id));
+            }
+            if ($entry === null || $entry->reference !== $reference) {
+                $lines[] = sprintf('Core module "%s" is on (version %s).', $description->id, $description->version);
+            }
+            $state = $state->with($this->entryFor($description, $package, $reference, $entry)->switched(true)->asMissing(false));
+        }
+
+        return $state;
     }
 
     /**
@@ -205,7 +242,7 @@ final class ModuleIntake
         $seen = $state->seen;
         $rejected = [];
         foreach ($packages as $name => $package) {
-            if (!$all && $package->delivered) {
+            if ($package->delivered) {
                 continue;
             }
             $print = $prints[$name];
@@ -263,20 +300,13 @@ final class ModuleIntake
                 continue;
             }
             if ($entry === null) {
-                $taken = $state->modules[$description->id] ?? null;
-                if ($all && $package->delivered && $taken !== null) {
-                    // A delivered module wins by its id as well as by its package.
-                    $entry = $taken;
-                    $lines[] = sprintf('Module "%s" now comes from the delivered package "%s".', $description->id, $name);
-                } else {
-                    $reason = ModuleId::refusal($description->id, array_keys($state->modules));
-                    if ($reason !== null) {
-                        $rejected[$name] = $reason;
-                        $lines[] = sprintf('%s: %s', $name, $reason);
-                        continue;
-                    }
-                    $lines[] = sprintf('Module "%s" registered (switched off).', $description->id);
+                $reason = ModuleId::refusal($description->id, array_keys($state->modules));
+                if ($reason !== null) {
+                    $rejected[$name] = $reason;
+                    $lines[] = sprintf('%s: %s', $name, $reason);
+                    continue;
                 }
+                $lines[] = sprintf('Module "%s" registered (switched off).', $description->id);
             } else {
                 [$touched, $print] = $this->touchAndPrint($package, $print);
                 $seen[$name] = $print;
