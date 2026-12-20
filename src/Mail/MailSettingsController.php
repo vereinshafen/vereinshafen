@@ -83,7 +83,6 @@ final class MailSettingsController extends AbstractController
         if ($state === MailState::Sent) {
             $this->addFlash('success', $this->translator->trans('mail.settings.test_sent', ['%recipient%' => $to->address], 'core'));
         } elseif ($state === MailState::Failed) {
-            $this->entityManager->clear();
             $reason = (string) $this->entityManager->find(MailMessage::class, $id)?->getError();
             $this->addFlash('danger', $this->translator->trans('mail.settings.test_failed', ['%reason%' => $reason], 'core'));
         } else {
@@ -125,8 +124,7 @@ final class MailSettingsController extends AbstractController
         $password = 'none';
         if ($stored !== null && $stored->user !== '') {
             try {
-                $this->store->load();
-                $password = 'stored';
+                $password = $this->store->load()?->password === '' ? 'none' : 'stored';
             } catch (SecretUnreadableException) {
                 $password = 'unreadable';
             }

@@ -12,7 +12,10 @@
     <twig:Core:FormRow :field="form.from_address" />
     <twig:Core:FormRow :field="form.from_name" />
     {{ form_rest(form) }}
-    <div class="form-footer"><twig:Core:Button type="submit">{{ 'mail.settings.submit'|trans({}, 'core') }}</twig:Core:Button></div>
+    <div class="form-footer">
+        <twig:Core:Button type="submit">{{ 'mail.settings.submit'|trans({}, 'core') }}</twig:Core:Button>
+        <twig:Core:Button variant="link" href="{{ path('core_mail_index') }}">{{ 'mail.settings.cancel'|trans({}, 'core') }}</twig:Core:Button>
+    </div>
 {{ form_end(form, {render_rest: false}) }}
 </div></div>
 {% if test_form %}
@@ -21,7 +24,7 @@
 {{ form_start(test_form, {action: path('core_mail_test'), attr: {novalidate: 'novalidate'}}) }}
     <twig:Core:FormRow :field="test_form.recipient" />
     {{ form_rest(test_form) }}
-    <div class="form-footer"><twig:Core:Button type="submit">{{ 'mail.settings.test_submit'|trans({}, 'core') }}</twig:Core:Button></div>
+    <div class="form-footer"><twig:Core:Button type="submit" variant="secondary">{{ 'mail.settings.test_submit'|trans({}, 'core') }}</twig:Core:Button></div>
 {{ form_end(test_form, {render_rest: false}) }}
 </div></div>
 {% endif %}

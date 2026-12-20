@@ -184,6 +184,7 @@ mail:
         from_address: Absenderadresse
         from_name: Absendername
         submit: Speichern
+        cancel: Abbrechen
         saved: Die Mail-Einstellungen sind gespeichert.
         test_title: Testmail
         test_submit: Testmail senden
