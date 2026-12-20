@@ -31,6 +31,15 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Members who have left are left out of the hints and the card
+
+- Type: change
+- Phase: feedback
+- What: The members card counts only members who have not left and drops "aktiv"; the number without an e-mail address, the hint, the banner, the mark and the filter for missing required values leave out members who have left.
+- Why: User: "Sollten sie nicht. Ausgetretene Mitglieder werden nicht mehr gepflegt und sind für Dokumentation noch vorhanden", and on the headline number "Nein, ohne Ausgetretene".
+- Cost of change: low
+- Replaces: 2026-12-20 The hints on members count those who have left too; 2026-12-20 "Active" on the members card means not left
+
 ## 2026-12-20 Bookings are entered as Ausgabe or Einnahme with a positive amount
 
 - Type: assumption
@@ -215,14 +224,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Same form as "Alle Status" and "Alle Ränge".
 - Cost of change: low
 
-## 2026-12-20 The hints on members count those who have left too
-
-- Type: assumption
-- Phase: phase 15
-- What: The numbers of members without an e-mail address and of members lacking a required value cover everyone on record, like the total; the hint stays until former members have the value as well or the field is no longer required.
-- Why: All numbers of the card and the filtered list then speak of the same people.
-- Cost of change: low
-
 ## 2026-12-20 A member lacking several required values counts once
 
 - Type: assumption
@@ -342,14 +343,6 @@ in ARCHITECTURE.md or the plan.
 - What: Besides `core.dashboard` for the cards the core offers `core.dashboard.boxes` for the balances and the latest mass mails; each contribution checks its own right.
 - Why: The mockup has two zones, and one slot cannot keep cards and boxes apart; the existing slot and its contributors stay as they are.
 - Cost of change: medium
-
-## 2026-12-20 "Active" on the members card means not left
-
-- Type: assumption
-- Phase: change
-- What: The members card counts all members on record and, as active, those who have not left (MEM-09); it does not use a status for this.
-- Why: Statuses are freely definable, so none of them can mean "active" by itself; the mockup only shows the word.
-- Cost of change: low
 
 ## 2026-12-20 The version of a module is compared before the start check
 

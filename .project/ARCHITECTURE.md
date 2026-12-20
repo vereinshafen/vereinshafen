@@ -558,8 +558,9 @@ a command that cron calls every minute.
     value for a required field), which the banner of the list and the
     dashboard card link to (MEM-13, MEM-14); `MemberFilter` gets
     `missingRequired` for it, and `MemberDirectory::counts():
-    MemberCounts(total, active, withoutEmail, missingRequired)` is the
-    one source of the numbers of banner and card.
+    MemberCounts(total, withoutEmail, missingRequired)`, all three without
+    the members who have left, is the one source of the numbers of banner
+    and card.
   - Rights: `members.read`, `members.write` (not area-scoped).
 - Depends on: core.
 

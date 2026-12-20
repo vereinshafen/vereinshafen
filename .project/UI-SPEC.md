@@ -96,7 +96,8 @@ reused everywhere.
   card that needs attention (members lacking a required value) is a link
   of its own. Without any contribution the dashboard shows an empty
   state.
-- Member list: a warning banner above the list when members lack a value
+- Member list: a warning banner above the list when members who have not
+  left lack a value
   for a required custom field ("<n> Mitgliedern fehlt ein Pflichtwert",
   with a link that filters the list to them), and a warning badge at
   each of these members.

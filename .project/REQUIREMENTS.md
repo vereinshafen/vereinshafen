@@ -90,8 +90,8 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MEM-10 Saving a member whose name or whose e-mail address another member already has shows a hint and still saves (goal 1) [unit]
 - MEM-11 A custom field can be set as required; the member form then does not save without a value for it (goal 1) [unit]
 - MEM-12 The member list is sorted by a custom number field in the order of the numbers (goal 1) [unit]
-- MEM-13 Members who lack a value for a required custom field are pointed out in the member list: a banner above the list names how many they are and leads to the list filtered to them, and each of them carries a mark in the list (goal 1) [unit]
-- MEM-14 The dashboard shows a members card with the number of members, how many of them are active, how many have no e-mail address and how many lack a value for a required custom field; the card leads to the member list, the hint on missing values to the list filtered to these members (goal 1) [unit]
+- MEM-13 Members who have not left and lack a value for a required custom field are pointed out in the member list: a banner above the list names how many they are and leads to the list filtered to them, and each of them carries a mark in the list (goal 1) [unit]
+- MEM-14 The dashboard shows a members card with the number of members who have not left, how many of them have no e-mail address and how many lack a value for a required custom field; the card leads to the member list, the hint on missing values to the list filtered to these members (goal 1) [unit]
 
 ### Mass mail (`MASS`)
 
