@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Tests\Finance;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
@@ -79,5 +80,49 @@ final class BookingListTest extends FinanceTestCase
 
         self::assertRows(['Dauerlieger', 'Lackierung'], $this->client->request('GET', '/finance', ['filters' => ['hint' => 'no_receipt']]));
         self::assertRows(['Spende', 'Sammelrechnung'], $this->client->request('GET', '/finance', ['filters' => ['hint' => 'no_category']]));
+    }
+
+    /** @return iterable<string, array{string, bool}> the booking, and whether it counts as without receipt */
+    public static function receiptCases(): iterable
+    {
+        yield 'plain booking without receipt' => ['plain', true];
+        yield 'with a receipt' => ['receipt', false];
+        yield 'with the mark' => ['mark', false];
+        yield 'one part in a category without receipts' => ['category', false];
+        yield 'split, all parts in such categories' => ['split exempt', false];
+        yield 'split, one part in such a category and one without category' => ['split uncategorised', true];
+        yield 'split, one part in such a category and one in a normal one' => ['split normal', true];
+        yield 'transfer' => ['transfer', false];
+    }
+
+    #[Test]
+    #[DataProvider('receiptCases')]
+    public function FIN_18_ExemptBookingsAreNotWithoutReceipt(string $case, bool $listed): void
+    {
+        $club = self::area();
+        $giro = self::storeAccount();
+        $berths = self::storeCategory('Liegegeld', CategoryKind::Income, 50, noReceipts: true);
+        $crane = self::storeCategory('Kranmiete', CategoryKind::Income, 51, noReceipts: true);
+        $kiosk = self::storeCategory('Kioskverkauf', CategoryKind::Income, 52);
+        $parts = match ($case) {
+            'category' => [[$club, $berths, 6000]],
+            'split exempt' => [[$club, $berths, 4000], [$club, $crane, 2000]],
+            'split uncategorised' => [[$club, $berths, 4000], [$club, null, 2000]],
+            'split normal' => [[$club, $berths, 4000], [$club, $kiosk, 2000]],
+            default => [],
+        };
+        $booking = self::storeBooking($giro, 6000, '2025-03-01', 'Prüfbuchung', parts: $parts, kind: $case === 'transfer' ? BookingKind::Transfer : BookingKind::Regular);
+        if ($case === 'receipt') {
+            self::storeReceipt($booking);
+        }
+        if ($case === 'mark') {
+            self::markNoReceipt($booking);
+        }
+
+        $page = $this->client->request('GET', '/finance');
+        self::assertResponseStatusCodeSame(200);
+        $shown = self::listRow('Prüfbuchung', $page)->filter('.badge')->each(static fn(Crawler $badge): string => $badge->text());
+        self::assertSame($listed, in_array('ohne Beleg', $shown, true), 'The tag "ohne Beleg" is wrong.');
+        self::assertRows($listed ? ['Prüfbuchung'] : [], $this->client->request('GET', '/finance', ['filters' => ['hint' => 'no_receipt']]));
     }
 }

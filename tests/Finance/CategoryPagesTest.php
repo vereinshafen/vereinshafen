@@ -79,6 +79,39 @@ final class CategoryPagesTest extends FinanceTestCase
         self::assertStringNotContainsString('archiviert', self::listRow('Bootspflege', $this->client->request('GET', self::LIST))->text());
     }
 
+    #[Test]
+    public function FIN_18_MembershipFeesNeedNoReceipts(): void
+    {
+        $entityManager = self::service(EntityManagerInterface::class);
+        $entityManager->clear();
+        $switches = [];
+        foreach ($entityManager->getRepository(Category::class)->findAll() as $category) {
+            $switches[$category->getName()] = $category->isNoReceipts();
+        }
+        ksort($switches);
+
+        $expected = array_fill_keys([...self::STARTER_LIST['income'], ...self::STARTER_LIST['expense']], false);
+        $expected['Mitgliedsbeiträge'] = true;
+        ksort($expected);
+        self::assertSame($expected, $switches);
+    }
+
+    #[Test]
+    public function FIN_18_CategoryNeedsNoReceipts(): void
+    {
+        self::assertStringContainsString('Braucht keine Belege', $this->client->request('GET', self::LIST . '/new')->filter('main')->text());
+        $this->save(self::LIST . '/new', ['name' => 'Liegegeld', 'kind' => 'income', 'position' => '7', 'no_receipts' => true]);
+        self::assertResponseRedirects(self::LIST);
+        self::assertTrue(self::stored(Category::class, ['name' => 'Liegegeld'])->isNoReceipts());
+
+        $path = self::LIST . '/' . self::storeCategory('Bootspflege')->getId();
+        foreach ([true, false] as $noReceipts) {
+            $this->save($path, ['no_receipts' => $noReceipts]);
+            self::assertResponseRedirects(self::LIST);
+            self::assertSame($noReceipts, self::stored(Category::class, ['name' => 'Bootspflege'])->isNoReceipts());
+        }
+    }
+
     /** @return list<string> the names of the categories a booking can choose from, in their order */
     private static function offered(): array
     {

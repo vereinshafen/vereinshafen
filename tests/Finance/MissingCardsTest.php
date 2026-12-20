@@ -2,11 +2,13 @@
 
 namespace Vereinshafen\Core\Tests\Finance;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Booking\BookingService;
 use Vereinshafen\Finance\Booking\PartInput;
+use Vereinshafen\Finance\Statement\StatementLine;
 
 final class MissingCardsTest extends FinanceTestCase
 {
@@ -48,6 +50,47 @@ final class MissingCardsTest extends FinanceTestCase
         $page = $this->requestAs(self::principal('member:2', ['finance.read'], $festival), '/');
         self::assertStringContainsString('1 Buchung ohne Kategorie', self::card('#dashboard-no-category', $page)->text());
         self::assertStringContainsString('1 Buchung ohne Beleg', self::card('#dashboard-no-receipt', $page)->text());
+    }
+
+    /** @return iterable<string, array{string}> where bookings without receipt are counted or listed */
+    public static function counts(): iterable
+    {
+        yield 'dashboard card' => ['dashboard'];
+        yield 'closing page' => ['closing'];
+        yield 'statement booking list' => ['statement'];
+    }
+
+    #[Test]
+    #[DataProvider('counts')]
+    public function FIN_18_CountsSkipExemptBookings(string $place): void
+    {
+        $club = self::area();
+        $giro = self::storeAccount();
+        self::markNoReceipt(self::storeBooking($giro, -5000, '2025-03-01', 'Lackierung'));
+        self::storeBooking($giro, -900, '2025-02-01', 'Antifouling');
+
+        if ($place === 'dashboard') {
+            $this->assertCard('#dashboard-no-receipt', '1 Buchung ohne Beleg', ['Antifouling']);
+
+            return;
+        }
+        if ($place === 'closing') {
+            $row = $this->client->request('GET', '/finance/years')->filter('[data-year="2025"]');
+            self::assertResponseStatusCodeSame(200);
+            self::assertCount(1, $row, 'The closing page does not show 2025 once.');
+            // The cells: year, bookings without category, bookings without receipt.
+            self::assertSame('1', $row->children()->eq(2)->text());
+
+            return;
+        }
+
+        $page = $this->client->request('GET', '/finance/statement/bookings?' . http_build_query(['year' => '2025', 'areas' => [(int) $club->getId()], 'lines' => [StatementLine::NO_CATEGORY_EXPENSE]]));
+        self::assertResponseStatusCodeSame(200);
+        foreach (['Antifouling' => true, 'Lackierung' => false] as $purpose => $tagged) {
+            $row = $page->filter('main tbody tr')->reduce(static fn(Crawler $row): bool => str_contains($row->text(), $purpose));
+            self::assertCount(1, $row, sprintf('The list does not show "%s" once.', $purpose));
+            self::assertSame($tagged, str_contains($row->text(), 'ohne Beleg'), $purpose);
+        }
     }
 
     /** @param list<string> $purposes the bookings in the list the card leads to */

@@ -69,10 +69,14 @@ abstract class FinanceTestCase extends MembersTestCase
         return self::store($account);
     }
 
-    /** The name must not be one of the starter list; the position puts it behind that list. */
-    protected static function storeCategory(string $name, CategoryKind $kind = CategoryKind::Expense, int $position = 50, ?TaxSphere $sphere = null): Category
+    /**
+     * The name must not be one of the starter list; the position puts it behind that list.
+     *
+     * @param bool $noReceipts whether its bookings need no receipt
+     */
+    protected static function storeCategory(string $name, CategoryKind $kind = CategoryKind::Expense, int $position = 50, ?TaxSphere $sphere = null, bool $noReceipts = false): Category
     {
-        return self::store(new Category($name, $kind, $position, $sphere));
+        return self::store(new Category($name, $kind, $position, $sphere, $noReceipts));
     }
 
     /**
@@ -235,6 +239,15 @@ abstract class FinanceTestCase extends MembersTestCase
         $file = self::service(FileStorage::class)->store('finance', self::upload($name, $content ?? self::receiptContent()));
 
         return self::store(new Receipt(self::current($booking), $file));
+    }
+
+    /** Sets the mark "no receipt needed" on the stored booking. */
+    protected static function markNoReceipt(Booking $booking): Booking
+    {
+        $booking = self::current($booking);
+        $booking->setNoReceipt(true);
+
+        return self::store($booking);
     }
 
     /** @param string $closedBy the key of an account, e.g. of a principal() */
