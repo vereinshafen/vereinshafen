@@ -772,3 +772,82 @@ Pitfalls:
 - `messenger:failed:retry` deletes the messages of a switched-off module after the fourth attempt and still reports OK: switch the module on first.
 - After switching on, waiting messages start within `redeliver_timeout`. A damaged body and a core message without a handler wait too; the warning is the only sign.
 - When repeating: delete `var/cache` after every code change in prod mode.
+
+## E33 Two `vereinshafen:update` runs at the same moment collide in the core migrations unless the core step takes the module state lock
+
+- Result: refuted without the lock, confirmed with it
+- Checked on: 2026-12-20, Docker 29.10.2, Compose v5.8.1, PostgreSQL 19.0, MariaDB 12.3.4
+- By: experiment
+- Status: valid
+
+How it was checked: `app` and `cron` of the image on one empty database and one data volume, both entrypoints held until the same clock tick, exit codes compared.
+
+Observed:
+- At 0 to 30 ms offset 4 to 6 of 6 rounds ended with a failed container (`relation "core__setting" already exists`, `Duplicate entry ... for key 'PRIMARY'`); at the usual 270 ms offset none. `modules.json` stayed valid (it has its own lock); assets and `var/cache` are per container.
+- With `$versions = $this->stateFile->exclusive(fn(): array => $this->runner->migrate('core'));` in `UpdateCommand` 0 failures in 31 rounds.
+
+Consequence: take that lock for the core step and release it before `ModuleUpdater::update()` takes it again; nested calls would wait for themselves forever. Not tested: a real reboot, a pending migration on a filled database.
+
+## E34 The `cron` service runs a shell loop as www-data, waits for `app` and does not run the update
+
+- Result: confirmed, with `pcntl` in the image for a clean stop
+- Checked on: 2026-12-20, versions as in E33, PHP 8.5.14
+- By: experiment
+- Status: valid
+
+How it was checked: a stand-in `vereinshafen:cron` started by this script as the entrypoint of a second service of the same image:
+
+```sh
+#!/bin/sh
+period=60
+stop=
+child=
+trap 'stop=1; [ -z "$child" ] || kill -TERM "$child" 2>/dev/null' TERM INT
+run() {
+    "$@" &
+    child=$!
+    wait "$child"
+    status=$?
+    # A signal ends `wait` early; the child is then still finishing its work.
+    while kill -0 "$child" 2>/dev/null; do wait "$child"; status=$?; done
+    child=
+    return "$status"
+}
+while [ -z "$stop" ]; do
+    run php /app/bin/console vereinshafen:cron || echo "vereinshafen:cron ended with code $?" >&2
+    [ -n "$stop" ] || run sleep $((period - $(date +%s) % period))
+done
+exit 0
+```
+
+```yaml
+app:
+  healthcheck: {start_period: 60s, start_interval: 2s}
+cron:
+  entrypoint: ["vereinshafen-cron"]
+  healthcheck: {disable: true}
+  depends_on: {app: {condition: service_healthy}}
+  stop_grace_period: 60s
+  restart: unless-stopped
+```
+
+Observed:
+- Runs at each full minute without drift. A failed, killed or database-less run is logged and the next one comes on time. `docker compose stop` takes 0.4 s, with exit 0; a plain `while ... sleep 60` loop takes 10.5 s and is killed.
+- With `pcntl` the command gets SIGTERM and can finish its message; without it PHP is killed in the middle. A `SignalableCommandInterface` command without `pcntl` ended every run with code 255, so it must return no signals when the extension is missing (bare metal).
+- `up -d --wait` takes 34 s with the default health check interval and 7.7 s with `start_interval: 2s`.
+- `depends_on` is not respected on a host restart; a run that comes too early fails and the loop goes on.
+
+Consequence: `cron` has only the core assets of the image in its manifest, so mail templates must not link module assets.
+
+## E35 A module switched on in the interface is used by the next cron run in its own container
+
+- Result: confirmed
+- Checked on: 2026-12-20, versions as in E33
+- By: experiment
+- Status: valid
+
+How it was checked: `/system/modules/example/enable` posted to `app` while `cron` ran in its own container with its own `var/cache`.
+
+Observed: the next run had the module's service and table, 693 ms for the first run (new cache directory) and about 83 ms afterwards; after switching off the next run no longer had it. A run in progress finishes with the old set.
+
+Consequence: no restart or update of `cron` is needed; this closes the untested point of E22. Only the small example module was measured.
