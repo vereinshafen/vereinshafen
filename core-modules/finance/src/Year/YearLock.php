@@ -40,9 +40,6 @@ final class YearLock
     public function assertOpen(DateTimeImmutable ...$days): void
     {
         $years = array_values(array_unique(array_map(static fn(DateTimeImmutable $day): int => (int) $day->format('Y'), $days)));
-        if ($years === []) {
-            return;
-        }
         $closed = $this->entityManager
             ->createQuery('SELECT c.year FROM ' . ClosedYear::class . ' c WHERE c.year IN (:years) ORDER BY c.year')
             ->setParameter('years', $years)
