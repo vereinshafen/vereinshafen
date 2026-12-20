@@ -348,7 +348,8 @@ Empfänger mit Name, Adresse und Stand:
 
 - „wartet“: die Mail ist noch nicht hinaus.
 - „gesendet“: der Mail-Server hat sie angenommen.
-- „fehlgeschlagen“: der Mail-Server hat sie abgelehnt; der Grund steht unter
+- „fehlgeschlagen“: der Mail-Server hat sie abgelehnt, war auch beim dritten
+  Versuch nicht erreichbar, oder ein Anhang fehlte; der Grund steht unter
   „System > Mail > Fehlgeschlagene Mails“. Dorthin kommt nur der
   Administrator; ihm zeigt die Seite einen Link.
 - „keine Adresse“: das Mitglied hatte keine E-Mail-Adresse.

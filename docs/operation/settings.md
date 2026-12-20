@@ -61,8 +61,8 @@ unter „Mail-Einstellungen“ neu ein und sende die Mails erneut.
 
 Kann der Mail-Server nicht erreicht werden, versucht Vereinshafen die Mail
 höchstens dreimal: etwa 5 Minuten nach dem ersten und etwa 30 Minuten nach
-dem zweiten Versuch. Bis dahin steht die Mail als „wartet“ in der Liste, mit
-dem letzten Grund und der Zahl der Versuche. Bei falschem Benutzernamen oder
+dem zweiten Versuch. Bis dahin steht die Mail als „wartet“ in der Liste;
+ihre Seite zeigt den letzten Grund und die Zahl der Versuche. Bei falschem Benutzernamen oder
 Passwort ist sie sofort „fehlgeschlagen“. Vereinshafen wartet bis zu 30
 Sekunden auf den Server; antwortet er gar nicht, kann die Testmail etwa eine
 Minute brauchen, bis die Seite es sagt.

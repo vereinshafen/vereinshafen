@@ -59,7 +59,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 13
-- What: A mail that never reached the server gives its place back; a refused or unclear one uses it up.
+- What: A mail that was not handed over (no connection, a temporary refusal, a missing file) gives its place back; a finally refused or unclear one uses it up.
 - Why: An outage could otherwise use up a daily limit.
 - Cost of change: low
 

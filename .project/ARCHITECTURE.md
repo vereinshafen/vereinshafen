@@ -363,13 +363,16 @@ a command that cron calls every minute.
     period, empty for no limit) hold every mail of every module: what is beyond the limit
     stays `queued` and leaves in a later period (MAIL-07). The places of
     the running period are counted under the internal setting
-    `mail.quota`; a mail that never reached the server takes none. `send` and
+    `mail.quota`; a mail takes none when it was not handed over
+    (no connection, a 4xx reply, a missing file), a refused or unclear
+    one does. `send` and
     `sendTemplate` take `attachments: list<int>`, ids of files in
     `FileStorage` that stay there as long as a row refers to them
     (MASS-06). `cancel(list<int> $ids): int` takes rows that are still
-    `queued` out of the sending and reports how many (MASS-07). The
+    `queued` out of the sending and reports how many; a row in `sending`
+    gets no further attempt (MASS-07). The
     scheduled task `core.mail.expire` deletes once a day the `sent` rows
-    sent, and the `failed` rows created, longer ago than the stored
+    sent, and the `failed` and stuck rows created, longer ago than the stored
     setting `mail.keep_sent_days` (default 90; empty or 0 deletes
     nothing) (MAIL-05). Attachments are rows of `core__mail_attachment(message_id,
     file_id)`; the caller owns the files and deletes them when it needs
@@ -459,7 +462,7 @@ a command that cron calls every minute.
     disabled, type, href), `Core:Card` (title, block footer),
     `Core:PageHeader` (title, subtitle, block actions), `Core:FormRow`
     (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
-    block content), `Core:Badge` (color, block content), `Core:ConfirmDialog` (id, title,
+    block content), `Core:Badge` (color, block content), `Core:FileUpload` (id, label, hint), `Core:ConfirmDialog` (id, title,
     text, confirm, action, token) `Core:Date` (value, a time in UTC;
     with `calendar` a calendar date without time zone conversion) and
     `Core:Money` (cents); icons are read with

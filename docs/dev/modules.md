@@ -362,9 +362,11 @@ löscht `MemberService` in derselben Transaktion jede Mail an seine Adresse
 (`MailService::forgetAddress`, ohne Rücksicht auf Zustand, Verweis und
 Schreibweise; hat ein anderes Mitglied dieselbe Adresse, bleiben die Mails, die es beim
 Namen nennen).
-Hältst du die Id einer Mail, räume sie mit `MailService::forget($ids)` auf und
-behandle eine Mail, die es nicht mehr gibt, als fehlgeschlagen; `mass_mail`
-tut das in `MailingTracker::clearDeleted`. Eine Mail an eine frühere Adresse
+Hältst du die Id einer Mail, räume sie mit `MailService::forget($ids)` auf.
+Gibt es die Mail nicht mehr, behält ein Empfänger seinen letzten Stand, denn
+gesendete und fehlgeschlagene Mails verlassen den Postausgang nach der
+eingestellten Frist; nur wer noch auf den Versand wartete, gilt dann als
+fehlgeschlagen. `mass_mail` macht das in `MailingTracker` so. Eine Mail an eine frühere Adresse
 findet `forgetAddress` nicht.
 
 Um den Stand der Empfänger nachzuführen, genügt `MailStateChanged` nicht:
@@ -373,7 +375,7 @@ Prozess mitten im Versand (Zeile im Postausgang bleibt `sending`), erfährt
 niemand davon. `mass_mail` gleicht deshalb jede Minute in einer geplanten
 Aufgabe mit dem Postausgang ab (`MailingTracker`, mit Index auf
 `mail_message_id`); eine Mail, die über 10 Minuten `sending` bleibt, zählt als
-fehlgeschlagen.
+unklar.
 
 Ein Durchlauf von `vereinshafen:cron` sendet etwa 850 Mails in 50 s; der Rest
 folgt im nächsten. 1000 Empfänger legt eine Anfrage in rund 4 s in einer
