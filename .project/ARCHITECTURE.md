@@ -417,7 +417,8 @@ a command that cron calls every minute.
     means no value or "no".
   - `MemberDirectory`: `get(int $id): MemberView`, `find(MemberFilter):
     iterable<MemberView>` with `MemberFilter(statusIds, rankIds,
-    includeLeft, search)`; `MemberView` carries the fixed fields, status
+    includeLeft, search)`, `statuses()` and `ranks()` (id => name);
+    `MemberView` carries the fixed fields, status
     and rank names, `hasLeft` (from the day after the leaving date) and
     the custom values by field key in PHP types (numbers as decimal
     strings, yes/no never null).

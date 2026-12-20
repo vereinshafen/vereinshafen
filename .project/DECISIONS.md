@@ -31,6 +31,70 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 The member directory also names statuses and ranks
+
+- Type: decision
+- Phase: phase 06
+- What: `MemberDirectory` gets `statuses()` and `ranks()` (id to name).
+- Why: The compose form needs the choices, and modules use each other only through the published interface.
+- Cost of change: medium
+
+## 2026-12-20 The confirmation of a mass mail uses the shared dialog
+
+- Type: decision
+- Phase: phase 06
+- What: The final confirmation uses `Core:ConfirmDialog` and posts only the token.
+- Why: The mail is saved as a draft before, so the form itself need not be sent again.
+- Cost of change: low
+
+## 2026-12-20 Without a reachable recipient nothing is sent
+
+- Type: decision
+- Phase: phase 06
+- What: If the last reachable recipient disappears between confirmation and sending, nothing is sent, the draft stays and a message says so.
+- Why: A mass mail to nobody helps no one.
+- Cost of change: low
+
+## 2026-12-20 All recipients stand in one table
+
+- Type: decision
+- Phase: phase 06
+- What: The page of a sent mass mail shows all recipients in one plain table without paging.
+- Why: The shared list cannot be limited to one mailing.
+- Cost of change: low
+
+## 2026-12-20 A mass mail shows when it was created
+
+- Type: decision
+- Phase: phase 06
+- What: List and page show the time of creation, not of sending.
+- Why: The approved tables hold no sending time.
+- Cost of change: medium
+
+## 2026-12-20 Pages of the example module
+
+- Type: decision
+- Phase: phase 06
+- What: The notes are mailed from `/example/mail`, the page without login is `/example/about`.
+- Why: Each extension point stays easy to find in the example.
+- Cost of change: low
+
+## 2026-12-20 The test of mass mail waits longer
+
+- Type: decision
+- Phase: phase 06
+- What: In MASS_05 the delivery step may take 90 s and the test 150 s.
+- Why: The cron service runs only once a minute.
+- Cost of change: low
+
+## 2026-12-20 The member test switches the module on only when needed
+
+- Type: decision
+- Phase: phase 06
+- What: `members.spec.ts` uses a helper that switches a module on only when it is off.
+- Why: MASS_05 runs before it in the same installation; what MEM_08 checks stays the same.
+- Cost of change: low
+
 ## 2026-12-20 Mass mail is a module with its own menu entry
 
 - Type: assumption
