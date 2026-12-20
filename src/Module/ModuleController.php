@@ -52,6 +52,17 @@ final class ModuleController extends AbstractController
         return $this->switch($id, $request, false);
     }
 
+    private function nameOf(string $id): string
+    {
+        foreach ($this->modules->all() as $status) {
+            if ($status->id === $id) {
+                return $status->name;
+            }
+        }
+
+        return $id;
+    }
+
     private function switch(string $id, Request $request, bool $on): Response
     {
         if (!$this->isCsrfTokenValid('module-switch-' . $id, (string) $request->request->get('_token'))) {
@@ -63,7 +74,9 @@ final class ModuleController extends AbstractController
         } catch (ModuleNotFoundException) {
             throw $this->createNotFoundException();
         } catch (ModuleDependencyException $e) {
-            $this->addFlash('danger', $this->translator->trans($on ? 'module.switch_first' : 'module.switch_off_first', ['%names%' => implode(', ', $e->names)], 'core'));
+            $this->addFlash('danger', $e->takeOverFirst
+                ? $this->translator->trans('module.take_over_first', ['%name%' => $this->nameOf($id), '%names%' => implode(', ', $e->names)], 'core')
+                : $this->translator->trans($on ? 'module.switch_first' : 'module.switch_off_first', ['%names%' => implode(', ', $e->names)], 'core'));
 
             return $this->redirectToRoute('core_module_index', [], Response::HTTP_SEE_OTHER);
         }

@@ -49,6 +49,7 @@ final class ModuleManager
     public function enable(string $id): ModuleStatus
     {
         $this->change(function (ModuleState $state) use ($id): ModuleState {
+            $before = $state;
             $entry = $this->entry($state, $id);
             $installed = $this->source->packages($state)[$entry->package] ?? null;
             if ($installed === null) {
@@ -75,8 +76,15 @@ final class ModuleManager
             }
 
             $candidate = $state->with($entry->switched(true));
+            $assets = $this->kernel->getEnvironment() === 'prod' && is_dir($installed->path . '/assets');
             try {
-                $this->process->check($candidate);
+                try {
+                    $this->process->check($candidate);
+                } catch (ModuleCheckFailedException $e) {
+                    $this->refuseIfWaitingCause($before, $candidate, $id, false);
+
+                    throw $e;
+                }
                 try {
                     $this->process->migrate($candidate, $id);
                 } catch (ModuleCheckFailedException $e) {
@@ -84,11 +92,12 @@ final class ModuleManager
 
                     throw $e;
                 }
-                if ($this->kernel->getEnvironment() === 'prod' && is_dir($installed->path . '/assets')) {
+                if ($assets) {
                     try {
                         $this->process->compileAssets($candidate);
                     } catch (ModuleCheckFailedException $e) {
                         $this->cache->discard($this->kernel->cacheDirFor($candidate));
+                        $this->refuseIfWaitingCause($before, $candidate, $id, true);
 
                         throw $e;
                     }
@@ -129,6 +138,45 @@ final class ModuleManager
         });
 
         return $this->statusOf($id);
+    }
+
+    /**
+     * A step of switching on failed while other modules wait with a changed folder: the step is repeated without
+     * them. When it passes, they are the cause and the switch is refused, else the module is at fault itself.
+     *
+     * @throws ModuleDependencyException
+     */
+    private function refuseIfWaitingCause(ModuleState $before, ModuleState $candidate, string $id, bool $assets): void
+    {
+        $waiting = array_filter(
+            $this->intake->waiting($before),
+            static fn(string $other): bool => $other !== $id && !$before->modules[$other]->missing
+        );
+        if ($waiting === []) {
+            return;
+        }
+
+        $trial = $candidate;
+        foreach ($waiting as $other) {
+            $trial = $trial->with($trial->modules[$other]->switched(false));
+        }
+        $directory = $this->kernel->cacheDirFor($trial);
+        try {
+            if ($assets) {
+                $this->process->compileAssets($trial, true);
+            } else {
+                $this->process->check($trial);
+            }
+        } catch (ModuleCheckFailedException) {
+            $this->cache->discard($directory);
+
+            return;
+        }
+        $this->cache->discard($directory);
+
+        $names = array_map(fn(string $other): string => $this->nameOf($before, $other), array_values($waiting));
+
+        throw new ModuleDependencyException(sprintf('"%s" was not switched on: take over or repair first: %s.', $this->nameOf($before, $id), implode(', ', $names)), $names, true);
     }
 
     /**
