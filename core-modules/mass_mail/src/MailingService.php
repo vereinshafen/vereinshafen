@@ -17,6 +17,9 @@ use Vereinshafen\Members\Member\Member;
 #[Autoconfigure(public: true)]
 final class MailingService
 {
+    /** @var list<MailingState> */
+    private const array ENDED = [MailingState::Done, MailingState::Stopped];
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly RecipientFinder $finder,
@@ -171,5 +174,45 @@ final class MailingService
 
             return true;
         });
+    }
+
+    /**
+     * Removes a done or stopped mailing with its recipients (they cascade) and its mails in the outbox.
+     *
+     * @return bool false: the mailing is in another state or gone
+     */
+    public function delete(int $id): bool
+    {
+        // Read before the transaction, as in stop(): a select inside it opens the snapshot of MariaDB,
+        // and a row the background work changes afterwards would make the delete fail with error 1020.
+        // The mail ids of a done or stopped mailing are all committed and do not change any more.
+        $mailing = $this->entityManager->find(Mailing::class, $id);
+        if ($mailing === null || !in_array($mailing->getState(), self::ENDED, true)) {
+            return false;
+        }
+        /** @var list<array{mailMessageId: int}> $rows */
+        $rows = $this->entityManager->createQuery('SELECT r.mailMessageId FROM ' . Recipient::class . ' r WHERE r.mailing = :id AND r.mailMessageId IS NOT NULL')
+            ->setParameter('id', $id)
+            ->getArrayResult();
+        $mailIds = array_map(static fn(array $row): int => (int) $row['mailMessageId'], $rows);
+
+        $deleted = $this->entityManager->getConnection()->transactional(function () use ($id, $mailIds): bool {
+            // This has to be the first statement: only one of two parallel deletions changes the row.
+            $changed = $this->entityManager->createQuery('DELETE ' . Mailing::class . ' m WHERE m.id = :id AND m.state IN (:ended)')
+                ->setParameter('id', $id)
+                ->setParameter('ended', self::ENDED)
+                ->execute();
+            if ($changed === 0) {
+                return false;
+            }
+            $this->mail->forget($mailIds);
+
+            return true;
+        });
+        if ($deleted) {
+            $this->entityManager->clear();
+        }
+
+        return $deleted;
     }
 }

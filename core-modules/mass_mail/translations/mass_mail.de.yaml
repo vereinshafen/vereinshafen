@@ -61,3 +61,14 @@ compose.confirm: Jetzt senden
 compose.delete: Entwurf löschen
 compose.delete_title: Entwurf löschen?
 compose.delete_text: Der Entwurf wird gelöscht. Das lässt sich nicht zurücknehmen.
+mailing.remove: Serienmail löschen
+mailing.remove_title: Serienmail löschen?
+mailing.remove_text: Die Serienmail wird mit ihren Empfängern und den Mails im Postausgang gelöscht. Das lässt sich nicht zurücknehmen.
+mailing.remove_confirm: Endgültig löschen
+settings.link: Einstellungen
+settings.title: Einstellungen der Serienmail
+settings.keep_days: Serienmails aufbewahren (Tage)
+settings.keep_days_help: Versendete und gestoppte Serienmails, die länger zurückliegen, werden mit dem nächsten täglichen Lauf gelöscht. Lass das Feld leer oder trage 0 ein, um nichts zu löschen.
+settings.submit: Speichern
+settings.cancel: Abbrechen
+settings.saved: Die Einstellungen wurden gespeichert.
