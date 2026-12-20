@@ -341,14 +341,14 @@ until a milestone takes it in.
 | IMP-08 | 09 | x |
 | IMP-12 | 09 | x |
 | IMP-13 | 09 | x |
-| EUR-01 | 10 | |
-| EUR-02 | 10 | |
-| EUR-03 | 10 | |
-| EUR-04 | 10 | |
-| EUR-05 | 10 | |
-| EUR-06 | 10 | |
-| EUR-07 | 10 | |
-| EUR-08 | 10 | |
+| EUR-01 | 10 | x |
+| EUR-02 | 10 | x |
+| EUR-03 | 10 | x |
+| EUR-04 | 10 | x |
+| EUR-05 | 10 | x |
+| EUR-06 | 10 | x |
+| EUR-07 | 10 | x |
+| EUR-08 | 10 | x |
 | IAM-01 | 16 | |
 | IAM-03 | 16 | |
 | IAM-04 | 16 | |

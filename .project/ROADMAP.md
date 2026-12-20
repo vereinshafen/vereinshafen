@@ -24,12 +24,7 @@
 - [x] F2 Feedback fixes
 - [x] 08 Finances (FIN-08, FIN-09, FIN-10, FIN-12, FIN-13, FIN-15, FIN-17)
 - [x] 09 Import of account exports (IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-12, IMP-13)
-- [ ] 10 Income surplus statement. Requirements: EUR-01, EUR-02, EUR-03, EUR-04, EUR-05, EUR-06, EUR-07, EUR-08.
-      Depends on: 08, 09.
-      Success criteria:
-      1. The statement is shown for the club as a whole and per event.
-      2. A click on a number leads to its bookings and receipts.
-      3. PDF and table file can be downloaded.
+- [x] 10 Income surplus statement (EUR-01, EUR-02, EUR-03, EUR-04, EUR-05, EUR-06, EUR-07, EUR-08)
 - [ ] 16 Member login. Requirements: IAM-01, IAM-03, IAM-04, IAM-05,
       IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, IAM-14, MEM-15, ROLE-06.
       Depends on: 15.
