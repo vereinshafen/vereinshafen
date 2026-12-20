@@ -3,6 +3,7 @@
 namespace Vereinshafen\Example;
 
 use Vereinshafen\Core\Access\Right;
+use Vereinshafen\Core\Mail\MailTemplateDefinition;
 use Vereinshafen\Core\Module\ModuleInterface;
 
 /** The manifest of the example module. */
@@ -52,6 +53,8 @@ final class ExampleModule implements ModuleInterface
 
     public function mailTemplates(): array
     {
-        return [];
+        $mail = dirname(__DIR__) . '/mail';
+
+        return [new MailTemplateDefinition('example.notes', 'mail.name', $mail . '/notes.subject.txt', $mail . '/notes.body.txt', ['count', 'notes'])];
     }
 }
