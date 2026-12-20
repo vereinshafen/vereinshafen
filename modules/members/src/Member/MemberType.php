@@ -29,7 +29,8 @@ use Vereinshafen\Members\Status\Status;
  * Fields: first_name, last_name, nickname, email, street, postal_code, city, country, status, rank, joined_on,
  * left_on and the sub-form custom with one field f<id> per custom field. The data is a MemberInput.
  * Options: statuses and ranks (what can be chosen), fields (the custom fields shown),
- * values (their current values by field id).
+ * values (their current values by field id), member_id (id of the member being edited, null for a new one;
+ * an extension reads it to show its stored value).
  *
  * @extends AbstractType<MemberInput>
  */
@@ -116,7 +117,9 @@ final class MemberType extends AbstractType
             'ranks' => [],
             'fields' => [],
             'values' => [],
+            'member_id' => null,
         ]);
+        $resolver->setAllowedTypes('member_id', ['null', 'int']);
     }
 
     public function getBlockPrefix(): string
