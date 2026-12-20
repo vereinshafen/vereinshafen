@@ -1,0 +1,9 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'compose.title'|trans({}, 'mass_mail') }}{% endblock %}
+{% block actions %}{% if draftId %}<twig:Core:Button variant="danger" data-bs-toggle="modal" data-bs-target="#delete-draft">{{ 'compose.delete'|trans({}, 'mass_mail') }}</twig:Core:Button>{% endif %}{% endblock %}
+{% block content %}
+<twig:MassMail:Compose :draftId="draftId" />
+{% if draftId %}
+<twig:Core:ConfirmDialog id="delete-draft" :title="'compose.delete_title'|trans({}, 'mass_mail')" :text="'compose.delete_text'|trans({}, 'mass_mail')" :confirm="'compose.delete'|trans({}, 'mass_mail')" :action="path('mass_mail_delete', {id: draftId})" :token="csrf_token('mailing-delete-' ~ draftId)" />
+{% endif %}
+{% endblock %}

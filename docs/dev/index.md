@@ -65,7 +65,8 @@ Bisher gibt es:
   („System > Module“) und die Befehle `vereinshafen:module:*` benutzen
   denselben Dienst. Siehe [Module bauen](./modules).
 - **Mail** (`Mail\`): `MailService` legt jede Mail im Postausgang ab
-  (Tabelle `core__mail_message`), `SendMailHandler` sendet sie über
+  (Tabelle `core__mail_message`) und löscht sie mit `forget` und
+  `forgetAddress`, `SendMailHandler` sendet sie über
   `MailSender` und `SmtpTransportFactory`. Die Seiten unter „System > Mail“
   (Liste, Einstellungen, Vorlagen) sind `MailController`,
   `MailSettingsController` und `MailTemplateController`. Vorlagen kommen aus
@@ -309,8 +310,8 @@ Das Skript fügt `E2E_ADMIN_USER` und `E2E_ADMIN_PASSWORD` zu
 `.env.test.local` hinzu, wenn sie fehlen, und entfernt danach die
 Test-Volumes.
 
-Vor den Tests kopiert das Skript das Beispielmodul (mit einem zusätzlichen
-Stylesheet) mit `docker compose cp` in den laufenden Container; weder ein
+Vor den Tests kopiert das Skript das Beispielmodul (mit seinem eigenen
+Stylesheet `assets/styles.css`) mit `docker compose cp` in den laufenden Container; weder ein
 Befehl noch ein Neustart ist nötig. `MOD_10` ersetzt den Container und
 prüft, dass das kopierte Modul wieder läuft; `--grep MOD_10` führt deshalb
 `MOD_01` mit aus.
@@ -478,8 +479,14 @@ bauen](./modules#optionale-module)). Seine Rechte sind `members.read` und
 brauchen `members.write`.
 
 - **`MemberDirectory`** (öffentlicher Dienst, Namensraum
-  `Vereinshafen\Members\Member`): bisher nur `get(int $id): MemberView`;
-  eine unbekannte Id wirft `MemberNotFoundException`. `MemberView` ist
+  `Vereinshafen\Members\Member`): `get(int $id): MemberView` (eine unbekannte
+  Id wirft `MemberNotFoundException`), `find(MemberFilter $filter): array`
+  (Liste von `MemberView`, nach Nachname, Vorname, Id), `statuses()` und
+  `ranks()` (je Id => Name in der Reihenfolge des Moduls). `MemberFilter` ist
+  schreibgeschützt mit `statusIds`, `rankIds` (mehrere Ids erweitern, Status und
+  Rang zusammen engen ein, eine leere Liste schränkt nicht ein),
+  `includeLeft` (Standard `false`: Ausgetretene fehlen) und `search`.
+  `MemberView` ist
   schreibgeschützt und hat `id`, `firstName`, `lastName`, `nickname`,
   `street`, `postalCode`, `city`, `country` (Zeichencode), `email`,
   `joinedOn`, `leftOn` (Kalendertage), `hasLeft`, `status` und `rank` (Namen)
@@ -499,5 +506,8 @@ brauchen `members.write`.
   `first_name`, `last_name`, `nickname`, `email`, `street`, `postal_code`,
   `city`, `country`, `status`, `rank`, `joined_on`, `left_on`; die eigenen
   Felder liegen im nicht abgebildeten Unterformular `custom` (je ein Kind
-  `f<Feld-Id>`), daneben kann eine Erweiterung eigene Felder anfügen.
+  `f<Feld-Id>`), daneben kann eine Erweiterung eigene Felder anfügen. Die Option `member_id`
+  (`int|null`) trägt die Id des Mitglieds, beim Anlegen `null`; so lädt eine
+  Erweiterung ihren Wert. Felder einer Erweiterung zeigt das Formular in einer
+  eigenen Karte „Weitere Angaben“ (Beispiel: `RemarkFormExtension`).
 - **Die Mitgliederliste** heißt `members.members` (siehe „Listen“).

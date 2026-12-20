@@ -13,11 +13,14 @@ abstract class SchemaContractTestCase extends ModuleTestCase
 {
     protected static function assertMigrationsMatchEntities(string $id): void
     {
-        self::install(on: [$id]);
+        $modules = self::withRequired($id);
+        self::install(on: $modules);
         $container = self::getContainer();
         $runner = $container->get(MigrationRunner::class);
         self::assertInstanceOf(MigrationRunner::class, $runner);
-        $runner->migrate($id);
+        foreach ($modules as $module) {
+            $runner->migrate($module);
+        }
 
         $entityManager = $container->get(EntityManagerInterface::class);
         self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
@@ -46,5 +49,13 @@ abstract class SchemaContractTestCase extends ModuleTestCase
             $differences[$tableDiff->getOldTable()->getName()] = 'differs: ' . implode('; ', $connection->getDatabasePlatform()->getAlterTableSQL($tableDiff));
         }
         self::assertSame([], array_filter($differences, $own, ARRAY_FILTER_USE_KEY), 'Migrations and entities do not match.');
+    }
+
+    /** @return list<string> the module after all it requires */
+    private static function withRequired(string $id): array
+    {
+        $required = array_map(self::withRequired(...), self::entry($id)->requires);
+
+        return array_values(array_unique([...array_merge(...$required), $id]));
     }
 }

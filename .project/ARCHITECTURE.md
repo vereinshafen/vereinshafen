@@ -293,6 +293,10 @@ a command that cron calls every minute.
     int` all failed ones of every owner, not the stuck ones. A row counts as
     stuck after 10 minutes; a failed mail is not retried automatically. The
     test mail is delivered in the request through the same outbox.
+    `forget(list<int> $ids): void` deletes rows in any state,
+    `forgetAddress(string $address, list<string> $keepNames = []): void`
+    all rows to an address except those that name one of the given people;
+    a message whose row is gone does nothing.
   - Event `MailStateChanged(id, reference, state)`, dispatched for queued
     (by a retry), sent and failed.
 - Depends on: settings, background work.
@@ -417,15 +421,19 @@ a command that cron calls every minute.
     means no value or "no".
   - `MemberDirectory`: `get(int $id): MemberView`, `find(MemberFilter):
     iterable<MemberView>` with `MemberFilter(statusIds, rankIds,
-    includeLeft, search)`; `MemberView` carries the fixed fields, status
+    includeLeft, search)`, `statuses()` and `ranks()` (id => name);
+    `MemberView` carries the fixed fields, status
     and rank names, `hasLeft` (from the day after the leaving date) and
     the custom values by field key in PHP types (numbers as decimal
     strings, yes/no never null).
   - Events: `MemberSaved(id)`, `MemberDeleted(id)`. Deleting removes the
-    row and its values (MEM-07).
+    row, its values and, through `MailService::forgetAddress`, every mail
+    to the member's address (MEM-07).
   - Slots: `members.member.detail` and `members.member.actions` (context
     `member`, a `MemberView`), `members.list.actions` (no context); form type
-    `MemberType` is open to type extensions.
+    `MemberType` is open to type extensions; its option `member_id` (null for
+    a new member) tells them which member it is for, and their fields
+    appear in a card of their own.
   - Rights: `members.read`, `members.write` (not area-scoped).
 - Depends on: core.
 
@@ -443,7 +451,9 @@ a command that cron calls every minute.
   - Sends through `MailService::send` with the reference
     `mass_mail:<recipient id>` and follows `MailStateChanged`. On
     `MemberDeleted` the recipient rows of that member lose name and
-    address.
+    address, and their mails leave the outbox; a recipient still queued
+    whose mail is gone counts as failed. The scheduled task `mass_mail.align` catches up every minute
+    on both (the module was off, a mail is stuck).
   - Right: `mass_mail.send`.
 - Depends on: core, members.
 

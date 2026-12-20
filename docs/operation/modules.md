@@ -46,6 +46,15 @@ ansehen“ (`members.read`) und „Mitglieder bearbeiten“ (`members.write`) mi
 die du in Rollen vergibst, und braucht kein anderes Modul. Siehe das
 Benutzerhandbuch, Abschnitt „Mitglieder“.
 
+Das Modul „Serienmail“ (Id `mass_mail`) ist ebenfalls mitgeliefert und
+zunächst ausgeschaltet. Es **braucht das Modul `members`**: Schalte es zuerst ein; solange es fehlt oder
+aus ist, lässt sich „Serienmail“ nicht einschalten. Beim Einschalten legt es die Tabellen `mass_mail__*` an. Sein
+Recht „Serienmails senden“ (`mass_mail.send`) vergibst du in einer Rolle.
+Serienmails gehen über die normale Mail-Warteschlange: Ein Durchlauf von
+`vereinshafen:cron` sendet etwa 850 Mails, der Rest folgt im nächsten
+Durchlauf (jede Minute); die Mail-Einstellungen müssen stimmen. Siehe das
+Benutzerhandbuch, Abschnitt „Serienmail“.
+
 ## Die Modulseite
 
 Jedes Modul hat eine Zeile mit Namen, Beschreibung, Version und einem

@@ -6,6 +6,13 @@ und einem Symfony-Bundle. Die Schnittstelle ist vorläufig und wird sich
 (es gehört nicht zum Image): eine Seite mit Notizen, ein Menüpunkt, ein
 Recht, eine Karte auf der Übersicht und ein Befehl. Kopiere es als Anfang.
 
+Für die Tests im Repository trägst du ein neues Modul in `composer.json` unter
+`autoload-dev` ein (`"Vereinshafen\\MassMail\\": "modules/mass_mail/src/"`) und
+führst `composer dump-autoload` aus. In PHPUnit bleiben die Klassen von
+`members` immer ladbar: Ein Test zeigt „aus“, nie „fehlt“. Die
+Schema-Prüfung `SchemaContractTestCase` installiert zuerst die Module, die das
+Modul braucht.
+
 Zum Ausprobieren kopierst du den Ordner in das Modulverzeichnis der
 laufenden Installation und öffnest „System > Module“ (siehe das
 Betriebshandbuch, Abschnitt „Module“):
@@ -13,6 +20,30 @@ Betriebshandbuch, Abschnitt „Module“):
 ```sh
 docker compose cp modules/example app:/app/var/data/modules/example
 ```
+
+## Wo im Beispielmodul
+
+Zu jedem Erweiterungspunkt zeigt das Beispielmodul eine Stelle zum Abschauen;
+der Rest dieser Seite erklärt sie.
+
+| Erweiterungspunkt | Stelle in `modules/example` |
+|---|---|
+| Manifest, Rechte, `optional()` | `src/ExampleModule.php` |
+| Bundle, optionaler Teil | `src/ExampleBundle.php`, `config/members.yaml` |
+| Routen, Seite ohne Anmeldung | `config/routes.yaml`, `src/NoteController.php`, `src/AboutController.php` |
+| Tabellen und Migrationen | `migrations/`, `src/Note.php`, `src/Remark.php` |
+| Menü | `src/ExampleMenu.php` |
+| Slot | `src/DashboardCard.php` |
+| Liste | `src/NoteList.php` |
+| Formularerweiterung | `src/Member/RemarkFormExtension.php` |
+| Ereignisse des Mitgliedermoduls | `src/Member/RemarkListener.php` |
+| Mail-Vorlage und Mail senden | `mail/`, `src/NoteMailController.php` |
+| Nachricht im Hintergrund, geplante Aufgabe | `src/Member/RemoveOldRemarks.php`, `src/Member/RemarksTask.php` |
+| Befehl | `src/ListNotesCommand.php` |
+| Stylesheet | `assets/styles.css` |
+
+Ein größeres Beispiel mit Live-Komponente und Stimulus-Controllern ist
+`modules/mass_mail` (siehe „Live-Komponenten und Stimulus-Controller“).
 
 ## Der Ordner
 
@@ -62,9 +93,14 @@ final class ExampleModule implements ModuleInterface
     public function version(): string { return '1.0.0'; }
     public function bundle(): string { return ExampleBundle::class; }
     public function requires(): array { return []; }                  // Ids, die laufen müssen
-    public function optional(): array { return []; }                  // Ids, die vor diesem geladen werden, wenn sie laufen
+    public function optional(): array { return ['members']; }         // Ids, die vor diesem geladen werden, wenn sie laufen
     public function rights(): array { return [new Right(self::USE, 'right.use', false)]; }
-    public function mailTemplates(): array { return []; }              // siehe „Mail-Vorlagen“
+    public function mailTemplates(): array                            // siehe „Mail-Vorlagen“
+    {
+        $mail = dirname(__DIR__) . '/mail';
+
+        return [new MailTemplateDefinition('example.notes', 'mail.name', $mail . '/notes.subject.txt', $mail . '/notes.body.txt', ['count', 'notes'])];
+    }
 }
 ```
 
@@ -193,6 +229,23 @@ final class ItemTypeExtension extends AbstractTypeExtension
 Aktion und Abschnitt kommen über Slots, die das andere Modul in seiner Seite
 aufruft (Aufruf von `slot` mit dem Namen `alpha.actions`).
 
+Das Beispiel dafür ist `RemarkFormExtension`, die dem Mitgliedsformular das
+Feld „Bemerkung“ gibt. Das Mitgliedsformular zeigt Felder von Erweiterungen in
+einer eigenen Karte „Weitere Angaben“. Dazu gilt:
+
+- Die Option `member_id` des Formulars trägt die Id des Mitglieds (beim
+  Anlegen `null`); setze damit `data` des Felds. Die Id eines neuen Mitglieds
+  gibt es erst nach dem Speichern: Hänge dich dafür an das Ereignis
+  `MemberSaved` (`RemarkListener`) und gib den Wert über einen kleinen Dienst
+  weiter (`RemarkCarrier`, mit `ResetInterface`).
+- Das Feld ist `mapped: false`. Der `POST_SUBMIT`-Listener braucht eine
+  negative Priorität (-10); bei 10 meldet `isValid()` auch bei einem
+  ungültigen Formular `true`.
+- Das Formular hat ein leeres Block-Präfix: Gib dem Feld die Modul-Id als
+  Präfix (`example_remark`) und ein eigenes `translation_domain`.
+- Mitglied und Wert werden mit zwei `flush()` gespeichert; schlägt der
+  Listener fehl, ist das Mitglied schon gespeichert.
+
 ## Optionale Module
 
 `optional()` nennt Module, die dieses nutzt, wenn sie laufen, aber nicht
@@ -211,7 +264,21 @@ public function loadExtension(array $config, ContainerConfigurator $container, C
 ```
 
 Nimm die Klassen dafür in `config/services.yaml` mit `exclude` aus, sonst
-werden sie immer registriert.
+werden sie immer registriert. Das Beispielmodul macht es so: `optional()`
+nennt `members`, `config/members.yaml` registriert `src/Member/`. Fallen:
+
+- Eine Entität speichert die Id nur als einfache Zahl (`Remark::memberId`);
+  eine Beziehung zu `Member` lässt die Startprüfung scheitern, wenn
+  `members` aus ist oder fehlt.
+- Keine Klasse in `src/` außerhalb des optionalen Teils erbt von einer Klasse
+  des optionalen Moduls oder implementiert sie. Typangaben, `use` und
+  `X::class` schaden nicht.
+- Ein Fehler im optionalen Teil fällt erst auf, wenn das andere Modul läuft:
+  Es wird dann „Fehlerhaft“ mit dem Fehler deines Moduls. Teste mit beiden
+  Modulen eingeschaltet.
+- Wird ein Mitglied gelöscht, während dein Modul aus ist, bleibt seine Zeile
+  zurück, denn niemand empfängt `MemberDeleted`. Räume sie mit einer
+  geplanten Aufgabe auf (`RemarksTask`).
 
 ## Stylesheets von Modulen
 
@@ -222,6 +289,90 @@ Asset-Namensraum der Id; Stimulus-Controller gehören nach
 `assets/controllers/<id mit Bindestrichen>/`. Beim Einschalten kompiliert
 Vereinshafen die Assets im Produktivbetrieb; ein fehlgeschlagenes Kompilieren
 lässt die früheren Dateien stehen.
+
+## Live-Komponenten und Stimulus-Controller
+
+Ein Modul kann eine Symfony-UX-Live-Komponente mitbringen; der Kern ändert
+dafür nichts. Die Klasse trägt `#[AsLiveComponent('MassMail:Compose',
+template: '@MassMail/compose.html.twig')]` und liegt in `src/`, sodass sie
+`config/services.yaml` registriert. Beispiel: `modules/mass_mail`
+(`Compose`, `ComposeController`). Fallen:
+
+- Die Adresse `/_components/<Name>` ist eine eigene Route: Ohne
+  `#[IsGranted(...)]` an der Komponentenklasse beantwortet sie jede
+  angemeldete Person und zeigt die Daten. Mit dem Recht antworten Anzeige
+  und Aktion mit 403.
+- Das Template hat genau ein Wurzelelement mit `{{ attributes }}`.
+- Hat die Komponente ein Formular (`ComponentWithFormTrait`), braucht es einen
+  Namen. Mit leerem Namen wirft jede Eingabe im Browser `Invalid model name`,
+  während `submitForm()` im Test grün bleibt. Die Werte in `formValues` sind
+  Zeichenketten. Gruppen von Optionsfeldern und Kästchen zeichnest du von
+  Hand (`Core:FormRow` passt nicht) und rufst vor `form_rest` `setRendered()`
+  auf. Eine Bedingung wie „mindestens ein Status“ gilt nur für eine
+  Auswahl: nutze eine `Callback`-Prüfung.
+- Eine Antwort mit 422 erscheint in der Browserkonsole als Fehler.
+- Das Senden darf nicht allein an einer Live-Aktion hängen: Ein zweiter Klick
+  während einer späten Antwort sendet doppelt. Die Aktion prüft und legt den
+  Entwurf an; der letzte Schritt ist ein gewöhnlicher POST mit Weiterleitung
+  (303), und der Server hat seine eigene Sperre: ein bedingtes `UPDATE ... SET
+  state = 'sending' WHERE state = 'draft'` als erste Anweisung einer
+  Transaktion (`MailingService`). Lade und prüfe den Datensatz vor der
+  Transaktion, sonst wirft MariaDB bei zwei gleichzeitigen Anfragen eine
+  `DeadlockException`. Zählt das `UPDATE` nur Zeilen, deren Wert sich ändert
+  (pdo_mysql), ist die Zahl nur dann eine Entscheidung, wenn der Zustand sich
+  ändert.
+- Ein Dialog innerhalb der Komponente wird mit einem versteckten Knopf mit
+  `data-bs-toggle` geöffnet (ein Modul kann Tablers `Modal` nicht
+  importieren). „Senden“ muss der erste Absende-Knopf des Formulars sein,
+  sonst umgeht die Eingabetaste den Dialog; nach dem Schließen gibst du dem
+  Knopf den Fokus zurück.
+
+Ein Stimulus-Controller liegt in `assets/controllers/<id mit
+Bindestrichen>/` und heißt dann `<id-mit-Bindestrichen>--<name>`
+(`placeholder_controller.js` in `mass-mail/` wird `mass-mail--placeholder`).
+Nach dem Einschalten ändert sich die Import-Map, Turbo lädt die Seite neu, und
+der Controller läuft. Ändert er ein Feld der Komponente, löse das Ereignis
+`change` aus, nicht `input`; sonst schickt die Komponente den alten Text:
+
+```js
+field.setRangeText(text, field.selectionStart, field.selectionEnd, 'end');
+field.dispatchEvent(new Event('change', { bubbles: true }));
+```
+
+Im Test treibt `InteractsWithLiveComponents` die Komponente mit dem
+angemeldeten Client (`createLiveComponent('MassMail:Compose', [], $client)`;
+danach `$client->catchExceptions(true)`). Setze Kästchengruppen mit `set()`
+im Ganzen; `submitForm()` verliert leere Listen.
+
+## Mails an viele und Verweise auf Mitglieder
+
+Ein Modul, das auf Mitglieder verweist, speichert sie wie `mass_mail`:
+`member_id` ist nullbar mit Fremdschlüssel `ON DELETE SET NULL` (die
+Migration setzt `onDelete` mit `ensureForeignKey`), `name` und `email`
+werden bei Bedarf kopiert. Ein gelöschtes Mitglied erkennst du an
+`member_id IS NULL`, nie an seiner Id: `MemberDeleted` kommt erst nach dem
+Löschen. Räume nach dem Ereignis und in einer geplanten Aufgabe auf, denn das
+Einschalten eines Moduls hat keinen Haken. Beim Löschen eines Mitglieds
+löscht `MemberService` in derselben Transaktion jede Mail an seine Adresse
+(`MailService::forgetAddress`, ohne Rücksicht auf Zustand, Verweis und
+Schreibweise; hat ein anderes Mitglied dieselbe Adresse, bleiben die Mails, die es beim
+Namen nennen).
+Hältst du die Id einer Mail, räume sie mit `MailService::forget($ids)` auf und
+behandle eine Mail, die es nicht mehr gibt, als fehlgeschlagen; `mass_mail`
+tut das in `MailingTracker::clearDeleted`. Eine Mail an eine frühere Adresse
+findet `forgetAddress` nicht.
+
+Um den Stand der Empfänger nachzuführen, genügt `MailStateChanged` nicht:
+Wurde das Modul ausgeschaltet, während Mails gesendet wurden, oder starb der
+Prozess mitten im Versand (Zeile im Postausgang bleibt `sending`), erfährt
+niemand davon. `mass_mail` gleicht deshalb jede Minute in einer geplanten
+Aufgabe mit dem Postausgang ab (`MailingTracker`, mit Index auf
+`mail_message_id`); eine Mail, die über 10 Minuten `sending` bleibt, zählt als
+fehlgeschlagen.
+
+Ein Durchlauf von `vereinshafen:cron` sendet etwa 850 Mails in 50 s; der Rest
+folgt im nächsten. 1000 Empfänger legt eine Anfrage in rund 4 s in einer
+Transaktion ab (3000 in 11 s, die Grenze von 30 s liegt bei etwa 7000).
 
 ## Mail-Vorlagen
 

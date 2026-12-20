@@ -1,3 +1,9 @@
 notes:
     resource: ../src/NoteController.php
     type: attribute
+mail:
+    resource: ../src/NoteMailController.php
+    type: attribute
+about:
+    resource: ../src/AboutController.php
+    type: attribute

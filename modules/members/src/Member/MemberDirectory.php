@@ -3,13 +3,16 @@
 namespace Vereinshafen\Members\Member;
 
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Vereinshafen\Members\Field\Field;
 use Vereinshafen\Members\Field\FieldRepository;
+use Vereinshafen\Members\Rank\RankRepository;
+use Vereinshafen\Members\Status\StatusRepository;
 
 /** Published to other modules. */
 #[Autoconfigure(public: true)]
 final class MemberDirectory
 {
-    public function __construct(private readonly MemberRepository $members, private readonly FieldRepository $fields)
+    public function __construct(private readonly MemberRepository $members, private readonly FieldRepository $fields, private readonly StatusRepository $statuses, private readonly RankRepository $ranks)
     {
     }
 
@@ -17,13 +20,50 @@ final class MemberDirectory
     public function get(int $id): MemberView
     {
         $member = $this->members->find($id) ?? throw new MemberNotFoundException($id);
+
+        return $this->view($member, $this->fields->ordered());
+    }
+
+    /** @return list<MemberView> by last name, first name, id */
+    public function find(MemberFilter $filter): array
+    {
+        $fields = $this->fields->ordered();
+
+        return array_map(fn(Member $member): MemberView => $this->view($member, $fields), $this->members->findByFilter($filter));
+    }
+
+    /** @return array<int, string> id => name, in the order of the module */
+    public function statuses(): array
+    {
+        $names = [];
+        foreach ($this->statuses->ordered() as $status) {
+            $names[(int) $status->getId()] = $status->getName();
+        }
+
+        return $names;
+    }
+
+    /** @return array<int, string> id => name, in the order of the module */
+    public function ranks(): array
+    {
+        $names = [];
+        foreach ($this->ranks->ordered() as $rank) {
+            $names[(int) $rank->getId()] = $rank->getName();
+        }
+
+        return $names;
+    }
+
+    /** @param list<Field> $fields */
+    private function view(Member $member, array $fields): MemberView
+    {
         $custom = [];
-        foreach ($this->fields->ordered() as $field) {
+        foreach ($fields as $field) {
             $custom[$field->getKey()] = $member->value($field)->value;
         }
 
         return new MemberView(
-            $id,
+            (int) $member->getId(),
             $member->getFirstName(),
             $member->getLastName(),
             $member->getNickname(),

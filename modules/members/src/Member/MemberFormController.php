@@ -32,7 +32,7 @@ final class MemberFormController extends AbstractController
     #[Route('/new', name: 'members_new', methods: ['GET', 'POST'])]
     public function new(Request $request): Response
     {
-        $form = $this->form(new MemberInput(), []);
+        $form = $this->form(new MemberInput(), [], null);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $member = $this->members->create($this->input($form), $this->custom($form));
@@ -51,7 +51,7 @@ final class MemberFormController extends AbstractController
         foreach ($this->fields->ordered() as $field) {
             $values[(int) $field->getId()] = $member->value($field)->value;
         }
-        $form = $this->form(MemberInput::of($member), $values);
+        $form = $this->form(MemberInput::of($member), $values, $member->getId());
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->members->update($member, $this->input($form), $this->custom($form));
@@ -84,13 +84,14 @@ final class MemberFormController extends AbstractController
      *
      * @return FormInterface<MemberInput>
      */
-    private function form(MemberInput $input, array $values): FormInterface
+    private function form(MemberInput $input, array $values, ?int $memberId): FormInterface
     {
         return $this->createForm(MemberType::class, $input, [
             'statuses' => $this->statuses->ordered(),
             'ranks' => $this->ranks->ordered(),
             'fields' => $this->fields->ordered(),
             'values' => $values,
+            'member_id' => $memberId,
         ]);
     }
 

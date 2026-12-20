@@ -7,7 +7,7 @@ const SWITCH_TIMEOUT = 30_000;
 /** The note MOD_01 adds and MOD_10 finds again in the fresh container. */
 export const EXAMPLE_NOTE = 'Steg 3 im Frühjahr streichen';
 
-/** The rule in the stylesheet that e2e/run.sh adds to the copied example module; nothing else sets it. */
+/** The rule in the example module's own stylesheet (assets/styles.css); nothing else sets it. */
 const EXAMPLE_STYLE = { property: 'scroll-margin-top', value: '7px' };
 
 /** Opens the module list and returns the switch of a module; fails if the module is not listed. */
@@ -29,6 +29,14 @@ export async function switchOn(page: Page, id: string, toggle: Locator): Promise
   await Promise.all([answer, toggle.click({ timeout: STEP_TIMEOUT })]);
 }
 
+/** Switches a module on unless an earlier spec has done so; the caller waits for its menu entry. */
+export async function ensureSwitchedOn(page: Page, id: string): Promise<void> {
+  const toggle = await openModuleSwitch(page, id);
+  if (!(await toggle.isChecked({ timeout: STEP_TIMEOUT }))) {
+    await switchOn(page, id, toggle);
+  }
+}
+
 /** The menu entry of the example module. */
 export function exampleMenuEntry(page: Page): Locator {
   return page.locator('#sidebar-menu').getByRole('link', { name: 'Beispielnotizen' });
@@ -42,7 +50,7 @@ export async function openExamplePage(page: Page): Promise<void> {
 
 /** Expects the stylesheet of the copied example module to be delivered and applied on the open page. */
 export async function expectExampleStyle(page: Page): Promise<void> {
-  await expect(page.locator('body')).toHaveCSS(EXAMPLE_STYLE.property, EXAMPLE_STYLE.value, {
+  await expect(page.locator('.example-notes')).toHaveCSS(EXAMPLE_STYLE.property, EXAMPLE_STYLE.value, {
     timeout: STEP_TIMEOUT,
   });
 }

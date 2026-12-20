@@ -17,6 +17,7 @@ member.person: Person
 member.address_card: Anschrift
 member.membership: Mitgliedschaft
 member.custom: Weitere Angaben
+member.extra: Weitere Angaben
 member.yes: Ja
 member.no: Nein
 
@@ -91,7 +92,7 @@ member.saved: Das Mitglied wurde gespeichert.
 member.deleted: Das Mitglied wurde gelöscht.
 member.delete: Mitglied löschen
 member.delete_title: Mitglied löschen?
-member.delete_text: Das Mitglied wird mit allen Angaben gelöscht. Das kann nicht rückgängig gemacht werden.
+member.delete_text: Das Mitglied wird mit allen Angaben gelöscht, auch alle Mails an das Mitglied. Das kann nicht rückgängig gemacht werden.
 member.first_name: Vorname
 member.last_name: Nachname
 member.street: Straße und Hausnummer

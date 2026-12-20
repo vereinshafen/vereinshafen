@@ -1057,3 +1057,248 @@ Consequence (pitfalls):
 - After a failed `flush()` the entity manager is closed (`isOpen()` is false) on both, so the page cannot go on with it. Check with a `COUNT` of members first and show the message; keep the catch only for the race, followed by a redirect.
 - Inside an outer transaction PostgreSQL rejects every further query (`25P02 current transaction is aborted`), while MariaDB goes on. This also applies to tests running under the DAMA rollback: a test that provokes the exception cannot query afterwards on PostgreSQL. Testing the check beforehand avoids it.
 - If value entities are still loaded when their member is removed, changing one and flushing again throws `ORMInvalidArgumentException` (`new entity was found through the relationship FieldValue#member`). Do not reuse them; redirect or `clear()`.
+
+## E42 An extension can register services only while an optional module runs
+
+- Result: confirmed
+- Checked on: 2026-12-20, PHP 8.5.14, Symfony 7.4, PostgreSQL 19, MariaDB 12.3
+- By: experiment (example module with an optional part for `members`; PHPUnit and `APP_ENV=prod`)
+- Status: valid
+
+How it was checked: the manifest returns `optional(): ['members']`, `config/services.yaml` excludes `../src/Member/`, and the bundle adds
+
+```php
+public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
+{
+    parent::loadExtension($config, $container, $builder);
+    if (in_array('members', (array) $builder->getParameter('vereinshafen.modules.enabled'), true)) {
+        $container->import($this->getPath() . '/config/members.yaml');   // registers ../src/Member/, entity excluded
+    }
+}
+```
+
+Observed:
+- The load order is corrected even if `modules.json` lists example before members. Listeners exist only while members runs.
+- With members on, off and absent (folder moved away) the start check of example passes and `/example` and `/` answer 200. Switching members off and on leaves example on and the stored value intact.
+
+Consequence (pitfalls):
+- The entity stores a plain integer `member_id`: an association to `Member` fails the start check with members off or absent.
+- No class in `src/` extends or implements a class of the optional module: that fails with members absent. Type hints, `use` lines and `X::class` are harmless.
+- A broken optional part passes while members is off; switching members on then marks members faulty with the error of example. A test must switch both on.
+- A member deleted while example is off leaves its row behind, because nobody receives `MemberDeleted`.
+- In PHPUnit `autoload-dev` keeps the classes of members loadable: a test shows "off", never "absent".
+
+## E43 A field added to the member form can be shown, stored and styled
+
+- Result: confirmed, with a change to the form template
+- Checked on: 2026-12-20, versions as E42, Playwright 1.66.1
+- By: experiment (both databases)
+- Status: valid
+
+How it was checked:
+- `MemberType::configureOptions`: default `'member_id' => null`, allowed types `null|int`; `MemberFormController` passes the id on edit and `null` on new. The form extension sets `data` of its unmapped field from it.
+- A carrier service (`ResetInterface`) takes the value over from a `POST_SUBMIT` listener (only when `isValid()`, with the id or null); the `MemberSaved` listener takes it out once, if the id fits or was null.
+- In `modules/members/templates/member/form.html.twig`, directly before `{{ form_rest(form) }}`:
+
+```twig
+{% do form.custom.setRendered() %}
+{% set extra = form|filter(child => not child.rendered and 'hidden' not in child.vars.block_prefixes) %}
+{% if extra|length %}
+<twig:Core:Card title="{{ 'member.extra'|trans({}, 'members') }}"><div class="row g-3">
+    {% for child in extra %}<div class="col-md-6"><twig:Core:FormRow :field="child" /></div>{% endfor %}
+</div></twig:Core:Card>
+{% endif %}
+```
+
+Observed: create (id exists only after saving), show again, change, clear and delete work; an invalid form stores nothing; `MemberService::create()` without a form leaves the value alone. Existing member, slot and module tests stay green.
+
+Consequence (pitfalls):
+- Without the template change `form_rest` prints the field unstyled below the last card. `form_rest` stays for the CSRF token; `form.custom.setRendered()` is needed when there are no custom fields.
+- The `POST_SUBMIT` listener needs a negative priority (-10): at 10 an invalid form still reports `isValid()` true.
+- The form has an empty block prefix: prefix the field with the module id (`example_remark`) and set its own `translation_domain`.
+- Member and extra value are saved by two flushes; if the listener fails, the member is already saved.
+
+## E44 A Live Component delivered by a module works in production
+
+- Result: confirmed
+- Checked on: 2026-12-20, ux-live-component and ux-turbo 3.9.1, stimulus-bundle 3.9.0, Symfony 7.4.27, Tabler 1.8.4, Playwright 1.66.1 (Chromium only), PostgreSQL 19
+- By: experiment (throwaway module `mass_mail` in an exported copy, FrankenPHP with `APP_ENV=prod`, compiled assets and warmed cache)
+- Status: valid
+
+Observed: a class with `#[AsLiveComponent('MassMail:Compose', template: '@MassMail/compose.html.twig')]`, registered by the normal resource of the module's `services.yaml`, passes the start check and runs. No core change is needed.
+
+Consequence (pitfalls):
+- `/_components/<name>` is an address of its own: without `#[IsGranted(...)]` on the component class it answers 200 to everybody who is logged in and shows the recipients. With it render and action answer 403.
+- The template needs exactly one root element with `{{ attributes }}`.
+
+## E45 Compose form: named form with ComponentWithFormTrait, dialog inside, final send as a normal POST
+
+- Result: confirmed; the empty form name and the final send as a Live action are refuted
+- Checked on: 2026-12-20, versions as E44
+- By: experiment (browser; answers of `/_components/**` held back 100 to 1200 ms)
+- Status: valid
+
+How it was checked:
+
+```php
+#[LiveAction] public function confirm(): void { $this->submitForm(); $this->dispatchBrowserEvent('mass-mail:confirm'); }
+```
+```twig
+<div {{ attributes.defaults({'data-controller': 'mass-mail--compose', 'data-action': 'mass-mail:confirm->mass-mail--compose#openDialog hidden.bs.modal->mass-mail--compose#refocus'}) }}>
+  {# in the form, its FIRST submit button #}
+  <twig:Core:Button type="submit" data-mass-mail--compose-target="opener" data-action="live#action:prevent" data-live-action-param="confirm">Senden</twig:Core:Button>
+  <button type="button" hidden data-mass-mail--compose-target="trigger" data-bs-toggle="modal" data-bs-target="#confirm-send"></button>
+  {# after </form>, inside the root: the modal, whose button posts the form #}
+  <twig:Core:Button type="submit" form="mailing-form">Jetzt senden</twig:Core:Button>
+```
+```js
+openDialog() { this.triggerTarget.click(); }   refocus() { this.openerTarget.focus(); }
+```
+
+Observed:
+- Named form: radio, checkbox groups, preview, field errors, quick clicks and late answers all end in the right state. Text typed during a late answer and the cursor survive; nothing like `data-live-ignore` is needed.
+- The dialog inside the component shows the current subject and number while open; no damage by re-renders.
+- Final send as POST with 303: single, double and late second clicks send once (Turbo disables the button); no backdrop is left, Back shows a clean form; a 422 shows the page with errors and the component stays live.
+
+Consequence (pitfalls):
+- Empty form name (`getBlockPrefix(): ''`): every input throws `Invalid model name` in the browser, while `submitForm(['' => ...])` in PHPUnit is green. The compose form deviates from the project's habit.
+- Final send as Live action: a second click during a late answer sent twice, and Back showed a page stuck behind the backdrop.
+- "Senden" has to be the first submit button, or Enter submits past the dialog. Without `refocus` the focus falls to `<body>`.
+- A module cannot import Tabler's `Modal`; clicking a hidden `data-bs-toggle` button works. `Core:ConfirmDialog` brings its own form and token and does not fit as it is.
+- `Core:FormRow` does not fit radio and checkbox groups: render them by hand with `group.vars.errors`, and `setRendered()` before `form_rest`.
+- "At least one status" applies only for `who == selection` (a `Callback`); an unconditional `Count` blocked "all".
+- Ids in `$this->formValues` are strings. With plain LiveProps integers cannot be unticked.
+- A 422 of a Live request shows up as a console error; a test must not fail on it.
+- Only Turbo prevents two POSTs from creating two mailings: the server needs its own guard (one record, conditional `draft -> sending`).
+
+## E46 A Stimulus controller of a module loads and inserts at the cursor
+
+- Result: confirmed
+- Checked on: 2026-12-20, versions as E44
+- By: experiment
+- Status: valid
+
+Observed: `modules/mass_mail/assets/controllers/mass-mail/placeholder_controller.js` becomes `mass-mail--placeholder`; after switching the module on in the interface the import map changes, Turbo reloads the page and the controller works.
+
+```js
+const field = this.element.querySelector('textarea');
+field.setRangeText(params.text, field.selectionStart, field.selectionEnd, 'end');
+field.dispatchEvent(new Event('change', { bubbles: true }));
+field.focus();
+```
+
+Consequence (pitfalls):
+- The event has to be `change`: the form model is `on(change)|*`. With `input` the text stays on screen but the component sends the old text; without an event it is lost.
+- The sub-folder gives the prefix; without it the bare name can collide with another module.
+- A field never focused has its cursor at the start.
+
+## E47 InteractsWithLiveComponents drives a module component with the logged-in client
+
+- Result: confirmed
+- Checked on: 2026-12-20, versions as E44, PHPUnit 13.5.4
+- By: experiment
+- Status: valid
+
+```php
+$c = $this->createLiveComponent('MassMail:Compose', [], $this->client);
+$this->client->catchExceptions(true);          // AFTER createLiveComponent, which switches it off
+$c->set('mailing.status', [$a, $b]);           // a checkbox group as a whole
+$c->call('confirm');                           // 422 when invalid
+$this->assertComponentDispatchBrowserEvent($c, 'mass-mail:confirm');
+```
+
+Consequence (pitfalls):
+- `submitForm()` sends arrays index by index: an empty array is dropped, a shorter one keeps old ticks. Use `set()`.
+- Final send: the ordinary client; `selectButton('Jetzt senden')->form()` works. For a selection POST the array directly with `_token => 'csrf-token'` and `HTTP_ORIGIN: http://localhost`.
+- A missing right: take the props as administrator, then POST to `/_components/<name>` as another user with `X-Requested-With: XMLHttpRequest`.
+
+## E48 Recipients refer to members with SET NULL; a deleted member is cleared by `member_id IS NULL`
+
+- Result: confirmed; finding the rows by the id of the deleted member is refuted
+- Checked on: 2026-12-20, PHP 8.5.14, FrankenPHP 1.14.2, Symfony 7.4, DBAL 4.6, PostgreSQL 19.0, MariaDB 12.3.4, Mailpit v1.35
+- By: experiment (throwaway module `mass_mail` in an exported copy, `APP_ENV=prod`)
+- Status: valid
+
+```php
+#[ORM\ManyToOne] #[ORM\JoinColumn(name: 'member_id', nullable: true, onDelete: 'SET NULL')]
+$this->ensureForeignKey($t, 'members__member', ['member_id'], ['id'], 'fk_mass_mail__recipient_member', ['onDelete' => 'SET NULL']);
+// DQL, idempotent:
+UPDATE Recipient r SET r.name = NULL, r.email = NULL WHERE r.member IS NULL AND (r.name IS NOT NULL OR r.email IS NOT NULL)
+```
+
+Observed:
+- The migration passes the owner guard. The unique key `(mailing_id, member_id)` accepts several NULLs and refuses a second row of the same member, on both databases. A missing `onDelete` in the migration is reported by the contract test.
+- `MemberDeleted` comes after the delete: `WHERE r.member = :id` finds 0 rows, the update above clears them. Deleted while the module was off: `member_id` is NULL, name and address stay until the update runs.
+
+Consequence (pitfalls):
+- `SchemaContractTestCase` installs only the module itself and fails for one that requires another; it has to install and migrate the required modules first.
+- Clear from the `MemberDeleted` listener and from a scheduled task, because switching a module on has no hook. Never create a recipient row without a member.
+- `core__mail_message` keeps address, subject and text after the member is deleted, and a queued mail is still sent.
+
+## E49 1000 recipients are queued in one request and one transaction; a conditional update lets one send through
+
+- Result: confirmed
+- Checked on: 2026-12-20, versions as E48
+- By: experiment (HTTP through FrankenPHP, memory_limit 128M, max_execution_time 30)
+- Status: valid
+
+```php
+return $em->getConnection()->transactional(function () use ($id) {
+    if (0 === $em->createQuery("UPDATE Mailing m SET m.state='sending' WHERE m.id=:id AND m.state='draft'")->execute(['id' => $id])) {
+        return false;                       // has to be the FIRST statement
+    }
+    // select the members as arrays, persist all recipients, flush(), then MailService::send(..., 'mass_mail:' . $r->id), flush()
+});
+```
+
+| Members | PostgreSQL | MariaDB | Peak memory |
+|---|---|---|---|
+| 500 | 1.9 s | 1.3 s | 6 MB |
+| 1000 | 3.7 to 4.0 s | 2.6 to 2.7 s | 8 MB |
+| 3000 | 11.3 s | 7.9 s | 20 MB |
+
+Observed: an exception halfway and a request cut off at 30 s left nothing behind. Of two parallel sends exactly one queued, the other got `false` after waiting.
+
+Consequence (pitfalls):
+- With a SELECT in the transaction before the update, the loser on MariaDB gets a `DeadlockException` (1020) instead of 0 rows. Load and check the mailing before the transaction.
+- pdo_mysql counts only rows whose values really changed: an update with unchanged values reports 0 on MariaDB. Decide by the count only when the statement always changes a value (the state); otherwise lock the row first (seen in plan 06-08).
+- After an exception in `flush()` the entity manager is closed: redirect.
+- The limit of 30 s is reached at roughly 7000 recipients (extrapolated).
+
+## E50 One cron run sends about 855 mails, with `tcp_nodelay` all of 1000
+
+- Result: refuted for 1000 mails with the core of phase 04, confirmed with one more line
+- Checked on: 2026-12-20, versions as E48
+- By: experiment (990 and 5940 queued mails to Mailpit, listener on `MailStateChanged`)
+- Status: valid
+
+`$stream->setStreamOptions(['socket' => ['tcp_nodelay' => true]]);` in `SmtpTransportFactory`, inside the existing `SocketStream` check.
+
+Observed:
+- Without it 855 mails in 50 s, the rest in the next run; with it 990 in 13.4 to 13.8 s, 3469 to 3776 in one run. An SMTP delivery takes 2.5 ms instead of 45 ms.
+- Memory stays at 14 to 16 MB. No duplicates, also after `kill -9` during a run.
+
+Consequence (pitfalls):
+- Not tested with TLS (`SocketStream` adds its TLS options in addition, read in the source). A real server adds its own time per mail.
+- Mailpit keeps 500 messages by default; `MP_MAX_MESSAGES: "0"` before counting more.
+
+## E51 Recipient states need an alignment with the outbox besides the event
+
+- Result: events alone refuted, alignment in DQL confirmed
+- Checked on: 2026-12-20, versions as E48
+- By: experiment
+- Status: valid
+
+```php
+// for sent, failed, queued
+UPDATE Recipient r SET r.state = :s
+WHERE r.state <> :s AND r.mailMessageId IN (SELECT m.id FROM Vereinshafen\Core\Mail\MailMessage m WHERE m.state = :s)
+UPDATE Mailing m SET m.state = 'done'
+WHERE m.state = 'sending' AND NOT EXISTS (SELECT q.id FROM Recipient q WHERE q.mailing = m.id AND q.state = 'queued')
+```
+
+Observed: mails sent while `mass_mail` was off left all recipients `queued`; the alignment corrected 990 in about 50 ms and changed 0 rows in a second run. After `retryFailed()` the recipients go back to `queued` through the events, the mailing stays `done`.
+
+Consequence (pitfalls):
+- Keep the listener and run the alignment in a scheduled task; index `mail_message_id`.
+- A process killed during a delivery leaves the outbox row `sending` without an event: the recipient stays `queued` and the mailing never ends unless a stuck mail (over 10 minutes) counts as failed.

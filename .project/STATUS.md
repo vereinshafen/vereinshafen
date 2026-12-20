@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: -
+- Phase: 06 (branch wcc/phase-06, plan 06-12 is being built, then the close)
 - Base branch: wcc/milestone-1
 - Last done: 05 Members are created, edited and deleted with status, rank, address and custom fields; the list is searched, filtered, sorted and exported as an Excel file. Statuses, ranks and custom fields have their own pages; the module is switched on on the module page.
 - Next: 06 Mass mail and the complete example module

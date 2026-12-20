@@ -1,0 +1,77 @@
+<?php
+
+namespace Vereinshafen\Core\Tests\MassMail;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\DomCrawler\Crawler;
+use Vereinshafen\Core\Security\Admin;
+use Vereinshafen\Core\Tests\Support\AccessFixture;
+use Vereinshafen\Core\Tests\Support\AdminFixture;
+use Vereinshafen\Core\Tests\Support\MassMailTestCase;
+use Vereinshafen\Core\Tests\Support\TestPrincipal;
+use Vereinshafen\MassMail\MailingState;
+
+final class MailingAccessTest extends MassMailTestCase
+{
+    private const string COMPONENT = '/_components/MassMail:Compose';
+
+    /** @param int $allowed the answer with the right */
+    #[Test]
+    #[DataProvider('addresses')]
+    public function MASS_01_RightsAreChecked(string $path, int $allowed): void
+    {
+        self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org');
+        $draft = self::storeMailing('Sommerfest', state: MailingState::Draft);
+        $sent = self::storeMailing('Ansegeln');
+        $path = strtr($path, ['{draft}' => (string) $draft->getId(), '{sent}' => (string) $sent->getId()]);
+        $container = self::getContainer();
+        $writer = new TestPrincipal('member:2');
+        AccessFixture::grant($container, AccessFixture::role($container, 'Schriftwart', ['mass_mail.send']), $writer->key(), null);
+
+        $this->openAs(new TestPrincipal('member:1'), $path, (int) $draft->getId());
+        self::assertResponseStatusCodeSame(403, 'without the right');
+        self::assertSame(MailingState::Draft, self::mailingState($draft));
+
+        // Shows as well that the refused request was a valid one.
+        $this->openAs($writer, $path, (int) $draft->getId());
+        self::assertResponseStatusCodeSame($allowed, 'with "mass_mail.send" alone');
+    }
+
+    /** @return iterable<string, array{string, int}> */
+    public static function addresses(): iterable
+    {
+        yield 'list' => ['/mass-mail', 200];
+        yield 'page of a mailing' => ['/mass-mail/{sent}', 200];
+        yield 'compose page' => ['/mass-mail/new', 200];
+        yield 'compose page of a draft' => ['/mass-mail/{draft}/edit', 200];
+        yield 'component' => [self::COMPONENT, 200];
+        yield 'sending' => ['/mass-mail/{draft}/send', 303];
+        yield 'deletion' => ['/mass-mail/{draft}/delete', 303];
+    }
+
+    /** Opens the address with this account; what is posted comes from the page of the draft as the administrator sees it. */
+    private function openAs(TestPrincipal $principal, string $path, int $draft): void
+    {
+        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $request = fn(): Crawler => $this->client->request('GET', $path);
+        if ($path === self::COMPONENT) {
+            $props = $this->draftPage($draft)->filter('[data-live-name-value="MassMail:Compose"]')->attr('data-live-props-value');
+            self::assertNotNull($props);
+            $request = fn(): Crawler => $this->client->request('POST', $path, ['data' => sprintf('{"props":%s}', $props)], [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+        } elseif (preg_match('~/(send|delete)$~', $path) === 1) {
+            $form = $this->draftPage($draft)->filter(sprintf('form[action="%s"]', $path))->form();
+            $request = fn(): Crawler => $this->client->submit($form);
+        }
+
+        $principal->during($this->client, $request);
+    }
+
+    private function draftPage(int $draft): Crawler
+    {
+        $page = $this->client->request('GET', sprintf('/mass-mail/%d/edit', $draft));
+        self::assertResponseStatusCodeSame(200);
+
+        return $page;
+    }
+}

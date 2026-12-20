@@ -1,0 +1,8 @@
+# Registered only while the members module runs (see ExampleBundle).
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Example\Member\:
+        resource: '../src/Member/'

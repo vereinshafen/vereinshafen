@@ -2,7 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 // The specs of one project share one installation, so they run one after the other.
 // Every test takes about 5 s when the installation is up; the limit is well above that
-// and every waiting step has its own, shorter deadline (see support/).
+// and every waiting step has its own, shorter deadline (see support/). MASS_05 waits for the
+// background run of every full minute and sets a limit of its own.
 export default defineConfig({
   testDir: './tests',
   workers: 1,
@@ -19,7 +20,7 @@ export default defineConfig({
     locale: 'de-DE',
   },
   projects: [
-    { name: 'postgresql', testMatch: ['installation.spec.ts', 'modules.spec.ts', 'mail.spec.ts', 'members.spec.ts'] },
+    { name: 'postgresql', testMatch: ['installation.spec.ts', 'modules.spec.ts', 'mail.spec.ts', 'mass_mail.spec.ts', 'members.spec.ts'] },
     // The same installation after e2e/run.sh has replaced the container of the application.
     { name: 'recreated', testMatch: 'recreated.spec.ts' },
     { name: 'mariadb', testMatch: 'mariadb.spec.ts' },

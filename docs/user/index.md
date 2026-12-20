@@ -89,7 +89,9 @@ bleiben in der Liste, markiert mit „Ausgetreten zum …“.
 
 „Mitglied löschen“ im Formular fragt nach und entfernt das Mitglied mit
 allen Angaben und eigenen Feldern endgültig; es gibt keinen Papierkorb. Willst
-du die Daten behalten, trage stattdessen einen Austritt ein.
+du die Daten behalten, trage stattdessen einen Austritt ein. Alle Mails an
+das Mitglied werden mit gelöscht, auch wartende (siehe „Gelöschte
+Mitglieder“ unter „Serienmail“).
 
 ### Status, Ränge und eigene Felder
 
@@ -193,6 +195,102 @@ Vorlage steht als „angepasst“ in der Liste. „Zurücksetzen“ fragt nach u
 stellt danach den mitgelieferten Text wieder her. Schaltest du ein Modul
 aus, verschwinden seine Vorlagen aus der Liste; deine Änderungen sind wieder
 da, sobald du es einschaltest.
+
+## Serienmail
+
+Das Modul „Serienmail“ (`mass_mail`) gehört zum Lieferumfang und ist zunächst
+ausgeschaltet. Es braucht das Modul „Mitglieder“; die Seite „System > Module“
+sagt, was du zuerst einschalten musst. Danach steht „Serienmail“ im Menü; es
+öffnet die Liste aller Serienmails, die neueste zuerst, mit Betreff, Stand
+(„Entwurf“, „Wird versendet“, „Versendet“) und Zeitpunkt. Das Recht
+„Serienmails senden“ vergibst du in einer Rolle. Es gilt für Schreiben,
+Senden und für alle früheren Serienmails mit Namen und Adressen ihrer
+Empfänger, auch ohne das Recht, Mitglieder anzusehen.
+
+### Schreiben und Empfänger wählen
+
+„Serienmail schreiben“ öffnet das Formular mit Betreff, Text und der Wahl der
+Empfänger:
+
+- **Alle Mitglieder** meint alle, die nicht ausgetreten sind.
+- **Auswahl nach Status und Rang**: Mehrere angekreuzte Status oder mehrere
+  Ränge erweitern die Auswahl. Status und Rang zusammen engen sie ein. Eine
+  Gruppe ohne Kreuz schränkt nicht ein. Ist nichts angekreuzt, bittet die
+  Seite um eine Wahl. Wer weder Status noch Rang hat, ist über „Alle
+  Mitglieder“ erreichbar.
+
+Die Vorschau zeigt sofort die Zahl der Empfänger und die ersten fünf; „Alle
+anzeigen“ listet jeden. Darunter stehen die Mitglieder der Auswahl ohne
+E-Mail-Adresse; sie bekommen nichts. Ohne Empfänger lässt sich nichts senden.
+Haben zwei Mitglieder dieselbe Adresse, bekommt jedes seine eigene, persönlich
+angesprochene Mail. Wer beim Senden dazugehört, wird erst dann bestimmt; eine
+Änderung nach der Vorschau zählt also.
+
+Die Mail ist reiner Text ohne Anhänge und kommt vom Absender aus den
+Mail-Einstellungen.
+
+### Platzhalter
+
+In Betreff und Text ersetzt Vereinshafen für jedes Mitglied `{{name}}`
+(Vor- und Nachname), `{{first_name}}` (Vorname) und `{{nickname}}`
+(Spitzname, fehlt er, der Vorname). Die Knöpfe über dem Textfeld fügen sie an
+der Schreibmarke ein. Ein anderer Platzhalter in doppelten Klammern, auch
+`{{Name}}`, wird abgelehnt; die Seite nennt ihn.
+
+### Entwurf und Senden
+
+„Senden“ speichert die Mail als Entwurf und fragt nach: „Serienmail jetzt
+senden?“ mit Betreff und Zahl der Empfänger. „Jetzt senden“ ist nicht
+rückgängig zu machen. „Abbrechen“ lässt den Entwurf in der Liste; ein Klick darauf setzt ihn
+fort, und „Entwurf löschen“ auf dieser Seite löscht ihn. Doppelte Klicks senden nur
+einmal. Gesendet wird mit dem nächsten Durchlauf der Hintergrundarbeit, meist
+innerhalb einer Minute; danach lässt sich der Versand nicht anhalten.
+
+### Stand des Versands
+
+Die Seite einer Serienmail zeigt Betreff, Text, die Zahlen und jeden
+Empfänger mit Name, Adresse und Stand:
+
+- „wartet“: die Mail ist noch nicht hinaus.
+- „gesendet“: der Mail-Server hat sie angenommen.
+- „fehlgeschlagen“: der Mail-Server hat sie abgelehnt; der Grund steht unter
+  „System > Mail > Fehlgeschlagene Mails“. Dorthin kommt nur der
+  Administrator; ihm zeigt die Seite einen Link.
+- „keine Adresse“: das Mitglied hatte keine E-Mail-Adresse.
+- „unklar“: der Versand war unterbrochen, während die Mail unterwegs war; sie
+  ist möglicherweise angekommen.
+
+Die Anzeige hinkt um etwa eine Minute nach; lade die Seite neu. Nach 10
+Minuten gilt auch eine unterbrochene Mail als „unklar“, und die Serienmail
+zählt als „Versendet“. Erneut senden kannst du nur die Administration unter
+„System > Mail“ (siehe „Fehlgeschlagene Mails“); der Empfänger steht dann
+wieder auf „wartet“ und zeigt danach das neue Ergebnis, die Serienmail bleibt
+„Versendet“, nur ihre Zahlen ändern sich.
+
+### Grenzen
+
+Nichts bremst den Versand. Begrenzt dein Mail-Anbieter die Mails pro Stunde,
+lehnt er die übrigen ab, und sie stehen als „fehlgeschlagen“ da. Ein
+Durchlauf der Hintergrundarbeit sendet etwa 850 Mails; der Rest folgt im
+nächsten.
+
+### Gelöschte Mitglieder
+
+Wird ein Mitglied gelöscht, löscht Vereinshafen alle Mails an seine Adresse
+unter „System > Mail“, Serienmails und andere. Eine wartende Mail geht nicht
+mehr hinaus. Die Serienmail zeigt „Gelöschtes Mitglied“ ohne Namen und
+Adresse, wenige Augenblicke später (war „Serienmail“ ausgeschaltet, kurz nach
+dem Einschalten).
+
+Grenzen:
+
+- Mails an eine frühere Adresse des Mitglieds, die keine Serienmails sind,
+  findet Vereinshafen nicht; sie bleiben stehen.
+- Solange „Serienmail“ oder das Beispielmodul ausgeschaltet ist, bleiben
+  deren eigene Angaben zum Mitglied stehen, bis das Modul wieder läuft.
+- Kopien außerhalb von Vereinshafen bleiben unberührt: das Postfach des
+  Empfängers, der Mailserver, exportierte Dateien und Sicherungen der
+  Datenbank.
 
 ## Abmelden
 

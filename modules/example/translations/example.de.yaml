@@ -12,3 +12,15 @@ note.blank: Bitte eine Notiz eingeben.
 note.long: Die Notiz darf höchstens 255 Zeichen lang sein.
 card.count: '{0} Noch keine Notizen.|{1} Eine Notiz.|]1,Inf[ %count% Notizen.'
 card.link: Zu den Notizen
+mail.name: Notizen per Mail
+mail.title: Notizen per Mail senden
+mail.help: Die Notizen werden an die Adresse geschickt, die du hier einträgst.
+mail.recipient: Empfänger
+mail.send: Mail senden
+mail.sent: Die Mail wurde zum Versand vorgemerkt.
+mail.blank: Bitte eine Adresse eingeben.
+mail.invalid: Das ist keine gültige E-Mail-Adresse.
+mail.link: Notizen per Mail senden
+about.title: Beispielmodul
+about.text: Das Beispielmodul zeigt, wie ein Modul von Vereinshafen aufgebaut ist. Diese Seite ist ohne Anmeldung sichtbar und zeigt keine Daten.
+remark.label: Bemerkung

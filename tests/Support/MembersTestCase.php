@@ -3,9 +3,19 @@
 namespace Vereinshafen\Core\Tests\Support;
 
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
+use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Mime\Email;
+use Vereinshafen\Core\Background\CronRunner;
+use Vereinshafen\Core\Mail\MailEncryption;
+use Vereinshafen\Core\Mail\MailSettings;
+use Vereinshafen\Core\Mail\MailSettingsStore;
+use Vereinshafen\Core\Mail\MailState;
+use Vereinshafen\Core\Mail\MailTransportFactoryInterface;
 use Vereinshafen\Core\Schema\MigrationRunner;
 use Vereinshafen\Members\Field\Field;
 use Vereinshafen\Members\Field\FieldType;
@@ -17,8 +27,9 @@ use Vereinshafen\Members\Rank\Rank;
 use Vereinshafen\Members\Status\Status;
 
 /**
- * Base of the tests of the module "members": it is installed and migrated,
- * and the administrator is logged in with $this->client.
+ * Base of the tests of the module "members" and of those that use it: the
+ * modules() are installed and migrated, and the administrator is logged in
+ * with $this->client.
  *
  * The store...() helpers write through the entities, not the services. They
  * take entities from before a request too; read changes with self::stored().
@@ -32,10 +43,18 @@ abstract class MembersTestCase extends ModuleTestCase
     {
         parent::setUp();
 
-        self::install(on: ['members']);
+        self::install(on: static::modules());
         $this->client = self::createClient();
-        self::service(MigrationRunner::class)->migrate('members');
+        foreach (static::modules() as $id) {
+            self::service(MigrationRunner::class)->migrate($id);
+        }
         AdminFixture::logIn($this->client);
+    }
+
+    /** @return list<string> the modules that run, a required one before those that require it */
+    protected static function modules(): array
+    {
+        return ['members'];
     }
 
     /**
@@ -195,12 +214,67 @@ abstract class MembersTestCase extends ModuleTestCase
      *
      * @return T
      */
-    private static function store(object $entity): object
+    protected static function store(object $entity): object
     {
         $entityManager = self::service(EntityManagerInterface::class);
         $entityManager->persist($entity);
         $entityManager->flush();
 
         return $entity;
+    }
+
+    /**
+     * Changes the mail in the outbox without an event.
+     *
+     * @param string $claimed when its delivery began, e.g. "-11 minutes"
+     */
+    protected static function setMailState(int $mailId, MailState $state, string $claimed = 'now'): void
+    {
+        self::assertSame(1, self::connection()->update(
+            'core__mail_message',
+            ['state' => $state->value, 'claimed_at' => new DateTimeImmutable($claimed, new DateTimeZone('UTC'))],
+            ['id' => $mailId],
+            ['claimed_at' => Types::DATETIME_IMMUTABLE]
+        ));
+    }
+
+    /** @return list<int> the ids of all mails in the outbox, in their order */
+    protected static function mailIds(): array
+    {
+        return array_map(intval(...), self::connection()->fetchFirstColumn('SELECT id FROM core__mail_message ORDER BY id'));
+    }
+
+    /** @return list<string> the addresses the mail server accepted a mail for, in this order */
+    protected static function sentTo(): array
+    {
+        $addresses = [];
+        foreach (self::mailServer()->sent as $mail) {
+            self::assertInstanceOf(Email::class, $mail);
+            foreach ($mail->getTo() as $to) {
+                $addresses[] = $to->getAddress();
+            }
+        }
+
+        return $addresses;
+    }
+
+    protected static function saveMailSettings(): void
+    {
+        $settings = new MailSettings('smtp.example.org', 587, MailEncryption::StartTls, '', '', 'verein@example.org', 'Segelverein');
+        self::service(MailSettingsStore::class)->save($settings, false);
+    }
+
+    /** One background run: first the due tasks, then the queued mails. */
+    protected static function runCron(): void
+    {
+        self::assertTrue(self::service(CronRunner::class)->run(), 'Another run holds the lock.');
+    }
+
+    protected static function mailServer(): RecordingTransportFactory
+    {
+        $server = self::service(MailTransportFactoryInterface::class);
+        self::assertInstanceOf(RecordingTransportFactory::class, $server);
+
+        return $server;
     }
 }

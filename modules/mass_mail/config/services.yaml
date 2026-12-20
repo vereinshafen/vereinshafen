@@ -1,0 +1,9 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\MassMail\:
+        resource: '../src/'
+        exclude:
+            - '../src/{MassMailBundle,MassMailModule,Mailing,Recipient,MailingState,RecipientState,RecipientSelection,RecipientSet,Placeholders,SendResult}.php'
