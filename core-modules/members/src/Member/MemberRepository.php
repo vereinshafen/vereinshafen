@@ -4,6 +4,9 @@ namespace Vereinshafen\Members\Member;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Vereinshafen\Members\Field\Field;
+use Vereinshafen\Members\Field\FieldType;
+use Vereinshafen\Members\Field\FieldValue;
 
 final class MemberRepository
 {
@@ -101,6 +104,9 @@ final class MemberRepository
         if (!$filter->includeLeft) {
             $query->andWhere('p.leftOn IS NULL OR p.leftOn >= :today')->setParameter('today', Member::today(), 'date_immutable');
         }
+        if ($filter->missingRequired) {
+            $query->andWhere(self::lacksRequiredValue());
+        }
         $search = trim($filter->search);
         if ($search !== '') {
             $query->andWhere(
@@ -122,17 +128,28 @@ final class MemberRepository
         return $members;
     }
 
-    /** @return array{total: int, left: int} left: those whose latest period ended before today */
-    public function counts(): array
+    /** DQL condition on the alias m: a required field that is not yes/no exists for which m has no value row. */
+    public static function lacksRequiredValue(): string
+    {
+        return sprintf(
+            "EXISTS (SELECT lf.id FROM %s lf WHERE lf.required = true AND lf.type <> '%s' AND NOT EXISTS (SELECT lv.value FROM %s lv WHERE lv.member = m AND lv.field = lf))",
+            Field::class,
+            FieldType::Boolean->value,
+            FieldValue::class
+        );
+    }
+
+    public function counts(): MemberCounts
     {
         $query = $this->entityManager->createQueryBuilder()
-            ->select('COUNT(m.id) AS total', 'COALESCE(SUM(CASE WHEN p.leftOn < :today THEN 1 ELSE 0 END), 0) AS left_count')
+            ->select('COUNT(m.id) AS total', 'COALESCE(SUM(CASE WHEN p.leftOn < :today THEN 1 ELSE 0 END), 0) AS left_count', "COALESCE(SUM(CASE WHEN m.email IS NULL OR m.email = '' THEN 1 ELSE 0 END), 0) AS no_email")
             ->from(Member::class, 'm')
             ->setParameter('today', Member::today(), 'date_immutable');
         self::joinLatestPeriod($query);
-        /** @var array{total: int|string|null, left_count: int|string|null} $row */
+        /** @var array{total: int|string|null, left_count: int|string|null, no_email: int|string|null} $row */
         $row = $query->getQuery()->getSingleResult();
+        $missing = (int) $this->entityManager->createQuery('SELECT COUNT(m.id) FROM ' . Member::class . ' m WHERE ' . self::lacksRequiredValue())->getSingleScalarResult();
 
-        return ['total' => (int) $row['total'], 'left' => (int) $row['left_count']];
+        return new MemberCounts((int) $row['total'], (int) $row['total'] - (int) $row['left_count'], (int) $row['no_email'], $missing);
     }
 }

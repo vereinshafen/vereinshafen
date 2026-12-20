@@ -15,7 +15,6 @@ use Vereinshafen\Members\MembersModule;
 final class MemberController extends AbstractController
 {
     public function __construct(
-        private readonly MemberRepository $members,
         private readonly MemberDirectory $directory,
         private readonly FieldRepository $fields,
     ) {
@@ -24,7 +23,7 @@ final class MemberController extends AbstractController
     #[Route('', name: 'members_index', methods: ['GET'])]
     public function index(): Response
     {
-        return $this->render('@Members/member/index.html.twig', ['counts' => $this->members->counts()]);
+        return $this->render('@Members/member/index.html.twig', ['counts' => $this->directory->counts()]);
     }
 
     #[Route('/{id}', name: 'members_show', requirements: ['id' => '\d+'], methods: ['GET'])]

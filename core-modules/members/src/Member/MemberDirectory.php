@@ -32,6 +32,11 @@ final class MemberDirectory
         return array_map(fn(Member $member): MemberView => $this->view($member, $fields), $this->members->findByFilter($filter));
     }
 
+    public function counts(): MemberCounts
+    {
+        return $this->members->counts();
+    }
+
     /** @return array<int, string> id => name, in the order of the module */
     public function statuses(): array
     {
