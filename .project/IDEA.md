@@ -91,7 +91,9 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
 - Backup and restore.
 - A small example module outside the core, loaded without changing the
   core. The module interface is documented but declared provisional. The
-  example module is to move into a repository of its own.
+  example module lives in a repository of its own and shows the way
+  every module outside the application is tested, released and
+  installed; a module states which Vereinshafen versions it fits.
 - A module gets into an installation by copying its folder into the
   modules directory; nothing is installed with Composer, and such a
   module brings the libraries it needs in its own folder. The core
@@ -343,7 +345,8 @@ account exports (details and reasons: `decisions/success-criterion.md`):
    and the receipt sample correct.
 9. A mass mail arrives exactly once at every test member.
 10. A backup restored into a fresh installation yields the same data.
-11. The example module is loaded without any change to the core.
+11. The example module, taken from its own repository, is loaded without
+    any change to the core.
 12. The user guide describes the way from the exports to the statement; the
     operation guide describes installation, backup and restore.
 

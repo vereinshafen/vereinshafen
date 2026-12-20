@@ -1445,3 +1445,35 @@ Consequence (pitfalls):
 - Add `decimal` (precision 21, scale 6, PHP string) to the portable types; it replaces the encoded `sort_value` of E37.
 - Keep `value` for display and search; the padded `number_value` is for sorting only. `Listing\Column` has one `field` for search and sort, so a number column needs an optional sort expression (E37).
 - Validate the range (DECISIONS.md "The range of number fields") before saving; the database rounds extra decimals without an error. Rewrite `number_value` whenever `value` of a number field changes, and fill it when a field's type becomes number.
+
+## E58 A module in a repository of its own is tested inside a checkout of the application; the application needs a version of its own
+
+- Result: confirmed with conditions
+- Checked on: 2026-12-20, branch `wcc/milestone-1` at 0046eef, PHP 8.5.14, PHPUnit 13.5.4, PHPStan 2, composer/semver 3.6.2, `postgres:19`, Docker 29.10.2 on WSL2
+- By: experiment and reading the source
+- Status: valid
+
+Setup: a clone of the application with `modules/example`, `tests/Example` and the `autoload-dev` entry `Vereinshafen\Example\` removed; a separate git repository with the module files plus `tests/` (the three tests of `tests/Example`, namespace changed to `Vereinshafen\Example\Tests`); the "CI step" copies that repository (`.git` included) to `modules/example` of the clone and runs the tools container of the clone (`APP_SECRET` needs at least 16 characters, `DATABASE_URL` of the `db` service, an empty `.env`).
+
+```sh
+cp -R example-repo app/modules/example
+bin/phpunit modules/example/tests                      # OK (4 tests, 127 assertions)
+vendor/bin/php-cs-fixer check --diff modules/example   # 0 of 24 files to fix
+vendor/bin/phpstan analyse --memory-limit=1G modules/example   # 3 errors without autoload
+vendor/bin/phpstan analyse --memory-limit=1G --autoload-file=modules/example-autoload.php modules/example   # No errors
+```
+
+`example-autoload.php`: `require vendor/autoload.php`, then `ModuleAutoloader::register(InstalledModule::fromFolder($dir))` for every `modules/*/composer.json`.
+
+Observed:
+- PHPUnit needs no `autoload-dev` entry for the module: `ModuleTestCase::entry()` registers the module's PSR-4 through `ModuleAutoloader`, and PHPUnit loads test files by path. `ModuleTestCase::folder()` finds a module only in `tests/Fixtures/modules/` or `modules/` of the application.
+- PHPStan without the module's namespace autoloaded reports `property.onlyWritten` / `property.unusedType` on the entities `Note` and `Remark` (phpstan-doctrine sees no entity); with `--autoload-file` as above: no errors.
+- `InstalledModule::reference()` and `fingerprint()` are the same with and without `.git` in the folder, and writing into `.git` changes neither (Symfony Finder ignores VCS folders by default; `ignoreDotFiles(false)` does not change that). A `tests/` folder is part of the reference (removing it changed the hash); its PHP files are touched at intake and never loaded (only `autoload.psr-4` is read).
+- Version of the application: `InstalledVersions::getRootPackage()['pretty_version']` is `1.0.0+no-version-set` in the tools container (no tag; `.dockerignore` drops `.git`, so the image build is the same). `COMPOSER_ROOT_VERSION=0.1.0 composer install --no-scripts` sets it to `0.1.0`; `composer dump-autoload` alone does not change it; a tag on HEAD gave `dev-main`, not the tag. A `version` field in `composer.json` makes `composer validate --strict` fail (warning "The version field is present", exit 2).
+- `Composer\Semver\Semver::satisfies()`: `^0.1` accepts `0.1.0`, `v0.1.0`, `0.1.0-dev`, `0.1.5`; refuses `1.0.0+no-version-set`, `0.2.0-dev`, `dev-main`. An invalid constraint throws `UnexpectedValueException`. composer/semver is installed as a production dependency only through `symfony/asset-mapper` (and php-cs-fixer).
+
+Consequence (pitfalls):
+- A module repository's CI checks out the application at a tag or branch, copies itself into `modules/<id>` (after phase 12 into a folder `ModuleTestCase` searches that is not the delivered folder), runs `composer install`, and calls the application's PHPUnit, CS fixer and PHPStan on that folder; PHPStan needs a bootstrap that registers the copied modules' autoload.
+- The application needs a version source it controls (a constant or file set by the release, e.g. `0.1.0-dev` until `v0.1.0`), not Composer's guess; require `composer/semver` directly if MOD-15 uses it.
+- The fixture modules in `tests/Fixtures/modules` extend `Vereinshafen\Core\Tests\Support\FixtureModule`, which is not in the image; a module copied into the running image by an end-to-end test must implement `ModuleInterface` itself.
+- A module's release archive must not contain a `vendor/` built with dev packages: `ModuleAutoloader::registerLibraries()` requires the `autoload_files` of every package the application lacks at every start.

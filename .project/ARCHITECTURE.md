@@ -13,7 +13,7 @@ interface frame and the module manager. Everything else is a **module**: a
 folder in a modules directory that contains one Symfony bundle and a
 manifest. Composer installs no module. A **core module** is a module of
 this repository that is always switched on (`members`, `mass_mail`,
-`finance` with its file import, later the login); every other module is
+`finance` including the file import, later the login); every other module is
 copied in by the operator and switched on individually. An
 **extension** is a module that requires other modules. Any module may
 require a core module; two modules that are not core modules are connected
@@ -30,8 +30,7 @@ a command that cron calls every minute.
   id (`[a-z][a-z0-9_]*`, third parties prefix it with their vendor name),
   the namespace `Vereinshafen\<Name>\` for modules of this repository, a
   bundle class, and lives in `core-modules/<id>/` of this repository with a
-  `composer.json` of type `vereinshafen-module`. The example module is
-  no core module and lies in `example-module/` of this repository.
+  `composer.json` of type `vereinshafen-module`.
 - **Tables.** Every table name is `<owner id>__<name>`, with two
   underscores: `core__...` for the core, `<module id>__...` for a module;
   names of indexes and keys contain the table name, except the index of
@@ -97,7 +96,16 @@ a command that cron calls every minute.
 - Interface:
   - A module is a direct subfolder of a modules directory whose
     `composer.json` has the type `vereinshafen-module`, a `name` and
-    names its manifest class in `extra.vereinshafen.module`. The
+    names its manifest class in `extra.vereinshafen.module`. A module
+    outside `core-modules/` states the versions of the application it
+    fits as a Composer constraint in `extra.vereinshafen.requires-core`
+    (for example `^0.1`); taking a folder in and the start check compare
+    it with the version of the application (composer/semver), and a
+    module that does not fit, states nothing or states an unreadable
+    constraint is faulty with that reason and cannot be switched on
+    (MOD-15). The application states its version in one place of its
+    own, `0.1.0-dev` until the release workflow sets the released one;
+    the cache directory name uses it (E58). The
     manifest implements
     `Vereinshafen\Core\Module\ModuleInterface`:
     - `id(): string`, `name(): string` and `description(): string`
@@ -584,18 +592,18 @@ a command that cron calls every minute.
     booking (FIN-09).
 - Depends on: core.
 
-### Core module: file import (`finance_import`, requires `finance`)
+### File import (part of the core module `finance`)
 
 - Purpose: reads exported account statements into the intake. It is a
-  core module of its own, always present with finances.
+  topic of the core module `finance`, not a module of its own.
 - Interface:
   - `FileFormatInterface` (tagged service): `key(): string`, `label():
     string`, `recognises(string $fileName, string $head): bool`,
     `parse(string $path): ParsedStatement` with
     `ParsedStatement(accountIdentifier NULL, bookings:
     list<IncomingBooking>, unreadable: list<UnreadableEntry(position,
-    reason)>, closing: ?StatementBalance)`. A further format is another
-    extension that requires this one and registers such a service
+    reason)>, closing: ?StatementBalance)`. A further format is an
+    extension that requires `finance` and registers such a service
     (IMP-06).
   - Shipped formats: `camt` (through genkgo/camt; reads statements,
     camt.053, and account reports, camt.052, alike; closing balance
@@ -623,7 +631,7 @@ a command that cron calls every minute.
     of the account is refused (IMP-05). The uploaded file is kept in
     `FileStorage` with the intake.
   - Uses the right `finance.book`; no tables of its own.
-- Depends on: core, finance.
+- Depends on: core.
 
 ### Example module (`example`)
 
@@ -632,17 +640,26 @@ a command that cron calls every minute.
   mail template, a server command, a scheduled task, a translation, a
   slot contribution and a form extension on the members module (active
   only when `members` is on, declared as optional).
-- Interface: none others build on. It is not installed in the released
-  image; the end-to-end test installs it the way the developer handbook
-  describes for third-party modules (MOD-01).
+- Interface: none others build on. It lives in the repository
+  `webcodingcat/vereinshafen-example-module` and shows the way of every
+  module outside the application: its CI checks this repository out,
+  copies the module into the gitignored folder `modules/` of the
+  checkout, where the test helpers of the application find it, and
+  runs the module's tests and the checks there; a version tag builds a
+  ZIP of the module folder without tests and development files, with
+  `vendor/` from `composer install --no-dev` when the module brings
+  libraries (MOD-14, E58). The tests of this repository use the fixture
+  modules in `tests/Fixtures/modules/`; the end-to-end tests copy a
+  self-contained test module from `e2e/fixtures/modules/` in the way
+  the developer handbook describes for third-party modules (MOD-01,
+  MOD-10).
 - Depends on: core.
 
 ### Packaging, documentation and test harness
 
 - Purpose: how the application is delivered and checked.
 - Interface:
-  - One Docker image with the application and its core modules, without
-    the example module; `compose.yaml` with the services `app` (web), `cron`
+  - One Docker image with the application and its core modules; `compose.yaml` with the services `app` (web), `cron`
     (the same image calling `vereinshafen:cron` every minute) and `db`
     (PostgreSQL); `compose.mariadb.yaml` swaps the database. A
     third-party module gets into Docker by copying its folder into
@@ -671,9 +688,8 @@ a command that cron calls every minute.
 - Where the parts live: a subject area beyond the core modules (website,
   password manager, inventory), FinTS and every login provider is a module
   in a repository of its own, which the operator copies into
-  `<data dir>/modules/`. Such a module will have to state the
-  Vereinshafen versions it fits (MOD-15); the example module moves into
-  a repository of its own as well (MOD-14).
+  `<data dir>/modules/`, and follows the way the example module shows
+  (MOD-14, MOD-15).
 - Member accounts: the login core module owns them (password hash with a
   configurable algorithm, the switch "member login"); the self-service
   extension of `members` owns the data page and the switch "edit own
@@ -761,6 +777,10 @@ Checked on 2026-12-19; details and how to repeat each check are in
 - E56 Nothing in the kernel prevents modules that are always on; the
   places that use the folder name are listed: confirmed by reading.
 - E57 `decimal(21, 6)` sorts numerically on both databases: confirmed by
+  experiment.
+- E58 The example module's tests pass from a repository of its own when
+  its CI copies it into a checkout of the application; the application
+  needs a version of its own for the version statement: confirmed by
   experiment.
 - E2 (superseded) Schema comparison per prefix; still the basis of
   `SchemaContractTestCase`.

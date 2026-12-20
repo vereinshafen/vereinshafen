@@ -55,7 +55,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-04 A module brings menu entries, pages, rights, mail templates, server commands, translations and its own data (goal 3) [none]
 - MOD-05 A module that fails the start check when switched on is shown as faulty and the rest keeps working; a module that crashes the application is switched off by a server command (goal 3) [unit]
 - MOD-06 An extension adds fields, actions or sections to the pages of a module (goal 3) [unit]
-- MOD-07 The repository contains an example module that uses every extension point (goal 3) [none]
+- MOD-07 An example module in a repository of its own uses every extension point (goal 3) [none]
 - MOD-08 A module creates and changes only its own tables; a change to tables of the core or of another module is refused (goal 3) [unit]
 - MOD-09 Installing or updating a module runs its pending migrations; each checks what already exists, so an interrupted run can be repeated (goal 3) [unit]
 - MOD-10 In Docker a module copied into the modules directory is there again, switched on as before, when a fresh container of the unchanged image starts, without any installation step (goal 4) [e2e]
@@ -64,6 +64,8 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-13 Every core module is switched on in a fresh installation and after an update that brings it, without any step of the administrator (goal 2) [unit]
 - MOD-17 A core module cannot be switched off, neither in the interface nor by a server command (goal 2) [unit]
 - MOD-18 The module page and the list of the server command show only modules that can be switched, no core module (goal 2) [unit]
+- MOD-14 A module in a repository of its own is tested there against the unchanged application, and a version tag there produces the archive an operator unpacks into the modules directory; the example module shows it (goal 3) [none]
+- MOD-15 A module states which Vereinshafen versions it fits; one that does not fit or states nothing cannot be switched on and shows the reason (goal 3) [unit]
 
 ### Interface (`UI`)
 
@@ -169,8 +171,6 @@ until a milestone takes it in.
 - INV-01 Inventory with QR labels, single and bulk items, as a module in a repository of its own
 - PWD-01 Password manager with OTP, shared by role and area, access log, as a module in a repository of its own
 - WEB-01 Website builder with several websites, addresses and legal pages, as a module in a repository of its own
-- MOD-14 The example module lives in a repository of its own, like every module an operator installs; the tests of this repository get a module to load another way
-- MOD-15 A module states which Vereinshafen versions it fits, and one that does not fit is not switched on
 - MOD-16 A module the application delivers as optional arrives switched off, also with an update, and is listed on the module page
 - HOST-01 Operation on shared hosting without a command line: installation and update of the core in the browser, modules uploaded as an archive in the interface, background work by web call, emergency ways with file access only
 
@@ -221,6 +221,8 @@ until a milestone takes it in.
 | MOD-13 | 12 | |
 | MOD-17 | 12 | |
 | MOD-18 | 12 | |
+| MOD-14 | 14 | |
+| MOD-15 | 14 | |
 | MAIL-01 | 04 | x |
 | MAIL-02 | 04 | x |
 | MAIL-03 | 04 | x |

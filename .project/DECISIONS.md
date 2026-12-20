@@ -31,12 +31,46 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
-## 2026-12-20 The file import is a core module of its own
+## 2026-12-20 The example repository may be created and pushed to
+
+- Type: approval
+- Phase: change
+- What: Phase 14 may create the public repository `webcodingcat/vereinshafen-example-module` (AGPL-3.0-or-later) with the login of `gh` and push the example module with its tests, CI and release workflow there; the approval covers this repository only.
+- Why: User: "Ja, du darfst es anlegen. Wir nennen es aber `vereinshafen-example-module`".
+- Cost of change: low
+
+## 2026-12-20 The example module moves into its own repository now
+
+- Type: change
+- Phase: change
+- What: The example module leaves this repository in phase 14, before the finances, and defines the way of every module outside the application: its repository's CI checks the application out, copies the module in and runs its tests there; a version tag builds a ZIP the operator unpacks into the modules directory. This repository tests its module interface with fixture modules, and the end-to-end tests copy a self-contained test module without network access (answer to Q12).
+- Why: User: "Wir ziehen das Beispiel-Modul am besten jetzt um. Dadurch definieren wir auch ein Vorgehen für andere optionale Module gleich mit"; the way was tried in E58.
+- Cost of change: medium
+- Replaces: 2026-12-19 The repository holds one example module; 2026-12-20 The example module is not delivered in the image
+
+## 2026-12-20 A module states the Vereinshafen versions it fits
+
+- Type: change
+- Phase: change
+- What: A module outside the core modules states the versions of the application it fits; one that does not fit, or states nothing, cannot be switched on and shows the reason. The application gets a version of its own, `0.1.0-dev` until the release sets it.
+- Why: A module in a repository of its own is no longer updated together with the application; refusing a module without a statement is the safe side while no third-party module exists.
+- Cost of change: medium
+- Replaces: 2026-12-19 A module does not state which Vereinshafen version it needs
+
+## 2026-12-20 The three bugs of the backlog are fixed before the rework
 
 - Type: decision
 - Phase: change
-- What: The file import of account statements stays the module `finance_import`, as ARCHITECTURE.md laid it out, and becomes a core module beside `finance`; an extension with a further file format requires `finance_import`.
-- Why: The clarification left it open because the user notices no difference; keeping the approved layout changes no interface.
+- What: The backlog phase B1 fixes the second copy of a copied module, the broken replaced module that blocks switching others, and the mail times without Docker, before phase 12.
+- Why: The user chose "all three, before phase 12"; phases 12 to 14 then build on a module system without these faults.
+- Cost of change: low
+
+## 2026-12-20 The file import is part of the finance module
+
+- Type: change
+- Phase: change
+- What: The file import of account statements is built into the core module `finance`; there is no module `finance_import`, and an extension with a further file format requires `finance`.
+- Why: User: "Sollten wir es nicht besser direkt in das Finanz-Modul bauen?"; it is always present with finances anyway, and one module less is simpler.
 - Cost of change: medium
 
 ## 2026-12-20 The login core module owns the member accounts
@@ -191,7 +225,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: change
-- What: What the answers of 2026-12-20 change in phases 03 to 06 is built in two planned phases before phase 07: 12 (core modules, members) and 13 (mail, mass mail); phase 07 builds finances as a core module. Until it moves into a repository of its own, the example module lies in `example-module/`.
+- What: What the answers of 2026-12-20 change in phases 03 to 06 is built in planned phases before phase 07: 12 (core modules, members), 13 (mail, mass mail) and 14 (the example module in its own repository); phase 07 builds finances as a core module. From phase 12 until phase 14 the example module lies in `example-module/` of this repository.
 - Why: They bring new requirements, which a feedback phase for bugs does not carry, and phase 07 needs the folder of the core modules.
 - Cost of change: low
 
@@ -899,14 +933,6 @@ in ARCHITECTURE.md or the plan.
 - Why: User: "Ja, die Modulseite soll neue Ordner schon in der ersten Version selbst finden".
 - Cost of change: medium
 
-## 2026-12-20 The example module is not delivered in the image
-
-- Type: decision
-- Phase: phase 03
-- What: `.dockerignore` leaves the example module out of the image and the release archive has to do the same; it is no core module.
-- Why: It is a template for authors, not a feature for clubs (ARCHITECTURE "Example module").
-- Cost of change: low
-
 ## 2026-12-20 The update creates the operator's modules directory
 
 - Type: decision
@@ -1048,7 +1074,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: phase 03
-- What: Every table is named `<owner id>__<name>`, in the core as well (`core__area`), the version table of each owner included; a module id must not contain `__` or end with `_`, the rule that an id must not begin with another module's id and `_` is dropped, and `finance_import` keeps its name.
+- What: Every table is named `<owner id>__<name>`, in the core as well (`core__area`), the version table of each owner included; a module id must not contain `__` or end with `_`, the rule that an id must not begin with another module's id and `_` is dropped.
 - Why: User, answering Q8: "Alle Tabellen für Module beginnen mit `<modul>__`", and for the core "Ja, einheitlich"; the owner of a table is then always clear.
 - Cost of change: high
 
@@ -1148,14 +1174,6 @@ in ARCHITECTURE.md or the plan.
 - Why: A broken module must not keep the application from starting (MOD-05).
 - Cost of change: low
 
-## 2026-12-19 A module does not state which Vereinshafen version it needs
-
-- Type: assumption
-- Phase: phase 03
-- What: The start check shows whether a module works with the installed version.
-- Why: No requirement asks for it, and the check covers the practical case.
-- Cost of change: medium
-
 ## 2026-12-19 Every module brings a short description
 
 - Type: assumption
@@ -1178,14 +1196,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 03
 - What: It has a list, a form to add a note, one right, a menu entry, a card on the dashboard and a server command that prints the notes; mail template and scheduled task follow once phase 04 has built them, the field in the member form in phase 06.
 - Why: It shows the extension points that exist at this point with as little code as possible.
-- Cost of change: low
-
-## 2026-12-19 The repository holds one example module
-
-- Type: assumption
-- Phase: phase 03
-- What: The "Beispiel-Erweiterung" of the mockup is only an illustration, and extensions are tested with small test modules.
-- Why: No requirement asks for a second example.
 - Cost of change: low
 
 ## 2026-12-19 Module authors do not rename tables or columns directly

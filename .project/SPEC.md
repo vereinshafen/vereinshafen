@@ -110,6 +110,13 @@ appear here, only names.
   the PHPUnit tests against PostgreSQL and against MariaDB (service
   containers) on PHP 8.5, the PHPUnit tests once on PHP 8.6, and the build
   of the documentation; end-to-end tests stay local
+- Example module: https://github.com/webcodingcat/vereinshafen-example-module,
+  public, AGPL-3.0-or-later, reached with the same login of `gh`. Its CI
+  checks out this repository (the branch `wcc/milestone-1` until the
+  first release, the newest version tag afterwards), copies the module
+  into it and runs the module's tests, PHP-CS-Fixer and PHPStan there;
+  a version tag `vX.Y.Z` builds the ZIP of the module and attaches it
+  to a GitHub release
 
 ## Release
 

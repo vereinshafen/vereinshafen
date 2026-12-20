@@ -15,6 +15,7 @@
 - [x] 04 Mail and background work (MAIL-01, MAIL-02, MAIL-03, OPS-07)
 - [x] 05 Members (MEM-01, MEM-02, MEM-03, MEM-04, MEM-05, MEM-06, MEM-07, MEM-08)
 - [x] 06 Mass mail and the complete example module (MASS-01, MASS-02, MASS-03, MASS-04, MASS-05, MOD-07)
+- [ ] B1 Backlog: module copies, broken replaced module, mail times
 - [ ] 12 Core modules and members rework. Requirements: MOD-13, MOD-17,
       MOD-18, MEM-09, MEM-10, MEM-11, MEM-12. Depends on: 05, 06.
       Reworks what phases 03, 05 and 06 built: the folder `modules/` of the
@@ -54,9 +55,31 @@
          and the rest follows later.
       5. A mass mail with an attachment arrives with it; a mass mail
          stopped while it is sent leaves the remaining recipients unsent.
+- [ ] 14 Example module in a repository of its own. Requirements: MOD-14,
+      MOD-15. Depends on: 12, 13.
+      Reworks what phases 03 and 06 built: MOD-07 changed (the example
+      module leaves this repository). The application gets a version of
+      its own (`0.1.0-dev` until the release sets it) and checks what a
+      module states; the end-to-end tests copy a small self-contained
+      test module in place of the example module and need no network;
+      the developer handbook gets a chapter on a module in a repository
+      of its own (tests, local development, release, version statement)
+      and points to the example repository. The phase creates the public
+      repository `webcodingcat/vereinshafen-example-module` (AGPL-3.0-or-later)
+      with the login of `gh` and pushes the module with its tests, its CI
+      and its release workflow there; the user approved exactly this on
+      2026-12-20.
+      Success criteria:
+      1. This repository holds no example module, and all its tests pass.
+      2. The CI of the example repository is green: it loads the module
+         into the unchanged application and runs the module's tests.
+      3. A module that states a version the application does not fit, or
+         none, cannot be switched on and the module page says why.
+      4. A version tag in the example repository produces a ZIP that,
+         unpacked into the modules directory, appears on the module page.
 - [ ] 07 Finances: accounts, bookings, categories. Requirements: FIN-01,
       FIN-02, FIN-03, FIN-04, FIN-05, FIN-06, FIN-07, FIN-11, FIN-14.
-      Depends on: 12. Finances are built as the core module `finance` in
+      Depends on: 14. Finances are built as the core module `finance` in
       `core-modules/`; MOD-13, MOD-17 and MOD-18 hold for it without a
       step of its own.
       Success criteria:
@@ -100,5 +123,4 @@
 - FinTS (an extension in a repository of its own) and PayPal connection; further import formats
 - Login as a core module; its providers (OIDC, LDAP, SAML, later SCIM) as modules in repositories of their own
 - Inventory with QR labels, password manager, website builder: each a module in a repository of its own
-- The example module in a repository of its own; modules state the Vereinshafen versions they fit
 - Operation on shared hosting without a command line
