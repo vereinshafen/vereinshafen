@@ -42,7 +42,11 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q15 (feedback): Should bookings that never get a receipt stop counting as "without receipt", through a switch "needs no receipts" on a category and a mark "no receipt needed" on a single booking?
+  - Context: The user found on 2026-12-20 that membership fees never have a receipt, so the dashboard card for bookings without receipt would never turn green (FIN-10, FIN-17; changes the phase 08 assumption "What counts as without receipt and without category"). The user already chose the mix of both and confirmed the details: the starter category "Mitgliedsbeiträge" gets the switch, also in existing installations; a split booking is exempt by category only when every part lies in such a category; the mark follows the rules of any booking change (change log, read-only in a closed year); attaching a receipt stays possible; the user guide follows.
+  - Options: 1. Work it into REQUIREMENTS.md, SPEC.md and ARCHITECTURE.md as decided and schedule it as a phase of milestone 1 2. Schedule it for a later milestone
+  - Recommendation: 1, because the user has decided every detail already and the dashboard card is misleading without it.
+  - Affects: FIN-10, FIN-17, ARCHITECTURE.md finance (category and booking data)
 
 ## If BLOCKED
 
