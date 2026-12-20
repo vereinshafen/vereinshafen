@@ -138,3 +138,5 @@ module:
     switch_failed: '%name% konnte nicht eingeschaltet werden.'
     switch_off_failed: '%name% konnte nicht ausgeschaltet werden.'
     empty: Es sind keine Module vorhanden.
+mail:
+    test: Testmail

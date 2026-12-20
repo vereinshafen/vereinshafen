@@ -1,0 +1,1 @@
+Testmail von {{club_name}}

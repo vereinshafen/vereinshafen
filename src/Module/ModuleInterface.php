@@ -4,6 +4,7 @@ namespace Vereinshafen\Core\Module;
 
 use Symfony\Component\HttpKernel\Bundle\BundleInterface;
 use Vereinshafen\Core\Access\Right;
+use Vereinshafen\Core\Mail\MailTemplateDefinition;
 
 /** The manifest of a module. */
 interface ModuleInterface
@@ -30,4 +31,7 @@ interface ModuleInterface
 
     /** @return list<Right> */
     public function rights(): array;
+
+    /** @return list<MailTemplateDefinition> */
+    public function mailTemplates(): array;
 }
