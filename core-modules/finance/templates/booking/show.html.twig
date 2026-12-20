@@ -23,5 +23,6 @@
         {{ include('@Finance/booking/_parts.html.twig') }}
     </div>
     {% endif %}
+    {% if booking.kind.value != 'area_transfer' %}{{ render(controller('Vereinshafen\\Finance\\Booking\\TransferController::card', {id: booking.id})) }}{% endif %}
 </div>
 {% endblock %}
