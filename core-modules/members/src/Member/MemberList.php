@@ -49,8 +49,9 @@ final class MemberList implements ListProviderInterface
 
     public function definition(): ListDefinition
     {
+        $requiredFields = array_values(array_filter($this->fields->ordered(), static fn(Field $field): bool => $field->isRequired() && $field->getType() !== FieldType::Boolean));
         $columns = [
-            new Column('name', 'member.name', 'm.lastName', property: 'lastName', sortable: true, template: '@Members/member/_name.html.twig', exported: false),
+            new Column('name', 'member.name', 'm.lastName', value: static fn(Member $row): bool => self::lacksValue($row, $requiredFields), sortable: true, template: '@Members/member/_name.html.twig', exported: false),
             new Column('first_name', 'member.first_name', 'm.firstName', property: 'firstName', listed: false),
             new Column('last_name', 'member.last_name', 'm.lastName', property: 'lastName', listed: false),
             new Column('nickname', 'member.nickname', 'm.nickname', property: 'nickname', listed: false),
@@ -81,7 +82,7 @@ final class MemberList implements ListProviderInterface
             columns: $columns,
             defaultSort: 'name',
             emptyKey: 'member.empty',
-            filters: [$this->statusFilter(), $this->rankFilter()],
+            filters: $requiredFields === [] ? [$this->statusFilter(), $this->rankFilter()] : [$this->statusFilter(), $this->rankFilter(), $this->missingRequiredFilter()],
             searchFields: $searchFields,
             loadRows: $this->loadRelated(...),
             exportKey: 'member.export',
@@ -121,6 +122,25 @@ final class MemberList implements ListProviderInterface
             }
             $query->andWhere('m.status = :filter_status AND (p.leftOn IS NULL OR p.leftOn >= :filter_today)')->setParameter('filter_status', (int) $value);
         });
+    }
+
+    private function missingRequiredFilter(): ListFilter
+    {
+        return new ListFilter('missing_required', 'member.missing_required.label', 'member.missing_required.all', ['1' => $this->translator->trans('member.missing_required.mark', [], 'members')], static function (QueryBuilder $query): void {
+            $query->andWhere(MemberRepository::lacksRequiredValue());
+        });
+    }
+
+    /** @param list<Field> $required */
+    private static function lacksValue(Member $member, array $required): bool
+    {
+        foreach ($required as $field) {
+            if ($member->value($field)->value === null) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function rankFilter(): ListFilter

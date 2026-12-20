@@ -19,6 +19,25 @@ Vereinshafen die Anmeldung zeitweise. Die Seite meldet „Zu viele
 fehlgeschlagene Anmeldeversuche“ und nennt, wie viele Minuten du warten
 musst. Warte so lange und versuche es dann noch einmal.
 
+## Übersicht
+
+Unter dem Titel begrüßt dich die Übersicht („Moin …, das steht im … an.“).
+Darunter stehen oben Karten, darunter Kästen; nur die, für die du das Recht
+hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht nichts an.“
+
+- Die Karte **Mitglieder** nennt die Zahl der Mitglieder, wie viele davon aktiv
+  sind und wie viele keine E-Mail-Adresse haben. „Zur Mitgliederliste“ öffnet
+  die Liste. Sie erscheint mit dem Recht „Mitglieder ansehen“. Fehlt
+  Mitgliedern ein Pflichtwert, steht eine Warnzeile mit der Zahl dabei; ein
+  Klick zeigt genau diese Mitglieder. Alle Zahlen außer „aktiv“ zählen
+  Ausgetretene mit.
+- Der Kasten **Letzte Serienmails** zeigt die drei neuesten Serienmails
+  (Entwürfe nicht) mit Betreff, Datum, Zahl der
+  Empfänger (ohne die ohne Adresse) und einer Marke: „Gesendet“, „Wird
+  gesendet“, „Gestoppt“, „N unklar“ oder „N fehlgeschlagen“. Der Betreff führt
+  zur Serienmail, „Serienmail schreiben“ zum Formular. Er erscheint mit dem
+  Recht „Serienmails senden“.
+
 ## Passwort ändern
 
 Öffne das Kontomenü und wähle „Passwort ändern“. Gib das aktuelle Passwort
@@ -136,6 +155,8 @@ lassen sich auch ohne anlegen.
   Angabe nicht speichern; die Liste der Felder zeigt, welche Pflicht sind.
   Wird ein Feld erst später Pflicht, bleiben bestehende Mitglieder
   unverändert; das Formular verlangt die Angabe bei der nächsten Bearbeitung.
+  Bis dahin weist die Liste auf sie hin, siehe
+  [Fehlende Pflichtwerte](#fehlende-pflichtwerte).
   Bei Ja/Nein hat „Pflicht“ keine Wirkung, bei einer Zahl zählt 0 als Angabe,
   bei Text nur Leerzeichen nicht. Die Art lässt sich nach dem Anlegen nicht mehr ändern. „In der
   Mitgliederliste anzeigen“ ist vorgewählt; höchstens 20 Felder können in der
@@ -166,6 +187,17 @@ Die Auswahl „Status“ zeigt nur aktuelle Mitglieder mit diesem Status; wer
 ausgetreten ist, steht unter der zusätzlichen Auswahl „Ausgetreten“. „Rang“
 filtert nach einem Rang. Beide lassen sich mit der Suche verbinden.
 Auch Zahlenfelder in der Liste lassen sich sortieren, nach ihrem Wert.
+
+### Fehlende Pflichtwerte
+
+Gibt es ein Pflichtfeld (außer Ja/Nein) und fehlt mindestens einem Mitglied
+dessen Wert, steht über der Liste eine gelbe Meldung, etwa „2 Mitgliedern
+fehlt ein Pflichtwert“, mit dem Link „Anzeigen“. Die betroffenen Mitglieder
+tragen in der Liste die Marke „Pflichtwert fehlt“. Dieselbe Auswahl bietet
+„Pflichtangaben“ neben Status und Rang; „Alle Angaben“ hebt sie auf.
+Ausgetretene zählen mit: Meldung und Marken verschwinden erst, wenn auch bei
+ihnen nichts mehr fehlt oder das Feld nicht mehr Pflicht ist; die Auswahl
+bleibt, solange es ein solches Pflichtfeld gibt.
 
 ### Exportieren
 

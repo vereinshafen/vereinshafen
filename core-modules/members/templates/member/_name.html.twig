@@ -1,2 +1,3 @@
 <a href="{{ path('members_show', {id: row.id}) }}" class="fw-medium text-nowrap">{{ row.lastName }}, {{ row.firstName }}</a>
+{% if value %}<div><twig:Core:Badge color="warning">{{ 'member.missing_required.mark'|trans({}, 'members') }}</twig:Core:Badge></div>{% endif %}
 {% if row.nickname %}<div class="text-secondary small">„{{ row.nickname }}“</div>{% endif %}

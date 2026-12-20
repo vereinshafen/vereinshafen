@@ -1,4 +1,4 @@
-{# Frame of every page after login. Blocks: title, stylesheets, actions (buttons of the page header), content. #}
+{# Frame of every page after login. Blocks: title, subtitle (optional line under the title), stylesheets, actions (buttons of the page header), content. #}
 {% extends 'base.html.twig' %}
 {% set club = club_name|default('Vereinshafen') %}
 {% block body %}
@@ -45,7 +45,7 @@
             <div class="page-header d-print-none">
                 <div class="container-xl">
                     <div class="row g-2 align-items-center">
-                        <div class="col"><h1 class="page-title">{{ block('title') }}</h1></div>
+                        <div class="col"><h1 class="page-title">{{ block('title') }}</h1>{% if block('subtitle') is defined %}<div class="text-secondary mt-1">{{ block('subtitle') }}</div>{% endif %}</div>
                         {% if block('actions') is defined %}<div class="col-auto ms-auto d-print-none"><div class="btn-list">{{ block('actions') }}</div></div>{% endif %}
                     </div>
                 </div>

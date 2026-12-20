@@ -211,12 +211,19 @@ Seite ruft ihn auf:
 {{ slot('core.dashboard', {}) }}
 ```
 
-Der Kern bietet `core.dashboard` (die Karten der Übersicht). Ein Modul füllt
+Der Kern bietet `core.dashboard` (die Karten der Übersicht, oben) und
+`core.dashboard.boxes` (größere Kästen darunter). Die Übersicht rendert jeden
+Slot einmal und lässt eine Reihe ohne Beiträge weg. Eine Karte schreibt man mit
+`<twig:Core:DashboardCard>`, die ihre Spalte mitbringt; ein Kasten schreibt
+seine Spalte (`col-lg-8` oder `col-lg-4`) mit einer Karte darin selbst. Die
+Reihenfolge bestimmt `#[AsTaggedItem(priority: …)]` am Dienst, höher steht
+zuerst. Ein Modul füllt
 einen Slot mit einem Dienst, der `Slot\SlotContributorInterface`
 implementiert (Tag `vereinshafen.slot`): `slots()` nennt die Slots,
 `render($slot, $context)` liefert das HTML. Prüfe das Recht in `render()`
 und gib bei fehlendem Recht `''` zurück. Das Beispielmodul zeigt so seine
-Karte. Ein Modul kann in seinen eigenen Seiten Slots aufrufen, in die dann
+Karte. Eigene Seiten können unter dem Titel eine Zeile ausgeben, indem sie
+den Block `subtitle` des Layouts füllen. Ein Modul kann in seinen eigenen Seiten Slots aufrufen, in die dann
 Erweiterungen anderer Module einfügen.
 
 ## Formularerweiterungen

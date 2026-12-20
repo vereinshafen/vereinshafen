@@ -86,3 +86,12 @@ attachment.refused.failed: '„%name%“ konnte nicht gespeichert werden.'
 mailing.no_subject: (ohne Betreff)
 compose.attachments_label: Dateien auswählen
 attachment.client_lost: Die Verbindung ist abgebrochen. Bitte lade die Seite neu. Nicht gespeicherter Text geht dabei verloren.
+dashboard.title: Letzte Serienmails
+dashboard.none: Noch keine Serienmail gesendet.
+dashboard.write: Serienmail schreiben
+dashboard.recipients: '%count% Empfänger'
+dashboard.failed: '%count% fehlgeschlagen'
+dashboard.sending: Wird gesendet
+dashboard.stopped: Gestoppt
+dashboard.unclear: '%count% unklar'
+dashboard.done: Gesendet
