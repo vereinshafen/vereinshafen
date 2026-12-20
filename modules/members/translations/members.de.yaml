@@ -13,6 +13,10 @@ member.status: Status
 member.rank: Rang
 member.joined_on: Eintritt
 member.left_on: Austritt
+member.person: Person
+member.address_card: Anschrift
+member.membership: Mitgliedschaft
+member.custom: Weitere Angaben
 member.yes: Ja
 member.no: Nein
 

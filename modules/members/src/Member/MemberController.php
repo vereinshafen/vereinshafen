@@ -37,7 +37,7 @@ final class MemberController extends AbstractController
         }
         $custom = [];
         foreach ($this->fields->ordered() as $field) {
-            $custom[] = ['label' => $field->getLabel(), 'value' => new CustomValue($field->getType(), $member->custom[$field->getKey()] ?? null)];
+            $custom[] = ['label' => $field->getLabel(), 'value' => new CustomValue($field->getType(), $member->custom[$field->getKey()])];
         }
         $country = $member->country !== null && Countries::exists($member->country) ? Countries::getName($member->country, 'de') : $member->country;
 
