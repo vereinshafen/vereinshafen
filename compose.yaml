@@ -1,24 +1,42 @@
 name: vereinshafen
 
+x-installation: &installation
+  build:
+    context: .
+    target: app
+  image: ghcr.io/webcodingcat/vereinshafen:latest
+  environment:
+    APP_ENV: prod
+    APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
+    APP_URL: ${APP_URL:-http://localhost:8080}
+    DATABASE_URL: postgresql://vereinshafen:vereinshafen@db:5432/vereinshafen?serverVersion=19&charset=utf8
+    VEREINSHAFEN_SAFE_MODE: ${VEREINSHAFEN_SAFE_MODE:-}
+  volumes:
+    - app-data:/app/var/data
+
 services:
   app:
-    build:
-      context: .
-      target: app
-    image: ghcr.io/webcodingcat/vereinshafen:latest
+    <<: *installation
     ports:
       - "8080:8080"
-    environment:
-      APP_ENV: prod
-      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
-      APP_URL: ${APP_URL:-http://localhost:8080}
-      DATABASE_URL: postgresql://vereinshafen:vereinshafen@db:5432/vereinshafen?serverVersion=19&charset=utf8
-      VEREINSHAFEN_SAFE_MODE: ${VEREINSHAFEN_SAFE_MODE:-}
-    volumes:
-      - app-data:/app/var/data
+    healthcheck:
+      start_period: 60s
+      start_interval: 2s
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
+
+  cron:
+    <<: *installation
+    entrypoint: ["vereinshafen-cron"]
+    command: []
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+    stop_grace_period: 60s
     restart: unless-stopped
 
   db:
