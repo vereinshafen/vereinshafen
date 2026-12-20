@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\MassMail;
 
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Vereinshafen\Core\Mail\MailAddress;
@@ -25,13 +26,26 @@ final class MailingService
      */
     public function saveDraft(?int $id, string $subject, string $body, RecipientSelection $selection, string $createdBy): int
     {
-        $mailing = $id === null ? null : $this->entityManager->find(Mailing::class, $id);
-        if ($mailing !== null && $mailing->getState() === MailingState::Draft) {
-            $mailing->change($subject, $body, $selection);
-        } else {
-            $mailing = new Mailing($subject, $body, $selection, $createdBy);
-            $this->entityManager->persist($mailing);
+        // Conditional in the database: a send that is running holds the row and wins.
+        if ($id !== null) {
+            $changed = $this->entityManager->createQuery('UPDATE ' . Mailing::class . ' m SET m.subject = :subject, m.body = :body, m.filter = :filter WHERE m.id = :id AND m.state = :draft')
+                ->setParameter('subject', $subject)
+                ->setParameter('body', $body)
+                ->setParameter('filter', $selection->toArray(), Types::JSON)
+                ->setParameter('id', $id)
+                ->setParameter('draft', MailingState::Draft)
+                ->execute();
+            if ($changed > 0) {
+                $loaded = $this->entityManager->getUnitOfWork()->tryGetById($id, Mailing::class);
+                if ($loaded instanceof Mailing) {
+                    $this->entityManager->refresh($loaded);
+                }
+
+                return $id;
+            }
         }
+        $mailing = new Mailing($subject, $body, $selection, $createdBy);
+        $this->entityManager->persist($mailing);
         $this->entityManager->flush();
 
         return (int) $mailing->getId();
@@ -40,12 +54,17 @@ final class MailingService
     /** @return bool false: there is no such draft */
     public function deleteDraft(int $id): bool
     {
-        $mailing = $this->entityManager->find(Mailing::class, $id);
-        if ($mailing === null || $mailing->getState() !== MailingState::Draft) {
+        $deleted = $this->entityManager->createQuery('DELETE ' . Mailing::class . ' m WHERE m.id = :id AND m.state = :draft')
+            ->setParameter('id', $id)
+            ->setParameter('draft', MailingState::Draft)
+            ->execute();
+        if ($deleted === 0) {
             return false;
         }
-        $this->entityManager->remove($mailing);
-        $this->entityManager->flush();
+        $loaded = $this->entityManager->getUnitOfWork()->tryGetById($id, Mailing::class);
+        if ($loaded instanceof Mailing) {
+            $this->entityManager->detach($loaded);
+        }
 
         return true;
     }
