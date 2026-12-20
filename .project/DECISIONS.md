@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 Entries the intake refuses count as unreadable in the preview
+
+- Type: decision
+- Phase: phase 09
+- What: Entries the intake will not book (before the opening date, in a closed year, amount zero) are counted and shown under "Nicht lesbar" with their own reason; after an import or a discard the page returns to the booking list at `/finance`, filtered to the account.
+- Why: Three counts as in the mockup, and no new address for the booking list.
+- Cost of change: low
+
 ## 2026-12-20 A ZIP without any recognised file is refused
 
 - Type: decision
