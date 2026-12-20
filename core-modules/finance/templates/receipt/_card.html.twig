@@ -1,7 +1,7 @@
 <div class="card">
     <div class="card-header">
         <h2 class="card-title">{{ 'receipt.title'|trans({}, 'finance') }}</h2>
-        <div class="card-actions"><span class="badge {{ receipts|length ? 'bg-success-lt' : 'bg-secondary-lt' }}">{{ 'receipt.count'|trans({'%count%': receipts|length}, 'finance') }}</span></div>
+        <div class="card-actions"><span class="badge {{ receipts|length ? 'bg-success-lt' : 'bg-secondary-lt' }}">{{ exemption and not receipts ? 'receipt.none_needed'|trans({}, 'finance') ~ (exemption == 'category' ? ' (' ~ 'receipt.by_category'|trans({}, 'finance') ~ ')' : '') : 'receipt.count'|trans({'%count%': receipts|length}, 'finance') }}</span></div>
     </div>
     {% if receipts %}
     <div class="list-group list-group-flush">
@@ -19,6 +19,24 @@
             </div>
         </div>
         {% endfor %}
+    </div>
+    {% endif %}
+    {% if regular %}
+    <div class="card-body border-bottom">
+        {% if may_change %}
+        <form method="post" action="{{ path('finance_booking_no_receipt', {id: booking.id}) }}" class="d-flex align-items-center gap-3">
+            <input type="hidden" name="_token" value="{{ csrf_token('no-receipt-' ~ booking.id) }}">
+            <label class="form-check mb-0">
+                <input type="checkbox" class="form-check-input" name="no_receipt" value="1"{{ booking.noReceipt ? ' checked' }}>
+                <span class="form-check-label">{{ 'receipt.mark'|trans({}, 'finance') }}</span>
+            </label>
+            <twig:Core:Button type="submit">{{ 'receipt.mark_save'|trans({}, 'finance') }}</twig:Core:Button>
+        </form>
+        <div class="text-secondary small mt-1">{{ 'receipt.mark_help'|trans({}, 'finance') }}</div>
+        {% elseif exemption == 'mark' %}
+        <div>{{ 'receipt.none_needed'|trans({}, 'finance') }}</div>
+        {% endif %}
+        {% if exemption == 'category' and not booking.noReceipt %}<div class="text-secondary small">{{ 'receipt.by_category'|trans({}, 'finance') }}</div>{% endif %}
     </div>
     {% endif %}
     {% if form %}

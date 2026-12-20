@@ -46,6 +46,7 @@ final class BookingLog
             'purpose' => $booking->getPurpose(),
             'kind' => $booking->getKind()->value,
             'partner_id' => $booking->getPartner()?->getId(),
+            'no_receipt' => $booking->isNoReceipt(),
             'parts' => $parts,
         ];
     }
@@ -73,6 +74,9 @@ final class BookingLog
     {
         $now = $this->snapshot($booking);
         if ($before === null) {
+            if ($booking->isNoReceipt() === false) {
+                unset($now['no_receipt']);
+            }
             $this->persist($booking, $action, null, $now);
 
             return;

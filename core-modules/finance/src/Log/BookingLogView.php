@@ -104,6 +104,9 @@ final class BookingLogView
 
     private function show(string $field, mixed $value): string
     {
+        if ($field === 'no_receipt') {
+            return $this->t($value ? 'log.yes' : 'log.no');
+        }
         if ($value === null || $value === '') {
             return self::DASH;
         }

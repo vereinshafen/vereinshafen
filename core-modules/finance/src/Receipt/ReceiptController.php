@@ -17,6 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\File\FileDownload;
 use Vereinshafen\Core\File\FileUnavailableException;
 use Vereinshafen\Finance\Booking\Booking;
+use Vereinshafen\Finance\Booking\BookingHints;
+use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Booking\BookingPage;
 use Vereinshafen\Finance\Booking\BookingRefusedException;
 use Vereinshafen\Finance\Booking\BookingService;
@@ -47,6 +49,8 @@ final class ReceiptController extends AbstractController
             'booking' => $booking,
             'receipts' => $this->entityManager->getRepository(Receipt::class)->findBy(['booking' => $booking], ['id' => 'ASC']),
             'may_change' => $may,
+            'regular' => $booking->getKind() === BookingKind::Regular,
+            'exemption' => BookingHints::exemption($booking),
             'form' => $may ? ($form ?? $this->createForm(ReceiptType::class, null, ['action' => $this->generateUrl('finance_receipt_add', ['id' => $id])])->createView()) : null,
         ]);
     }
@@ -75,6 +79,24 @@ final class ReceiptController extends AbstractController
         }
 
         return $this->render('@Finance/booking/show.html.twig', $this->page->parameters($booking) + ['receipt_form' => $form->createView()], new Response(null, Response::HTTP_UNPROCESSABLE_ENTITY));
+    }
+
+    #[Route('/bookings/{id}/no-receipt', name: 'finance_booking_no_receipt', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(FinanceModule::BOOK)]
+    public function markNoReceipt(int $id, Request $request): Response
+    {
+        $booking = $this->find($id);
+        if (!$this->access->mayBook($booking) || !$this->isCsrfTokenValid('no-receipt-' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        try {
+            $this->bookings->markNoReceipt($id, $request->request->getBoolean('no_receipt'));
+            $this->addFlash('success', $this->translator->trans('receipt.mark_saved', [], 'finance'));
+        } catch (BookingRefusedException $e) {
+            $this->addFlash('danger', $this->translator->trans($e->translationKey(), [], 'finance'));
+        }
+
+        return $this->redirectToRoute('finance_booking_show', ['id' => $id], Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/bookings/{id}/receipts/{receipt}', name: 'finance_receipt_download', requirements: ['id' => '\d+', 'receipt' => '\d+'], methods: ['GET'])]
