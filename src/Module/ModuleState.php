@@ -9,11 +9,10 @@ use RuntimeException;
 final readonly class ModuleState
 {
     /**
-     * @param array<string, ModuleEntry>  $modules  by id
-     * @param array<string, PackageEntry> $packages by package name
-     * @param array<string, string>       $rejected package name => why it cannot be registered
+     * @param array<string, ModuleEntry> $modules  by id
+     * @param array<string, string>      $rejected package name => why it cannot be registered
      */
-    public function __construct(public array $modules = [], public array $packages = [], public array $rejected = [])
+    public function __construct(public array $modules = [], public array $rejected = [])
     {
     }
 
@@ -50,20 +49,6 @@ final readonly class ModuleState
             );
         }
 
-        $packages = [];
-        foreach (self::section($data, 'packages') as $name => $row) {
-            if (!is_array($row)) {
-                continue;
-            }
-            $repository = $row['repository'] ?? null;
-            $packages[(string) $name] = new PackageEntry(
-                (string) $name,
-                self::string($row, 'constraint'),
-                is_array($repository) ? ['type' => self::string($repository, 'type'), 'url' => self::string($repository, 'url')] : null,
-                isset($row['error']) && is_string($row['error']) ? $row['error'] : null
-            );
-        }
-
         $rejected = [];
         foreach (self::section($data, 'rejected') as $name => $why) {
             if (is_string($why)) {
@@ -71,7 +56,7 @@ final readonly class ModuleState
             }
         }
 
-        return new self($modules, $packages, $rejected);
+        return new self($modules, $rejected);
     }
 
     public function toJson(): string
@@ -93,31 +78,22 @@ final readonly class ModuleState
                 'description' => $entry->description,
             ];
         }
-        $packages = [];
-        foreach ($this->packages as $name => $entry) {
-            $packages[$name] = ['constraint' => $entry->constraint, 'repository' => $entry->repository, 'error' => $entry->error];
-        }
 
         return json_encode(
-            ['modules' => (object) $modules, 'packages' => (object) $packages, 'rejected' => (object) $this->rejected],
+            ['modules' => (object) $modules, 'rejected' => (object) $this->rejected],
             JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
         );
     }
 
     public function with(ModuleEntry $entry): self
     {
-        return new self([...$this->modules, $entry->id => $entry], $this->packages, $this->rejected);
-    }
-
-    public function withPackage(PackageEntry $entry): self
-    {
-        return new self($this->modules, [...$this->packages, $entry->package => $entry], $this->rejected);
+        return new self([...$this->modules, $entry->id => $entry], $this->rejected);
     }
 
     /** @param array<string, string> $rejected */
     public function withRejected(array $rejected): self
     {
-        return new self($this->modules, $this->packages, $rejected);
+        return new self($this->modules, $rejected);
     }
 
     /**

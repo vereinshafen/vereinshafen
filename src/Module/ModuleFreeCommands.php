@@ -9,7 +9,6 @@ final class ModuleFreeCommands
 {
     private const array NAMES = [
         'vereinshafen:module:list',
-        'vereinshafen:module:install',
         'vereinshafen:module:enable',
         'vereinshafen:module:disable',
         'vereinshafen:update',

@@ -4,11 +4,9 @@ namespace Vereinshafen\Core;
 
 use Composer\InstalledVersions;
 use ReflectionClass;
-use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\HttpKernel\Bundle\BundleInterface;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use UnitEnum;
@@ -24,6 +22,7 @@ use Vereinshafen\Core\Module\ModuleStateFile;
 class Kernel extends BaseKernel
 {
     use MicroKernelTrait {
+        registerBundles as private frameworkBundles;
         getKernelParameters as private coreKernelParameters;
         getCacheDir as private coreCacheDir;
         getBuildDir as private coreBuildDir;
@@ -116,47 +115,12 @@ class Kernel extends BaseKernel
 
     public function registerBundles(): iterable
     {
-        // A bundle of a module that Composer or Flex also put into the bundle list is loaded below, or not at all.
-        $registered = $this->registeredBundles();
-        foreach ($this->coreBundles() as $bundle) {
-            if (!in_array($bundle::class, $registered, true)) {
-                yield $bundle;
-            }
-        }
+        yield from $this->frameworkBundles();
 
         foreach ($this->modules()->loaded() as $manifest) {
             $class = $manifest->bundle();
             yield new $class();
         }
-    }
-
-    /**
-     * @return iterable<BundleInterface>
-     *
-     * config/bundles.php; a registered module's bundle is skipped by its name, before any object is made and without loading the class.
-     */
-    protected function coreBundles(): iterable
-    {
-        if (!is_file($path = $this->getBundlesPath())) {
-            yield new FrameworkBundle();
-
-            return;
-        }
-
-        $registered = $this->registeredBundles();
-        /** @var array<class-string<BundleInterface>, array<string, bool>> $bundles */
-        $bundles = require $path;
-        foreach ($bundles as $class => $environments) {
-            if (($environments[$this->environment] ?? $environments['all'] ?? false) && !in_array($class, $registered, true)) {
-                yield new $class();
-            }
-        }
-    }
-
-    /** @return list<string> */
-    private function registeredBundles(): array
-    {
-        return array_values(array_map(static fn($entry): string => $entry->bundle, $this->effectiveState()->modules));
     }
 
     /** @return array<string, array<mixed>|bool|string|int|float|UnitEnum|null> */
@@ -219,8 +183,7 @@ class Kernel extends BaseKernel
         if ($this->withoutModules || ($this->candidate === null && $this->isSafeMode())) {
             // The bundle class is not looked at: it may be the fault that makes the start without modules necessary.
             return $this->effective = new ModuleState(
-                array_map(static fn($entry) => $entry->switched(false), $state->modules),
-                $state->packages
+                array_map(static fn($entry) => $entry->switched(false), $state->modules)
             );
         }
 
