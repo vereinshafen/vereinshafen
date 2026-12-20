@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+    @page { margin: 50px 45px 60px 45px; }
+    body { font-family: "DejaVu Sans"; font-size: 9pt; color: #000; }
+    h1 { font-size: 15pt; margin: 0 0 4px 0; }
+    h2 { font-size: 11pt; margin: 16px 0 4px 0; }
+    h3 { font-size: 9.5pt; margin: 10px 0 3px 0; }
+    p { margin: 2px 0; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+    th { text-align: left; border-bottom: 1px solid #000; padding: 2px 3px; }
+    td { padding: 2px 3px; border-bottom: 1px solid #ccc; }
+    .r { text-align: right; }
+    .sum td { font-weight: bold; border-bottom: 0; }
+    .warning { border: 1px solid #000; padding: 5px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<p>{{ club }}</p>
+<h1>{{ 'statement.pdf_title'|trans({}, 'finance') }}</h1>
+<p>{{ 'statement.pdf_period'|trans({'%from%': statement.query.from|date('d.m.Y', false), '%to%': statement.query.to|date('d.m.Y', false)}, 'finance') }}</p>
+<p>{{ 'statement.areas'|trans({}, 'finance') }}: {{ areas|join(', ') }}</p>
+<p>{{ 'statement.pdf_created'|trans({'%date%': created|date('d.m.Y', false)}, 'finance') }}</p>
+
+{% if statement.uncategorisedBookings > 0 %}
+<div class="warning"><strong>{{ 'statement.warning'|trans({'%count%': statement.uncategorisedBookings}, 'finance') }}</strong> {{ 'statement.warning_text'|trans({}, 'finance') }}</div>
+{% endif %}
+
+{% macro lines(title, sum_label, lines, cents) %}
+<h3>{{ title }}</h3>
+<table>
+    <thead><tr><th>{{ 'statement.category'|trans({}, 'finance') }}</th><th class="r">{{ 'statement.amount'|trans({}, 'finance') }}</th></tr></thead>
+    <tbody>
+    {% for line in lines %}
+        <tr><td>{% if line.ref in ['ni', 'ne'] %}{{ 'statement.no_category'|trans({}, 'finance') }} ({{ 'statement.bookings'|trans({'%count%': line.bookings}, 'finance') }}){% else %}{{ line.label }}{% endif %}</td><td class="r">{{ line.cents|euro }}</td></tr>
+    {% endfor %}
+        <tr class="sum"><td>{{ sum_label }}</td><td class="r">{{ cents|euro }}</td></tr>
+    </tbody>
+</table>
+{% endmacro %}
+
+{% for group in statement.groups %}
+    {% if statement.bySphere %}<h2>{{ group.sphere ? ('sphere.kinds.' ~ group.sphere.value)|trans({}, 'finance') : 'statement.no_sphere'|trans({}, 'finance') }}</h2>{% endif %}
+    {{ _self.lines('statement.income'|trans({}, 'finance'), 'statement.income_sum'|trans({}, 'finance'), group.income, group.incomeCents) }}
+    {{ _self.lines('statement.expenses'|trans({}, 'finance'), 'statement.expenses_sum'|trans({}, 'finance'), group.expenses, group.expenseCents) }}
+{% endfor %}
+
+<h2>{{ 'statement.surplus'|trans({}, 'finance') }}: {{ statement.surplusCents|euro }}</h2>
+<p>{{ 'statement.surplus_text'|trans({'%from%': statement.query.from|date('d.m.Y', false), '%to%': statement.query.to|date('d.m.Y', false)}, 'finance') }}</p>
+
+<h2>{{ 'statement.transfers'|trans({}, 'finance') }}</h2>
+<p>{{ 'statement.transfers_text'|trans({}, 'finance') }}</p>
+{% if statement.transfers is empty %}
+<p>{{ 'statement.no_transfers'|trans({}, 'finance') }}</p>
+{% else %}
+    {% for block in transfer_blocks %}
+    <table>
+        <thead><tr><th>{{ 'statement.transfer'|trans({}, 'finance') }}</th><th>{{ 'statement.date'|trans({}, 'finance') }}</th><th class="r">{{ 'statement.amount'|trans({}, 'finance') }}</th></tr></thead>
+        <tbody>
+        {% for line in block %}
+            <tr><td>{{ line.label }}</td><td>{{ line.date|date('d.m.Y', false) }}</td><td class="r">{{ line.cents|euro }}</td></tr>
+        {% endfor %}
+        {% if loop.last %}<tr class="sum"><td colspan="2">{{ 'statement.transfers_sum'|trans({}, 'finance') }}</td><td class="r">{{ statement.transferCents|euro }}</td></tr>{% endif %}
+        </tbody>
+    </table>
+    {% endfor %}
+{% endif %}
+</body>
+</html>

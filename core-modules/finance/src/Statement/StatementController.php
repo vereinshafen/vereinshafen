@@ -5,6 +5,7 @@ namespace Vereinshafen\Finance\Statement;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -26,6 +27,7 @@ final class StatementController extends AbstractController
     public function __construct(
         private readonly StatementCalculator $calculator,
         private readonly StatementBookings $bookings,
+        private readonly StatementPdf $pdf,
         private readonly FinanceAccess $access,
         private readonly AreaRepository $areas,
         private readonly EntityManagerInterface $entityManager,
@@ -48,6 +50,27 @@ final class StatementController extends AbstractController
             'years' => $this->years(),
             'areas' => $this->readableAreas(),
             'chosen' => $input['chosen'],
+        ]);
+    }
+
+    #[Route('/statement/pdf', name: 'finance_statement_pdf', methods: ['GET'])]
+    public function pdf(Request $request): Response
+    {
+        $input = $this->read($request);
+        if ($input['query'] === null) {
+            throw $this->createNotFoundException();
+        }
+        $names = array_values(array_map(
+            static fn(Area $area): string => $area->getName(),
+            array_filter($this->readableAreas(), static fn(Area $area): bool => in_array((int) $area->getId(), $input['chosen'], true)),
+        ));
+        $content = $this->pdf->render($this->calculator->compute($input['query']), $names);
+        $name = sprintf('Einnahmen-Überschuss-Rechnung-%s-%s.pdf', $input['query']->from->format('Y-m-d'), $input['query']->to->format('Y-m-d'));
+
+        return new Response($content, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => HeaderUtils::makeDisposition('attachment', $name, 'statement.pdf'),
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
