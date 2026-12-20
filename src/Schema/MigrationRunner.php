@@ -14,6 +14,8 @@ use Doctrine\Migrations\Provider\SchemaDiffProvider;
 use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Vereinshafen\Core\Kernel;
+use Vereinshafen\Core\Module\ModuleSourceInterface;
 
 /** The schema step: runs the pending Doctrine Migrations of one owner. */
 #[Autoconfigure(public: true)]
@@ -23,6 +25,9 @@ final class MigrationRunner
         private readonly Connection $connection,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
+        #[Autowire(service: 'kernel')]
+        private readonly Kernel $kernel,
+        private readonly ModuleSourceInterface $source,
     ) {
     }
 
@@ -48,16 +53,28 @@ final class MigrationRunner
      */
     private function run(string $owner): array
     {
-        if ($owner !== 'core') {
-            throw new InvalidArgumentException(sprintf('Unknown migration owner "%s".', $owner));
+        if ($owner === 'core') {
+            $namespace = 'Vereinshafen\Core\Migrations';
+            $directory = $this->projectDir . '/migrations';
+        } else {
+            $entry = $this->kernel->registeredModules()->modules[$owner] ?? null;
+            if ($entry === null) {
+                throw new InvalidArgumentException(sprintf('Unknown migration owner "%s".', $owner));
+            }
+            $package = $this->source->packages()[$entry->package] ?? null;
+            $directory = $package === null ? '' : $package->path . '/migrations';
+            if (!is_dir($directory)) {
+                return [];
+            }
+            $namespace = substr($entry->bundle, 0, (int) strrpos($entry->bundle, '\\')) . '\\Migrations';
         }
-        $prefix = 'core_';
+        $prefix = $owner . '__';
 
         $storage = new TableMetadataStorageConfiguration();
         $storage->setTableName($prefix . 'migration_versions');
 
         $configuration = new Configuration();
-        $configuration->addMigrationsDirectory('Vereinshafen\Core\Migrations', $this->projectDir . '/migrations');
+        $configuration->addMigrationsDirectory($namespace, $directory);
         $configuration->setMetadataStorageConfiguration($storage);
         $configuration->setAllOrNothing(false);
         $configuration->setTransactional(false);

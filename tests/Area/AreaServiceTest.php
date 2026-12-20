@@ -97,7 +97,7 @@ final class AreaServiceTest extends KernelTestCase
     /** @return list<string> the names of all stored areas, archived included, sorted */
     private static function allNames(): array
     {
-        $names = self::entityManager()->getConnection()->fetchFirstColumn('SELECT name FROM core_area');
+        $names = self::entityManager()->getConnection()->fetchFirstColumn('SELECT name FROM core__area');
         $names = array_map(static fn(mixed $name): string => (string) $name, $names);
         sort($names);
 

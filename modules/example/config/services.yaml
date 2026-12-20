@@ -1,0 +1,8 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Example\:
+        resource: '../src/'
+        exclude: '../src/{ExampleBundle,ExampleModule,Note}.php'

@@ -42,6 +42,7 @@ final class EnvironmentCheckTest extends TestCase
         yield 'APP_URL not an absolute http(s) URL' => [['APP_URL' => 'verein.example.org'], 'APP_URL'];
         yield 'VEREINSHAFEN_DATA_DIR not writable' => [['VEREINSHAFEN_DATA_DIR' => self::BELOW_A_FILE], 'VEREINSHAFEN_DATA_DIR'];
         yield 'TRUSTED_PROXIES not an address list' => [['TRUSTED_PROXIES' => 'not-an-address'], 'TRUSTED_PROXIES'];
+        yield 'VEREINSHAFEN_SAFE_MODE neither empty, 0 nor 1' => [['VEREINSHAFEN_SAFE_MODE' => 'yes'], 'VEREINSHAFEN_SAFE_MODE'];
         yield 'a complete valid set' => [[], null];
     }
 

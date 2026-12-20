@@ -96,8 +96,8 @@ final class RoleServiceTest extends KernelTestCase
     private static function stored(): array
     {
         $connection = self::entityManager()->getConnection();
-        $names = array_map(static fn(mixed $name): string => (string) $name, $connection->fetchFirstColumn('SELECT name FROM core_role'));
-        $rights = array_map(static fn(mixed $key): string => (string) $key, $connection->fetchFirstColumn('SELECT right_key FROM core_role_right'));
+        $names = array_map(static fn(mixed $name): string => (string) $name, $connection->fetchFirstColumn('SELECT name FROM core__role'));
+        $rights = array_map(static fn(mixed $key): string => (string) $key, $connection->fetchFirstColumn('SELECT right_key FROM core__role_right'));
         sort($names);
         sort($rights);
 

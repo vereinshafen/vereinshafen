@@ -19,6 +19,7 @@
         "symfony/flex": "^2",
         "symfony/form": "^7.4",
         "symfony/framework-bundle": "^7.4",
+        "symfony/process": "^7.4",
         "symfony/rate-limiter": "^7.4",
         "symfony/runtime": "^7.4",
         "symfony/security-bundle": "^7.4",
@@ -48,7 +49,14 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Vereinshafen\\Core\\Tests\\": "tests/"
+            "Vereinshafen\\Core\\Tests\\": "tests/",
+            "Vereinshafen\\Example\\": "modules/example/src/",
+            "Vereinshafen\\Fixture\\Alpha\\": "tests/Fixtures/modules/alpha/src/",
+            "Vereinshafen\\Fixture\\Beta\\": "tests/Fixtures/modules/beta/src/",
+            "Vereinshafen\\Fixture\\Foreign\\": "tests/Fixtures/modules/foreign/src/",
+            "Vereinshafen\\Fixture\\BrokenService\\": "tests/Fixtures/modules/broken_service/src/",
+            "Vereinshafen\\Fixture\\BrokenTemplate\\": "tests/Fixtures/modules/broken_template/src/",
+            "Vereinshafen\\Fixture\\BrokenFatal\\": "tests/Fixtures/modules/broken_fatal/src/"
         }
     },
     "replace": {

@@ -31,6 +31,415 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-20 A failed switch leaves a set that is ready
+
+- Type: decision
+- Phase: phase 03
+- What: When switching on or taking over fails, the module is faulty, the previous asset files are put back and the cache directory of the remaining set is built before the state is written.
+- Why: The other modules must keep working without a failing request.
+- Cost of change: Low: one method of ModuleManager and one of ModuleProcess.
+
+## 2026-12-20 The update reads rejected module folders again
+
+- Type: decision
+- Phase: phase 03
+- What: vereinshafen:update reads every rejected or faulty module folder again, also an unchanged one; the module page reads it again only when it changed.
+- Why: A module that needed a newer application would otherwise stay rejected after the update with the old message.
+- Cost of change: Low: one condition in ModuleIntake.
+
+## 2026-12-20 Only registered modules get their classes loaded
+
+- Type: decision
+- Phase: phase 03
+- What: The class loaders cover the folders of modules that are registered in modules.json, the running ones first; a folder that merely lies there supplies no class.
+- Why: A copied example module with a new package name but the old namespace would otherwise replace the classes of a running module without any check.
+- Cost of change: Low: one method of the kernel.
+
+## 2026-12-20 Unreadable files never stop the update
+
+- Type: decision
+- Phase: phase 03
+- What: A module folder with an unreadable file makes a registered module faulty and a new one rejected, each with the reason; vereinshafen:update goes on.
+- Why: The update runs at every container start, so one bad copy must not keep the application down.
+- Cost of change: Low: one place in the updater.
+
+## 2026-12-20 The module page recognises changed folders by a fingerprint
+
+- Type: decision
+- Phase: phase 03
+- What: Each view compares path, size and times of every file in a folder with the stored fingerprint and reads the contents only when it differs; a folder is described in a child process limited to 10 s and not again until it changes.
+- Why: A view stays fast, and a folder that is still being copied is read again at the next view (E26).
+- Cost of change: low
+
+## 2026-12-20 A changed folder of a switched-on module is taken over by a click
+
+- Type: decision
+- Phase: phase 03
+- What: The page shows that the folder changed or is back and offers "Übernehmen", which runs the start check, schema step and assets; the next update or start does the same.
+- Why: Opening a page must not bring a module on without its start check.
+- Cost of change: low
+
+## 2026-12-20 Only switched-on modules count for assets and the cache directory
+
+- Type: decision
+- Phase: phase 03
+- What: Asset paths and the name of the cache directory cover the switched-on modules only, and assets are compiled when a module is switched on.
+- Why: Opening the module page with a new folder must not move the running application to an unprepared cache directory.
+- Cost of change: medium
+
+## 2026-12-20 A module page view waits at most two seconds for the lock
+
+- Type: decision
+- Phase: phase 03
+- What: A view takes the lock only when a folder changed and otherwise shows the known state; switching and the update wait for it.
+- Why: The page stays usable while an update runs.
+- Cost of change: low
+
+## 2026-12-20 Only the update lets a delivered module replace a copy
+
+- Type: decision
+- Phase: phase 03
+- What: The entry of a copy is taken over by a delivered module of the same id only in `vereinshafen:update`.
+- Why: Delivered modules change only with the application.
+- Cost of change: low
+
+## 2026-12-20 The module page finds new module folders itself
+
+- Type: change
+- Phase: phase 03
+- What: A folder copied into the operator's modules directory is listed under "System > Module" as soon as the page is opened, switched off, and can be switched on there without a command or a restart; a replaced or removed folder is noticed the same way, and `vereinshafen:update` keeps doing the same at every start.
+- Why: User: "Ja, die Modulseite soll neue Ordner schon in der ersten Version selbst finden".
+- Cost of change: medium
+
+## 2026-12-20 The example module is not delivered in the image
+
+- Type: decision
+- Phase: phase 03
+- What: `.dockerignore` leaves `modules/example` out of the image and the release archive has to do the same; in a development checkout it counts as a delivered module.
+- Why: It is a template for authors, not a feature for clubs (ARCHITECTURE "Example module").
+- Cost of change: low
+
+## 2026-12-20 The update creates the operator's modules directory
+
+- Type: decision
+- Phase: phase 03
+- What: `vereinshafen:update` creates `<data dir>/modules/` when it is missing.
+- Why: There is always a folder to copy into.
+- Cost of change: low
+
+## 2026-12-20 Every unused module folder is reported with its reason
+
+- Type: decision
+- Phase: phase 03
+- What: The module list names each folder that is not used and why, in the program's English wording.
+- Why: Someone who copied the wrong folder level sees why nothing appears.
+- Cost of change: low
+
+## 2026-12-20 A delivered module also wins by its module id
+
+- Type: decision
+- Phase: phase 03
+- What: When a delivered module has the id of an earlier copy, it takes over the entry of the copy and stays switched on or off as before.
+- Why: The rule that the delivered module wins must hold for both names of a module.
+- Cost of change: medium
+
+## 2026-12-20 Switching on reads the module folder again
+
+- Type: decision
+- Phase: phase 03
+- What: The start check at switching on uses the folder as it is then.
+- Why: A repaired module can be switched on without a separate update.
+- Cost of change: low
+
+## 2026-12-20 The cache directory name depends on the paths of the module folders
+
+- Type: decision
+- Phase: phase 03
+- What: The paths of the modules directories are part of the hash.
+- Why: The compiled container contains them (E24).
+- Cost of change: low
+
+## 2026-12-20 The installation image holds no Composer
+
+- Type: decision
+- Phase: phase 03
+- What: The image gets a build stage of its own without Composer, git and unzip; the development tools keep the stage `base`.
+- Why: Nothing in an installation runs Composer any more, and a smaller image has less to attack.
+- Cost of change: low
+
+## 2026-12-20 The update does not wait after a module folder was replaced
+
+- Type: decision
+- Phase: phase 03
+- What: Beside a running application the pages of that module can show errors for a few seconds.
+- Why: Web requests see changed PHP files after up to three seconds (E23); with Docker the restart avoids it.
+- Cost of change: low
+
+## 2026-12-20 A module is a folder in a modules directory; Composer installs none
+
+- Type: change
+- Phase: change
+- What: A module is a folder with a `composer.json` of type `vereinshafen-module`, a manifest class and one bundle; it gets into an installation only by copying it into the modules directory and is switched on and off in the interface; the install command, Composer repositories, the reinstall at container start, the derived image and any ZIP handling are dropped, and phase 12 is dissolved into phase 03; which modules are on stays in `modules.json`, URLs stay `/<module id>/...`.
+- Why: User: "Außerdem sollten Module nicht mehr per Composer installiert werden. Nur der Modul-Ordner ist relevant. Und dort kann jeder ein Modul hochladen. Damit brauchen wir auch kein ZIP Handling mehr direkt (das könnte man maximal später wie bei Wordpress anbieten)"; one way for every operator, also on shared hosting later.
+- Cost of change: high
+- Replaces: 2026-12-19 Modules are Composer packages found by their type
+
+## 2026-12-20 A copied module brings its libraries along
+
+- Type: change
+- Phase: change
+- What: A module in the modules directory ships the libraries it needs inside its folder; a library the application also has is used in the application's version, and a module that does not work with it fails the start check.
+- Why: User chose "Modul bringt sie mit": copying is enough for the operator.
+- Cost of change: high
+
+## 2026-12-20 A delivered module wins over a copy of the same name
+
+- Type: change
+- Phase: change
+- What: Modules delivered with the software lie in the application's own `modules/` folder and are updated with it; a folder of the same name in the operator's modules directory is reported in the module list and not used.
+- Why: User: "Das mitgelieferte Modul soll gewinnen"; an update of the software is never overridden by an old copy.
+- Cost of change: medium
+
+## 2026-12-20 The operator's modules directory lies in the data directory
+
+- Type: decision
+- Phase: change
+- What: Copied modules lie in `<data dir>/modules/<folder>/`.
+- Why: The data directory survives a fresh container and an update of the application and is part of the backup, so MOD-10 needs no installation step.
+- Cost of change: medium
+
+## 2026-12-20 Retired cache directories are removed after an hour
+
+- Type: decision
+- Phase: phase 03
+- What: A cache directory that is no longer used gets a marker file and is removed one hour later, never the active one.
+- Why: A request still running with the old module set needs its files (E22).
+- Cost of change: low
+
+## 2026-12-20 The start check enforces the prefixes of a module
+
+- Type: decision
+- Phase: phase 03
+- What: Rights must begin with `<id>.`, tables with `<id>__` and route names with `<id>_`, or the module is marked faulty.
+- Why: Modules cannot get in each other's way, and the author sees the mistake at once.
+- Cost of change: low
+
+## 2026-12-20 Two DBAL deprecations are ignored for the whole process
+
+- Type: decision
+- Phase: phase 03
+- What: `AbstractOwnedMigration` ignores the two DBAL links about changing a schema in place (pull/7373, pull/7389) as soon as a migration is built.
+- Why: Doctrine reports a link once per process and the core migrations always come first, so a narrower exemption would show nothing more; the helpers are the one place to adapt for DBAL 5.
+- Cost of change: low
+
+## 2026-12-20 A menu entry ending in `_index` is active on all pages of its area
+
+- Type: decision
+- Phase: phase 03
+- What: A menu entry counts as active when its route matches, and for a route ending in `_index` also when the current route begins with the same prefix.
+- Why: Sub-pages such as a form keep their entry highlighted without configuration.
+- Cost of change: low
+
+## 2026-12-20 Shared hosting without a command line becomes a goal, built later
+
+- Type: change
+- Phase: change
+- What: Answering Q5: running the product on shared hosting without a command line (core installed and updated in the browser, modules copied or uploaded with their own libraries) is part of the target vision as HOST-01 and a milestone of its own after the first version; milestone 1 keeps the commands for the core and installs modules by copying them into the modules directory.
+- Why: User: "Wichtig ist, dass es mehrere Wege gibt. Der eine hat es auf seinem eigenen Server am laufen und kann Befehle ausführen, der andere hat es auf einem Shared Hosting laufen und hat gar keine CLI."; asked when, the user chose to record it as a goal and build it later, so the first version is not delayed.
+- Cost of change: medium
+
+## 2026-12-20 The cache directory is named after the module set
+
+- Type: decision
+- Phase: phase 03
+- What: Cache and build directory are `var/cache/<env>-<hash>` over the application version and the modules and packages of `modules.json`.
+- Why: A switch takes effect with the next request, and the start check can prepare the directory beforehand.
+- Cost of change: low
+
+## 2026-12-20 A start without modules ignores every module entry
+
+- Type: decision
+- Phase: phase 03
+- What: Safe mode and the module commands treat all registered modules as switched off and do not look at their classes; a candidate set of the start check wins over safe mode.
+- Why: Both are the way out when a module crashes the start, and the start check must also work in safe mode.
+- Cost of change: low
+
+## 2026-12-20 Preloading uses only the newest container
+
+- Type: decision
+- Phase: phase 03
+- What: `config/preload.php` loads the newest `var/cache/prod-*/*.preload.php`.
+- Why: Containers of two module sets have the same class name and cannot be preloaded together.
+- Cost of change: low
+
+## 2026-12-20 Two underscores separate the owner from the table name
+
+- Type: change
+- Phase: phase 03
+- What: Every table is named `<owner id>__<name>`, in the core as well (`core__area`), the version table of each owner included; a module id must not contain `__` or end with `_`, the rule that an id must not begin with another module's id and `_` is dropped, and `finance_import` keeps its name.
+- Why: User, answering Q8: "Alle Tabellen für Module beginnen mit `<modul>__`", and for the core "Ja, einheitlich"; the owner of a table is then always clear.
+- Cost of change: high
+
+## 2026-12-20 The core migrations are rewritten for the new table names
+
+- Type: decision
+- Phase: phase 03
+- What: The existing migrations of the core create the tables under their new names, and no renaming migration is added; a local development installation starts empty after it.
+- Why: Nothing is released and no installation holds data (agreed with the user).
+- Cost of change: low
+
+## 2026-12-19 Module code runs for checks only in an internal script
+
+- Type: decision
+- Phase: phase 03
+- What: The start check, a module's migrations and the reading of a new manifest run through `bin/module-process` in a process of their own, which gets the candidate module list on standard input.
+- Why: Even a PHP compile error in a module cannot take down the page or the update, and the product needs no setting that overrides the module list.
+- Cost of change: low
+
+## 2026-12-19 The module state file describes each module completely
+
+- Type: decision
+- Phase: phase 03
+- What: Beyond the fields in ARCHITECTURE.md, `modules.json` holds per module its package, manifest class, bundle class, Composer reference and a missing mark, plus the packages that could not be registered; missing keys get defaults.
+- Why: The kernel starts without running code of switched-off modules, and fields can be added without a migration.
+- Cost of change: medium
+
+## 2026-12-19 The start check runs before a module's migrations
+
+- Type: decision
+- Phase: phase 03
+- What: When a module is switched on, the start check comes first and its tables are created after it.
+- Why: A module that fails the check leaves no tables behind.
+- Cost of change: low
+
+## 2026-12-19 Module ids that match the core's own addresses or asset folders are refused
+
+- Type: decision
+- Phase: phase 03
+- What: Ids such as `system`, `login` or `styles` cannot be used by a module.
+- Why: They would collide with pages or files of the core.
+- Cost of change: low
+
+## 2026-12-19 All modules are found through one interface
+
+- Type: decision
+- Phase: phase 03
+- What: `ModuleSourceInterface` is the only place that finds module packages.
+- Why: A second source of modules (Q5) can be added later.
+- Cost of change: low
+
+## 2026-12-19 The unit tests use a data directory of their own
+
+- Type: decision
+- Phase: phase 03
+- What: `.env.test` points the data directory away from the one of the developer.
+- Why: The modules a developer has switched on do not change test results.
+- Cost of change: low
+
+## 2026-12-19 A newly installed module starts switched off
+
+- Type: assumption
+- Phase: phase 03
+- What: The administrator switches a newly installed module on under "System > Module".
+- Why: Installing on the server and switching in the interface are two separate steps; nothing appears unasked.
+- Cost of change: low
+
+## 2026-12-19 Switching a module off keeps its data
+
+- Type: assumption
+- Phase: phase 03
+- What: A module that is switched off and on again has all its data back.
+- Why: Switching must be safe to try and to undo.
+- Cost of change: low
+
+## 2026-12-19 No command uninstalls a module or deletes its data yet
+
+- Type: assumption
+- Phase: phase 03
+- What: A module that is no longer wanted stays switched off.
+- Why: No requirement of milestone 1 asks for removal, and deleting data is destructive.
+- Cost of change: low
+
+## 2026-12-19 Switching on runs the start check first and takes a few seconds
+
+- Type: assumption
+- Phase: phase 03
+- What: The switch shows that it is working, and the running application is not interrupted.
+- Why: The check builds the new state beforehand, so no request fails (E22).
+- Cost of change: low
+
+## 2026-12-19 A faulty module shows the program's own message
+
+- Type: assumption
+- Phase: phase 03
+- What: The list shows the reason in the technical wording of the program (English), and the module can be switched on again in the same place once the cause is fixed.
+- Why: The message comes from PHP or Symfony and cannot be translated reliably.
+- Cost of change: low
+
+## 2026-12-19 Switched-on modules are checked again after every update and container start
+
+- Type: assumption
+- Phase: phase 03
+- What: A module that no longer fits, or whose tables cannot be updated, is shown as faulty and stays off with the extensions that need it, while the rest starts; a start takes about two seconds longer.
+- Why: A broken module must not keep the application from starting (MOD-05).
+- Cost of change: low
+
+## 2026-12-19 A module does not state which Vereinshafen version it needs
+
+- Type: assumption
+- Phase: phase 03
+- What: The start check shows whether a module works with the installed version.
+- Why: No requirement asks for it, and the check covers the practical case.
+- Cost of change: medium
+
+## 2026-12-19 Safe mode loads no module but lets modules be switched
+
+- Type: assumption
+- Phase: phase 03
+- What: The module page says that safe mode is on, and a switch takes effect when it ends.
+- Why: The administrator must be able to switch off the module that causes the trouble.
+- Cost of change: low
+
+## 2026-12-19 Every module brings a short description
+
+- Type: assumption
+- Phase: phase 03
+- What: A module provides a description besides its name.
+- Why: The agreed module list shows one.
+- Cost of change: medium
+
+## 2026-12-19 A module uses the core's icons or brings its own icon file
+
+- Type: assumption
+- Phase: phase 03
+- What: Both ways are offered for the menu entry.
+- Why: A module cannot add to the files of the core.
+- Cost of change: low
+
+## 2026-12-19 The example module is a small notes page
+
+- Type: assumption
+- Phase: phase 03
+- What: It has a list, a form to add a note, one right, a menu entry, a card on the dashboard and a server command that prints the notes; mail template and scheduled task follow once phase 04 has built them, the field in the member form in phase 06.
+- Why: It shows the extension points that exist at this point with as little code as possible.
+- Cost of change: low
+
+## 2026-12-19 The repository holds one example module
+
+- Type: assumption
+- Phase: phase 03
+- What: The "Beispiel-Erweiterung" of the mockup is only an illustration, and extensions are tested with small test modules.
+- Why: No requirement asks for a second example.
+- Cost of change: low
+
+## 2026-12-19 Module authors do not rename tables or columns directly
+
+- Type: assumption
+- Phase: phase 03
+- What: The handbook describes the safe way: create the new one, copy the data, drop the old one in a later version.
+- Why: A rename shows up as drop and create and would lose the data.
+- Cost of change: low
+
 ## 2026-12-19 The whole documentation website appears in German
 
 - Type: assumption
@@ -131,7 +540,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: `core_setting` keeps the columns `name`, `value` (JSON in a text column) and `secret` as phase 01 built them; ARCHITECTURE.md now says so instead of `key` and a `json` column.
+- What: `core__setting` keeps the columns `name`, `value` (JSON in a text column) and `secret` as phase 01 built them; ARCHITECTURE.md now says so instead of `key` and a `json` column.
 - Why: User: "Stay with name"; `key` is a reserved word in MariaDB and would need quoting in every query.
 - Cost of change: high
 
@@ -351,7 +760,7 @@ in ARCHITECTURE.md or the plan.
 - Why: The route collection is not cached in production, so reading it per request would be slow.
 - Cost of change: low
 
-## 2026-12-19 core_admin keeps its single row at id 1
+## 2026-12-19 core__admin keeps its single row at id 1
 
 - Type: decision
 - Phase: phase 01
@@ -387,7 +796,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 01
-- What: Core migrations live in migrations/ (namespace Vereinshafen\Core\Migrations, table core_migration_versions), the table-prefix guard (`OwnerGuard`, from experiment E3) is in place while its MOD-08 tests follow in phase 03, and core_setting has its `secret` column now while encryption follows in phase 04.
+- What: Core migrations live in migrations/ (namespace Vereinshafen\Core\Migrations, table core__migration_versions), the table-prefix guard (`OwnerGuard`, from experiment E3) is in place while its MOD-08 tests follow in phase 03, and core__setting has its `secret` column now while encryption follows in phase 04.
 - Why: Phase 01 needs only the core tables.
 - Cost of change: low
 
@@ -593,14 +1002,6 @@ in ARCHITECTURE.md or the plan.
 - Cost of change: high
 - Replaces: 2026-12-19 No stack requirements from the user
 
-## 2026-12-19 Modules are installed on the server and switched in the interface
-
-- Type: decision
-- Phase: spec
-- What: A module is installed on the server with a command and a restart, then switched on and off in the interface; no upload of modules in the interface.
-- Why: User agreed; an upload needs a restart too and is a security risk.
-- Cost of change: medium
-
 ## 2026-12-19 Import formats of milestone 1: camt.053 XML and PayPal CSV
 
 - Type: decision
@@ -682,14 +1083,6 @@ in ARCHITECTURE.md or the plan.
 - Why: One image with web server and PHP is the simplest Docker package and brings automatic HTTPS for the later website builder; worker mode is avoided because modules are switched at runtime. Rejected: PHP-FPM plus a web server container in Docker (two images to maintain).
 - Cost of change: low
 
-## 2026-12-19 Modules are Composer packages found by their type
-
-- Type: decision
-- Phase: spec
-- What: A module is a Composer package of type `vereinshafen-module` with a manifest class and one bundle; which modules are on is kept in `modules.json` in the data directory; URLs are `/<module id>/...`, the core owns `/setup`, `/login`, `/logout`, `/` and `/system/...`.
-- Why: Follows the user's decision that modules are installed on the server and switched in the interface; Composer brings the module's own dependencies; the state file is readable before the database is.
-- Cost of change: high
-
 ## 2026-12-19 Money is stored as integer cents
 
 - Type: decision
@@ -750,7 +1143,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: spec
-- What: A module brings only its own tables (prefix of its id) and must not change those of the core or of other modules; core and modules change their tables with Doctrine Migrations, each owner with its own migrations and version table, written database-neutral and guarded so an interrupted run can be repeated; the core refuses a migration that touches a foreign table.
+- What: A module brings only its own tables (`<id>__<name>`) and must not change those of the core or of other modules; core and modules change their tables with Doctrine Migrations, each owner with its own migrations and version table, written database-neutral and guarded so an interrupted run can be repeated; the core refuses a migration that touches a foreign table.
 - Why: User: "If Doctrine already offers migrations, why don't we use them?" and chose them over the own comparison; the user's earlier rules (own tables only, repeatable) stay.
 - Cost of change: high
 - Replaces: 2026-12-19 Modules own their tables and install by comparing the schema; 2026-12-19 Tables follow a schema step instead of migrations
@@ -761,14 +1154,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: spec
 - What: The user agreed the Tabler mockups in `.project/mockups/` ("fits"); they are the reference of UI-SPEC.md, including stacked rows on phones, a plain file field and numbers as links in the statement.
 - Why: The user wanted mockups before Build to be on the right track from the start.
-- Cost of change: medium
-
-## 2026-12-19 Two ways to add a third-party module in Docker
-
-- Type: decision
-- Phase: spec
-- What: The operator chooses: install by server command into the unchanged official image, with the package list in the data volume and an automatic reinstall when a fresh container starts, or a derived image built with the module; both are documented and supported.
-- Why: User: a derived image alone prevents automatic image updates; "we should give the operator the choice between option A and option C". Rejected: a module folder of unpacked archives in the volume (modules could not bring Composer dependencies).
 - Cost of change: medium
 
 ## 2026-12-19 The import reads ZIP archives of statement files
@@ -793,4 +1178,12 @@ in ARCHITECTURE.md or the plan.
 - Phase: spec
 - What: Phase 09 (import) is not started before a real CAMT V8 ZIP and a PayPal activity download lie in `samples/private/`; the user is reminded before it, and the build stops there until they exist.
 - Why: User: "Remind me before phase 09 (preferably blocking) about the sample data."
+- Cost of change: low
+
+## 2026-12-19 The bank import reads camt.052 and camt.053
+
+- Type: change
+- Phase: spec
+- What: IMP-01 reads the bank's XML export as a statement (camt.053) or as an account report (camt.052); the balance is compared only when the file states a closing balance (answer to Q6, user: "both formats").
+- Why: The exports the user's bank delivers as "CAMT V8" are camt.052, so the club's own bank would not have worked with camt.053 alone. Rejected: camt.052 only (other banks deliver statements), camt.053 only (the user would need banking software to get such a file). That genkgo/camt reads camt.052.001.08 is an assumption phase 09 tries first.
 - Cost of change: low

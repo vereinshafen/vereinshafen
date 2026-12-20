@@ -7,6 +7,7 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    vereinshafen.module_process_script: '%kernel.project_dir%/bin/module-process'
 
 services:
     # default configuration for services in *this* file
@@ -19,12 +20,32 @@ services:
     Vereinshafen\Core\:
         resource: '../src/'
 
+    # Made by the kernel when they are used, so nothing of the data directory is compiled into the container.
+    Vereinshafen\Core\Module\ModuleSet:
+        factory: ['@kernel', 'modules']
+
+    Vereinshafen\Core\Module\ModuleSourceInterface:
+        factory: ['@kernel', 'moduleSource']
+
+    Vereinshafen\Core\Module\ModuleStateFile:
+        factory: ['@kernel', 'moduleStateFile']
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
 when@test:
+    parameters:
+        vereinshafen.module_process_script: '%kernel.project_dir%/tests/Support/module-process.php'
     services:
         _defaults:
             autowire: true
             autoconfigure: true
         Vereinshafen\Core\Tests\Support\TestRightProvider: ~
+        Vereinshafen\Core\Module\ModuleProcess:
+            public: true
+        Vereinshafen\Core\Module\ModuleUpdater:
+            public: true
+        Vereinshafen\Core\Module\ModuleIntake:
+            public: true
+        Vereinshafen\Core\Module\ModuleManager:
+            public: true

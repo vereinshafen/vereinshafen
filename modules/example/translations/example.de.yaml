@@ -1,0 +1,14 @@
+module.name: Beispiel
+module.description: Beispielmodul mit einer Seite für Notizen.
+right.use: Beispielnotizen benutzen
+menu: Beispielnotizen
+title: Beispielnotizen
+note.text: Notiz
+note.created: Angelegt am
+note.save: Speichern
+note.saved: Die Notiz wurde gespeichert.
+note.empty: Noch keine Notizen.
+note.blank: Bitte eine Notiz eingeben.
+note.long: Die Notiz darf höchstens 255 Zeichen lang sein.
+card.count: '{0} Noch keine Notizen.|{1} Eine Notiz.|]1,Inf[ %count% Notizen.'
+card.link: Zu den Notizen

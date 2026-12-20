@@ -331,7 +331,7 @@ Consequence: `bin/console` (or the kernel) must recognise the `vereinshafen:modu
 - Result: confirmed (with required design points)
 - Checked on: 2026-12-19, with `dunglas/frankenphp:1.14-php8.5-trixie` (PHP 8.5.14), Composer 2.11.4, `symfony/skeleton` 7.4.* (Flex 2.12.0), Docker 29.10.2 / Compose v5.8.1; packages `webmozart/assert` 2.6.0, `nesbot/carbon` 3.16.0, `ramsey/uuid` 4, `monolog/monolog` 1.27
 - By: experiment
-- Status: valid
+- Status: superseded (since 2026-12-20 a module is a folder in a modules directory and Composer installs none, see E24 to E26)
 
 How it was checked: the image was built with `composer install --no-dev` and one dev package (`symfony/stopwatch`), with `psr/log` locked at 1.1.4 (v1) or 3.0.2 (v2). Services `app` and `cron` used the same image and a volume at `/app/var/data` holding `modules.txt` (`vendor/package:constraint` per line) and the Composer cache. The entrypoint ran the following and then called `exec docker-php-entrypoint "$@"`:
 
@@ -362,12 +362,301 @@ Consequence:
 - Reinstall with plain `composer require --update-no-dev` (no `-w`/`-W`, no `update --with-dependencies`), so locked image packages are never upgraded, downgraded or removed.
 - Without `--update-no-dev`, both the runtime and the derived-image install pull in `require-dev`.
 - Install one package per call, or retry one by one after a failure. A combined call that fails installs nothing.
-- Exit codes: 0 means installed; 2 means unresolvable (conflict with the image), so mark the module faulty; 100 means a network or download failure, so mark it "not installed, retry" and go on.
+- Exit codes: 0 means installed; 2 means unresolvable (conflict with the image), so mark the module faulty; 100 means a network or download failure, so mark it "not installed, retry" and go on. E19 extends this: 100 holds only for Composer repositories.
 - An offline start with a warm cache works without `COMPOSER_DISABLE_NETWORK`, but costs about 5 s of DNS failures. A cold cache fails within 1 s.
 - Use `--no-scripts --no-audit` at start: Symfony's auto-scripts (`cache:clear`) would boot the kernel with all enabled modules (see E12) and could fail the call after the package was already unpacked. `vereinshafen:update` does the cache work afterwards. Plugins still run, and `vendor/autoload_runtime.php` stays intact.
-- Flex fetches its recipe index from raw.githubusercontent.com on every `require` (cached, offline is tolerated). Flex auto-registers only packages of type `symfony-bundle`; modules of type `vereinshafen-module` are left alone (not tested with a real module package).
+- Flex fetches its recipe index from raw.githubusercontent.com on every `require` (cached, offline is tolerated). Flex auto-registers only packages of type `symfony-bundle`; a module of any other type is registered too when its bundle class is named after its namespace (see E14).
 - The installed check is by name only (`Composer\InstalledVersions::isInstalled`, no Composer start, 0.04 s). A package baked into a derived image, or still in an unrecreated container, counts as present whatever the recorded constraint.
 - A `module:install` in `app` does not reach the already running `cron` container (`assert=no` there until it was recreated). `cron` must run the same check before every `vereinshafen:cron` run, or be restarted.
 - The FrankenPHP image's HEALTHCHECK marks a `cron` service (no web server) unhealthy and blocks `docker compose up --wait`. Set `healthcheck: disable: true` for `cron`.
 - The image needs the PHP `zip` extension for dist archives. Without `unzip`/`7z`, Composer prints a warning on every install; add `unzip` to the image to silence it.
 - Running as non-root needs the image prepared for it: `/app` (vendor, composer.json, composer.lock, var), `/data` and `/config` owned by that user, `CAP_NET_BIND_SERVICE` on frankenphp (or a port above 1024), and `/app/var/data` created in the image with that owner so a new named volume inherits it. The project does not need elevated host rights.
+
+Common setup of E14 to E19 (phase 03), run on 2026-12-19 on Linux (WSL2): Docker
+29.10.2, Compose v5.8.1, Composer 2.11.4, PHP 8.5.14, `symfony/flex` ^2 as
+locked; the product image built from a copy of this repository
+(`docker build --target app`, user www-data). Test modules had the type
+`vereinshafen-module`, `extra.vereinshafen.module` and one real dependency the
+image lacks (`webmozart/glob:^4.7`): `webcodingcat/vereinshafen-example` as a
+folder, `acme/vereinshafen-remote` 1.0.0 and 1.1.0 as zip files with a static
+`packages.json`, `acme/vereinshafen-git` as a bare git repository over https
+(after `git update-server-info`), served by a FrankenPHP container with `tls
+internal` (root certificate passed as `COMPOSER_CAFILE` and `GIT_SSL_CAINFO`).
+"R" stands for `composer require --update-no-dev --no-scripts --no-audit
+--no-progress -n <spec>`.
+
+## E14 `composer require` installs a `vereinshafen-module` package from a path, Composer or git repository; Flex must be kept out with `--no-plugins`
+
+- Result: confirmed (the repository must be registered first, and a failed call does not remove it)
+- Checked on: 2026-12-19
+- By: experiment
+- Status: superseded (since 2026-12-20 a module is a folder in a modules directory and Composer installs none, see E24 to E26)
+
+Observed:
+- `composer require --repository=...` does not exist (rc=1). `composer repo add <name> <type> <url>` or `composer repo add <name> '<json>'` writes the entry to composer.json without contacting the URL (rc=0 even for a dead host); the same name is replaced; `composer repo remove <name>` gives rc=0 even if it is missing. `composer repo add -g` writes to `$COMPOSER_HOME/config.json` instead, and the install works the same.
+- On failure `require` restores composer.json and composer.lock to their state before `require`; the repository entry stays.
+- A dead repository left behind breaks every later install of any package (Composer repository rc=100, path repository rc=1). With `"only":["vendor/module"]` in the entry, dead Composer, vcs and path repositories disturbed nothing. A private dependency from the same repository must be listed in `only` too. Without `only`, the added repository is asked before Packagist for all names.
+- Types: a Composer repository needs `composer`; git over https needs `vcs` (and `git`, which is in the image). Git with type `composer`: rc=100, 404 on `packages.json`. Composer repository with type `vcs`: rc=1, `No driver found to handle VCS repository`. `http://`: rc=100 (secure-http).
+- Flex registers a package of any type in `config/bundles.php` and `symfony.lock` when a class `<Namespace>\<LastPart>Bundle` (or a prefixed variant) exists and its file names Symfony's `Bundle` or `AbstractBundle` (`flex/src/SymfonyBundle.php`, seen with type `vereinshafen-module`). Other packages stay untouched, as the test modules of this entry did. When the kernel also loads the module, every request fails with `Trying to register two bundles with the same name`. With `--no-plugins` `bundles.php` stays unchanged, `vendor/autoload_runtime.php` byte-identical, and the module works.
+- After `repo remove`, a package from a Composer repository stayed installed and other installs worked; for a symlinked path package it does not (E16).
+
+Consequence:
+- Register with `composer repo add <package> '{"type":...,"url":...,"only":["<package>"]}'`, then R, and run `composer repo remove <package>` on failure.
+- Add `--no-plugins` to R, in the install command and at the container start. A Composer call made by hand can still register a module in `config/bundles.php` (proposal, not tried: the kernel skips such entries).
+- The URL alone does not tell git from a Composer repository, so the type has to be known or recorded.
+
+## E15 A path repository is symlinked, and a package without a version is `dev-main` (or `dev-<branch>` in a git checkout)
+
+- Result: confirmed (with pitfalls)
+- Checked on: 2026-12-19
+- By: experiment
+- Status: superseded (since 2026-12-20 a module is a folder in a modules directory and Composer installs none, see E24 to E26)
+
+Observed:
+- Default is a symlink (relative inside the project, absolute outside); a read-only mount works. `COMPOSER_MIRROR_PATH_REPOS=1` or `"options":{"symlink":false}` copies; a changed source is then only picked up by `composer reinstall <package>`.
+- Without a version, R without a constraint fails (rc=1, minimum-stability); with `:@dev` it works and `"@dev"` is recorded. With `version` in the module's composer.json or `"options":{"versions":{"<pkg>":"0.1.0"}}` in the repository, R works without a constraint and records `^0.1.0`. `composer validate --strict` on a module with a `version` field gives rc=1.
+- A path that does not exist gives rc=1 for every `require` of any package; `modules/*` is accepted as long as `modules/` exists, even empty.
+- As www-data through the entrypoint of a recreated container, with the module folder mounted read-only: `composer repo add webcodingcat/vereinshafen-example path /mounted/example`, then `R webcodingcat/vereinshafen-example:@dev` gave rc=0, and the web process found the module.
+
+Consequence: an end-to-end test can install the example module from a read-only mount, without publishing it.
+
+## E16 The example module as a development dependency: `--no-dev` and the image build work, but the development part must not stay in the image
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-19
+- By: experiment (five image variants)
+- Status: superseded (since 2026-12-20 a module is a folder in a modules directory and Composer installs none, see E24 to E26)
+
+Observed (the example in `require-dev` through a path repository, image built with `composer install --no-dev`):
+- Every build gave rc=0 and left the module out, also with the folder excluded by `.dockerignore`.
+- Later installs in the image: with `modules/*`, a fixed version through `options.versions` and the folder in the image, both an unrelated package and the example install (rc=0) and the rest of the lock is untouched. Without a fixed version the lock carries the branch name and is rewritten. With the folder excluded, R of any unrelated package fails (rc=2, or rc=1 if the url is `modules/example` itself), because Composer re-resolves symlinked path packages in partial updates.
+- R of a package listed in `require-dev` moves it to `require` without a question under `-n`, rc=0.
+- `--update-no-dev` still resolves against the locked development packages: `R sebastian/diff:^4` gave rc=2 because of php-cs-fixer and phpunit, though neither is in the image.
+- Remedy, tested in the image build after `composer install --no-dev`: delete `require-dev`, `autoload-dev` and `repositories` from composer.json and set `packages-dev` to `[]` in composer.lock, then `composer update --lock --no-dev --no-install --no-scripts --no-audit -n`. All 78 production packages kept their versions, `sebastian/diff:^4` and `phpunit/phpunit:^9` then installed, and the excluded folder did no harm. Changing composer.json alone fails.
+
+Consequence:
+- Fixed version in `options.versions`; strip the development part in the image.
+- Not tested: modules of this repository as path packages in `require`; their repository entry would have to stay.
+
+## E17 `bump-after-update: true` does not affect `composer require`
+
+- Result: confirmed (no effect)
+- Checked on: 2026-12-19
+- By: experiment and source (only `UpdateCommand.php` reads the setting)
+- Status: superseded (since 2026-12-20 a module is a folder in a modules directory and Composer installs none, see E24 to E26)
+
+Observed: `R acme/vereinshafen-remote:^1.0` installed 1.1.0 and kept `^1.0`; `composer update` raised it to `^1.1`. R adds only the new packages to the lock; locked image packages keep their versions. Running R again with the same constraint installs a newer matching version.
+
+Consequence: a module is updated by running R again with its constraint.
+
+## E18 Installed modules are found by type through `Composer\InstalledVersions`, but not by the process that installed them
+
+- Result: confirmed (with one limit)
+- Checked on: 2026-12-19
+- By: experiment
+- Status: superseded (since 2026-12-20 a module is a folder in a modules directory and Composer installs none, see E24 to E26)
+
+Observed:
+- `getInstalledPackagesByType('vereinshafen-module')` gives the names, `getInstallPath()` the folder (use `realpath()`), `getPrettyVersion()` the version. `extra` is not in it: read it from the package's own composer.json, or from `packages[].extra` in `vendor/composer/installed.json` (1.6 ms to decode).
+- The process that ran the install sees neither package nor class, also not after `InstalledVersions::reload()` (which lists names twice). A new PHP process sees both. FrankenPHP showed the module on the next request without a restart.
+- A plain `composer require` replaces the optimized class map of the image (4518 classes) with 40 entries; with `-o` it stays optimized.
+
+Consequence: run everything that needs the module's classes in a new PHP process after the install, and add `-o` to R.
+
+## E19 The install works as www-data through `docker compose exec` and is repeated by the entrypoint of a fresh container
+
+- Result: confirmed (with required design points; corrects the exit codes of E13)
+- Checked on: 2026-12-19, with `postgres:19` and a named volume at `/app/var/data`; an entrypoint read the recorded packages, installed them, ran `vereinshafen:update` and then the original entrypoint
+- By: experiment
+- Status: superseded (since 2026-12-20 a module is a folder in a modules directory and Composer installs none, see E24 to E26)
+
+Observed:
+- `/app`, `vendor`, composer.json and a new data volume are writable for www-data; Composer home is `/config/composer`. The default cache `/var/www/.cache/composer` is not writable (the install works, nothing is cached); `COMPOSER_CACHE_DIR=/app/var/data/composer-cache` works.
+- `up -d --force-recreate --wait` reinstalled with a cold and a warm cache (rc=0, class loads in the web process); a `restart` installs nothing. Repository server down with a warm cache: rc=0. With a cold cache: rc=100 (Composer repository) or rc=1 (git), and the start goes on.
+- Exit codes, passed through by `docker compose exec -T`: unknown package 1 without and 2 with a constraint; no matching version 2; Composer repository unreachable or 404 100; git repository unreachable 1; missing path or wrong repository type 1; `http://` 100.
+
+Consequence:
+- Set `COMPOSER_CACHE_DIR` in the data volume for the command and the entrypoint.
+- Always pass the recorded constraint at start. rc=2 means unresolvable (faulty); every other non-zero code means "not installed, try again at the next start", because rc=1 also covers an unreachable git repository.
+- Not tested: the `cron` service, two installs at the same time, repositories with a login.
+
+Common setup of E20 to E23 (phase 03), run on 2026-12-19 on Linux (WSL2, 32
+CPUs): an image derived from the existing product image
+`ghcr.io/webcodingcat/vereinshafen:latest` (FrankenPHP 1.14.2 classic mode, PHP
+8.5.14 ZTS, Symfony 7.4, www-data, no php.ini), PostgreSQL 19, `APP_ENV=prod`,
+debug off; 29 small modules (bundle, services, routes, controller, entity,
+template), two healthy and most others with one fault each. An experimental kernel read
+`{"enabled":[...]}` from `$_SERVER['VH_STATE'] ?? var/data/modules.json` and
+returned `var/cache/prod-<hash of the list>` from `getCacheDir()` and
+`getBuildDir()`. One row in `core_admin` is needed, or every page redirects to
+`/setup`.
+
+## E20 Console checks in one child process find a broken module
+
+- Result: confirmed (with a different list of checks than planned)
+- Checked on: 2026-12-19
+- By: experiment
+- Status: valid
+
+How it was checked: each command alone with an emptied cache, then all in one process with one booted kernel and one `Application` (`setAutoExit(false)`, `setCatchExceptions(false)`, a `BufferedOutput` per command), printing `[step] class: message` to stderr and ending non-zero at the first failure.
+
+Observed:
+- Boot alone finds: reference to a missing service, argument that cannot be autowired, invalid services YAML, route import of a missing file, invalid route YAML or key.
+- Only `lint:container` finds a service whose class does not exist and an argument of the wrong type. Only `cache:warmup` finds an invalid regular expression in a route. Only `doctrine:schema:validate --skip-sync` finds an unknown column type and a `mappedBy` to a missing field (other mapping faults show there too). Only `lint:twig` finds a Twig syntax error or unknown filter. No command finds a route to a missing controller class or method: go through `router->getRouteCollection()` and test each `_controller`.
+- `debug:router` and `doctrine:mapping:info` found nothing the others miss.
+- A PHP compile error ends with 255 and cannot be caught.
+- Found by no check: an unset environment variable, a scalar of the wrong type, an unused private service with a missing dependency, and in templates a missing parent, an unknown route name or component.
+- Duration with a cold cache 1.3 to 1.6 s (also with one CPU), peak memory 56 MB, cache directory 4.9 MB. No database is needed (`serverVersion` is in the URL).
+
+Consequence:
+- Boot, `lint:container`, `cache:warmup`, the controller check, `doctrine:schema:validate --skip-sync`, `lint:twig <template directories of the module>`, in this order: `cache:warmup` must run before any command that loads Doctrine metadata in the same process, or it fails for a healthy module (`DoctrineMetadataCacheWarmer must load metadata first`).
+- Every non-zero code is a failure. Faults no check finds show on use, so safe mode stays the way out.
+
+## E21 A web request under FrankenPHP can run the trial process
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-19, with `symfony/process` 7.4
+- By: experiment
+- Status: valid
+
+Observed:
+- Healthy set rc=0 in 1.48 s, faulty sets rc=1 or 255 in 0.24 to 1.5 s.
+- The child gets the container's environment and what the Symfony runtime added, no request data; extra variables go into the third argument of `Process`. The constant `PHP_BINARY` is empty in the web SAPI, the environment variable of the image is right.
+- `max_execution_time` is 30 s in web requests, and waiting for the child counts: the request dies with 500 and the child runs on as an orphan. A `Process` timeout ends the request with an exception and kills the child. A client that disconnects changes nothing.
+- A script with its own stderr output gives a readable message. Plain `bin/console` mixes the streams: `lint:twig` and `schema:validate` write findings to stdout, PHP fatals dump a trace there.
+
+Consequence:
+- `symfony/process` must be in `require`; it was only in `packages-dev` and is missing in the product image.
+- Use `PhpExecutableFinder`, a process timeout (for example 60 s) and `set_time_limit()` above it (90 s), and catch `ProcessTimedOutException`.
+- Show the line with the own step marker (a `[critical]` line of the logger may come before it); for 255 the first non-empty line.
+
+## E22 A module switch under load fails no request if the trial warms the target cache directory first
+
+- Result: confirmed with preparation, refuted without
+- Checked on: 2026-12-19
+- By: experiment (8 parallel requests to a module page and `/login` during the switch)
+- Status: valid
+
+Observed:
+- Switch without preparation: 6 requests to `/login` failed with 500, because Symfony releases the build lock before the cache warmers run. Trial builds into the target directory, then the switch: 0 errors in 2735 requests.
+- State file overwritten in place: about a third of the requests failed with 500 (read while empty). Replaced by rename: 0 errors in 2082 requests.
+- Active cache directory deleted under load: 15 requests with 500. A request still running with the old set fails when its directory is removed (`Failed opening required .../getLateService.php`) and works when it is kept.
+
+Consequence:
+- The trial gets the candidate set through an environment variable and writes into the cache directory that set will have; then the new `modules.json` is renamed into place.
+- Delete the target directory before every trial and after a failed one, never when it is the active one.
+- Keep old directories at a switch and remove them later by age (for example one hour). `UpdateCommand::removeStaleCaches()` deletes every other `prod*` directory at once, which is harmless only at container start.
+- `getBuildDir()` returns the same directory as `getCacheDir()`.
+- Not tested: each container has its own `var/cache`, so `cron` builds a new set itself on its next run.
+
+## E23 Web requests see a JSON state file at once, but PHP files changed by Composer only after up to about 3 s
+
+- Result: confirmed (no restart needed)
+- Checked on: 2026-12-19, opcache with `validate_timestamps=1`, `revalidate_freq=2`, `file_update_protection=2`
+- By: experiment (a web script polled while the file changed)
+- Status: valid
+
+Observed:
+- JSON state file: next request. PHP state file: 1.65 to 2.44 s. New package from `composer require`: 0.6 to about 2.5 s. A PHP file replaced with the same modification time: not seen within 5 s.
+- `composer require` alone caused 0 errors in 2022 requests. Composer and then the state file at once: 166 requests with 500 over 2.5 s (`Class ... not found`, stale autoload files). Composer, trial (1.9 s), state file: 81 errors. Composer, trial, 3 s wait, state file: 0.
+- `opcache_invalidate()` works at once in a web request and has no effect from the CLI. The trial does not show the problem, because opcache is off there.
+
+Consequence:
+- JSON for the state file, and more than 3 s between the end of a Composer change and a state file that names the new or updated module. Comparing the modification time of `vendor/composer/autoload_static.php` with now would spare the wait for modules installed earlier (not tried).
+- Not tried: replacing the files of a module that is switched on can mix old and new classes for up to 3 s.
+
+Setup of E24 to E27 (2026-12-20): Docker 29.10.2 under Linux (WSL2), the
+image `vereinshafen-tools-php` of `compose.tools.yaml` (PHP 8.5.14, Composer
+2.11.4, libzip 1.11.3) run with `docker run --rm --user 1000:1000` on a copy
+of the application (branch `wcc/phase-03` at commit 6e6434a, `vendor/` with
+dev packages), a throwaway `postgres:19` on its own Docker network. The copy
+got an experimental `DirectoryModuleSource` (sketch below) and a
+`CompositeModuleSource` (Composer first, then the folder); the kernel
+constructor called `DirectoryModuleSource::register($this->dataDir() . '/modules')`.
+Pitfall: run the container with `--user 1000:1000`, or the bind mount fills
+with files owned by root.
+
+## E24 A module folder outside `vendor/` loads completely when the kernel registers its PSR-4 entries itself
+
+- Result: confirmed (with conditions)
+- Checked on: 2026-12-20, Symfony 7.4, DoctrineBundle 3.4, phase 03 kernel (`src/Kernel.php`)
+- By: experiment
+- Status: valid
+
+How it was checked: the test module `alpha` was copied to `var/data/modules/gamma`, renamed to the namespace `Exp\Gamma` (unknown to Composer), given `assets/styles/gamma.css` and a controller with the route option `public: true` that renders `@Gamma/plain.html.twig` with a translation and `getClassMetadata(Item::class)->getTableName()`. `modules.json` listed `gamma` as switched on. Registration in the kernel constructor, before `effectiveState()` and `ModuleSet::of()` call `class_exists()`:
+
+```php
+$loader = new \Composer\Autoload\ClassLoader();          // no vendor dir: not added to getRegisteredLoaders()
+foreach ($composer['autoload']['psr-4'] ?? [] as $prefix => $paths) {
+    $loader->addPsr4($prefix, array_map(fn($p) => $path . '/' . rtrim($p, '/'), (array) $paths));
+}
+$loader->register(false);                                 // appended after the application's loader
+```
+
+Then in `APP_ENV=prod`, `APP_DEBUG=0`: `MigrationRunner::migrate('core')` and `migrate('gamma')`, `$kernel->handle(Request::create('/gamma/plain'))` twice in two processes (the second with the cached container), `debug:asset-map`, `doctrine:mapping:info`, `debug:translation de --domain=gamma`, `lint:twig var/data/modules/gamma/templates`, `asset-map:compile`.
+
+Observed:
+- `vereinshafen.modules.enabled` = `["gamma"]`; routes `gamma_index /gamma`, `gamma_new /gamma/new`, `gamma_plain /gamma/plain`.
+- `migrate('gamma')` ran `Exp\Gamma\Migrations\Version20261219000000` and created `gamma__item` and `gamma__migration_versions` (the migration namespace needs no autoload entry, Doctrine Migrations requires the files by path).
+- `GET /gamma/plain -> 200 GAMMA-TEMPLATE title=Gamma-Einträge table=gamma__item` in both processes, so the cached container works when the loader is registered again on every start.
+- `debug:asset-map` lists `var/data/modules/gamma/assets` with namespace `gamma`; `asset-map:compile` wrote `public/assets/gamma/styles/gamma-Jr-bteN.css`. `doctrine:mapping:info`: `[OK] Exp\Gamma\Item`. Translations and Twig lint found.
+- Pitfall: the application has no `symfony/asset`, so a module template cannot use `asset()`; it gets the same functions as core templates (importmap).
+
+Consequence:
+- The loader must be registered on every start, in the kernel constructor (it is not part of the compiled container), also for the trial process and for the commands without modules (harmless: PSR-4 runs no code until a class is used).
+- The compiled container and the compiled assets hold absolute paths into the data directory; moving the data directory needs a new cache directory.
+
+## E25 A module's own `vendor/autoload.php` must not be required; the core reads its maps and registers them appended, without the packages the core also has
+
+- Result: refuted for `require vendor/autoload.php`; confirmed for reading the generated maps with the conditions below
+- Checked on: 2026-12-20, module vendors built with Composer 2.11.4 (`composer install --no-dev`) from path repositories (`{"packagist.org": false}`, `"options": {"symlink": false}`)
+- By: experiment
+- Status: valid
+
+How it was checked: three module folders with their own `vendor/`. `delta` requires `acme/pdf` (class plus a `files` autoload defining `acme_pdf_helper()`), a fake `symfony/yaml` 6.4.0 (its own `Yaml` class and a class `OnlyInModuleCopy` the core's copy does not have) and a fake `symfony/deprecation-contracts` whose `function.php` defines `trigger_deprecation()` without `function_exists()`. `epsilon` requires `other/dump`, whose `files` autoload defines `dump()` unguarded. `zeta` was built with `config.platform.php = 9.0.0`, so its `platform_check.php` demands PHP >= 9.0. Each was loaded after `/app/vendor/autoload.php` in three ways: (1) `require $module/vendor/autoload.php`; (2) "own": read `vendor/composer/autoload_psr4.php`, `autoload_namespaces.php`, `autoload_classmap.php` into a `new ClassLoader()` registered with `register(false)`, then require each entry of `autoload_files.php` unless `$GLOBALS['__composer_autoload_files'][$id]` is set (the identifier Composer uses; it is the same for the same package and file in two vendors); (3) "filtered": as (2), but every entry whose real path lies inside a package of `vendor/composer/installed.php` with `InstalledVersions::isInstalled($name)` true (the core has it) is left out.
+
+Observed:
+- (1) `require`: Composer's generated loader registers itself with prepend, so `Symfony\Component\Yaml\Yaml` came from `mods/delta/vendor/symfony/yaml` (the module's copy wins over the core's). `ClassLoader::getRegisteredLoaders()` put the module's vendor first, so `InstalledVersions::getRootPackage()['name']` = `exp/delta` (the cache directory hash in `Kernel::cacheDirFor()` changes), `getPrettyVersion('symfony/yaml')` = `6.4.0`, and `getInstalledPackagesByType('vereinshafen-module')` = `["exp/delta"]` (the module itself, as root package of its vendor, appears as a Composer package). For `zeta` the platform check threw `RuntimeException: Composer detected issues in your platform ...` and had already set the response code to 500 (`http_response_code()` = 500 after the exception was caught).
+- (2) own: `Yaml` from `/app/vendor`, `Acme\Pdf\Pdf::make()` = `acme-pdf-1.2 helper-ok`, root package and `InstalledVersions` unchanged, `zeta` loads (no platform check runs). But `OnlyInModuleCopy` loaded from the module's copy of `symfony/yaml`: classes of one library from two versions.
+- (3) filtered: skipped `symfony/deprecation-contracts` and `symfony/yaml` of the module, `Yaml` from the core, `OnlyInModuleCopy` not loadable, `acme/pdf` works.
+- `files` autoloads: the duplicate `symfony/deprecation-contracts` was skipped in all modes (same identifier). `epsilon` in every mode: `Fatal error: Cannot redeclare function dump() (previously declared in /app/vendor/symfony/var-dumper/Resources/functions/dump.php:20)`, not catchable.
+
+Consequence:
+- The core never requires a module's `vendor/autoload.php`. It reads `vendor/composer/installed.php` and the `autoload_*.php` maps, leaves out every package the core has (and the core itself), registers the rest appended and requires `files` entries with Composer's identifier guard. Packages of the type `vereinshafen-module` inside a module's vendor are left out too (another module comes from the modules directory or Composer, named in `requires()`).
+- A module's vendor is loaded only for a module that runs (switched on, not faulty, not missing, not safe mode, not the commands without modules): its `files` autoloads run code at start, and a fatal there would otherwise break the way out.
+- A clash of global functions (`files` autoload of a library that is not in the core but defines a function the core already has) ends the process with a fatal error; the trial process in a child process (E20) finds it, so it shows as faulty.
+- The platform check of the module's vendor does not run; PHP version or extension needs of the module's libraries surface as errors on use, or in the start check.
+- Rule for module authors: build `vendor/` with `composer install --no-dev --optimize-autoloader` against the PHP version of the core; libraries the core ships (all `symfony/*`, `doctrine/*`, `twig/*`, `psr/*` and the rest of the core's `composer.lock`) are used from the core and must be required with a constraint the core's version meets; no other module inside `vendor/`.
+- Not tested: PSR-0 (`autoload_namespaces.php`) entries and `exclude-from-classmap`.
+
+## E26 A content hash over a module folder is cheap enough at update, the modification time is not a reliable reference
+
+- Result: confirmed with a condition (the reference is computed when the folder is taken into `modules.json`, never per request)
+- Checked on: 2026-12-20, `ext-zip` with libzip 1.11.3
+- By: experiment
+- Status: valid
+
+How it was checked: two references over a folder: "stat walk" = xxh128 over sorted `relative path | size | mtime` of every file; "content" = xxh128 over sorted `relative path \0 hash_file('xxh128', file)`. Timed on folders of different size (bind mount from WSL2, cold `clearstatcache()`). Then two ZIP archives of a module with a file of the same size and the same modification time but different content, extracted one after the other with `ZipArchive::extractTo()` into the same folder.
+
+Observed:
+- 15 files: stat walk 1.1 ms, content 0.3 ms. 22 files: 0.7 / 1.0 ms. 3823 files (`vendor/symfony`): 51 / 97 ms. 8979 files (whole `vendor/`): 112 / 217 ms.
+- `ZipArchive::extractTo()` and the `unzip` command restore the modification time stored in the archive (`2026-01-01 00:00:00` after both extracts). The stat walk gave the same reference for both versions; only the ctime differed.
+- The cache directory name in `Kernel::cacheDirFor()` is built from the `reference` stored in `modules.json`, so nothing needs to be computed per request.
+
+Consequence:
+- The folder source computes `<version from composer.json>@<content hash>` only in `vereinshafen:update` and the start check, and writes it into `modules.json`; `packages()` of the folder source should not hash during a web request (it is called at container build and by the migration runner, both fine).
+- A folder changed without a following update keeps its old reference and the old cache directory; that is the same as for Composer and is why MOD-11 says "at the next update".
+- Together with E23 (opcache does not see a PHP file replaced with the same modification time): the update must give the PHP files of a changed folder the current time (`touch()`), or a module replaced from an unpacked archive keeps running its old code in web requests.
+
+## E27 `ZipArchive::extractTo()` keeps every entry inside the target folder
+
+- Result: confirmed
+- Checked on: 2026-12-20, PHP 8.5.14, libzip 1.11.3
+- By: experiment
+- Status: superseded (archives are not handled since 2026-12-20; useful again when an upload in the interface is built, HOST-01)
+
+How it was checked: a ZIP with the entries `../escape.txt`, `m/../../escape2.txt`, `/abs.txt`, `m/link` (Unix symlink attribute `0120777 << 16`, content `/etc/passwd`) and `m/ok.txt`, extracted with `extractTo('/tmp/t/target')`.
+
+Observed: `extractTo()` returned true and wrote `target/escape.txt`, `target/escape2.txt`, `target/abs.txt`, `target/m/ok.txt` and `target/m/link` as a regular file (no symlink). Nothing was written outside the target.
+
+Consequence: MOD-11 can use `ZipArchive::extractTo()` into a new temporary folder inside `<data dir>/modules/` and rename it into place; checking the entry names is still worth doing to give a clear error, but is not needed for safety. Whether the archive holds the package at its root or in one top folder is a decision for the install command.

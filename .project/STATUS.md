@@ -13,7 +13,7 @@ STATUS: IN_PROGRESS
 - Next: 03 Module system and example module
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since 2026-12-19 the work runs in a checkout inside WSL2 (`/home/saij/dev/vereinshafen`), set up and proven there: build, linter, fast tests (77 tests, about 7 s wall time) and the documentation build pass.
-- Before phase 09 the user must be reminded, blocking: `samples/private/` must hold a real CAMT V8 ZIP and a PayPal CSV.
+- Before phase 09 the user must be reminded, blocking: `samples/private/` must hold a real CAMT V8 ZIP and a PayPal CSV. Both lie there since 2026-12-19: three ZIP files with camt.052.001.08 and a PayPal activity download with German column names (UTF-8 with BOM, comma separated); the condition is met as long as they stay there.
 
 ## Open manual checks
 
@@ -33,7 +33,11 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q9 (03, close): Should two sentences in the idea and in the list of later wishes be adapted to your decision that the module page finds new modules itself?
+  - Context: IDEA.md still says that in the first version a command takes a copied module in, and the later wish HOST-01 still lists "modules taken in without a command". The first version already does it without a command, as you decided on 2026-12-20 (MOD-11).
+  - Options: 1. correct both sentences 2. correct only IDEA.md and leave HOST-01 until it is planned 3. leave both
+  - Recommendation: 1, because IDEA.md is the only source for goals and should not contradict what is built.
+  - Affects: IDEA.md, HOST-01, MOD-11
 
 ## If BLOCKED
 

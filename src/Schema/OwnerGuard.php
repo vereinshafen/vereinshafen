@@ -61,6 +61,11 @@ final class OwnerGuard implements SchemaDiffProvider
             throw new RuntimeException(sprintf('Migration refused: touches tables outside %s: %s', $this->prefix, implode(', ', array_unique($foreign))));
         }
 
+        $dropped = array_map(static fn($table) => $table->getName(), $diff->getDroppedTables());
+        if ($dropped !== [] && $diff->getCreatedTables() !== []) {
+            throw new RuntimeException(sprintf('Migration refused: drops %s and creates another table in one migration (a rename looks like this). Create the new table and move the data in one migration, drop the old table in a later one.', implode(', ', $dropped)));
+        }
+
         return $this->inner->getSqlDiffToMigrate($fromSchema, $toSchema);
     }
 }

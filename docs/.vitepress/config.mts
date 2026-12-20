@@ -15,9 +15,13 @@ export default defineConfig({
         { text: "Installation", link: "/operation/" },
         { text: "Einstellungen", link: "/operation/settings" },
         { text: "Befehle", link: "/operation/commands" },
+        { text: "Module", link: "/operation/modules" },
       ] }],
       "/user/": [{ text: "Benutzerhandbuch", items: [{ text: "Einrichtung und Anmeldung", link: "/user/" }] }],
-      "/dev/": [{ text: "Entwicklerhandbuch", items: [{ text: "Handbuch", link: "/dev/" }] }],
+      "/dev/": [{ text: "Entwicklerhandbuch", items: [
+        { text: "Handbuch", link: "/dev/" },
+        { text: "Module bauen", link: "/dev/modules" },
+      ] }],
     },
     socialLinks: [
       { icon: 'github', link: 'https://github.com/webcodingcat/vereinshafen' },

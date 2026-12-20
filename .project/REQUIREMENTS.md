@@ -44,7 +44,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 ### Modules and extensions (`MOD`)
 
-- MOD-01 An installed module package outside the core is found and usable without any change to the core (goal 3) [e2e]
+- MOD-01 A module outside the core, copied into the modules directory, is found and usable without any change to the core (goal 3) [e2e]
 - MOD-02 The administrator switches a module or extension on and off in the interface; switched off it shows no pages, menu entries or rights (goal 2) [unit]
 - MOD-03 An extension names the modules it needs and cannot be switched on without them (goal 3) [unit]
 - MOD-04 A module brings menu entries, pages, rights, mail templates, server commands, translations and its own data (goal 3) [none]
@@ -53,7 +53,9 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-07 The repository contains an example module that uses every extension point (goal 3) [none]
 - MOD-08 A module creates and changes only its own tables; a change to tables of the core or of another module is refused (goal 3) [unit]
 - MOD-09 Installing or updating a module runs its pending migrations; each checks what already exists, so an interrupted run can be repeated (goal 3) [unit]
-- MOD-10 In Docker a module installed by the server command is installed again by itself when a fresh container of the unchanged image starts (goal 4) [e2e]
+- MOD-10 In Docker a module copied into the modules directory is there again, switched on as before, when a fresh container of the unchanged image starts, without any installation step (goal 4) [e2e]
+- MOD-11 A module folder copied into the modules directory is found when the module page is opened, without a command, a restart, Composer or internet access, and is switched on there like any other module; a copy with the name of a delivered module is reported and the delivered one is used (goal 3) [unit]
+- MOD-12 A copied module uses the libraries it brings in its own folder; where the application has the same library the application's version is used, and a module that does not work with it is shown as faulty by the start check (goal 3) [unit]
 
 ### Interface (`UI`)
 
@@ -93,7 +95,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - FIN-08 Files (PDF, image) are attached to a booking as receipts and can be opened again (goal 1) [unit]
 - FIN-09 Receipts are only delivered to a logged-in account with the finance right (goal 1) [unit]
 - FIN-10 Lists show the bookings without a receipt and without a category (goal 1) [unit]
-- FIN-11 For every account the computed balance is shown and compared with the closing balance of an import (goal 1) [unit]
+- FIN-11 For every account the computed balance is shown and compared with the closing balance of an import that states one (goal 1) [unit]
 - FIN-12 The administrator closes a year; its bookings are read-only afterwards and corrections are new bookings (goal 1) [unit]
 - FIN-13 Every change to a booking is logged with time, account and old and new values (goal 1) [unit]
 - FIN-14 A switch, off by default, assigns every category to one of the four tax spheres (goal 1) [unit]
@@ -101,7 +103,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 ### Import of account exports (`IMP`)
 
-- IMP-01 An export in the bank's XML format (camt.053) is read into bookings of an account, with its closing balance (goal 1) [unit]
+- IMP-01 An export in the bank's XML format, as a statement (camt.053) or as an account report (camt.052), is read into bookings of an account, with its closing balance where the file states one (goal 1) [unit]
 - IMP-02 The activity download of PayPal (CSV) is read; the fee becomes its own part of the booking (goal 1) [unit]
 - IMP-03 Bookings read before are recognised and not imported twice (goal 1) [unit]
 - IMP-04 Before anything is saved a preview shows new, already known and unreadable entries (goal 1) [unit]
@@ -152,6 +154,7 @@ until a milestone takes it in.
 - INV-01 Inventory with QR labels, single and bulk items
 - PWD-01 Password manager with OTP, shared by role and area, access log
 - WEB-01 Website builder with several websites, addresses and legal pages
+- HOST-01 Operation on shared hosting without a command line: installation and update of the core in the browser, modules taken in without a command and uploaded as an archive in the interface, background work by web call, emergency ways with file access only
 
 ## Out of scope
 
@@ -195,6 +198,8 @@ until a milestone takes it in.
 | MOD-08 | 03 | |
 | MOD-09 | 03 | |
 | MOD-10 | 03 | |
+| MOD-11 | 03 | |
+| MOD-12 | 03 | |
 | MAIL-01 | 04 | |
 | MAIL-02 | 04 | |
 | MAIL-03 | 04 | |

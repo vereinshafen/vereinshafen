@@ -14,6 +14,7 @@ layout:
         system: System
         areas: Bereiche
         roles: Rollen
+        modules: Module
     account:
         open: Kontomenü öffnen
         role: Administrator
@@ -102,3 +103,38 @@ role:
     save: Speichern
     cancel: Abbrechen
     saved: Die Rolle ist gespeichert.
+module:
+    title: Module
+    intro: Ausgeschaltete Module zeigen keine Seiten, Menüpunkte oder Rechte.
+    safe_mode: Der abgesicherte Modus ist an. Es laufen keine Module, die Schalter ändern aber ihre Einstellung.
+    kind:
+        module: Modul
+        extension: Erweiterung
+    version: Version %version%
+    needs: 'Braucht: %names%'
+    needed_by: 'Wird gebraucht von: %names%'
+    switch_first: 'Schalte zuerst ein: %names%'
+    switch_off_first: 'Schalte zuerst aus: %names%'
+    switch: '%name% einschalten oder ausschalten'
+    switch_on: Einschalten
+    switch_off: Ausschalten
+    take_over: Übernehmen
+    waiting: Der Ordner wurde geändert.
+    back: Der Ordner ist wieder da.
+    fault_title: Die Startprüfung ist fehlgeschlagen.
+    fault_text: Das Modul bleibt ausgeschaltet, alles andere läuft weiter. Behebe die Ursache und schalte das Modul dann erneut ein.
+    unused: Nicht verwendet
+    unused_hint: Dieser Ordner wird nicht benutzt und kann nicht eingeschaltet werden.
+    condition:
+        on: Eingeschaltet
+        off: Ausgeschaltet
+        faulty: Fehlerhaft
+        missing: Fehlt
+        paused: Pausiert
+    missing_hint: Der Ordner des Moduls fehlt. Lege ihn wieder in das Modulverzeichnis.
+    paused_hint: Ein Modul, das es braucht, läuft nicht.
+    switched_on: '%name% ist eingeschaltet.'
+    switched_off: '%name% ist ausgeschaltet.'
+    switch_failed: '%name% konnte nicht eingeschaltet werden.'
+    switch_off_failed: '%name% konnte nicht ausgeschaltet werden.'
+    empty: Es sind keine Module vorhanden.

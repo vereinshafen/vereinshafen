@@ -41,6 +41,25 @@ Unter „System“ findest du auch „Rollen“. Eine Rolle fasst Rechte zusamme
 Kästchen. Solange keine Module Rechte mitbringen, steht dort „Es sind noch
 keine Rechte vorhanden.“ Ein Klick auf den Namen einer Rolle in der Liste öffnet sie; dort änderst du Namen und Rechte und speicherst mit „Speichern“. Die Administration darf alles, auch ohne Rolle.
 
+## Module
+
+Unter „System“ findest du „Module“ (nur für die Administration). Ein Modul
+bringt Seiten, Menüpunkte und Rechte mit. Jedes steht mit Namen,
+Beschreibung und Zustand in der Liste: „Eingeschaltet“, „Ausgeschaltet“,
+„Fehlerhaft“, „Fehlt“ oder „Pausiert“. Ein Schalter schaltet es ein oder
+aus; das dauert einige Sekunden, die Seite zeigt dabei, dass sie arbeitet,
+und lädt dann neu. Ein ausgeschaltetes Modul zeigt nichts, behält aber seine
+Daten.
+
+Ein neues Modul legt die Person an, die die Installation betreibt (siehe das
+Betriebshandbuch); es steht danach ausgeschaltet in der Liste. Ist ein
+Modul „Fehlerhaft“, steht der Grund in der Zeile; das Modul bleibt aus und
+alles andere läuft weiter. Die Meldung ist technisch und englisch; gib sie
+der Person weiter, die die Installation betreibt. Hat sich der Ordner eines
+laufenden Moduls geändert, steht „Der Ordner wurde geändert.“ in der Zeile;
+„Übernehmen“ nimmt die neue Version in Betrieb. Braucht ein Modul ein
+anderes, sagt die Seite, welches du zuerst einschalten musst.
+
 ## Abmelden
 
 Öffne das Kontomenü („Kontomenü öffnen“) und wähle „Abmelden“. Nach zwei

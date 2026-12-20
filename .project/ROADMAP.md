@@ -11,11 +11,11 @@
 - [x] 01 Walking skeleton (OPS-01, OPS-02, OPS-03, OPS-08, AUTH-01, AUTH-03, UI-01, REL-01)
 - [x] 02 Core (AUTH-02, AUTH-04, OPS-04, ROLE-01, ROLE-02, ROLE-03, ROLE-04, ROLE-05, UI-03)
 - [x] F1 Feedback fixes
-- [ ] 03 Module system and example module. Requirements: MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-06, MOD-08, MOD-09, MOD-10.
+- [ ] 03 Module system and example module. Requirements: MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-06, MOD-08, MOD-09, MOD-10, MOD-11, MOD-12.
       Depends on: 02.
       Success criteria:
-      1. The example module is installed, appears in the module list and
-         can be switched on and off.
+      1. The example module is copied into the modules directory, appears
+         in the module list and can be switched on and off.
       2. Switched on, its page, menu entry and right are there; switched
          off, they are gone.
       3. A deliberately broken module is shown as faulty and everything
@@ -59,9 +59,9 @@
       Success criteria:
       1. A bank export and a PayPal export are previewed and imported.
       2. Importing the same file again adds nothing.
-      3. The computed balance matches the closing balance of the file.
+      3. The computed balance matches the closing balance of the file, where the file states one.
       Before the phase starts, `samples/private/` must hold a real CAMT
-      V8 ZIP of a bank account and a PayPal activity download (CSV); if
+      V8 ZIP (camt.052 or camt.053) of a bank account and a PayPal activity download (CSV); if
       one is missing, the phase is not started and the run is set to
       `BLOCKED` with that reason, so the user is asked for them.
 - [ ] 10 Income surplus statement. Requirements: EUR-01, EUR-02, EUR-03, EUR-04, EUR-05, EUR-06, EUR-07, EUR-08.
@@ -85,3 +85,4 @@
 - Inventory with QR labels
 - Password manager
 - Website builder
+- Operation on shared hosting without a command line
