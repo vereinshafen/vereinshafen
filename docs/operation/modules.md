@@ -35,6 +35,15 @@ sind Teil des Images. Hat ein Ordner im Datenverzeichnis denselben
 Paketnamen oder dieselbe Modul-Id wie ein mitgeliefertes Modul, gilt das
 mitgelieferte, und der Ordner steht als „Nicht verwendet“ in der Liste.
 
+Liegt dasselbe Paket zweimal im Modulverzeichnis (zwei Ordner mit
+verschiedenen Namen), gilt die Kopie, aus der Vereinshafen das Modul zuletzt
+übernommen hat. Die andere steht als „Nicht verwendet“ mit „The package … is
+there twice.“ in der Liste. Gibt es noch keine Aufnahme, gilt der Ordner, der
+alphabetisch zuerst kommt. Willst du zur anderen Kopie wechseln, lösche die
+gültige (Befehl unter „Ein Modul ersetzen oder entfernen“) und öffne die
+Modulseite. Die andere Kopie wird dann übernommen wie ein geänderter
+Ordner (siehe unten).
+
 ## Mitgelieferte Module
 
 Das Image bringt das Modul „Mitglieder“ (Id `members`) mit. Es steht nach
@@ -79,6 +88,14 @@ Schritt fehl, bleibt der bisherige Stand bestehen, das Modul steht als
 „Fehlerhaft“ mit der Meldung in der Liste, und alles andere läuft weiter.
 Behebe die Ursache und schalte das Modul erneut ein.
 
+Liegt die Ursache in einem anderen Modul, das mit einem geänderten Ordner auf
+„Übernehmen“ wartet (auch in einem, das dieses Modul braucht), und ist dessen
+neuer Ordner kaputt, wird das Modul nicht als „Fehlerhaft“ markiert. Die Seite
+meldet stattdessen „Name wurde nicht eingeschaltet. Übernimm oder repariere
+zuerst: Name des wartenden Moduls.“ Übernimm den wartenden Ordner oder bring ihn in Ordnung
+und schalte dann erneut ein. Ist das Modul selbst kaputt, wird es wie
+bisher „Fehlerhaft“.
+
 Braucht ein Modul ein anderes („Braucht: …“), nennt die Seite die Module,
 die du zuerst einschalten musst („Schalte zuerst ein: …“) oder umgekehrt
 zuerst ausschalten musst. Ein Ausschalten behält die Daten des Moduls; es
@@ -104,6 +121,12 @@ docker compose cp mein-modul app:/app/var/data/modules/mein-modul
   zeigt bis dahin „Der Ordner wurde geändert.“ „Übernehmen“ schaltet das
   Modul erneut ein und führt damit Startprüfung und Migrationen aus.
   `vereinshafen:update` übernimmt es beim nächsten Start.
+- Benennst du den Ordner um oder wechselst du zu einer anderen Kopie, wird
+  der Ordner an neuer Stelle gefunden, aber nicht still benutzt: Ein
+  laufendes Modul steht als „Pausiert“ mit „Der Ordner ist wieder da.“ in der
+  Liste und läuft nicht, bis du auf „Übernehmen“ klickst oder
+  `vereinshafen:update` läuft. Ein ausgeschaltetes Modul zieht beim Öffnen
+  der Seite um.
 - Löschst du den Ordner nur, steht das Modul als „Fehlt“ in der Liste und läuft
   nicht mehr. Kommt der Ordner zurück („Der Ordner ist wieder da.“), bringt
   „Übernehmen“ es in den früheren Zustand zurück.
