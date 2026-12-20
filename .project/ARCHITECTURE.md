@@ -536,12 +536,14 @@ a command that cron calls every minute.
 - Purpose: one mail to all members or a selection.
 - Interface:
   - Tables: `mass_mail__mailing(id, subject, body, filter json, state
-    draft | sending | stopped | done, created_at, created_by)`,
+    draft | sending | stopped | done, created_at, created_by,
+    finished_at NULL)`, where `finished_at` is the time of its last
+    result or of its stop,
     `mass_mail__attachment(mailing_id, file_id)` (MASS-06; the files of
     one mailing have a limit for their total size),
     `mass_mail__recipient(id, mailing_id, member_id NULL, name, email,
-    state queued | sent | failed | no_address | unsent, mail_message_id
-    NULL)`
+    state queued | sent | failed | unclear | no_address | unsent,
+    mail_message_id NULL)`
     with a unique key on `(mailing_id, member_id)`, which makes "exactly
     once" a property of the data (MASS-02).
   - Placeholders `{{name}}`, `{{first_name}}`, `{{nickname}}`.
@@ -550,7 +552,7 @@ a command that cron calls every minute.
     `MemberDeleted` the recipient rows of that member lose name and
     address, and their mails leave the outbox; a recipient still queued
     whose mail is gone counts as failed. The scheduled task `mass_mail.align` catches up every minute
-    on both (a mail is stuck). Stopping a mailing that is `sending` calls
+    on both and makes the recipient of a stuck mail `unclear`. Stopping a mailing that is `sending` calls
     `MailService::cancel` for its queued mails and sets their recipients
     to `unsent` (MASS-07). A mailing that is `done` or `stopped` stays
     as a record: when its mails leave the outbox by MAIL-05, the
@@ -558,7 +560,7 @@ a command that cron calls every minute.
     `mail_message_id`. The scheduled task `mass_mail.expire` deletes such
     a mailing with its recipients, attachments and their files once the
     stored setting `mass_mail.keep_days` (empty by default, which deletes
-    nothing) has passed since its last mail (MASS-04). By hand it is
+    nothing) has passed since `finished_at` (MASS-04). By hand it is
     deleted the same way after a confirmation (MASS-08); the attachments
     leave only together with their mailing.
   - Right: `mass_mail.send`.
