@@ -131,7 +131,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 08
-- What: `before` and `after` hold only the fields that differ, with names as text and the other side of a transfer as its booking number.
+- What: `before` and `after` hold only the fields that differ, with names as text (a category with its kind when one of the other kind has the same name) and the other side of a transfer as its booking number.
 - Why: Keeps the log readable without the records it names.
 - Cost of change: medium
 
