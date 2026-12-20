@@ -1,0 +1,32 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'statement.bookings_title'|trans({}, 'finance') }}{% endblock %}
+{% block subtitle %}{{ 'statement.surplus_text'|trans({'%from%': query.from|date('d.m.Y', false), '%to%': query.to|date('d.m.Y', false)}, 'finance') }}{% endblock %}
+{% block actions %}<twig:Core:Button href="{{ path('finance_statement', back) }}" variant="secondary">{{ 'statement.back'|trans({}, 'finance') }}</twig:Core:Button>{% endblock %}
+{% block content %}
+{% if entries is empty %}
+<twig:Core:EmptyState :text="'statement.bookings_empty'|trans({}, 'finance')" />
+{% else %}
+<div class="card">
+    <table class="table table-vcenter table-mobile-md card-table">
+        <thead><tr>
+            <th>{{ 'booking.booked_on'|trans({}, 'finance') }}</th>
+            <th>{{ 'statement.party'|trans({}, 'finance') }}</th>
+            <th>{{ 'booking.account'|trans({}, 'finance') }}</th>
+            <th class="text-end">{{ 'statement.counted'|trans({}, 'finance') }}</th>
+            <th></th>
+        </tr></thead>
+        <tbody>
+        {% for entry in entries %}
+            <tr>
+                <td data-label="{{ 'booking.booked_on'|trans({}, 'finance') }}"><twig:Core:Date :value="entry.booking.bookedOn" :calendar="true" class="vh-num" /></td>
+                <td data-label="{{ 'statement.party'|trans({}, 'finance') }}"><a href="{{ path('finance_booking_show', {id: entry.booking.id}) }}" class="fw-medium">{{ entry.booking.counterparty ?: entry.booking.purpose }}</a>{% if entry.booking.counterparty %}<div class="text-secondary">{{ entry.booking.purpose }}</div>{% endif %}</td>
+                <td data-label="{{ 'booking.account'|trans({}, 'finance') }}">{{ entry.booking.account ? entry.booking.account.name : '–' }}</td>
+                <td class="text-end" data-label="{{ 'statement.counted'|trans({}, 'finance') }}">{{ include('@Finance/booking/_amount.html.twig', {cents: entry.cents}) }}</td>
+                <td>{% if no_receipt[entry.booking.id] %}<twig:Core:Badge color="warning">{{ 'booking.no_receipt_badge'|trans({}, 'finance') }}</twig:Core:Badge>{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

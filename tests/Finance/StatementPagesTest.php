@@ -1,0 +1,157 @@
+<?php
+
+namespace Vereinshafen\Core\Tests\Finance;
+
+use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\DomCrawler\Crawler;
+use Vereinshafen\Core\Area\Area;
+use Vereinshafen\Core\Money\Euro;
+use Vereinshafen\Core\Tests\Support\FinanceTestCase;
+use Vereinshafen\Core\Tests\Support\TestPrincipal;
+use Vereinshafen\Finance\Category\Category;
+use Vereinshafen\Finance\Category\CategoryKind;
+use Vereinshafen\Finance\FinanceModule;
+
+final class StatementPagesTest extends FinanceTestCase
+{
+    private const string PAGE = '/finance/statement';
+
+    #[Test]
+    public function EUR_01_PeriodAndAreas(): void
+    {
+        [$club, $festival, $youth] = [self::area(), self::area('Sommerfest'), self::area('Jugend')];
+        $giro = self::storeAccount(openedOn: '2024-01-01');
+        $youthAccount = self::storeAccount('Jugendkasse', $youth, openedOn: '2024-01-01');
+        $fees = self::storeCategory('Beiträge Test', CategoryKind::Income, 50);
+        $stage = self::storeCategory('Bühne Test', CategoryKind::Expense, 51);
+        self::storeBooking($giro, 5000, '2025-03-01', parts: [[$club, $fees, 5000]]);
+        self::storeBooking($giro, -2000, '2025-04-01', parts: [[$festival, $stage, -2000]]);
+        self::storeBooking($giro, 700, '2025-07-01', parts: [[$club, $fees, 700]]);
+        self::storeBooking($giro, 1000, '2024-06-01', parts: [[$club, $fees, 1000]]);
+        self::storeBooking($youthAccount, 30000, '2025-05-01', parts: [[$youth, $fees, 30000]]);
+        $reader = self::principal('member:1', [FinanceModule::READ], $club, $festival);
+        $all = [$club, $festival, $youth];
+
+        // The year, with the id of an area the account may not read in the address.
+        $page = $this->statement($reader, ['year' => '2025'], ...$all);
+        self::assertResponseStatusCodeSame(200);
+        $offered = $page->filter('input[name="areas[]"]')->each(static fn(Crawler $input): int => (int) $input->attr('value'));
+        sort($offered);
+        self::assertSame(self::ids($club, $festival), $offered, 'The page does not offer exactly the readable areas.');
+        $numbers = self::numbers($page);
+        self::assertSame(5700, self::number($numbers, $fees));
+        self::assertSame(-2000, self::number($numbers, $stage));
+        self::assertSame(3700, self::number($numbers, $fees, $stage), 'The surplus is wrong.');
+
+        $page = $this->statement($reader, ['year' => '2024'], $club);
+        self::assertResponseStatusCodeSame(200);
+        $numbers = self::numbers($page);
+        self::assertSame(1000, self::number($numbers, $fees));
+        self::assertArrayNotHasKey(self::key($stage), $numbers, 'A category without a booking in the period is shown.');
+
+        // An own period, both days included.
+        $page = $this->statement($reader, ['from' => '2025-03-01', 'to' => '2025-06-30'], $club, $festival);
+        self::assertResponseStatusCodeSame(200);
+        $numbers = self::numbers($page);
+        self::assertSame(5000, self::number($numbers, $fees));
+        self::assertSame(3000, self::number($numbers, $fees, $stage), 'The surplus is wrong.');
+
+        $numbers = self::numbers($this->statement($reader, ['year' => '2025'], $festival));
+        self::assertSame(-2000, self::number($numbers, $stage));
+        self::assertArrayNotHasKey(self::key($fees), $numbers, 'An area that is not chosen counts.');
+
+        $page = $this->statement($reader, ['from' => '2025-06-30', 'to' => '2025-03-01'], $club, $festival);
+        $errors = 0;
+        foreach (['from', 'to'] as $field) {
+            $row = $page->filter(sprintf('[name="%s"]', $field))->first()->closest('.mb-3, [class*="col"]');
+            $errors += $row === null ? 0 : $row->filter('.invalid-feedback')->count();
+        }
+        self::assertGreaterThan(0, $errors, 'No error stands at the period.');
+        self::assertSame([], self::numbers($page), 'A statement is shown for a period that ends before it begins.');
+    }
+
+    #[Test]
+    public function EUR_04_Warning(): void
+    {
+        $club = self::area();
+        $giro = self::storeAccount(openedOn: '2024-01-01');
+        $fees = self::storeCategory('Beiträge Test', CategoryKind::Income, 50);
+        self::storeBooking($giro, 5000, '2025-03-01', 'Liegegeld', 'Liegegeld', [[$club, $fees, 5000]]);
+        self::storeBooking($giro, 1200, '2025-04-01', 'Spendendose', 'Spendendose');
+        self::storeBooking($giro, -340, '2025-05-01', 'Kontogebühr', 'Kontogebühr');
+        self::storeBooking($giro, -900, '2024-05-01', 'Porto', 'Porto');
+
+        $page = $this->client->request('GET', self::PAGE, ['year' => '2025', 'areas' => self::ids($club)]);
+        self::assertResponseStatusCodeSame(200);
+        $warning = $page->filter('.alert-warning');
+        self::assertCount(1, $warning, 'There is not exactly one warning.');
+        self::assertMatchesRegularExpression('/(?<!\d)2 Buchungen/u', $warning->text());
+
+        $links = $warning->filter('a');
+        self::assertCount(1, $links, 'The warning has not exactly one link.');
+        $bookings = $this->client->click($links->link());
+        self::assertResponseStatusCodeSame(200);
+        $text = $bookings->filter('main')->text();
+        foreach (['Spendendose', 'Kontogebühr'] as $shown) {
+            self::assertStringContainsString($shown, $text);
+        }
+        foreach (['Liegegeld', 'Porto'] as $hidden) {
+            self::assertStringNotContainsString($hidden, $text);
+        }
+    }
+
+    /** @param array<string, string> $period */
+    private function statement(TestPrincipal $principal, array $period, Area ...$areas): Crawler
+    {
+        return $this->requestAs($principal, self::PAGE . '?' . http_build_query($period + ['areas' => self::ids(...$areas)]));
+    }
+
+    /** @return list<int> the ids of the areas, ascending */
+    private static function ids(Area ...$areas): array
+    {
+        $ids = array_map(static fn(Area $area): int => (int) $area->getId(), $areas);
+        sort($ids);
+
+        return $ids;
+    }
+
+    /** The refs of these categories, as they name a number of the page. */
+    private static function key(Category ...$categories): string
+    {
+        $refs = array_map(static fn(Category $category): string => 'c' . $category->getId(), $categories);
+        sort($refs);
+
+        return implode(',', $refs);
+    }
+
+    /**
+     * The numbers of the page that link to their bookings, by the refs they name.
+     *
+     * @return array<string, list<int>> sorted refs joined by "," => cents of each link with them
+     */
+    private static function numbers(Crawler $page): array
+    {
+        $numbers = [];
+        foreach ($page->filter('main a[href*="/finance/statement/bookings"]')->each(static fn(Crawler $link): Crawler => $link) as $link) {
+            $url = parse_url((string) $link->attr('href'));
+            self::assertIsArray($url);
+            parse_str($url['query'] ?? '', $query);
+            $refs = (array) ($query['lines'] ?? []);
+            sort($refs);
+            $text = str_replace("\u{2212}", '-', $link->text());
+            $numbers[implode(',', $refs)][] = Euro::parse($text)->cents;
+        }
+
+        return $numbers;
+    }
+
+    /** @param array<string, list<int>> $numbers */
+    private static function number(array $numbers, Category ...$categories): int
+    {
+        $key = self::key(...$categories);
+        self::assertArrayHasKey($key, $numbers, sprintf('No number of the page links to the bookings of "%s".', $key));
+        self::assertCount(1, array_unique($numbers[$key]), sprintf('The numbers of "%s" differ.', $key));
+
+        return $numbers[$key][0];
+    }
+}

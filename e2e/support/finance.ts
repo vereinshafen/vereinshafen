@@ -107,6 +107,15 @@ export async function expectParts(page: Page, parts: Part[]): Promise<void> {
   }
 }
 
+/** Gives the single part of the booking on the open page a category, chosen by its name. */
+export async function chooseCategory(page: Page, category: string): Promise<void> {
+  await page
+    .locator('select[name="booking[parts][0][category]"]')
+    .selectOption({ label: category }, { timeout: STEP_TIMEOUT });
+  await save(page);
+  await expect(page.getByText('Die Aufteilung wurde gespeichert.')).toBeVisible({ timeout: STEP_TIMEOUT });
+}
+
 /** Attaches a PDF to the booking on the open page and expects it among the receipts. */
 export async function attachReceipt(page: Page, file: ReceiptFile): Promise<void> {
   await page

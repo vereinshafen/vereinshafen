@@ -1,6 +1,7 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'booking.title'|trans({}, 'finance') }}{% endblock %}
 {% block actions %}
+<twig:Core:Button href="{{ path('finance_statement') }}" variant="secondary">{{ 'statement.action'|trans({}, 'finance') }}</twig:Core:Button>
 {% if is_granted('finance.close') %}<twig:Core:Button href="{{ path('finance_year_index') }}" variant="secondary">{{ 'year.title'|trans({}, 'finance') }}</twig:Core:Button>{% endif %}
 {% if is_granted('finance.configure') %}<twig:Core:Button href="{{ path('finance_category_index') }}" variant="secondary">{{ 'category.title'|trans({}, 'finance') }}</twig:Core:Button>{% endif %}
 <twig:Core:Button href="{{ path('finance_account_index') }}" variant="secondary">{{ 'account.title'|trans({}, 'finance') }}</twig:Core:Button>

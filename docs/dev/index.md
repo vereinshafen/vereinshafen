@@ -240,6 +240,23 @@ leere Zelle. Ein Float behält seine volle Genauigkeit; Tabellenprogramme
 runden aber ab etwa 15 gültigen Ziffern, schreibe längere Zahlen als Text.
 Für Listen braucht es den Dienst nicht direkt, siehe „Listen“.
 
+Ein `Euro` (Geldbetrag in Cent) wird eine Zahlenzelle mit dem exakten Betrag
+(Cent geteilt durch 100) im Format `#,##0.00 "€"`.
+
+Für ein Blatt ohne feste Kopfzeile gibt es `writeRows()`:
+
+```php
+$path = $writer->writeRows('EÜR', [
+    new SheetRow(['Einnahmen'], bold: true),
+    new SheetRow(['Beiträge', new Euro(125000)]),
+    new SheetRow([]),
+], [1 => 40, 2 => 18]);
+```
+
+Jede `SheetRow` ist eine Zeile; `bold` macht jede Zelle fett, eine leere
+Zellenliste eine Leerzeile. Das dritte Argument setzt Spaltenbreiten in
+Zeichen, die Spalten zählen ab 1. Die Werte gelten wie bei `write()`.
+
 ## Übersetzungen
 
 Die Oberfläche ist deutsch. Jeder Text ist ein Schlüssel der

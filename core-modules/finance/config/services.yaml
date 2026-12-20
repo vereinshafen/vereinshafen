@@ -17,6 +17,10 @@ services:
             - '../src/Log/{LogAction,LogEntry,LogRow}.php'
             - '../src/Booking/BookingHint.php'
 
+    Vereinshafen\Finance\Statement\StatementPdf:
+        arguments:
+            $directory: '%kernel.project_dir%/var/dompdf'
+
     # Read by the tests directly (the statement reader takes it from the tagged iterator, which inlines it).
     Vereinshafen\Finance\Import\CamtFormat:
         public: true

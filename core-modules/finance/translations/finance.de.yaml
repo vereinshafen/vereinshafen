@@ -294,3 +294,47 @@ import.refused.not_importable: In dieses Konto kann nichts importiert werden.
 intake.invalid.before_opening: Das Datum liegt vor dem Anfangsstand des Kontos. Dieser Eintrag wird nicht importiert.
 intake.invalid.closed_year: Das Jahr ist abgeschlossen. Dieser Eintrag wird nicht importiert.
 intake.invalid.zero_amount: Der Betrag ist null. Dieser Eintrag wird nicht importiert.
+
+statement.title: Auswertung
+statement.bookings_title: Buchungen der Auswertung
+statement.back: Zurück zur Auswertung
+statement.period: Zeitraum
+statement.year: 'Jahr %year%'
+statement.custom: Eigener Zeitraum
+statement.from: Von
+statement.to: Bis
+statement.areas: Bereiche
+statement.archived: archiviert
+statement.show: Anzeigen
+statement.error.date: Gib ein gültiges Datum an.
+statement.error.order: Das Ende darf nicht vor dem Beginn liegen.
+statement.error.areas: Wähle mindestens einen Bereich.
+statement.warning: '{1}1 Buchung in diesem Zeitraum hat keine Kategorie.|]1,Inf[%count% Buchungen in diesem Zeitraum haben keine Kategorie.'
+statement.warning_text: Ihre Beträge stehen unten in der Zeile „Ohne Kategorie“.
+statement.warning_link: Buchungen ansehen und zuordnen
+statement.income: Einnahmen
+statement.expenses: Ausgaben
+statement.income_sum: Summe Einnahmen
+statement.expenses_sum: Summe Ausgaben
+statement.category: Kategorie
+statement.amount: Betrag
+statement.no_category: Ohne Kategorie
+statement.bookings: '{1}1 Buchung|]1,Inf[%count% Buchungen'
+statement.no_sphere: Ohne Kategorie
+statement.surplus: Überschuss
+statement.surplus_text: 'Einnahmen abzüglich Ausgaben, %from% bis %to%'
+statement.transfers: Umbuchungen zwischen Bereichen
+statement.transfers_text: Weder Einnahme noch Ausgabe; sie stehen hier getrennt und zählen nicht zum Überschuss.
+statement.transfer: Umbuchung
+statement.transfers_sum: Summe Umbuchungen
+statement.no_transfers: In diesem Zeitraum gibt es keine Umbuchungen.
+statement.bookings_empty: Keine Buchungen.
+statement.party: Gegenpartei / Zweck
+statement.counted: Gezählter Betrag
+statement.action: Auswertung
+statement.pdf_title: Einnahmen-Überschuss-Rechnung
+statement.pdf_period: 'Zeitraum: %from% bis %to%'
+statement.pdf_created: 'Erstellt am %date%'
+statement.date: Datum
+statement.pdf: PDF
+statement.table: Tabelle

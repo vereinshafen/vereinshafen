@@ -694,8 +694,14 @@ where no command line exists.
     column come last in both directions.
   - Form types: `Vereinshafen\Core\Money\EuroType` (`?int` cents) and
     `Vereinshafen\Core\Calendar\CalendarDateType` (TT.MM.JJJJ).
-  - `PdfRenderer::render(string $template, array $context): string` and
-    `SpreadsheetWriter` wrap Dompdf and OpenSpout for all modules.
+  - `SpreadsheetWriter` wraps OpenSpout for all modules; there is no core
+    PDF component yet, a module that writes a PDF calls Dompdf itself (the
+    statement: `StatementPdf` in finances, fonts cache and temporary files
+    under `var/dompdf/`).
+    `SpreadsheetWriter::write()` writes `Euro` values as exact number cells
+    with the format `#,##0.00 "€"`; `writeRows(sheet, list<SheetRow>,
+    widths)` writes rows marked bold or blank and sets column widths in
+    characters (columns from 1).
 - Depends on: accounts and rights.
 
 ### Core module: members (`members`)
@@ -926,7 +932,8 @@ where no command line exists.
     carries the filter that lists its bookings (EUR-07).
   - Events: `BookingSaved(id)`, `BookingsImported(intakeId)`.
   - Slots: `finance.booking.detail`, `finance.account.actions` (where an
-    import path places its button), `finance.statement.actions`.
+    import path places its button); `finance.statement.actions` is planned
+    for module actions on the statement and not built yet.
   - Rights: `finance.read`, `finance.book` (area-scoped),
     `finance.close`, `finance.configure`. Receipts are delivered by a
     controller of this module after `finance.read` for an area of the
@@ -1068,7 +1075,7 @@ where no command line exists.
   needs bcrypt hashes, which the configurable hasher of the login core
   module allows. SAML and SCIM are further provider modules.
 - Inventory: a module with its own tables, areas from the core, labels as
-  PDF through `PdfRenderer` and a scan page under its own routes.
+  PDF through Dompdf (or a core PDF component then) and a scan page under its own routes.
 - Password manager: a module with its own tables, shared by role and area
   through `AccessControl`, encrypted with libsodium and a key file in a
   path named by an environment variable, outside the database and the
