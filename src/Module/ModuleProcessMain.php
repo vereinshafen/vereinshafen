@@ -53,7 +53,8 @@ final class ModuleProcessMain
 
                     return 0;
                 case 'migrate':
-                    $app = $kernel($state, false);
+                    // No module is loaded: a broken core module must not fail the migration of another.
+                    $app = $kernel($state, true);
                     $app->boot();
                     $runner = $app->getContainer()->get(MigrationRunner::class);
                     if (!$runner instanceof MigrationRunner) {

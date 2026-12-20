@@ -71,6 +71,16 @@ final class ModuleProcess
         }
     }
 
+    /**
+     * Checks a candidate in which only these core packages are forced on; builds no cache directory the live set could use.
+     *
+     * @param list<string> $corePackages
+     */
+    public function trial(ModuleState $candidate, array $corePackages): void
+    {
+        $this->run(['check'], $candidate, self::PROCESS_TIMEOUT, ['VEREINSHAFEN_CORE_ONLY' => implode(',', $corePackages)]);
+    }
+
     public function migrate(ModuleState $candidate, string $id): void
     {
         $this->run(['migrate', $id], $candidate);
@@ -116,8 +126,11 @@ final class ModuleProcess
         }
     }
 
-    /** @param list<string> $arguments */
-    private function run(array $arguments, ModuleState $state, int $timeout = self::PROCESS_TIMEOUT): string
+    /**
+     * @param list<string>          $arguments
+     * @param array<string, string> $extra     more environment for the child
+     */
+    private function run(array $arguments, ModuleState $state, int $timeout = self::PROCESS_TIMEOUT, array $extra = []): string
     {
         $php = (new PhpExecutableFinder())->find();
         if ($php === false) {
@@ -130,7 +143,7 @@ final class ModuleProcess
             'APP_ENV' => $this->kernel->getEnvironment(),
             'APP_DEBUG' => $this->kernel->isDebug() ? '1' : '0',
             'VEREINSHAFEN_DATA_DIR' => $this->kernel->dataDir(),
-        ];
+        ] + $extra;
         $process = new Process([$php, $this->script, ...$arguments], $this->kernel->getProjectDir(), $environment, $state->toJson(), $timeout);
         try {
             $process->run();

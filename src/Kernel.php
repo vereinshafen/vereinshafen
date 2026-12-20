@@ -17,6 +17,7 @@ use Vereinshafen\Core\Environment\EnvironmentCheck;
 use Vereinshafen\Core\Module\CoreModuleBrokenException;
 use Vereinshafen\Core\Module\CoreModules;
 use Vereinshafen\Core\Module\FolderModuleSource;
+use Vereinshafen\Core\Module\InstalledModule;
 use Vereinshafen\Core\Module\ModuleAutoloader;
 use Vereinshafen\Core\Module\ModuleRoutingPass;
 use Vereinshafen\Core\Module\ModuleSet;
@@ -63,7 +64,7 @@ class Kernel extends BaseKernel
         $packages = $this->moduleSource()->packages($state);
         if (!$this->withoutModules) {
             try {
-                $state = CoreModules::forceOn($state, $packages);
+                $state = CoreModules::forceOn($state, $this->forcedPackages($packages));
             } catch (CoreModuleBrokenException) {
                 // Reported when the kernel boots.
             }
@@ -131,7 +132,26 @@ class Kernel extends BaseKernel
 
     private function forcedAlways(ModuleState $state): ModuleState
     {
-        return CoreModules::forceOn($state, $this->moduleSource()->packages($state));
+        return CoreModules::forceOn($state, $this->forcedPackages($this->moduleSource()->packages($state)));
+    }
+
+    /**
+     * The trial of one core module: the update names the one that does not run by forcing on only the packages
+     * the child process is told of (VEREINSHAFEN_CORE_ONLY, comma separated).
+     *
+     * @param array<string, InstalledModule> $packages
+     *
+     * @return array<string, InstalledModule>
+     */
+    private function forcedPackages(array $packages): array
+    {
+        $only = $_SERVER['VEREINSHAFEN_CORE_ONLY'] ?? null;
+        if (!is_string($only)) {
+            return $packages;
+        }
+        $names = explode(',', $only);
+
+        return array_filter($packages, static fn(InstalledModule $package): bool => !$package->delivered || in_array($package->package, $names, true));
     }
 
     public function isSafeMode(): bool
@@ -279,7 +299,7 @@ class Kernel extends BaseKernel
         }
 
         $packages = $this->moduleSource()->packages($state);
-        $state = CoreModules::forceOn($state, $packages);
+        $state = CoreModules::forceOn($state, $this->forcedPackages($packages));
         if ($this->candidate === null && $this->isSafeMode()) {
             // Only the core modules run.
             return $this->effective = new ModuleState(

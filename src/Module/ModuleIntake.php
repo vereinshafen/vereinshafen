@@ -34,7 +34,7 @@ final class ModuleIntake
         try {
             $packages = $this->source->packages($state);
             $unused = $this->source->unused($state);
-            $prints = $this->fingerprints($packages, false);
+            $prints = $this->fingerprints($packages);
             if (!$this->stale($state, $packages, $unused, $prints)) {
                 return $state;
             }
@@ -68,7 +68,7 @@ final class ModuleIntake
         $packages = $this->source->packages($state);
         $state = $this->takeCore($state, $packages, $lines);
 
-        return $this->takeIn($state, $packages, $this->source->unused($state), $this->fingerprints($packages, true), true, $lines);
+        return $this->takeIn($state, $packages, $this->source->unused($state), $this->fingerprints($packages), true, $lines);
     }
 
     /**
@@ -154,11 +154,11 @@ final class ModuleIntake
      *
      * @return array<string, string> package => fingerprint, '' where the folder cannot be read
      */
-    private function fingerprints(array $packages, bool $all): array
+    private function fingerprints(array $packages): array
     {
         $prints = [];
         foreach ($packages as $name => $package) {
-            if ($all || !$package->delivered) {
+            if (!$package->delivered) {
                 $prints[$name] = $this->fingerprint($package);
             }
         }
