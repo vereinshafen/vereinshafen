@@ -75,14 +75,6 @@ final class MailingAttachmentsTest extends MassMailTestCase
         self::assertSame(MailingState::Draft, $draft->getState());
         self::assertSame(['', 'Wir treffen uns'], [$draft->getSubject(), $draft->getBody()]);
 
-        $container = self::getContainer();
-        $writer = new TestPrincipal('member:2');
-        AccessFixture::grant($container, AccessFixture::role($container, 'Schriftwart', ['mass_mail.send']), $writer->key(), null);
-        $list = $this->openAs($writer, '/mass-mail');
-        self::assertSame(sprintf('/mass-mail/%d/edit', $draft->getId()), $list->selectLink('(ohne Betreff)')->attr('href'));
-        $this->openAs($writer, sprintf('/mass-mail/%d/edit', $draft->getId()));
-        self::assertResponseStatusCodeSame(200);
-
         $compose->set('mailing.subject', 'Sommerfest');
         $page = $compose->call('upload', [], ['attachments' => [self::upload('Anfahrt.txt', 'Am Steg')]])->render()->crawler();
         self::assertResponseStatusCodeSame(200);
@@ -97,6 +89,16 @@ final class MailingAttachmentsTest extends MassMailTestCase
         self::assertSame(['Anfahrt.txt'], self::shownAttachments($page));
         self::assertSame(['Anfahrt.txt'], self::attachedTo($draft));
         self::assertStorageHolds('Anfahrt.txt');
+
+        // The draft without a subject has a name in the list and opens from there.
+        self::connection()->update('mass_mail__mailing', ['subject' => ''], ['id' => $draft->getId()]);
+        $container = self::getContainer();
+        $writer = new TestPrincipal('member:2');
+        AccessFixture::grant($container, AccessFixture::role($container, 'Schriftwart', ['mass_mail.send']), $writer->key(), null);
+        $list = $this->openAs($writer, '/mass-mail');
+        self::assertSame(sprintf('/mass-mail/%d/edit', $draft->getId()), $list->selectLink('(ohne Betreff)')->attr('href'));
+        $this->openAs($writer, sprintf('/mass-mail/%d/edit', $draft->getId()));
+        self::assertResponseStatusCodeSame(200);
     }
 
     /** @return iterable<string, array{array<string, int|null>, string}> name => size in bytes, null for a file the server cut off; the name that is refused */
