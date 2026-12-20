@@ -64,7 +64,8 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-13 Every core module is switched on in a fresh installation and after an update that brings it, without any step of the administrator (goal 2) [unit]
 - MOD-17 A core module cannot be switched off, neither in the interface nor by a server command (goal 2) [unit]
 - MOD-18 The module page and the list of the server command show only modules that can be switched, no core module (goal 2) [unit]
-- MOD-14 A module in a repository of its own is tested there against the unchanged application, and a version tag there produces the archive an operator unpacks into the modules directory; the example module shows it (goal 3) [none]
+- MOD-14 A module in a repository of its own is tested there against the unchanged application; the example module shows it, and its repository's CI is the proof (goal 3) [none]
+- MOD-19 A version tag in the repository of a module produces the archive an operator unpacks into the modules directory; the release workflow of the example repository is the proof (goal 3) [none]
 - MOD-15 A module states which Vereinshafen versions it fits; one that does not fit or states nothing cannot be switched on and shows the reason (goal 3) [unit]
 
 ### Interface (`UI`)
@@ -155,6 +156,7 @@ far, and belong to no single phase.
 - DOC-03 Every extension point of the module interface is described in the developer handbook (goal 3) [unit]
 - DOC-04 The documentation builds without warnings and every link in it resolves (goal 3) [unit]
 - DOC-05 The guides can be followed without asking: installation, backup and restore, and the way from the exports to the statement (goal 1) [manual]
+- DOC-06 The developer handbook describes how a module in a repository of its own is tested, released and installed and how it states the versions it fits (goal 3) [unit]
 
 ## Later
 
@@ -222,6 +224,7 @@ until a milestone takes it in.
 | MOD-17 | 12 | |
 | MOD-18 | 12 | |
 | MOD-14 | 14 | |
+| MOD-19 | 14 | |
 | MOD-15 | 14 | |
 | MAIL-01 | 04 | x |
 | MAIL-02 | 04 | x |

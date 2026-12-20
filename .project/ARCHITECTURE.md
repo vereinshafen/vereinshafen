@@ -27,7 +27,8 @@ a command that cron calls every minute.
 ## Conventions all components share
 
 - **Names.** Core namespace `Vereinshafen\Core\` in `src/`. A module has an
-  id (`[a-z][a-z0-9_]*`, third parties prefix it with their vendor name),
+  id (`[a-z][a-z0-9_]*`, third parties prefix it with their vendor name; the example module
+  keeps `example`),
   the namespace `Vereinshafen\<Name>\` for modules of this repository, a
   bundle class, and lives in `core-modules/<id>/` of this repository with a
   `composer.json` of type `vereinshafen-module`.

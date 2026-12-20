@@ -41,7 +41,10 @@ Reasoning and sources are in DECISIONS.md and in
 - Module or package name: Composer package `webcodingcat/vereinshafen`,
   PHP namespace `Vereinshafen\` (`Vereinshafen\Core\` for the core,
   `Vereinshafen\<Name>\` per module), module packages
-  `webcodingcat/vereinshafen-<id>`, command prefix `vereinshafen:`,
+  `webcodingcat/vereinshafen-<id>` (the repository of a module may be
+  named differently: the example module is the package
+  `webcodingcat/vereinshafen-example` in the repository
+  `vereinshafen-example-module`), command prefix `vereinshafen:`,
   Docker image `ghcr.io/webcodingcat/vereinshafen`.
 
 ## References
@@ -153,5 +156,7 @@ English.
   the statement
 - D3 Developer handbook: `docs/dev/`, for contributors and authors of
   modules and extensions, German; covers setup, tests, architecture
-  overview, conventions and every extension point of the module
-  interface, which is declared provisional
+  overview, conventions, every extension point of the module
+  interface, which is declared provisional, and the way of a module in
+  a repository of its own (tests against the application, local
+  development, release archive, version statement)

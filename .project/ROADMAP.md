@@ -56,7 +56,7 @@
       5. A mass mail with an attachment arrives with it; a mass mail
          stopped while it is sent leaves the remaining recipients unsent.
 - [ ] 14 Example module in a repository of its own. Requirements: MOD-14,
-      MOD-15. Depends on: 12, 13.
+      MOD-15, MOD-19. Depends on: 12, 13.
       Reworks what phases 03 and 06 built: MOD-07 changed (the example
       module leaves this repository). The application gets a version of
       its own (`0.1.0-dev` until the release sets it) and checks what a
