@@ -5,10 +5,8 @@ namespace Vereinshafen\Core\Mail;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Psr\Clock\ClockInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 
 /** The exact counter (start of the period, count) under an internal setting, changed by compare-and-swap. */
-#[Autoconfigure(public: true)]
 final class MailQuota
 {
     private const string KEY = 'mail.quota';
@@ -25,7 +23,8 @@ final class MailQuota
             $now = $this->clock->now()->getTimestamp();
             $stored = $this->read();
             [$start, $count] = $stored ?? [$now, 0];
-            if ($stored === null || $now >= $start + $limit->period->seconds()) {
+            // The period starts with a mail the server took: with every place given back, a new one begins.
+            if ($count === 0 || $now >= $start + $limit->period->seconds()) {
                 [$start, $count] = [$now, 0];
             }
             if ($count >= $limit->count) {
@@ -44,7 +43,7 @@ final class MailQuota
     {
         for ($try = 0; $try < self::TRIES; ++$try) {
             $stored = $this->read();
-            if ($stored === null || $stored[0] !== $start || $stored[1] === 0) {
+            if ($stored === null || $stored[0] !== $start) {
                 return;
             }
             if ($this->swap($stored, [$start, $stored[1] - 1])) {
@@ -62,7 +61,7 @@ final class MailQuota
             return null;
         }
 
-        return max(1, $stored[0] + $limit->period->seconds() - $now);
+        return $stored[0] + $limit->period->seconds() - $now;
     }
 
     /** @return array{int, int}|null */

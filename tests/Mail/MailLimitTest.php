@@ -84,6 +84,26 @@ final class MailLimitTest extends MembersTestCase
         self::assertSame(['bert@example.org'], self::sentTo());
     }
 
+    #[Test]
+    public function MAIL_07_UnreachableServerDoesNotStartThePeriod(): void
+    {
+        self::saveMailSettings();
+        self::mockTime();
+        self::service(MailSettingsStore::class)->saveLimit(new MailLimit(1, MailLimitPeriod::Hour));
+        self::mailServer()->failures['anna@example.org'] = new TransportException('Connection could not be established');
+        self::send('anna@example.org');
+        self::runCron();
+
+        // Bert's period begins with his mail, not with the attempt that never reached the server.
+        self::advance(3000);
+        self::send('bert@example.org');
+        self::send('cora@example.org');
+        self::runCron();
+        self::advance(1000);
+        self::runCron();
+        self::assertSame(['bert@example.org'], self::sentTo());
+    }
+
     private static function send(string $address): int
     {
         return self::service(MailService::class)->send(new MailAddress($address), 'Moin', 'Hallo');
