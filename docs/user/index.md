@@ -621,6 +621,69 @@ Kasten „Kontostände“ der Übersicht. Ein Abgleich mit dem Schlussstand eine
 Kontoauszugs zeigt die Kontenliste („Abgleich mit dem Import“), sobald ein
 Import einen Schlussstand mitbrachte; siehe „Import“.
 
+### Auswertung (Einnahmen-Überschuss-Rechnung)
+
+„Auswertung“ im Kopf der Buchungsliste (Recht „Finanzen ansehen“) rechnet die
+Einnahmen und Ausgaben eines Zeitraums zusammen und nennt den Überschuss. So
+kommst du von den Dateien deiner Bank zur Auswertung:
+
+1. Importiere die Umsätze der Konten (siehe „Import“) und erfasse Barbuchungen
+   von Hand.
+2. Ergänze Kategorie und Beleg. Die Karten der Übersicht und der Filter
+   „Hinweise“ der Buchungsliste zeigen, was fehlt.
+3. Öffne „Auswertung“, wähle Zeitraum und Bereiche und prüfe die Zahlen.
+4. Lade die Auswertung als PDF oder als Tabelle herunter.
+5. Schließe das Jahr ab (siehe „Jahresabschluss“), wenn alles stimmt.
+
+**Zeitraum und Bereiche.** Oben wählst du ein Jahr (die Jahre, in denen es
+Buchungen gibt; vorgewählt ist das neueste) oder „Eigener Zeitraum“ mit „Von“
+und „Bis“. Beide Tage zählen mit. Darunter wählst du die Bereiche; zur
+Auswahl stehen die Bereiche, für die du „Finanzen ansehen“ hast, archivierte
+sind markiert. Ohne Bereich zeigt die Seite „Wähle mindestens einen Bereich.“
+und keine Zahlen; dasselbe gilt bei einem ungültigen Datum oder wenn das Ende
+vor dem Beginn liegt. „Anzeigen“ rechnet neu.
+
+**Was zählt.** Gezählt werden normale Buchungen nach ihrem Buchungsdatum. Bei
+einer aufgeteilten Buchung zählt jeder Teil in seiner Kategorie und in seinem
+Bereich; liegt nur ein Teil in deiner Auswahl, zählt nur dieser. Jede Kategorie
+mit Buchungen im Zeitraum hat eine Zeile mit Betrag und Zahl der Buchungen,
+archivierte Kategorien eingeschlossen. Einnahmen und Ausgaben stehen getrennt
+mit ihrer Summe; der Überschuss ist Einnahmen abzüglich Ausgaben. Über mehrere
+Bereiche ist die Auswertung die Summe der Auswertungen jedes Bereichs.
+
+**Ohne Kategorie.** Teile ohne Kategorie stehen in der Zeile „Ohne Kategorie“,
+je nach Vorzeichen bei den Einnahmen oder den Ausgaben. Über den Zahlen warnt
+die Seite („… Buchungen in diesem Zeitraum haben keine Kategorie“) und
+verlinkt auf diese Buchungen. Ordne sie zu, bevor du die Auswertung weitergibst.
+
+**Steuerliche Bereiche.** Ist die Einteilung nach steuerlichen Bereichen
+eingeschaltet (siehe „Kategorien“), steht je steuerlichem Bereich eine Gruppe
+mit eigenen Einnahmen, Ausgaben und eigenem Überschuss; Teile ohne Kategorie
+stehen in einer Gruppe „Ohne Kategorie“.
+
+**Umbuchungen.** Umbuchungen sind weder Einnahme noch Ausgabe und zählen nicht
+zum Überschuss. Der Abschnitt „Umbuchungen zwischen Bereichen“ nennt jede
+Umbuchung zwischen Bereichen und jede zwischen Konten, deren Gegenbuchung in
+einem Bereich außerhalb deiner Auswahl liegt, mit Datum, Zweck und Betrag.
+Eine Umbuchung, die ganz innerhalb der Auswahl bleibt, hebt sich auf null auf
+und erscheint deshalb nicht. Wählst du nur einen Bereich, siehst du, was er
+an andere abgegeben oder von ihnen bekommen hat.
+
+**Von der Zahl zur Buchung.** Jeder Betrag ist ein Link. Er öffnet die Buchungen
+hinter der Zahl: Datum, Gegenpartei oder Zweck, Konto, gezählter Betrag und
+ggf. die Marke „ohne Beleg“. Ein Klick auf eine Zeile öffnet die Buchung mit
+ihren Belegen; „Zurück zur Auswertung“ führt zurück zur gleichen Auswahl.
+
+**PDF und Tabelle.** „PDF“ und „Tabelle“ laden die Auswertung für die gewählte
+Auswahl als `Einnahmen-Überschuss-Rechnung-JJJJ-MM-TT-JJJJ-MM-TT.pdf` bzw.
+`.xlsx` herunter (Anfang und Ende des Zeitraums im Namen). Beide nennen
+Vereinsname (Einstellung „Name des Vereins“), Zeitraum, Bereiche und
+Erstellungstag, dazu die Zeilen, Summen, den Überschuss und die Umbuchungen. Das
+PDF trägt auf jeder Seite „Seite X von Y“ und die Warnung, falls Buchungen
+keine Kategorie haben. In der Tabelle sind Beträge und Daten echte Zahlen
+und Datumswerte. Das ist eine einfache Rechnung, nicht das amtliche Formular
+„Anlage EÜR“.
+
 ### Wer was sieht
 
 Du siehst Konten aus Bereichen, für die du „Finanzen ansehen“ hast, und
