@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Tests\Finance;
 
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
@@ -27,7 +28,7 @@ final class AccountPagesTest extends FinanceTestCase
         $area = self::area('Sommerfest');
         $other = self::area('Wintermarkt');
 
-        $this->save(self::LIST . '/new', ['name' => 'Testkonto', 'kind' => $kind, 'area' => (string) $area->getId(), 'opening_balance' => $typed, 'opening_date' => (new \DateTimeImmutable(self::OPENED))->format('d.m.Y')]);
+        $this->save(self::LIST . '/new', ['name' => 'Testkonto', 'kind' => $kind, 'area' => (string) $area->getId(), 'opening_balance' => $typed, 'opening_date' => (new DateTimeImmutable(self::OPENED))->format('d.m.Y')]);
         self::assertResponseRedirects(self::LIST);
         $row = self::listRow('Testkonto', $this->client->followRedirect())->text();
         foreach ([$kindText, 'Sommerfest', $shown] as $text) {
