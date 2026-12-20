@@ -1,0 +1,21 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ (rank ? 'rank.edit' : 'rank.new')|trans({}, 'members') }}{% endblock %}
+{% block content %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:Card>
+        <twig:Core:FormRow :field="form.name" />
+        <twig:Core:FormRow :field="form.fee_kind" />
+        <twig:Core:FormRow :field="form.fee_interval" />
+        <twig:Core:FormRow :field="form.fee" />
+        {{ form_rest(form) }}
+        <twig:block name="footer">
+            <twig:Core:Button type="submit">{{ 'rank.save'|trans({}, 'members') }}</twig:Core:Button>
+            <twig:Core:Button variant="link" href="{{ path('members_rank_index') }}">{{ 'rank.cancel'|trans({}, 'members') }}</twig:Core:Button>
+        </twig:block>
+    </twig:Core:Card>
+{{ form_end(form, {render_rest: false}) }}
+{% if rank %}
+    <twig:Core:Button class="mt-4" variant="secondary" data-bs-toggle="modal" data-bs-target="#delete-rank">{{ 'rank.delete'|trans({}, 'members') }}</twig:Core:Button>
+    <twig:Core:ConfirmDialog id="delete-rank" :title="'rank.delete_title'|trans({}, 'members')" :text="'rank.delete_text'|trans({}, 'members')" :confirm="'rank.delete'|trans({}, 'members')" :action="path('members_rank_delete', {id: rank.id})" :token="csrf_token('rank-delete-' ~ rank.id)" />
+{% endif %}
+{% endblock %}
