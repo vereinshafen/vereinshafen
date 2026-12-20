@@ -75,9 +75,10 @@ final class ModuleUpdater
         $bare = $this->withOnly($state, []);
         // Core modules first: one that fails stops the update.
         $ids = [...$core, ...array_diff(array_keys($state->modules), $core)];
+        $packages = $this->kernel->moduleSource()->packages($state);
         foreach ($ids as $id) {
             $entry = $state->modules[$id];
-            if ($entry->missing) {
+            if ($entry->missing || ($packages[$entry->package] ?? null)?->misfit() !== null) {
                 continue;
             }
             try {
