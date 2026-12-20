@@ -36,6 +36,17 @@
         </div>
     </twig:Core:Card>
     {% endif %}
+    {% do form.custom.setRendered() %}
+    {% set extra = form|filter(child => not child.rendered and 'hidden' not in child.vars.block_prefixes) %}
+    {% if extra|length %}
+    <twig:Core:Card title="{{ 'member.extra'|trans({}, 'members') }}">
+        <div class="row g-3">
+        {% for child in extra %}
+            <div class="col-md-6"><twig:Core:FormRow :field="child" /></div>
+        {% endfor %}
+        </div>
+    </twig:Core:Card>
+    {% endif %}
     {{ form_rest(form) }}
     <div class="d-flex gap-2">
         <twig:Core:Button type="submit">{{ 'member.save'|trans({}, 'members') }}</twig:Core:Button>
