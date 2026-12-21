@@ -31,6 +31,62 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 Phase 18 creates its whole schema in its first plan
+
+- Type: decision
+- Phase: phase 18
+- What: One migration in the first plan adds member_editable, members__change and members__email_change with their mappings.
+- Why: The schema contract test passes after every plan instead of only at the end.
+- Cost of change: low
+
+## 2026-12-21 The change log stores field keys
+
+- Type: decision
+- Phase: phase 18
+- What: The log stores fixed keys (`street`, `periods`, ...) for fixed fields and `custom:<label at the time>` for custom fields, shown with their German labels.
+- Why: Keys stay stable when labels of fixed fields change; custom fields keep the name they had.
+- Cost of change: medium
+
+## 2026-12-21 MemberService reports the changed fields
+
+- Type: decision
+- Phase: phase 18
+- What: `MemberService::update` returns the list of changed field keys, and `create`/`update` take an optional author.
+- Why: Self-service needs to know what changed and who changed it, without breaking existing callers.
+- Cost of change: low
+
+## 2026-12-21 An e-mail change is confirmed by a button
+
+- Type: decision
+- Phase: phase 18
+- What: The confirmation link opens a card with a button; the address changes only on that button's POST.
+- Why: Mail scanners that open links by themselves do not confirm the change.
+- Cost of change: low
+
+## 2026-12-21 The administrator mail on self-service is its own plan with AdministratorContact
+
+- Type: decision
+- Phase: phase 18
+- What: The SELF-03 mail and the core class AdministratorContact come after the e-mail change, because a confirmed address is mailed too.
+- Why: Keeps plans small and ordered by what they need.
+- Cost of change: low
+
+## 2026-12-21 SELF_04 has the long end-to-end limit
+
+- Type: decision
+- Phase: phase 18
+- What: The SELF_04 end-to-end test gets 150 s like IAM_09, because the member is invited by a mail that cron sends.
+- Why: The cron interval sets the wait.
+- Cost of change: low
+
+## 2026-12-21 DOC-08 is tested by the section Meine Daten
+
+- Type: decision
+- Phase: phase 18
+- What: The user guide gets a section "Meine Daten" naming the switch and the field mark by their interface labels; the setting in docs/operation/settings.md has no test row.
+- Why: The DOC-02 test covers only environment variables.
+- Cost of change: low
+
 ## 2026-12-21 A self-service save without a difference changes nothing
 
 - Type: assumption
