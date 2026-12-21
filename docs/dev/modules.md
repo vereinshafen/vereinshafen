@@ -120,7 +120,7 @@ final class ExampleModule implements ModuleInterface
 Das Manifest implementiert nur `ModuleInterface`: Es erbt von keiner
 eigenen Klasse und benutzt kein Trait aus dem Modul. Bei einer Übernahme
 einer neuen Version fragt die Anwendung das Manifest, bevor sie die neuen
-Dateien prüft; ein Übersetzungsfehler zwischen alten und neuen Dateien würde
+Dateien prüft; ein Ladefehler durch Klassen, die zwischen alten und neuen Dateien nicht zusammenpassen, würde
 dabei nicht abgefangen. `version()` muss sich mit jedem Release ändern, denn
 daran erkennt die Anwendung eine neue Version (siehe
 [Eine neue Version übernehmen](module-repository#eine-neue-version-ubernehmen)).
