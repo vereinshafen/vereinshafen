@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The homepage gets a light and a dark version with a switch
+
+- Type: change
+- Phase: feedback
+- What: The homepage follows the light or dark setting of the device and gets a switch that remembers the choice (REL-10), built in phase 23 before the release; for the switch the homepage may carry one small script of its own.
+- Why: The user wished for a dark and a light version when looking at the homepage and chose "device plus switch" and "before the release".
+- Cost of change: low
+
 ## 2026-12-21 The screenshot installation publishes no port
 
 - Type: decision

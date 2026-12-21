@@ -10,7 +10,7 @@ STATUS: IN_PROGRESS
 - Phase: -
 - Base branch: wcc/milestone-1
 - Last done: 22 The application shows the chosen logo on the login page, in the menu and as the tab icon, and so do the homepage and the documentation; the READMEs of the application and the example module and the organisation's profile open with the banner, badges and screenshots that sh e2e/screenshots.sh makes anew, and the profile picture and link preview lie ready in .github/branding/ for upload.
-- Next: 11 Release and finish
+- Next: 23 Homepage in light and dark
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -54,7 +54,12 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q20 (feedback): When does Vereinshafen check and take over the replaced folder of a running module?
+  - In clarification: decisions/module-folder-takeover.md
+  - Context: Today the module page shows "Der Ordner wurde geändert." and waits for a click on "Übernehmen", which runs the start check, the migrations and the assets; the next update or start does the same. Until then the new code already runs with the old tables. The user doubts the click is a good idea, because in WordPress a replaced plugin simply works.
+  - Options: 1. The module page takes a changed folder over by itself when it is opened; a failure switches the module off and marks it faulty. 2. The click stays as it is. 3. Check on every request (costs time on every request, because all module files are compared).
+  - Recommendation: 1, because nobody has to know about the click; the price is that a page view during a copy checks a half-copied folder.
+  - Affects: MOD-09, MOD-11, ARCHITECTURE "Core: kernel and module manager", docs/operation/modules.md
 
 ## If BLOCKED
 

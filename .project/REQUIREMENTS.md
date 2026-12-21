@@ -202,6 +202,7 @@ web directory not changeable.
 - REL-01 Every push runs the linter and the fast tests on the host's CI (goal 3) [none]
 - REL-02 A version tag builds the Docker image and the release archive (goal 4) [none]
 - REL-03 A version tag publishes the documentation of that version at https://vereinshafen.github.io/docs/ and leaves the homepage untouched; the release is the proof (goal 4) [none]
+- REL-10 The homepage is light or dark as the visitor's device is set, and a switch on the page changes it and is remembered on that device; logo and text stay readable in both (goal 4) [manual]
 - REL-04 The homepage at https://vereinshafen.github.io, kept in the Pages repository apart from the application, says in German what Vereinshafen is and for whom and leads to the guides, the download of the newest release and GitHub (goal 4) [manual]
 - REL-05 Application, example module, Docker image and Composer packages carry the organisation `vereinshafen` (`vereinshafen/vereinshafen`, `vereinshafen/module-example`, `ghcr.io/vereinshafen/vereinshafen`, packages `vereinshafen/module-<id>`), in code, documentation and the example module's repository; the example module's CI and the release are the proof (goal 4) [none]
 - REL-06 The READMEs of the application and of the example module open with the banner and carry badges for the checks of the CI, the licence and the newest version, and screenshots of the application; a command makes the screenshots anew from the end-to-end installation (goal 3) [none]
@@ -402,6 +403,7 @@ until a milestone takes it in.
 | REL-07 | 22 | x |
 | REL-08 | 22 | x |
 | REL-09 | 11 | |
+| REL-10 | 23 | |
 | UI-06 | 22 | x |
 | UI-02 | 11 | |
 | UI-04 | 11 | |

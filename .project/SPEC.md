@@ -144,7 +144,9 @@ appear here, only names.
   AGPL-3.0-or-later, reached with the same login of `gh`, served from
   its branch `main` as https://vereinshafen.github.io. It is the home
   of the homepage, which is separate from this repository: plain
-  static pages (HTML and CSS, no build step, `.nojekyll`) in its root.
+  static pages (HTML and CSS, no build step, `.nojekyll`) in its root,
+  with one small script of its own for the switch between light and
+  dark (REL-10) and nothing loaded from elsewhere.
   Its folder `docs/` holds the built documentation, written only by
   the release of this repository and never edited by hand. The
   homepage is committed and pushed on `main` of that repository and
