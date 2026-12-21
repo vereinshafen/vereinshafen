@@ -62,14 +62,11 @@ final readonly class SelfService
     }
 
     /**
-     * Stores the new address with a fresh token (an earlier waiting one is replaced) and mails the link to it.
-     *
-     * @throws MemberEmailTakenException
+     * Stores the new address with a fresh token (an earlier waiting one is replaced) and mails the link to it; save checked the address.
      */
-    public function requestEmail(Member $member, string $email): void
+    private function requestEmail(Member $member, string $email): void
     {
         $id = (int) $member->getId();
-        $this->assertFree($email, $id);
         $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         $until = $this->now()->modify(self::LIFETIME);
         $this->drop($id);
@@ -114,7 +111,6 @@ final readonly class SelfService
 
             return EmailConfirmation::Taken;
         }
-        $this->drop((int) $member->getId());
         if ($old !== null && trim($old) !== '') {
             $name = trim($member->getFirstName() . ' ' . $member->getLastName());
             $this->mail->sendTemplate('members.email_changed', new MailAddress($old, $name), ['name' => $name]);
