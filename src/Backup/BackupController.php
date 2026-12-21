@@ -6,10 +6,10 @@ use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Symfony\Component\Routing\Attribute\Route;
@@ -89,9 +89,16 @@ final class BackupController extends AbstractController
         if (!in_array($name, $this->folder->archives(), true)) {
             throw $this->createNotFoundException();
         }
-        $response = new BinaryFileResponse($this->folder->path() . '/' . $name);
-        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $name);
-        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        // Not a BinaryFileResponse: it calls ignore_user_abort(), which shared hosts disable.
+        $path = $this->folder->path() . '/' . $name;
+        $response = new StreamedResponse(static function () use ($path): void {
+            readfile($path);
+        }, 200, [
+            'Content-Type' => 'application/gzip',
+            'Content-Length' => (string) filesize($path),
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+        $response->headers->set('Content-Disposition', $response->headers->makeDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $name));
 
         return $response;
     }
