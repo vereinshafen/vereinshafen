@@ -7,10 +7,10 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 21 (plans 21-01 to 21-03 merged on branch wcc/phase-21; 21-04, 21-05 and 21-06 wait)
+- Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 20 On a web space without a command line the administrator logs in on the update page to run an update step by step (it continues after an interruption, everyone else sees a notice); background work runs by calls of a web address; files in the emergency folder switch on maintenance or safe mode or switch a module off; modules switch on in the browser without starting processes; a backup is made by command or in the browser and restored by command or on the setup page of a fresh installation; the administrator can reset a forgotten password by mail.
-- Next: 21 Organisation and homepage
+- Last done: 21 The project carries the organisation vereinshafen everywhere (packages, image, documentation, example module with its release 1.0.0 published anew); the homepage is public at https://vereinshafen.github.io and says no version can be downloaded yet; a version tag will build the guides for /docs/ and write them into the Pages repository.
+- Next: 22 Logo, banner and READMEs
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -27,6 +27,7 @@ STATUS: IN_PROGRESS
 - Since phase 17 a new core migration adds the roles a role may grant and runs on an existing installation; page tests failing with a container error come from an old `var/cache/test*`, which has to be deleted.
 - Since phase 18 a new migration of `members` adds the change log, the waiting e-mail changes and the field mark "Mitglied darf ändern" and runs on an existing installation; a failing DOC_08 test after pulling comes from an old `var/cache/test*`, which has to be deleted.
 - Since phase F3 a new migration of `finance` runs on an existing installation and sets "Braucht keine Belege" on the income category "Mitgliedsbeiträge".
+- Since phase 21 the packages are called `vereinshafen/...`: `composer install` is needed, and an existing local installation takes the renamed core modules by itself on the next start or `vereinshafen:update`; whoever copied in the example module 1.0.0 before removes it and copies in the republished 1.0.0.
 - Since phase 20 the test cache `var/cache/test*` has to be deleted once (a stale login template answers 500); the end-to-end run starts a second hosting installation (`e2e/compose.hosting-second.yaml`) and needs no other setup.
 - Since phase 19 a new core migration adds the lock table `core__lock` and runs on an existing installation; `vereinshafen:update` now also writes `<data dir>/installed.json`. The end-to-end run starts a third installation (`compose.hosting.yaml`, Apache with MariaDB 11.8 from the release archive).
 
@@ -39,6 +40,7 @@ STATUS: IN_PROGRESS
 
 - F1-03 (F1): The code follows the conventions the user decided
 - F1-04 (F1): The documentation reads as good German
+- REL-04 (21): The homepage says in German what Vereinshafen is and for whom and leads to the guides, the download and GitHub
 - IMP-08 (09): The real exports of all accounts of the club are imported without errors
 - EUR-08 (10): The PDF of the statement is readable and suited to hand to an auditor
 

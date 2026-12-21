@@ -394,9 +394,9 @@ until a milestone takes it in.
 | OPS-05 | 20 | x |
 | OPS-06 | 20 | x |
 | REL-02 | 11 | |
-| REL-03 | 21 | |
-| REL-04 | 21 | |
-| REL-05 | 21 | |
+| REL-03 | 21 | x |
+| REL-04 | 21 | x |
+| REL-05 | 21 | x |
 | REL-06 | 22 | |
 | REL-07 | 22 | |
 | REL-08 | 22 | |

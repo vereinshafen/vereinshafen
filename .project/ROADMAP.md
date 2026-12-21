@@ -31,18 +31,7 @@
 - [x] 18 Self-service (SELF-01, SELF-02, SELF-03, SELF-04, MEM-16)
 - [x] 19 Shared hosting (HOST-01, HOST-02, HOST-03, HOST-10)
 - [x] 20 Shared hosting (HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09, HOST-13, HOST-14, OPS-05, OPS-06, AUTH-05)
-- [ ] 21 Organisation and homepage. Requirements: REL-03, REL-04, REL-05.
-      Depends on: 20.
-      Success criteria:
-      1. Nothing in the application, its documentation or the example
-         module's repository names the organisation `webcodingcat` any
-         more, and the example module's CI is green.
-      2. The homepage lies on `main` of the Pages repository, apart
-         from the application, and is public at
-         https://vereinshafen.github.io.
-      3. A workflow of the application builds the documentation for
-         the address `/docs/` and writes it into the Pages repository
-         when a version tag is pushed.
+- [x] 21 Organisation and homepage (REL-03, REL-04, REL-05)
 - [ ] 22 Logo, banner and READMEs. Requirements: REL-06, REL-07, REL-08,
       UI-06.
       Depends on: 21.
