@@ -324,9 +324,8 @@ where no command line exists.
     on the system settings page, see "Core: interface frame"), `core.backup` (making and
     downloading a backup in the browser). The pages under `/system/...`
     check these rights; nothing but the administrator's own password page
-    checks for the administrator. The role form offers all of them
-    except `core.backup`, which it offers once the backup in the browser
-    exists (phase 20). A settings page of a module checks a
+    checks for the administrator. The role form offers all of them.
+    A settings page of a module checks a
     right of that module.
   - `RoleGranting` (ROLE-06, ROLE-07): `grantable(PrincipalInterface
     $actor): list<GrantOption(role, areas: AreaSelection, needsArea)>`,
@@ -507,8 +506,9 @@ where no command line exists.
     The storage never serves a file itself; the owning module delivers it
     after its own rights check with `FileDownload`, always as a download.
   - `vereinshafen:backup:create [--output=<path>]` writes one `.tar.gz`
-    with `manifest.json` (format version, application version, module
-    versions, database platform), the database content and the data
+    with `manifest.json` (format version, application version, creation
+    time, module versions, executed migration versions per owner,
+    database platform), the database content and the data
     directory (files, `modules.json` and the copied modules in
     `modules/`).
     `vereinshafen:backup:restore <file>` loads it into an installation
@@ -614,8 +614,9 @@ where no command line exists.
     is missing, everything else `ModuleProcess` starts a process for
     (reading a manifest, start check, trial start, migrations of a
     module, compiling assets) runs in a request of its own to
-    `/system/modules/run/{token}`, which the module page or the update
-    page lets the browser make. An authorised request creates the
+    `/system/modules/run/{token}`, which the module page lets the browser
+    make (the update page runs its steps in its own requests, one kernel
+    per step). An authorised request creates the
     token: random, used once, valid 10 minutes. The front controller
     hands this address to `ModuleRunRequest` before the normal kernel
     boots; it reads the candidate state from `<data dir>/run/<token>.json`,

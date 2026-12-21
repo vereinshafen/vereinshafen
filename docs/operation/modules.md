@@ -196,9 +196,7 @@ die anderen Module nicht.
 Kann der Webspace keinen PHP-Prozess starten (`proc_open` ist gesperrt),
 läuft der Schalter in Schritten in der Seite: Sie zeigt „Der Schalter wird
 umgelegt. Lasse diese Seite geöffnet.“ und „Weiter“, falls sie nicht von
-selbst weitergeht. Das Ergebnis ist dasselbe wie sonst. Das Stylesheet eines
-Moduls entsteht in diesem Fall erst bei der nächsten Änderung an den Modulen
-oder beim nächsten Update.
+selbst weitergeht. Das Ergebnis ist dasselbe wie sonst.
 
 ## Befehle kennen einen neuen Ordner erst später
 
