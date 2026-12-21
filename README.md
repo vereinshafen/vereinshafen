@@ -43,6 +43,8 @@ einen Meilenstein-Branch sowie bei jedem Pull Request.
 
 ## Dokumentation
 
+Die Homepage steht unter <https://vereinshafen.github.io>. Die Handbücher erscheinen dort unter `/docs/` mit dem ersten Release.
+
 Die Dokumentation ist eine VitePress-Seite in `docs/`: das [Betriebshandbuch](docs/operation/index.md), das [Benutzerhandbuch](docs/user/index.md) und das [Entwicklerhandbuch](docs/dev/index.md).
 
 ## Lizenz

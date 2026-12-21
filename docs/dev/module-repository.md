@@ -116,6 +116,14 @@ Danach öffnet er „System > Module“; dort steht das Modul ausgeschaltet. Das
 Betriebshandbuch beschreibt das Ersetzen einer Version, das Entfernen und die
 Meldungen (siehe [Module](../operation/modules)).
 
+::: warning Der Paketname ändert sich, die Kennung bleibt
+Hat sich der Paketname eines Moduls geändert (zum Beispiel von
+`webcodingcat/module-example` zu `vereinshafen/module-example`), die Kennung
+`example` aber nicht, entferne das alte Modul zuerst aus der Installation und
+kopiere dann die umbenannte Version hinein. Sonst weist die Installation sie
+mit der Meldung „The id … is already used by another module“ ab.
+:::
+
 ## Passende Versionen angeben
 
 Jedes Modul nennt in der `composer.json` unter `extra.vereinshafen` die
