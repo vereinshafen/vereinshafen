@@ -75,7 +75,7 @@ final class SetupTest extends WebTestCase
         self::assertResponseRedirects('/login', 303);
         $admin = self::entityManager($client)->getRepository(Admin::class)->findOneBy([]);
         self::assertInstanceOf(Admin::class, $admin, 'No administrator was created.');
-        self::assertSame(self::VALID['username'], $admin->getUserIdentifier());
+        self::assertSame(self::VALID['username'], $admin->getUsername());
         self::assertSame(self::VALID['club_name'], self::settings($client)->get('club.name'));
 
         $client->request('GET', '/setup');

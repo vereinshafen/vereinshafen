@@ -5,9 +5,8 @@ security:
 
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
-        admin:
-            entity:
-                class: Vereinshafen\Core\Security\Admin
+        principals:
+            id: Vereinshafen\Core\Security\PrincipalUserProvider
 
     firewalls:
         dev:
@@ -19,7 +18,7 @@ security:
             login_throttling:
                 max_attempts: 5
                 interval: '15 minutes'
-            provider: admin
+            provider: principals
             form_login:
                 login_path: core_login
                 check_path: core_login
