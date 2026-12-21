@@ -10,6 +10,8 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
+use Vereinshafen\Core\Security\Admin;
+use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\BackupFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
@@ -124,6 +126,7 @@ final class BackupPagesTest extends BackupFixture
     private function as(TestPrincipal $principal, callable $request): Crawler
     {
         $page = null;
+        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
         $principal->during($this->client, function () use ($request, &$page): void {
             $page = $request();
         });

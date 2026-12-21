@@ -9,11 +9,10 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Translation\TranslatableMessage;
-use Vereinshafen\Core\Access\CoreRights;
 use Vereinshafen\Core\Access\RightRegistry;
 
 /**
- * Fields: name, rights (one checkbox per registered right but the backup), grants_all, grantable (role ids). The name itself is checked by the RoleService.
+ * Fields: name, rights (one checkbox per registered right), grants_all, grantable (role ids). The name itself is checked by the RoleService.
  *
  * @extends AbstractType<array<string, mixed>>
  */
@@ -28,9 +27,6 @@ final class RoleType extends AbstractType
         $choices = [];
         $labels = [];
         foreach ($this->registry->all() as $right) {
-            if ($right->key === CoreRights::BACKUP) {
-                continue; // the backup stays with the administrator
-            }
             $choices[] = $right->key;
             $labels[$right->key] = new TranslatableMessage($right->labelKey, [], $right->domain());
         }
