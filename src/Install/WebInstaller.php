@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Core\Install;
 
-use Symfony\Component\Yaml\Yaml;
 use Vereinshafen\Core\Environment\DataDirectory;
 
 final class WebInstaller
@@ -176,10 +175,7 @@ final class WebInstaller
     /** @return array<string, string> */
     private function texts(): array
     {
-        $all = Yaml::parseFile($this->projectDir . '/translations/core.de.yaml');
-        $texts = is_array($all) && is_array($all['install'] ?? null) ? $all['install'] : [];
-
-        return array_map(static fn(mixed $text): string => is_string($text) ? $text : '', $texts);
+        return InstallPage::texts($this->projectDir);
     }
 
     /**
@@ -190,12 +186,7 @@ final class WebInstaller
      */
     private function page(array $texts, array $problems, array $form, array $drivers, ?string $error = null): PlainResponse
     {
-        $stylesheet = null;
-        $manifest = $this->projectDir . '/public/assets/manifest.json';
-        if (is_file($manifest)) {
-            $map = json_decode((string) file_get_contents($manifest), true);
-            $stylesheet = is_array($map) && is_string($map['tabler/tabler.min.css'] ?? null) ? $map['tabler/tabler.min.css'] : null;
-        }
+        $stylesheet = InstallPage::stylesheet($this->projectDir);
 
         ob_start();
         require $this->projectDir . '/templates/install/installer.html.php';

@@ -286,3 +286,9 @@ install:
     invalid_port: Der Port muss eine Zahl sein.
     invalid_host: Der Servername der Anfrage ist ungültig.
     write_failed: Die Datei .env.local.php konnte nicht geschrieben werden.
+    schema_title: Datenbank einrichten
+    schema_heading: Die Datenbank wird eingerichtet
+    schema_step: 'Schritt %n% von %m%'
+    schema_name: 'Aktueller Schritt: %step%'
+    schema_failed: 'Der Schritt ist fehlgeschlagen: %error%'
+    schema_retry: Erneut versuchen
