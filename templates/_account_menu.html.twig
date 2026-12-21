@@ -3,7 +3,7 @@
 <div class="nav-item dropdown" data-turbo-cache="false">
     <a href="#" class="nav-link d-flex lh-1 p-0 px-2" data-bs-toggle="dropdown" aria-label="{{ 'layout.account.open'|trans({}, 'core') }}">
         <span class="avatar avatar-sm">{{ name|slice(0, 2)|upper }}</span>
-        {% if wide|default(false) %}<div class="d-none d-xl-block ps-2"><div>{{ name }}</div><div class="mt-1 small text-secondary">{{ 'layout.account.role'|trans({}, 'core') }}</div></div>{% endif %}
+        {% if wide|default(false) %}<div class="d-none d-xl-block ps-2"><div>{{ name }}</div>{% if app.user and app.user.isAdministrator %}<div class="mt-1 small text-secondary">{{ 'layout.account.role'|trans({}, 'core') }}</div>{% endif %}</div>{% endif %}
     </a>
     <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
         <h6 class="dropdown-header">{{ club_name|default('Vereinshafen') }}</h6>
