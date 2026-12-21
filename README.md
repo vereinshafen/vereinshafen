@@ -1,3 +1,12 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/branding/banner-dark.png">
+  <img alt="Vereinshafen" src=".github/branding/banner-light.png" width="480">
+</picture>
+
+[![CI](https://github.com/vereinshafen/vereinshafen/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vereinshafen/vereinshafen/actions/workflows/ci.yml)
+[![Lizenz](https://img.shields.io/github/license/vereinshafen/vereinshafen)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/vereinshafen/vereinshafen)](https://github.com/vereinshafen/vereinshafen/releases)
+
 # Vereinshafen
 
 Vereinshafen ist eine Webanwendung für Vereine: Mitglieder, E-Mail und
@@ -5,6 +14,12 @@ Finanzen mit Einnahmenüberschussrechnung, erweiterbar durch Module. Sie
 basiert auf PHP und Symfony und läuft mit PostgreSQL oder MariaDB.
 
 Die Anwendung ist im Aufbau; es gibt noch keine Version zum Herunterladen.
+
+## Bilder
+
+![Die Startseite](.github/branding/screenshots/dashboard.png)
+![Die Mitgliederliste](.github/branding/screenshots/members.png)
+![Die Buchungen](.github/branding/screenshots/bookings.png)
 
 ## Voraussetzungen und Einrichtung
 
