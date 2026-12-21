@@ -17,6 +17,8 @@ interface Probe {
   path: string;
   content: string[];
   json?: boolean;
+  /** Also accepted: Apache refuses an address that climbs above the web folder with 400. */
+  alsoRefusedWith?: number;
 }
 
 const PROBES: Probe[] = [
@@ -33,7 +35,7 @@ const PROBES: Probe[] = [
   { name: '%2e%2e composer.json', path: '/public/%2e%2e/composer.json', content: ['"require"'], json: true },
   { name: '%2E%2E composer.json', path: '/public/%2E%2E/composer.json', content: ['"require"'], json: true },
   { name: '.%2e composer.json', path: '/public/.%2e/composer.json', content: ['"require"'], json: true },
-  { name: '%2e%2e from assets', path: '/assets/%2e%2e/%2e%2e/composer.json', content: ['"require"'], json: true },
+  { name: '%2e%2e from assets', path: '/assets/%2e%2e/%2e%2e/composer.json', content: ['"require"'], json: true, alsoRefusedWith: 400 },
   { name: '%2e%2e .env.local.php', path: '/public/%2e%2e/.env.local.php', content: ['<?php', 'DATABASE_URL', 'APP_SECRET'] },
 ];
 
@@ -64,7 +66,7 @@ test.describe.serial('hosting', () => {
     for (const probe of PROBES) {
       await test.step(probe.name, async () => {
         const answer = await rawGet(baseURL ?? '', probe.path);
-        expect([403, 404], `status of ${probe.path}`).toContain(answer.status);
+        expect([403, 404, ...(probe.alsoRefusedWith ? [probe.alsoRefusedWith] : [])], `status of ${probe.path}`).toContain(answer.status);
         for (const text of probe.content) {
           expect(answer.body, `answer to ${probe.path}`).not.toContain(text);
         }
