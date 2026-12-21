@@ -301,3 +301,5 @@ install:
     schema_name: 'Aktueller Schritt: %step%'
     schema_failed: 'Der Schritt ist fehlgeschlagen: %error%'
     schema_retry: Erneut versuchen
+    maintenance_title: Wartungsarbeiten
+    maintenance_text: Die Anwendung wird gerade gewartet. Bitte versuche es in einigen Minuten noch einmal.

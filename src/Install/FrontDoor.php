@@ -10,6 +10,9 @@ final class FrontDoor
     /** @param array<string, mixed> $env the real environment ($_SERVER + $_ENV) */
     public static function route(string $projectDir, array $env): FrontDoorRoute
     {
+        if (Emergency::maintenance(self::dataDir($projectDir, $env))) {
+            return FrontDoorRoute::Maintenance;
+        }
         $database = $env['DATABASE_URL'] ?? '';
         if (is_file($projectDir . '/.env') || (is_string($database) && $database !== '')) {
             return FrontDoorRoute::Application;
@@ -18,10 +21,27 @@ final class FrontDoor
             return FrontDoorRoute::Installer;
         }
 
-        $configured = $env['VEREINSHAFEN_DATA_DIR'] ?? self::localConfig($projectDir)['VEREINSHAFEN_DATA_DIR'] ?? '';
-        $dataDir = DataDirectory::resolve(is_string($configured) ? $configured : '', $projectDir);
+        return (new InstalledVersion(self::dataDir($projectDir, $env)))->read() === null ? FrontDoorRoute::Schema : FrontDoorRoute::Application;
+    }
 
-        return (new InstalledVersion($dataDir))->read() === null ? FrontDoorRoute::Schema : FrontDoorRoute::Application;
+    /** @param array<string, mixed> $env */
+    public static function dataDir(string $projectDir, array $env): string
+    {
+        $configured = $env['VEREINSHAFEN_DATA_DIR'] ?? self::localConfig($projectDir)['VEREINSHAFEN_DATA_DIR'] ?? '';
+
+        return DataDirectory::resolve(is_string($configured) ? $configured : '', $projectDir);
+    }
+
+    /** The maintenance page: 503, the browser may ask again after a minute. */
+    public static function maintenancePage(string $projectDir): PlainResponse
+    {
+        $texts = InstallPage::texts($projectDir);
+        $stylesheet = InstallPage::stylesheet($projectDir);
+
+        ob_start();
+        require $projectDir . '/templates/install/maintenance.html.php';
+
+        return new PlainResponse(503, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-store', 'Retry-After' => '60'], (string) ob_get_clean());
     }
 
     /**
