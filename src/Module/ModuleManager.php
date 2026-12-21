@@ -53,6 +53,11 @@ final class ModuleManager
     public function enable(string $id): ModuleStatus
     {
         $this->refuseCore($id);
+        if (in_array($id, ModuleHold::queued($this->kernel->dataDir()), true)) {
+            // Being taken over: the switch waits for the take-over, the status shows it as it is.
+            return $this->statusOf($id);
+        }
+
         $this->change(function (ModuleState $state) use ($id): ModuleState {
             $entry = $this->entry($state, $id);
             $installed = $this->source->packages($state)[$entry->package] ?? null;
@@ -119,6 +124,11 @@ final class ModuleManager
     public function disable(string $id): ModuleStatus
     {
         $this->refuseCore($id);
+        if (in_array($id, ModuleHold::queued($this->kernel->dataDir()), true)) {
+            // Being taken over: the switch waits for the take-over, the status shows it as it is.
+            return $this->statusOf($id);
+        }
+
         $this->change(function (ModuleState $state) use ($id): ModuleState {
             $entry = $this->entry($state, $id);
             $needing = $this->neededBy($state, $id);
