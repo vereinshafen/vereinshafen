@@ -1,5 +1,5 @@
 {
-    "name": "webcodingcat/vereinshafen-members",
+    "name": "vereinshafen/module-members",
     "description": "Members of the club: statuses, ranks, custom fields and the member list.",
     "type": "vereinshafen-module",
     "license": "AGPL-3.0-or-later",

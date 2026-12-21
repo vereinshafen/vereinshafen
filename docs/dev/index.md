@@ -51,6 +51,15 @@ stehen in `MembersTestCase`.
 Dieselben Prüfungen laufen auf GitHub bei jedem Push auf `main` und auf
 einen Meilenstein-Branch sowie bei jedem Pull Request.
 
+## Veröffentlichung der Dokumentation
+
+Jeder Versions-Tag `vX.Y.Z` baut diese Seiten mit `--base /docs/` (Workflow
+`pages.yml`) und schreibt sie in den Ordner `docs/` des Repositorys
+`vereinshafen/vereinshafen.github.io`. Die Datei `docs/.vitepress/config.mts`
+setzt deshalb kein `base`; ohne die Angabe läuft `npm run build` für die
+lokale Vorschau. Die Homepage liegt im Wurzelordner jenes Repositorys und wird
+dort gepflegt, nicht hier.
+
 ## Überblick über die Architektur
 
 Vereinshafen ist eine Symfony-Anwendung (der Kern) mit Twig für die Seiten
@@ -595,7 +604,7 @@ brauchen `members.write`.
 ## Das Finanzmodul
 
 `core-modules/finance` (Id `finance`, Kernmodul, Namensraum
-`Vereinshafen\Finance`, Paket `webcodingcat/vereinshafen-finance`, braucht
+`Vereinshafen\Finance`, Paket `vereinshafen/module-finance`, braucht
 kein Modul) verwaltet Konten, Kategorien und Buchungen. Rechte:
 `finance.read` und `finance.book` (je Bereich) sowie `finance.configure` und
 `finance.close` (ohne Bereichsbezug); die Konstanten stehen in `FinanceModule`. Beträge sind

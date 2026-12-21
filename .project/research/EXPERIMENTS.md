@@ -2740,3 +2740,58 @@ Observed:
 
 Consequence:
 - Setup takes the lease first, then runs the core migrations; `LockAcquiringException` from `acquire()` counts as "busy"; `autoRelease=false` and a TTL above the longest step.
+
+## E116 An organisation Pages repository publishes whatever branch is pushed first
+
+- Result: unclear, very likely (documentation and community reports; a push was not allowed)
+- Checked on: 2026-12-21
+- Status: valid
+- By: read-only `gh api repos/vereinshafen/vereinshafen.github.io` (`default_branch: main`, `size: 0`, `has_pages: false`, no branches, `.../pages` 404, organisation plan free), GitHub Pages docs (publishing source, Jekyll), older docs and community reports on the first pushed branch.
+
+Observed:
+- Older docs say the first push to the default branch of `<owner>.github.io` switches Pages on (source: default branch, folder `/`, Jekyll); current docs only describe switching it on by hand.
+- The first branch pushed into an empty repository becomes its default branch (community reports, no official sentence).
+- A `main` holding only README/LICENSE publishes a page too (Jekyll renders README.md).
+- An empty `.nojekyll` in the root of the source `/` turns Jekyll off for every folder; files starting with `_` are then served. Source "/docs" would serve `docs/` at `/` instead.
+
+Consequence:
+- Nothing is pushed to the Pages repository before the release; the first push there is `main`, then check `gh api repos/vereinshafen/vereinshafen.github.io/pages` (expect source `main`, `/`), else `POST .../pages` with `source[branch]=main`, `source[path]=/`.
+- Keep `.nojekyll` in the root; the source must be `main`, folder `/`.
+
+## E117 VitePress 1.6 builds the documentation for /docs/ by a command-line base
+
+- Result: confirmed
+- Checked on: 2026-12-21
+- Status: valid
+- By: experiment on a copy of `docs/`, `node:24-trixie-slim`, VitePress 1.6.4 from the lockfile: `CI=true NO_COLOR=1 npm run build -- --base /docs/`, then a small Node server serving `dist/` only below `/docs/` that requests every `href`, `src` and CSS `url()`; a dead link added as negative control.
+
+Observed:
+- Exit 0, no line matching the DOC_04 warning filter; output in `docs/.vitepress/dist/`; every absolute URL starts with `/docs/`; Markdown links stay relative; 41 URLs checked, 0 broken.
+- The 404 page's "zur Startseite" link is rendered client-side as `withBase('/')` = `/docs/` (site data `"base":"/docs/"`); not clicked in a browser.
+- The dead link fails the build under the base as well.
+- Without `base` in `config.mts`, `npm run build`, `npm test` (DOC_04) and `vitepress dev` (`http://localhost:5173/`) are unchanged.
+
+Consequence:
+- Put `--base /docs/` only in the publishing workflow, never in `config.mts`; write it with both slashes.
+- GitHub Pages probably serves only the root `404.html` (untested), so the homepage keeps its own root `404.html` linking to `/` and `/docs/`.
+- `npx vitepress --version` starts the dev server; read the version from `node_modules/vitepress/package.json`.
+
+## E118 Renaming the Composer packages to the vendor vereinshafen
+
+- Result: confirmed, with conditions
+- Checked on: 2026-12-21
+- Status: valid
+- By: experiment in a scratch clone at d18348d and a clone of `vereinshafen/module-example` v1.0.0, image `vereinshafen-tools-php` (PHP 8.5.14, Composer 2.11.4, PHPUnit 13.5.4), a throwaway `postgres:19`: rename the root and the four core modules, `composer validate --strict`, `composer update --lock`, `ModuleUpdater::update()` with a delivered module renamed, the whole `tests/Module` suite, and the module's tests, php-cs-fixer, phpstan and release version check.
+
+Observed:
+- Renaming the root package makes `composer validate --strict` fail ("lock file is not up to date") until `composer update --lock`, which changes only `content-hash`. Core modules are autoloaded by path, not locked.
+- `vereinshafen/module-mass_mail` is a valid name.
+- An installation takes renamed core modules on the next `vereinshafen:update`: state entries are keyed by id, `takeCore` finds no entry under the new name and replaces the old one (`{"gamma":["vereinshafen/module-gamma",true,null,false]}`, nothing rejected); `tests/Module` passed (124 tests).
+- A copied (non-core) module renamed with the same id is rejected ("The id ... is already used by another module") and the old entry is marked missing.
+- The GitHub transfer redirects `webcodingcat/vereinshafen` to `vereinshafen/vereinshafen`; the example module's tests, php-cs-fixer and phpstan pass against the renamed app (page tests need the app's `assets/vendor`, made by `importmap:install` in CI).
+- The example module's release check compares the tag only with the versions in composer.json and ExampleModule.php; the archive name `vereinshafen-example-<version>.zip` is fixed in its release.yml.
+
+Consequence:
+- Rename and `composer update --lock` go in one commit.
+- Installations from before need no new setup for core modules; whoever installed example v1.0.0 removes it before installing a renamed v1.0.1 (say so in its release notes and the developer guide).
+- In the module repository set `APP_REPOSITORY: vereinshafen/vereinshafen`; tag v1.0.1 (annotated) only after the rename is merged into the app's milestone branch.

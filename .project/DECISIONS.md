@@ -31,6 +31,112 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The logo is a white anchor under a roof with a chimney in a harbour blue circle
+
+- Type: change
+- Phase: change
+- What: The logo is the drawing in `.project/mockups/logo.svg`: a white anchor under a roof with a small chimney on its right side, in a circle of the primary colour `#0f5e9c`; phase 22 takes it over unchanged, derives banner and word mark ("Vereinshafen", "Klar Schiff im Verein") from it, and may widen or drop the chimney only in the browser tab symbol, where it is too small to read.
+- Why: The user chose draft C of three, asked for "a small chimney on the roof" and confirmed the result with "fits like this".
+- Cost of change: low
+
+## 2026-12-21 Logo, banner, screenshots and badges come before the first release
+
+- Type: change
+- Phase: change
+- What: Phase 22, after phase 21 and before phase 11, brings a logo and a banner (an anchor with a roof above it), puts them into the application, the homepage, the documentation, the READMEs and the organisation's profile, and extends the READMEs of the application and the example module with screenshots and badges (REL-06, REL-07, REL-08, UI-06).
+- Why: The user asked for logo, banner, screenshots and badges, chose a phase of its own before the release and all three places of use, and said: "an anchor with a roof above it fits".
+- Cost of change: low
+
+## 2026-12-21 Until the first release the homepage links only to GitHub
+
+- Type: decision
+- Phase: phase 21
+- What: The public homepage links only to the GitHub repository and says that guides and download come with the first version; the release phase adds the links to `docs/operation/`, `docs/user/`, `docs/dev/` and to `releases/latest`.
+- Why: Before the first release `/docs/` and `releases/latest` do not exist, and the homepage must not promise what does not exist (Q17).
+- Cost of change: low
+
+## 2026-12-21 Q17: The homepage is published right away
+
+- Type: change
+- Phase: change
+- What: The homepage is plain HTML and CSS without a build step, committed and pushed on `main` of `vereinshafen/vereinshafen.github.io`, and public from phase 21 on, before the first release; until then it says that no version can be downloaded yet.
+- Why: The user chose "publish now" over keeping it local or making the repository private until the release.
+- Cost of change: low
+- Replaces: 2026-12-21 The homepage is plain static pages and goes public with the release
+
+## 2026-12-21 Q18: The example module keeps version 1.0.0, published anew with the new names
+
+- Type: approval
+- Phase: change
+- What: Phase 21 may clone `vereinshafen/module-example` into the session's scratch folder, push the organisation's names to its `main`, delete its release and tag `v1.0.0` and create both anew on the changed commit; this covers only that one release and tag.
+- Why: The user: "change it, but overwrite the release 1.0.0", in place of a version 1.0.1.
+- Cost of change: low
+
+## 2026-12-21 The core modules are named vereinshafen/module-<id>
+
+- Type: decision
+- Phase: phase 21
+- What: The four core module packages become `vereinshafen/module-<id>`, including `vereinshafen/module-mass_mail`.
+- Why: REL-05 names this pattern and E118 confirms the underscore is a valid name.
+- Cost of change: medium
+
+## 2026-12-21 The root package rename and its lock update go in one commit
+
+- Type: decision
+- Phase: phase 21
+- What: Renaming the root package to `vereinshafen/vereinshafen` and `composer update --lock` are committed together.
+- Why: `composer validate --strict` fails on the lock content-hash otherwise (E118).
+- Cost of change: low
+
+## 2026-12-21 The example module's archive keeps the name vereinshafen-example-X.Y.Z.zip
+
+- Type: decision
+- Phase: phase 21
+- What: The archive of the example module is not renamed.
+- Why: It names the product, not the organisation, and the guides already use it.
+- Cost of change: low
+
+## 2026-12-21 The documentation base /docs/ is set only in the publishing build
+
+- Type: decision
+- Phase: phase 21
+- What: `--base /docs/` is passed on the build command line in `pages.yml`, never in `config.mts`.
+- Why: Local dev, CI and the dead-link test stay unchanged (E117).
+- Cost of change: low
+
+## 2026-12-21 pages.yml replaces only docs/ of the Pages repository and pushes only changes
+
+- Type: decision
+- Phase: phase 21
+- What: The publishing workflow replaces the folder `docs/` of the Pages repository, commits and pushes only when something changed, with `contents: read` and a non-cancelling concurrency group.
+- Why: The homepage outside `docs/` is kept by hand, and a release that changes nothing makes no commit.
+- Cost of change: low
+
+## 2026-12-21 pages.yml is checked without actionlint until the release
+
+- Type: decision
+- Phase: phase 21
+- What: The publishing workflow is checked by a YAML parse and one local build with the base; it first runs at the release.
+- Why: actionlint is not installed and the workflow cannot run before a version tag.
+- Cost of change: low
+
+## 2026-12-21 The homepage has its own 404 page and no Jekyll
+
+- Type: decision
+- Phase: phase 21
+- What: The homepage has a root `404.html`, `.nojekyll`, the AGPL-3.0 LICENSE and a README saying `docs/` is written only by the release.
+- Why: GitHub Pages serves only the root 404 page and Jekyll would hide or render files (E116, E117).
+- Cost of change: low
+- Replaces: 2026-12-21 The homepage links relatively and has its own 404 page
+
+## 2026-12-21 A module renamed with the same id is removed before the new version
+
+- Type: decision
+- Phase: phase 21
+- What: The developer handbook says a module renamed under the same id is removed before the renamed version is copied in.
+- Why: An installation rejects a copied module whose id is already used by another package name (E118).
+- Cost of change: low
+
 ## 2026-12-21 The homepage is separate from the core; only the documentation comes from it
 
 - Type: change
@@ -45,14 +151,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: change
 - What: Phase 21, before phase 11, renames the organisation in code, documentation and example module, builds the homepage and the publication of the documentation (REL-03, REL-04, REL-05).
 - Why: The user asked for "the whole thing in an extra phase".
-- Cost of change: low
-
-## 2026-12-21 The homepage is plain static pages and goes public with the release
-
-- Type: decision
-- Phase: change
-- What: The homepage is HTML and CSS without a build step, worked on in a branch `wcc/milestone-<n>` of the Pages repository that is merged into its `main` with the release.
-- Why: One plain page needs no generator, and a homepage whose links to documentation and download lead nowhere should not be public before the first release.
 - Cost of change: low
 
 ## 2026-12-21 The project lives in the GitHub organisation vereinshafen
@@ -4262,7 +4360,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 01
-- What: compose.yaml has the services `app` (with `build` and `image: ghcr.io/webcodingcat/vereinshafen:latest`) and `db`, the DB password is fixed in the file, APP_SECRET is required from .env, `cron` follows in phase 04, and compose.mariadb.yaml is an override file.
+- What: compose.yaml has the services `app` (with `build` and `image: ghcr.io/vereinshafen/vereinshafen:latest`) and `db`, the DB password is fixed in the file, APP_SECRET is required from .env, `cron` follows in phase 04, and compose.mariadb.yaml is an override file.
 - Why: Smallest installation that starts with one command and can later use the published image unchanged.
 - Cost of change: low
 

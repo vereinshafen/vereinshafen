@@ -87,7 +87,7 @@ final class DocumentationTest extends KernelTestCase
         foreach (['Tests gegen die Anwendung', 'Release', 'Installieren', 'Passende Versionen angeben'] as $heading) {
             self::assertMatchesRegularExpression('/^## ' . $heading . '[ \t]*$/m', $page, sprintf('The page has no heading "%s".', $heading));
         }
-        foreach (['requires-core', 'modules/', 'webcodingcat/vereinshafen-example-module'] as $name) {
+        foreach (['requires-core', 'modules/', 'vereinshafen/module-example'] as $name) {
             self::assertStringContainsString($name, $page);
         }
     }

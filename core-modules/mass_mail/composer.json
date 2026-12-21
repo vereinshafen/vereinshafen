@@ -1,5 +1,5 @@
 {
-    "name": "webcodingcat/vereinshafen-mass_mail",
+    "name": "vereinshafen/module-mass_mail",
     "description": "Mass mail: a personally addressed mail to members chosen by status and rank.",
     "type": "vereinshafen-module",
     "license": "AGPL-3.0-or-later",

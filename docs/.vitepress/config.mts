@@ -27,7 +27,7 @@ export default defineConfig({
       ] }],
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/webcodingcat/vereinshafen' },
+      { icon: 'github', link: 'https://github.com/vereinshafen/vereinshafen' },
     ],
     outline: { label: 'Auf dieser Seite' },
     docFooter: { prev: 'Vorherige Seite', next: 'Nächste Seite' },

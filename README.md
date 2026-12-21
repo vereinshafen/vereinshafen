@@ -16,7 +16,7 @@ Alles läuft in Containern. Dein Rechner braucht:
 PHP, Composer, Node und die Datenbanken musst du nicht installieren.
 
 ```sh
-git clone https://github.com/webcodingcat/vereinshafen.git
+git clone https://github.com/vereinshafen/vereinshafen.git
 cd vereinshafen
 cp .env.example .env          # dann die leeren Werte ausfüllen
 docker compose -f compose.tools.yaml build
@@ -42,6 +42,8 @@ Dieselben Prüfungen laufen auf GitHub bei jedem Push auf `main` und auf
 einen Meilenstein-Branch sowie bei jedem Pull Request.
 
 ## Dokumentation
+
+Die Homepage steht unter <https://vereinshafen.github.io>. Die Handbücher erscheinen dort unter `/docs/` mit dem ersten Release.
 
 Die Dokumentation ist eine VitePress-Seite in `docs/`: das [Betriebshandbuch](docs/operation/index.md), das [Benutzerhandbuch](docs/user/index.md) und das [Entwicklerhandbuch](docs/dev/index.md).
 

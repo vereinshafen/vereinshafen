@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: -
+- Phase: 21 (plans 21-01 to 21-03 merged on branch wcc/phase-21; 21-04, 21-05 and 21-06 wait)
 - Base branch: wcc/milestone-1
 - Last done: 20 On a web space without a command line the administrator logs in on the update page to run an update step by step (it continues after an interruption, everyone else sees a notice); background work runs by calls of a web address; files in the emergency folder switch on maintenance or safe mode or switch a module off; modules switch on in the browser without starting processes; a backup is made by command or in the browser and restored by command or on the setup page of a fresh installation; the administrator can reset a forgotten password by mail.
 - Next: 21 Organisation and homepage
@@ -50,7 +50,11 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q19 (phase 21, verifier): Which phase adds the links to the guides and the download on the homepage once the first release exists?
+  - Context: The homepage at https://vereinshafen.github.io links only to GitHub until the first release (DECISIONS "Until the first release the homepage links only to GitHub"), which says the release phase adds the links; but phase 11 does not list REL-04 and none of its success criteria names the homepage links.
+  - Options: 1. Add REL-04 to phase 11 with a success criterion that the homepage links to `/docs/operation/`, `/docs/user/`, `/docs/dev/` and `releases/latest` after the tag. 2. Split REL-04 into a part done now and a part for phase 11. 3. Leave it to the decision entry.
+  - Recommendation: 1, because it is the smallest change and makes the follow-up visible to phase 11.
+  - Affects: REL-04, REL-03, ROADMAP phase 11
 
 ## If BLOCKED
 

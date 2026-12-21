@@ -14,6 +14,14 @@ it is built.
 - Reference: the agreed mockups in `.project/mockups/` (see the end of
   this file).
 
+## Logo
+
+- The logo is `.project/mockups/logo.svg`, approved by the user on
+  2026-12-21: a white anchor under a roof with a small chimney in a
+  circle of the primary colour. It replaces the anchor icon as the
+  brand on the login page and in the menu and is the symbol of the
+  browser tab (UI-06); the word mark beside it is "Vereinshafen".
+
 ## Colours
 
 - Tabler's default palette through its CSS variables; nothing is written
