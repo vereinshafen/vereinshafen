@@ -2660,3 +2660,83 @@ expect((await download).suggestedFilename()).toBe('...');
 - Reader: cells via the public `$row->cells` (no `getCells()` in 5.x); the cell is a `NumericCell` with the float value, int for whole euros (compare `(int) round($v * 100)`); the euro format is not taken for a date. The format string is only visible in `xl/styles.xml` of the zip.
 - Rows: `Row::fromValuesWithStyle([...], $bold, detectFormulas: false)`; a cell style replaces the row style, so a bold sum cell needs one style with bold and format. `addRow(new Row([]))` leaves a blank row; the reader skips it unless `new Reader(new \OpenSpout\Reader\XLSX\Options(SHOULD_PRESERVE_EMPTY_ROWS: true))`.
 - Widths: `$writer->getCurrentSheet()->setColumnWidth(40, 1)` and `setColumnWidthForRange(16, 2, 4)` (columns from 1, width in characters) work even after rows were added; avoid `Options(DEFAULT_COLUMN_WIDTH: ...)`, it adds `defaultRowHeight="0"`. "-12.345.678,90 €" needs 16 characters.
+
+## Common setup of the experiments of phase 19 (2026-12-21)
+
+The release tree is the `build` stage of the `Dockerfile` (`docker build --target build`), copied into `php:8.5-apache` (PHP 8.5.14 `apache2handler`, Apache 2.4.72) at another path than `/app`, then `rm -rf var/cache .env var/data/*`. Extensions through `install-php-extensions pdo_pgsql pdo_mysql intl zip bcmath gd`, OPcache on, `DocumentRoot public/` with `FallbackResource /index.php`. `php.ini`: `memory_limit = 128M`, `max_execution_time = 60`, `disable_functions = exec,passthru,shell_exec,system,proc_open,popen,proc_close,proc_get_status,proc_terminate,proc_nice,pcntl_exec,dl,set_time_limit,ignore_user_abort`. Databases `postgres:19` and `mariadb:11.8`. Browser checks with Playwright 1.66.1 (`mcr.microsoft.com/playwright:v1.66.1-noble`), host name `web.test` via `--add-host` (Chromium refuses `web`).
+
+## E111 Migrations and the module start check run inside web requests without ModuleProcess
+
+- Result: confirmed
+- Checked on: 2026-12-21
+- Status: valid
+- By: experiment, common setup of phase 19; each step a probe script that boots its own kernel in the request and runs the migrations of one owner, the start check or a trial.
+
+Observed (PostgreSQL / MariaDB):
+- core migrations incl. building the bare kernel's cache: 1.34 s, 18 MB / 0.95 s, 16 MB; members 0.16 / 0.36 s; login 0.06 / 0.07 s; finance 0.34 / 0.82 s; mass_mail 0.16 / 0.29 s (2 to 8 MB each).
+- Start check cold 2.0 s, 32 MB / 1.84 s, 30 MB; warm about 0.65 s, 28 MB; trial of a single core module about 1.3 s, 24 to 26 MB.
+- Today `ModuleProcess::run()` calls `set_time_limit` and `proc_open` unguarded, and `ModuleIntake::takeCore()` reads the core manifests through `ModuleProcess::describe()`.
+
+Consequence:
+- Setup runs each owner's migrations, the start check and trials as steps of their own, in a kernel booted in the request; both `ModuleProcess` paths need an in-request alternative where `proc_open` is disabled.
+
+## E112 The archive build compiles the assets of the core modules; install compiles nothing
+
+- Result: confirmed
+- Checked on: 2026-12-21
+- Status: valid
+- By: experiment, common setup of phase 19; Chromium ran setup and login and opened `/finance`, `/finance/import`, `/finance/accounts`, `/members`, `/mass-mail`, `/mass-mail/new`.
+
+Observed:
+- The build stage without `modules.json` puts the scripts of `finance`, `login`, `mass_mail` and the finance styles into `public/assets`; every `/assets/` request answered 200, no failed request, no console error.
+- `md5sum` over the 51 files of `public/assets` was the same before and after setup.
+
+Consequence:
+- The archive ships `public/assets` compiled at build time; a module added later still needs its assets compiled (not covered).
+- Pitfall: the setup and login forms use stateless CSRF (double-submit cookie); a plain `curl` POST gets 422, test with a browser.
+
+## E113 The first request on the unpacked tree builds the kernel cache by itself in about 1.6 s
+
+- Result: confirmed
+- Checked on: 2026-12-21
+- Status: valid
+- By: experiment, common setup of phase 19, real `public/index.php`, `.env.local.php` in the tree, `var/cache` removed, Apache restarted (cold OPcache), core tables present.
+
+Observed:
+- First `GET /setup` 1.47 to 1.58 s and 24 MB, later 0.04 s; with and without `modules.json` the same cache directory (an empty intake hashes like the absent file).
+- Six parallel first requests: all 200 in about 1.57 s, one cache directory (Symfony's `.lock` file next to the container serialises them; on storage without working `flock`, E89, untested).
+- Far below the lowest request limit in `research/shared-hosting.md` (20 s).
+
+Consequence:
+- No separate cache warm-up step is needed. A readiness probe through `index.php` already builds the cache; time only static files before a measured request.
+
+## E114 serverVersion from the server's own version string, and URL encoding in DATABASE_URL
+
+- Result: partly refuted
+- Checked on: 2026-12-21
+- Status: valid
+- By: experiment, DBAL 4.6 in the common setup of phase 19, a `DATABASE_URL` in `.env.local.php` read through `%env(resolve:DATABASE_URL)%`.
+
+Observed:
+- DBAL accepts `serverVersion=11.8.10-MariaDB-ubu2404` and `19.0 (Debian 19.0-2.pgdg13+1)` and picks the right platform.
+- A MariaDB version without `MariaDB` in it silently selects the MySQL 8.4 platform; an empty value gives MySQL on MariaDB and an exception on PostgreSQL.
+- `resolve:` reads `%...%` as a parameter reference: any URL-encoded character in the URL (a password with special characters, the encoded PostgreSQL version string) fails with `ParameterNotFoundException`.
+
+Consequence:
+- The installer writes the credentials with `rawurlencode()` and then doubles every `%` to `%%` (tested with a password with special characters).
+- `serverVersion` is a short form of the reported string (`11.8.10-MariaDB`, `19.0`); leaving it out (auto-detection) works too.
+
+## E115 A lease on core__lock can be taken before the core migrations have run
+
+- Result: confirmed, with two pitfalls
+- Checked on: 2026-12-21
+- Status: valid
+- By: experiment, common setup of phase 19: `(new LockFactory(new DoctrineDbalStore($conn, ['db_table' => 'core__lock'])))->createLock('vereinshafen-setup', $ttl, false)->acquire(false)` on an empty database, then a core migration that creates `core__lock` with `ensureTable`/`ensureColumn` (`key_id` string 64, `key_token` string 44, `key_expiration` unsigned integer), and the reverse order.
+
+Observed:
+- The store creates the table itself; the lease holds across requests; the migration then runs without conflict and keeps the lease row; both orders give the same columns; TTL expiry works.
+- Six parallel first acquires on an empty database: exactly one wins; the losers get `false` or `LockAcquiringException` (the ones that lost the race to create the table).
+- On a MariaDB database with `latin1` default the store-created table gets `latin1_swedish_ci` (its `createTable()` ignores the default table options), and the migration leaves it so; `core__migration_versions` already behaves the same, content is ASCII, nothing breaks.
+
+Consequence:
+- Setup takes the lease first, then runs the core migrations; `LockAcquiringException` from `acquire()` counts as "busy"; `autoRelease=false` and a TTL above the longest step.
