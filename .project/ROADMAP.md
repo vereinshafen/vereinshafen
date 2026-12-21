@@ -29,15 +29,7 @@
 - [x] 16 Member login (IAM-01, IAM-03, IAM-04, IAM-05, IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, IAM-14, MEM-15, ROLE-06)
 - [x] 17 Administration through roles (ROLE-07, ROLE-08)
 - [x] 18 Self-service (SELF-01, SELF-02, SELF-03, SELF-04, MEM-16)
-- [ ] 19 Shared hosting: archive and installation in the browser.
-      Requirements: HOST-01, HOST-02, HOST-03, HOST-10. Depends on: 10, 18.
-      Success criteria:
-      1. The release archive, unpacked into an environment without a
-         command line, opens an installation page in the browser.
-      2. The page asks for the database access, sets everything up and
-         creates the administrator, on MariaDB 11.8.
-      3. It works where the web directory cannot be changed, and files
-         outside the public folder cannot be fetched.
+- [x] 19 Shared hosting (HOST-01, HOST-02, HOST-03, HOST-10)
 - [ ] 20 Shared hosting: update, background work and emergencies.
       Requirements: HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09,
       HOST-13, HOST-14, OPS-05, OPS-06.

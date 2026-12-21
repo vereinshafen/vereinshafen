@@ -7,10 +7,10 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 19 Shared hosting
+- Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 18 With "Eigene Daten bearbeiten" switched on, a logged-in member opens "Meine Daten", changes the own address, nickname and the custom fields marked "Mitglied darf ändern", and sees names, status, rank with its fee and the periods read-only; a new e-mail address holds only after the click on the mailed link. Every change of a member is logged on the member's page under "Änderungen", and the administrator gets a mail about the changes a member makes.
-- Next: 19 Shared hosting
+- Last done: 19 The release archive, unpacked onto an Apache web space without a command line (also where the web directory cannot be changed), opens an installation page in the browser: it checks the requirements, asks for the MariaDB 11.8 or PostgreSQL access, sets up the database step by step and hands over to the setup of the administrator; files outside the public folder cannot be fetched.
+- Next: 20 Shared hosting
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -27,6 +27,7 @@ STATUS: IN_PROGRESS
 - Since phase 17 a new core migration adds the roles a role may grant and runs on an existing installation; page tests failing with a container error come from an old `var/cache/test*`, which has to be deleted.
 - Since phase 18 a new migration of `members` adds the change log, the waiting e-mail changes and the field mark "Mitglied darf ändern" and runs on an existing installation; a failing DOC_08 test after pulling comes from an old `var/cache/test*`, which has to be deleted.
 - Since phase F3 a new migration of `finance` runs on an existing installation and sets "Braucht keine Belege" on the income category "Mitgliedsbeiträge".
+- Since phase 19 a new core migration adds the lock table `core__lock` and runs on an existing installation; `vereinshafen:update` now also writes `<data dir>/installed.json`. The end-to-end run starts a third installation (`compose.hosting.yaml`, Apache with MariaDB 11.8 from the release archive).
 
 ## Open manual checks
 

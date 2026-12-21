@@ -370,10 +370,10 @@ until a milestone takes it in.
 | SELF-03 | 18 | x |
 | SELF-04 | 18 | x |
 | MEM-16 | 18 | x |
-| HOST-01 | 19 | |
-| HOST-02 | 19 | |
-| HOST-03 | 19 | |
-| HOST-10 | 19 | |
+| HOST-01 | 19 | x |
+| HOST-02 | 19 | x |
+| HOST-03 | 19 | x |
+| HOST-10 | 19 | x |
 | HOST-04 | 20 | |
 | HOST-05 | 20 | |
 | HOST-06 | 20 | |
