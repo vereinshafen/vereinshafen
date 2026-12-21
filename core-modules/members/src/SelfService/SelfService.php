@@ -10,7 +10,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
+use Vereinshafen\Core\Security\AdministratorContact;
 use Vereinshafen\Members\Member\Member;
+use Vereinshafen\Members\Member\MemberChangeLog;
 use Vereinshafen\Members\Member\MemberEmailTakenException;
 use Vereinshafen\Members\Member\MemberInput;
 use Vereinshafen\Members\Member\MemberRepository;
@@ -27,6 +29,8 @@ final readonly class SelfService
         private EntityManagerInterface $entityManager,
         private MailService $mail,
         private ClockInterface $clock,
+        private AdministratorContact $administrator,
+        private MemberChangeLog $log,
         private UrlGeneratorInterface $urls,
         #[Autowire('%env(APP_URL)%')]
         private string $appUrl,
@@ -54,6 +58,7 @@ final readonly class SelfService
         $data->city = $input->city;
         $data->country = $input->country;
         $changed = $this->members->update($member, $data, $custom, 'member:' . $member->getId());
+        $this->notifyAdministrator($member, $changed);
         if ($different) {
             $this->requestEmail($member, $email);
         }
@@ -105,7 +110,7 @@ final readonly class SelfService
         $data = MemberInput::of($member);
         $data->email = $change->getNewEmail();
         try {
-            $this->members->update($member, $data, [], 'member:' . $member->getId());
+            $changed = $this->members->update($member, $data, [], 'member:' . $member->getId());
         } catch (MemberEmailTakenException) {
             $this->drop($member->getId() ?? 0);
 
@@ -116,7 +121,26 @@ final readonly class SelfService
             $this->mail->sendTemplate('members.email_changed', new MailAddress($old, $name), ['name' => $name]);
         }
 
+        $this->notifyAdministrator($member, $changed);
+
         return EmailConfirmation::Confirmed;
+    }
+
+    /**
+     * Mails the administrator which fields the member changed, never their values; nothing when none changed.
+     *
+     * @param list<string> $changed
+     */
+    private function notifyAdministrator(Member $member, array $changed): void
+    {
+        if ($changed === []) {
+            return;
+        }
+        $this->mail->sendTemplate('members.self_change', $this->administrator->address(), [
+            'name' => trim($member->getFirstName() . ' ' . $member->getLastName()),
+            'fields' => implode(', ', $this->log->labels($changed)),
+            'link' => rtrim($this->appUrl, '/') . $this->urls->generate('members_show', ['id' => $member->getId()]),
+        ]);
     }
 
     private function find(string $token): ?EmailChange

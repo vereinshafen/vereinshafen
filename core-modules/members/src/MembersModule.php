@@ -62,6 +62,7 @@ final class MembersModule implements ModuleInterface
         return [
             new MailTemplateDefinition('members.email_confirm', 'mail.email_confirm', $mail . '/email_confirm.subject.txt', $mail . '/email_confirm.body.txt', ['name', 'link', 'valid_until']),
             new MailTemplateDefinition('members.email_changed', 'mail.email_changed', $mail . '/email_changed.subject.txt', $mail . '/email_changed.body.txt', ['name']),
+            new MailTemplateDefinition('members.self_change', 'mail.self_change', $mail . '/self_change.subject.txt', $mail . '/self_change.body.txt', ['name', 'fields', 'link']),
         ];
     }
 }

@@ -170,3 +170,4 @@ self_service.confirm.invalid: Dieser Link ist ungültig oder abgelaufen. Trage d
 self_service.confirm.taken: Diese E-Mail-Adresse hat inzwischen ein anderes Mitglied. Deine bisherige Adresse bleibt.
 mail.email_confirm: Neue E-Mail-Adresse bestätigen
 mail.email_changed: Hinweis an die alte E-Mail-Adresse
+mail.self_change: Hinweis an den Vorstand über geänderte eigene Daten
