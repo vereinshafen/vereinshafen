@@ -59,8 +59,12 @@ final class ResetController extends AbstractController
     #[Route('/reset/{token}', name: 'login_reset', requirements: ['token' => '[A-Za-z0-9_\-]+'], methods: ['GET', 'POST'], options: ['public' => true])]
     public function reset(string $token, Request $request): Response
     {
-        $purpose = $this->tokens->memberOf($token, TokenPurpose::Reset) !== null ? TokenPurpose::Reset : TokenPurpose::AdminReset;
-        if ($this->tokens->memberOf($token, $purpose) === null) {
+        $purpose = match (true) {
+            $this->tokens->memberOf($token, TokenPurpose::Reset) !== null => TokenPurpose::Reset,
+            $this->tokens->memberOf($token, TokenPurpose::AdminReset) !== null => TokenPurpose::AdminReset,
+            default => null,
+        };
+        if ($purpose === null) {
             return $this->render('@Login/invitation/set.html.twig', ['form' => null], new Response(null, Response::HTTP_GONE));
         }
         $form = $this->createForm(NewPasswordType::class);
