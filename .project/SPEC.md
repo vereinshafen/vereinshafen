@@ -135,6 +135,11 @@ appear here, only names.
   a version tag `vX.Y.Z` builds the ZIP of the module and attaches it
   to a GitHub release. A change to it is made in a clone in the
   session's scratch folder and pushed to its `main`
+- Organisation profile: https://github.com/vereinshafen/.github, public;
+  its `profile/README.md` is the German page shown on the
+  organisation's page, set up on 2026-12-21, changed there by hand when
+  a repository is added. In the organisation members create no
+  repositories and have no access by default
 - Pages: https://github.com/vereinshafen/vereinshafen.github.io, public,
   AGPL-3.0-or-later, reached with the same login of `gh`, served from
   its branch `main` as https://vereinshafen.github.io. It is the home
