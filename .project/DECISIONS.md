@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-21 Uninstall action hidden by required module names
+
+- Type: decision
+- Phase: phase 25
+- What: The module page hides "Deinstallieren" for a module whose name another listed module requires, comparing names because the status carries names, not ids; the manager refuses such an uninstall by id anyway.
+- Why: The page status has no ids of required modules.
+- Cost of change: low
+
 ## 2026-12-21 Core module ids for the upload check come from core-modules
 
 - Type: decision
