@@ -37,9 +37,9 @@
       1. Nothing in the application, its documentation or the example
          module's repository names the organisation `webcodingcat` any
          more, and the example module's CI is green.
-      2. The homepage lies in a milestone branch of the Pages
-         repository, apart from the application, and can be looked at
-         locally; nothing is public before the release.
+      2. The homepage lies on `main` of the Pages repository, apart
+         from the application, and is public at
+         https://vereinshafen.github.io.
       3. A workflow of the application builds the documentation for
          the address `/docs/` and writes it into the Pages repository
          when a version tag is pushed.

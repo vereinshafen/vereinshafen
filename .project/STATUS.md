@@ -1,4 +1,4 @@
-STATUS: BLOCKED
+STATUS: IN_PROGRESS
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -50,18 +50,9 @@ STATUS: BLOCKED
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q17 (phase 21, plan 21-04): How is the homepage kept until the release, since the first branch pushed into the empty Pages repository very likely becomes its default branch and goes public?
-  - Context: `vereinshafen/vereinshafen.github.io` is empty; E116 found that its first pushed branch most likely becomes the default branch and is published at once, while SPEC says the homepage lies in a milestone branch of that repository and nothing is public before the release.
-  - Options: 1. Commit the homepage only in the local checkout `../vereinshafen.github.io` on branch `wcc/milestone-1` and push nothing; at the release merge into `main`, push `main` first and check the Pages settings. 2. Make the Pages repository private now, push the branch, and make it public at the release (a settings change on GitHub). 3. Push now and accept that the site goes public early.
-  - Recommendation: 1, because it needs no settings change and keeps the site dark for sure.
-  - Affects: REL-04, SPEC "Release"
-- Q18 (phase 21, plan 21-05): May the run clone the example module repository and push the renamed names to it, and when is v1.0.1 released?
-  - Context: `vereinshafen/module-example` still names `webcodingcat` (composer.json, README, CI `APP_REPOSITORY`) and its release v1.0.0 carries the old package name; changing it needs a clone outside this repository, and SPEC approves only `../vereinshafen.github.io` as such a folder.
-  - Options: 1. Clone into the session scratchpad, push the change to its `main`, run its CI against `wcc/milestone-1`, and release v1.0.1 after phase 21 is merged. 2. As 1, but clone into a lasting folder `../module-example`. 3. As 1 or 2, but without a release; v1.0.1 comes with phase 11.
-  - Recommendation: 1, because it leaves no extra folder and satisfies the green CI of success criterion 1.
-  - Affects: REL-05, SPEC "Repository"
+- none
 
 ## If BLOCKED
 
-- Reason: Phase 21: plan 21-04 (homepage) waits for Q17, plan 21-05 (example module repository) waits for Q18, and the documentation plan 21-06 waits for 21-05.
-- Decision needed: answers to Q17 and Q18 under "Open decisions".
+- Reason: -
+- Decision needed: -

@@ -133,7 +133,8 @@ appear here, only names.
   first release, the newest version tag afterwards), copies the module
   into it and runs the module's tests, PHP-CS-Fixer and PHPStan there;
   a version tag `vX.Y.Z` builds the ZIP of the module and attaches it
-  to a GitHub release
+  to a GitHub release. A change to it is made in a clone in the
+  session's scratch folder and pushed to its `main`
 - Pages: https://github.com/vereinshafen/vereinshafen.github.io, public,
   AGPL-3.0-or-later, reached with the same login of `gh`, served from
   its branch `main` as https://vereinshafen.github.io. It is the home
@@ -141,11 +142,13 @@ appear here, only names.
   static pages (HTML and CSS, no build step, `.nojekyll`) in its root.
   Its folder `docs/` holds the built documentation, written only by
   the release of this repository and never edited by hand. The
-  homepage is worked on in a branch `wcc/milestone-<n>` of that
-  repository and reaches `main`, and so the public, with the release
+  homepage is committed and pushed on `main` of that repository and
+  is public from then on, also before the first release (the user's
+  answer to Q17); until the first release it says that no version can
+  be downloaded yet.
   Its checkout on the user's machine is the folder
   `vereinshafen.github.io` next to this one (provided by the user on
-  2026-12-21, cloned, still without a commit); the phase that builds
+  2026-12-21); the phase that builds
   the homepage works there, the one folder outside this repository it
   may read and write
 
@@ -165,9 +168,6 @@ appear here, only names.
   `vereinshafen/vereinshafen.github.io` with it, using
   `PAGES_DEPLOY_KEY`, so the published documentation describes the
   released version
-- With the release: the branch `wcc/milestone-<n>` of
-  `vereinshafen/vereinshafen.github.io` is merged into its `main`
-  before the tag is pushed
 - Notes: the message of the annotated tag (`gh release create
   --notes-from-tag`)
 - Done when: `gh release view <tag>` lists the archive and `docker pull

@@ -31,6 +31,23 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 Q17: The homepage is published right away
+
+- Type: change
+- Phase: change
+- What: The homepage is plain HTML and CSS without a build step, committed and pushed on `main` of `vereinshafen/vereinshafen.github.io`, and public from phase 21 on, before the first release; until then it says that no version can be downloaded yet.
+- Why: The user chose "publish now" over keeping it local or making the repository private until the release.
+- Cost of change: low
+- Replaces: 2026-12-21 The homepage is plain static pages and goes public with the release
+
+## 2026-12-21 Q18: The example module keeps version 1.0.0, published anew with the new names
+
+- Type: approval
+- Phase: change
+- What: Phase 21 may clone `vereinshafen/module-example` into the session's scratch folder, push the organisation's names to its `main`, delete its release and tag `v1.0.0` and create both anew on the changed commit; this covers only that one release and tag.
+- Why: The user: "change it, but overwrite the release 1.0.0", in place of a version 1.0.1.
+- Cost of change: low
+
 ## 2026-12-21 The core modules are named vereinshafen/module-<id>
 
 - Type: decision
@@ -109,14 +126,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: change
 - What: Phase 21, before phase 11, renames the organisation in code, documentation and example module, builds the homepage and the publication of the documentation (REL-03, REL-04, REL-05).
 - Why: The user asked for "the whole thing in an extra phase".
-- Cost of change: low
-
-## 2026-12-21 The homepage is plain static pages and goes public with the release
-
-- Type: decision
-- Phase: change
-- What: The homepage is HTML and CSS without a build step, worked on in a branch `wcc/milestone-<n>` of the Pages repository that is merged into its `main` with the release.
-- Why: One plain page needs no generator, and a homepage whose links to documentation and download lead nowhere should not be public before the first release.
 - Cost of change: low
 
 ## 2026-12-21 The project lives in the GitHub organisation vereinshafen
