@@ -219,13 +219,10 @@ Ein neues Modul legt die Person an, die die Installation betreibt (siehe das
 Betriebshandbuch); es steht danach ausgeschaltet in der Liste. Ist ein
 Modul „Fehlerhaft“, steht der Grund in der Zeile; das Modul bleibt aus und
 alles andere läuft weiter. Die Meldung ist technisch und englisch; gib sie
-der Person weiter, die die Installation betreibt. Hat sich der Ordner eines
-laufenden Moduls geändert, steht „Der Ordner wurde geändert.“ in der Zeile;
-„Übernehmen“ nimmt die neue Version in Betrieb. Braucht ein Modul ein
-anderes, sagt die Seite, welches du zuerst einschalten musst. Wartet ein
-anderes Modul mit kaputtem neuem Ordner, steht „… wurde nicht eingeschaltet.
-Übernimm oder repariere zuerst: …“; gib das der Person weiter, die die
-Installation betreibt.
+der Person weiter, die die Installation betreibt. Ersetzt die Person, die die Installation betreibt, ein
+laufendes Modul durch eine neue Version, steht es kurz als „Wird übernommen“ in der Liste.
+Braucht ein Modul ein
+anderes, sagt die Seite, welches du zuerst einschalten musst.
 
 ## Mitglieder
 

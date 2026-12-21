@@ -138,14 +138,6 @@ Schritt fehl, bleibt der bisherige Stand bestehen, das Modul steht als
 „Fehlerhaft“ mit der Meldung in der Liste, und alles andere läuft weiter.
 Behebe die Ursache und schalte das Modul erneut ein.
 
-Liegt die Ursache in einem anderen Modul, das mit einem geänderten Ordner auf
-„Übernehmen“ wartet (auch in einem, das dieses Modul braucht), und ist dessen
-neuer Ordner kaputt, wird das Modul nicht als „Fehlerhaft“ markiert. Die Seite
-meldet stattdessen „Name wurde nicht eingeschaltet. Übernimm oder repariere
-zuerst: Name des wartenden Moduls.“ Übernimm den wartenden Ordner oder bring ihn in Ordnung
-und schalte dann erneut ein. Ist das Modul selbst kaputt, wird es wie
-bisher „Fehlerhaft“.
-
 Braucht ein Modul ein anderes („Braucht: …“), nennt die Seite die Module,
 die du zuerst einschalten musst („Schalte zuerst ein: …“) oder umgekehrt
 zuerst ausschalten musst. Ein Ausschalten behält die Daten des Moduls; es
@@ -167,19 +159,18 @@ docker compose cp mein-modul app:/app/var/data/modules/mein-modul
 Öffne danach die Modulseite:
 
 - Ist das Modul ausgeschaltet, wird die neue Version sofort übernommen.
-- Läuft es, ändert sich nichts, bis du auf „Übernehmen“ klickst; die Zeile
-  zeigt bis dahin „Der Ordner wurde geändert.“ „Übernehmen“ schaltet das
-  Modul erneut ein und führt damit Startprüfung und Migrationen aus.
-  `vereinshafen:update` übernimmt es beim nächsten Start.
+- Läuft es, übernimmt die Anwendung die neue Version von selbst: Das Modul
+  steht als „Wird übernommen“ in der Liste, ohne Schalter, bis Startprüfung
+  und Migrationen durch sind, und läuft dann wieder. Schlägt die Übernahme
+  fehl, steht es als „Fehlerhaft“ mit der Meldung da, und du bekommst eine
+  Mail, einmal je Version; ändere den Ordner, dann versucht die Anwendung es
+  noch einmal.
 - Benennst du den Ordner um oder wechselst du zu einer anderen Kopie, wird
-  der Ordner an neuer Stelle gefunden, aber nicht still benutzt: Ein
-  laufendes Modul steht als „Pausiert“ mit „Der Ordner ist wieder da.“ in der
-  Liste und läuft nicht, bis du auf „Übernehmen“ klickst oder
-  `vereinshafen:update` läuft. Ein ausgeschaltetes Modul zieht beim Öffnen
-  der Seite um.
+  er ebenso übernommen. Ein ausgeschaltetes Modul zieht beim Öffnen der Seite
+  um.
 - Löschst du den Ordner nur, steht das Modul als „Fehlt“ in der Liste und läuft
-  nicht mehr. Kommt der Ordner zurück („Der Ordner ist wieder da.“), bringt
-  „Übernehmen“ es in den früheren Zustand zurück.
+  nicht mehr. Kommt der Ordner zurück, übernimmt die Anwendung ihn wieder und
+  schaltet das Modul wieder ein.
 
 ## Nicht verwendete Ordner
 
