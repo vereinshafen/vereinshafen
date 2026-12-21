@@ -1,3 +1,7 @@
 module.name: Anmeldung
 module.description: Anmeldekonten der Mitglieder.
 right.login: Darf sich anmelden
+settings:
+    member_login: Mitglieder-Anmeldung
+    member_login_help: Solange die Anmeldung ausgeschaltet ist, kann sich nur die Administratorin oder der Administrator anmelden.
+    save: Speichern

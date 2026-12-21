@@ -59,7 +59,10 @@ abstract class LoginTestCase extends MembersTestCase
     /** The role with the right "Darf sich anmelden", created on first use. */
     protected function loginRole(): Role
     {
-        return $this->loginRole ??= AccessFixture::role(self::getContainer(), self::LOGIN_ROLE, [self::LOGIN_RIGHT]);
+        $this->loginRole ??= AccessFixture::role(self::getContainer(), self::LOGIN_ROLE, [self::LOGIN_RIGHT]);
+
+        // A request resets the entity manager, which detaches a role kept from before it.
+        return self::stored(Role::class, ['id' => $this->loginRole->getId()]);
     }
 
     /**
