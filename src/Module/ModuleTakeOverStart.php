@@ -39,6 +39,13 @@ final class ModuleTakeOverStart
      */
     public function start(array $ids): bool
     {
+        // A module whose folder is not there stays missing; there is nothing to take over.
+        $state = $this->stateFile->read();
+        $packages = $this->source->packages($state);
+        $ids = array_values(array_filter($ids, static fn(string $id): bool => !isset($state->modules[$id]) || isset($packages[$state->modules[$id]->package])));
+        if ($ids === []) {
+            return true;
+        }
         $file = $this->runDir() . '/' . ModuleHold::QUEUE;
         try {
             $appended = $this->stateFile->exclusive(function () use ($ids, $file): bool {
