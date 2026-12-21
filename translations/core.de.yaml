@@ -192,6 +192,18 @@ module:
         missing: Fehlt
         paused: Pausiert
         taking_over: Wird übernommen
+    upload:
+        refused:
+            not_zip: Die Datei ist kein ZIP-Archiv.
+            several_modules: Das Archiv enthält mehr als ein Modul. Es darf genau ein Modul enthalten, am besten in einem Ordner.
+            composer: 'Das Archiv enthält kein lesbares Modul: %reason%'
+            path: 'Das Archiv enthält einen unzulässigen Pfad: %name%'
+            core_module: Der Name gehört zu einem Modul der Anwendung. Es kann nicht überschrieben werden.
+            id: '%reason%'
+            id_taken: Die Kennung „%id%“ wird schon von einem anderen Modul verwendet.
+            misfit: 'Das Modul passt nicht zu dieser Version: %reason%'
+            too_large: Das Archiv ist entpackt größer als 200 MB.
+            too_many_files: Das Archiv enthält mehr als 20.000 Dateien.
     missing_hint: Der Ordner des Moduls fehlt. Lege ihn wieder in das Modulverzeichnis.
     paused_hint: Ein Modul, das es braucht, läuft nicht.
     switched_on: '%name% ist eingeschaltet.'
