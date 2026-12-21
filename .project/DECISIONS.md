@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 A restore forgets the stored module fingerprints
+
+- Type: decision
+- Phase: phase 24
+- What: The last step of a restore empties the stored folder fingerprints (`seen` in `modules.json`), so the next look stores new ones instead of starting a take-over.
+- Why: The restore gives the module folders new file times, so every switched-on module looked changed and was taken over (OPS_06).
+- Cost of change: low
+
 ## 2026-12-21 A module being taken over cannot be switched
 
 - Type: decision
