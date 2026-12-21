@@ -12,6 +12,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
 use Vereinshafen\Core\Kernel;
@@ -140,6 +141,32 @@ final class DocumentationTest extends KernelTestCase
         $guide = (string) preg_replace('/\s+/', ' ', self::readGuide('user'));
         foreach ($labels as $key => $label) {
             self::assertStringContainsString($label, $guide, sprintf('The right %s ("%s") is not described in docs/user/.', $key, $label));
+        }
+    }
+
+    #[Test]
+    public function DOC_08_OwnDataIsDescribed(): void
+    {
+        // The labels as the interface shows them: texts of the delivered modules' German translations.
+        $kernel = new Kernel('test', false);
+        $kernel->boot();
+        $container = $kernel->getContainer()->get('test.service_container');
+        self::assertInstanceOf(ContainerInterface::class, $container);
+        $translator = $container->get(TranslatorInterface::class);
+        self::assertInstanceOf(TranslatorBagInterface::class, $translator);
+        $catalogue = $translator->getCatalogue('de');
+        $texts = [];
+        foreach ($catalogue->getDomains() as $domain) {
+            $texts = [...$texts, ...array_values($catalogue->all($domain))];
+        }
+        $kernel->shutdown();
+
+        $guide = self::readGuide('user');
+        self::assertSame(1, preg_match('/^## Meine Daten[ \t]*$(.*?)(?=^## |\z)/ms', $guide, $section), 'The user guide has no section "Meine Daten".');
+        $section = (string) preg_replace('/\s+/', ' ', $section[1] ?? '');
+        foreach (['Eigene Daten bearbeiten', 'Mitglied darf ändern'] as $label) {
+            self::assertContains($label, $texts, sprintf('The interface has no label "%s".', $label));
+            self::assertStringContainsString($label, $section, sprintf('The section "Meine Daten" does not name "%s".', $label));
         }
     }
 

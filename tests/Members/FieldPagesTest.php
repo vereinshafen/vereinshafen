@@ -112,6 +112,45 @@ final class FieldPagesTest extends MembersTestCase
         $this->assertRequired(array_map(static fn(array $field): bool => $field[3][1], $fields));
     }
 
+    #[Test]
+    public function SELF_01_FieldMarkedMemberEditable(): void
+    {
+        $name = self::markName($this->client->request('GET', '/members/fields/new'), false);
+
+        // Label => marked when created, then when changed.
+        $fields = ['Beruf' => [true, false], 'Hobby' => [null, true]];
+        $position = 0;
+        foreach ($fields as $label => [$created]) {
+            $values = ['label' => $label, 'type' => 'text', 'position' => (string) ++$position];
+            $this->save('/members/fields/new', $created === null ? $values : [$name => $created] + $values);
+            self::assertResponseRedirects('/members/fields');
+            $field = self::stored(Field::class, ['label' => $label]);
+            self::assertSame($created ?? false, $field->isMemberEditable(), $label);
+            self::markName($this->client->request('GET', sprintf('/members/fields/%d', $field->getId())), $created ?? false);
+        }
+
+        foreach ($fields as $label => [, $changed]) {
+            $path = sprintf('/members/fields/%d', self::stored(Field::class, ['label' => $label])->getId());
+            $this->save($path, [$name => $changed]);
+            self::assertResponseRedirects('/members/fields');
+            self::assertSame($changed, self::stored(Field::class, ['label' => $label])->isMemberEditable(), $label);
+            self::markName($this->client->request('GET', $path), $changed);
+        }
+    }
+
+    /** The name of the checkbox "Mitglied darf ändern" in the field form, which is ticked or not. */
+    private static function markName(Crawler $page, bool $ticked): string
+    {
+        self::assertResponseStatusCodeSame(200);
+        $labels = $page->filter('label')->reduce(static fn(Crawler $label): bool => trim($label->text()) === 'Mitglied darf ändern');
+        self::assertCount(1, $labels, 'The field form has no field "Mitglied darf ändern".');
+        $box = $page->filter(sprintf('input[type="checkbox"]#%s', $labels->attr('for')));
+        self::assertCount(1, $box, 'The label "Mitglied darf ändern" belongs to no checkbox.');
+        self::assertSame($ticked, $box->attr('checked') !== null, 'The mark is shown wrongly.');
+
+        return (string) $box->attr('name');
+    }
+
     /** @param array<string, bool> $required label => whether the field is stored and listed as required, in the order of the list */
     private function assertRequired(array $required): void
     {

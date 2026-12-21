@@ -8,6 +8,7 @@ use Doctrine\DBAL\Types\Types;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
+use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Vereinshafen\Core\Role\Role;
@@ -26,7 +27,8 @@ use Vereinshafen\Members\Member\MemberService;
  * A member of these tests joined in 2019, holds the role LOGIN_ROLE with the
  * right "Darf sich anmelden" and has the password MEMBER_PASSWORD unless the
  * test says otherwise. The switch "Mitglieder-Anmeldung" is off until the test
- * turns it on with switchMemberLogin().
+ * turns it on with switchMemberLogin(), the switch "Eigene Daten bearbeiten"
+ * until it turns that on with switchSelfService().
  */
 abstract class LoginTestCase extends MembersTestCase
 {
@@ -34,6 +36,7 @@ abstract class LoginTestCase extends MembersTestCase
     public const string LOGIN_ROLE = 'Mitglied';
     public const string MEMBER_PASSWORD = 'mein-Passwort-an-Bord';
     public const string SWITCH_LABEL = 'Mitglieder-Anmeldung';
+    public const string SELF_SERVICE_LABEL = 'Eigene Daten bearbeiten';
 
     private ?Role $loginRole = null;
 
@@ -144,23 +147,53 @@ abstract class LoginTestCase extends MembersTestCase
     protected function switchMemberLogin(bool $on): void
     {
         $this->logInAdmin();
+        $this->switchSetting(self::SWITCH_LABEL, $on);
+    }
+
+    /** Turns the switch "Eigene Daten bearbeiten" on or off in its card on /system/settings, as the administrator; the client stays logged in as the administrator. */
+    protected function switchSelfService(bool $on): void
+    {
+        $this->logInAdmin();
+        $this->switchSetting(self::SELF_SERVICE_LABEL, $on);
+    }
+
+    /** Ticks or unticks the switch with the label on /system/settings as whoever the client is logged in as, and saves its card. */
+    protected function switchSetting(string $label, bool $on): void
+    {
         $page = $this->client->request('GET', '/system/settings');
         self::assertResponseStatusCodeSame(200);
+        [$field, $form] = self::settingsSwitch($page, $label);
+        $on ? $field->tick() : $field->untick();
+        $this->client->submit($form);
+        self::assertLessThan(400, $this->client->getResponse()->getStatusCode(), 'The switch "' . $label . '" was not saved.');
+        LoginForm::followRedirects($this->client);
+    }
 
-        $labels = $page->filter('label')->reduce(static fn(Crawler $label): bool => str_contains($label->text(), self::SWITCH_LABEL));
-        self::assertCount(1, $labels, 'The settings page has no field "' . self::SWITCH_LABEL . '".');
+    /**
+     * The checkbox with the label on the settings page and the form of its card.
+     *
+     * @return array{ChoiceFormField, Form}
+     */
+    protected static function settingsSwitch(Crawler $page, string $label): array
+    {
+        $labels = self::settingsLabels($page, $label);
+        self::assertCount(1, $labels, 'The settings page has no field "' . $label . '".');
         $checkbox = $page->filter('#' . $labels->attr('for'));
-        self::assertCount(1, $checkbox, 'The label "' . self::SWITCH_LABEL . '" belongs to no field.');
+        self::assertCount(1, $checkbox, 'The label "' . $label . '" belongs to no field.');
         $formNode = $checkbox->closest('form');
         self::assertNotNull($formNode, 'The switch stands in no form.');
 
         $form = $formNode->form();
         $field = $form->get((string) $checkbox->attr('name'));
         self::assertInstanceOf(ChoiceFormField::class, $field);
-        $on ? $field->tick() : $field->untick();
-        $this->client->submit($form);
-        self::assertLessThan(400, $this->client->getResponse()->getStatusCode(), 'The switch was not saved.');
-        LoginForm::followRedirects($this->client);
+
+        return [$field, $form];
+    }
+
+    /** The labels on the page that hold the text, compared without regard to case. */
+    protected static function settingsLabels(Crawler $page, string $label): Crawler
+    {
+        return $page->filter('label')->reduce(static fn(Crawler $node): bool => mb_stripos($node->text(), $label) !== false);
     }
 
     /** Ends the client's session and logs it in as the administrator. */
