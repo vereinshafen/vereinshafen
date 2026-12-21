@@ -16,6 +16,7 @@ layout:
         roles: Rollen
         modules: Module
         mail: Mail
+        settings: Einstellungen
     account:
         open: Kontomenü öffnen
         role: Administrator
@@ -60,6 +61,9 @@ setup:
     password_mismatch: Die beiden Passwörter stimmen nicht überein.
     submit: Einrichten
     done: Die Einrichtung ist abgeschlossen. Du kannst dich jetzt anmelden.
+settings:
+    title: Einstellungen
+    saved: Die Einstellungen sind gespeichert.
 password:
     title: Passwort ändern
     current: Aktuelles Passwort

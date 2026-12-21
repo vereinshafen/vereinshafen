@@ -2,9 +2,21 @@
 
 namespace Vereinshafen\Core\Menu;
 
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Vereinshafen\Core\Settings\SettingsContributorInterface;
+
 /** The entries of the core. */
 final class CoreMenu implements MenuContributorInterface
 {
+    /** @param iterable<SettingsContributorInterface> $cards */
+    public function __construct(
+        #[AutowireIterator('vereinshafen.settings')]
+        private readonly iterable $cards,
+        private readonly AuthorizationCheckerInterface $authorization,
+    ) {
+    }
+
     public function items(): iterable
     {
         yield new MenuItem('layout.menu.dashboard', 'core', 'core_dashboard', 'home', MenuItem::CLUB, 0);
@@ -12,5 +24,12 @@ final class CoreMenu implements MenuContributorInterface
         yield new MenuItem('layout.menu.roles', 'core', 'core_role_index', 'user-circle', MenuItem::SYSTEM, 20, 'ROLE_ADMIN');
         yield new MenuItem('layout.menu.modules', 'core', 'core_module_index', 'puzzle', MenuItem::SYSTEM, 30, 'ROLE_ADMIN');
         yield new MenuItem('layout.menu.mail', 'core', 'core_mail_index', 'mail', MenuItem::SYSTEM, 40, 'ROLE_ADMIN');
+        foreach ($this->cards as $card) {
+            if ($this->authorization->isGranted($card->right())) {
+                yield new MenuItem('layout.menu.settings', 'core', 'core_settings', 'settings', MenuItem::SYSTEM, 50);
+
+                break;
+            }
+        }
     }
 }
