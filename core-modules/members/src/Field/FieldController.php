@@ -33,9 +33,9 @@ final class FieldController extends AbstractController
     #[Route('/fields/new', name: 'members_field_new', methods: ['GET', 'POST'])]
     public function new(Request $request): Response
     {
-        $form = $this->createForm(FieldFormType::class, ['type' => FieldType::Text, 'options' => '', 'position' => $this->repository->nextPosition(), 'in_list' => true, 'required' => false]);
+        $form = $this->createForm(FieldFormType::class, ['type' => FieldType::Text, 'options' => '', 'position' => $this->repository->nextPosition(), 'in_list' => true, 'required' => false, 'member_editable' => false]);
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(array $data) => $this->fields->create($data['label'], $data['type'], $data['options'], $data['position'], $data['in_list'], $data['required']))) {
+        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(array $data) => $this->fields->create($data['label'], $data['type'], $data['options'], $data['position'], $data['in_list'], $data['required'], $data['member_editable']))) {
             return $this->saved();
         }
 
@@ -53,9 +53,10 @@ final class FieldController extends AbstractController
             'position' => $field->getPosition(),
             'in_list' => $field->isInList(),
             'required' => $field->isRequired(),
+            'member_editable' => $field->isMemberEditable(),
         ], ['editing' => true]);
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(array $data) => $this->fields->update($field, $data['label'], $data['options'], $data['position'], $data['in_list'], $data['required']))) {
+        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(array $data) => $this->fields->update($field, $data['label'], $data['options'], $data['position'], $data['in_list'], $data['required'], $data['member_editable']))) {
             return $this->saved();
         }
 
@@ -82,12 +83,12 @@ final class FieldController extends AbstractController
     /**
      * Runs the change with the submitted data; a refusal stands at its field.
      *
-     * @param FormInterface<mixed>                                                                                                        $form
-     * @param callable(array{label: string, type: FieldType, options: list<string>, position: int, in_list: bool, required: bool}): mixed $change
+     * @param FormInterface<mixed>                                                                                                                               $form
+     * @param callable(array{label: string, type: FieldType, options: list<string>, position: int, in_list: bool, required: bool, member_editable: bool}): mixed $change
      */
     private function save(FormInterface $form, callable $change): bool
     {
-        /** @var array{label: string, type: FieldType, options: string, position: int, in_list: bool, required: bool} $data */
+        /** @var array{label: string, type: FieldType, options: string, position: int, in_list: bool, required: bool, member_editable: bool} $data */
         $data = $form->getData();
         $data['options'] = preg_split('/\R/', $data['options']) ?: [];
         try {

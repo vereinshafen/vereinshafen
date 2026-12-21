@@ -455,7 +455,10 @@ Anfrage beendet. Die Anbieter werden nach der Priorität des Tags gefragt; der
 der Administration hat die höchste (`#[AsTaggedItem(priority: 100)]`), sodass
 ihre Adresse nie zu einem Mitglied führt. Das Mitgliederkonto des Moduls
 `login` (`MemberAccountProvider`) ist das Beispiel. `Security\PrincipalNames::of($key)`
-liefert den Anzeigenamen zu einem Schlüssel.
+liefert den Anzeigenamen zu einem Schlüssel. `Security\AdministratorContact::address()`
+liefert die Adresse der Administration (`MailAddress` mit Benutzername) für
+Hinweise an sie, etwa mit `MailService::sendTemplate`; ohne eingerichtete
+Administration wirft sie `NoAdministratorException`.
 
 ### Listen
 

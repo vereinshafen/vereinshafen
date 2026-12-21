@@ -31,6 +31,11 @@ Administration unter „System > Einstellungen“ mit „Mitglieder-Anmeldung“
 Passwort-Link brauchen einen eingerichteten Mail-Server (siehe
 „Mail-Einstellungen“).
 
+Daneben steht der Schalter „Eigene Daten bearbeiten“. Ist er an, sehen
+angemeldete Mitglieder die Seite „Meine Daten“ und ändern dort einen Teil
+ihrer Angaben selbst (siehe das Benutzerhandbuch). Die Mails dazu, auch der
+Hinweis an die Administration, brauchen ebenfalls den Mail-Server.
+
 ## Mail-Einstellungen
 
 Server, Port, Verschlüsselung (keine, STARTTLS oder TLS), Benutzername,

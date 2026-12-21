@@ -749,7 +749,10 @@ where no command line exists.
     strings, yes/no never null).
   - Every save through `MemberService` writes a row of `members__change`
     with the principal that made it; creating the member is the first
-    row. The member's page shows the log to whoever may view members.
+    row. `MemberService::create` and `update` take an optional author key
+    (default: the logged-in principal); `update` returns the keys of the
+    changed fields (fixed keys such as `street`, `periods`, and
+    `custom:<label>`), and a save without a difference writes no row. The member's page shows the log to whoever may view members.
   - Self-service, a topic of this module (SELF-01 to SELF-04): the
     stored setting `members.self_service` (the switch "edit own data",
     default off, on the system settings page) opens `/members/me` for a

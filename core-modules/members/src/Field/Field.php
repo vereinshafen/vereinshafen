@@ -32,6 +32,8 @@ final class Field
         private bool $inList,
         #[ORM\Column(type: 'boolean')]
         private bool $required = false,
+        #[ORM\Column(name: 'member_editable', type: 'boolean', options: ['default' => false])]
+        private bool $memberEditable = false,
     ) {
     }
 
@@ -76,13 +78,19 @@ final class Field
         return $this->required;
     }
 
+    public function isMemberEditable(): bool
+    {
+        return $this->memberEditable;
+    }
+
     /** @param list<string> $options */
-    public function update(string $label, array $options, int $position, bool $inList, bool $required = false): void
+    public function update(string $label, array $options, int $position, bool $inList, bool $required = false, bool $memberEditable = false): void
     {
         $this->label = $label;
         $this->options = $options;
         $this->position = $position;
         $this->inList = $inList;
         $this->required = $required;
+        $this->memberEditable = $memberEditable;
     }
 }

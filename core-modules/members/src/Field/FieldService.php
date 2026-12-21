@@ -25,14 +25,14 @@ final class FieldService
      *
      * @throws InvalidNameException|InvalidFieldException
      */
-    public function create(string $label, FieldType $type, array $options, int $position, bool $inList, bool $required = false): Field
+    public function create(string $label, FieldType $type, array $options, int $position, bool $inList, bool $required = false, bool $memberEditable = false): Field
     {
         $label = $this->validLabel($label);
         $options = $this->validOptions($type, $options);
         if ($inList) {
             $this->checkListed();
         }
-        $field = new Field($this->newKey($label), $label, $type, $options, $position, $inList, $required && $type !== FieldType::Boolean);
+        $field = new Field($this->newKey($label), $label, $type, $options, $position, $inList, $required && $type !== FieldType::Boolean, $memberEditable);
         $this->entityManager->persist($field);
         $this->entityManager->flush();
 
@@ -46,7 +46,7 @@ final class FieldService
      *
      * @throws InvalidNameException|InvalidFieldException|InUseException
      */
-    public function update(Field $field, string $label, array $options, int $position, bool $inList, bool $required = false): void
+    public function update(Field $field, string $label, array $options, int $position, bool $inList, bool $required = false, bool $memberEditable = false): void
     {
         $label = $this->validLabel($label, $field);
         $options = $this->validOptions($field->getType(), $options);
@@ -64,7 +64,7 @@ final class FieldService
                 throw new InUseException($members);
             }
         }
-        $field->update($label, $options, $position, $inList, $required && $field->getType() !== FieldType::Boolean);
+        $field->update($label, $options, $position, $inList, $required && $field->getType() !== FieldType::Boolean, $memberEditable);
         $this->entityManager->flush();
     }
 

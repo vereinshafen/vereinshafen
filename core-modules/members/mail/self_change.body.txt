@@ -1,0 +1,7 @@
+Hallo,
+
+{{name}} hat unter „Meine Daten“ folgende Angaben geändert: {{fields}}.
+
+Die Angaben stehen auf der Seite des Mitglieds, mit den Änderungen:
+
+{{link}}

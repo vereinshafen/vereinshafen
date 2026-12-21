@@ -12,7 +12,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
- * Fields: label, type (fixed when editing), options (one per line), position, in_list, required. The rules are the FieldService's.
+ * Fields: label, type (fixed when editing), options (one per line), position, in_list, required, member_editable. The rules are the FieldService's.
  *
  * @extends AbstractType<array<string, mixed>>
  */
@@ -32,7 +32,8 @@ final class FieldFormType extends AbstractType
             ->add('options', TextareaType::class, ['label' => 'field.options', 'required' => false, 'empty_data' => '', 'attr' => ['rows' => 5]])
             ->add('position', IntegerType::class, ['label' => 'field.position', 'required' => false, 'empty_data' => '0'])
             ->add('in_list', CheckboxType::class, ['label' => 'field.in_list', 'required' => false])
-            ->add('required', CheckboxType::class, ['label' => 'field.required', 'required' => false]);
+            ->add('required', CheckboxType::class, ['label' => 'field.required', 'required' => false])
+            ->add('member_editable', CheckboxType::class, ['label' => 'field.member_editable', 'required' => false]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

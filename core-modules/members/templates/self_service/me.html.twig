@@ -1,0 +1,49 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'self_service.title'|trans({}, 'members') }}{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-8"><div class="d-grid gap-4">
+    <twig:Core:Card title="{{ 'self_service.membership'|trans({}, 'members') }}">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">{{ 'self_service.name'|trans({}, 'members') }}</dt><dd class="col-sm-8">{{ member.firstName }} {{ member.lastName }}</dd>
+            <dt class="col-sm-4">{{ 'member.status'|trans({}, 'members') }}</dt><dd class="col-sm-8">{{ member.status ? member.status.name }}</dd>
+            {% if member.rank %}
+            <dt class="col-sm-4">{{ 'member.rank'|trans({}, 'members') }}</dt><dd class="col-sm-8">{{ member.rank.name }}: {{ ('rank.kind.' ~ member.rank.feeKind.value)|trans({}, 'members') }}, {{ ('rank.interval.' ~ member.rank.feeInterval.value)|trans({}, 'members') }}, <twig:Core:Money :cents="member.rank.feeCents" /></dd>
+            {% endif %}
+            {% for period in member.periods|reverse %}
+            <dt class="col-sm-4">{{ 'member.period'|trans({}, 'members') }}</dt><dd class="col-sm-8"><twig:Core:Date :value="period.joinedOn" :calendar="true" /> – {% if period.leftOn %}<twig:Core:Date :value="period.leftOn" :calendar="true" />{% endif %}</dd>
+            {% endfor %}
+        </dl>
+        <p class="text-secondary mt-3 mb-0">{{ 'self_service.leave_hint'|trans({}, 'members') }}</p>
+    </twig:Core:Card>
+    {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <div class="d-grid gap-4">
+    <twig:Core:Card title="{{ 'member.person'|trans({}, 'members') }}">
+        <div class="row g-3">
+        <div class="col-md-6"><twig:Core:FormRow :field="form.nickname" /></div>
+        <div class="col-md-6"><twig:Core:FormRow :field="form.email" />{% if pending %}<div class="form-hint text-secondary">{{ 'self_service.email_pending'|trans({'%email%': pending}, 'members') }}</div>{% endif %}</div>
+        </div>
+    </twig:Core:Card>
+    <twig:Core:Card title="{{ 'member.address_card'|trans({}, 'members') }}">
+        <div class="row g-3">
+        <div class="col-12"><twig:Core:FormRow :field="form.street" /></div>
+        <div class="col-4 col-md-3"><twig:Core:FormRow :field="form.postal_code" /></div>
+        <div class="col-8 col-md-5"><twig:Core:FormRow :field="form.city" /></div>
+        <div class="col-md-4"><twig:Core:FormRow :field="form.country" /></div>
+        </div>
+    </twig:Core:Card>
+    {% if form.custom|length %}
+    <twig:Core:Card title="{{ 'member.custom'|trans({}, 'members') }}">
+        <div class="row g-3">
+        {% for child in form.custom %}
+            <div class="col-md-6"><twig:Core:FormRow :field="child" /></div>
+        {% endfor %}
+        </div>
+    </twig:Core:Card>
+    {% endif %}
+    {% do form.custom.setRendered() %}
+    {{ form_rest(form) }}
+    <div><twig:Core:Button type="submit">{{ 'self_service.save'|trans({}, 'members') }}</twig:Core:Button></div>
+    </div>
+    {{ form_end(form, {render_rest: false}) }}
+</div></div></div>
+{% endblock %}

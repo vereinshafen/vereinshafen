@@ -18,6 +18,7 @@ final class MemberController extends AbstractController
         private readonly MemberDirectory $directory,
         private readonly FieldRepository $fields,
         private readonly MemberRepository $members,
+        private readonly MemberChangeLog $log,
     ) {
     }
 
@@ -41,6 +42,6 @@ final class MemberController extends AbstractController
         }
         $country = $member->country !== null && Countries::exists($member->country) ? Countries::getName($member->country, 'de') : $member->country;
 
-        return $this->render('@Members/member/show.html.twig', ['member' => $member, 'custom' => $custom, 'country' => $country]);
+        return $this->render('@Members/member/show.html.twig', ['member' => $member, 'custom' => $custom, 'country' => $country, 'changes' => $this->log->rows($id)]);
     }
 }

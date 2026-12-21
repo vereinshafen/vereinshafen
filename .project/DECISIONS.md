@@ -31,6 +31,206 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 Phase 18 creates its whole schema in its first plan
+
+- Type: decision
+- Phase: phase 18
+- What: One migration in the first plan adds member_editable, members__change and members__email_change with their mappings.
+- Why: The schema contract test passes after every plan instead of only at the end.
+- Cost of change: low
+
+## 2026-12-21 The change log stores field keys
+
+- Type: decision
+- Phase: phase 18
+- What: The log stores fixed keys (`street`, `periods`, ...) for fixed fields and `custom:<label at the time>` for custom fields, shown with their German labels.
+- Why: Keys stay stable when labels of fixed fields change; custom fields keep the name they had.
+- Cost of change: medium
+
+## 2026-12-21 MemberService reports the changed fields
+
+- Type: decision
+- Phase: phase 18
+- What: `MemberService::update` returns the list of changed field keys, and `create`/`update` take an optional author.
+- Why: Self-service needs to know what changed and who changed it, without breaking existing callers.
+- Cost of change: low
+
+## 2026-12-21 An e-mail change is confirmed by a button
+
+- Type: decision
+- Phase: phase 18
+- What: The confirmation link opens a card with a button; the address changes only on that button's POST.
+- Why: Mail scanners that open links by themselves do not confirm the change.
+- Cost of change: low
+
+## 2026-12-21 The administrator mail on self-service is its own plan with AdministratorContact
+
+- Type: decision
+- Phase: phase 18
+- What: The SELF-03 mail and the core class AdministratorContact come after the e-mail change, because a confirmed address is mailed too.
+- Why: Keeps plans small and ordered by what they need.
+- Cost of change: low
+
+## 2026-12-21 SELF_04 has the long end-to-end limit
+
+- Type: decision
+- Phase: phase 18
+- What: The SELF_04 end-to-end test gets 150 s like IAM_09, because the member is invited by a mail that cron sends.
+- Why: The cron interval sets the wait.
+- Cost of change: low
+
+## 2026-12-21 DOC-08 is tested by the section Meine Daten
+
+- Type: decision
+- Phase: phase 18
+- What: The user guide gets a section "Meine Daten" naming the switch and the field mark by their interface labels; the setting in docs/operation/settings.md has no test row.
+- Why: The DOC-02 test covers only environment variables.
+- Cost of change: low
+
+## 2026-12-21 A self-service save without a difference changes nothing
+
+- Type: assumption
+- Phase: phase 18
+- What: A save counts as a change only when a value really differs; saving without a difference adds no log entry and sends no mail.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 The change log names fields by their labels
+
+- Type: assumption
+- Phase: phase 18
+- What: The log names fields by their German labels (fixed fields, status, rank, membership periods as one field, custom fields under their label at the time); extra fields other modules add to the member form are not logged.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 Field deletions and renames are not logged per member
+
+- Type: assumption
+- Phase: phase 18
+- What: Deleting a custom field or renaming a status or rank adds no entries to the members' logs.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 The change card lists every entry newest first
+
+- Type: assumption
+- Phase: phase 18
+- What: The card "Änderungen" on the member's page lists every entry, newest first, with time, author and changed fields.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 The administrator gets one mail per self-service save
+
+- Type: assumption
+- Phase: phase 18
+- What: The administrator gets one mail per save on "Meine Daten", naming the member and the changed fields; a new address is logged and mailed when the member confirms it, as a change by the member.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 The old address is notified on confirmation without the new one
+
+- Type: assumption
+- Phase: phase 18
+- What: The old address gets its notice when the new address is confirmed; it does not name the new address.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 No notice without an earlier address
+
+- Type: assumption
+- Phase: phase 18
+- What: A member with no address before gets no notice.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 Meine Daten shows the waiting address
+
+- Type: assumption
+- Phase: phase 18
+- What: Until confirmation, "Meine Daten" shows the waiting address with a hint that a link was sent to it.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 A second address request replaces the waiting one
+
+- Type: assumption
+- Phase: phase 18
+- What: A second request replaces the waiting one; the earlier link stops working.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 The own e-mail address cannot be emptied
+
+- Type: assumption
+- Phase: phase 18
+- What: On "Meine Daten" the e-mail address cannot be emptied, because it is the login name.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 The confirmation link works without login
+
+- Type: assumption
+- Phase: phase 18
+- What: The confirmation link works without login and shows the centred card; expired, used, unknown links or an address taken meanwhile get a message there.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 The confirmation link survives switching self-service off
+
+- Type: assumption
+- Phase: phase 18
+- What: The link keeps working within its 24 hours even if "edit own data" is switched off meanwhile.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 An administrator address change drops a waiting one
+
+- Type: assumption
+- Phase: phase 18
+- What: When the administrator changes a member's address in the member form, a waiting change for that member is dropped.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 A member editing through the member form is logged as author
+
+- Type: assumption
+- Phase: phase 18
+- What: A member holding "Mitglieder bearbeiten" who edits the own record in the normal member form is logged as author; no administrator mail; a new address holds at once.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 Where Meine Daten appears
+
+- Type: assumption
+- Phase: phase 18
+- What: "Meine Daten" appears for a logged-in member while the switch is on in the side menu, the account menu and a dashboard card; the administrator never sees it.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 The self-service switch is off by default and independent
+
+- Type: assumption
+- Phase: phase 18
+- What: The settings card "Eigene Daten bearbeiten" is off by default, independent of "Mitglieder-Anmeldung", without effect while members cannot log in.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 After saving the member stays on Meine Daten
+
+- Type: assumption
+- Phase: phase 18
+- What: After saving, the member stays on "Meine Daten" with a success message; if the address changed, the message says a link was sent.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
+## 2026-12-21 The rank is shown with its fee
+
+- Type: assumption
+- Phase: phase 18
+- What: The rank is shown with its fee kind, interval and amount in the existing formats.
+- Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
+- Cost of change: low
+
 ## 2026-12-21 The role pages test leaves out only the backup right
 
 - Type: decision

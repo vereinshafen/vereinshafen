@@ -18,6 +18,22 @@ member.address_card: Anschrift
 member.membership: Mitgliedschaft
 member.custom: Weitere Angaben
 member.extra: Weitere Angaben
+member.change.title: Änderungen
+member.change.empty: Noch keine Änderungen.
+member.change.at: Zeit
+member.change.who: Von
+member.change.fields: Geändert
+member.change.field.first_name: Vorname
+member.change.field.last_name: Nachname
+member.change.field.nickname: Spitzname
+member.change.field.street: Straße
+member.change.field.postal_code: Postleitzahl
+member.change.field.city: Ort
+member.change.field.country: Land
+member.change.field.email: E-Mail
+member.change.field.status: Status
+member.change.field.rank: Rang
+member.change.field.periods: Mitgliedschaftszeiten
 member.yes: Ja
 member.no: Nein
 
@@ -129,3 +145,29 @@ member.actions: Aktionen
 member.card.headline: '{1} %count% Mitglied|[0,Inf[ %count% Mitglieder'
 member.card.text: '%count% ohne E-Mail-Adresse'
 member.card.link: Zur Mitgliederliste
+
+self_service.switch: Eigene Daten bearbeiten
+self_service.switch_help: Angemeldete Mitglieder sehen unter „Meine Daten“ ihre Angaben und ändern einen Teil davon selbst.
+self_service.save: Speichern
+self_service.entry: Meine Daten
+self_service.title: Meine Daten
+self_service.saved: Deine Angaben wurden gespeichert.
+self_service.membership: Mitgliedschaft
+self_service.name: Name
+self_service.leave_hint: Für Austritt oder Löschung deiner Daten wende dich an den Vorstand.
+self_service.card.text: Ihre Angaben im Verein ansehen und ändern.
+self_service.card.link: Zu Meine Daten
+field.member_editable: Mitglied darf ändern
+field.member_editable_help: Angemeldete Mitglieder können den Wert unter „Meine Daten“ selbst ändern.
+self_service.saved_email: Deine Angaben wurden gespeichert. Die neue E-Mail-Adresse gilt erst, wenn du den Link bestätigst, den wir an %email% geschickt haben.
+self_service.email_pending: 'Wartet auf Bestätigung: %email%. Die bisherige Adresse gilt, bis du den Link in der Mail bestätigst.'
+self_service.email_taken: Diese E-Mail-Adresse hat schon ein anderes Mitglied.
+self_service.confirm.title: Neue E-Mail-Adresse bestätigen
+self_service.confirm.text: Mit dem Knopf wird diese Adresse deine E-Mail-Adresse im Verein.
+self_service.confirm.button: Adresse bestätigen
+self_service.confirm.done: Deine neue E-Mail-Adresse ist bestätigt.
+self_service.confirm.invalid: Dieser Link ist ungültig oder abgelaufen. Trage die Adresse unter „Meine Daten“ noch einmal ein.
+self_service.confirm.taken: Diese E-Mail-Adresse hat inzwischen ein anderes Mitglied. Deine bisherige Adresse bleibt.
+mail.email_confirm: Neue E-Mail-Adresse bestätigen
+mail.email_changed: Hinweis an die alte E-Mail-Adresse
+mail.self_change: Hinweis an den Vorstand über geänderte eigene Daten
