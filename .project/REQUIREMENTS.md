@@ -305,7 +305,7 @@ until a milestone takes it in.
 | MOD-22 | 24 | x |
 | MOD-23 | 24 | x |
 | MOD-24 | 24 | x |
-| MOD-25 | 25 | |
+| MOD-25 | 25 | x |
 | MAIL-01 | 04 | x |
 | MAIL-02 | 04 | x |
 | MAIL-03 | 04 | x |
@@ -406,8 +406,8 @@ until a milestone takes it in.
 | HOST-09 | 20 | x |
 | HOST-13 | 20 | x |
 | HOST-14 | 20 | x |
-| HOST-12 | 25 | |
-| HOST-15 | 25 | |
+| HOST-12 | 25 | x |
+| HOST-15 | 25 | x |
 | OPS-05 | 20 | x |
 | OPS-06 | 20 | x |
 | REL-02 | 11 | |

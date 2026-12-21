@@ -35,20 +35,7 @@
 - [x] 22 Logo, banner and READMEs (REL-06, REL-07, REL-08, UI-06)
 - [x] 23 Homepage in light and dark (REL-10)
 - [x] 24 Module updates without a click (MOD-20, MOD-21, MOD-22, MOD-23, MOD-24)
-- [ ] 25 Module upload and uninstall. Requirements: HOST-12, HOST-15,
-      MOD-25.
-      Depends on: 24.
-      Success criteria:
-      1. The ZIP of the example module's release, uploaded on the module
-         page, appears switched off and can be switched on.
-      2. Uploading a changed version of a running module replaces it, and
-         it runs in the new version without a further step.
-      3. An archive that is no module is refused and changes nothing.
-      4. An uninstalled module has no tables and no folder left and can
-         be uploaded and switched on again, starting empty.
-      Documentation that changes: the operator guide on modules (adding,
-      replacing and removing a module) and the user guide where it names
-      the module page.
+- [x] 25 Module upload and uninstall (HOST-12, HOST-15, MOD-25)
 - [ ] 11 Release and finish. Requirements: REL-02, REL-09, UI-02, UI-04,
       HOST-11.
       Depends on: 10, 06, 17, 18, 20, 21, 22, 23, 24, 25.
