@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The logo is a white anchor under a roof with a chimney in a harbour blue circle
+
+- Type: change
+- Phase: change
+- What: The logo is the drawing in `.project/mockups/logo.svg`: a white anchor under a roof with a small chimney on its right side, in a circle of the primary colour `#0f5e9c`; phase 22 takes it over unchanged, derives banner and word mark ("Vereinshafen", "Klar Schiff im Verein") from it, and may widen or drop the chimney only in the browser tab symbol, where it is too small to read.
+- Why: The user chose draft C of three, asked for "a small chimney on the roof" and confirmed the result with "fits like this".
+- Cost of change: low
+
 ## 2026-12-21 Logo, banner, screenshots and badges come before the first release
 
 - Type: change
