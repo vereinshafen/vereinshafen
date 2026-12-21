@@ -226,6 +226,17 @@ Karte. Eigene Seiten können unter dem Titel eine Zeile ausgeben, indem sie
 den Block `subtitle` des Layouts füllen. Ein Modul kann in seinen eigenen Seiten Slots aufrufen, in die dann
 Erweiterungen anderer Module einfügen.
 
+## Einstellungskarten
+
+Die Seite „Einstellungen“ im Menü System (`/system/settings`) ist der Ort für
+die Schalter von Modulen. Ein Dienst, der `Settings\SettingsContributorInterface`
+implementiert (Tag `vereinshafen.settings`), fügt eine Karte mit eigenem
+Formular hinzu: `key()` benennt sie, `right()` nennt das Recht, das man zum
+Sehen und Speichern braucht, `render()` liefert das HTML der Karte und
+`handle($request)` speichert ihr Formular und gibt `true` zurück, wenn die
+Anfrage es enthielt. Die Seite zeigt nur Karten, deren Recht der Benutzer hat,
+und der Menüeintrag erscheint, sobald mindestens eine Karte erscheint.
+
 ## Formularerweiterungen
 
 Ein Modul kann das Formular eines anderen ändern (ein Feld, eine Aktion,
