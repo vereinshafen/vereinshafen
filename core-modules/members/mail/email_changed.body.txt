@@ -1,0 +1,5 @@
+Hallo {{name}},
+
+die E-Mail-Adresse in deinen Angaben im Verein wurde geändert. Diese Adresse wird nicht mehr verwendet.
+
+Warst das nicht du, wende dich bitte an den Vorstand.

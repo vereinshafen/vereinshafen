@@ -11,4 +11,4 @@ services:
             - '../src/Rank/{Rank,FeeKind,FeeInterval}.php'
             - '../src/Field/{Field,FieldType,FieldValue,CustomValue}.php'
             - '../src/Member/{Member,MemberInput,MemberSaved,MemberDeleted,MemberView,MemberFilter,MemberCounts,MemberChange}.php'
-            - '../src/SelfService/EmailChange.php'
+            - '../src/SelfService/{EmailChange,SelfSaveResult,EmailConfirmation}.php'

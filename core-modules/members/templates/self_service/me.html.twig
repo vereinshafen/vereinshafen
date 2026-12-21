@@ -20,7 +20,7 @@
     <twig:Core:Card title="{{ 'member.person'|trans({}, 'members') }}">
         <div class="row g-3">
         <div class="col-md-6"><twig:Core:FormRow :field="form.nickname" /></div>
-        <div class="col-md-6"><twig:Core:FormRow :field="form.email" /></div>
+        <div class="col-md-6"><twig:Core:FormRow :field="form.email" />{% if pending %}<div class="form-hint text-secondary">{{ 'self_service.email_pending'|trans({'%email%': pending}, 'members') }}</div>{% endif %}</div>
         </div>
     </twig:Core:Card>
     <twig:Core:Card title="{{ 'member.address_card'|trans({}, 'members') }}">
