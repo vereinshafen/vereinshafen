@@ -27,5 +27,7 @@ export default defineConfig({
     // The same installation after e2e/run.sh has replaced the container of the application.
     { name: 'recreated', testMatch: 'recreated.spec.ts' },
     { name: 'mariadb', testMatch: 'mariadb.spec.ts' },
+    // The release archive in the environment without a command line (compose.hosting.yaml).
+    { name: 'hosting', testMatch: 'hosting.spec.ts' },
   ],
 });

@@ -1,0 +1,40 @@
+# Stand-in for a shared host without a command line: the release archive unpacked into the web directory,
+# MariaDB 11.8, no cron service. Used by e2e/run.sh on its own: docker compose -f compose.hosting.yaml up -d
+name: vereinshafen
+
+services:
+  app:
+    build:
+      context: .
+      target: hosting
+    ports:
+      - "8080:8080"
+    volumes:
+      - web:/var/www/html
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost:8080/assets/manifest.json') === false ? 1 : 0);"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_USER: vereinshafen
+      MARIADB_PASSWORD: vereinshafen
+      MARIADB_ROOT_PASSWORD: vereinshafen
+      MARIADB_DATABASE: vereinshafen
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  web:
+  db-data:

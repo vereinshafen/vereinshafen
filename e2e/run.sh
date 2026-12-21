@@ -29,9 +29,11 @@ selected() {
 
 FAILED=0
 
-# start_installation [-f <compose file>]: a fresh installation; sets the Compose call for the steps after it.
+# start_installation <compose files...>: a fresh installation; sets the Compose call for the steps after it.
 start_installation() {
-  base="docker compose -p vereinshafen-e2e -f compose.yaml $* -f e2e/compose.e2e.yaml"
+  files=""
+  for f in "$@"; do files="$files -f $f"; done
+  base="docker compose -p vereinshafen-e2e$files -f e2e/compose.e2e.yaml"
   $base down -v --remove-orphans
   $base up -d --build --wait || not_started
 }
@@ -78,7 +80,7 @@ replace_app_container() {
 MOD_01="postgresql modules.spec.ts MOD_01"
 MOD_10="recreated recreated.spec.ts MOD_10"
 
-if start_installation; then
+if start_installation compose.yaml; then
   if selected "$MOD_01" || selected "$MOD_10"; then
     copy_test_module
   fi
@@ -92,8 +94,14 @@ if start_installation; then
 fi
 remove_installation
 
-if start_installation -f compose.mariadb.yaml; then
+if start_installation compose.yaml compose.mariadb.yaml; then
   run_specs mariadb "$GREP"
+fi
+remove_installation
+
+# The environment without a command line: HOST_10 relies on the installation of HOST_01.
+if start_installation compose.hosting.yaml; then
+  run_specs hosting "$GREP"
 fi
 remove_installation
 
