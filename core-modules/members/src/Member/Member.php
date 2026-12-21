@@ -16,6 +16,7 @@ use Vereinshafen\Members\Status\Status;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'members__member')]
+#[ORM\UniqueConstraint(name: 'uniq_members__member_email_key', columns: ['email_key'])]
 #[ORM\Index(name: 'idx_members__member_status', columns: ['status_id'])]
 #[ORM\Index(name: 'idx_members__member_rank', columns: ['rank_id'])]
 final class Member
@@ -48,6 +49,9 @@ final class Member
 
     #[ORM\Column(name: 'email', length: 190, nullable: true)]
     private ?string $email;
+
+    #[ORM\Column(name: 'email_key', length: 190, nullable: true)]
+    private ?string $emailKey = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(name: 'status_id', nullable: true)]
@@ -82,6 +86,7 @@ final class Member
         $this->city = $input->city;
         $this->country = $input->country;
         $this->email = $input->email;
+        $this->emailKey = self::keyOfEmail($input->email);
         $this->status = $input->status;
         $this->rank = $input->rank;
         $this->replacePeriods($input->periods);
@@ -156,6 +161,14 @@ final class Member
     public static function today(): DateTimeImmutable
     {
         return new DateTimeImmutable('today', new DateTimeZone('Europe/Berlin'));
+    }
+
+    /** Trimmed and in lower case; null when empty. */
+    public static function keyOfEmail(?string $email): ?string
+    {
+        $key = mb_strtolower(trim((string) $email));
+
+        return $key === '' ? null : $key;
     }
 
     private static function keyOf(Field $field): int
