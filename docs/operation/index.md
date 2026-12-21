@@ -150,6 +150,12 @@ Adresse kennt, kann die Arbeit anstoßen; gib sie nicht weiter. Sie ändert sich
 nur, wenn sich `APP_SECRET` ändert (siehe [Sicherung](./backup#nach-der-wiederherstellung)).
 Mit der Kommandozeile bleibt [`vereinshafen:cron`](./commands#vereinshafen-cron) der Weg.
 
+### Module hochladen und deinstallieren
+
+Auch Module brauchen keine Kommandozeile: Unter „System > Module“ lädst du
+ein ZIP-Archiv hoch und deinstallierst ein ausgeschaltetes Modul mit seinen
+Daten (siehe [Module](./modules#ein-modul-hochladen)).
+
 ### Sicherung, Wiederherstellung und Notfälle
 
 Sicherungen im Browser beschreibt die Seite [Sicherung](./backup). Wenn nichts
@@ -160,6 +166,6 @@ Passwort der Administration: siehe [Notfälle](./emergency).
 
 - [Einstellungen](./settings): die Umgebungsvariablen
 - [Befehle](./commands): `vereinshafen:update`, `vereinshafen:cron`, Sicherung und die Modulbefehle
-- [Module](./modules): Module hinzufügen, schalten, ersetzen; abgesicherter Modus
+- [Module](./modules): Module hinzufügen, hochladen, schalten, ersetzen, deinstallieren; abgesicherter Modus
 - [Sicherung](./backup): sichern und wiederherstellen
 - [Notfälle](./emergency): Dateien für den Notfall, verlorenes Passwort

@@ -216,7 +216,15 @@ Daten. „Mitglieder“ und „Serienmail“ gehören zur Anwendung, sind immer
 eingeschaltet und stehen nicht in der Liste.
 
 Ein neues Modul legt die Person an, die die Installation betreibt (siehe das
-Betriebshandbuch); es steht danach ausgeschaltet in der Liste. Ist ein
+Betriebshandbuch). Mit dem Recht „Module und Schalter verwalten“ lädst du es
+auch selbst hoch: Auf der Seite „Module“ wählst du unter „Modul hochladen“ ein
+ZIP-Archiv und klickst „Hochladen“; die Karte nennt die größte erlaubte
+Datei. Ist das Archiv kein brauchbares Modul, steht der Grund dort, und nichts
+ändert sich. Das Modul steht danach ausgeschaltet in der Liste.
+Neben einem ausgeschalteten, fehlerhaften oder fehlenden Modul steht
+„Deinstallieren“. Die Seite dazu zeigt, was gelöscht wird (Tabellen, Rechte,
+Mailvorlagen, Einstellungen, Dateien); erst ein weiterer Klick auf
+„Deinstallieren“ löscht es, und das lässt sich nicht rückgängig machen. Ist ein
 Modul „Fehlerhaft“, steht der Grund in der Zeile; das Modul bleibt aus und
 alles andere läuft weiter. Die Meldung ist technisch und englisch; gib sie
 der Person weiter, die die Installation betreibt. Ersetzt die Person, die die Installation betreibt, ein
