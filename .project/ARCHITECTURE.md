@@ -309,10 +309,11 @@ where no command line exists.
     is off (MOD-03), then runs a trial start of the application with the
     new set in a separate process and after it the schema step; when one
     fails, the module is marked faulty with the message and stays off
-    (MOD-05). From phase 24 on a held module is not part of the set a trial start
-    checks, so the changed folder of another module cannot make it fail;
-    until then `enable` refuses in that case with a
-    `ModuleDependencyException` (`takeOverFirst`), which phase 24 removes.
+    (MOD-05). A held or queued module is not part of the set a trial start
+    checks, so the changed folder of another module cannot make it fail.
+    `all()` shows a module in the take-over queue with the condition
+    `TakingOver` ("Wird übernommen"); opening the module page
+    (`ModuleIntake::look()`) starts the take-over of changed folders.
     The trial builds the container and routes, checks the mappings and
     the syntax of the module's templates, and refuses mail templates with
     a foreign key, a missing file or an undeclared placeholder; an error that only shows when a
