@@ -1,0 +1,16 @@
+{% extends 'layout_card.html.twig' %}
+{% block title %}{{ 'reset.title'|trans({}, 'login') }}{% endblock %}
+{% block content %}
+<h1 class="h2 text-center mb-4">{{ 'reset.title'|trans({}, 'login') }}</h1>
+{% if sent %}
+<twig:Core:Alert type="success">{{ 'reset.sent'|trans({}, 'login') }}</twig:Core:Alert>
+{% else %}
+<p>{{ 'reset.intro'|trans({}, 'login') }}</p>
+{% endif %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:FormRow :field="form.email" />
+    {{ form_rest(form) }}
+    <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'reset.submit'|trans({}, 'login') }}</twig:Core:Button></div>
+{{ form_end(form, {render_rest: false}) }}
+<p class="text-center mt-3"><a href="{{ path('core_login') }}">{{ 'invitation.to_login'|trans({}, 'login') }}</a></p>
+{% endblock %}

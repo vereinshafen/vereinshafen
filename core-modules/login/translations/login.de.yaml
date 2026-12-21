@@ -23,5 +23,12 @@ invitation:
     done: Dein Passwort ist gesetzt. Du kannst dich jetzt anmelden.
     invalid: Dieser Link ist ungültig oder abgelaufen.
     to_login: Zur Anmeldung
+reset:
+    title: Passwort vergessen
+    intro: Gib deine E-Mail-Adresse ein. Wenn du dich anmelden darfst, schicken wir dir einen Link für ein neues Passwort.
+    email: E-Mail-Adresse
+    submit: Link senden
+    sent: Wenn du dich anmelden darfst, ist ein Link zu dir unterwegs. Er gilt eine Stunde.
 mail:
     invitation: Einladung zur Anmeldung
+    reset: Neues Passwort
