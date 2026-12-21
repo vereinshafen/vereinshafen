@@ -1,0 +1,3 @@
+login:
+    resource: ../src/
+    type: attribute
