@@ -161,6 +161,47 @@ Die Texte der beiden Mails stehen unter „Mail-Vorlagen“ als „Einladung zur
 Anmeldung“ und „Neues Passwort“ und lassen sich anpassen; Platzhalter sind
 `{{name}}`, `{{link}}` und `{{valid_until}}`.
 
+## Meine Daten
+
+Mit dem Schalter „Eigene Daten bearbeiten“ erlaubst du angemeldeten
+Mitgliedern, einen Teil ihrer Angaben selbst zu pflegen. Du findest ihn unter
+„System > Einstellungen“ neben „Mitglieder-Anmeldung“; ihn bedienen die
+Administration und Mitglieder mit dem Recht „Module und Schalter verwalten“.
+Solange er aus ist, gibt es die Seite nicht. Das Mitglied muss sich anmelden
+können (siehe [Anmeldung der Mitglieder](#anmeldung-der-mitglieder)).
+
+Ein angemeldetes Mitglied öffnet „Meine Daten“ im Seitenmenü, im Kontomenü
+oder über die Karte auf der Übersicht („Zu Meine Daten“). Die Seite zeigt
+oben nur zum Lesen Name, Status, Rang mit Beitrag und die
+Mitgliedschaftszeiten, dazu den Hinweis, sich für Austritt oder Löschung an
+den Vorstand zu wenden. Darunter stehen die Angaben, die das Mitglied selbst
+ändert: Spitzname, E-Mail-Adresse, Anschrift mit Land und alle eigenen Felder,
+bei denen du „Mitglied darf ändern“ angehakt hast (das Feld legst du an wie
+unter [Status, Ränge und eigene Felder](#status-ränge-und-eigene-felder)
+beschrieben). Alles andere kann nur der Vorstand ändern. „Speichern“ übernimmt
+die Angaben sofort; die E-Mail-Adresse ist Pflicht.
+
+**Neue E-Mail-Adresse.** Trägt das Mitglied eine andere Adresse ein, gilt sie
+noch nicht. Das Mitglied bekommt an die neue Adresse eine Mail mit einem Link,
+der 24 Stunden gilt und sich einmal verwenden lässt. Auf der Seite klickt es
+„Adresse bestätigen“; erst dann ist die neue Adresse seine Adresse, auch für
+die Anmeldung. Bis dahin gilt die alte, und „Meine Daten“ zeigt die wartende
+Adresse mit einem Hinweis. Ein neuer Eintrag ersetzt die wartende Adresse. Hat
+schon ein anderes Mitglied die Adresse, speichert Vereinshafen nichts und
+meldet es. Ändert der Vorstand die Adresse im Mitgliederformular, entfällt die
+wartende. Nach der Bestätigung geht eine Mail an die alte Adresse.
+
+**Mail an die Administration.** Ändert ein Mitglied etwas, bekommt die
+Administration eine Mail an die bei der Einrichtung eingetragene Adresse. Sie
+nennt das Mitglied und die Namen der geänderten Angaben, nie die Werte, und
+verlinkt die Seite des Mitglieds. Bei einer neuen E-Mail-Adresse geht sie erst
+nach der Bestätigung. Die Mails brauchen einen eingerichteten Mail-Server;
+ihre Texte stehen unter „Mail-Vorlagen“ als „Neue E-Mail-Adresse bestätigen“,
+„Hinweis an die alte E-Mail-Adresse“ und „Hinweis an den Vorstand über
+geänderte eigene Daten“. Platzhalter sind `{{name}}`, `{{link}}` und
+`{{valid_until}}` (Bestätigung), `{{name}}` (alte Adresse) sowie `{{name}}`,
+`{{fields}}` und `{{link}}` (Hinweis).
+
 ## Module
 
 Unter „System“ findest du „Module“ (für die Administration und für Mitglieder mit dem Recht „Module und Schalter verwalten“). Ein Modul
@@ -267,7 +308,8 @@ lassen sich auch ohne anlegen.
   Mitgliederliste anzeigen“ ist vorgewählt; höchstens 20 Felder können in der
   Liste stehen. Zahlen nehmen ein Komma, bis zu 15 Stellen davor und 6 danach.
   Ein nicht angehaktes Ja/Nein-Feld bedeutet „Nein“, auch bei Mitgliedern, die
-  vor dem Feld angelegt wurden.
+  vor dem Feld angelegt wurden. „Mitglied darf ändern“ erlaubt dem Mitglied,
+  den Wert selbst unter [Meine Daten](#meine-daten) zu ändern.
 
 Namen müssen innerhalb ihrer Art eindeutig sein, ohne Beachtung der Groß- und
 Kleinschreibung. Ein Status oder Rang, den noch Mitglieder tragen, lässt sich
@@ -306,6 +348,17 @@ Ausgetretene bleiben außen vor: Meldung, Marke und die Auswahl
 und Marken verschwinden, wenn bei den anderen nichts mehr fehlt oder das Feld
 nicht mehr Pflicht ist; die Auswahl bleibt, solange es ein solches Pflichtfeld
 gibt.
+
+### Änderungen
+
+Die Einzelseite eines Mitglieds hat die Karte „Änderungen“, neueste zuerst.
+Jede Zeile nennt Zeit, wer geändert hat und welche Angaben („Geändert“),
+etwa „Straße, Ort“. Das Mitglied selbst steht als sein Name, wenn es seine
+Daten unter „Meine Daten“ geändert hat. Angelegt zählt als Änderung aller
+ausgefüllten Angaben. Das Protokoll hält nur die Namen der Angaben fest,
+nie die Werte. Es gilt für jede Änderung, auch die des Vorstands, und wer die
+Seite sehen darf, sieht es. Ändert sich nichts, entsteht keine Zeile. Wird das
+Mitglied gelöscht, verschwindet sein Protokoll mit.
 
 ### Exportieren
 
