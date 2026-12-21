@@ -27,14 +27,7 @@
 - [x] 10 Income surplus statement (EUR-01, EUR-02, EUR-03, EUR-04, EUR-05, EUR-06, EUR-07, EUR-08)
 - [x] F3 Feedback fixes (FIN-18)
 - [x] 16 Member login (IAM-01, IAM-03, IAM-04, IAM-05, IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, IAM-14, MEM-15, ROLE-06)
-- [ ] 17 Administration through roles. Requirements: ROLE-07, ROLE-08.
-      Depends on: 16.
-      Success criteria:
-      1. A member of the board with the fitting roles maintains roles and
-         areas, the mail settings, the modules and the two switches.
-      2. A holder of a granting role limited to one event grants only the
-         roles selected there, and only for that event.
-      3. The administrator still reaches everything.
+- [x] 17 Administration through roles (ROLE-07, ROLE-08)
 - [ ] 18 Self-service. Requirements: SELF-01, SELF-02, SELF-03, SELF-04,
       MEM-16. Depends on: 16.
       Success criteria:

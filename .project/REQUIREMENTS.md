@@ -363,8 +363,8 @@ until a milestone takes it in.
 | IAM-14 | 16 | x |
 | MEM-15 | 16 | x |
 | ROLE-06 | 16 | x |
-| ROLE-07 | 17 | |
-| ROLE-08 | 17 | |
+| ROLE-07 | 17 | x |
+| ROLE-08 | 17 | x |
 | SELF-01 | 18 | |
 | SELF-02 | 18 | |
 | SELF-03 | 18 | |
