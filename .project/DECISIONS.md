@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 A module being taken over cannot be switched
+
+- Type: decision
+- Phase: phase 24
+- What: The module page shows no active switch for a module in the take-over queue, and `ModuleManager::enable()`/`disable()` change nothing for it (the page shows the existing "switching failed" message).
+- Why: A switch-on would run its trial and migrations alongside the running take-over.
+- Cost of change: low
+
 ## 2026-12-21 The Compose services run with an init process
 
 - Type: decision
