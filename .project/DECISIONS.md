@@ -31,6 +31,46 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 Each settings card recognises its own form
+
+- Type: decision
+- Phase: phase 16
+- What: A POST to `/system/settings` goes to each granted card's `handle()` in turn; the first that returns true saves and redirects with "Die Einstellungen sind gespeichert.".
+- Why: A card key with a dot cannot serve as a form name in PHP.
+- Cost of change: low
+
+## 2026-12-21 Login tables have no foreign key to members
+
+- Type: decision
+- Phase: phase 16
+- What: `login__account` and `login__token` refer to a member by id without a foreign key; the login module deletes their rows when a member is deleted.
+- Why: Modules keep their tables independent and react to `MemberDeleted`, as the other modules do.
+- Cost of change: low
+
+## 2026-12-21 RoleService keeps grant and revoke
+
+- Type: decision
+- Phase: phase 16
+- What: `RoleService::grant/revoke` stay next to `RoleGranting`, which checks the actor and the area; test fixtures keep using them.
+- Why: They have no product callers to move, and the fixtures grant without an actor.
+- Cost of change: low
+
+## 2026-12-21 Old duplicate e-mail addresses get no address key
+
+- Type: decision
+- Phase: phase 16
+- What: The migration of MEM-15 fills `email_key` in member order and leaves it empty for a later member whose address is already taken.
+- Why: An installation with old duplicates must not fail to update; the address itself is kept.
+- Cost of change: low
+
+## 2026-12-21 Password hash upgrades go to the owning account provider
+
+- Type: decision
+- Phase: phase 16
+- What: `PrincipalUserProvider` passes a hash upgrade to the account provider of the key when that provider implements Symfony's `PasswordUpgraderInterface`.
+- Why: Keeps `AccountProviderInterface` at its two documented methods.
+- Cost of change: low
+
 ## 2026-12-21 The login module's plans of phase 16 run one after another
 
 - Type: decision

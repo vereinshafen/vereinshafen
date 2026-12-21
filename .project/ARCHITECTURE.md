@@ -297,7 +297,10 @@ where no command line exists.
     priority, the administrator's first, so a login name that is the
     administrator's user name or e-mail address always leads to the
     administrator (IAM-07); on every request it loads the principal
-    again with `loadByKey`, and null ends the session (IAM-06). Every
+    again with `loadByKey`, and null ends the session (IAM-06). Account
+    providers are tagged `vereinshafen.account_provider`; a provider that
+    also implements Symfony's `PasswordUpgraderInterface` gets the hash
+    upgrades of its accounts. Every
     principal is a Symfony user whose identifier is `key()` and that
     carries its password hash; the login form checks the password
     through the configured hasher and refuses an account without one,
@@ -654,8 +657,9 @@ where no command line exists.
   - System settings page `/system/settings`, created in phase 16: the
     place for the switches of modules. A tagged service implementing
     `SettingsContributorInterface` (`key(): string`, `right(): string`,
-    `render(): string`, `handle(Request): bool`) adds a card with its own
-    form; a card shows and saves only for a principal that holds its
+    `render(): string`, `handle(Request): bool`, tag `vereinshafen.settings`)
+    adds a card with its own form; a POST is offered to each granted card
+    until one returns true; a card shows and saves only for a principal that holds its
     right, and the menu entry shows when at least one card does. The
     switches `login.member_login` and `members.self_service` are such
     cards with the right `core.modules.manage`. A module with a
