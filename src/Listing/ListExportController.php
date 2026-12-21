@@ -38,6 +38,7 @@ final class ListExportController extends AbstractController
         $path = $this->exporter->export($list, $request->query->getString('q'), $request->query->getString('sort'), $filters);
 
         $file = sprintf('%s-%s.xlsx', $this->translator->trans($definition->exportKey, [], $definition->domain), (new DateTimeImmutable('now', new DateTimeZone('Europe/Berlin')))->format('Y-m-d'));
+
         return FileResponse::attachment($path, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $file, 'export.xlsx', true);
     }
 }

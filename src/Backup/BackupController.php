@@ -88,6 +88,7 @@ final class BackupController extends AbstractController
         if (!in_array($name, $this->folder->archives(), true)) {
             throw $this->createNotFoundException();
         }
+
         return FileResponse::attachment($this->folder->path() . '/' . $name, 'application/gzip', $name, 'backup.tar.gz');
     }
 

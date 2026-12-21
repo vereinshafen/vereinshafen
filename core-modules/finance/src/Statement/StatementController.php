@@ -84,6 +84,7 @@ final class StatementController extends AbstractController
         }
         $path = $this->table->write($this->calculator->compute($input['query']), $this->areaNames($input['chosen']));
         $name = sprintf('Einnahmen-Überschuss-Rechnung-%s-%s.xlsx', $input['query']->from->format('Y-m-d'), $input['query']->to->format('Y-m-d'));
+
         return FileResponse::attachment($path, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $name, 'statement.xlsx', true);
     }
 
