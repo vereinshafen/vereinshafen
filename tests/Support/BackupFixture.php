@@ -36,6 +36,27 @@ abstract class BackupFixture extends FinanceTestCase
 
     private const int TAR_SECONDS = 30;
 
+    /** Whether public/assets existed before the test; a restore compiles the assets into it (its step "assets"). */
+    private bool $assetsBefore = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->assetsBefore = is_dir(self::publicAssets());
+    }
+
+    /** Removes the assets a restore of the test compiled, so no later test sees a compiled asset map of other modules. */
+    protected function tearDown(): void
+    {
+        try {
+            parent::tearDown();
+        } finally {
+            if (!$this->assetsBefore) {
+                (new Filesystem())->remove(self::publicAssets());
+            }
+        }
+    }
+
     protected static function modules(): array
     {
         return ['members', 'finance', 'mass_mail'];
@@ -260,5 +281,10 @@ abstract class BackupFixture extends FinanceTestCase
         Assert::assertTrue($process->isSuccessful(), 'tar cannot read the archive: ' . $process->getErrorOutput());
 
         return $process->getOutput();
+    }
+
+    private static function publicAssets(): string
+    {
+        return dirname(__DIR__, 2) . '/public/assets';
     }
 }
