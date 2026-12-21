@@ -19,6 +19,7 @@ use Vereinshafen\Core\Module\CoreModules;
 use Vereinshafen\Core\Module\FolderModuleSource;
 use Vereinshafen\Core\Module\InstalledModule;
 use Vereinshafen\Core\Module\ModuleAutoloader;
+use Vereinshafen\Core\Module\ModuleHold;
 use Vereinshafen\Core\Module\ModuleRoutingPass;
 use Vereinshafen\Core\Module\ModuleSet;
 use Vereinshafen\Core\Module\ModuleSourceInterface;
@@ -38,6 +39,9 @@ class Kernel extends BaseKernel
     private ?ModuleState $effective = null;
     private ?ModuleSet $modules = null;
     private ?ModuleSourceInterface $source = null;
+
+    /** @var list<string> */
+    private array $held = [];
 
     /**
      * @param ModuleState|null $candidate      replaces modules.json (the trial of a module set) and wins over safe mode
@@ -88,7 +92,18 @@ class Kernel extends BaseKernel
         if ($this->withoutModules || ($this->candidate === null && $this->isSafeMode())) {
             return;
         }
+        $heldPackages = [];
+        foreach ($this->candidate !== null ? [] : $state->modules as $entry) {
+            $package = $packages[$entry->package] ?? null;
+            if ($entry->enabled && $entry->faulty === null && !$entry->missing && $package?->delivered !== true && ModuleHold::reason($entry, $package, $this->dataDir()) !== null) {
+                $this->held[] = $entry->id;
+                $heldPackages[] = $entry->package;
+            }
+        }
         foreach ($running as $module) {
+            if (in_array($module->package, $heldPackages, true)) {
+                continue;
+            }
             if ($module->delivered || ($missing[$module->package] ?? false)) {
                 continue;
             }
@@ -103,6 +118,12 @@ class Kernel extends BaseKernel
                 error_log($message);
             }
         }
+    }
+
+    /** @return list<string> the ids of the modules held in this request (decided once, in the constructor) */
+    public function heldModules(): array
+    {
+        return $this->held;
     }
 
     public function boot(): void
@@ -302,7 +323,7 @@ class Kernel extends BaseKernel
         }
 
         foreach ($state->modules as $entry) {
-            if ($entry->enabled && $entry->faulty === null && !$entry->missing && (!$entry->livesIn($packages[$entry->package] ?? null) || !class_exists($entry->bundle))) {
+            if ($entry->enabled && $entry->faulty === null && !$entry->missing && (in_array($entry->id, $this->held, true) || !$entry->livesIn($packages[$entry->package] ?? null) || !class_exists($entry->bundle))) {
                 $state = $state->with($entry->asMissing(true));
             }
         }
