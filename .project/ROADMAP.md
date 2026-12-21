@@ -45,6 +45,8 @@
          module page says how many files are missing.
       3. A take-over that fails leaves the module switched off and faulty,
          and the administrator has a mail about it.
+      4. The example repository has a release 1.0.1 whose archive holds
+         `vereinshafen-files.json`, and the module reports 1.0.1.
       Documentation that changes: the operator guide on modules (replacing
       a module, the module page) and the developer guide on the module
       format and the module repository.

@@ -169,8 +169,8 @@ where no command line exists.
     `ModuleSourceInterface` take the `ModuleState` for this; `brokenCore()` names the folders of
     `core-modules/` without a usable `composer.json` with the reason (they
     are in `unused()` as well). An enabled
-    entry whose package lies only in another folder counts as missing and
-    waits to be taken over. Composer
+    entry whose package lies only in another folder counts as missing; the
+    module is held and taken over by itself by the rules below. Composer
     is never run for a module: the kernel registers the `autoload.psr-4`
     entries of every registered module's `composer.json` in its
     constructor on every start, as an appended autoloader of its own,
@@ -210,23 +210,49 @@ where no command line exists.
       container is used. When they differ, or the folder or manifest
       class is missing or cannot be parsed, the module is held: its
       bundle is not loaded from that request on, and the kernel never
-      crashes over it.
-    - A held module is taken over by the first request after its folder
-      is complete, whoever makes it, under the lock of `modules.json`;
-      meanwhile every request gets the notice of a running update
-      (HOST-04's page without the login). Without `proc_open` the steps
-      run the way "Core: operation without a command line" gives.
+      crashes over it. It is also held when `version` in its
+      `composer.json` differs from the version part of the stored
+      reference, so a copy whose manifest file arrives late is noticed
+      with the first file that matters. Held is the in-memory state
+      "missing" the kernel already has (same cache directory as a
+      missing folder). The kernel decides it once per request, in its
+      constructor before the module's libraries are registered and
+      before its bundle class is looked up, and loads and asks the
+      manifest inside a catch of `Throwable` (E121). A manifest class
+      implements `ModuleInterface` only and uses no parent class or
+      trait of its module, because a compile error between old and new
+      files cannot be caught; the developer guide says so. One helper
+      gives the kernel and the module page the same answer.
+    - A held module is taken over once its folder is complete. The
+      request that finds it complete writes a run file in
+      `<data dir>/run/` under the lock of `modules.json` (only one
+      request wins). While the file is there the front door, before the
+      kernel, answers every request with a notice that the installation
+      is being updated, without a login form, which reloads itself; each
+      such request, and `/cron/{token}`, advances the run by one step
+      (full check of the file list, start check, schema step, assets,
+      saving the state), one kernel per request, guarded by the lease
+      of the step run as in the update of the application. The same way
+      is used with and without `proc_open`. The first step invalidates
+      the OPcache entries of the folder's PHP files.
     - Complete: the optional file `vereinshafen-files.json` in the
       module's root, `{"algorithm": "sha256", "files": {"<relative
       path>": "<hex digest>"}}`, lists every file of the module except
       itself; the folder is complete when every listed file is there
       with its digest. Files the list does not name are ignored. A
-      module without the file is complete at once. The module page shows
+      module without the file is complete at once. Only a held module
+      is ever checked: first that every listed file exists, then, by
+      one request at a time and only after the folder's fingerprint
+      changed, the digests; the result (missing files, fingerprint) is
+      kept in `<data dir>/run/` and read by the other requests and the
+      module page. A release must not give all its files one fixed
+      modification time (OPcache compares times). The module page shows
       a held, incomplete module as still being copied with the number of
       missing files.
     - A failed step switches the module off and marks it faulty with the
       message (as MOD-05), and one mail goes to
-      `AdministratorContact::address()` through the mail queue.
+      `AdministratorContact::address()` through the mail queue, queued
+      by the last step with the module already off.
     - A change that keeps the version (also a folder that returned or
       moved) is noticed by the fingerprint only, on the module page and
       in `vereinshafen:update`, and taken over there by the same rules.
@@ -257,9 +283,10 @@ where no command line exists.
     is off (MOD-03), then runs a trial start of the application with the
     new set in a separate process and after it the schema step; when one
     fails, the module is marked faulty with the message and stays off
-    (MOD-05). A held module is not part of the set a trial start checks, so
-    the changed folder of another module cannot make it fail; phase 24
-    removes `takeOverFirst` with the waiting state.
+    (MOD-05). From phase 24 on a held module is not part of the set a trial start
+    checks, so the changed folder of another module cannot make it fail;
+    until then `enable` refuses in that case with a
+    `ModuleDependencyException` (`takeOverFirst`), which phase 24 removes.
     The trial builds the container and routes, checks the mappings and
     the syntax of the module's templates, and refuses mail templates with
     a foreign key, a missing file or an undeclared placeholder; an error that only shows when a

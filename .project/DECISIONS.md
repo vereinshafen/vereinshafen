@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The take-over of a module runs as a step run of its own that any request advances
+
+- Type: decision
+- Phase: feedback
+- What: A run file in the data directory makes the front door show a notice without login to everybody; every request and the cron address advance the take-over by one step; a module is also held when the version in its `composer.json` differs from the stored one; digests are checked only for a held module; a manifest class must be self-contained (E121).
+- Why: The existing update page asks for the administrator's login and the lock of `modules.json` lasts one request, so the user's decision of Q20 could not run from an anonymous request as first written; the version in `composer.json` closes the time until the manifest file of a copy arrives.
+- Cost of change: medium
+
 ## 2026-12-21 Q20: a replaced module folder is taken over by itself
 
 - Type: change

@@ -2826,3 +2826,22 @@ Observed:
 
 Consequence:
 - Generate images with `docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble node <script>`, `deviceScaleFactor: 1`, `font-family: "Liberation Sans", sans-serif`.
+
+## E121 Taking a replaced module folder over without a click
+
+- Result: confirmed, with conditions
+- Checked on: 2026-12-21
+- Status: valid
+- By: reading `src/Kernel.php`, `src/Module/*`, `src/Install/{FrontDoor,UpdatePage,UpdateRun}.php`; two experiments on PHP 8.5.14 in the tools image (an autoloader with `require_once` and `class_exists()` inside a catch of `Throwable`; timing `stat()` and `hash_file('sha256')` over folders).
+
+Observed:
+- `Kernel::effectiveState()` runs before the compiled container on every request and already marks an entry missing in memory; a held module fits that state and its cache directory. The manifest of every running module is instantiated on every request anyway.
+- A truncated class file throws a catchable `ParseError`; a zero-byte file gives `class_exists() === false`; after a `ParseError` `require_once` counts the file as loaded for the rest of the request. "Cannot redeclare class" and an incompatible method declaration are fatal and cannot be caught. Today nothing in the kernel catches a broken manifest or bundle file.
+- OPcache in the product image: `validate_timestamps=On`, `revalidate_freq=2`; a file with an unchanged modification time is not seen as changed; `opcache_invalidate($file, true)` works at once (E23).
+- The update notice comes from the front door only when the installed version differs; the update page shows a login form to visitors; the lock of `modules.json` lasts one request.
+- Existence check / full SHA-256: 104 files 0.4 ms / 1.2 ms; 1338 files 7.7 ms / 501 ms; 6023 files (43 MB) 30 ms / 2120 ms.
+
+Consequence:
+- Decide "held" once per request in the kernel's constructor, before the module's libraries and bundle class are touched, inside a catch of `Throwable`; also compare `version` of `composer.json` with the stored reference. Manifest classes stay self-contained.
+- Run the take-over as a step run of its own with a run file the front door checks, one kernel per step, advanced by any request and by cron; invalidate OPcache for the folder first.
+- Check digests only for a held module, one request at a time, only after the fingerprint changed; keep the result in a file.
