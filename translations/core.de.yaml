@@ -202,6 +202,14 @@ module:
     switch_failed: '%name% konnte nicht eingeschaltet werden.'
     switch_off_failed: '%name% konnte nicht ausgeschaltet werden.'
     empty: Es sind keine Module vorhanden.
+    takeover_mail:
+        subject: Das Modul %name% (Version %version%) konnte nicht übernommen werden
+        body: |
+            Das Modul %name% (Version %version%) konnte nicht übernommen werden und läuft nicht. Alles andere läuft weiter.
+
+            Meldung: %message%
+
+            Die Meldung steht auch auf der Modulseite. Wird der Ordner des Moduls geändert, versucht die Anwendung es von selbst noch einmal.
 confirm:
     cancel: Abbrechen
 mail:
