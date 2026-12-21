@@ -161,8 +161,9 @@ final class MailingDeletionTest extends MassMailTestCase
     private static function storeEnded(string $subject, MailingState $end): Mailing
     {
         $mailing = self::storeMailing($subject);
-        self::setMail(self::storeRecipient($mailing, self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org')), MailState::Sent);
-        $second = self::storeRecipient($mailing, self::storeAddressee('Bert', 'Brandt', 'bert@example.org'));
+        $key = str_replace(' ', '-', $subject);
+        self::setMail(self::storeRecipient($mailing, self::storeAddressee('Anna', 'Ankerberg', 'anna-' . $key . '@example.org')), MailState::Sent);
+        $second = self::storeRecipient($mailing, self::storeAddressee('Bert', 'Brandt', 'bert-' . $key . '@example.org'));
         if ($end === MailingState::Done) {
             self::setMail($second, MailState::Failed);
         }
