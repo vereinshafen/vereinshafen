@@ -81,21 +81,22 @@ final class ModuleManager
             }
 
             $candidate = $state->with($entry->switched(true));
+            $trial = $this->leftOut($candidate, $id);
             $assets = $this->kernel->getEnvironment() === 'prod' && is_dir($installed->path . '/assets');
             try {
-                $this->process->check($candidate);
+                $this->process->check($trial);
                 try {
-                    $this->process->migrate($candidate, $id);
+                    $this->process->migrate($trial, $id);
                 } catch (ModuleCheckFailedException $e) {
-                    $this->cache->discard($this->kernel->cacheDirFor($candidate));
+                    $this->cache->discard($this->kernel->cacheDirFor($trial));
 
                     throw $e;
                 }
                 if ($assets) {
                     try {
-                        $this->process->compileAssets($candidate);
+                        $this->process->compileAssets($trial);
                     } catch (ModuleCheckFailedException $e) {
-                        $this->cache->discard($this->kernel->cacheDirFor($candidate));
+                        $this->cache->discard($this->kernel->cacheDirFor($trial));
 
                         throw $e;
                     }
@@ -126,9 +127,10 @@ final class ModuleManager
             }
 
             $candidate = $state->with($entry->switched(false));
-            if (!is_dir($this->kernel->cacheDirFor($candidate))) {
+            $trial = $this->leftOut($candidate, $id);
+            if (!is_dir($this->kernel->cacheDirFor($trial))) {
                 try {
-                    $this->process->check($candidate);
+                    $this->process->check($trial);
                 } catch (ModuleCheckFailedException) {
                 }
             }
@@ -137,6 +139,18 @@ final class ModuleManager
         });
 
         return $this->statusOf($id);
+    }
+
+    /** The set a trial runs with: modules that are queued or held are off in it, they run no code of a changed folder. */
+    private function leftOut(ModuleState $state, string $id): ModuleState
+    {
+        foreach ([...ModuleHold::queued($this->kernel->dataDir()), ...$this->kernel->heldModules()] as $other) {
+            if ($other !== $id && isset($state->modules[$other])) {
+                $state = $state->with($state->modules[$other]->switched(false));
+            }
+        }
+
+        return $state;
     }
 
     /**
@@ -262,10 +276,10 @@ final class ModuleManager
         [$name, $description] = $this->texts->of($entry, ($packages[$entry->package] ?? null)?->path);
         $requires = $entry->requires;
 
-        if ($entry->missing || !$entry->livesIn($packages[$entry->package] ?? null)) {
-            $condition = ModuleCondition::Missing;
-        } elseif ($queued) {
+        if ($queued) {
             $condition = ModuleCondition::TakingOver;
+        } elseif ($entry->missing || !$entry->livesIn($packages[$entry->package] ?? null)) {
+            $condition = ModuleCondition::Missing;
         } elseif ($entry->faulty !== null) {
             $condition = ModuleCondition::Faulty;
         } elseif ($entry->enabled) {
