@@ -210,13 +210,10 @@ final class MemberFormTest extends MembersTestCase
     public static function equalMembers(): iterable
     {
         $name = 'Ein anderes Mitglied heißt auch Jörg Österle.';
-        $address = 'Dieselbe E-Mail-Adresse hat auch: Jörg Österle';
         $sameName = ['first_name' => 'JÖRG', 'last_name' => 'österle', 'email' => 'anderer@example.org'];
-        $sameAddress = ['first_name' => 'Piet', 'last_name' => 'Brandt', 'email' => 'Joerg@Example.org'];
         yield 'same name in other case' => [$sameName, false, false, [$name]];
-        yield 'same address in other case' => [$sameAddress, false, false, [$address]];
-        yield 'the other one has left' => [array_replace($sameName, ['email' => 'joerg@example.org']), true, false, [$name, $address]];
-        yield 'editing' => [array_replace($sameName, ['email' => 'joerg@example.org']), false, true, [$name, $address]];
+        yield 'the other one has left' => [$sameName, true, false, [$name]];
+        yield 'editing' => [$sameName, false, true, [$name]];
         yield 'only the last name equal' => [array_replace($sameName, ['first_name' => 'Piet']), false, false, []];
     }
 

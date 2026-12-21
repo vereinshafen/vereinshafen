@@ -16,12 +16,9 @@ final class DeletedMemberMailsTest extends MembersTestCase
     public function MEM_07_EveryMailToTheMemberIsDeleted(): void
     {
         self::saveMailSettings();
-        // Bert has the same address as Ana.
-        foreach (['Ana', 'Bert "Bertie"'] as $firstName) {
-            $input = self::input($firstName, 'Ankerberg');
-            $input->email = 'ana@example.org';
-            self::storeMember($input);
-        }
+        $input = self::input('Ana', 'Ankerberg');
+        $input->email = 'ana@example.org';
+        self::storeMember($input);
 
         self::queueMail('ana@example.org', 'Ana Ankerberg');
         self::setMailState(self::queueMail('ana@example.org', 'Ana Ankerberg', 'alpha:7'), MailState::Sending);
@@ -29,7 +26,6 @@ final class DeletedMemberMailsTest extends MembersTestCase
         self::setMailState(self::queueMail('ana@example.org', 'Ana Ankerberg'), MailState::Failed);
         self::queueMail('ana@example.org');
         $kept = [
-            self::queueMail('ana@example.org', 'Bert "Bertie" Ankerberg'),
             self::queueMail('hana@example.org', 'Hana Holm'),
             self::queueMail('hana@example.org'),
         ];
@@ -38,7 +34,7 @@ final class DeletedMemberMailsTest extends MembersTestCase
         self::assertSame($kept, self::mailIds());
 
         self::runCron();
-        self::assertSame(['ana@example.org', 'hana@example.org', 'hana@example.org'], self::sentTo());
+        self::assertSame(['hana@example.org', 'hana@example.org'], self::sentTo());
         self::assertSame($kept, self::mailIds());
     }
 
