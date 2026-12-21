@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The front controller checks the PHP version before anything else
+
+- Type: decision
+- Phase: phase 19
+- What: `public/index.php` stays parseable by old PHP up to a version check at its top, which on PHP below 8.4 shows the installer's requirement page with its German text written inline, a copy of the `install` requirement texts of `translations/core.de.yaml`.
+- Why: Composer's platform check in the autoloader would otherwise stop the request with its own English message, and the YAML cannot be read without the autoloader.
+- Cost of change: low
+
 ## 2026-12-21 The HOST-10 test also accepts 400 for an address that climbs above the web folder
 
 - Type: approval

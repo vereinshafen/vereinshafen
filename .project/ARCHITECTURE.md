@@ -469,7 +469,7 @@ where no command line exists.
     database of the installation (table `core__lock`, created by a
     migration of the core), not through a file lock: a web space may
     keep its files on network storage where a file lock does not
-    exclude, and a step run stays exclusive across requests (E89).
+    exclude, and a step run's step is exclusive across requests (E89).
     Phase 20 moves the lock of `vereinshafen:cron` there.
   - `vereinshafen:cron`: takes the lock of background work
     (a second call ends at once),
@@ -558,27 +558,34 @@ where no command line exists.
   - Installation (HOST-01): the release archive contains no `.env`.
     `public/index.php` checks, before it loads the Symfony runtime
     (which stops when neither `.env` nor `.env.local.php` exists),
-    whether `.env.local.php` exists or `DATABASE_URL` is set in the real
-    environment; if neither, it hands every request to
+    whether `.env.local.php` or `.env` exists or `DATABASE_URL` is set in
+    the real environment (`FrontDoor`); if none, it hands every request to
     `Vereinshafen\Core\Install\WebInstaller`, plain PHP without the
     container: it checks the PHP version, the extensions and the
     writable folders, asks for the database access (MariaDB or
     PostgreSQL), tries it, and writes `.env.local.php` (to a temporary
     name, then renamed) with `DATABASE_URL`, a generated `APP_SECRET`,
-    `APP_URL` from the request and `APP_ENV=prod` (E86). While the
-    tables of the core do not exist, the front controller hands every
-    request to the schema step of `/setup` before the kernel handles
-    it, so nothing reads a table that is missing. `/setup` runs the
-    schema steps as a `StepRun` and asks for the administrator, as in
-    every installation, or restores a backup instead (HOST-14).
+    `APP_URL` from the request and `APP_ENV=prod` (E86). While
+    `.env.local.php` exists and `<data dir>/installed.json` does not, the
+    front controller hands every request, at any address, to the schema
+    run (`SchemaRun`, a `StepRun` named `setup`: the core migrations, the
+    intake of the core modules, the migrations of each core module, the
+    start check) before the kernel handles it, so nothing reads a table
+    that is missing; when it is done it writes `installed.json` and
+    redirects to `/setup`, which asks for the administrator, as in every
+    installation, or restores a backup instead (HOST-14).
+    `vereinshafen:update` writes `installed.json` as well, so a Docker
+    installation never takes this path.
   - `StepRun`: long work split into steps that each can be repeated; a
     request works on it for a few seconds and reports, the page calls
     again until it is done, and an interrupted run continues at its step
     (HOST-05). The state is a file `<data dir>/run/<name>.json`, not the
     database, which the run may be changing, written to a temporary
-    name and renamed. One run at a time: a run holds a lease of 60
-    seconds in the lock table that each of its requests renews, and a
-    run whose lease has expired is continued by the next request.
+    name and renamed. One step at a time: each request takes a lease of
+    60 seconds in the lock table, does one step and releases the lease
+    at its end; a request that is killed blocks the run until its lease
+    has expired, then the next request continues it. A failed step keeps
+    its data and is repeated by the next call.
     Update, backup and restore are step runs.
   - Update (HOST-04): the application records the version it was last
     updated to in `<data dir>/installed.json`. While `Version::CURRENT`
@@ -591,8 +598,11 @@ where no command line exists.
     same file.
   - Assets: the release archive contains the compiled assets of the core
     and the core modules.
-  - Module work without a second process (HOST-09): where `proc_open`
-    is missing, everything `ModuleProcess` starts a process for
+  - Module work without a second process (HOST-09): `ModuleWork` holds
+    the work itself; the schema run calls it in its request, and
+    `ModuleProcess::describe()` reads a manifest in the request where
+    `proc_open` is missing. Phase 20 builds the rest: where `proc_open`
+    is missing, everything else `ModuleProcess` starts a process for
     (reading a manifest, start check, trial start, migrations of a
     module, compiling assets) runs in a request of its own to
     `/system/modules/run/{token}`, which the module page or the update
