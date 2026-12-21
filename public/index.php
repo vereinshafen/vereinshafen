@@ -1,5 +1,17 @@
 <?php
 
+// First, in syntax every PHP 7 accepts: the rest of the product needs PHP 8.4, and the autoloader's own
+// platform check would stop with an English message. Same text as "requirements" in translations/core.de.yaml.
+// @phpstan-ignore if.alwaysFalse
+if (version_compare(PHP_VERSION, '8.4', '<')) {
+    http_response_code(200);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Voraussetzungen fehlen</title></head><body>'
+        . '<h1>Voraussetzungen fehlen</h1><p>Der Server erfüllt nicht alle Voraussetzungen. Behebe Folgendes und lade die Seite neu.</p>'
+        . '<ul><li>PHP 8.4 oder neuer ist nötig, hier läuft PHP ' . htmlspecialchars(PHP_VERSION, ENT_QUOTES) . '.</li></ul></body></html>';
+    exit;
+}
+
 use Vereinshafen\Core\Install\FrontDoor;
 use Vereinshafen\Core\Install\FrontDoorRoute;
 use Vereinshafen\Core\Kernel;
