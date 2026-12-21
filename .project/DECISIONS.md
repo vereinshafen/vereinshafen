@@ -52,17 +52,25 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: feedback
-- What: Complete means every file named in the optional `vereinshafen-files.json` of the module's root is there with its SHA-256 digest; the release workflow writes it; a module without it is taken over at once; files the list does not name are ignored.
+- What: Complete means every file named in the optional `vereinshafen-files.json` of the module's root is there with its SHA-256 digest; the release workflow writes it; a module that does not announce it is taken over at once; files the list does not name are ignored.
 - Why: The user wanted a definition of complete instead of a waiting time and accepted a file list with checksums; name and format were left to planning.
 - Cost of change: high once modules of others are released, low before the first release
 
-## 2026-12-21 The example module is released anew as 1.0.1 for the file list
+## 2026-12-21 The example module's release 1.0.0 is overwritten for the file list
 
-- Type: assumption
+- Type: approval
 - Phase: feedback
-- What: Phase 24 publishes the example module with file list and version from the tag as a new release 1.0.1; the release 1.0.0 stays as it is.
-- Why: MOD-24 needs a release as proof, and the approval to overwrite a release covered only the one case of Q18.
+- What: Phase 24 deletes the release and tag v1.0.0 of `vereinshafen/module-example` and publishes 1.0.0 anew with the file list and the version from the tag; this covers only that release and tag.
+- Why: The user: version 1.0.0 is overwritten as long as Vereinshafen itself has no release.
 - Cost of change: low
+
+## 2026-12-21 composer.json announces the file list
+
+- Type: decision
+- Phase: feedback
+- What: A module with a file list carries the mark `extra.vereinshafen.file-list: true` in its `composer.json`; with the mark and without a valid list the folder is incomplete, and so is a folder whose two version statements disagree.
+- Why: The user asked what happens when the list is uploaded last; without the mark a half-copied module would count as one without a list and be taken over at once.
+- Cost of change: high once modules of others are released, low before the first release
 
 ## 2026-12-21 The homepage light and dark modes are checked once with screenshots
 

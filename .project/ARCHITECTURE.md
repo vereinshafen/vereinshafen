@@ -235,12 +235,18 @@ where no command line exists.
       of the step run as in the update of the application. The same way
       is used with and without `proc_open`. The first step invalidates
       the OPcache entries of the folder's PHP files.
-    - Complete: the optional file `vereinshafen-files.json` in the
-      module's root, `{"algorithm": "sha256", "files": {"<relative
+    - Complete: a module whose `composer.json` says
+      `"extra": {"vereinshafen": {"file-list": true}}` brings the file
+      `vereinshafen-files.json` in its root; the release workflow sets
+      the mark and writes the file. While the mark is there and the file
+      is missing or no valid JSON, the folder is incomplete, so a list
+      that is copied last cannot be mistaken for a module without one.
+      A folder is also incomplete while `version` of `composer.json`
+      and `ModuleInterface::version()` disagree. The file, `{"algorithm": "sha256", "files": {"<relative
       path>": "<hex digest>"}}`, lists every file of the module except
       itself; the folder is complete when every listed file is there
       with its digest. Files the list does not name are ignored. A
-      module without the file is complete at once. Only a held module
+      module without the mark is complete at once. Only a held module
       is ever checked: first that every listed file exists, then, by
       one request at a time and only after the folder's fingerprint
       changed, the digests; the result (missing files, fingerprint) is

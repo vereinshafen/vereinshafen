@@ -85,10 +85,10 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-19 A version tag in the repository of a module produces the archive an operator unpacks into the modules directory; the release workflow of the example repository is the proof (goal 3) [none]
 - MOD-15 A module states which Vereinshafen versions it fits; one that does not fit or states nothing cannot be switched on and shows the reason (goal 3) [unit]
 - MOD-20 A different version of a running module, recognised on any request of the application by the version its code reports, no longer runs from that request on, and the application takes it over by itself (start check, migrations, assets) as soon as its folder is complete, with the notice of a running update for everybody meanwhile; no click is needed (goal 3) [unit]
-- MOD-21 A module that brings a list of its files with checksums is taken over only when every listed file is there unchanged; until then the module page says that it is still being copied and how many files are missing; a module without such a list is taken over at once (goal 3) [unit]
+- MOD-21 A module that brings a list of its files with checksums is taken over only when every listed file is there unchanged; until then the module page says that it is still being copied and how many files are missing; a module that announces no such list is taken over at once, and one that announces a list is never taken over before the list has arrived (goal 3) [unit]
 - MOD-22 When taking a module over fails, the module is switched off and shown as faulty with the message, everything else keeps working, and the administrator gets a mail that names the module and the message (goal 3) [unit]
 - MOD-23 A changed or returned folder of a running module whose version did not change is taken over by itself, by the same rules, when the module page is opened or an update runs; the module page has no button "Übernehmen" (goal 3) [unit]
-- MOD-24 The release workflow of the example module sets the version the module reports from the version tag and puts the list of files with checksums into the archive; a new release of the example repository is the proof (goal 3) [none]
+- MOD-24 The release workflow of the example module sets the version the module reports from the version tag and puts the list of files with checksums into the archive; the release 1.0.0 of the example repository, published anew, is the proof (goal 3) [none]
 
 ### Interface (`UI`)
 
