@@ -31,6 +31,126 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The setup restore keeps going once started
+
+- Type: decision
+- Phase: phase 20
+- What: On `/setup`, the restore runs under its own step run `setup-restore`, the command restore drops the setup's marker, and progress and advance of a running setup restore stay allowed after its database step has created the administrator, while start and upload require that no administrator exists; setting up an administrator through the form drops a left-over restore marker.
+- Why: A restore must finish once begun, and an abandoned run must not wipe a new setup.
+- Cost of change: low
+
+## 2026-12-21 The restore compiles the assets of restored modules
+
+- Type: decision
+- Phase: phase 20
+- What: The restore ends with an `assets` step that compiles the assets of the restored modules through `ModuleProcess::compileAssets` in a process of its own; where `proc_open` is missing, the step compiles nothing and the assets follow at the next module change or update.
+- Why: Without it a restored module has no stylesheet until the next start, and a second kernel in the running process would collide.
+- Cost of change: low
+
+## 2026-12-21 The restored installation test waits for the restored page
+
+- Type: decision
+- Phase: phase 20
+- What: restored.spec.ts waits for the URL and one row before it opens the booking; the end-to-end run backs up by command after the PostgreSQL prerequisites, restores into a fresh installation by command and runs the project `restored`.
+- Why: The spec clicked before the page was ready.
+- Cost of change: low
+
+## 2026-12-21 The backup page keeps the running archive in a file of its own
+
+- Type: decision
+- Phase: phase 20
+- What: The browser backup keeps its run state in `run/backup.json` and the path of the archive being written in `run/backup-archive.txt`, removed when the run ends or fails; the browser advances the run through a Stimulus `step_run` controller.
+- Why: A step run keeps no data across steps of its own.
+- Cost of change: low
+
+## 2026-12-21 The backup page test logs the user in
+
+- Type: decision
+- Phase: phase 20
+- What: BackupPagesTest logs its user in the way FinanceTestCase does; its assertions are unchanged.
+- Why: The test's helper never logged in, so every request went to the login page.
+- Cost of change: low
+
+## 2026-12-21 The update page serves only installations without a command line
+
+- Type: decision
+- Phase: phase 20
+- What: The front door routes to the update page only for installations configured by `.env.local.php`; Docker sets `DATABASE_URL` and runs `vereinshafen:update` before serving.
+- Why: HOST-04 concerns the environment without a command line, and Docker already updates at its start.
+- Cost of change: low
+
+## 2026-12-21 The restore test compares migration tables by version only
+
+- Type: decision
+- Phase: phase 20
+- What: OPS_06_RestoresSameData compares the `*__migration_versions` tables only by their `version` column.
+- Why: The backup leaves these tables out and the restore runs the migrations anew, so their times can never equal the original.
+- Cost of change: low
+
+## 2026-12-21 The restore steps
+
+- Type: decision
+- Phase: phase 20
+- What: The restore runs the steps check (the whole archive before the first write), files (database rows spooled to `<data dir>/run/restore-db`), `migrate:core`, `migrate:<id>` per module in the manifest, and database (loaded in one transaction with types and foreign-key order from DBAL introspection).
+- Why: Nothing is written before the archive is known to be safe, and restored modules need no ORM mapping in the running container.
+- Cost of change: low
+
+## 2026-12-21 A backup step can be repeated by cutting the archive back
+
+- Type: decision
+- Phase: phase 20
+- What: Each backup step first records the length of the `.part` archive and a repeated step cuts it back to that length before writing again; the files step ends a gzip member about every 8 MiB.
+- Why: A step interrupted by the hoster can then be repeated without a damaged archive.
+- Cost of change: low
+
+## 2026-12-21 The backup takes its tables from the ORM schema plus the unmapped core tables
+
+- Type: decision
+- Phase: phase 20
+- What: The backup reads all tables in one step and one transaction, taken from the ORM schema plus the unmapped tables `core__messenger_messages`, `core__setting` and `core__task_run`, leaving out `core__lock` and the migration version tables.
+- Why: Declared types keep the archive database-neutral.
+- Cost of change: low
+
+## 2026-12-21 The backup command always makes a new backup
+
+- Type: decision
+- Phase: phase 20
+- What: `vereinshafen:backup:create` discards an earlier run state of its own at its start.
+- Why: A finished step run stays done, and a command call is meant to make a new archive.
+- Cost of change: low
+
+## 2026-12-21 A failed module migration in the web update is repeated, not marked faulty
+
+- Type: decision
+- Phase: phase 20
+- What: In the browser update, a failed migration of a non-core module fails its step and is repeated on the next attempt; after its third failed attempt the module is marked faulty as the command does and the update goes on.
+- Why: HOST-05 requires that a failed step is repeated, and a module whose migration always fails must not block the update for good.
+- Cost of change: low
+
+## 2026-12-21 The steps of the web update
+
+- Type: decision
+- Phase: phase 20
+- What: The browser update runs the steps core, modules, `migrate:<id>` (core modules first), check, core-check, `trial:<id>` per non-core module and assets; check writes the marker `<data dir>/run/update-check-failed` when the whole set fails, and core-check and the trials run only with it.
+- Why: One candidate kernel per request keeps each step within the time limits of shared hosting.
+- Cost of change: low
+
+## 2026-12-21 The web update leaves cache cleanup to the command
+
+- Type: decision
+- Phase: phase 20
+- What: The browser update does no cache retire or prune and no final check after the trials, unlike `vereinshafen:update`, and names a broken core generically.
+- Why: Each extra step costs a request on shared hosting, and the trials already decide what runs.
+- Cost of change: low
+
+## 2026-12-21 The members' reset test no longer expects silence for the administrator's address
+
+- Type: decision
+- Phase: phase 20
+- What: The case "the administrator's address" is removed from IAM_05_DoesNotRevealAddress, because that address now gets the administrator's reset mail; AUTH_05_DoesNotRevealAddress covers it.
+- Why: The case contradicted AUTH-05.
+- Cost of change: low
+
 ## 2026-12-21 The administrator's reset link is a token purpose of its own
 
 - Type: decision
@@ -236,8 +356,8 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 20
-- What: The cron token is restored with the settings, so the hoster's cron entry keeps working when only the database moves.
-- Why: The cron entry lives outside the installation and should not need changing.
+- What: The cron token is restored with the settings, so the hoster's cron entry keeps working when only the database moves and `APP_SECRET` is carried over; under another `APP_SECRET` the encrypted token is unreadable, a new address is created and the operation guide says so.
+- Why: The cron entry lives outside the installation and should not need changing; the token is a stored secret as ARCHITECTURE says.
 - Cost of change: low
 
 ## 2026-12-21 Module switching without processes shows progress

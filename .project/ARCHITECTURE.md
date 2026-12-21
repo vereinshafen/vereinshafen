@@ -480,7 +480,10 @@ where no command line exists.
     image does. Nothing is lost by a restart because every message stays
     in the database until it is handled (OPS-07). The command only calls
     `CronRunner::run(int $seconds)`, which the web address for background
-    work calls as well. The slice is checked between messages only, so a
+    work calls as well; it holds the lock `vereinshafen-cron` in the
+    table `core__lock` (DoctrineDbalStore), so one run works at a time
+    whether started by cron or by the web address. The slice is checked
+    between messages only, so a
     handler does its work in parts of a few seconds. `set_time_limit`
     and `ignore_user_abort` are called only through a helper of the core
     that does nothing where the hoster has disabled them (E91).
