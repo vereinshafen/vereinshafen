@@ -10,7 +10,7 @@ use Vereinshafen\Core\Version;
 
 [, $app, $out] = $argv + [null, '/app', '/release'];
 
-require $app.'/vendor/autoload.php';
+require $app . '/vendor/autoload.php';
 
 const TOP = 'vereinshafen/';
 
@@ -28,12 +28,12 @@ $file = sprintf('%s/vereinshafen-%s.zip', $out, Version::CURRENT);
 if (!is_dir($out)) {
     mkdir($out, 0o755, true);
 }
-if (true !== $zip->open($file, ZipArchive::CREATE | ZipArchive::OVERWRITE)) {
+if ($zip->open($file, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
     fwrite(STDERR, "Cannot write $file\n");
     exit(1);
 }
 
-$hosting = $app.'/docker/hosting';
+$hosting = $app . '/docker/hosting';
 $iterator = new RecursiveIteratorIterator(
     new RecursiveDirectoryIterator($app, FilesystemIterator::SKIP_DOTS),
     RecursiveIteratorIterator::SELF_FIRST,
@@ -51,19 +51,19 @@ foreach ($iterator as $path => $info) {
         continue;
     }
     if ($info->isDir()) {
-        $zip->addEmptyDir(TOP.$relative);
+        $zip->addEmptyDir(TOP . $relative);
     } else {
-        $zip->addFile($path, TOP.$relative);
-        $zip->setExternalAttributesName(TOP.$relative, ZipArchive::OPSYS_UNIX, ($info->getPerms() & 0o777) << 16);
+        $zip->addFile($path, TOP . $relative);
+        $zip->setExternalAttributesName(TOP . $relative, ZipArchive::OPSYS_UNIX, ($info->getPerms() & 0o777) << 16);
     }
 }
 
-$zip->addFile($hosting.'/root.htaccess', TOP.'.htaccess');
-$zip->addFile($hosting.'/public.htaccess', TOP.'public/.htaccess');
+$zip->addFile($hosting . '/root.htaccess', TOP . '.htaccess');
+$zip->addFile($hosting . '/public.htaccess', TOP . 'public/.htaccess');
 foreach (['var', 'var/data', 'vendor', 'config', 'src', 'core-modules'] as $dir) {
-    $zip->addFile($hosting.'/deny.htaccess', TOP.$dir.'/.htaccess');
+    $zip->addFile($hosting . '/deny.htaccess', TOP . $dir . '/.htaccess');
 }
-$zip->addEmptyDir(TOP.'var/data');
+$zip->addEmptyDir(TOP . 'var/data');
 
 if (!$zip->close()) {
     fwrite(STDERR, "Cannot close $file\n");
