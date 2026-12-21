@@ -151,7 +151,10 @@ self_service.switch_help: Angemeldete Mitglieder sehen unter „Meine Daten“ i
 self_service.save: Speichern
 self_service.entry: Meine Daten
 self_service.title: Meine Daten
-self_service.intro: Hier sehen Sie Ihre Angaben im Verein.
+self_service.saved: Deine Angaben wurden gespeichert.
+self_service.membership: Mitgliedschaft
+self_service.name: Name
+self_service.leave_hint: Für Austritt oder Löschung deiner Daten wende dich an den Vorstand.
 self_service.card.text: Ihre Angaben im Verein ansehen und ändern.
 self_service.card.link: Zu Meine Daten
 field.member_editable: Mitglied darf ändern

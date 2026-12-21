@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Members\Member;
 
+use DateTimeImmutable;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -92,22 +93,36 @@ final class MemberType extends AbstractType
             }
         });
 
+        $builder->add($this->customFields($builder, $options['fields'], $options['values']));
+    }
+
+    /**
+     * The sub-form custom with one widget per custom field; shared with the form of "Meine Daten".
+     *
+     * @param FormBuilderInterface<mixed>                    $builder
+     * @param iterable<Field>                                $fields
+     * @param array<int, string|bool|DateTimeImmutable|null> $values  by field id
+     *
+     * @return FormBuilderInterface<mixed>
+     */
+    public function customFields(FormBuilderInterface $builder, iterable $fields, array $values): FormBuilderInterface
+    {
         $custom = $builder->create('custom', FormType::class, ['mapped' => false, 'label' => false, 'translation_domain' => false]);
-        /** @var Field $field */
-        foreach ($options['fields'] as $field) {
+        foreach ($fields as $field) {
             $name = 'f' . $field->getId();
             $needed = $field->isRequired();
             $blank = $needed ? [new NotBlank()] : [];
-            $common = ['label' => $field->getLabel(), 'required' => $needed, 'translation_domain' => false, 'data' => $options['values'][$field->getId()] ?? null];
+            $common = ['label' => $field->getLabel(), 'required' => $needed, 'translation_domain' => false, 'data' => $values[$field->getId()] ?? null];
             match ($field->getType()) {
                 FieldType::Text => $custom->add($name, TextType::class, $common + ['constraints' => [...$blank, new Length(max: 1000)]]),
                 FieldType::Number => $custom->add($name, NumberInputType::class, $common + ['constraints' => $blank]),
                 FieldType::Date => $custom->add($name, CalendarDateType::class, $common + ['constraints' => $blank, 'attr' => ['placeholder' => $this->translator->trans('member.date_placeholder', [], 'members'), 'inputmode' => 'numeric']]),
-                FieldType::Boolean => $custom->add($name, CheckboxType::class, ['data' => $options['values'][$field->getId()] ?? false] + $common),
+                FieldType::Boolean => $custom->add($name, CheckboxType::class, ['data' => $values[$field->getId()] ?? false] + $common),
                 FieldType::Choice => $custom->add($name, ChoiceType::class, $common + ['constraints' => $blank, 'placeholder' => '', 'choices' => array_combine($field->getOptions(), $field->getOptions())]),
             };
         }
-        $builder->add($custom);
+
+        return $custom;
     }
 
     /**
