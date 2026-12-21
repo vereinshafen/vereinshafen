@@ -1,6 +1,6 @@
 # Stand-in for a shared host without a command line: the release archive unpacked into the web directory,
 # MariaDB 11.8, no cron service. Used by e2e/run.sh on its own: docker compose -f compose.hosting.yaml up -d
-name: vereinshafen
+name: vereinshafen-hosting
 
 services:
   app:
