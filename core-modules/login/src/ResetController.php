@@ -3,7 +3,6 @@
 namespace Vereinshafen\Login;
 
 use DateTimeZone;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -17,7 +16,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
-use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Members\Member\MemberDirectory;
 
 /** "Passwort vergessen": mails a link to a member who may log in; the page never reveals whether it did. */
@@ -28,7 +26,6 @@ final class ResetController extends AbstractController
         private readonly LoginAccess $access,
         private readonly MemberDirectory $directory,
         private readonly MailService $mail,
-        private readonly EntityManagerInterface $entityManager,
         private readonly RateLimiterFactoryInterface $loginResetLimiter,
         private readonly UrlGeneratorInterface $urls,
         private readonly ClockInterface $clock,
@@ -85,7 +82,7 @@ final class ResetController extends AbstractController
             return;
         }
         $member = $this->directory->byEmail($address);
-        if ($member === null || !$this->access->mayLogIn($member) || $this->isAdministrators($address)) {
+        if ($member === null || !$this->access->mayLogIn($member)) {
             return;
         }
         $token = $this->tokens->issue($member->id, TokenPurpose::Reset);
@@ -97,12 +94,5 @@ final class ResetController extends AbstractController
             'link' => $link,
             'valid_until' => $until->format('d.m.Y H:i'),
         ]);
-    }
-
-    private function isAdministrators(string $address): bool
-    {
-        $admin = $this->entityManager->getRepository(Admin::class)->findOneBy([]);
-
-        return $admin !== null && mb_strtolower(trim($admin->getEmail())) === mb_strtolower($address);
     }
 }
