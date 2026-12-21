@@ -52,6 +52,11 @@ final class BackupReaderTest extends BackupFixture
         $after = self::snapshot();
         self::assertSame(array_keys($before), array_keys($after), 'The restored installation has other tables.');
         foreach ($before as $table => $rows) {
+            if (str_ends_with($table, '__migration_versions')) {
+                // The archive leaves them out (OPS-05): they say when the migrations ran, here and there; the same migrations ran.
+                self::assertEqualsCanonicalizing(self::versions($rows), self::versions($after[$table]), sprintf('%s has other migrations.', $table));
+                continue;
+            }
             self::assertSame($rows, $after[$table], sprintf('The rows of %s are not those of the archive; the starter categories must appear once.', $table));
         }
         foreach ($files as $path => $content) {
@@ -127,6 +132,16 @@ final class BackupReaderTest extends BackupFixture
         }
         self::assertFileDoesNotExist($outside, 'An entry was written outside the data directory.');
         self::assertFalse(is_link(self::dataDir() . '/files/verweis'), 'A symlink entry was written.');
+    }
+
+    /**
+     * @param list<string> $rows rows of a version table as snapshot() gives them
+     *
+     * @return list<string>
+     */
+    private static function versions(array $rows): array
+    {
+        return array_map(static fn(string $row): string => (string) json_decode($row, true, flags: JSON_THROW_ON_ERROR)['version'], $rows);
     }
 
     /** @param array<string, string> $input */

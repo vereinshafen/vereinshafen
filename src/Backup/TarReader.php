@@ -22,9 +22,22 @@ final class TarReader
     private ?array $entry = null;
     private ?string $paxName = null;
 
-    public function __construct(private readonly string $path, int $offset = 0)
+    /** @param array{entry: array{name: string, type: string, remaining: int, padding: int, content: string}|null, pax: string|null}|null $state what state() returned at $offset */
+    public function __construct(private readonly string $path, int $offset = 0, ?array $state = null)
     {
         $this->offset = $offset;
+        $this->entry = $state['entry'] ?? null;
+        $this->paxName = $state['pax'] ?? null;
+    }
+
+    /**
+     * The entry the reader is in at a member boundary, to start a new reader there.
+     *
+     * @return array{entry: array{name: string, type: string, remaining: int, padding: int, content: string}|null, pax: string|null}
+     */
+    public function state(): array
+    {
+        return ['entry' => $this->entry, 'pax' => $this->paxName];
     }
 
     /**
