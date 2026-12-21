@@ -23,7 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Environment\TimeLimit;
 use Vereinshafen\Core\Kernel;
-use Vereinshafen\Core\Module\ModuleWork;
+use Vereinshafen\Core\Module\ModuleProcess;
 use Vereinshafen\Core\Schema\MigrationRunner;
 use Vereinshafen\Core\Security\AdminRepository;
 use Vereinshafen\Core\Step\StepsInterface;
@@ -34,7 +34,7 @@ use Vereinshafen\Core\Version;
  * archive, "database", "assets".
  *
  * "check" refuses before anything is changed; "files" writes the data directory and spools the tables into run/restore-db;
- * "database" empties the tables and loads them in the order of their foreign keys; "assets" compiles the assets of the restored modules.
+ * "database" empties the tables and loads them in the order of their foreign keys; "assets" compiles the assets of the restored modules in a process of its own (where proc_open exists).
  */
 #[Autoconfigure(public: true)]
 final class BackupReader implements StepsInterface
@@ -57,6 +57,7 @@ final class BackupReader implements StepsInterface
         private readonly Kernel $kernel,
         private readonly MigrationRunner $migrations,
         private readonly AdminRepository $admins,
+        private readonly ModuleProcess $process,
     ) {
     }
 
@@ -101,8 +102,11 @@ final class BackupReader implements StepsInterface
             return null;
         }
         if ($step === 'assets') {
-            // A kernel of the restored modules, which the running one does not know.
-            ModuleWork::compileAssets(new Kernel($this->kernel->getEnvironment(), $this->kernel->isDebug()));
+            // In a process of its own, with the restored modules, which the running kernel does not know.
+            // Without proc_open nothing is compiled here; the next module change or update does it.
+            if (function_exists('proc_open')) {
+                $this->process->compileAssets($this->kernel->moduleStateFile()->read());
+            }
 
             return null;
         }

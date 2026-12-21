@@ -13,6 +13,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Vereinshafen\Core\Kernel;
+use Vereinshafen\Core\Setup\RestoreFolder;
 use Vereinshafen\Core\Step\StepRun;
 use Vereinshafen\Core\Step\StepStatus;
 
@@ -23,6 +24,7 @@ final class BackupRestoreCommand extends Command
 
     public function __construct(
         private readonly BackupReader $reader,
+        private readonly RestoreFolder $restoreFolder,
         private readonly Connection $connection,
         #[Autowire(service: 'kernel')]
         private readonly Kernel $kernel,
@@ -49,6 +51,8 @@ final class BackupRestoreCommand extends Command
         // A command always restores from the start: the state of an earlier run is not continued.
         $runDir = $this->kernel->dataDir() . '/run';
         @unlink($runDir . '/restore.json');
+        // A restore started in the browser and left is not continued after this one.
+        $this->restoreFolder->abandon();
         $run = new StepRun('restore', $runDir, new LockFactory(new DoctrineDbalStore($this->connection, ['db_table' => 'core__lock'])));
         $reader = $this->reader->forArchive($file);
 

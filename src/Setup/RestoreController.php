@@ -23,7 +23,7 @@ use Vereinshafen\Core\Step\StepStatus;
 
 /**
  * The restore in the setup, as long as no administrator exists: an archive of <data dir>/restore is chosen or uploaded,
- * the run "restore" of the BackupReader is started and advanced by the page, one step per call, until it is done.
+ * the run "setup-restore" (not the "restore" of the command, so a left run of the command is never continued here) of the BackupReader is started and advanced by the page, one step per call, until it is done.
  */
 final class RestoreController extends AbstractController
 {
@@ -73,7 +73,7 @@ final class RestoreController extends AbstractController
 
             return $this->redirectToRoute('core_setup', [], Response::HTTP_SEE_OTHER);
         }
-        @unlink($this->runDir() . '/restore.json');
+        @unlink($this->runDir() . '/setup-restore.json');
         (new Filesystem())->dumpFile($this->folder->marker(), $path);
 
         return $this->redirectToRoute('core_setup_restore', [], Response::HTTP_SEE_OTHER);
@@ -99,7 +99,7 @@ final class RestoreController extends AbstractController
         if ($archive === null) {
             return $this->redirectToRoute('core_setup', [], Response::HTTP_SEE_OTHER);
         }
-        $progress = (new StepRun('restore', $this->runDir(), new LockFactory(new DoctrineDbalStore($this->connection, ['db_table' => 'core__lock']))))
+        $progress = (new StepRun('setup-restore', $this->runDir(), new LockFactory(new DoctrineDbalStore($this->connection, ['db_table' => 'core__lock']))))
             ->advance($this->reader->forArchive($archive));
         if ($progress->status === StepStatus::Done) {
             $this->finish();
@@ -132,7 +132,7 @@ final class RestoreController extends AbstractController
     private function finish(): void
     {
         @unlink($this->folder->marker());
-        @unlink($this->runDir() . '/restore.json');
+        @unlink($this->runDir() . '/setup-restore.json');
     }
 
     private function runDir(): string
