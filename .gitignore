@@ -41,3 +41,5 @@ node_modules/
 /assets/vendor/
 ###< symfony/asset-mapper ###
 /modules/
+/e2e/screenshots-out/
+/e2e/screenshots-work.*/

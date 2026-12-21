@@ -1,0 +1,4 @@
+# Added to compose.yaml by e2e/screenshots.sh: no published port, so a local installation keeps its own.
+services:
+  app:
+    ports: !reset []

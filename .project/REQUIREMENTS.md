@@ -207,6 +207,7 @@ web directory not changeable.
 - REL-06 The READMEs of the application and of the example module open with the banner and carry badges for the checks of the CI, the licence and the newest version, and screenshots of the application; a command makes the screenshots anew from the end-to-end installation (goal 3) [none]
 - REL-07 Homepage, documentation and the organisation's profile page show the logo; the picture for the organisation's profile and the preview picture for shared links lie ready as files for the user to upload (goal 3) [none]
 - REL-08 Logo and banner, an anchor under a roof in the harbour blue of the interface as the user chose it, look right in the application, on the homepage, in the documentation and on GitHub (goal 1) [manual]
+- REL-09 Once the first release exists, the homepage leads to the guides at `/docs/` and to the download of the newest release and no longer says that no version can be downloaded; the release is the proof (goal 4) [none]
 
 ### Documentation (`DOC`)
 
@@ -400,6 +401,7 @@ until a milestone takes it in.
 | REL-06 | 22 | |
 | REL-07 | 22 | |
 | REL-08 | 22 | |
+| REL-09 | 11 | |
 | UI-06 | 22 | |
 | UI-02 | 11 | |
 | UI-04 | 11 | |
