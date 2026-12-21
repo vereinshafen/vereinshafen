@@ -12,7 +12,6 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 final class LoginController extends AbstractController
 {
-
     #[Route('/login', name: 'core_login', options: ['public' => true])]
     public function login(Request $request, AuthenticationUtils $authenticationUtils): Response
     {
