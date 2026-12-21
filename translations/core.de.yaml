@@ -16,6 +16,7 @@ layout:
         roles: Rollen
         modules: Module
         mail: Mail
+        background: Hintergrundarbeit
         settings: Einstellungen
     account:
         open: Kontomenü öffnen
@@ -127,6 +128,14 @@ right:
     mail_manage: E-Mail verwalten
     modules_manage: Module und Schalter verwalten
     backup: Sicherung
+background:
+    title: Hintergrundarbeit
+    intro: Mails und geplante Aufgaben werden im Hintergrund erledigt. Wenn dein Hoster keine Befehlszeile bietet, ruft der Cron-Dienst deines Hosters oder ein externer Dienst jede Minute diese Adresse auf.
+    address: Adresse
+    copy: Kopieren
+    copied: Kopiert
+    secret: Wer diese Adresse kennt, kann die Hintergrundarbeit anstoßen. Gib sie nicht weiter.
+
 module:
     title: Module
     intro: Ausgeschaltete Module zeigen keine Seiten, Menüpunkte oder Rechte.

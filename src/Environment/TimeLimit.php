@@ -11,4 +11,12 @@ final class TimeLimit
             set_time_limit($seconds);
         }
     }
+
+    /** ignore_user_abort where the host allows it. */
+    public static function ignoreAbort(): void
+    {
+        if (function_exists('ignore_user_abort')) {
+            ignore_user_abort(true);
+        }
+    }
 }
