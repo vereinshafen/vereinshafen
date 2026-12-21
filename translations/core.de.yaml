@@ -181,9 +181,6 @@ module:
     switch: '%name% einschalten oder ausschalten'
     switch_on: Einschalten
     switch_off: Ausschalten
-    take_over: Übernehmen
-    waiting: Der Ordner wurde geändert.
-    back: Der Ordner ist wieder da.
     fault_title: Die Startprüfung ist fehlgeschlagen.
     fault_text: Das Modul bleibt ausgeschaltet, alles andere läuft weiter. Behebe die Ursache und schalte das Modul dann erneut ein.
     unused: Nicht verwendet
