@@ -222,7 +222,10 @@ where no command line exists.
       implements `ModuleInterface` only and uses no parent class or
       trait of its module, because a compile error between old and new
       files cannot be caught; the developer guide says so. One helper
-      gives the kernel and the module page the same answer.
+      gives the kernel and the module page the same answer:
+      `ModuleHold::reason()`; `ModuleHold::queued()` reads the take-over
+      queue `<data dir>/run/takeover-modules.json`, whose modules are held
+      too; `Kernel::heldModules()` lists the held modules of the request.
     - A held module is taken over at once; nothing checks whether a
       copy has finished (the user's decision, no file list and no lock
       for an upload). The request that finds it held writes a run file in
@@ -255,6 +258,9 @@ where no command line exists.
     - A change that keeps the version (also a folder that returned or
       moved) is noticed by the fingerprint only, on the module page and
       in `vereinshafen:update`, and taken over there by the same rules.
+    The take-over is `ModuleTakeOver` (step run "takeover", `advance()`
+    starts a new run when the queue is written again after a run ended);
+    its failure mail is `TakeOverMail::notify()`.
     There is no "Übernehmen" button and no state that waits for one.
     Switching on does everything the module still needs: start check,
     schema step, assets. The reference of a module is
@@ -283,7 +289,7 @@ where no command line exists.
     repeated after an interruption.
   - State file `<data dir>/modules.json`: per module id `enabled`,
     `faulty` (message or null), `installedVersion`, `folder` (name of the
-    folder it was taken in from, empty for a delivered module; optional). The kernel reads it
+    folder it was taken in from, empty for a delivered module; optional), `notified` (the version a take-over failure mail went out for, empty by default; optional). The kernel reads it
     before the container is built and loads the core modules, whatever the
     file says about them, and of the others only the bundles of enabled,
     non-faulty ones; the cache directory name contains a hash of the
