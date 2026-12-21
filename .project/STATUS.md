@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 17 Board members with the fitting roles maintain roles and areas, the mail pages, the modules and the member login switch; a role with "Rollen vergeben" names the roles its holders may grant (or all), and a holder limited to one area grants and revokes them only for that area. The administrator still reaches everything.
-- Next: 18 Self-service
+- Last done: 18 With "Eigene Daten bearbeiten" switched on, a logged-in member opens "Meine Daten", changes the own address, nickname and the custom fields marked "Mitglied darf ändern", and sees names, status, rank with its fee and the periods read-only; a new e-mail address holds only after the click on the mailed link. Every change of a member is logged on the member's page under "Änderungen", and the administrator gets a mail about the changes a member makes.
+- Next: 19 Shared hosting
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -25,6 +25,7 @@ STATUS: IN_PROGRESS
 - Since phase 10 `composer install` is needed (dompdf/dompdf).
 - Since phase 16 `composer install` is needed (the core module `login` in `autoload-dev`); new migrations add the login tables and the unique address key of members and run on an existing installation. The administrator's login identifier is now `admin`, so existing sessions end once. Member login stays off until switched on under System > Einstellungen.
 - Since phase 17 a new core migration adds the roles a role may grant and runs on an existing installation; page tests failing with a container error come from an old `var/cache/test*`, which has to be deleted.
+- Since phase 18 a new migration of `members` adds the change log, the waiting e-mail changes and the field mark "Mitglied darf ändern" and runs on an existing installation; a failing DOC_08 test after pulling comes from an old `var/cache/test*`, which has to be deleted.
 - Since phase F3 a new migration of `finance` runs on an existing installation and sets "Braucht keine Belege" on the income category "Mitgliedsbeiträge".
 
 ## Open manual checks

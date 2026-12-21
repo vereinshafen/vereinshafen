@@ -28,14 +28,7 @@
 - [x] F3 Feedback fixes (FIN-18)
 - [x] 16 Member login (IAM-01, IAM-03, IAM-04, IAM-05, IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, IAM-14, MEM-15, ROLE-06)
 - [x] 17 Administration through roles (ROLE-07, ROLE-08)
-- [ ] 18 Self-service. Requirements: SELF-01, SELF-02, SELF-03, SELF-04,
-      MEM-16. Depends on: 16.
-      Success criteria:
-      1. With "edit own data" on, a member changes the own address and a
-         custom field marked for it, and sees rank and fee read-only.
-      2. A new e-mail address holds only after the click on the mailed link.
-      3. The administrator gets a mail about the change and finds it in the
-         log on the member's page.
+- [x] 18 Self-service (SELF-01, SELF-02, SELF-03, SELF-04, MEM-16)
 - [ ] 19 Shared hosting: archive and installation in the browser.
       Requirements: HOST-01, HOST-02, HOST-03, HOST-10. Depends on: 10, 18.
       Success criteria:

@@ -365,11 +365,11 @@ until a milestone takes it in.
 | ROLE-06 | 16 | x |
 | ROLE-07 | 17 | x |
 | ROLE-08 | 17 | x |
-| SELF-01 | 18 | |
-| SELF-02 | 18 | |
-| SELF-03 | 18 | |
-| SELF-04 | 18 | |
-| MEM-16 | 18 | |
+| SELF-01 | 18 | x |
+| SELF-02 | 18 | x |
+| SELF-03 | 18 | x |
+| SELF-04 | 18 | x |
+| MEM-16 | 18 | x |
 | HOST-01 | 19 | |
 | HOST-02 | 19 | |
 | HOST-03 | 19 | |
