@@ -7,7 +7,17 @@
         <div class="mb-3">
             {{ form_label(form.rights, null, {label_attr: {class: 'form-label'}}) }}
             {% if form.rights|length %}
-                {{ form_widget(form.rights) }}
+                {% for box in form.rights %}
+                    {{ form_row(box) }}
+                    {% if box.vars.value == 'core.roles.grant' %}
+                        <div class="ms-4 mb-2">
+                            <div class="form-text mb-1">{{ 'role.grant_help'|trans({}, 'core') }}</div>
+                            {{ form_row(form.grants_all) }}
+                            {{ form_label(form.grantable, null, {label_attr: {class: 'form-label'}}) }}
+                            {{ form_widget(form.grantable) }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
             {% else %}
                 <div class="text-secondary">{{ 'role.no_rights'|trans({}, 'core') }}</div>
             {% endif %}

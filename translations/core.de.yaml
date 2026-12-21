@@ -106,6 +106,9 @@ role:
     title: Rollen
     name: Name
     rights: Rechte
+    grants_all: Alle Rollen
+    grantable: Diese Rollen
+    grant_help: Gilt nur mit dem Recht „Rollen vergeben“. Das Recht gilt für alle Rollen oder für die angekreuzten.
     no_rights: Es sind noch keine Rechte vorhanden.
     new: Neue Rolle
     edit: Rolle bearbeiten
@@ -121,8 +124,8 @@ role:
 right:
     roles_grant: Rollen vergeben
     roles_manage: Rollen und Bereiche pflegen
-    mail_manage: Mail verwalten
-    modules_manage: Module verwalten
+    mail_manage: E-Mail verwalten
+    modules_manage: Module und Schalter verwalten
     backup: Sicherung
 module:
     title: Module
