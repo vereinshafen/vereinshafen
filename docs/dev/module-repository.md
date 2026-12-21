@@ -3,7 +3,7 @@
 Ein Modul muss nicht im Repository von Vereinshafen leben. Es kann ein
 eigenes Repository haben, mit eigenen Tests und eigenen Releases. Das
 Vorbild ist das Beispielmodul
-[webcodingcat/vereinshafen-example-module](https://github.com/webcodingcat/vereinshafen-example-module):
+[vereinshafen/module-example](https://github.com/vereinshafen/module-example):
 Das Repository enthält das Modul selbst (`composer.json`, `src/`, `config/` und so weiter)
 im Wurzelordner, dazu `tests/` und `.github/workflows/`. Wie ein Modul
 aufgebaut ist, steht in [Module bauen](./modules).
@@ -15,8 +15,8 @@ Ordner `modules/` im Wurzelordner einer Kopie wird von Git und Docker
 ignoriert; die Tests und PHPStan finden die Module darin.
 
 ```sh
-git clone https://github.com/webcodingcat/vereinshafen.git
-git clone https://github.com/webcodingcat/vereinshafen-example-module.git vereinshafen/modules/example
+git clone https://github.com/vereinshafen/vereinshafen.git
+git clone https://github.com/vereinshafen/module-example.git vereinshafen/modules/example
 cd vereinshafen
 cp .env.example .env
 ```

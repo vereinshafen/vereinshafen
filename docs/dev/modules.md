@@ -3,7 +3,7 @@
 Ein Modul ist ein Ordner mit einer `composer.json`, einer Manifest-Klasse
 und einem Symfony-Bundle. Die Schnittstelle ist vorläufig und wird sich
 ändern. Die Vorlage ist das Beispielmodul im eigenen Repository
-[webcodingcat/vereinshafen-example-module](https://github.com/webcodingcat/vereinshafen-example-module):
+[vereinshafen/module-example](https://github.com/vereinshafen/module-example):
 eine Seite mit Notizen, ein Menüpunkt, ein Recht, eine Karte auf der
 Übersicht und ein Befehl. Kopiere es als Anfang. Wie ein Modul in einem
 eigenen Repository entsteht, getestet und freigegeben wird, steht in
@@ -74,7 +74,7 @@ Die `composer.json` braucht einen Paketnamen, den Typ
 
 ```json
 {
-    "name": "webcodingcat/vereinshafen-example",
+    "name": "vereinshafen/module-example",
     "type": "vereinshafen-module",
     "version": "1.0.0",
     "autoload": { "psr-4": { "Vereinshafen\\Example\\": "src/" } },

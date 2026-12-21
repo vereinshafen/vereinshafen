@@ -16,7 +16,7 @@ Alles läuft in Containern. Dein Rechner braucht:
 PHP, Composer, Node und die Datenbanken musst du nicht installieren.
 
 ```sh
-git clone https://github.com/webcodingcat/vereinshafen.git
+git clone https://github.com/vereinshafen/vereinshafen.git
 cd vereinshafen
 cp .env.example .env          # dann die leeren Werte ausfüllen
 docker compose -f compose.tools.yaml build
