@@ -91,6 +91,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - UI-02 Every page can be used at phone width without scrolling sideways (goal 1) [e2e]
 - UI-03 Lists share search, sorting and paging (goal 1) [unit]
 - UI-04 The interface looks modern and consistent and reacts without reloading whole pages (goal 1) [manual]
+- UI-05 The application shows the logo on the login page and in the menu and as the symbol of the browser tab (goal 1) [unit]
 - UI-05 The dashboard greets the user by name and shows what the modules contribute: a row of cards, each with a headline, one line of text and a link, and below it larger boxes; a card or box appears only for an account that holds the right for what it shows, and without any of them the dashboard says that nothing is pending (goal 1) [unit]
 
 ### Members (`MEM`)
@@ -203,6 +204,9 @@ web directory not changeable.
 - REL-03 A version tag publishes the documentation of that version at https://vereinshafen.github.io/docs/ and leaves the homepage untouched; the release is the proof (goal 4) [none]
 - REL-04 The homepage at https://vereinshafen.github.io, kept in the Pages repository apart from the application, says in German what Vereinshafen is and for whom and leads to the guides, the download of the newest release and GitHub (goal 4) [manual]
 - REL-05 Application, example module, Docker image and Composer packages carry the organisation `vereinshafen` (`vereinshafen/vereinshafen`, `vereinshafen/module-example`, `ghcr.io/vereinshafen/vereinshafen`, packages `vereinshafen/module-<id>`), in code, documentation and the example module's repository; the example module's CI and the release are the proof (goal 4) [none]
+- REL-06 The READMEs of the application and of the example module open with the banner and carry badges for the checks of the CI, the licence and the newest version, and screenshots of the application; a command makes the screenshots anew from the end-to-end installation (goal 3) [none]
+- REL-07 Homepage, documentation and the organisation's profile page show the logo; the picture for the organisation's profile and the preview picture for shared links lie ready as files for the user to upload (goal 3) [none]
+- REL-08 Logo and banner, an anchor under a roof in the harbour blue of the interface as the user chose it, look right in the application, on the homepage, in the documentation and on GitHub (goal 1) [manual]
 
 ### Documentation (`DOC`)
 
@@ -393,6 +397,10 @@ until a milestone takes it in.
 | REL-03 | 21 | |
 | REL-04 | 21 | |
 | REL-05 | 21 | |
+| REL-06 | 22 | |
+| REL-07 | 22 | |
+| REL-08 | 22 | |
+| UI-05 | 22 | |
 | UI-02 | 11 | |
 | UI-04 | 11 | |
 | HOST-11 | 11 | |

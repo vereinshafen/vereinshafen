@@ -43,8 +43,19 @@
       3. A workflow of the application builds the documentation for
          the address `/docs/` and writes it into the Pages repository
          when a version tag is pushed.
+- [ ] 22 Logo, banner and READMEs. Requirements: REL-06, REL-07, REL-08,
+      UI-05.
+      Depends on: 21.
+      Success criteria:
+      1. The logo the user chose is in the application (login page, menu,
+         browser tab), on the homepage and in the documentation.
+      2. The READMEs of the application and of the example module open
+         with the banner and show badges and screenshots that a command
+         makes anew.
+      3. The organisation's profile page shows the logo, and the files
+         for the profile picture and the link preview lie ready.
 - [ ] 11 Release and finish. Requirements: REL-02, UI-02, UI-04, HOST-11.
-      Depends on: 10, 06, 17, 18, 20, 21.
+      Depends on: 10, 06, 17, 18, 20, 21, 22.
       Success criteria:
       1. A version tag produces the Docker image and the release archive.
       2. Every page works on a phone.
