@@ -31,6 +31,22 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The core login page links to the forgotten-password page
+
+- Type: decision
+- Phase: phase 16
+- What: The core login page reads the switch `login.member_login` through `Settings` and links to `/login/forgotten` while it is on.
+- Why: `login` is a core module that is always loaded, so the route always exists; a login-page slot would be a later extension.
+- Cost of change: low
+
+## 2026-12-21 The member login switch is a stored boolean
+
+- Type: decision
+- Phase: phase 16
+- What: The switch "Mitglieder-Anmeldung" is stored as the boolean setting `login.member_login`; its card recognises its form by a hidden field and its own CSRF token; the member account provider is asked after the administrator's (priority 50 against 100).
+- Why: Simplest form that fits the settings cards.
+- Cost of change: low
+
 ## 2026-12-21 Each settings card recognises its own form
 
 - Type: decision
