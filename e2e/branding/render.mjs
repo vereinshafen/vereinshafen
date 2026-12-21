@@ -19,7 +19,7 @@ const page = async (browser, w, h, body, css, file, transparent) => {
   await p.close();
 };
 
-const banner = (color) => `<div class="b">${logo}<div><div class="t">Vereinshafen</div><div class="s">Klar Schiff im Verein</div></div></div>`;
+const banner = () => `<div class="b">${logo}<div><div class="t">Vereinshafen</div><div class="s">Klar Schiff im Verein</div></div></div>`;
 const bannerCss = (color) => `
   .b { display: flex; align-items: center; gap: 48px; color: ${color}; }
   .b svg { width: 220px; height: 220px; }
