@@ -39,11 +39,26 @@ final class RolesCard implements SlotContributorInterface
             return '';
         }
 
+        $all = false;
+        $ids = [];
+        foreach ($options as $option) {
+            $all = $all || $option->areas->isAll();
+            $ids = [...$ids, ...$option->areas->ids()];
+        }
+        $areas = array_values(array_filter($this->areas->active(), static fn($area): bool => $all || in_array($area->getId(), $ids, true)));
+        $grants = $this->granting->grantsOf('member:' . $member->id);
+        $revocable = [];
+        foreach ($grants as $grant) {
+            $revocable[(int) $grant->getId()] = $this->granting->mayRevoke($actor, $grant);
+        }
+
         return $this->twig->render('@Login/member/_roles.html.twig', [
             'member' => $member,
-            'grants' => $this->granting->grantsOf('member:' . $member->id),
+            'grants' => $grants,
             'options' => $options,
-            'areas' => $this->areas->active(),
+            'areas' => $areas,
+            'all_areas' => $all,
+            'revocable' => $revocable,
             'no_email' => trim((string) $member->email) === '',
             'switch_off' => !$this->access->enabled(),
         ]);
