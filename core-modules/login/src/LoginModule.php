@@ -3,6 +3,7 @@
 namespace Vereinshafen\Login;
 
 use Vereinshafen\Core\Access\Right;
+use Vereinshafen\Core\Mail\MailTemplateDefinition;
 use Vereinshafen\Core\Module\ModuleInterface;
 
 /** The manifest of the login module. */
@@ -52,6 +53,8 @@ final class LoginModule implements ModuleInterface
 
     public function mailTemplates(): array
     {
-        return [];
+        $mail = dirname(__DIR__) . '/mail';
+
+        return [new MailTemplateDefinition('login.invitation', 'mail.invitation', $mail . '/invitation.subject.txt', $mail . '/invitation.body.txt', ['name', 'link', 'valid_until'])];
     }
 }
