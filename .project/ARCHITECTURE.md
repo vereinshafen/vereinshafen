@@ -324,14 +324,16 @@ where no command line exists.
     on the system settings page, see "Core: interface frame"), `core.backup` (making and
     downloading a backup in the browser). The pages under `/system/...`
     check these rights; nothing but the administrator's own password page
-    checks for the administrator. Phase 16 registers the rights; until
-    phase 17 only the administrator holds them, because no role form
-    offers them before. A settings page of a module checks a
+    checks for the administrator. The role form offers all of them
+    except `core.backup`, which it offers once the backup in the browser
+    exists (phase 20). A settings page of a module checks a
     right of that module.
   - `RoleGranting` (ROLE-06, ROLE-07): `grantable(PrincipalInterface
     $actor): list<GrantOption(role, areas: AreaSelection, needsArea)>`,
     `grant(actor, string $principalKey, int $roleId, ?int $areaId)`,
-    `revoke(actor, int $grantId)`, `grantsOf(string $principalKey)`,
+    `revoke(actor, int $grantId)`, `mayRevoke(actor, RoleGrant): bool`
+    (decides both the "Entziehen" button and `revoke`),
+    `grantsOf(string $principalKey)`,
     `forget(string $principalKey)` (removes every grant of a deleted
     account). An actor may grant and revoke the roles named by
     `core__role_grantable` of the roles through which the actor holds
