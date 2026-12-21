@@ -1,0 +1,13 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'background.title'|trans({}, 'core') }}{% endblock %}
+{% block content %}
+<p class="text-secondary">{{ 'background.intro'|trans({}, 'core') }}</p>
+<div class="card"><div class="card-body">
+    <label class="form-label" for="cron-address">{{ 'background.address'|trans({}, 'core') }}</label>
+    <div class="input-group">
+        <input class="form-control" id="cron-address" type="text" readonly value="{{ address }}">
+        <button class="btn btn-secondary" type="button" data-copy-from="cron-address" data-copied="{{ 'background.copied'|trans({}, 'core') }}">{{ 'background.copy'|trans({}, 'core') }}</button>
+    </div>
+    <div class="form-text">{{ 'background.secret'|trans({}, 'core') }}</div>
+</div></div>
+{% endblock %}

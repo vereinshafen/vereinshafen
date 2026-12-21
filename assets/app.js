@@ -6,3 +6,4 @@ import './theme.js';
 import './button_loading.js';
 import './file_size.js';
 import './module_switch.js';
+import './copy.js';

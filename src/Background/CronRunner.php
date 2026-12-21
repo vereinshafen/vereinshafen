@@ -2,35 +2,31 @@
 
 namespace Vereinshafen\Core\Background;
 
+use Doctrine\DBAL\Connection;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\FlockStore;
+use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Event\WorkerMessageReceivedEvent;
 use Symfony\Component\Messenger\Event\WorkerRunningEvent;
 use Symfony\Component\Messenger\Handler\HandlersLocatorInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Worker;
-use Vereinshafen\Core\Kernel;
 
 /** One run of the cron command: the due tasks, then the queued messages until the queue is empty or the time is up. */
 final class CronRunner
 {
     public const string LOCK = 'vereinshafen-cron';
-    private const int SECONDS = 50;
 
     private ?Worker $worker = null;
     private bool $stopped = false;
 
     public function __construct(
         private readonly ScheduledTasks $tasks,
-        #[Autowire(service: 'kernel')]
-        private readonly Kernel $kernel,
         #[Autowire(service: 'messenger.receiver_locator')]
         private readonly ContainerInterface $receivers,
         #[Autowire(service: 'messenger.default_bus')]
@@ -41,20 +37,20 @@ final class CronRunner
         private readonly EventSubscriberInterface $reset,
         private readonly EventDispatcherInterface $dispatcher,
         private readonly LoggerInterface $logger,
+        private readonly Connection $connection,
     ) {
     }
 
     /** @return bool false when another run holds the lock */
-    public function run(): bool
+    public function run(int $seconds = 50): bool
     {
-        $directory = $this->kernel->dataDir() . '/locks';
-        (new Filesystem())->mkdir($directory);
-        $lock = (new LockFactory(new FlockStore($directory)))->createLock(self::LOCK);
+        // The lock lives in the database, so every way of calling (command, web address) shares it.
+        $lock = (new LockFactory(new DoctrineDbalStore($this->connection, ['db_table' => 'core__lock'])))->createLock(self::LOCK, $seconds + 600, false);
         if (!$lock->acquire()) {
             return false;
         }
 
-        $end = microtime(true) + self::SECONDS;
+        $end = microtime(true) + $seconds;
         try {
             $this->tasks->runDue();
             if (!$this->stopped) {
