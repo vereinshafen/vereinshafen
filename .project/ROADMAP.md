@@ -26,19 +26,7 @@
 - [x] 09 Import of account exports (IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-12, IMP-13)
 - [x] 10 Income surplus statement (EUR-01, EUR-02, EUR-03, EUR-04, EUR-05, EUR-06, EUR-07, EUR-08)
 - [x] F3 Feedback fixes (FIN-18)
-- [ ] 16 Member login. Requirements: IAM-01, IAM-03, IAM-04, IAM-05,
-      IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, IAM-14, MEM-15, ROLE-06.
-      Depends on: 15.
-      Success criteria:
-      1. On a member's page a role is granted, and "send invitation" mails
-         a link with which the member sets a password and logs in.
-      2. A member without further rights sees a greeting and the own menu
-         entries only; a member with a finance role works with the finances.
-      3. A member who has left, or lost the login right, cannot log in.
-      4. "Forgotten password" mails a link that sets a new password.
-      5. A second member with an e-mail address already used is refused.
-      Changes documented behaviour: the user guide on members (equal
-      e-mail address) and on roles (no grant page so far).
+- [x] 16 Member login (IAM-01, IAM-03, IAM-04, IAM-05, IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, IAM-14, MEM-15, ROLE-06)
 - [ ] 17 Administration through roles. Requirements: ROLE-07, ROLE-08.
       Depends on: 16.
       Success criteria:

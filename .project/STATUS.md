@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: F3 A category can be set to "Braucht keine Belege" ("Mitgliedsbeiträge" comes with it set) and a single booking can be marked "Kein Beleg nötig" in its receipts card; such bookings no longer count as without receipt in the booking list, its filter, the dashboard card, the closing page and the statement.
-- Next: 16 Member login
+- Last done: 16 Members can log in: on a member's page the administrator grants a role with "Darf sich anmelden" and sends an invitation, with which the member sets a password; members can reset a forgotten password and change their own, see a greeting and only what their rights allow, and an e-mail address can belong to only one member. Member login is switched on under System > Einstellungen.
+- Next: 17 Administration through roles
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -23,6 +23,7 @@ STATUS: IN_PROGRESS
 - Since phase 07 `composer install` is needed (the module `finance` in `autoload-dev`).
 - Since phase 09 `composer install` is needed (genkgo/camt, league/csv) and the new migration of `finance` runs on an existing installation. The real exports for the manual check IMP-08 lie in `samples/private/` (never committed).
 - Since phase 10 `composer install` is needed (dompdf/dompdf).
+- Since phase 16 `composer install` is needed (the core module `login` in `autoload-dev`); new migrations add the login tables and the unique address key of members and run on an existing installation. The administrator's login identifier is now `admin`, so existing sessions end once. Member login stays off until switched on under System > Einstellungen.
 - Since phase F3 a new migration of `finance` runs on an existing installation and sets "Braucht keine Belege" on the income category "Mitgliedsbeiträge".
 
 ## Open manual checks
