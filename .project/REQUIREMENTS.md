@@ -403,7 +403,7 @@ until a milestone takes it in.
 | REL-07 | 22 | x |
 | REL-08 | 22 | x |
 | REL-09 | 11 | |
-| REL-10 | 23 | |
+| REL-10 | 23 | x |
 | UI-06 | 22 | x |
 | UI-02 | 11 | |
 | UI-04 | 11 | |

@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 22 The application shows the chosen logo on the login page, in the menu and as the tab icon, and so do the homepage and the documentation; the READMEs of the application and the example module and the organisation's profile open with the banner, badges and screenshots that sh e2e/screenshots.sh makes anew, and the profile picture and link preview lie ready in .github/branding/ for upload.
-- Next: 23 Homepage in light and dark
+- Last done: 23 The homepage is light or dark as the visitor's device is set, and a sun/moon switch in its header, also on the 404 page, changes it and is remembered in that browser.
+- Next: 11 Release and finish
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.

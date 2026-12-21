@@ -33,12 +33,7 @@
 - [x] 20 Shared hosting (HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09, HOST-13, HOST-14, OPS-05, OPS-06, AUTH-05)
 - [x] 21 Organisation and homepage (REL-03, REL-04, REL-05)
 - [x] 22 Logo, banner and READMEs (REL-06, REL-07, REL-08, UI-06)
-- [ ] 23 Homepage in light and dark. Requirements: REL-10.
-      Depends on: 22.
-      Success criteria:
-      1. The homepage is dark on a device set to dark and light otherwise.
-      2. A switch on the page changes it, and the choice is still there
-         after the page is loaded again.
+- [x] 23 Homepage in light and dark (REL-10)
 - [ ] 11 Release and finish. Requirements: REL-02, REL-09, UI-02, UI-04,
       HOST-11.
       Depends on: 10, 06, 17, 18, 20, 21, 22, 23.
