@@ -132,6 +132,8 @@ final class ModuleTakeOverTest extends ModuleTestCase
         $manifest = self::manifestFileOf($gamma);
         $content = (string) file_get_contents($manifest);
         self::assertStringContainsString("return 'gamma';", $content);
+        // The files are written after the version has been set: the copy of the manifest carries the new version too.
+        $content = (string) preg_replace("~const string VERSION = '[^']*';~", "const string VERSION = '2.0.0';", $content);
         $gamma = self::newModuleVersion($gamma, '2.0.0', [
             substr($manifest, strlen($gamma->path) + 1) => str_replace("return 'gamma';", 'return ModuleId::GAMMA;', $content),
         ]);

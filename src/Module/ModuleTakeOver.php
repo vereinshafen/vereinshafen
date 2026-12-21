@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Module;
 
+use Closure;
 use RuntimeException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Lock\LockFactory;
@@ -24,18 +25,22 @@ use Vereinshafen\Core\Step\StepStatus;
  */
 final class ModuleTakeOver implements StepsInterface
 {
-    private const string QUEUE = 'takeover-modules.json';
-
     private readonly string $dataDir;
     private readonly string $environment;
     private readonly bool $debug;
 
-    /** @param array<string, mixed> $config values of .env.local.php or the environment */
-    public function __construct(private readonly string $projectDir, private readonly array $config)
+    /**
+     * @param array<string, mixed>                       $config    values of .env.local.php or the environment
+     * @param (Closure(?ModuleState, bool): Kernel)|null $kernels   makes the kernels of the steps; the tests choose their own
+     * @param string|null                                $delivered the folder of the delivered modules; core-modules by default
+     */
+    public function __construct(private readonly string $projectDir, private readonly array $config, private readonly ?Closure $kernels = null, private readonly ?string $delivered = null)
     {
         foreach ($config as $name => $value) {
-            if (is_string($value) && !isset($_SERVER[$name]) && !isset($_ENV[$name])) {
-                $_SERVER[$name] = $_ENV[$name] = $value;
+            if (is_string($value)) {
+                // Where only one of the two holds the environment (variables_order), the other gets it too.
+                $_SERVER[$name] ??= $_ENV[$name] ?? $value;
+                $_ENV[$name] ??= $_SERVER[$name];
             }
         }
         $configured = $_SERVER['VEREINSHAFEN_DATA_DIR'] ?? '';
@@ -48,7 +53,7 @@ final class ModuleTakeOver implements StepsInterface
     {
         $ids = $this->readIds($this->dataDir . '/run/takeover-ids.json');
         if ($ids === []) {
-            $ids = $this->readIds($this->queueFile());
+            $ids = ModuleHold::queued($this->dataDir);
             if ($ids !== []) {
                 $this->writeJson($this->dataDir . '/run/takeover-ids.json', $ids);
             }
@@ -213,7 +218,7 @@ final class ModuleTakeOver implements StepsInterface
             if (isset($attempt['old'])) {
                 (new ModuleCache($kernel))->retire($attempt['old']);
             }
-            $queue = array_values(array_diff($this->readIds($this->queueFile()), [$id]));
+            $queue = array_values(array_diff(ModuleHold::queued($this->dataDir), [$id]));
             if ($queue === []) {
                 @unlink($this->queueFile());
             } else {
@@ -227,7 +232,7 @@ final class ModuleTakeOver implements StepsInterface
     {
         $state = $this->stateFile()->read();
         $entry = $state->modules[$id] ?? throw new RuntimeException(sprintf('There is no module "%s".', $id));
-        foreach ($this->readIds($this->queueFile()) as $other) {
+        foreach (ModuleHold::queued($this->dataDir) as $other) {
             if ($other !== $id && isset($state->modules[$other])) {
                 $state = $state->with($state->modules[$other]->switched(false));
             }
@@ -281,7 +286,7 @@ final class ModuleTakeOver implements StepsInterface
 
     private function queueFile(): string
     {
-        return $this->dataDir . '/run/' . self::QUEUE;
+        return $this->dataDir . '/run/' . ModuleHold::QUEUE;
     }
 
     private function stateFile(): ModuleStateFile
@@ -291,11 +296,11 @@ final class ModuleTakeOver implements StepsInterface
 
     private function source(): FolderModuleSource
     {
-        return new FolderModuleSource($this->projectDir . '/core-modules', $this->dataDir . '/modules');
+        return new FolderModuleSource($this->delivered ?? $this->projectDir . '/core-modules', $this->dataDir . '/modules');
     }
 
     private function kernel(?ModuleState $state, bool $bare): Kernel
     {
-        return new Kernel($this->environment, $this->debug, $state, $bare);
+        return $this->kernels !== null ? ($this->kernels)($state, $bare) : new Kernel($this->environment, $this->debug, $state, $bare);
     }
 }
