@@ -3,12 +3,16 @@
 namespace Vereinshafen\Core\Install;
 
 use Vereinshafen\Core\Environment\DataDirectory;
+use Vereinshafen\Core\Version;
 
 /** Decides before Symfony is loaded where a request goes. */
 final class FrontDoor
 {
-    /** @param array<string, mixed> $env the real environment ($_SERVER + $_ENV) */
-    public static function route(string $projectDir, array $env): FrontDoorRoute
+    /**
+     * @param array<string, mixed> $env  the real environment ($_SERVER + $_ENV)
+     * @param string               $path the requested path; an update goes first at every address, so it does not matter yet
+     */
+    public static function route(string $projectDir, array $env, string $path = '/'): FrontDoorRoute
     {
         if (Emergency::maintenance(self::dataDir($projectDir, $env))) {
             return FrontDoorRoute::Maintenance;
@@ -21,7 +25,12 @@ final class FrontDoor
             return FrontDoorRoute::Installer;
         }
 
-        return (new InstalledVersion(self::dataDir($projectDir, $env)))->read() === null ? FrontDoorRoute::Schema : FrontDoorRoute::Application;
+        $installed = (new InstalledVersion(self::dataDir($projectDir, $env)))->read();
+        if ($installed === null) {
+            return FrontDoorRoute::Schema;
+        }
+
+        return version_compare($installed, Version::CURRENT) === 0 ? FrontDoorRoute::Application : FrontDoorRoute::Update;
     }
 
     /** @param array<string, mixed> $env */

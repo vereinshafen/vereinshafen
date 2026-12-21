@@ -301,5 +301,12 @@ install:
     schema_name: 'Aktueller Schritt: %step%'
     schema_failed: 'Der Schritt ist fehlgeschlagen: %error%'
     schema_retry: Erneut versuchen
+    update_title: Die Anwendung wird aktualisiert
+    update_notice: Neue Dateien wurden eingespielt. Die Aktualisierung muss vom Administrator gestartet werden; bis sie fertig ist, ist die Anwendung nicht erreichbar. Melde dich mit dem Konto des Administrators an.
+    update_login: Benutzername oder E-Mail-Adresse
+    update_submit: Aktualisierung starten
+    update_login_refused: Die Anmeldung ist fehlgeschlagen oder im Moment nicht möglich. Versuche es später noch einmal.
+    update_refused_title: Die Dateien sind älter als die Installation
+    update_refused_text: 'Die Installation hat die Version %installed%, die hochgeladenen Dateien sind die Version %files%. Ein Zurückgehen auf eine ältere Version wird nicht unterstützt. Spiele die Dateien der neueren Version wieder ein.'
     maintenance_title: Wartungsarbeiten
     maintenance_text: Die Anwendung wird gerade gewartet. Bitte versuche es in einigen Minuten noch einmal.

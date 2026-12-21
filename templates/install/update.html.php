@@ -1,0 +1,67 @@
+<?php
+/**
+ * The update page: the notice with the administrator's login, or the progress of the update. Variables: $texts, $stylesheet, $error,
+ * $progress, and with a progress also $position and $failed.
+ *
+ * @var array<string, string>                    $texts
+ * @var string|null                              $stylesheet
+ * @var string|null                              $error
+ * @var Vereinshafen\Core\Step\StepProgress|null $progress
+ * @var string                                   $position
+ * @var bool                                     $failed
+ */
+$e = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES);
+?><!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+<?php if ($progress !== null && !$failed) { ?>
+    <meta http-equiv="refresh" content="1">
+<?php } ?>
+    <title><?php echo $e($texts['update_title']); ?></title>
+<?php if ($stylesheet !== null) { ?>
+    <link rel="stylesheet" href="<?php echo $e($stylesheet); ?>">
+<?php } ?>
+</head>
+<body class="d-flex flex-column">
+<div class="page page-center">
+    <div class="container container-tight py-4">
+        <div class="card card-md">
+            <div class="card-body">
+                <h1 class="h2 text-center mb-4"><?php echo $e($texts['update_title']); ?></h1>
+<?php if ($progress === null) { ?>
+                <p><?php echo $e($texts['update_notice']); ?></p>
+<?php if ($error !== null) { ?>
+                <div class="alert alert-danger" role="alert"><?php echo $e($texts[$error]); ?></div>
+<?php } ?>
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="update-login"><?php echo $e($texts['update_login']); ?></label>
+                        <input class="form-control" type="text" id="update-login" name="login" autocomplete="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="update-password"><?php echo $e($texts['password']); ?></label>
+                        <input class="form-control" type="password" id="update-password" name="password" autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><?php echo $e($texts['update_submit']); ?></button>
+                </form>
+<?php } else { ?>
+                <div class="progress mb-3">
+                    <div class="progress-bar" style="width: <?php echo $progress->total > 0 ? (int) round(100 * $progress->done / $progress->total) : 0; ?>%"></div>
+                </div>
+                <p><?php echo $e($position); ?></p>
+<?php if ($progress->step !== null) { ?>
+                <p class="text-secondary"><?php echo $e(strtr($texts['schema_name'], ['%step%' => $progress->step])); ?></p>
+<?php } ?>
+<?php if ($failed) { ?>
+                <div class="alert alert-danger" role="alert"><?php echo $e(strtr($texts['schema_failed'], ['%error%' => (string) $progress->error])); ?></div>
+                <a class="btn btn-primary" href=""><?php echo $e($texts['schema_retry']); ?></a>
+<?php } ?>
+<?php } ?>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
