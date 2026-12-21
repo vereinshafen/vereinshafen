@@ -1,5 +1,5 @@
 {# Account menu; `wide` shows the user name next to the avatar. The logout button submits the form `logout-form` of the layout. #}
-{%- set name = app.user ? app.user.userIdentifier : '' -%}
+{%- set name = app.user ? app.user.displayName : '' -%}
 <div class="nav-item dropdown" data-turbo-cache="false">
     <a href="#" class="nav-link d-flex lh-1 p-0 px-2" data-bs-toggle="dropdown" aria-label="{{ 'layout.account.open'|trans({}, 'core') }}">
         <span class="avatar avatar-sm">{{ name|slice(0, 2)|upper }}</span>
