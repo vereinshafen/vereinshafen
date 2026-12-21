@@ -11,7 +11,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Module\ModuleSet;
 
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('core.mail.manage')]
 final class MailTemplateController extends AbstractController
 {
     public function __construct(

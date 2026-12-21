@@ -25,7 +25,7 @@ final class RoleList implements ListProviderInterface
 
     public function access(): string
     {
-        return 'ROLE_ADMIN';
+        return 'core.roles.manage';
     }
 
     public function definition(): ListDefinition

@@ -12,7 +12,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Validation\InvalidNameException;
 
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('core.roles.manage')]
 final class AreaController extends AbstractController
 {
     public function __construct(

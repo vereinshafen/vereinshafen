@@ -27,7 +27,7 @@ final class FailedMailList implements ListProviderInterface
 
     public function access(): string
     {
-        return 'ROLE_ADMIN';
+        return 'core.mail.manage';
     }
 
     public function definition(): ListDefinition

@@ -15,7 +15,7 @@ use Vereinshafen\Core\Kernel;
  * The module page. A module switched by a request is not in the kernel of that request, so switching answers
  * with a redirect. The time limit of the request is renewed by every child process (see ModuleProcess).
  */
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('core.modules.manage')]
 final class ModuleController extends AbstractController
 {
     private const string ID = '[a-z][a-z0-9_]*';
