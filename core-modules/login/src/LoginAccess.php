@@ -3,7 +3,6 @@
 namespace Vereinshafen\Login;
 
 use Vereinshafen\Core\Access\AccessControl;
-use Vereinshafen\Core\Security\PrincipalInterface;
 use Vereinshafen\Core\Settings\Settings;
 use Vereinshafen\Members\Member\MemberView;
 
@@ -11,6 +10,7 @@ use Vereinshafen\Members\Member\MemberView;
 final readonly class LoginAccess
 {
     public const string SWITCH = 'login.member_login';
+    public const string RIGHT = LoginModule::LOGIN;
 
     public function __construct(private Settings $settings, private AccessControl $access)
     {
@@ -21,8 +21,12 @@ final readonly class LoginAccess
         return $this->settings->get(self::SWITCH, false) === true;
     }
 
-    public function mayLogIn(MemberView $member, PrincipalInterface $principal): bool
+    /** The switch is on, the member has not left, has an e-mail address and holds the login right. */
+    public function mayLogIn(MemberView $member): bool
     {
-        return $this->enabled() && !$member->hasLeft && $this->access->allows($principal, LoginModule::LOGIN, null);
+        return $this->enabled()
+            && !$member->hasLeft
+            && trim((string) $member->email) !== ''
+            && $this->access->allows(new MemberPrincipal($member->id, '', null), self::RIGHT, null);
     }
 }
