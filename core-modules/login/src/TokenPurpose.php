@@ -7,12 +7,13 @@ enum TokenPurpose: string
 {
     case Invitation = 'invitation';
     case Reset = 'reset';
+    case AdminReset = 'admin_reset';
 
     public function lifetime(): string
     {
         return match ($this) {
             self::Invitation => '+7 days',
-            self::Reset => '+1 hour',
+            self::Reset, self::AdminReset => '+1 hour',
         };
     }
 }

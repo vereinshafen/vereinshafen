@@ -16,6 +16,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
+use Vereinshafen\Core\Security\AdministratorContact;
+use Vereinshafen\Core\Security\NoAdministratorException;
 use Vereinshafen\Members\Member\MemberDirectory;
 
 /** "Passwort vergessen": mails a link to a member who may log in; the page never reveals whether it did. */
@@ -26,6 +28,7 @@ final class ResetController extends AbstractController
         private readonly LoginAccess $access,
         private readonly MemberDirectory $directory,
         private readonly MailService $mail,
+        private readonly AdministratorContact $administrator,
         private readonly RateLimiterFactoryInterface $loginResetLimiter,
         private readonly UrlGeneratorInterface $urls,
         private readonly ClockInterface $clock,
@@ -56,7 +59,8 @@ final class ResetController extends AbstractController
     #[Route('/reset/{token}', name: 'login_reset', requirements: ['token' => '[A-Za-z0-9_\-]+'], methods: ['GET', 'POST'], options: ['public' => true])]
     public function reset(string $token, Request $request): Response
     {
-        if ($this->tokens->memberOf($token, TokenPurpose::Reset) === null) {
+        $purpose = $this->tokens->memberOf($token, TokenPurpose::Reset) !== null ? TokenPurpose::Reset : TokenPurpose::AdminReset;
+        if ($this->tokens->memberOf($token, $purpose) === null) {
             return $this->render('@Login/invitation/set.html.twig', ['form' => null], new Response(null, Response::HTTP_GONE));
         }
         $form = $this->createForm(NewPasswordType::class);
@@ -64,7 +68,7 @@ final class ResetController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var array{password: string} $data */
             $data = $form->getData();
-            if ($this->tokens->redeem($token, TokenPurpose::Reset, $data['password'])) {
+            if ($this->tokens->redeem($token, $purpose, $data['password'])) {
                 $this->addFlash('success', $this->translator->trans('invitation.done', [], 'login'));
 
                 return $this->redirectToRoute('core_login', [], 303);
@@ -81,6 +85,9 @@ final class ResetController extends AbstractController
         if (!$this->loginResetLimiter->create(mb_strtolower($address))->consume()->isAccepted()) {
             return;
         }
+        if ($this->sendToAdministrator($address)) {
+            return;
+        }
         $member = $this->directory->byEmail($address);
         if ($member === null || !$this->access->mayLogIn($member)) {
             return;
@@ -94,5 +101,28 @@ final class ResetController extends AbstractController
             'link' => $link,
             'valid_until' => $until->format('d.m.Y H:i'),
         ]);
+    }
+
+    /** True when the address is the administrator's (any case); then the mail goes to them. */
+    private function sendToAdministrator(string $address): bool
+    {
+        try {
+            $admin = $this->administrator->address();
+        } catch (NoAdministratorException) {
+            return false;
+        }
+        if (mb_strtolower($admin->address) !== mb_strtolower($address)) {
+            return false;
+        }
+        $token = $this->tokens->issue(1, TokenPurpose::AdminReset);
+        $link = rtrim($this->appUrl, '/') . $this->urls->generate('login_reset', ['token' => $token]);
+        $until = $this->clock->now()->modify(TokenPurpose::AdminReset->lifetime())->setTimezone(new DateTimeZone('Europe/Berlin'));
+        $this->mail->sendTemplate('login.reset', $admin, [
+            'name' => $admin->name,
+            'link' => $link,
+            'valid_until' => $until->format('d.m.Y H:i'),
+        ]);
+
+        return true;
     }
 }

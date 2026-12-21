@@ -5,7 +5,6 @@ namespace Vereinshafen\Core\Tests\Login;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
 
@@ -54,7 +53,6 @@ final class PasswordResetTest extends LoginTestCase
     {
         yield 'unknown address' => ['unknown'];
         yield 'member who may not log in' => ['no right'];
-        yield "the administrator's address" => ['administrator'];
     }
 
     #[Test]
@@ -68,10 +66,6 @@ final class PasswordResetTest extends LoginTestCase
         if ($case === 'no right') {
             $address = self::OTHER_EMAIL;
             $this->storeLoginMember('Jan', 'Brandt', $address, withRole: false);
-        } elseif ($case === 'administrator') {
-            // A member who may log in has the administrator's address.
-            $address = AdminFixture::EMAIL;
-            $this->storeLoginMember('Vera', 'Kielholt', $address);
         }
 
         $expected = self::answer($this->requestReset(self::EMAIL), self::EMAIL);

@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockInterface;
+use Vereinshafen\Core\Security\AdminPassword;
 
 /** Invitation and reset tokens: random, stored as a hash, used once. */
 final readonly class LoginTokens
@@ -14,6 +15,7 @@ final readonly class LoginTokens
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
         private MemberPasswords $passwords,
+        private AdminPassword $adminPassword,
     ) {
     }
 
@@ -45,7 +47,11 @@ final readonly class LoginTokens
             return false;
         }
         $found->markUsed($this->now());
-        $this->passwords->set($found->getMemberId(), $plainPassword);
+        if ($purpose === TokenPurpose::AdminReset) {
+            $this->adminPassword->reset($plainPassword);
+        } else {
+            $this->passwords->set($found->getMemberId(), $plainPassword);
+        }
 
         return true;
     }
