@@ -52,6 +52,66 @@ gültige (Befehl unter „Ein Modul ersetzen oder entfernen“) und öffne die
 Modulseite. Die andere Kopie wird dann übernommen wie ein geänderter
 Ordner (siehe unten).
 
+## Ein Modul hochladen
+
+Ohne Kommandozeile lädst du ein Modul als ZIP-Archiv hoch: Öffne „System >
+Module“, wähle unter „Modul hochladen“ das Archiv und klicke „Hochladen“. Das
+ZIP eines Releases lässt sich unverändert hochladen. Die Karte nennt die
+Größe, bis zu der der Server eine Datei annimmt („Höchstens … MB.“); sie
+folgt den PHP-Einstellungen `upload_max_filesize` und `post_max_size` des
+Servers. Ist das Archiv größer, ändere diese Einstellungen oder kopiere den
+Ordner wie oben. Der Upload braucht dasselbe Recht wie die Schalter („Module
+und Schalter verwalten“) und geht auch im abgesicherten Modus. Einen Befehl
+dafür gibt es nicht.
+
+Das Archiv enthält genau ein Modul: entweder einen Ordner mit der Datei
+`composer.json` darin (so baut das Release es) oder die Dateien des Moduls
+direkt im Archiv. Vereinshafen entpackt das Archiv zuerst in einen
+Zwischenordner im Datenverzeichnis, prüft es und legt den Ordner erst dann
+als `modules/<Id>` ab. Wird das Archiv abgewiesen, steht der Grund auf der
+Karte, und auf dem Server ändert sich nichts. Abgewiesen wird ein Archiv,
+
+- das kein ZIP ist oder mehr als ein Modul enthält,
+- dessen Module keine lesbare `composer.json` hat (kein gültiges JSON, kein
+  Paketname, nicht der Typ `vereinshafen-module`, keine Modulklasse) oder
+  dessen Modulklasse sich nicht lesen lässt,
+- dessen Modul nicht zur laufenden Version passt (`requires-core`, siehe
+  oben) oder keine Versionen nennt,
+- dessen Kennung ungültig oder für die Anwendung reserviert ist, einem
+  Kernmodul gehört oder schon von einem anderen Paket verwendet wird,
+- mit unzulässigen Pfaden (`..`, absolute Pfade, `\`, Laufwerksbuchstaben,
+  Symlinks),
+- das entpackt größer als 200 MB ist oder mehr als 20.000 Dateien enthält.
+
+Dateien von macOS (`__MACOSX/`, `._*`, `.DS_Store`) ignoriert Vereinshafen.
+
+Ein neues Modul steht danach ausgeschaltet in der Liste („… ist hochgeladen
+und ausgeschaltet.“); ein Schalter schaltet es ein. Hat die Installation das
+Paket schon, ersetzt der Upload es (wie „Ein Modul ersetzen oder entfernen“):
+Ein ausgeschaltetes Modul bleibt aus, ein laufendes wird übernommen und
+steht kurz als „Wird übernommen“ da. Das Archiv darf auch eine ältere Version
+enthalten. Vereinshafen macht Migrationen der neueren Version nicht
+rückgängig; spiele bei Bedarf eine Sicherung ein.
+
+## Ein Modul deinstallieren
+
+Neben jedem Modul, das ausgeschaltet, fehlerhaft oder „Fehlt“ ist, steht
+„Deinstallieren“. Es öffnet eine Seite, die auflistet, was gelöscht wird:
+die Tabellen des Moduls (mit Namen), die Zahl der vergebenen Rechte, der
+angepassten Mailvorlagen, der Einstellungen und der gespeicherten Dateien
+sowie die Ordner im Modulverzeichnis. Erst „Deinstallieren“ auf dieser Seite
+löscht sie, und das lässt sich nicht rückgängig machen. Mit dem Modul
+verschwinden auch die Einträge zu seinen Aufgaben. Dateien, die an eine
+bereits versandte Mail im Mail-Protokoll hängen, bleiben; das Mail-Protokoll
+und bestehende Sicherungen bleiben unverändert, aus einer Sicherung holst du
+ein Modul samt Daten zurück.
+
+Das Angebot fehlt für eingeschaltete, pausierte und gerade übernommene Module
+sowie für ein Modul, das ein anderes installiertes Modul braucht; deinstalliere
+dieses zuerst. Kernmodule lassen sich nicht deinstallieren. Wird der Vorgang
+unterbrochen, öffne die Seite und deinstalliere noch einmal; es wird
+fertig, was fehlt. Das Modul lässt sich danach neu hochladen oder kopieren.
+
 ## Ein Modul, das nicht zur Version passt
 
 Jedes Modul nennt in seiner `composer.json` die Versionen von Vereinshafen,
@@ -141,9 +201,8 @@ Behebe die Ursache und schalte das Modul erneut ein.
 
 Braucht ein Modul ein anderes („Braucht: …“), nennt die Seite die Module,
 die du zuerst einschalten musst („Schalte zuerst ein: …“) oder umgekehrt
-zuerst ausschalten musst. Ein Ausschalten behält die Daten des Moduls; es
-gibt noch keinen Befehl, der ein Modul deinstalliert oder seine Tabellen
-löscht.
+zuerst ausschalten musst. Ein Ausschalten behält die Daten des Moduls. Wie du ein Modul samt
+seinen Daten entfernst, steht unter „Ein Modul deinstallieren“.
 
 ## Ein Modul ersetzen oder entfernen
 

@@ -287,13 +287,19 @@ where no command line exists.
     folder of the same package renamed away first and deleted after;
     then the folder is taken in or over as a copied one is. Nothing is
     ever unpacked inside the modules directory. Uninstall (MOD-25,
-    phase 25): `ModuleManager::uninstall(id)` for a switched-off module
-    outside `core-modules/` that no installed module requires: drops
-    the tables `<id>__*` with its migration record, deletes what the
-    core keeps under the module's id (role grants of its rights, adapted
-    mail templates, settings, its entry in `modules.json`) and removes
-    its folder; it runs under the lock of `modules.json` and can be
-    repeated after an interruption.
+    phase 25): `ModuleManager::uninstall(id)` for a module that does
+    not run (switched off, faulty or missing; refused with
+    `ModuleRunningException` otherwise) outside `core-modules/` that no
+    installed module requires: drops the tables `<id>__*` with its
+    migration record, deletes what the core keeps under the module's id
+    (role grants of its rights, adapted mail templates, settings, task
+    runs, stored files not attached to a logged mail), removes its
+    folders and its entry in `modules.json` last; it runs under the lock
+    of `modules.json` and can be repeated after an interruption.
+    `ModuleManager::uninstallPreview(id)` returns what would be deleted,
+    for the confirmation page. The upload is the service `ModuleUpload`;
+    it refuses with `ModuleUploadRefusedException`, whose German message
+    key under `module.upload.refused.*` says why.
   - State file `<data dir>/modules.json`: per module id `enabled`,
     `faulty` (message or null), `installedVersion`, `folder` (name of the
     folder it was taken in from, empty for a delivered module; optional), `notified` (the version a take-over failure mail went out for, empty by default; optional). The kernel reads it

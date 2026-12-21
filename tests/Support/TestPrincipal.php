@@ -6,6 +6,7 @@ use PHPUnit\Framework\Assert;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -36,17 +37,28 @@ final class TestPrincipal implements PrincipalInterface, UserInterface
         $tokens = $client->getContainer()->get('security.token_storage');
         Assert::assertInstanceOf(TokenStorageInterface::class, $tokens);
 
-        $listener = function (RequestEvent $event) use ($tokens): void {
+        $kept = null;
+        $listener = function (RequestEvent $event) use ($tokens, &$kept): void {
             if ($event->isMainRequest()) {
+                $kept ??= $tokens->getToken();
                 $tokens->setToken(new UsernamePasswordToken($this, AdminFixture::FIREWALL, $this->getRoles()));
             }
         };
         // The firewall listens with priority 8.
         $dispatcher->addListener(KernelEvents::REQUEST, $listener, 7);
+        // The firewall stores the token in the session after the response; the access check of the next request of this
+        // account could not reload it, so the session keeps the token it had.
+        $forget = static function (ResponseEvent $event) use (&$kept): void {
+            if ($event->isMainRequest() && $kept !== null && $event->getRequest()->hasSession()) {
+                $event->getRequest()->getSession()->set('_security_' . AdminFixture::FIREWALL, serialize($kept));
+            }
+        };
+        $dispatcher->addListener(KernelEvents::RESPONSE, $forget, -10);
         try {
             $request();
         } finally {
             $dispatcher->removeListener(KernelEvents::REQUEST, $listener);
+            $dispatcher->removeListener(KernelEvents::RESPONSE, $forget);
         }
     }
 

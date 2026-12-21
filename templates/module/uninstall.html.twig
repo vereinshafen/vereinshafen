@@ -1,0 +1,25 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'module.uninstall.title'|trans({'%name%': preview.name}, 'core') }}{% endblock %}
+{% block content %}
+<twig:Core:Card>
+    <p>{{ 'module.uninstall.intro'|trans({}, 'core') }}</p>
+    <ul>
+        <li>{{ 'module.uninstall.tables'|trans({}, 'core') }}
+            {% if preview.tables is empty %}{{ 'module.uninstall.no_tables'|trans({}, 'core') }}{% else %}<ul>{% for table in preview.tables %}<li><code>{{ table }}</code></li>{% endfor %}</ul>{% endif %}
+        </li>
+        <li>{{ 'module.uninstall.rights'|trans({'%count%': preview.rights}, 'core') }}</li>
+        <li>{{ 'module.uninstall.mail_templates'|trans({'%count%': preview.mailTemplates}, 'core') }}</li>
+        <li>{{ 'module.uninstall.settings'|trans({'%count%': preview.settings}, 'core') }}</li>
+        <li>{{ 'module.uninstall.files'|trans({'%count%': preview.files}, 'core') }}</li>
+        <li>{{ 'module.uninstall.folders'|trans({}, 'core') }} {% for folder in preview.folders %}<code>{{ folder }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</li>
+    </ul>
+    <p class="text-secondary mb-0">{{ 'module.uninstall.backups'|trans({}, 'core') }}</p>
+    <twig:block name="footer">
+        <form method="post" action="{{ path('core_module_uninstall', {id: preview.id}) }}" class="d-flex gap-2">
+            <input type="hidden" name="_token" value="{{ csrf_token('module-uninstall-' ~ preview.id) }}">
+            <twig:Core:Button type="submit" variant="danger">{{ 'module.uninstall.action'|trans({}, 'core') }}</twig:Core:Button>
+            <twig:Core:Button variant="link" href="{{ path('core_module_index') }}">{{ 'confirm.cancel'|trans({}, 'core') }}</twig:Core:Button>
+        </form>
+    </twig:block>
+</twig:Core:Card>
+{% endblock %}

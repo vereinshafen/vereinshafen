@@ -2,7 +2,9 @@
 
 namespace Vereinshafen\Core\Tests\Module;
 
+use Closure;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
+use Doctrine\DBAL\Types\Types;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -10,11 +12,14 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Vereinshafen\Core\Module\InstalledModule;
+use Vereinshafen\Core\Module\ModuleManager;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Security\Admin;
+use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
@@ -198,6 +203,216 @@ final class ModulePagesTest extends ModuleTestCase
         } finally {
             self::waitForTakeOverEnd(self::TAKE_OVER_SECONDS);
         }
+    }
+
+    #[Test]
+    #[SkipDatabaseRollback]
+    public function HOST_12_UploadedModuleArrivesSwitchedOff(): void
+    {
+        $client = self::createClient();
+        $admin = AdminFixture::logIn($client);
+        $container = $client->getContainer();
+        AccessFixture::grant($container, AccessFixture::role($container, 'Technik', ['core.modules.manage']), 'member:1', null);
+        $holder = new TestPrincipal('member:1');
+        $without = new TestPrincipal('member:2');
+        // The example module as its release builds it: one top folder "example".
+        $archive = self::moduleZip(self::takeOutPackage(self::writePackage('example'), 'example'));
+
+        $client->loginUser($admin, AdminFixture::FIREWALL);
+        $without->during($client, static fn() => $client->request('POST', '/system/modules/upload', [], ['module' => self::archiveUpload($archive)]));
+        self::assertResponseStatusCodeSame(403);
+        self::assertArrayNotHasKey('example', self::readState()->modules, 'The upload without the right took the module in.');
+
+        $client->loginUser($admin, AdminFixture::FIREWALL);
+        $holder->during($client, static function () use ($client, $archive): void {
+            self::sendUpload($client, self::archiveUpload($archive));
+            self::assertResponseStatusCodeSame(303);
+            $page = $client->followRedirect();
+            self::assertResponseStatusCodeSame(200);
+            self::assertNull(self::module($page, 'example')->filter('input[type="checkbox"]')->attr('checked'), 'The uploaded module is shown switched on.');
+        });
+        $entry = self::readState()->modules['example'] ?? null;
+        self::assertNotNull($entry, 'The uploaded module is not registered.');
+        self::assertFalse($entry->enabled);
+        self::assertNull($entry->faulty);
+
+        $client->loginUser($admin, AdminFixture::FIREWALL);
+        $holder->during($client, static fn() => self::useSwitch($client, from: false, id: 'example'));
+        self::assertTrue(self::readState()->modules['example']->enabled, 'The uploaded module was not switched on.');
+    }
+
+    /** @return iterable<string, array{Closure(string): UploadedFile}> the file sent, made from a path outside the data directory */
+    public static function refusedUploads(): iterable
+    {
+        yield 'no ZIP' => [static function (string $folder): UploadedFile {
+            (new Filesystem())->dumpFile($folder . '/modul.zip', 'This is no ZIP archive.');
+
+            return new UploadedFile($folder . '/modul.zip', 'modul.zip', 'application/zip', null, true);
+        }];
+        yield 'over the limit of the server' => [static fn(string $folder): UploadedFile => new UploadedFile('', 'riesig.zip', 'application/zip', UPLOAD_ERR_INI_SIZE, true)];
+    }
+
+    /** @param Closure(string): UploadedFile $file */
+    #[Test]
+    #[DataProvider('refusedUploads')]
+    public function HOST_15_RefusalIsShownAtTheField(Closure $file): void
+    {
+        self::install(on: [], off: ['alpha']);
+        $client = self::createClient();
+        AdminFixture::logIn($client);
+        $client->request('GET', '/system/modules');
+        self::assertResponseStatusCodeSame(200);
+        $before = self::serverFiles();
+
+        $field = self::sendUpload($client, $file(self::outsideDir()));
+
+        self::assertResponseStatusCodeSame(422);
+        $input = $client->getCrawler()->filter(sprintf('input[type="file"][name="%s"]', $field));
+        self::assertCount(1, $input, 'The answer does not show the upload field again.');
+        $row = $input->closest('.mb-3');
+        self::assertNotNull($row, 'The upload field stands in no form row.');
+        $message = $row->filter('.invalid-feedback');
+        self::assertCount(1, $message, 'No message stands at the upload field.');
+        self::assertNotSame('', trim($message->text()));
+        self::assertSame($before, self::serverFiles(), 'The refused upload changed the server.');
+    }
+
+    #[Test]
+    #[SkipDatabaseRollback]
+    public function MOD_25_UninstallIsConfirmedOnThePage(): void
+    {
+        $state = self::install(on: ['alpha']);
+        $gamma = self::writePackage('gamma');
+        foreach (self::itemMigration($gamma, 'gamma') as $path => $content) {
+            (new Filesystem())->dumpFile($gamma->path . '/' . $path, $content);
+        }
+        self::writeState($state->with(self::entry(InstalledModule::fromFolder($gamma->path), false)));
+        self::manager()->enable('gamma');
+        self::manager()->disable('gamma');
+        $container = self::getContainer();
+        // Counts that differ from each other: 2 granted rights, 3 adapted mail templates, 4 settings.
+        AccessFixture::grant($container, AccessFixture::role($container, 'Technik', ['gamma.edit']), 'member:1', null);
+        AccessFixture::grant($container, AccessFixture::role($container, 'Vorstand', ['gamma.edit']), 'member:2', null);
+        $connection = self::connection();
+        foreach (range(1, 3) as $number) {
+            $connection->insert('core__mail_template', [$connection->quoteSingleIdentifier('key') => 'gamma.mail' . $number, 'subject' => 'Moin', 'body' => 'Willkommen']);
+        }
+        foreach (range(1, 4) as $number) {
+            $connection->insert('core__setting', ['name' => 'gamma.setting' . $number, 'value' => 'blau', 'secret' => false], ['secret' => Types::BOOLEAN]);
+        }
+
+        self::ensureKernelShutdown();
+        $client = self::createClient();
+        AdminFixture::logIn($client);
+        $page = $client->request('GET', '/system/modules');
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame(0, self::action(self::module($page, 'alpha'), 'Deinstallieren')->count(), 'A switched-on module offers "Deinstallieren".');
+        $confirmation = self::perform($client, self::action(self::module($page, 'gamma'), 'Deinstallieren'));
+        self::assertResponseStatusCodeSame(200);
+        $folder = basename($gamma->path);
+        $text = (string) preg_replace('/\s+/', ' ', $confirmation->filter('body')->text());
+        self::assertStringContainsString('gamma__item', $text, 'The confirmation does not name the tables.');
+        self::assertStringContainsString($folder, $text, 'The confirmation does not name the folder.');
+        $counts = str_replace(['gamma__item', 'gamma__migration_versions', $folder], '', $text);
+        foreach (['granted rights' => 2, 'adapted mail templates' => 3, 'settings' => 4] as $what => $count) {
+            self::assertMatchesRegularExpression(sprintf('/(?<!\d)%d(?!\d)/', $count), $counts, sprintf('The confirmation does not name the %d %s.', $count, $what));
+        }
+
+        $stateJson = (new Filesystem())->readFile(self::dataDir() . '/modules.json');
+        self::perform($client, self::action($confirmation, 'Abbrechen'));
+        self::assertSame($stateJson, (new Filesystem())->readFile(self::dataDir() . '/modules.json'), '"Abbrechen" changed modules.json.');
+        self::assertDirectoryExists($gamma->path);
+        self::assertTrue(self::connection()->createSchemaManager()->tablesExist(['gamma__item']), '"Abbrechen" dropped the table.');
+
+        $confirmation = $client->request('GET', '/system/modules/gamma/uninstall');
+        self::assertResponseStatusCodeSame(200);
+        $client->submit($confirmation->filter('form')->selectButton('Deinstallieren')->form());
+        self::assertResponseRedirects('/system/modules');
+        $page = $client->followRedirect();
+        self::assertResponseStatusCodeSame(200);
+        self::assertCount(0, $page->filter('[data-module="gamma"]'), 'The uninstalled module is still listed.');
+        self::assertArrayNotHasKey('gamma', self::readState()->modules);
+        self::assertDirectoryDoesNotExist($gamma->path);
+    }
+
+    /** The links and buttons in $scope with this text. */
+    private static function action(Crawler $scope, string $text): Crawler
+    {
+        return $scope->filterXPath(sprintf('descendant-or-self::a[normalize-space(.)="%1$s"] | descendant-or-self::button[normalize-space(.)="%1$s"] | descendant-or-self::input[@type="submit" and @value="%1$s"]', $text));
+    }
+
+    /** Follows the link or sends the form of the button, and returns the page it leads to. */
+    private static function perform(KernelBrowser $client, Crawler $action): Crawler
+    {
+        self::assertCount(1, $action, 'The action is not there once.');
+        if ($action->nodeName() === 'a') {
+            $page = $client->click($action->link());
+        } else {
+            $page = $client->submit($action->form());
+        }
+        if ($client->getResponse()->isRedirection()) {
+            $page = $client->followRedirect();
+        }
+
+        return $page;
+    }
+
+    /** The manager of an application started with the current modules.json. */
+    private static function manager(): ModuleManager
+    {
+        self::ensureKernelShutdown();
+        $manager = self::getContainer()->get(ModuleManager::class);
+        self::assertInstanceOf(ModuleManager::class, $manager);
+
+        return $manager;
+    }
+
+    private static function archiveUpload(string $archive): UploadedFile
+    {
+        return new UploadedFile($archive, basename($archive), 'application/zip', null, true);
+    }
+
+    /**
+     * Sends the upload form of the module page with this file; returns the name of its file field.
+     */
+    private static function sendUpload(KernelBrowser $client, UploadedFile $upload): string
+    {
+        $page = $client->request('GET', '/system/modules');
+        self::assertResponseStatusCodeSame(200);
+        $form = $page->filter('form')->reduce(static fn(Crawler $form): bool => $form->filter('input[type="file"]')->count() === 1);
+        self::assertCount(1, $form, 'The module page has not exactly one form with a file field.');
+        $field = (string) $form->filter('input[type="file"]')->attr('name');
+        $form = $form->form();
+
+        parse_str(rawurlencode($field) . '=0', $files);
+        array_walk_recursive($files, static function (mixed &$value) use ($upload): void {
+            $value = $upload;
+        });
+        $client->request($form->getMethod(), $form->getUri(), $form->getPhpValues(), $files);
+
+        return $field;
+    }
+
+    /**
+     * The files and folders below the modules directory and run/, and modules.json.
+     *
+     * @return array<string, string> path => content, empty for a folder
+     */
+    private static function serverFiles(): array
+    {
+        $files = [];
+        foreach (['modules', 'run'] as $folder) {
+            if (!is_dir(self::dataDir() . '/' . $folder)) {
+                continue;
+            }
+            foreach ((new Finder())->in(self::dataDir() . '/' . $folder)->ignoreDotFiles(false) as $file) {
+                $files[$folder . '/' . $file->getRelativePathname()] = $file->isDir() ? '' : $file->getContents();
+            }
+        }
+        $files['modules.json'] = (new Filesystem())->readFile(self::dataDir() . '/modules.json');
+        ksort($files);
+
+        return $files;
     }
 
     /** Opens the module page as the client, a fresh one that starts with the files as they are now. */

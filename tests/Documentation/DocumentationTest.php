@@ -26,6 +26,7 @@ use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Module\ExtensionPoints;
 use Vereinshafen\Core\Module\ModuleInterface;
 use Vereinshafen\Core\Module\ModuleState;
+use Vereinshafen\Core\Module\ModuleUpload;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 
 final class DocumentationTest extends KernelTestCase
@@ -106,6 +107,18 @@ final class DocumentationTest extends KernelTestCase
         self::assertStringContainsString($method, $section[2] ?? '', sprintf('The section "%s" does not name %s.', $heading, $method));
     }
 
+    #[Test]
+    public function DOC_06_UploadAndUninstallAreDescribed(): void
+    {
+        $heading = 'Hochladen und deinstallieren';
+        $pattern = '/^##[ \t]+' . preg_quote($heading, '/') . '[ \t]*(\{[^}\n]*\})?[ \t]*\n(.*?)(?=^##[ \t]|\z)/msu';
+
+        self::assertSame(1, preg_match($pattern, self::readGuide('dev'), $section), sprintf('The developer handbook has no section "%s".', $heading));
+        foreach (['Release', 'ZIP', 'requires-core'] as $name) {
+            self::assertStringContainsString($name, $section[2] ?? '', sprintf('The section "%s" does not name %s.', $heading, $name));
+        }
+    }
+
     /**
      * Each way of operating without a command line: the class that implements it and its section in the operation guide.
      *
@@ -118,6 +131,7 @@ final class DocumentationTest extends KernelTestCase
         yield 'background work' => [CronToken::class, 'Hintergrundarbeit über eine Webadresse'];
         yield 'backup and restore' => [BackupWriter::class, 'Sicherung und Wiederherstellung im Browser'];
         yield 'emergencies' => [Emergency::class, 'Notfälle per Datei'];
+        yield 'module upload' => [ModuleUpload::class, 'Ein Modul hochladen'];
     }
 
     /** @param class-string $implementation */

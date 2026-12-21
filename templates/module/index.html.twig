@@ -15,6 +15,16 @@
     </form>
 </div></div>
 {% endif %}
+{{ form_start(upload_form, {attr: {novalidate: 'novalidate'}, action: path('core_module_upload')}) }}
+    <twig:Core:Card class="mb-3" :title="'module.upload.title'|trans({}, 'core')">
+        {% for error in upload_form.vars.errors %}<div class="invalid-feedback d-block mb-3">{{ error.message }}</div>{% endfor %}
+        <twig:Core:FormRow :field="upload_form.module" :help="upload_form.module.vars.help" />
+        {{ form_rest(upload_form) }}
+        <twig:block name="footer">
+            <twig:Core:Button type="submit">{{ 'module.upload.submit'|trans({}, 'core') }}</twig:Core:Button>
+        </twig:block>
+    </twig:Core:Card>
+{{ form_end(upload_form, {render_rest: false}) }}
 {% if modules is empty %}
 <twig:Core:EmptyState text="{{ 'module.empty'|trans({}, 'core') }}" icon="puzzle" />
 {% else %}
@@ -61,6 +71,10 @@
                         <twig:Core:Button type="submit" variant="secondary" data-no-js>{{ (checked ? 'module.switch_off' : 'module.switch_on')|trans({}, 'core') }}</twig:Core:Button>
                     {% endif %}
                 </form>
+            {% endif %}
+            {% set required = modules|filter(other => other.id is not null and other.id != module.id and module.name in other.requires)|length > 0 %}
+            {% if module.id is not null and condition not in ['on', 'paused', 'taking_over'] and not required %}
+                <div class="col-auto"><twig:Core:Button href="{{ path('core_module_uninstall', {id: module.id}) }}" variant="link">{{ 'module.uninstall.action'|trans({}, 'core') }}</twig:Core:Button></div>
             {% endif %}
             {% if module.message is not null %}
                 <div class="col-12">

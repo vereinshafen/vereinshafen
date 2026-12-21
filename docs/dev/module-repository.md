@@ -124,6 +124,30 @@ kopiere dann die umbenannte Version hinein. Sonst weist die Installation sie
 mit der Meldung „The id … is already used by another module“ ab.
 :::
 
+## Hochladen und deinstallieren
+
+Das ZIP des Releases lässt sich in „System > Module“ unverändert hochladen:
+Es enthält den Ordner `example` mit `composer.json` und `vendor/`. Vereinshafen
+entpackt es in einen Zwischenordner, liest `composer.json` und die
+Manifest-Klasse und prüft `requires-core`; erst dann legt es den Ordner als
+`modules/<Id>` ab. Ein ZIP, dessen Modul die Prüfung nicht besteht, wird mit
+dem Grund abgewiesen. Ein Paket, das schon installiert ist, wird ersetzt wie
+unter „Eine neue Version übernehmen“. Die Kennung eines Moduls darf nicht
+einem anderen Paket gehören.
+
+Beim Deinstallieren löscht Vereinshafen alles, was das Modul unter seiner
+Kennung `<id>` angelegt hat. Halte dich deshalb an die Präfixe:
+
+- Tabellen heißen `<id>__…` (auch die Versionstabelle der Migrationen),
+- Rechte, Mailvorlagen, Einstellungen und Aufgaben haben Schlüssel, die mit
+  `<id>.` beginnen,
+- gespeicherte Dateien gehören dem Eigentümer `<id>`; Dateien, die an eine
+  Mail im Mail-Protokoll hängen, bleiben.
+
+Was außerhalb dieser Namen liegt, bleibt zurück. Dazu kommen die Ordner des
+Pakets im Modulverzeichnis. Ein Modul, das eingeschaltet ist oder von einem
+anderen gebraucht wird, lässt sich nicht deinstallieren.
+
 ## Passende Versionen angeben
 
 Jedes Modul nennt in der `composer.json` unter `extra.vereinshafen` die

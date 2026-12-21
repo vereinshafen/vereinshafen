@@ -15,6 +15,7 @@ final class ModuleManager
         private readonly ModuleIntake $intake,
         private readonly ModuleCache $cache,
         private readonly ModuleTexts $texts,
+        private readonly ModuleUninstall $uninstall,
         #[Autowire(service: 'kernel')]
         private readonly Kernel $kernel,
     ) {
@@ -149,6 +150,63 @@ final class ModuleManager
         });
 
         return $this->statusOf($id);
+    }
+
+    /**
+     * @throws ModuleNotFoundException|CoreModuleSwitchException|ModuleRunningException|ModuleDependencyException names = the installed modules that require it
+     */
+    public function uninstallPreview(string $id): ModuleUninstallPreview
+    {
+        $this->refuseCore($id);
+        $state = $this->stateFile->read();
+        $entry = $this->uninstallable($state, $id);
+
+        return $this->uninstall->preview($id, $this->nameOf($state, $id), $entry->package);
+    }
+
+    /**
+     * Under the lock: tables, the rows the core keeps, stored files, folders, then the entry in modules.json. Repeating it after an interruption finishes the rest. Refuses as uninstallPreview() does (inside the lock, with ModuleNotFoundException, ModuleRunningException and ModuleDependencyException).
+     *
+     * @throws CoreModuleSwitchException
+     */
+    public function uninstall(string $id): void
+    {
+        $this->refuseCore($id);
+        $this->stateFile->exclusive(function () use ($id): void {
+            $old = $this->stateFile->read();
+            $entry = $this->uninstallable($old, $id);
+            $this->uninstall->run($id, $entry->package);
+
+            $modules = $old->modules;
+            unset($modules[$id]);
+            $seen = $old->seen;
+            unset($seen[$entry->package]);
+            $this->stateFile->write(new ModuleState($modules, $old->rejected, $seen));
+            $this->cache->retire($this->kernel->cacheDirFor($old));
+        });
+    }
+
+    /** @throws ModuleNotFoundException|ModuleRunningException|ModuleDependencyException */
+    private function uninstallable(ModuleState $state, string $id): ModuleEntry
+    {
+        $entry = $this->entry($state, $id);
+        $packages = $this->source->packages($state);
+        $forced = CoreModules::forceOn($state, $packages);
+        $status = $this->status($entry, $state, $packages, $this->running($forced, $packages), in_array($id, ModuleHold::queued($this->kernel->dataDir()), true));
+        if (in_array($status->condition, [ModuleCondition::On, ModuleCondition::Paused, ModuleCondition::TakingOver], true)) {
+            throw new ModuleRunningException($status->name);
+        }
+        $needing = [];
+        foreach ($state->modules as $other) {
+            if ($other->id !== $id && in_array($id, $other->requires, true)) {
+                $needing[] = $this->nameOf($state, $other->id);
+            }
+        }
+        if ($needing !== []) {
+            throw new ModuleDependencyException(sprintf('"%s" is needed by %s; uninstall or remove them first.', $status->name, implode(', ', $needing)), $needing);
+        }
+
+        return $entry;
     }
 
     /** The set a trial runs with: modules that are queued or held are off in it, they run no code of a changed folder. */
