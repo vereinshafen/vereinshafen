@@ -27,6 +27,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - AUTH-02 Repeated wrong passwords are slowed down (goal 1) [unit]
 - AUTH-03 Every page except login, setup and pages a module declares public refuses access without a login (goal 1) [unit]
 - AUTH-04 The administrator changes the own password (goal 1) [unit]
+- AUTH-05 "Forgotten password" on the login page, offered also while the switch "member login" is off, mails the administrator a link valid one hour to the administrator's e-mail address, with which the administrator sets a new password; the page does not reveal whether the address exists (goal 1) [unit]
 
 ### Areas, roles and rights (`ROLE`)
 
@@ -184,11 +185,11 @@ web directory not changeable.
 - HOST-01 In the environment without a command line the installation in the browser asks for the database access, sets everything up and creates the administrator (goal 4) [e2e]
 - HOST-02 The release archive holds everything the application needs; unpacked on the web space it runs without Composer or any command; HOST-01 is the proof (goal 4) [none]
 - HOST-03 The application runs on MariaDB 11.8 LTS as on 12.3; the environment without a command line uses 11.8, so HOST-01 is the proof, and the fast tests run against it in the CI (goal 4) [none]
-- HOST-04 In that environment an update is done in the browser after the new files are uploaded (goal 4) [e2e]
+- HOST-04 In that environment an update is done in the browser after the new files are uploaded: only the administrator starts it, by logging in on the update page, and until it is finished everyone else sees a notice that the installation is being updated (goal 4) [e2e]
 - HOST-05 An update interrupted in a step continues at that step when it is called again (goal 4) [unit]
 - HOST-06 In that environment a queued mail is sent by calls of a web address alone (goal 4) [e2e]
 - HOST-07 The web address for background work needs a secret token, works only a short time per call, and two calls never work at once (goal 4) [unit]
-- HOST-08 Emergencies need file access only: a file switches the maintenance mode on, switches a module off, and lets the administrator password be set anew (goal 4) [unit]
+- HOST-08 Emergencies need file access only: a file switches the maintenance mode on and a file switches a module off; no file lets the administrator password be set (goal 4) [unit]
 - HOST-09 A module copied into the modules directory is switched on in the interface and works, its assets included, without a command (goal 4) [unit]
 - HOST-10 The installation works on a web space whose web directory cannot point to a subfolder, and no file outside the public folder can be fetched there (goal 4) [e2e]
 - HOST-13 A backup is made in the browser: the same archive the server command writes (OPS-05), created in steps that continue after an interruption, not fetchable by a web address of its own and downloaded only with the right for backups, which a role can carry (goal 4) [unit]
@@ -375,6 +376,7 @@ until a milestone takes it in.
 | HOST-03 | 19 | x |
 | HOST-10 | 19 | x |
 | HOST-04 | 20 | |
+| AUTH-05 | 20 | |
 | HOST-05 | 20 | |
 | HOST-06 | 20 | |
 | HOST-07 | 20 | |

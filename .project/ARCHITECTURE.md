@@ -63,7 +63,7 @@ where no command line exists.
   `translations/<domain>.de.yaml`. The default locale is `de`.
 - **URLs.** `/setup`, `/login`, `/logout`, `/` (dashboard),
   `/cron/{token}` and `/system/...` belong to the core, and every
-  address answers with the update page while an update is pending; a module owns `/<module id with
+  address answers with the update page while an update is pending (only the administrator starts the update there); a module owns `/<module id with
   dashes>/...` and names its routes `<module id>_...`. Nothing assumes that
   the installation answers on one host name only.
 - **Folders.** `src/`, `templates/` and `tests/` are ordered by topic, one
@@ -592,8 +592,14 @@ where no command line exists.
     of the uploaded files differs from it, every page answers with the
     update page, which runs what `vereinshafen:update` runs (schema step
     of the core and of every module that fits, modules taken in, assets
-    of copied modules) as a `StepRun`, without a login: it takes no
-    input and does only what the files on the web space demand. With a
+    of copied modules) as a `StepRun`. Only the administrator starts or
+    continues it: the update page asks for the administrator's user
+    name or e-mail address and password, slowed down as AUTH-02, and
+    checks them itself against the stored account, because the normal
+    login cannot run on a schema that is not updated yet. Without that
+    login the page shows only the notice that the installation is
+    being updated, and no request, `/cron/{token}` included, does any
+    work. With a
     command line `vereinshafen:update` does the same and writes the
     same file.
   - Assets: the release archive contains the compiled assets of the core
@@ -636,8 +642,10 @@ where no command line exists.
     `safe-mode`: as `VEREINSHAFEN_SAFE_MODE=1`. `disable-module` with
     one module id per line: the modules are switched off in
     `modules.json` at the next request and the file is removed.
-    `reset-admin-password`: while it exists, `/login` offers to set a
-    new administrator password and removes the file after it.
+    No file sets the administrator password: a lost one is set anew
+    through "forgotten password" (AUTH-05), by `OPS-04` on a server
+    with a command line, or, where mail does not work and there is no
+    command line, in the database as the operation guide describes.
 - Depends on: kernel, module manager, background work, file storage and
   backup.
 
@@ -826,8 +834,10 @@ where no command line exists.
     grant at least one role (IAM-04, ROLE-06). Public routes
     `/login/invitation/{token}` (7 days), `/login/forgotten` (answers
     the same whether the address exists) and `/login/reset/{token}`
-    (1 hour) (IAM-05); `/login/password` for a logged-in member
-    (IAM-10). The password rule is the administrator's. `/login` itself
+    (1 hour) (IAM-05); the same two routes serve the administrator,
+    whose address is looked up first, and the link on `/login` shows
+    also while member login is off (AUTH-05); `/login/password` for a
+    logged-in member (IAM-10). The password rule is the administrator's. `/login` itself
     stays the form of the core. Mail templates `login.invitation`,
     `login.reset`.
   - On `MemberDeleted` the account, its tokens and, through
