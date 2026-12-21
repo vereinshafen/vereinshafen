@@ -43,7 +43,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 19
-- What: `compose.hosting.yaml` stands alone (no overlay), its web directory is the named volume `web`, its health check reads `/assets/manifest.json`, and `e2e/run.sh` passes the compose files of each installation to `start_installation`.
+- What: `compose.hosting.yaml` stands alone (no overlay) under the project name `vereinshafen-hosting`, its web directory is the named volume `web`, its health check reads `/assets/manifest.json`, and `e2e/run.sh` passes the compose files of each installation to `start_installation`.
 - Why: The hosting environment shares nothing with the Docker installation but the database image.
 - Cost of change: low
 
