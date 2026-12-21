@@ -106,6 +106,7 @@ final class UpdateRunTest extends ModuleTestCase
         self::assertContains('gamma__second', $tables);
 
         $response = (new UpdateRun(dirname(__DIR__, 2), $config))->handle('/login');
+        self::assertNotNull($response);
         self::assertSame(303, $response->status);
         self::assertSame('/login', $response->headers['Location'] ?? null);
         self::assertSame(Version::CURRENT, (new InstalledVersion(self::dataDir()))->read());

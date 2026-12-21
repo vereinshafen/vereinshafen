@@ -109,6 +109,13 @@ final class ModuleProcess
      */
     public function compileAssets(ModuleState $candidate, bool $trial = false): void
     {
+        if ($this->replay->active()) {
+            // The run request keeps and restores the files around its own work.
+            $this->run($trial ? ['assets', 'trial'] : ['assets'], $candidate);
+
+            return;
+        }
+
         $directory = $this->kernel->getProjectDir() . '/public/assets';
         $filesystem = new Filesystem();
         $keep = $directory . '/.keep-' . bin2hex(random_bytes(4));

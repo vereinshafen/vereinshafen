@@ -75,7 +75,7 @@ final class ModuleRunRequest
 
                 return '';
             case 'assets':
-                ModuleWork::compileAssets(new Kernel($environment, $debug, $state));
+                ModuleWork::compileAssetsKeeping(new Kernel($environment, $debug, $state), ($args[0] ?? '') === 'trial');
 
                 return '';
             default:
