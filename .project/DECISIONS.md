@@ -139,7 +139,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 20
-- What: The backup reads all tables in one step and one transaction, taken from the ORM schema plus the unmapped tables `core__messenger_messages`, `core__setting` and `core__task_run`, leaving out `core__lock` and the migration version tables.
+- What: The backup reads all tables in one step and one transaction, with the column types declared in the entity mapping (join columns take the type of the column they point to), plus the unmapped tables `core__messenger_messages`, `core__setting` and `core__task_run`, leaving out `core__lock` and the migration version tables.
 - Why: Declared types keep the archive database-neutral.
 - Cost of change: low
 
