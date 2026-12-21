@@ -42,7 +42,7 @@ jobs:
       - run: bin/console lint:container
 
   tests:
-    name: Tests (PHP ${{ matrix.php }}, ${{ matrix.database }})
+    name: Tests (PHP ${{ matrix.php }}, ${{ matrix.database }} ${{ matrix.mariadb }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -53,6 +53,10 @@ jobs:
             database: postgresql
           - php: '8.5'
             database: mariadb
+            mariadb: '12.3'
+          - php: '8.5'
+            database: mariadb
+            mariadb: '11.8'
           - php: '8.6'
             database: postgresql
     services:
@@ -68,7 +72,7 @@ jobs:
           --health-cmd "pg_isready -U vereinshafen"
           --health-interval 5s --health-timeout 5s --health-retries 20
       mariadb:
-        image: mariadb:12.3
+        image: mariadb:${{ matrix.mariadb || '12.3' }}
         env:
           MARIADB_USER: vereinshafen
           MARIADB_PASSWORD: vereinshafen
@@ -91,7 +95,7 @@ jobs:
       - name: Select the database
         run: |
           if [ "${{ matrix.database }}" = "mariadb" ]; then
-            echo 'DATABASE_URL=mysql://vereinshafen:vereinshafen@127.0.0.1:3306/vereinshafen?serverVersion=12.3.0-MariaDB&charset=utf8mb4' >> "$GITHUB_ENV"
+            echo 'DATABASE_URL=mysql://vereinshafen:vereinshafen@127.0.0.1:3306/vereinshafen?serverVersion=${{ matrix.mariadb }}.0-MariaDB&charset=utf8mb4' >> "$GITHUB_ENV"
           else
             echo 'DATABASE_URL=postgresql://vereinshafen:vereinshafen@127.0.0.1:5432/vereinshafen?serverVersion=19&charset=utf8' >> "$GITHUB_ENV"
           fi

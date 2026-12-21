@@ -35,6 +35,18 @@ RUN touch /app/.env && composer install --no-dev --no-interaction --no-progress 
        sh -c "bin/console importmap:install && bin/console asset-map:compile && bin/console cache:warmup" \
     && mkdir -p /app/var/data /app/var/share
 
+# Archive: the release archive for hosting without a command line, written to
+# /release/vereinshafen-<version>.zip.
+FROM base AS archive
+
+COPY . /app
+# Symfony needs a .env file to exist while building; the archive does not contain it.
+RUN touch /app/.env && composer install --no-dev --no-interaction --no-progress --optimize-autoloader --no-scripts \
+    && APP_ENV=prod APP_SECRET=build-time-placeholder APP_URL=http://localhost \
+       DATABASE_URL="mysql://u:p@localhost:3306/d?serverVersion=11.8.0-MariaDB&charset=utf8mb4" \
+       sh -c "bin/console importmap:install && bin/console asset-map:compile" \
+    && php docker/release-archive.php /app /release
+
 # App: the installation image; the built application belongs to www-data.
 FROM runtime AS app
 
