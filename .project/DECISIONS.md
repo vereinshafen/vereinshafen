@@ -31,6 +31,70 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The core modules are named vereinshafen/module-<id>
+
+- Type: decision
+- Phase: phase 21
+- What: The four core module packages become `vereinshafen/module-<id>`, including `vereinshafen/module-mass_mail`.
+- Why: REL-05 names this pattern and E118 confirms the underscore is a valid name.
+- Cost of change: medium
+
+## 2026-12-21 The root package rename and its lock update go in one commit
+
+- Type: decision
+- Phase: phase 21
+- What: Renaming the root package to `vereinshafen/vereinshafen` and `composer update --lock` are committed together.
+- Why: `composer validate --strict` fails on the lock content-hash otherwise (E118).
+- Cost of change: low
+
+## 2026-12-21 The example module's archive keeps the name vereinshafen-example-X.Y.Z.zip
+
+- Type: decision
+- Phase: phase 21
+- What: The archive of the example module is not renamed.
+- Why: It names the product, not the organisation, and the guides already use it.
+- Cost of change: low
+
+## 2026-12-21 The documentation base /docs/ is set only in the publishing build
+
+- Type: decision
+- Phase: phase 21
+- What: `--base /docs/` is passed on the build command line in `pages.yml`, never in `config.mts`.
+- Why: Local dev, CI and the dead-link test stay unchanged (E117).
+- Cost of change: low
+
+## 2026-12-21 pages.yml replaces only docs/ of the Pages repository and pushes only changes
+
+- Type: decision
+- Phase: phase 21
+- What: The publishing workflow replaces the folder `docs/` of the Pages repository, commits and pushes only when something changed, with `contents: read` and a non-cancelling concurrency group.
+- Why: The homepage outside `docs/` is kept by hand, and a release that changes nothing makes no commit.
+- Cost of change: low
+
+## 2026-12-21 pages.yml is checked without actionlint until the release
+
+- Type: decision
+- Phase: phase 21
+- What: The publishing workflow is checked by a YAML parse and one local build with the base; it first runs at the release.
+- Why: actionlint is not installed and the workflow cannot run before a version tag.
+- Cost of change: low
+
+## 2026-12-21 The homepage links relatively and has its own 404 page
+
+- Type: decision
+- Phase: phase 21
+- What: The homepage links to the guides relatively, the download to `releases/latest`, and has a root `404.html`, `.nojekyll`, the AGPL-3.0 LICENSE and a README saying `docs/` is written only by the release.
+- Why: GitHub Pages serves only the root 404 page and Jekyll would hide or render files (E116, E117).
+- Cost of change: low
+
+## 2026-12-21 A module renamed with the same id is removed before the new version
+
+- Type: decision
+- Phase: phase 21
+- What: The developer handbook says a module renamed under the same id is removed before the renamed version is copied in.
+- Why: An installation rejects a copied module whose id is already used by another package name (E118).
+- Cost of change: low
+
 ## 2026-12-21 The homepage is separate from the core; only the documentation comes from it
 
 - Type: change
