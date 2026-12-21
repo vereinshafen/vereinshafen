@@ -50,7 +50,11 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q19 (phase 21, verifier): Which phase adds the links to the guides and the download on the homepage once the first release exists?
+  - Context: The homepage at https://vereinshafen.github.io links only to GitHub until the first release (DECISIONS "Until the first release the homepage links only to GitHub"), which says the release phase adds the links; but phase 11 does not list REL-04 and none of its success criteria names the homepage links.
+  - Options: 1. Add REL-04 to phase 11 with a success criterion that the homepage links to `/docs/operation/`, `/docs/user/`, `/docs/dev/` and `releases/latest` after the tag. 2. Split REL-04 into a part done now and a part for phase 11. 3. Leave it to the decision entry.
+  - Recommendation: 1, because it is the smallest change and makes the follow-up visible to phase 11.
+  - Affects: REL-04, REL-03, ROADMAP phase 11
 
 ## If BLOCKED
 
