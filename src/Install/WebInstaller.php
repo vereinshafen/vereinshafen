@@ -38,13 +38,13 @@ final class WebInstaller
         $texts = $this->texts();
         $problems = $this->problems($texts);
         if ($problems !== []) {
-            return $this->page(200, $texts, $problems, [], []);
+            return $this->page($texts, $problems, [], []);
         }
 
         $drivers = $this->drivers();
         $form = ['driver' => $drivers[0], 'host' => 'localhost', 'port' => '', 'name' => '', 'user' => ''];
         if ($method !== 'POST') {
-            return $this->page(200, $texts, [], $form, $drivers);
+            return $this->page($texts, [], $form, $drivers);
         }
 
         foreach (array_keys($form) as $field) {
@@ -58,7 +58,7 @@ final class WebInstaller
             return new PlainResponse(303, ['Location' => '/'], '');
         }
 
-        return $this->page(200, $texts, [], $form, $drivers, $error);
+        return $this->page($texts, [], $form, $drivers, $error);
     }
 
     /**
@@ -188,7 +188,7 @@ final class WebInstaller
      * @param array<string, string> $form
      * @param list<string>          $drivers
      */
-    private function page(int $status, array $texts, array $problems, array $form, array $drivers, ?string $error = null): PlainResponse
+    private function page(array $texts, array $problems, array $form, array $drivers, ?string $error = null): PlainResponse
     {
         $stylesheet = null;
         $manifest = $this->projectDir . '/public/assets/manifest.json';
@@ -200,6 +200,6 @@ final class WebInstaller
         ob_start();
         require $this->projectDir . '/templates/install/installer.html.php';
 
-        return new PlainResponse($status, ['Content-Type' => 'text/html; charset=UTF-8'], (string) ob_get_clean());
+        return new PlainResponse(200, ['Content-Type' => 'text/html; charset=UTF-8'], (string) ob_get_clean());
     }
 }
