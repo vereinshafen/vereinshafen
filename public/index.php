@@ -51,6 +51,8 @@ if ($route === FrontDoorRoute::Maintenance) {
 } elseif ($route === FrontDoorRoute::Update) {
     $method = is_string($_SERVER['REQUEST_METHOD'] ?? null) ? $_SERVER['REQUEST_METHOD'] : 'GET';
     (new Vereinshafen\Core\Install\UpdatePage($projectDir, FrontDoor::localConfig($projectDir)))->handle($method, $path, $_SERVER, $_POST, $_COOKIE)->send();
+} elseif ($route === FrontDoorRoute::ModuleRun) {
+    Vereinshafen\Core\Module\ModuleRunRequest::handle($projectDir, FrontDoor::localConfig($projectDir), basename($path))->send();
 } else {
     (new Vereinshafen\Core\Install\SchemaRun($projectDir, FrontDoor::localConfig($projectDir)))->handle()->send();
 }
