@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 // The specs of one project share one installation, so they run one after the other.
 // Every test takes about 5 s when the installation is up; the limit is well above that
-// and every waiting step has its own, shorter deadline (see support/). MASS_05 and IAM_09 wait for the
+// and every waiting step has its own, shorter deadline (see support/). MASS_05, IAM_09 and SELF_04 wait for the
 // background run of every full minute and set a limit of their own.
 export default defineConfig({
   testDir: './tests',
