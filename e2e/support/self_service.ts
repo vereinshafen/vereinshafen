@@ -35,6 +35,7 @@ export async function changeOwnStreet(page: Page, street: string): Promise<void>
   await page.locator('[name="street"]').fill(street, { timeout: STEP_TIMEOUT });
   await page.getByRole('button', { name: 'Speichern' }).click({ timeout: STEP_TIMEOUT });
   await expect(page).toHaveURL(/\/members\/me$/, { timeout: STEP_TIMEOUT });
+  await expect(page.getByText('Deine Angaben wurden gespeichert.')).toBeVisible({ timeout: STEP_TIMEOUT });
   await expect(page.locator('[name="street"]')).toHaveValue(street, { timeout: STEP_TIMEOUT });
 }
 
