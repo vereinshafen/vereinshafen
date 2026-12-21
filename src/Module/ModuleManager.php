@@ -48,7 +48,7 @@ final class ModuleManager
      * The folder is taken in again, then checked, migrated and (in production, with an assets folder) its assets
      * compiled before the new state is written; a failure of any of them marks the module faulty. A module whose folder is not there is left as it is (condition Missing).
      *
-     * @throws ModuleNotFoundException|ModuleDependencyException|CoreModuleSwitchException
+     * @throws ModuleNotFoundException|ModuleDependencyException|CoreModuleSwitchException|ModuleRunDue
      */
     public function enable(string $id): ModuleStatus
     {
@@ -121,7 +121,7 @@ final class ModuleManager
     /**
      * The directory of the new set is warmed first when it does not exist; if that fails, the module is switched off all the same.
      *
-     * @throws ModuleNotFoundException|ModuleDependencyException|CoreModuleSwitchException
+     * @throws ModuleNotFoundException|ModuleDependencyException|CoreModuleSwitchException|ModuleRunDue
      */
     public function disable(string $id): ModuleStatus
     {

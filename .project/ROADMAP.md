@@ -32,11 +32,12 @@
 - [x] 19 Shared hosting (HOST-01, HOST-02, HOST-03, HOST-10)
 - [ ] 20 Shared hosting: update, background work and emergencies.
       Requirements: HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09,
-      HOST-13, HOST-14, OPS-05, OPS-06.
+      HOST-13, HOST-14, OPS-05, OPS-06, AUTH-05.
       Depends on: 19.
       Success criteria:
-      1. After uploading the files of a new version, the update runs in
-         the browser, and an interrupted update continues.
+      1. After uploading the files of a new version, the administrator
+         starts the update in the browser, nobody else can, and an
+         interrupted update continues.
       2. A mass mail is sent by calls of a web address alone.
       3. A file puts the installation into maintenance, switches a module
          off and lets the administrator password be set anew.

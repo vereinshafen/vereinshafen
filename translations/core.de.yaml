@@ -16,6 +16,8 @@ layout:
         roles: Rollen
         modules: Module
         mail: Mail
+        background: Hintergrundarbeit
+        backup: Sicherung
         settings: Einstellungen
     account:
         open: Kontomenü öffnen
@@ -127,9 +129,45 @@ right:
     mail_manage: E-Mail verwalten
     modules_manage: Module und Schalter verwalten
     backup: Sicherung
+restore:
+    title: Sicherung wiederherstellen
+    intro: Hast du eine Sicherung dieses Vereins, stelle sie hier wieder her, statt ihn neu einzurichten. Lege das Archiv in den Ordner restore des Datenverzeichnisses oder lade es hier hoch.
+    empty: Im Ordner restore liegt noch kein Archiv.
+    upload: Hochladen
+    limit: 'Höchstens %size% MB.'
+    too_large: 'Die Datei ist größer als %size% MB.'
+    upload_failed: Das Archiv konnte nicht hochgeladen werden.
+    upload_name: Der Name des Archivs muss auf .tar.gz enden.
+    running: Die Sicherung wird wiederhergestellt. Lasse diese Seite geöffnet.
+    advance: Weiter
+    done: Die Sicherung ist wiederhergestellt. Du kannst dich jetzt anmelden.
+    failed: 'Die Wiederherstellung ist fehlgeschlagen: %error%'
+backup:
+    title: Sicherung
+    intro: Eine Sicherung enthält die Datenbank und alle hochgeladenen Dateien in einem Archiv. Lade sie herunter und bewahre sie an einem sicheren Ort auf.
+    create: Sicherung erstellen
+    running: Die Sicherung wird erstellt. Lasse diese Seite geöffnet.
+    advance: Weiter
+    name: Archiv
+    date: Datum
+    size: Größe
+    download: Herunterladen
+    empty: Noch keine Sicherung vorhanden.
+    done: Die Sicherung ist fertig.
+    failed: 'Die Sicherung ist fehlgeschlagen: %error%'
+background:
+    title: Hintergrundarbeit
+    intro: Mails und geplante Aufgaben werden im Hintergrund erledigt. Wenn dein Hoster keine Befehlszeile bietet, ruft der Cron-Dienst deines Hosters oder ein externer Dienst jede Minute diese Adresse auf.
+    address: Adresse
+    copy: Kopieren
+    copied: Kopiert
+    secret: Wer diese Adresse kennt, kann die Hintergrundarbeit anstoßen. Gib sie nicht weiter.
+
 module:
     title: Module
     intro: Ausgeschaltete Module zeigen keine Seiten, Menüpunkte oder Rechte.
+    running: Der Schalter wird umgelegt. Lasse diese Seite geöffnet.
+    advance: Weiter
     safe_mode: Der abgesicherte Modus ist an. Es laufen nur die Module der Anwendung, die Schalter ändern aber ihre Einstellung.
     kind:
         module: Modul
@@ -292,3 +330,12 @@ install:
     schema_name: 'Aktueller Schritt: %step%'
     schema_failed: 'Der Schritt ist fehlgeschlagen: %error%'
     schema_retry: Erneut versuchen
+    update_title: Die Anwendung wird aktualisiert
+    update_notice: Neue Dateien wurden eingespielt. Die Aktualisierung muss vom Administrator gestartet werden; bis sie fertig ist, ist die Anwendung nicht erreichbar. Melde dich mit dem Konto des Administrators an.
+    update_login: Benutzername oder E-Mail-Adresse
+    update_submit: Aktualisierung starten
+    update_login_refused: Die Anmeldung ist fehlgeschlagen oder im Moment nicht möglich. Versuche es später noch einmal.
+    update_refused_title: Die Dateien sind älter als die Installation
+    update_refused_text: 'Die Installation hat die Version %installed%, die hochgeladenen Dateien sind die Version %files%. Ein Zurückgehen auf eine ältere Version wird nicht unterstützt. Spiele die Dateien der neueren Version wieder ein.'
+    maintenance_title: Wartungsarbeiten
+    maintenance_text: Die Anwendung wird gerade gewartet. Bitte versuche es in einigen Minuten noch einmal.

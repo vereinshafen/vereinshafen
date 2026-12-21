@@ -9,7 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\FlockStore;
+use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Vereinshafen\Core\Background\CronRunner;
 use Vereinshafen\Core\Module\InstalledModule;
@@ -95,8 +95,7 @@ final class CronCommandTest extends ModuleTestCase
         self::dispatch($gamma, 'waiting');
         $queue = self::queue();
 
-        (new Filesystem())->mkdir(self::dataDir() . '/locks');
-        $lock = (new LockFactory(new FlockStore(self::dataDir() . '/locks')))->createLock(CronRunner::LOCK);
+        $lock = (new LockFactory(new DoctrineDbalStore(self::connection(), ['db_table' => 'core__lock'])))->createLock(CronRunner::LOCK, 300, false);
         self::assertTrue($lock->acquire());
         self::assertSame(0, self::cron());
         self::assertSame([], self::log());

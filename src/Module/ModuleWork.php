@@ -3,6 +3,10 @@
 namespace Vereinshafen\Core\Module;
 
 use RuntimeException;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Schema\MigrationRunner;
 
@@ -51,5 +55,49 @@ final class ModuleWork
             throw new RuntimeException('[migrate] The migration runner is missing.');
         }
         $runner->migrate($id);
+    }
+
+    /** Compiles the assets (asset-map:compile) of the modules the kernel was built with. */
+    public static function compileAssets(Kernel $app): void
+    {
+        $console = new Application($app);
+        $console->setAutoExit(false);
+        $output = new BufferedOutput();
+        if ($console->run(new ArrayInput(['command' => 'asset-map:compile']), $output) !== 0) {
+            throw new RuntimeException('[assets] ' . mb_substr(trim($output->fetch()), 0, 1000));
+        }
+    }
+
+    /**
+     * compileAssets() with the same guard as ModuleProcess::compileAssets: the files the command deletes are put back
+     * when it fails, and after a trial; a file that did not exist before is removed.
+     */
+    public static function compileAssetsKeeping(Kernel $app, bool $trial): void
+    {
+        $directory = $app->getProjectDir() . '/public/assets';
+        $filesystem = new Filesystem();
+        $keep = $directory . '/.keep-' . bin2hex(random_bytes(4));
+        $kept = [];
+        foreach (glob($directory . '/{manifest,importmap,entrypoint.*}.json', GLOB_BRACE) ?: [] as $file) {
+            $filesystem->copy($file, $keep . '/' . basename($file), true);
+            $kept[] = basename($file);
+        }
+        $ok = false;
+        try {
+            self::compileAssets($app);
+            $ok = true;
+        } finally {
+            if (!$ok || $trial) {
+                foreach (glob($directory . '/{manifest,importmap,entrypoint.*}.json', GLOB_BRACE) ?: [] as $file) {
+                    if (!in_array(basename($file), $kept, true)) {
+                        $filesystem->remove($file);
+                    }
+                }
+                foreach ($kept as $name) {
+                    $filesystem->rename($keep . '/' . $name, $directory . '/' . $name, true);
+                }
+            }
+            $filesystem->remove($keep);
+        }
     }
 }

@@ -31,6 +31,375 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The second hosting installation is a Compose overlay
+
+- Type: decision
+- Phase: phase 20
+- What: The end-to-end test of HOST-14 uses `e2e/compose.hosting-second.yaml` with `app2` (alias `zweite.vereinshafen.test`), `web2` and `db2`.
+- Why: It keeps the first hosting installation untouched.
+- Cost of change: low
+
+## 2026-12-21 An upload on the setup page starts the restore at once
+
+- Type: decision
+- Phase: phase 20
+- What: `POST /setup/restore/upload` stores the archive and starts the restore at once, then redirects to `/setup/restore`.
+- Why: The operator uploaded it to restore it; a second choice would add a step for nothing.
+- Cost of change: low
+
+## 2026-12-21 Downloads stream instead of sending a file response
+
+- Type: decision
+- Phase: phase 20
+- What: The backup download, the list export and the statement export answer through `FileResponse::attachment`, a streamed response with `Content-Disposition: attachment`.
+- Why: Symfony's file response fails where the hoster disables `ignore_user_abort`.
+- Cost of change: low
+
+## 2026-12-21 Switching modules without processes replays the manager's decisions
+
+- Type: decision
+- Phase: phase 20
+- What: Without `proc_open`, a module switch is the step run `module-<id>` with one step and a marker file `run/module-switch-marker.json`; each request replays `ModuleManager`'s decisions with the results of finished run requests, and the first call without a result becomes a run token for the browser.
+- Why: It keeps `ModuleManager` unchanged and never holds the module state lock across requests.
+- Cost of change: low
+
+## 2026-12-21 The setup restore keeps going once started
+
+- Type: decision
+- Phase: phase 20
+- What: On `/setup`, the restore runs under its own step run `setup-restore`, the command restore drops the setup's marker, and progress and advance of a running setup restore stay allowed after its database step has created the administrator, while start and upload require that no administrator exists; setting up an administrator through the form drops a left-over restore marker.
+- Why: A restore must finish once begun, and an abandoned run must not wipe a new setup.
+- Cost of change: low
+
+## 2026-12-21 The restore compiles the assets of restored modules
+
+- Type: decision
+- Phase: phase 20
+- What: The restore ends with an `assets` step that compiles the assets of the restored modules through `ModuleProcess::compileAssets` in a process of its own; where `proc_open` is missing, the step compiles nothing and the assets follow at the next module change or update.
+- Why: Without it a restored module has no stylesheet until the next start, and a second kernel in the running process would collide.
+- Cost of change: low
+
+## 2026-12-21 The restored installation test waits for the restored page
+
+- Type: decision
+- Phase: phase 20
+- What: restored.spec.ts waits for the URL and one row before it opens the booking; the end-to-end run backs up by command after the PostgreSQL prerequisites, restores into a fresh installation by command and runs the project `restored`.
+- Why: The spec clicked before the page was ready.
+- Cost of change: low
+
+## 2026-12-21 The backup page keeps the running archive in a file of its own
+
+- Type: decision
+- Phase: phase 20
+- What: The browser backup keeps its run state in `run/backup.json` and the path of the archive being written in `run/backup-archive.txt`, removed when the run ends or fails; the browser advances the run through a Stimulus `step_run` controller.
+- Why: A step run keeps no data across steps of its own.
+- Cost of change: low
+
+## 2026-12-21 The backup page test logs the user in
+
+- Type: decision
+- Phase: phase 20
+- What: BackupPagesTest logs its user in the way FinanceTestCase does; its assertions are unchanged.
+- Why: The test's helper never logged in, so every request went to the login page.
+- Cost of change: low
+
+## 2026-12-21 The update page serves only installations without a command line
+
+- Type: decision
+- Phase: phase 20
+- What: The front door routes to the update page only for installations configured by `.env.local.php`; Docker sets `DATABASE_URL` and runs `vereinshafen:update` before serving.
+- Why: HOST-04 concerns the environment without a command line, and Docker already updates at its start.
+- Cost of change: low
+
+## 2026-12-21 The restore test compares migration tables by version only
+
+- Type: decision
+- Phase: phase 20
+- What: OPS_06_RestoresSameData compares the `*__migration_versions` tables only by their `version` column.
+- Why: The backup leaves these tables out and the restore runs the migrations anew, so their times can never equal the original.
+- Cost of change: low
+
+## 2026-12-21 The restore steps
+
+- Type: decision
+- Phase: phase 20
+- What: The restore runs the steps check (the whole archive before the first write), files (database rows spooled to `<data dir>/run/restore-db`), `migrate:core`, `migrate:<id>` per module in the manifest, and database (loaded in one transaction with types and foreign-key order from DBAL introspection).
+- Why: Nothing is written before the archive is known to be safe, and restored modules need no ORM mapping in the running container.
+- Cost of change: low
+
+## 2026-12-21 A backup step can be repeated by cutting the archive back
+
+- Type: decision
+- Phase: phase 20
+- What: Each backup step first records the length of the `.part` archive and a repeated step cuts it back to that length before writing again; the files step ends a gzip member about every 8 MiB.
+- Why: A step interrupted by the hoster can then be repeated without a damaged archive.
+- Cost of change: low
+
+## 2026-12-21 The backup takes its tables from the ORM schema plus the unmapped core tables
+
+- Type: decision
+- Phase: phase 20
+- What: The backup reads all tables in one step and one transaction, with the column types declared in the entity mapping (join columns take the type of the column they point to), plus the unmapped tables `core__messenger_messages`, `core__setting` and `core__task_run`, leaving out `core__lock` and the migration version tables.
+- Why: Declared types keep the archive database-neutral.
+- Cost of change: low
+
+## 2026-12-21 The backup command always makes a new backup
+
+- Type: decision
+- Phase: phase 20
+- What: `vereinshafen:backup:create` discards an earlier run state of its own at its start.
+- Why: A finished step run stays done, and a command call is meant to make a new archive.
+- Cost of change: low
+
+## 2026-12-21 A failed module migration in the web update is repeated, not marked faulty
+
+- Type: decision
+- Phase: phase 20
+- What: In the browser update, a failed migration of a non-core module fails its step and is repeated on the next attempt; after its third failed attempt the module is marked faulty as the command does and the update goes on.
+- Why: HOST-05 requires that a failed step is repeated, and a module whose migration always fails must not block the update for good.
+- Cost of change: low
+
+## 2026-12-21 The steps of the web update
+
+- Type: decision
+- Phase: phase 20
+- What: The browser update runs the steps core, modules, `migrate:<id>` (core modules first), check, core-check, `trial:<id>` per non-core module and assets; check writes the marker `<data dir>/run/update-check-failed` when the whole set fails, and core-check and the trials run only with it.
+- Why: One candidate kernel per request keeps each step within the time limits of shared hosting.
+- Cost of change: low
+
+## 2026-12-21 The web update leaves cache cleanup to the command
+
+- Type: decision
+- Phase: phase 20
+- What: The browser update does no cache retire or prune and no final check after the trials, unlike `vereinshafen:update`, and names a broken core generically.
+- Why: Each extra step costs a request on shared hosting, and the trials already decide what runs.
+- Cost of change: low
+
+## 2026-12-21 The members' reset test no longer expects silence for the administrator's address
+
+- Type: decision
+- Phase: phase 20
+- What: The case "the administrator's address" is removed from IAM_05_DoesNotRevealAddress, because that address now gets the administrator's reset mail; AUTH_05_DoesNotRevealAddress covers it.
+- Why: The case contradicted AUTH-05.
+- Cost of change: low
+
+## 2026-12-21 The administrator's reset link is a token purpose of its own
+
+- Type: decision
+- Phase: phase 20
+- What: The administrator's reset link is the token purpose `admin_reset` in the existing `login__token` table holding the administrator's id 1, redeemed through `AdminPassword::reset`, without a migration.
+- Why: The table already serves the members' reset links and has no foreign key.
+- Cost of change: low
+
+## 2026-12-21 The administrator's reset shares everything with the members' reset
+
+- Type: decision
+- Phase: phase 20
+- What: The administrator's address is looked up first, without regard to case, and shares the rate limit, the mail template `login.reset` and the page answer with the members' reset.
+- Why: Nothing may show whether an address exists (AUTH-05).
+- Cost of change: low
+
+## 2026-12-21 The update page keeps the administrator logged in with its own cookie
+
+- Type: decision
+- Phase: phase 20
+- What: The update page keeps the administrator logged in with a cookie holding an expiry and an HMAC keyed with `APP_SECRET` over the expiry and the stored password hash, valid 2 hours, so a password change invalidates it.
+- Why: No Symfony session runs before the schema is updated.
+- Cost of change: low
+
+## 2026-12-21 Failed update page logins are counted in a file
+
+- Type: decision
+- Phase: phase 20
+- What: Failed logins on the update page are counted in `<data dir>/run/update-login.json` per name and client address, at 5 in 15 minutes as AUTH-02.
+- Why: The database schema may be mid-update.
+- Cost of change: low
+
+## 2026-12-21 Visitors see the update notice with 503
+
+- Type: decision
+- Phase: phase 20
+- What: Until the update is finished, everyone without the update login gets the notice with HTTP 503 and `Retry-After`.
+- Why: It tells browsers and monitors that the site is temporarily unavailable.
+- Cost of change: low
+
+## 2026-12-21 Only the administrator starts an update in the browser
+
+- Type: change
+- Phase: change
+- What: After new files are uploaded, the update page asks for the administrator's login before it starts or continues the update; every other visitor sees only a notice that the installation is being updated, and background work rests until the update is finished (HOST-04).
+- Why: The user: "the update should only be allowed to be started by the administrator", not by whichever visitor opens a page first.
+- Cost of change: medium
+
+## 2026-12-21 A lost administrator password goes through "forgotten password", not through a file
+
+- Type: change
+- Phase: change
+- What: "Forgotten password" also mails the administrator a reset link (AUTH-05) and the emergency file `reset-admin-password` is not built (HOST-08); where mail does not work and there is no command line, the password is set in the database, and the operation guide describes how.
+- Why: The user calls a form that lets anyone set the administrator password while a file exists fatal, and chose the existing "forgotten password" alone over a file protected by a code.
+- Cost of change: medium
+
+## 2026-12-21 An older version in installed.json stands for an upload in the end-to-end test
+
+- Type: decision
+- Phase: phase 20
+- What: In the end-to-end test of HOST-04, writing an older version into `installed.json` by `docker compose exec` stands for uploading the files of a newer version.
+- Why: It saves building a second release archive; the update steps and their continuation are covered by the HOST-05 unit test.
+- Cost of change: low
+
+## 2026-12-21 HOST-14 is tested against a second fresh hosting installation
+
+- Type: decision
+- Phase: phase 20
+- What: The end-to-end test of HOST-14 runs as one test against a second fresh hosting installation (own web volume, second database on the same MariaDB server) with a 150 s limit.
+- Why: One test keeps the promise in one place instead of splitting it across two Playwright projects.
+- Cost of change: low
+
+## 2026-12-21 OPS-06 restores the data the earlier end-to-end specs leave behind
+
+- Type: decision
+- Phase: phase 20
+- What: `e2e/run.sh` backs up the PostgreSQL installation by command after its specs, restores into a fresh installation by command and runs the project `restored` against it.
+- Why: It needs no separate seeding test.
+- Cost of change: low
+
+## 2026-12-21 The restore in the setup runs module migrations in the running container
+
+- Type: decision
+- Phase: phase 20
+- What: The browser restore runs the migrations of modules through the running container's MigrationRunner instead of booting a second kernel.
+- Why: Two kernels in one PHP process collide, as phase 19 found.
+- Cost of change: low
+
+## 2026-12-21 The update page needs no run tokens
+
+- Type: decision
+- Phase: phase 20
+- What: The update page handles each step before the normal kernel and boots one kernel for that step, like the schema run; only the module page uses `/system/modules/run/{token}`.
+- Why: It reuses the pattern of the installation's schema run.
+- Cost of change: low
+
+## 2026-12-21 The role form offers the core's own rights and the backup right
+
+- Type: decision
+- Phase: phase 20
+- What: The role form offers "Rollen vergeben", "Rollen und Bereiche pflegen", "E-Mail verwalten", "Module und Schalter verwalten" and, since the backup page exists, the backup right `core.backup`.
+- Why: The backup page needs a right that roles can grant (HOST-13), and no checkbox appears that does nothing.
+- Cost of change: low
+- Replaces: 2026-12-21 The role form offers the core's own rights (phase 17)
+
+## 2026-12-21 An update to an older version is refused
+
+- Type: assumption
+- Phase: phase 20
+- What: If the uploaded files are older than the installed version, the update page refuses with a message and changes nothing; the operation guide says downgrades are not supported.
+- Why: Migrations run forward only, so an older code base cannot run on a newer schema.
+- Cost of change: low
+
+## 2026-12-21 The maintenance file wins over everything
+
+- Type: assumption
+- Phase: phase 20
+- What: While the maintenance emergency file exists, every address, including the update page and the background work address, answers with the maintenance page (HTTP 503).
+- Why: The operator can switch maintenance on before uploading new files and off afterwards.
+- Cost of change: low
+
+## 2026-12-21 An emergency file works by existing
+
+- Type: assumption
+- Phase: phase 20
+- What: Each file in `<data dir>/emergency/` takes effect when it exists, whatever it contains; the operator creates the folder by file access and the guide names it (`var/data/emergency/` on shared hosting).
+- Why: The simplest form an operator with only FTP can produce without mistakes.
+- Cost of change: low
+
+## 2026-12-21 disable-module also switches off dependent modules
+
+- Type: assumption
+- Phase: phase 20
+- What: The `disable-module` emergency file also switches off modules that need a listed module, ignores unknown ids and core modules, and is removed once read.
+- Why: A dependent module cannot run without the module it needs; removing the file makes the action happen once.
+- Cost of change: low
+
+## 2026-12-21 The background work address is created once and shown to the administrator
+
+- Type: assumption
+- Phase: phase 20
+- What: The cron address is created when first needed and shown with a copy button on "System > Hintergrundarbeit", visible only to the administrator, without a button to create a new address.
+- Why: The hoster's cron entry is set up once; a new address would silently break it.
+- Cost of change: low
+
+## 2026-12-21 Wrong cron token answers not found, a busy run answers busy
+
+- Type: assumption
+- Phase: phase 20
+- What: A wrong token answers "not found" like any unknown address, and a call that finds another run working ends at once with a short "busy" answer.
+- Why: It reveals nothing about the address and keeps parallel cron calls from piling up.
+- Cost of change: low
+
+## 2026-12-21 The backup page creates and lists backups
+
+- Type: assumption
+- Phase: phase 20
+- What: "System > Sicherung", for holders of the backup right, creates a backup with progress, continues an interrupted one when opened again, and lists the archives with date, size and download link, without a delete button.
+- Why: HOST-13 asks for a backup in the browser; deleting old archives by file access keeps the page simple.
+- Cost of change: low
+
+## 2026-12-21 The backup command writes into the backups folder by default
+
+- Type: assumption
+- Phase: phase 20
+- What: The server command writes into `<data dir>/backups/` when `--output` is not given, with archives named `vereinshafen-backup-<date>-<time>.tar.gz` (UTC).
+- Why: One place for all archives, listed by the backup page.
+- Cost of change: low
+
+## 2026-12-21 Work continues while a backup runs
+
+- Type: assumption
+- Phase: phase 20
+- What: The database is read in one step from a consistent snapshot and the files in later steps, so a file deleted in between can be missing but the archive always restores.
+- Why: Locking the installation during a backup would stop the club's work on shared hosting.
+- Cost of change: low
+
+## 2026-12-21 The backup leaves out internal folders and tables
+
+- Type: assumption
+- Phase: phase 20
+- What: The archive leaves out the backup, restore, run and emergency folders, the lock table and the migration bookkeeping table.
+- Why: A backup never contains itself, and a restore starts no half-finished runs.
+- Cost of change: medium
+
+## 2026-12-21 An empty installation offers a restore on the setup page
+
+- Type: assumption
+- Phase: phase 20
+- What: `/setup` of an empty installation offers "Sicherung wiederherstellen" next to the administrator form, listing archives in the restore folder and offering an upload within the server's upload limit; after a restore the login page opens.
+- Why: HOST-14 asks for a restore in the browser into a fresh installation.
+- Cost of change: medium
+
+## 2026-12-21 The mail server password is not re-encrypted on restore
+
+- Type: assumption
+- Phase: phase 20
+- What: After a restore into an installation with a different `APP_SECRET`, the stored mail server password shows as unreadable and must be entered again, and the guide says so or says to carry the old `APP_SECRET` over.
+- Why: The archive does not carry the secret key, so it cannot decrypt the password.
+- Cost of change: low
+
+## 2026-12-21 The background work address survives a restore
+
+- Type: assumption
+- Phase: phase 20
+- What: The cron token is restored with the settings, so the hoster's cron entry keeps working when only the database moves and `APP_SECRET` is carried over; under another `APP_SECRET` the encrypted token is unreadable, a new address is created and the operation guide says so.
+- Why: The cron entry lives outside the installation and should not need changing; the token is a stored secret as ARCHITECTURE says.
+- Cost of change: low
+
+## 2026-12-21 Module switching without processes shows progress
+
+- Type: assumption
+- Phase: phase 20
+- What: Without the possibility to start processes, switching a module on or off shows a short progress display while the browser makes the background requests; with processes it works as before.
+- Why: HOST-09 asks for switching modules on shared hosting, which forbids starting processes.
+- Cost of change: low
+
 ## 2026-12-21 The front controller checks the PHP version before anything else
 
 - Type: decision
@@ -429,14 +798,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 17
 - What: A granter limited to an area who leaves the area empty is refused with the existing NOT_ALLOWED refusal; no new message is added.
 - Why: The case does not arise through the form, which offers only that granter's areas.
-- Cost of change: low
-
-## 2026-12-21 The role form offers the core's own rights
-
-- Type: assumption
-- Phase: phase 17
-- What: The role form offers "Rollen vergeben", "Rollen und Bereiche pflegen", "E-Mail verwalten" and "Module und Schalter verwalten"; the backup right stays hidden until phase 20 builds the backup in the browser.
-- Why: No checkbox should appear that does nothing yet.
 - Cost of change: low
 
 ## 2026-12-21 The grantable roles are chosen under "Rollen vergeben"

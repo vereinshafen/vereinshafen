@@ -105,8 +105,61 @@ Sichere `.env.local.php`: Sie enthält `APP_SECRET`, mit dem das Passwort des
 Mail-Servers verschlüsselt ist. Eine vorhandene `.env.local.php` schützt vor
 dem Überschreiben; die Installation lehnt sie dann ab.
 
+### Update im Browser
+
+Ein Update spielst du ein, indem du die Dateien der neuen Version über die
+alten hochlädst (die Datei `.env.local.php` und das Datenverzeichnis bleiben).
+Sobald die Dateien eine andere Version haben als die Installation, zeigt jede
+Adresse die Seite „Die Anwendung wird aktualisiert“ (Status 503) und die
+Anwendung ist nicht erreichbar. Auch die [Hintergrundarbeit](#hintergrundarbeit-uber-eine-webadresse)
+ruht, bis das Update fertig ist.
+
+1. Nur die Administration startet das Update: Melde dich auf dieser Seite mit
+   Benutzername oder E-Mail-Adresse und Passwort der Administration an und
+   klicke auf „Aktualisierung starten“. Alle anderen sehen nur den Hinweis.
+   Nach fünf fehlgeschlagenen Anmeldungen von einer Adresse innerhalb von 15
+   Minuten lehnt die Seite weitere ab.
+2. Die Seite führt Migrationen des Kerns und der Module in Schritten aus,
+   zeigt „Schritt n von m“ und lädt sich selbst neu. Schließe sie nicht; nach
+   einer Unterbrechung meldest du dich einfach wieder an. Schlägt ein Schritt
+   fehl, nennt die Seite den Fehler.
+3. Am Ende leitet sie auf die Adresse weiter, die du geöffnet hattest.
+
+Sind die hochgeladenen Dateien älter als die Installation, nennt die Seite
+beide Versionen und tut nichts: Ein Zurückgehen auf eine ältere Version wird
+nicht unterstützt. Lade die Dateien der neueren Version wieder hoch. Mit
+Docker aktualisierst du wie unter [Befehle](./commands#vereinshafen-update)
+beschrieben.
+
+### Hintergrundarbeit über eine Webadresse
+
+Mails und geplante Aufgaben brauchen einen Aufruf jede Minute. Ohne
+Kommandozeile übernimmt das eine Webadresse: Öffne „System >
+Hintergrundarbeit“ (für die Administration), kopiere die Adresse (sie
+beginnt mit `APP_URL` und endet mit `/cron/` und einem langen geheimen Teil)
+und lasse sie jede Minute aufrufen, entweder vom Cron-Dienst des Hosters
+
+```
+* * * * * curl -fsS "https://verein.example/cron/<geheimer Teil>" > /dev/null
+```
+
+oder von einem externen Dienst, der eine Adresse regelmäßig aufruft. Ein
+Aufruf arbeitet etwa 25 Sekunden und antwortet `ok`, oder `busy`, wenn gerade
+ein anderer Aufruf arbeitet. Eine falsche Adresse antwortet 404. Wer die
+Adresse kennt, kann die Arbeit anstoßen; gib sie nicht weiter. Sie ändert sich
+nur, wenn sich `APP_SECRET` ändert (siehe [Sicherung](./backup#nach-der-wiederherstellung)).
+Mit der Kommandozeile bleibt [`vereinshafen:cron`](./commands#vereinshafen-cron) der Weg.
+
+### Sicherung, Wiederherstellung und Notfälle
+
+Sicherungen im Browser beschreibt die Seite [Sicherung](./backup). Wenn nichts
+mehr geht, helfen die Dateien im Ordner `emergency` und ein verlorenes
+Passwort der Administration: siehe [Notfälle](./emergency).
+
 ## Einstellungen, Befehle und Module
 
 - [Einstellungen](./settings): die Umgebungsvariablen
-- [Befehle](./commands): `vereinshafen:update`, `vereinshafen:cron` und die Modulbefehle
+- [Befehle](./commands): `vereinshafen:update`, `vereinshafen:cron`, Sicherung und die Modulbefehle
 - [Module](./modules): Module hinzufügen, schalten, ersetzen; abgesicherter Modus
+- [Sicherung](./backup): sichern und wiederherstellen
+- [Notfälle](./emergency): Dateien für den Notfall, verlorenes Passwort

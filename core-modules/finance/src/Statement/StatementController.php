@@ -5,7 +5,6 @@ namespace Vereinshafen\Finance\Statement;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,6 +14,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Access\AreaSelection;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Area\AreaRepository;
+use Vereinshafen\Core\File\FileResponse;
 use Vereinshafen\Finance\Account\BalanceService;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Booking\BookingHint;
@@ -84,11 +84,8 @@ final class StatementController extends AbstractController
         }
         $path = $this->table->write($this->calculator->compute($input['query']), $this->areaNames($input['chosen']));
         $name = sprintf('Einnahmen-Überschuss-Rechnung-%s-%s.xlsx', $input['query']->from->format('Y-m-d'), $input['query']->to->format('Y-m-d'));
-        $response = new BinaryFileResponse($path, 200, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
-        $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition('attachment', $name, 'statement.xlsx'));
-        $response->deleteFileAfterSend(true);
 
-        return $response;
+        return FileResponse::attachment($path, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $name, 'statement.xlsx', true);
     }
 
     #[Route('/statement/bookings', name: 'finance_statement_bookings', methods: ['GET'])]

@@ -16,6 +16,8 @@ export default defineConfig({
         { text: "Einstellungen", link: "/operation/settings" },
         { text: "Befehle", link: "/operation/commands" },
         { text: "Module", link: "/operation/modules" },
+        { text: "Sicherung", link: "/operation/backup" },
+        { text: "Notfälle", link: "/operation/emergency" },
       ] }],
       "/user/": [{ text: "Benutzerhandbuch", items: [{ text: "Einrichtung und Anmeldung", link: "/user/" }] }],
       "/dev/": [{ text: "Entwicklerhandbuch", items: [

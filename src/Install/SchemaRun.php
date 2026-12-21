@@ -9,6 +9,7 @@ use Vereinshafen\Core\Environment\DataDirectory;
 use Vereinshafen\Core\Environment\TimeLimit;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Module\FolderModuleSource;
+use Vereinshafen\Core\Module\ModuleDecisions;
 use Vereinshafen\Core\Module\ModuleIntake;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleStateFile;
@@ -57,20 +58,7 @@ final class SchemaRun implements StepsInterface
                 $described[$manifest['id']] = [...$manifest['requires'], ...$manifest['optional']];
             }
         }
-        $ordered = [];
-        $visit = static function (string $id) use (&$visit, &$ordered, $described): void {
-            if (!isset($described[$id]) || in_array($id, $ordered, true)) {
-                return;
-            }
-            $ordered[] = $id; // a cycle ends here; the start check reports it
-            foreach ($described[$id] as $other) {
-                $visit($other);
-            }
-            $ordered = [...array_diff($ordered, [$id]), $id];
-        };
-        foreach (array_keys($described) as $id) {
-            $visit($id);
-        }
+        $ordered = ModuleDecisions::order($described);
 
         return $this->names = ['core', 'modules', ...array_map(static fn(string $id): string => 'migrate:' . $id, $ordered), 'check'];
     }

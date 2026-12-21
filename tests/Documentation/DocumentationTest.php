@@ -15,7 +15,11 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Background\CronToken;
+use Vereinshafen\Core\Backup\BackupWriter;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
+use Vereinshafen\Core\Install\Emergency;
+use Vereinshafen\Core\Install\UpdateRun;
 use Vereinshafen\Core\Install\WebInstaller;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Module\ExtensionPoints;
@@ -96,6 +100,10 @@ final class DocumentationTest extends KernelTestCase
     public static function noCommandLineWays(): iterable
     {
         yield 'installation' => [WebInstaller::class, 'Installation im Browser'];
+        yield 'update' => [UpdateRun::class, 'Update im Browser'];
+        yield 'background work' => [CronToken::class, 'Hintergrundarbeit über eine Webadresse'];
+        yield 'backup and restore' => [BackupWriter::class, 'Sicherung und Wiederherstellung im Browser'];
+        yield 'emergencies' => [Emergency::class, 'Notfälle per Datei'];
     }
 
     /** @param class-string $implementation */

@@ -1,0 +1,38 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'backup.title'|trans({}, 'core') }}{% endblock %}
+{% block content %}
+<p class="text-secondary">{{ 'backup.intro'|trans({}, 'core') }}</p>
+{% if running %}
+<div class="card mb-3" data-controller="step-run"><div class="card-body">
+    <p>{{ 'backup.running'|trans({}, 'core') }}</p>
+    <form method="post" action="{{ path('core_backup_advance') }}" data-step-run-target="form">
+        <input type="hidden" name="_token" value="{{ csrf_token('backup-advance') }}">
+        <button class="btn btn-primary" type="submit">{{ 'backup.advance'|trans({}, 'core') }}</button>
+    </form>
+</div></div>
+{% else %}
+<div class="card mb-3"><div class="card-body">
+<form method="post" action="{{ path('core_backup_start') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('backup-start') }}">
+    <div class="form-footer"><twig:Core:Button type="submit">{{ 'backup.create'|trans({}, 'core') }}</twig:Core:Button></div>
+</form>
+</div></div>
+{% endif %}
+<div class="card"><div class="table-responsive">
+    <table class="table table-vcenter card-table">
+        <thead><tr><th>{{ 'backup.name'|trans({}, 'core') }}</th><th>{{ 'backup.date'|trans({}, 'core') }}</th><th>{{ 'backup.size'|trans({}, 'core') }}</th><th></th></tr></thead>
+        <tbody>
+        {% for archive in archives %}
+            <tr>
+                <td>{{ archive.name }}</td>
+                <td>{{ archive.time|date('d.m.Y H:i', 'Europe/Berlin') }}</td>
+                <td>{{ archive.size }}</td>
+                <td><a data-turbo="false" href="{{ path('core_backup_download', {name: archive.name}) }}">{{ 'backup.download'|trans({}, 'core') }}</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="text-secondary">{{ 'backup.empty'|trans({}, 'core') }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div></div>
+{% endblock %}

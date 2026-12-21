@@ -2,10 +2,6 @@
 
 namespace Vereinshafen\Core\Module;
 
-use RuntimeException;
-use Symfony\Bundle\FrameworkBundle\Console\Application;
-use Symfony\Component\Console\Input\ArrayInput;
-use Symfony\Component\Console\Output\BufferedOutput;
 use Throwable;
 use Vereinshafen\Core\Kernel;
 
@@ -37,12 +33,7 @@ final class ModuleProcessMain
                     return 0;
                 case 'assets':
                     $app = $kernel($state, false, null);
-                    $console = new Application($app);
-                    $console->setAutoExit(false);
-                    $output = new BufferedOutput();
-                    if ($console->run(new ArrayInput(['command' => 'asset-map:compile']), $output) !== 0) {
-                        throw new RuntimeException('[assets] ' . mb_substr(trim($output->fetch()), 0, 1000));
-                    }
+                    ModuleWork::compileAssets($app);
 
                     return 0;
                 default:

@@ -23,6 +23,7 @@ final class ModuleProcess
         #[Autowire(service: 'kernel')]
         private readonly Kernel $kernel,
         private readonly ModuleCache $cache,
+        private readonly ModuleRunReplay $replay,
         #[Autowire(param: 'vereinshafen.module_process_script')]
         private readonly string $script,
     ) {
@@ -72,7 +73,10 @@ final class ModuleProcess
     public function check(ModuleState $candidate): void
     {
         $directory = $this->kernel->cacheDirFor($candidate);
-        $this->cache->discard($directory);
+        // A result of the run request already built the directory.
+        if (!$this->replay->known()) {
+            $this->cache->discard($directory);
+        }
         try {
             $this->run(['check'], $candidate);
         } catch (ModuleCheckFailedException $e) {
@@ -105,6 +109,13 @@ final class ModuleProcess
      */
     public function compileAssets(ModuleState $candidate, bool $trial = false): void
     {
+        if ($this->replay->active()) {
+            // The run request keeps and restores the files around its own work.
+            $this->run($trial ? ['assets', 'trial'] : ['assets'], $candidate);
+
+            return;
+        }
+
         $directory = $this->kernel->getProjectDir() . '/public/assets';
         $filesystem = new Filesystem();
         $keep = $directory . '/.keep-' . bin2hex(random_bytes(4));
@@ -140,6 +151,11 @@ final class ModuleProcess
     /** @param list<string> $arguments */
     private function run(array $arguments, ModuleState $state, int $timeout = self::PROCESS_TIMEOUT): string
     {
+        if ($this->replay->active()) {
+            // Where no process can be started the browser does the work in a run request.
+            return $this->replay->call($arguments[0], array_slice($arguments, 1), $state);
+        }
+
         $php = (new PhpExecutableFinder())->find();
         if ($php === false) {
             throw new ModuleCheckFailedException('PHP was not found to run the check.');

@@ -240,6 +240,19 @@ abstract class ModuleTestCase extends WebTestCase
         return $connection;
     }
 
+    /** DATABASE_URL of the database the tests use (with the suffix of the test environment); boots a kernel without modules if none runs. */
+    protected static function databaseUrl(): string
+    {
+        if (!static::$booted) {
+            self::bootKernel(['withoutModules' => true]);
+        }
+        $name = self::connection()->getDatabase();
+        $url = $_SERVER['DATABASE_URL'] ?? '';
+        self::assertIsString($url);
+
+        return (string) preg_replace('~(://[^/]*)/[^?]*~', '$1/' . $name, $url, 1);
+    }
+
     private static function stateFile(): ModuleStateFile
     {
         return new ModuleStateFile(self::$dataDir . '/modules.json');

@@ -148,4 +148,4 @@ path starting with `/` into a container (and not in front of `wcc`).
   installation (`down -v`, `up -d --build --wait`), runs that project's specs
   in the `playwright` container, and removes everything again. It logs
   `START`/`END` with the duration of every test and exits non-zero if any run
-  failed. Limits: 60 s per test (MASS_05, IAM_09 and SELF_04 150 s, they wait for the cron service), 8 min per project, 15 s per waiting step.
+  failed. Limits: 60 s per test (MASS_05, IAM_09 and SELF_04 150 s, they wait for the cron service; HOST_14 150 s, it restores into a second installation), 8 min per project, 15 s per waiting step.

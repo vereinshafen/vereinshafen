@@ -5,6 +5,16 @@
 {% if safe_mode %}
 <twig:Core:Alert type="warning">{{ 'module.safe_mode'|trans({}, 'core') }}</twig:Core:Alert>
 {% endif %}
+{% if switching %}
+<div class="card mb-3" data-controller="module-run" data-module-run-url-value="{{ run_url }}"><div class="card-body">
+    <p>{{ 'module.running'|trans({}, 'core') }}</p>
+    <form method="post" action="{{ path('core_module_advance') }}" data-module-run-target="form">
+        <input type="hidden" name="_token" value="{{ csrf_token('module-advance') }}">
+        <input type="hidden" name="ended" value="" data-module-run-target="ended">
+        <button class="btn btn-primary" type="submit">{{ 'module.advance'|trans({}, 'core') }}</button>
+    </form>
+</div></div>
+{% endif %}
 {% if modules is empty %}
 <twig:Core:EmptyState text="{{ 'module.empty'|trans({}, 'core') }}" icon="puzzle" />
 {% else %}

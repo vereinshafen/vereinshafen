@@ -136,3 +136,31 @@ Das Passwort muss mindestens 12 Zeichen haben. Der Befehl bricht ab, wenn
 die beiden Eingaben nicht übereinstimmen oder wenn die Einrichtung die
 Administration noch nicht angelegt hat. Danach meldet nur noch das neue
 Passwort an.
+
+## vereinshafen:backup:create
+
+Schreibt die Datenbank und die Dateien des Datenverzeichnisses in ein
+Archiv `.tar.gz`, standardmäßig nach `backups/` im Datenverzeichnis, mit
+`--output=<Datei>` in eine andere Datei:
+
+```sh
+docker compose exec app php bin/console vereinshafen:backup:create
+```
+
+Was in der Sicherung steht und was nicht, steht unter
+[Sicherung](./backup).
+
+## vereinshafen:backup:restore
+
+Stellt ein Archiv in einer Installation ohne Administration wieder her;
+sonst bricht er mit einer Meldung ab:
+
+```sh
+docker compose exec app php bin/console vereinshafen:backup:restore /app/var/data/restore/verein.tar.gz
+```
+
+Siehe [Sicherung](./backup#nach-der-wiederherstellung) für das, was danach zu
+tun ist.
+
+Ohne Kommandozeile und ohne Mail setzt du das Passwort in der Datenbank, siehe
+[Notfälle](./emergency#ein-verlorenes-passwort-der-administration).

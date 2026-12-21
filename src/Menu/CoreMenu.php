@@ -24,6 +24,8 @@ final class CoreMenu implements MenuContributorInterface
         yield new MenuItem('layout.menu.roles', 'core', 'core_role_index', 'user-circle', MenuItem::SYSTEM, 20, 'core.roles.manage');
         yield new MenuItem('layout.menu.modules', 'core', 'core_module_index', 'puzzle', MenuItem::SYSTEM, 30, 'core.modules.manage');
         yield new MenuItem('layout.menu.mail', 'core', 'core_mail_index', 'mail', MenuItem::SYSTEM, 40, 'core.mail.manage');
+        yield new MenuItem('layout.menu.background', 'core', 'core_background', 'send', MenuItem::SYSTEM, 45, 'ROLE_ADMIN');
+        yield new MenuItem('layout.menu.backup', 'core', 'core_backup', 'download', MenuItem::SYSTEM, 47, 'core.backup');
         foreach ($this->cards as $card) {
             if ($this->authorization->isGranted($card->right())) {
                 yield new MenuItem('layout.menu.settings', 'core', 'core_settings', 'settings', MenuItem::SYSTEM, 50);

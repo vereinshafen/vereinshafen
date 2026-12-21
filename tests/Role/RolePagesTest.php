@@ -30,8 +30,7 @@ final class RolePagesTest extends WebTestCase
 
         /** @var RightRegistry $registry */
         $registry = $client->getContainer()->get(RightRegistry::class);
-        // The backup right is left out of the form until phase 20.
-        $registered = array_map(static fn($right): string => $right->key, array_filter($registry->all(), static fn($right): bool => $right->key !== 'core.backup'));
+        $registered = array_map(static fn($right): string => $right->key, $registry->all());
         self::assertContains(TestRightProvider::READ, $registered, 'The test rights are not registered.');
 
         $shown = $page->filter('input[type="checkbox"][name="rights[]"]')->each(
