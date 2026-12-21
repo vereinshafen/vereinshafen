@@ -16,6 +16,8 @@ use Vereinshafen\Core\Kernel;
  */
 final class ModuleRunRequest
 {
+    private static bool $stored = false;
+
     /** @param array<string, mixed> $config the values of .env.local.php */
     public static function handle(string $projectDir, array $config, string $token): PlainResponse
     {
@@ -33,8 +35,8 @@ final class ModuleRunRequest
 
         TimeLimit::set(100);
         $stored = new ArrayObject();
-        register_shutdown_function(static function () use ($tokens, $token, $run, $stored): void {
-            if ($stored[0] === false) {
+        register_shutdown_function(static function () use ($tokens, $token, $run): void {
+            if (!self::$stored) {
                 $last = error_get_last();
                 $tokens->store($token, new ModuleRunResult(false, '', $last !== null ? '[' . $run['job'] . '] ' . $last['message'] : 'The request ended before the work was done.'));
             }
@@ -48,7 +50,7 @@ final class ModuleRunRequest
             $result = new ModuleRunResult(false, '', (str_starts_with($message, '[') ? '' : '[' . $run['job'] . '] ') . $message);
         }
         $tokens->store($token, $result);
-        $stored[0] = true;
+        self::$stored = true;
 
         return new PlainResponse(200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store'], $result->ok ? 'ok' : 'failed');
     }
