@@ -50,9 +50,23 @@
       Documentation that changes: the operator guide on modules (replacing
       a module, the module page) and the developer guide on the module
       format and the module repository.
+- [ ] 25 Module upload and uninstall. Requirements: HOST-12, HOST-15,
+      MOD-25.
+      Depends on: 24.
+      Success criteria:
+      1. The ZIP of the example module's release, uploaded on the module
+         page, appears switched off and can be switched on.
+      2. Uploading a changed version of a running module replaces it, and
+         it runs in the new version without a further step.
+      3. An archive that is no module is refused and changes nothing.
+      4. An uninstalled module has no tables and no folder left and can
+         be uploaded and switched on again, starting empty.
+      Documentation that changes: the operator guide on modules (adding,
+      replacing and removing a module) and the user guide where it names
+      the module page.
 - [ ] 11 Release and finish. Requirements: REL-02, REL-09, UI-02, UI-04,
       HOST-11.
-      Depends on: 10, 06, 17, 18, 20, 21, 22, 23, 24.
+      Depends on: 10, 06, 17, 18, 20, 21, 22, 23, 24, 25.
       Success criteria:
       1. A version tag produces the Docker image and the release archive.
       2. Every page works on a phone.
@@ -65,4 +79,3 @@
 - FinTS (an extension in a repository of its own) and PayPal connection; further import formats
 - The login providers (OIDC, LDAP, SAML, later SCIM) as modules in repositories of their own; roles passed as groups; a second factor; a default role for all members
 - Inventory with QR labels, password manager, website builder: each a module in a repository of its own
-- Uploading a module as an archive in the interface

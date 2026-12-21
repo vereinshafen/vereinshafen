@@ -54,11 +54,7 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q21 (feedback): Can a module be uninstalled, with its tables dropped, and is that part of the first release?
-  - Context: Switching a module off keeps its data, and nothing removes its tables. In the clarification of Q20 the user wished for a clean removal so that a module can be installed afresh; agreed direction: a step "Deinstallieren" of its own with a confirmation, apart from switching off. Not decided: who may do it, what happens to the module's files and to backups, and when it is built.
-  - Options: 1. Build it before the first release as a phase of its own. 2. Note it under "Later" and build it after the first release. 3. Discuss the details in a session of its own first.
-  - Recommendation: 2, because the first version works without it and it deletes data, which deserves its own careful design.
-  - Affects: a new MOD requirement, ARCHITECTURE "Core: kernel and module manager", ROADMAP
+- none
 
 ## If BLOCKED
 

@@ -133,8 +133,10 @@ appear here, only names.
   first release, the newest version tag afterwards), copies the module
   into it and runs the module's tests, PHP-CS-Fixer and PHPStan there;
   a version tag `vX.Y.Z` builds the ZIP of the module and attaches it
-  to a GitHub release. A change to it is made in a clone in the
-  session's scratch folder and pushed to its `main`
+  to a GitHub release. Its checkout on the user's machine is the folder
+  `module-example` next to this one (provided by the user on
+  2026-12-21); a phase that changes the example module works there, may
+  read and write that folder, and pushes to its `main`
 - Organisation profile: https://github.com/vereinshafen/.github, public;
   its `profile/README.md` is the German page shown on the
   organisation's page, set up on 2026-12-21, changed there by hand when

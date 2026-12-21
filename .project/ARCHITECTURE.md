@@ -227,16 +227,18 @@ where no command line exists.
       copy has finished (the user's decision, no file list and no lock
       for an upload). The request that finds it held writes a run file in
       `<data dir>/run/` under the lock of `modules.json` (only one
-      request wins). While the file is there the front door, before the
-      kernel, answers every request with a notice that the installation
-      is being updated, without a login form, which reloads itself; each
-      such request, and `/cron/{token}`, advances the run by one step
-      (start check, schema step, assets, saving the state), one kernel
-      per request, guarded by the lease of the step run as in the update
-      of the application. The same way is used with and without
-      `proc_open`. The first step invalidates the OPcache entries of the
-      folder's PHP files. A release must not give all its files one
-      fixed modification time (OPcache compares times).
+      request wins). Nobody sees a notice (the user's decision): the
+      application keeps answering with the set without the held module.
+      The run (start check, schema step, assets, saving the state) is
+      done by a process of its own where `proc_open` works. Without it
+      the front door, before the kernel, lets a GET request that finds
+      the run file advance the run by one step and then redirects it to
+      its own address, and `/cron/{token}` advances it as well; one
+      kernel per request, guarded by the lease of the step run as in
+      the update of the application. The first step invalidates the
+      OPcache entries of the folder's PHP files. A release must not give
+      all its files one fixed modification time (OPcache compares
+      times).
     - A failed step ends the run; the module stays held and is marked
       faulty with the message (as MOD-05), with the fingerprint of the
       folder the attempt saw, and everything else keeps running. One
@@ -261,8 +263,24 @@ where no command line exists.
     by the start check, never by other requests, and stored in
     `modules.json` (E26); a folder changed without either keeps its old
     cache directory. Taking a changed folder in gives the PHP files of a changed folder the current time, so
-    web requests do not keep running the old code (E23). Archives are not
-    handled; uploading in the interface is left to HOST-12.
+    web requests do not keep running the old code (E23). Upload
+    (HOST-12, HOST-15, phase 25): the module page takes a ZIP archive
+    from a holder of `core.modules.manage` (PHP `ZipArchive`), unpacks it
+    into a folder of its own under `<data dir>/run/`, refuses it there
+    when it is no usable module (exactly one module, at the top or in
+    one top folder; a usable `composer.json`; no entry whose path leaves
+    the folder; not the id or package of a core module) and only then
+    moves it to `<data dir>/modules/<module id>` by renaming, the old
+    folder of the same package renamed away first and deleted after;
+    then the folder is taken in or over as a copied one is. Nothing is
+    ever unpacked inside the modules directory. Uninstall (MOD-25,
+    phase 25): `ModuleManager::uninstall(id)` for a switched-off module
+    outside `core-modules/` that no installed module requires: drops
+    the tables `<id>__*` with its migration record, deletes what the
+    core keeps under the module's id (role grants of its rights, adapted
+    mail templates, settings, its entry in `modules.json`) and removes
+    its folder; it runs under the lock of `modules.json` and can be
+    repeated after an interruption.
   - State file `<data dir>/modules.json`: per module id `enabled`,
     `faulty` (message or null), `installedVersion`, `folder` (name of the
     folder it was taken in from, empty for a delivered module; optional). The kernel reads it
@@ -1147,9 +1165,7 @@ where no command line exists.
   in a repository of its own, which the operator copies into
   `<data dir>/modules/`, and follows the way the example module shows
   (MOD-14, MOD-15).
-- Uploading a module as an archive (HOST-12): a page that unpacks into
-  `<data dir>/modules/`, after which the module page takes the folder in
-  as it does today. A second factor and a default role for all members
+- A second factor and a default role for all members
   are additions inside the core module `login`.
 - Fee reminder: an extension requiring `members` and `finance`; it listens
   to `BookingsImported`, matches payments with `MemberDirectory`, keeps

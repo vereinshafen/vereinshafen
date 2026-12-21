@@ -84,11 +84,12 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-14 A module in a repository of its own is tested there against the unchanged application; the example module shows it, and its repository's CI is the proof (goal 3) [none]
 - MOD-19 A version tag in the repository of a module produces the archive an operator unpacks into the modules directory; the release workflow of the example repository is the proof (goal 3) [none]
 - MOD-15 A module states which Vereinshafen versions it fits; one that does not fit or states nothing cannot be switched on and shows the reason (goal 3) [unit]
-- MOD-20 A different version of a running module, recognised on any request of the application by the version its code reports, no longer runs from that request on, and the application takes it over by itself at once (start check, migrations, assets), with the notice of a running update for everybody meanwhile; no click is needed (goal 3) [unit]
+- MOD-20 A different version of a running module, recognised on any request of the application by the version its code reports, no longer runs from that request on, and the application takes it over by itself at once (start check, migrations, assets) while everything else keeps running without a notice; no click is needed (goal 3) [unit]
 - MOD-21 A module whose take-over failed, for example because it was still being copied, is tried again by itself as soon as its folder has changed, and runs after a successful attempt without any step of the administrator (goal 3) [unit]
 - MOD-22 When taking a module over fails, the module does not run and is shown as faulty with the message, everything else keeps working, and the administrator gets one mail per version that names the module and the message (goal 3) [unit]
 - MOD-23 A changed or returned folder of a running module whose version did not change is taken over by itself, by the same rules, when the module page is opened or an update runs; the module page has no button "Übernehmen" (goal 3) [unit]
 - MOD-24 The release workflow of the example module sets the version the module reports from the version tag; the release 1.0.0 of the example repository, published anew, is the proof (goal 3) [none]
+- MOD-25 On the module page a switched-off module is uninstalled after a confirmation that names what is deleted: its tables, what the core keeps for it (granted rights, adapted mail templates, settings, its state) and its folder; afterwards it is no longer listed and can be installed afresh; a core module and a module another installed module needs cannot be uninstalled; existing backups stay untouched (goal 3) [unit]
 
 ### Interface (`UI`)
 
@@ -200,6 +201,8 @@ web directory not changeable.
 - HOST-10 The installation works on a web space whose web directory cannot point to a subfolder, and no file outside the public folder can be fetched there (goal 4) [e2e]
 - HOST-13 A backup is made in the browser: the same archive the server command writes (OPS-05), created in steps that continue after an interruption, not fetchable by a web address of its own and downloaded only with the right for backups, which a role can carry (goal 4) [unit]
 - HOST-14 In the environment without a command line the installation in the browser restores a backup into a fresh installation, from an archive put there by file access or uploaded, and shows the same data and files (goal 4) [e2e]
+- HOST-12 Whoever holds the right "Module und Schalter verwalten" uploads a module as a ZIP archive on the module page; a new module arrives switched off, and an upload of a module that is already there replaces its folder in one step, after which a running one is taken over like a copied one (goal 4) [unit]
+- HOST-15 An uploaded archive that is no usable module (no ZIP, more than one module folder, no usable `composer.json`, a file path that leaves the folder, the id or package of a core module, larger than the server accepts) is refused with a message that says why, and nothing on the server changes (goal 4) [unit]
 - HOST-11 On the user's Hetzner Webhosting the installation, a mail and an update work (goal 4) [manual]
 
 ### Build and release (`REL`)
@@ -246,7 +249,6 @@ until a milestone takes it in.
 - PWD-01 Password manager with OTP, shared by role and area, access log, as a module in a repository of its own
 - WEB-01 Website builder with several websites, addresses and legal pages, as a module in a repository of its own
 - MOD-16 A module the application delivers as optional arrives switched off, also with an update, and is listed on the module page
-- HOST-12 A module is uploaded as an archive in the interface
 
 ## Out of scope
 
@@ -303,6 +305,7 @@ until a milestone takes it in.
 | MOD-22 | 24 | |
 | MOD-23 | 24 | |
 | MOD-24 | 24 | |
+| MOD-25 | 25 | |
 | MAIL-01 | 04 | x |
 | MAIL-02 | 04 | x |
 | MAIL-03 | 04 | x |
@@ -403,6 +406,8 @@ until a milestone takes it in.
 | HOST-09 | 20 | x |
 | HOST-13 | 20 | x |
 | HOST-14 | 20 | x |
+| HOST-12 | 25 | |
+| HOST-15 | 25 | |
 | OPS-05 | 20 | x |
 | OPS-06 | 20 | x |
 | REL-02 | 11 | |

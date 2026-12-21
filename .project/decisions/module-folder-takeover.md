@@ -158,3 +158,6 @@ click on "Übernehmen" goes away.
 - Point 5 changed with it: a failed take-over leaves the module held and
   faulty and is tried again by itself as soon as the folder has changed;
   one mail per version.
+- Point 4 changed: no notice while a module is taken over.
+- The new open question (uninstalling) is answered: before the release,
+  data and files (MOD-25).

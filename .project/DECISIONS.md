@@ -31,6 +31,38 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 Q21: a module is uninstalled with its data and its files, before the release
+
+- Type: change
+- Phase: feedback
+- What: The module page gets "Deinstallieren" for a switched-off module: after a confirmation its tables, what the core keeps for it and its folder are deleted; existing backups stay untouched (MOD-25, phase 25).
+- Why: The user wants a module to be removable cleanly so that it can be installed afresh, chose "before the release, with the upload" and "data and files".
+- Cost of change: low
+
+## 2026-12-21 Modules are uploaded as a ZIP on the module page, by everybody with the module right
+
+- Type: change
+- Phase: feedback
+- What: Uploading a module as an archive moves from "Later" into milestone 1 (HOST-12, HOST-15, phase 25); whoever holds "Module und Schalter verwalten" may upload, not only the administrator.
+- Why: The user asked to plan the installation from an uploaded ZIP right away and chose "everybody with the module right" against the recommendation, knowing that the right then lets its holder bring own code onto the server.
+- Cost of change: low
+
+## 2026-12-21 A take-over shows no update notice
+
+- Type: change
+- Phase: feedback
+- What: While a module is taken over nobody sees a notice; the module does not run for that time and everything else answers as usual.
+- Why: The user: "Den Update Hinweis braucht es nicht". This changes point 4 of the decision file of Q20.
+- Cost of change: low
+
+## 2026-12-21 The example module has a checkout next to this repository
+
+- Type: decision
+- Phase: feedback
+- What: A phase that changes the example module works in the folder `module-example` next to this repository instead of a clone in a scratch folder.
+- Why: The user added the folder to the session on 2026-12-21.
+- Cost of change: low
+
 ## 2026-12-21 No file list and no lock for an upload; a failed take-over is tried again
 
 - Type: change
@@ -43,8 +75,8 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: feedback
-- What: A run file in the data directory makes the front door show a notice without login to everybody; every request and the cron address advance the take-over by one step; a module is also held when the version in its `composer.json` differs from the stored one; a manifest class must be self-contained (E121).
-- Why: The existing update page asks for the administrator's login and the lock of `modules.json` lasts one request, so the user's decision of Q20 could not run from an anonymous request as first written; the version in `composer.json` closes the time until the manifest file of a copy arrives.
+- What: A run file in the data directory marks a take-over in progress; a process of its own does it, and without `proc_open` GET requests (each then redirected to itself) and the cron address advance it by one step, with no notice for anybody; a module is also held when the version in its `composer.json` differs from the stored one; a manifest class must be self-contained (E121).
+- Why: The lock of `modules.json` lasts one request and the user wants no update notice, so the take-over needs a run of its own that works beside the running application; the version in `composer.json` closes the time until the manifest file of a copy arrives.
 - Cost of change: medium
 
 ## 2026-12-21 Q20: a replaced module folder is taken over by itself
