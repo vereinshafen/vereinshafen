@@ -154,9 +154,9 @@ final class MemberRolesTest extends LoginTestCase
     {
         self::service(EntityManagerInterface::class)->clear();
 
-        return array_values(array_map(
+        return array_map(
             static fn(RoleGrant $grant): array => [$grant->getRole()->getName(), $grant->getArea()?->getName()],
             self::service(RoleGranting::class)->grantsOf(self::key($member)),
-        ));
+        );
     }
 }
