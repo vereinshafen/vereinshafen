@@ -73,7 +73,7 @@ final class ModuleTakeOver implements StepsInterface
         TimeLimit::set(60);
         [$name, $id] = explode(':', $step, 2);
         $attempt = $this->attempt($id);
-        if ($name !== 'take' && $name !== 'finish' && isset($attempt['error'])) {
+        if ($name !== 'take' && $name !== 'finish' && (isset($attempt['error']) || isset($attempt['gone']))) {
             return null;
         }
 
@@ -129,14 +129,20 @@ final class ModuleTakeOver implements StepsInterface
             $entry = $state->modules[$id] ?? throw new RuntimeException(sprintf('There is no module "%s".', $id));
             $attempt = ['old' => $kernel->cacheDirFor($state->with($entry->asMissing(true)))];
             $package = $this->source()->packages($state)[$entry->package] ?? null;
+            if ($package === null) {
+                // The folder is gone (replaced by deleting and copying, or deleted): nothing to take over, nothing is broken.
+                $this->setAttempt($id, ['gone' => '1']);
+
+                return;
+            }
             try {
-                $attempt['seen'] = $package?->fingerprint() ?? '';
+                $attempt['seen'] = $package->fingerprint();
             } catch (Throwable) {
                 $attempt['seen'] = '';
             }
             // The version of the folder being taken over, for the mail even when the intake fails.
             try {
-                $attempt['version'] = explode('@', $package?->reference() ?? '', 2)[0];
+                $attempt['version'] = explode('@', $package->reference(), 2)[0];
             } catch (Throwable) {
                 $attempt['version'] = '';
             }
@@ -196,7 +202,7 @@ final class ModuleTakeOver implements StepsInterface
         $file->exclusive(function () use ($file, $kernel, $id, $attempt): void {
             $state = $file->read();
             $entry = $state->modules[$id] ?? null;
-            if ($entry !== null) {
+            if ($entry !== null && !isset($attempt['gone'])) {
                 $message = $attempt['error'] ?? null;
                 if ($message === null) {
                     $state = $state->with($entry->switched(true)->asMissing(false));

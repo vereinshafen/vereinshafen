@@ -56,6 +56,22 @@ final class ModuleTakeOverTest extends ModuleTestCase
     }
 
     #[Test]
+    public function MOD_20_GoneFolderIsNotTakenOver(): void
+    {
+        self::administrator();
+        $gamma = self::runningBesideSteady();
+        (new Filesystem())->remove($gamma->path);
+
+        self::visit();
+        self::visit();
+
+        self::assertFileDoesNotExist(self::takeOverQueue(), 'A take-over was queued for a folder that is not there.');
+        $entry = self::readState()->modules['gamma'];
+        self::assertNull($entry->faulty);
+        self::assertSame([], self::administratorMails());
+    }
+
+    #[Test]
     public function MOD_21_FailedTakeOverIsRetriedAfterChange(): void
     {
         $admin = self::administrator();
