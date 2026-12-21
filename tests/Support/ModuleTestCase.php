@@ -4,7 +4,11 @@ namespace Vereinshafen\Core\Tests\Support;
 
 use DAMA\DoctrineTestBundle\Doctrine\DBAL\StaticDriver;
 use Doctrine\DBAL\Connection;
+use FilesystemIterator;
 use LogicException;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -14,6 +18,7 @@ use Vereinshafen\Core\Module\ModuleEntry;
 use Vereinshafen\Core\Module\ModuleInterface;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleStateFile;
+use ZipArchive;
 
 /**
  * Base of the tests with modules: every test has a data directory of its own,
@@ -40,7 +45,7 @@ abstract class ModuleTestCase extends WebTestCase
         parent::setUp();
 
         self::$dataDir = sys_get_temp_dir() . '/vereinshafen-test-' . bin2hex(random_bytes(6));
-        (new Filesystem())->mkdir(self::$dataDir);
+        (new Filesystem())->mkdir([self::$dataDir, self::outsideDir()]);
         self::setEnvironment('VEREINSHAFEN_DATA_DIR', self::$dataDir);
         self::cleanDatabase();
     }
@@ -67,7 +72,7 @@ abstract class ModuleTestCase extends WebTestCase
                 $filesystem->remove(array_diff(self::cacheDirs(), self::$cacheDirs));
                 self::$cacheDirs = null;
             }
-            $filesystem->remove(self::$dataDir);
+            $filesystem->remove([self::$dataDir, self::outsideDir()]);
         }
     }
 
@@ -80,6 +85,12 @@ abstract class ModuleTestCase extends WebTestCase
     protected static function dataDir(): string
     {
         return self::$dataDir;
+    }
+
+    /** A folder of the test outside the data directory, for files it prepares (archives, copies); removed after the test. */
+    protected static function outsideDir(): string
+    {
+        return self::$dataDir . '-outside';
     }
 
     /** Sets an environment variable until the end of the test, also for the processes the test starts. */
@@ -350,6 +361,65 @@ abstract class ModuleTestCase extends WebTestCase
         $bundle = substr($module->manifest, 0, -strlen('Module')) . 'Bundle';
 
         return new ModuleEntry($id, $module->package, $module->manifest, $bundle, $version, $module->reference(), $enabled, name: 'module.name', description: 'module.description', folder: $module->folder);
+    }
+
+    /** A copy of the package's folder outside the data directory, e.g. to make a new version of it there. */
+    protected static function copyOutside(InstalledModule $module): InstalledModule
+    {
+        $copy = self::outsideDir() . '/' . basename($module->path) . '-' . bin2hex(random_bytes(4));
+        (new Filesystem())->mirror($module->path, $copy);
+
+        return InstalledModule::fromFolder($copy);
+    }
+
+    /**
+     * The files of a package as entries of an archive, under $topFolder (empty: at the root of the archive), and
+     * removes the package's folder, so that only the archive holds it.
+     *
+     * @return array<string, string> entry name => content
+     */
+    protected static function takeOutPackage(InstalledModule $module, string $topFolder = ''): array
+    {
+        $prefix = $topFolder === '' ? '' : rtrim($topFolder, '/') . '/';
+        $entries = [];
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($module->path, FilesystemIterator::SKIP_DOTS));
+        foreach ($files as $file) {
+            self::assertInstanceOf(SplFileInfo::class, $file);
+            $entries[$prefix . substr($file->getPathname(), strlen($module->path) + 1)] = (string) file_get_contents($file->getPathname());
+        }
+        ksort($entries);
+        (new Filesystem())->remove($module->path);
+
+        return $entries;
+    }
+
+    /**
+     * A ZIP archive outside the data directory with these entries, and a folder entry for every folder they lie
+     * in, as zip tools write it (also the release of a module); returns its path.
+     *
+     * @param array<string, string> $entries entry name => content
+     */
+    protected static function moduleZip(array $entries): string
+    {
+        $path = self::outsideDir() . '/module-' . bin2hex(random_bytes(4)) . '.zip';
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open($path, ZipArchive::CREATE | ZipArchive::EXCL));
+        $folders = [];
+        foreach (array_keys($entries) as $name) {
+            for ($folder = dirname($name); !in_array($folder, ['.', '/', ''], true) && !str_contains($folder, '..'); $folder = dirname($folder)) {
+                $folders[$folder] = true;
+            }
+        }
+        ksort($folders);
+        foreach (array_keys($folders) as $folder) {
+            $zip->addEmptyDir($folder);
+        }
+        foreach ($entries as $name => $content) {
+            $zip->addFromString($name, $content);
+        }
+        self::assertTrue($zip->close());
+
+        return $path;
     }
 
     protected static function manifestFileOf(InstalledModule $module): string

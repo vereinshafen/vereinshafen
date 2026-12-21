@@ -29,6 +29,118 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-21 Upload refusals are German messages with their own exception
+
+- Type: decision
+- Phase: phase 25
+- What: Refusals of a module upload are German translation keys (`module.upload.refused.*`) carried by a new `ModuleUploadRefusedException`.
+- Why: HOST-15 asks for a message that says why, read by the person uploading, unlike the English fault messages of the start check.
+- Cost of change: low
+
+## 2026-12-21 Replaced and uninstalled module folders are renamed away before deletion
+
+- Type: decision
+- Phase: phase 25
+- What: Each folder of a package being replaced or uninstalled is renamed to `<data dir>/run/removed-<random>` first and deleted afterwards.
+- Why: A half-deleted folder never stays in the modules directory.
+- Cost of change: low
+
+## 2026-12-21 Uninstall removes the modules.json entry last
+
+- Type: decision
+- Phase: phase 25
+- What: Uninstalling deletes the database rows first, then the folders, and removes the `modules.json` entry last.
+- Why: An interrupted uninstall still lists the module, so the page can run it again.
+- Cost of change: low
+
+## 2026-12-21 Module upload documented as operation without a command line
+
+- Type: decision
+- Phase: phase 25
+- What: Uploading a module becomes one more case of the DOC-07 test, with the operator guide section "Ein Modul hochladen"; the developer handbook covers upload and uninstall in `docs/dev/module-repository.md`.
+- Why: Both places already hold the neighbouring topics.
+- Cost of change: low
+
+## 2026-12-21 Uploaded modules that do not fit this version are refused
+
+- Type: assumption
+- Phase: phase 25
+- What: An uploaded module whose stated Vereinshafen versions do not fit this version is refused with the reason, so a running module is never replaced by one that cannot run.
+- Why: HOST-15 names only "no usable module"; one that cannot run counts as unusable.
+- Cost of change: low
+
+## 2026-12-21 An upload never replaces a module of another package
+
+- Type: assumption
+- Phase: phase 25
+- What: An archive whose module has the id of another installed module from a different package is refused with a message and changes nothing.
+- Why: Replacing a foreign module by id would silently swap code and data owner.
+- Cost of change: low
+
+## 2026-12-21 Mac leftovers in a module ZIP are ignored
+
+- Type: assumption
+- Phase: phase 25
+- What: The folder `__MACOSX/` and similar leftovers macOS adds to a ZIP are ignored when a module is uploaded.
+- Why: A ZIP made on a Mac should be accepted.
+- Cost of change: low
+
+## 2026-12-21 Module archives have a size and entry limit
+
+- Type: assumption
+- Phase: phase 25
+- What: An archive that unpacks to more than 200 MB or has more than 20,000 entries is refused with a message.
+- Why: A crafted archive must not fill the disk.
+- Cost of change: low
+
+## 2026-12-21 An upload may install an older module version
+
+- Type: assumption
+- Phase: phase 25
+- What: An upload may replace a module with an older version, as copying a folder may; migrations are not undone and the operator guide says so.
+- Why: Same rule as replacing the folder by hand.
+- Cost of change: low
+
+## 2026-12-21 Messages after a module upload
+
+- Type: assumption
+- Phase: phase 25
+- What: After an upload the module page says "hochgeladen, ausgeschaltet" for a new module and "ersetzt" for a replaced one, which then shows "Wird übernommen" until it runs again.
+- Why: The user sees at once what the upload did.
+- Cost of change: low
+
+## 2026-12-21 Which modules can be uninstalled
+
+- Type: assumption
+- Phase: phase 25
+- What: "Deinstallieren" is offered for switched-off, faulty (also a failed take-over) and missing modules, not for switched-on, paused or being-taken-over ones, nor for one another installed module requires.
+- Why: Only a module that does not run can lose its data safely.
+- Cost of change: low
+
+## 2026-12-21 Uninstall also removes stored files and task runs
+
+- Type: assumption
+- Phase: phase 25
+- What: Uninstalling also deletes the files the module stored through the core's file storage (except files attached to a mail in the mail log) and its record of scheduled task runs; mail log entries and backups stay.
+- Why: A reinstalled module must really start empty.
+- Cost of change: low
+
+## 2026-12-21 The uninstall confirmation lists what goes
+
+- Type: assumption
+- Phase: phase 25
+- What: The confirmation page lists the module's tables by name and counts its granted rights, adapted mail templates, settings and stored files, plus its folder.
+- Why: The user decides about an irreversible deletion knowing its extent.
+- Cost of change: low
+
+## 2026-12-21 Upload and uninstall only on the module page
+
+- Type: assumption
+- Phase: phase 25
+- What: There is no server command to upload or uninstall a module; both are on the module page only, also in safe mode.
+- Why: The requirements name the module page only.
+- Cost of change: low
+
 <!-- Entries follow below this line, newest first. -->
 
 ## 2026-12-21 A restore forgets the stored module fingerprints
