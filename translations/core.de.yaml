@@ -176,7 +176,6 @@ module:
     needs: 'Braucht: %names%'
     needed_by: 'Wird gebraucht von: %names%'
     switch_first: 'Schalte zuerst ein: %names%'
-    take_over_first: '%name% wurde nicht eingeschaltet. Übernimm oder repariere zuerst: %names%'
     switch_off_first: 'Schalte zuerst aus: %names%'
     always_on: '%name% gehört zur Anwendung und ist immer eingeschaltet.'
     switch: '%name% einschalten oder ausschalten'
@@ -195,6 +194,7 @@ module:
         faulty: Fehlerhaft
         missing: Fehlt
         paused: Pausiert
+        taking_over: Wird übernommen
     missing_hint: Der Ordner des Moduls fehlt. Lege ihn wieder in das Modulverzeichnis.
     paused_hint: Ein Modul, das es braucht, läuft nicht.
     switched_on: '%name% ist eingeschaltet.'
