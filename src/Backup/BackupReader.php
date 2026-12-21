@@ -150,13 +150,13 @@ final class BackupReader implements StepsInterface
      *
      * @return array<string, mixed>|null
      */
-    private function walk(?array $data, callable $entry, int $bytes, int $written = 0): ?array
+    private function walk(?array $data, callable $entry, int $bytes): ?array
     {
         $state = ['entry' => $data['entry'] ?? null, 'pax' => $data['pax'] ?? null];
         $reader = new TarReader($this->archive, is_int($data['offset'] ?? null) ? $data['offset'] : 0, $state);
         $next = $reader->read($entry, $bytes);
 
-        return $next < 0 ? null : ['offset' => $next, 'written' => $written] + $reader->state();
+        return $next < 0 ? null : ['offset' => $next] + $reader->state();
     }
 
     /**
@@ -171,6 +171,10 @@ final class BackupReader implements StepsInterface
         /** @var resource|null $handle */
         $handle = null;
         $filesystem = new Filesystem();
+        if ($data === null) {
+            // Rows spooled by an earlier, failed restore must not be loaded.
+            $filesystem->remove($root . '/run/restore-db');
+        }
         $entry = function (string $name, string $type, string $chunk, bool $last) use (&$handle, &$written, $root, $filesystem): void {
             if ($name === 'manifest.json' || $name === 'db') {
                 return;
@@ -201,7 +205,7 @@ final class BackupReader implements StepsInterface
             }
         };
         try {
-            $state = $this->walk($data, $entry, self::PART_BYTES, 0);
+            $state = $this->walk($data, $entry, self::PART_BYTES);
         } finally {
             if (is_resource($handle)) {
                 fclose($handle);
@@ -217,7 +221,7 @@ final class BackupReader implements StepsInterface
         /** @var array<string, Table> $tables */
         $tables = [];
         foreach ($manager->listTableNames() as $name) {
-            if ($name !== self::LOCK_TABLE && !str_ends_with($name, '__migration_versions')) {
+            if ($name !== self::LOCK_TABLE) {
                 $tables[$name] = $manager->introspectTable($name);
             }
         }
