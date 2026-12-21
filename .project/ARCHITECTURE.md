@@ -1033,7 +1033,7 @@ where no command line exists.
   slot contribution and a form extension on the members module (active
   only when `members` is on, declared as optional).
 - Interface: none others build on. It lives in the repository
-  `webcodingcat/vereinshafen-example-module` and shows the way of every
+  `vereinshafen/module-example` and shows the way of every
   module outside the application: its CI checks this repository out,
   copies the module into the gitignored folder `modules/` of the
   checkout, where the test helpers of the application find it, and

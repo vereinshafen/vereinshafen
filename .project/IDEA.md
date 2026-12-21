@@ -321,14 +321,20 @@ addition to "event team").
   let events carry a share of the club's overhead. All members have an
   e-mail address. The club will run the software with Docker.
 - Stack from PHP and JavaScript, where the user is at home; not Python.
-- Repository in the GitHub organisation `webcodingcat`.
+- Repositories in the GitHub organisation `vereinshafen`, created for
+  the project because many modules are expected.
 
 ## Repository and publication
 
-- Repository: public on GitHub as `webcodingcat/vereinshafen` under
-  AGPL-3.0.
+- Repositories: public on GitHub in the organisation `vereinshafen`
+  under AGPL-3.0: the core as `vereinshafen/vereinshafen`, every module
+  outside the core in a repository `module-<name>` (first the example
+  module, `vereinshafen/module-example`), and a repository for GitHub
+  Pages.
 - Publication: every version as a Docker image in a public registry and
-  as a release archive for installation without Docker.
+  as a release archive for installation without Docker; the complete
+  documentation and a homepage on GitHub Pages of the organisation,
+  for the first version a plain start page.
 
 ## Documentation
 

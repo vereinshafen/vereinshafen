@@ -31,13 +31,19 @@
 - [x] 18 Self-service (SELF-01, SELF-02, SELF-03, SELF-04, MEM-16)
 - [x] 19 Shared hosting (HOST-01, HOST-02, HOST-03, HOST-10)
 - [x] 20 Shared hosting (HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09, HOST-13, HOST-14, OPS-05, OPS-06, AUTH-05)
-- [ ] 11 Release and finish. Requirements: REL-02, UI-02, UI-04, HOST-11.
+- [ ] 11 Release and finish. Requirements: REL-02, REL-03, REL-04,
+      REL-05, UI-02, UI-04, HOST-11.
       Depends on: 10, 06, 17, 18, 20.
       Success criteria:
       1. A version tag produces the Docker image and the release archive.
       2. Every page works on a phone.
       3. The guide for the check on the user's Hetzner Webhosting exists
          (installation, a mail, an update).
+      4. Nothing in the application, its documentation or the example
+         module's repository names the organisation `webcodingcat` any
+         more, and the example module's CI is green.
+      5. The documentation has a start page, and the release workflow
+         publishes the site to the Pages repository.
 
 ## Later
 

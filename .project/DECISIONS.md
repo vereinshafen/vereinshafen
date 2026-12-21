@@ -31,6 +31,47 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The project lives in the GitHub organisation vereinshafen
+
+- Type: change
+- Phase: change
+- What: The core is `vereinshafen/vereinshafen`, the example module `vereinshafen/module-example` (every module outside the core gets a repository `module-<name>`), and `vereinshafen/vereinshafen.github.io` publishes documentation and homepage; both existing repositories were transferred from `webcodingcat` on 2026-12-21, and phase 11 renames what code, documentation and the example module still call `webcodingcat`.
+- Why: The user expects many modules and created an organisation of its own for the project; nothing was released under the old name yet.
+- Cost of change: medium
+- Replaces: 2026-12-19 Repository in the GitHub organisation webcodingcat
+
+## 2026-12-21 Composer packages take the vendor vereinshafen
+
+- Type: decision
+- Phase: change
+- What: The application is the Composer package `vereinshafen/vereinshafen`, a module `vereinshafen/module-<id>`, and the Docker image is `ghcr.io/vereinshafen/vereinshafen`.
+- Why: The names follow the organisation and the repository names the user chose; no package or image was published under `webcodingcat`.
+- Cost of change: medium
+
+## 2026-12-21 The documentation stays in the core and is published to the Pages repository
+
+- Type: change
+- Phase: change
+- What: The source of the documentation stays in `docs/` of the core; every release builds the site and pushes it to `vereinshafen/vereinshafen.github.io`, which holds nothing else.
+- Why: The user chose it over moving the texts, so that they are kept and checked with the code.
+- Cost of change: low
+
+## 2026-12-21 The homepage is the start page of the documentation site
+
+- Type: change
+- Phase: change
+- What: For the first release the homepage is one plain German start page (what Vereinshafen is, for whom, links to the guides, the download and GitHub) and it is the first page of the VitePress site in `docs/`; a larger homepage is not planned yet.
+- Why: The user chose a plain start page now; one site needs no second build and one address serves both.
+- Cost of change: low
+
+## 2026-12-21 Deploy keys are allowed in the organisation for the publication
+
+- Type: approval
+- Phase: change
+- What: The user had Claude transfer both repositories, create the Pages repository, switch on deploy keys in the organisation `vereinshafen` and create one write key for `vereinshafen/vereinshafen.github.io`, stored as the Actions secret `PAGES_DEPLOY_KEY` of the core.
+- Why: The user: "you do everything, I give you the official permission", and "you switch them on, we take deploy keys".
+- Cost of change: low
+
 ## 2026-12-21 The second hosting installation is a Compose overlay
 
 - Type: decision
@@ -4442,14 +4483,6 @@ in ARCHITECTURE.md or the plan.
 - What: Amounts are in euro only; the administrator logs in with a password, a second factor comes with the login module.
 - Why: User agreed to both recommendations.
 - Cost of change: high
-
-## 2026-12-19 Repository in the GitHub organisation webcodingcat
-
-- Type: decision
-- Phase: spec
-- What: The repository is `webcodingcat/vereinshafen` on GitHub; Claude may create it. Docker Desktop still has to be installed by the user.
-- Why: User said so.
-- Cost of change: low
 
 ## 2026-12-19 Background work is driven by a cron job
 

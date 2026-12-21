@@ -200,6 +200,9 @@ web directory not changeable.
 
 - REL-01 Every push runs the linter and the fast tests on the host's CI (goal 3) [none]
 - REL-02 A version tag builds the Docker image and the release archive (goal 4) [none]
+- REL-03 A version tag publishes the documentation of that version, with the start page, at https://vereinshafen.github.io; the release is the proof (goal 4) [none]
+- REL-04 The start page says in German what Vereinshafen is and for whom and leads to the guides, the download of the newest release and GitHub (goal 4) [manual]
+- REL-05 Application, example module, Docker image and Composer packages carry the organisation `vereinshafen` (`vereinshafen/vereinshafen`, `vereinshafen/module-example`, `ghcr.io/vereinshafen/vereinshafen`, packages `vereinshafen/module-<id>`), in code, documentation and the example module's repository; the example module's CI and the release are the proof (goal 4) [none]
 
 ### Documentation (`DOC`)
 
@@ -387,6 +390,9 @@ until a milestone takes it in.
 | OPS-05 | 20 | x |
 | OPS-06 | 20 | x |
 | REL-02 | 11 | |
+| REL-03 | 11 | |
+| REL-04 | 11 | |
+| REL-05 | 11 | |
 | UI-02 | 11 | |
 | UI-04 | 11 | |
 | HOST-11 | 11 | |
