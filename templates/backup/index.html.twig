@@ -11,10 +11,12 @@
     </form>
 </div></div>
 {% else %}
-<form method="post" action="{{ path('core_backup_start') }}" class="mb-3">
+<div class="card mb-3"><div class="card-body">
+<form method="post" action="{{ path('core_backup_start') }}">
     <input type="hidden" name="_token" value="{{ csrf_token('backup-start') }}">
-    <button class="btn btn-primary" type="submit">{{ 'backup.create'|trans({}, 'core') }}</button>
+    <div class="form-footer"><twig:Core:Button type="submit">{{ 'backup.create'|trans({}, 'core') }}</twig:Core:Button></div>
 </form>
+</div></div>
 {% endif %}
 <div class="card"><div class="table-responsive">
     <table class="table table-vcenter card-table">
@@ -25,7 +27,7 @@
                 <td>{{ archive.name }}</td>
                 <td>{{ archive.time|date('d.m.Y H:i', 'Europe/Berlin') }}</td>
                 <td>{{ archive.size }}</td>
-                <td><a href="{{ path('core_backup_download', {name: archive.name}) }}">{{ 'backup.download'|trans({}, 'core') }}</a></td>
+                <td><a data-turbo="false" href="{{ path('core_backup_download', {name: archive.name}) }}">{{ 'backup.download'|trans({}, 'core') }}</a></td>
             </tr>
         {% else %}
             <tr><td colspan="4" class="text-secondary">{{ 'backup.empty'|trans({}, 'core') }}</td></tr>
