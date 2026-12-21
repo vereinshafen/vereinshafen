@@ -26,6 +26,8 @@ export default defineConfig({
     { name: 'postgresql', testMatch: ['modules.spec.ts', 'mail.spec.ts', 'mass_mail.spec.ts', 'login.spec.ts', 'members.spec.ts', 'finance.spec.ts', 'import.spec.ts', 'statement.spec.ts', 'self_service.spec.ts'] },
     // The same installation after e2e/run.sh has replaced the container of the application.
     { name: 'recreated', testMatch: 'recreated.spec.ts' },
+    // A fresh installation into which the command has restored a backup of the project `postgresql`.
+    { name: 'restored', testMatch: 'restored.spec.ts' },
     { name: 'mariadb', testMatch: 'mariadb.spec.ts' },
     // The release archive in the environment without a command line (compose.hosting.yaml).
     { name: 'hosting', testMatch: 'hosting.spec.ts' },
