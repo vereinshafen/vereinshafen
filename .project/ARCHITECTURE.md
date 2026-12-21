@@ -238,7 +238,12 @@ where no command line exists.
       the run file advance the run by one step and then redirects it to
       its own address, and `/cron/{token}` advances it as well; one
       kernel per request, guarded by the lease of the step run as in
-      the update of the application. The first step invalidates the
+      the update of the application. `ModuleTakeOverStart` (`start`,
+      `retryChanged`, `advanceQueued`) starts it from the request
+      (`TakeOverListener`) and from cron; the process is
+      `bin/module-takeover` (`ModuleTakeOverMain`), started through a
+      backgrounding shell (E122); the front door route is
+      `FrontDoorRoute::TakeOver`. The first step invalidates the
       OPcache entries of the folder's PHP files. A release must not give
       all its files one fixed modification time (OPcache compares
       times).
@@ -327,6 +332,11 @@ where no command line exists.
     `VEREINSHAFEN_SAFE_MODE=1` starts with the core modules only.
   - `vereinshafen:update` runs the core step under the lock of `modules.json`,
     so two updates at the same time do not collide.
+    A switched-on module whose folder changed in the update (references
+    compared before and after the intake, `ModuleIntake::changed()`) and
+    fails is held faulty with a mail (`TakeOverMail::hold()`); the update
+    in the browser keeps that list in `<data dir>/run/update-changed.json`
+    between its steps.
   - Schema step, `MigrationRunner::migrate(owner)`: runs the pending
     Doctrine Migrations of one owner (the core or a module). The
     migrations of an owner are the classes in `migrations/` of its
