@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The HOST-10 test also accepts 400 for an address that climbs above the web folder
+
+- Type: approval
+- Phase: phase 19
+- What: The end-to-end test of HOST-10 keeps the probe `/assets/%2e%2e/%2e%2e/composer.json` and accepts 400 besides 403 and 404, as long as the answer holds no file content (Q16); the approval covers this one change of the test.
+- Why: User chose "Auch 400 gelten lassen": Apache answers 400 itself before the application is asked, and an answer without content proves that no file is delivered.
+- Cost of change: low
+
 ## 2026-12-21 The hosting rebuild is a standalone compose file
 
 - Type: decision
