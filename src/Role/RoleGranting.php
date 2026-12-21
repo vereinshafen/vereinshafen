@@ -11,7 +11,7 @@ use Vereinshafen\Core\Area\AreaRepository;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Security\PrincipalInterface;
 
-/** Grants and revokes roles for principal keys (ROLE-06); in phase 16 only the administrator may. */
+/** Grants and revokes roles for principal keys (ROLE-06); the administrator and holders of core.roles.grant within their selection. */
 #[Autoconfigure(public: true)]
 final class RoleGranting
 {
@@ -25,12 +25,53 @@ final class RoleGranting
     /** @return list<GrantOption> roles the actor may grant, by name */
     public function grantable(PrincipalInterface $actor): array
     {
-        if (!$actor instanceof Admin) {
-            return [];
+        $roles = $this->roles();
+        if ($actor instanceof Admin) {
+            return array_map(fn(Role $role): GrantOption => new GrantOption($role, AreaSelection::all(), $this->needsArea($role)), $roles);
         }
+
+        $grants = $this->entityManager->createQueryBuilder()
+            ->select('g')
+            ->from(RoleGrant::class, 'g')
+            ->join('g.role', 'r')
+            ->join('r.rights', 'rr')
+            ->where('g.principalKey = :key AND rr.rightKey = :right')
+            ->setParameter('key', $actor->key())
+            ->setParameter('right', 'core.roles.grant')
+            ->getQuery()
+            ->getResult();
+        // role id => null (everywhere) or list of area ids
+        $named = [];
+        foreach ($grants as $grant) {
+            if (!$grant instanceof RoleGrant) {
+                continue;
+            }
+            $holder = $grant->getRole();
+            $ids = $holder->grantsAll() ? array_map(static fn(Role $r): int => (int) $r->getId(), $roles) : array_map(static fn(Role $r): int => (int) $r->getId(), $holder->grantableRoles());
+            $areaId = $grant->getArea()?->getId();
+            foreach ($ids as $id) {
+                if ($areaId === null) {
+                    $named[$id] = null;
+                } elseif (!array_key_exists($id, $named)) {
+                    $named[$id] = [$areaId];
+                } elseif ($named[$id] !== null) {
+                    $named[$id][] = $areaId;
+                }
+            }
+        }
+
         $options = [];
-        foreach ($this->roles() as $role) {
-            $options[] = new GrantOption($role, AreaSelection::all(), $this->needsArea($role));
+        foreach ($roles as $role) {
+            $id = (int) $role->getId();
+            if (!array_key_exists($id, $named)) {
+                continue;
+            }
+            $areas = $named[$id] === null ? AreaSelection::all() : AreaSelection::only($named[$id]);
+            $needsArea = $this->needsArea($role);
+            if (!$needsArea && !$areas->isAll()) {
+                continue;
+            }
+            $options[] = new GrantOption($role, $areas, $needsArea);
         }
 
         return $options;
@@ -41,13 +82,15 @@ final class RoleGranting
     {
         $role = null;
         $needsArea = false;
+        $areas = AreaSelection::all();
         foreach ($this->grantable($actor) as $option) {
             if ($option->role->getId() === $roleId) {
                 $role = $option->role;
                 $needsArea = $option->needsArea;
+                $areas = $option->areas;
             }
         }
-        if ($role === null) {
+        if ($role === null || (!$areas->isAll() && ($areaId === null || !$areas->contains($areaId)))) {
             throw new RoleGrantRefusedException(RoleGrantRefusedException::NOT_ALLOWED);
         }
 
@@ -87,15 +130,29 @@ final class RoleGranting
     /** @throws RoleGrantRefusedException */
     public function revoke(PrincipalInterface $actor, int $grantId): void
     {
-        if (!$actor instanceof Admin) {
-            throw new RoleGrantRefusedException(RoleGrantRefusedException::NOT_ALLOWED);
-        }
         $grant = $this->entityManager->find(RoleGrant::class, $grantId);
         if (!$grant instanceof RoleGrant) {
             throw new RoleGrantRefusedException(RoleGrantRefusedException::UNKNOWN_GRANT);
         }
+        if (!$this->mayRevoke($actor, $grant)) {
+            throw new RoleGrantRefusedException(RoleGrantRefusedException::NOT_ALLOWED);
+        }
         $this->entityManager->remove($grant);
         $this->entityManager->flush();
+    }
+
+    /** The grant's role is grantable by the actor and its area (null = everywhere) lies within the option's areas. */
+    public function mayRevoke(PrincipalInterface $actor, RoleGrant $grant): bool
+    {
+        foreach ($this->grantable($actor) as $option) {
+            if ($option->role->getId() === $grant->getRole()->getId()) {
+                $areaId = $grant->getArea()?->getId();
+
+                return $option->areas->isAll() || ($areaId !== null && $option->areas->contains($areaId));
+            }
+        }
+
+        return false;
     }
 
     /** @return list<RoleGrant> by role name, then area name (null = everywhere first) */
