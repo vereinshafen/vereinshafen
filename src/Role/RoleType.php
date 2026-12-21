@@ -26,6 +26,9 @@ final class RoleType extends AbstractType
         $choices = [];
         $labels = [];
         foreach ($this->registry->all() as $right) {
+            if ($right->domain() === 'core') {
+                continue; // until phase 17 the core's rights belong to the administrator only
+            }
             $choices[] = $right->key;
             $labels[$right->key] = new TranslatableMessage($right->labelKey, [], $right->domain());
         }

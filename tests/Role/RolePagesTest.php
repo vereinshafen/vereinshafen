@@ -27,7 +27,8 @@ final class RolePagesTest extends WebTestCase
 
         /** @var RightRegistry $registry */
         $registry = $client->getContainer()->get(RightRegistry::class);
-        $registered = array_map(static fn($right): string => $right->key, $registry->all());
+        // The rights of the core are left out of the form until phase 17.
+        $registered = array_map(static fn($right): string => $right->key, array_filter($registry->all(), static fn($right): bool => $right->domain() !== 'core'));
         self::assertContains(TestRightProvider::READ, $registered, 'The test rights are not registered.');
 
         $shown = $page->filter('input[type="checkbox"][name="rights[]"]')->each(
