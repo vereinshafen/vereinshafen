@@ -276,4 +276,29 @@ abstract class LoginTestCase extends MembersTestCase
     {
         return self::stored(Admin::class, ['username' => AdminFixture::USERNAME]);
     }
+
+    /** Requests a new password for the address on the page linked from the login page; returns the answer. */
+    protected function requestReset(string $address): Crawler
+    {
+        $this->client->restart();
+        $login = $this->client->request('GET', '/login');
+        $links = $login->filter('a')->reduce(static fn(Crawler $link): bool => str_contains($link->text(), 'Passwort vergessen'));
+        self::assertCount(1, $links, 'The login page has no link "Passwort vergessen".');
+        $page = $this->client->click($links->link());
+        self::assertResponseStatusCodeSame(200);
+
+        $fields = $page->filter('form input[type="email"], form input[name*="email"]');
+        self::assertGreaterThan(0, $fields->count(), 'The page has no address field.');
+        $formNode = $fields->first()->closest('form');
+        self::assertNotNull($formNode);
+        $this->client->submit($formNode->form(), [(string) $fields->first()->attr('name') => $address]);
+
+        return LoginForm::followRedirects($this->client);
+    }
+
+    /** The text of the answer of requestReset() without the address, which the page may repeat in any case. */
+    protected static function answer(Crawler $page, string $address): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', str_ireplace($address, '', $page->filter('body')->text())));
+    }
 }

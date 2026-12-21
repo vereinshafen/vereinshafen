@@ -31,6 +31,46 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The administrator's reset link is a token purpose of its own
+
+- Type: decision
+- Phase: phase 20
+- What: The administrator's reset link is the token purpose `admin_reset` in the existing `login__token` table holding the administrator's id 1, redeemed through `AdminPassword::reset`, without a migration.
+- Why: The table already serves the members' reset links and has no foreign key.
+- Cost of change: low
+
+## 2026-12-21 The administrator's reset shares everything with the members' reset
+
+- Type: decision
+- Phase: phase 20
+- What: The administrator's address is looked up first, without regard to case, and shares the rate limit, the mail template `login.reset` and the page answer with the members' reset.
+- Why: Nothing may show whether an address exists (AUTH-05).
+- Cost of change: low
+
+## 2026-12-21 The update page keeps the administrator logged in with its own cookie
+
+- Type: decision
+- Phase: phase 20
+- What: The update page keeps the administrator logged in with a cookie holding an expiry and an HMAC keyed with `APP_SECRET` over the expiry and the stored password hash, valid 2 hours, so a password change invalidates it.
+- Why: No Symfony session runs before the schema is updated.
+- Cost of change: low
+
+## 2026-12-21 Failed update page logins are counted in a file
+
+- Type: decision
+- Phase: phase 20
+- What: Failed logins on the update page are counted in `<data dir>/run/update-login.json` per name and client address, at 5 in 15 minutes as AUTH-02.
+- Why: The database schema may be mid-update.
+- Cost of change: low
+
+## 2026-12-21 Visitors see the update notice with 503
+
+- Type: decision
+- Phase: phase 20
+- What: Until the update is finished, everyone without the update login gets the notice with HTTP 503 and `Retry-After`.
+- Why: It tells browsers and monitors that the site is temporarily unavailable.
+- Cost of change: low
+
 ## 2026-12-21 Only the administrator starts an update in the browser
 
 - Type: change
@@ -87,7 +127,7 @@ in ARCHITECTURE.md or the plan.
 - Why: It reuses the pattern of the installation's schema run.
 - Cost of change: low
 
-## 2026-12-21 The role form offers the core's own rights
+## 2026-12-21 The role form offers the core's own rights and the backup right
 
 - Type: decision
 - Phase: phase 20
