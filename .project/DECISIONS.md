@@ -31,11 +31,35 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The homepage is separate from the core; only the documentation comes from it
+
+- Type: change
+- Phase: change
+- What: The homepage lives in `vereinshafen/vereinshafen.github.io`, apart from the application, for the first release as one plain German page (what Vereinshafen is, for whom, links to the guides, the download and GitHub); the source of the documentation stays in `docs/` of the core, and every release writes the built documentation into the folder `docs/` of the Pages repository, served at `/docs/`.
+- Why: The user: "the homepage should be separate from the core; only the documentation (perhaps as a subpage `docs/`) should come through the core", after choosing that the texts of the documentation stay with the code.
+- Cost of change: low
+
+## 2026-12-21 Organisation and homepage are a phase of their own
+
+- Type: change
+- Phase: change
+- What: Phase 21, before phase 11, renames the organisation in code, documentation and example module, builds the homepage and the publication of the documentation (REL-03, REL-04, REL-05).
+- Why: The user asked for "the whole thing in an extra phase".
+- Cost of change: low
+
+## 2026-12-21 The homepage is plain static pages and goes public with the release
+
+- Type: decision
+- Phase: change
+- What: The homepage is HTML and CSS without a build step, worked on in a branch `wcc/milestone-<n>` of the Pages repository that is merged into its `main` with the release.
+- Why: One plain page needs no generator, and a homepage whose links to documentation and download lead nowhere should not be public before the first release.
+- Cost of change: low
+
 ## 2026-12-21 The project lives in the GitHub organisation vereinshafen
 
 - Type: change
 - Phase: change
-- What: The core is `vereinshafen/vereinshafen`, the example module `vereinshafen/module-example` (every module outside the core gets a repository `module-<name>`), and `vereinshafen/vereinshafen.github.io` publishes documentation and homepage; both existing repositories were transferred from `webcodingcat` on 2026-12-21, and phase 11 renames what code, documentation and the example module still call `webcodingcat`.
+- What: The core is `vereinshafen/vereinshafen`, the example module `vereinshafen/module-example` (every module outside the core gets a repository `module-<name>`), and `vereinshafen/vereinshafen.github.io` publishes documentation and homepage; both existing repositories were transferred from `webcodingcat` on 2026-12-21, and phase 21 renames what code, documentation and the example module still call `webcodingcat`.
 - Why: The user expects many modules and created an organisation of its own for the project; nothing was released under the old name yet.
 - Cost of change: medium
 - Replaces: 2026-12-19 Repository in the GitHub organisation webcodingcat
@@ -47,22 +71,6 @@ in ARCHITECTURE.md or the plan.
 - What: The application is the Composer package `vereinshafen/vereinshafen`, a module `vereinshafen/module-<id>`, and the Docker image is `ghcr.io/vereinshafen/vereinshafen`.
 - Why: The names follow the organisation and the repository names the user chose; no package or image was published under `webcodingcat`.
 - Cost of change: medium
-
-## 2026-12-21 The documentation stays in the core and is published to the Pages repository
-
-- Type: change
-- Phase: change
-- What: The source of the documentation stays in `docs/` of the core; every release builds the site and pushes it to `vereinshafen/vereinshafen.github.io`, which holds nothing else.
-- Why: The user chose it over moving the texts, so that they are kept and checked with the code.
-- Cost of change: low
-
-## 2026-12-21 The homepage is the start page of the documentation site
-
-- Type: change
-- Phase: change
-- What: For the first release the homepage is one plain German start page (what Vereinshafen is, for whom, links to the guides, the download and GitHub) and it is the first page of the VitePress site in `docs/`; a larger homepage is not planned yet.
-- Why: The user chose a plain start page now; one site needs no second build and one address serves both.
-- Cost of change: low
 
 ## 2026-12-21 Deploy keys are allowed in the organisation for the publication
 

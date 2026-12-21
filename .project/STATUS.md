@@ -10,7 +10,7 @@ STATUS: IN_PROGRESS
 - Phase: -
 - Base branch: wcc/milestone-1
 - Last done: 20 On a web space without a command line the administrator logs in on the update page to run an update step by step (it continues after an interruption, everyone else sees a notice); background work runs by calls of a web address; files in the emergency folder switch on maintenance or safe mode or switch a module off; modules switch on in the browser without starting processes; a backup is made by command or in the browser and restored by command or on the setup page of a fresh installation; the administrator can reset a forgotten password by mail.
-- Next: 11 Release and finish
+- Next: 21 Organisation and homepage
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.

@@ -135,9 +135,14 @@ appear here, only names.
   a version tag `vX.Y.Z` builds the ZIP of the module and attaches it
   to a GitHub release
 - Pages: https://github.com/vereinshafen/vereinshafen.github.io, public,
-  served as https://vereinshafen.github.io. It holds only the built
-  site (branch `main`, with `.nojekyll`); nothing is edited there. Its
-  source is `docs/` of this repository
+  AGPL-3.0-or-later, reached with the same login of `gh`, served from
+  its branch `main` as https://vereinshafen.github.io. It is the home
+  of the homepage, which is separate from this repository: plain
+  static pages (HTML and CSS, no build step, `.nojekyll`) in its root.
+  Its folder `docs/` holds the built documentation, written only by
+  the release of this repository and never edited by hand. The
+  homepage is worked on in a branch `wcc/milestone-<n>` of that
+  repository and reaches `main`, and so the public, with the release
 
 ## Release
 
@@ -150,23 +155,29 @@ appear here, only names.
 - The tag starts: the workflow `release.yml`, which builds the Docker
   image, pushes it to `ghcr.io/vereinshafen/vereinshafen:<version>` and
   `:latest`, builds the release archive and attaches it to the GitHub
-  release, and builds the documentation site and pushes it to
-  `vereinshafen/vereinshafen.github.io` with `PAGES_DEPLOY_KEY`, so the
-  published site describes the released version
+  release; and the workflow `pages.yml`, which builds the documentation
+  for the address `/docs/` and replaces the folder `docs/` on `main` of
+  `vereinshafen/vereinshafen.github.io` with it, using
+  `PAGES_DEPLOY_KEY`, so the published documentation describes the
+  released version
+- With the release: the branch `wcc/milestone-<n>` of
+  `vereinshafen/vereinshafen.github.io` is merged into its `main`
+  before the tag is pushed
 - Notes: the message of the annotated tag (`gh release create
   --notes-from-tag`)
 - Done when: `gh release view <tag>` lists the archive and `docker pull
   ghcr.io/vereinshafen/vereinshafen:<version>` succeeds, and
-  https://vereinshafen.github.io answers with the start page and the
-  guides of that version
+  https://vereinshafen.github.io answers with the homepage and
+  https://vereinshafen.github.io/docs/ with the guides of that version
 
 ## Documentation
 
 One VitePress site in `docs/`, built in the CI and published with every
-release at https://vereinshafen.github.io. Its first page is the
-homepage: a plain German start page saying what Vereinshafen is and for
-whom, with links to the guides, the download of the newest release and
-GitHub. Every phase brings the
+release at https://vereinshafen.github.io/docs/. The homepage at
+https://vereinshafen.github.io is not part of it and lives in the Pages
+repository (see "Repository"): for the first release one plain German
+page saying what Vereinshafen is and for whom, with links to the
+guides, the download of the newest release and GitHub. Every phase brings the
 documents up to date for what it delivers. They describe what is built,
 never the target vision. The guides and the README are written in German;
 code, code comments, commit messages and the planning documents stay
