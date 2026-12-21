@@ -104,19 +104,23 @@ final class ModuleDecisions
     }
 
     /**
-     * The set a module is tried in: the core modules and the modules that run before it, without those that failed.
+     * The set a module is tried in: the core modules and the modules of $order before it that run, without those that failed.
      *
      * @param list<string> $core
+     * @param list<string> $order the non-core ids in the order of their trials
      */
-    public static function trialSet(ModuleState $state, array $core, string $id): ModuleState
+    public static function trialSet(ModuleState $state, array $core, array $order, string $id): ModuleState
     {
+        $running = self::running($state);
         $keep = $core;
-        foreach (self::running($state) as $other) {
+        foreach ($order as $other) {
             if ($other === $id) {
                 $keep[] = $id;
                 break;
             }
-            $keep[] = $other;
+            if (in_array($other, $running, true)) {
+                $keep[] = $other;
+            }
         }
 
         return self::withOnly($state, $keep);

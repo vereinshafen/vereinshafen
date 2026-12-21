@@ -29,6 +29,8 @@ use Vereinshafen\Core\Version;
  */
 final class UpdateRun implements StepsInterface
 {
+    private const int ATTEMPTS = 3;
+
     private readonly string $dataDir;
     private readonly string $environment;
     private readonly bool $debug;
@@ -73,6 +75,7 @@ final class UpdateRun implements StepsInterface
         switch (true) {
             case $step === 'core':
                 @unlink($this->failedMarker());
+                @unlink($this->dataDir . '/run/update-failures.json');
                 $file->exclusive(fn() => ModuleWork::migrate($this->kernel(new ModuleState(), true), 'core'));
                 break;
             case $step === 'modules':
@@ -92,7 +95,17 @@ final class UpdateRun implements StepsInterface
                 $entry = $state->modules[$id] ?? null;
                 $package = $this->source()->packages($state)[$entry->package ?? ''] ?? null;
                 if ($entry !== null && !$entry->missing && $package?->misfit() === null) {
-                    ModuleWork::migrate($this->kernel(ModuleDecisions::withOnly($state, []), true), $id);
+                    try {
+                        ModuleWork::migrate($this->kernel(ModuleDecisions::withOnly($state, []), true), $id);
+                        $this->failures($step, false);
+                    } catch (Throwable $e) {
+                        // A core module keeps failing the step; another module is marked faulty after its third failure, as the command does.
+                        if (in_array($id, $this->moduleIds()[0], true) || $this->failures($step, true) < self::ATTEMPTS) {
+                            throw $e;
+                        }
+                        $this->failures($step, false);
+                        $file->exclusive(fn() => $file->write($file->read()->with($entry->asFaulty($e->getMessage()))));
+                    }
                 }
                 break;
             case $step === 'check':
@@ -153,6 +166,7 @@ final class UpdateRun implements StepsInterface
         (new InstalledVersion($this->dataDir))->write(Version::CURRENT);
         @unlink($this->dataDir . '/run/update.json');
         @unlink($this->failedMarker());
+        @unlink($this->dataDir . '/run/update-failures.json');
 
         return new PlainResponse(303, ['Location' => $path], '');
     }
@@ -182,7 +196,7 @@ final class UpdateRun implements StepsInterface
         }
         $core = ModuleDecisions::coreIds($state, $this->source()->packages($state));
         try {
-            $this->check(ModuleDecisions::trialSet($state, $core, $id));
+            $this->check(ModuleDecisions::trialSet($state, $core, $this->moduleIds()[1], $id));
         } catch (Throwable $e) {
             $file->exclusive(fn() => $file->write($file->read()->with($entry->asFaulty($e->getMessage()))));
         }
@@ -221,6 +235,28 @@ final class UpdateRun implements StepsInterface
     private function source(): FolderModuleSource
     {
         return new FolderModuleSource($this->projectDir . '/core-modules', $this->dataDir . '/modules');
+    }
+
+    /** Counts the failed attempts of a step in run/update-failures.json; false clears the count. */
+    private function failures(string $step, bool $failed): int
+    {
+        $file = $this->dataDir . '/run/update-failures.json';
+        $json = @file_get_contents($file);
+        $counts = $json === false ? [] : json_decode($json, true);
+        $counts = is_array($counts) ? $counts : [];
+        $count = $failed ? (is_int($counts[$step] ?? null) ? $counts[$step] : 0) + 1 : 0;
+        if ($failed) {
+            $counts[$step] = $count;
+        } else {
+            unset($counts[$step]);
+        }
+        if ($counts === []) {
+            @unlink($file);
+        } elseif (is_dir($this->dataDir . '/run') || @mkdir($this->dataDir . '/run', 0775, true)) {
+            file_put_contents($file, json_encode($counts, JSON_THROW_ON_ERROR));
+        }
+
+        return $count;
     }
 
     private function mark(): void
