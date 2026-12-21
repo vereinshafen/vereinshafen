@@ -1,5 +1,5 @@
 {
-    "name": "webcodingcat/vereinshafen-login",
+    "name": "vereinshafen/module-login",
     "description": "Login: the accounts of members.",
     "type": "vereinshafen-module",
     "license": "AGPL-3.0-or-later",

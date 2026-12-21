@@ -1,5 +1,5 @@
 {
-    "name": "webcodingcat/vereinshafen-finance",
+    "name": "vereinshafen/module-finance",
     "description": "Finances of the club: accounts, bookings and categories.",
     "type": "vereinshafen-module",
     "license": "AGPL-3.0-or-later",
