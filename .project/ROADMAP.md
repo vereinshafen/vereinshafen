@@ -30,21 +30,7 @@
 - [x] 17 Administration through roles (ROLE-07, ROLE-08)
 - [x] 18 Self-service (SELF-01, SELF-02, SELF-03, SELF-04, MEM-16)
 - [x] 19 Shared hosting (HOST-01, HOST-02, HOST-03, HOST-10)
-- [ ] 20 Shared hosting: update, background work and emergencies.
-      Requirements: HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09,
-      HOST-13, HOST-14, OPS-05, OPS-06, AUTH-05.
-      Depends on: 19.
-      Success criteria:
-      1. After uploading the files of a new version, the administrator
-         starts the update in the browser, nobody else can, and an
-         interrupted update continues.
-      2. A mass mail is sent by calls of a web address alone.
-      3. A file puts the installation into maintenance, switches a module
-         off and lets the administrator password be set anew.
-      4. A copied module is switched on in the interface and works.
-      5. A backup is made by the server command and in the browser, and
-         a fresh installation restored from it, by command or in the
-         browser, shows the same data.
+- [x] 20 Shared hosting (HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09, HOST-13, HOST-14, OPS-05, OPS-06, AUTH-05)
 - [ ] 11 Release and finish. Requirements: REL-02, UI-02, UI-04, HOST-11.
       Depends on: 10, 06, 17, 18, 20.
       Success criteria:

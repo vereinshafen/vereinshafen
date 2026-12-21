@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 19 The release archive, unpacked onto an Apache web space without a command line (also where the web directory cannot be changed), opens an installation page in the browser: it checks the requirements, asks for the MariaDB 11.8 or PostgreSQL access, sets up the database step by step and hands over to the setup of the administrator; files outside the public folder cannot be fetched.
-- Next: 20 Shared hosting
+- Last done: 20 On a web space without a command line the administrator logs in on the update page to run an update step by step (it continues after an interruption, everyone else sees a notice); background work runs by calls of a web address; files in the emergency folder switch on maintenance or safe mode or switch a module off; modules switch on in the browser without starting processes; a backup is made by command or in the browser and restored by command or on the setup page of a fresh installation; the administrator can reset a forgotten password by mail.
+- Next: 11 Release and finish
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -27,6 +27,7 @@ STATUS: IN_PROGRESS
 - Since phase 17 a new core migration adds the roles a role may grant and runs on an existing installation; page tests failing with a container error come from an old `var/cache/test*`, which has to be deleted.
 - Since phase 18 a new migration of `members` adds the change log, the waiting e-mail changes and the field mark "Mitglied darf ändern" and runs on an existing installation; a failing DOC_08 test after pulling comes from an old `var/cache/test*`, which has to be deleted.
 - Since phase F3 a new migration of `finance` runs on an existing installation and sets "Braucht keine Belege" on the income category "Mitgliedsbeiträge".
+- Since phase 20 the test cache `var/cache/test*` has to be deleted once (a stale login template answers 500); the end-to-end run starts a second hosting installation (`e2e/compose.hosting-second.yaml`) and needs no other setup.
 - Since phase 19 a new core migration adds the lock table `core__lock` and runs on an existing installation; `vereinshafen:update` now also writes `<data dir>/installed.json`. The end-to-end run starts a third installation (`compose.hosting.yaml`, Apache with MariaDB 11.8 from the release archive).
 
 ## Open manual checks

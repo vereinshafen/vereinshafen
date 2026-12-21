@@ -375,17 +375,17 @@ until a milestone takes it in.
 | HOST-02 | 19 | x |
 | HOST-03 | 19 | x |
 | HOST-10 | 19 | x |
-| HOST-04 | 20 | |
-| AUTH-05 | 20 | |
-| HOST-05 | 20 | |
-| HOST-06 | 20 | |
-| HOST-07 | 20 | |
-| HOST-08 | 20 | |
-| HOST-09 | 20 | |
-| HOST-13 | 20 | |
-| HOST-14 | 20 | |
-| OPS-05 | 20 | |
-| OPS-06 | 20 | |
+| HOST-04 | 20 | x |
+| AUTH-05 | 20 | x |
+| HOST-05 | 20 | x |
+| HOST-06 | 20 | x |
+| HOST-07 | 20 | x |
+| HOST-08 | 20 | x |
+| HOST-09 | 20 | x |
+| HOST-13 | 20 | x |
+| HOST-14 | 20 | x |
+| OPS-05 | 20 | x |
+| OPS-06 | 20 | x |
 | REL-02 | 11 | |
 | UI-02 | 11 | |
 | UI-04 | 11 | |
