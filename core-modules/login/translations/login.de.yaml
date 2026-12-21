@@ -15,3 +15,13 @@ roles:
     grant: Vergeben
     no_email: Ohne E-Mail-Adresse kann sich dieses Mitglied nicht anmelden.
     switch_off: Die Mitglieder-Anmeldung ist ausgeschaltet.
+invitation:
+    button: Einladung senden
+    sent: Die Einladung ist unterwegs.
+    title: Passwort festlegen
+    submit: Passwort speichern
+    done: Dein Passwort ist gesetzt. Du kannst dich jetzt anmelden.
+    invalid: Dieser Link ist ungültig oder abgelaufen.
+    to_login: Zur Anmeldung
+mail:
+    invitation: Einladung zur Anmeldung

@@ -6,4 +6,4 @@ services:
     Vereinshafen\Login\:
         resource: '../src/'
         exclude:
-            - '../src/{LoginBundle,LoginModule,Account,Token,MemberPrincipal}.php'
+            - '../src/{LoginBundle,LoginModule,Account,Token,MemberPrincipal,TokenPurpose}.php'
