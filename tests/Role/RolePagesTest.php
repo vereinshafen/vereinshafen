@@ -175,7 +175,7 @@ final class RolePagesTest extends WebTestCase
     /** @return list<string> */
     private static function grantableNames(Role $role): array
     {
-        return array_values(array_map(static fn(Role $grantable): string => $grantable->getName(), $role->grantableRoles()));
+        return array_map(static fn(Role $grantable): string => $grantable->getName(), $role->grantableRoles());
     }
 
     /** The text of the label of the checkbox for the right. */
