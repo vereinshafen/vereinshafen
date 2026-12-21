@@ -4326,7 +4326,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 01
-- What: compose.yaml has the services `app` (with `build` and `image: ghcr.io/webcodingcat/vereinshafen:latest`) and `db`, the DB password is fixed in the file, APP_SECRET is required from .env, `cron` follows in phase 04, and compose.mariadb.yaml is an override file.
+- What: compose.yaml has the services `app` (with `build` and `image: ghcr.io/vereinshafen/vereinshafen:latest`) and `db`, the DB password is fixed in the file, APP_SECRET is required from .env, `cron` follows in phase 04, and compose.mariadb.yaml is an override file.
 - Why: Smallest installation that starts with one command and can later use the published image unchanged.
 - Cost of change: low
 

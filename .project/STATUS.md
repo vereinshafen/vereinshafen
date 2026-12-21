@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: BLOCKED
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: -
+- Phase: 21 (plans 21-01 to 21-03 merged on branch wcc/phase-21; 21-04, 21-05 and 21-06 wait)
 - Base branch: wcc/milestone-1
 - Last done: 20 On a web space without a command line the administrator logs in on the update page to run an update step by step (it continues after an interruption, everyone else sees a notice); background work runs by calls of a web address; files in the emergency folder switch on maintenance or safe mode or switch a module off; modules switch on in the browser without starting processes; a backup is made by command or in the browser and restored by command or on the setup page of a fresh installation; the administrator can reset a forgotten password by mail.
 - Next: 21 Organisation and homepage
@@ -63,5 +63,5 @@ STATUS: IN_PROGRESS
 
 ## If BLOCKED
 
-- Reason: -
-- Decision needed: -
+- Reason: Phase 21: plan 21-04 (homepage) waits for Q17, plan 21-05 (example module repository) waits for Q18, and the documentation plan 21-06 waits for 21-05.
+- Decision needed: answers to Q17 and Q18 under "Open decisions".
