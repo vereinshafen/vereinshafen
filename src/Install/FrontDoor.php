@@ -10,7 +10,7 @@ final class FrontDoor
 {
     /**
      * @param array<string, mixed> $env  the real environment ($_SERVER + $_ENV)
-     * @param string               $path the requested path; an update goes first at every address, so it does not matter yet
+     * @param string               $path the requested path
      */
     public static function route(string $projectDir, array $env, string $path = '/'): FrontDoorRoute
     {
@@ -19,7 +19,7 @@ final class FrontDoor
         }
         $database = $env['DATABASE_URL'] ?? '';
         if (is_file($projectDir . '/.env') || (is_string($database) && $database !== '')) {
-            return FrontDoorRoute::Application;
+            return self::application($path);
         }
         if (!is_file($projectDir . '/.env.local.php')) {
             return FrontDoorRoute::Installer;
@@ -30,7 +30,13 @@ final class FrontDoor
             return FrontDoorRoute::Schema;
         }
 
-        return version_compare($installed, Version::CURRENT) === 0 ? FrontDoorRoute::Application : FrontDoorRoute::Update;
+        return version_compare($installed, Version::CURRENT) === 0 ? self::application($path) : FrontDoorRoute::Update;
+    }
+
+    /** The module work of a browser (/system/modules/run/<token>) is answered before the kernel boots. */
+    private static function application(string $path): FrontDoorRoute
+    {
+        return str_starts_with($path, '/system/modules/run/') ? FrontDoorRoute::ModuleRun : FrontDoorRoute::Application;
     }
 
     /** @param array<string, mixed> $env */
