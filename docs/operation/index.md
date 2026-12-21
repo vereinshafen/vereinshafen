@@ -57,7 +57,8 @@ Voraussetzungen des Webspace: Apache mit `.htaccess` (`AllowOverride All`),
 PHP 8.4 oder neuer mit den Erweiterungen `ctype`, `dom`, `fileinfo`, `iconv`,
 `libxml`, `sodium`, `zip`, `bcmath`, `intl`, `mbstring`, `gd` und `pdo_mysql`
 (MariaDB) oder `pdo_pgsql` (PostgreSQL), und eine leere Datenbank mit
-Benutzer.
+Benutzer. Die Datenbank muss MariaDB ab Version 11.8 oder PostgreSQL sein;
+MySQL und ältere MariaDB-Versionen lehnt die Installation ab.
 
 Es gibt noch kein veröffentlichtes Archiv. Du erzeugst es auf einem Rechner
 mit Docker und dem Quellcode:
@@ -85,7 +86,8 @@ gibt, erscheint die Installation.
    beschreibbarer Ordner), nennt die Seite „Voraussetzungen fehlen“ jeden
    Punkt. Behebe sie beim Hoster und lade die Seite neu. Beschreibbar sein
    müssen das Hauptverzeichnis, `var` und das Datenverzeichnis.
-2. Wähle die Datenbank (MariaDB oder PostgreSQL), trage Server, optional den
+2. Wähle die Datenbank (MariaDB ab 11.8 oder PostgreSQL; bei MySQL oder
+   älterem MariaDB bricht die Installation mit einer Fehlermeldung ab), trage Server, optional den
    Port, Name der Datenbank, Benutzer und Passwort ein und klicke auf
    „Installieren“. Die Anwendung prüft den Zugang und schreibt dann
    `.env.local.php` mit `DATABASE_URL`, einem zufälligen `APP_SECRET` und
