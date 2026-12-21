@@ -216,7 +216,7 @@ final class UpdateRun implements StepsInterface
     /** A module whose folder changed in this update is held and faulty and the administrator is told; another is faulty and off. */
     private function fail(ModuleStateFile $file, string $id, string $message): void
     {
-        $changed = in_array($id, $this->readChanged(), true) && !in_array($id, $this->moduleIds()[0], true);
+        $changed = in_array($id, $this->readChanged(), true);
         $kernel = $changed ? $this->kernel(null, true) : null;
         $kernel?->boot();
         $file->exclusive(function () use ($file, $id, $message, $kernel): void {

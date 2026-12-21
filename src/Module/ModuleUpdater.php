@@ -39,7 +39,7 @@ final class ModuleUpdater
         (new Filesystem())->mkdir($this->kernel->dataDir() . '/modules');
         $state = $this->intake->takeAll($before, $lines);
         $core = $this->coreIds($state);
-        $changed = array_values(array_diff(ModuleIntake::changed($before, $state), $core));
+        $changed = ModuleIntake::changed($before, $state);
         $state = $this->migrate($state, $core, $changed, $lines);
         $state = $this->check($state, $core, $changed, $lines);
         $this->stateFile->write($state);
