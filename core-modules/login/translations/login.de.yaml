@@ -5,3 +5,13 @@ settings:
     member_login: Mitglieder-Anmeldung
     member_login_help: Solange die Anmeldung ausgeschaltet ist, kann sich nur die Administratorin oder der Administrator anmelden.
     save: Speichern
+roles:
+    title: Rollen
+    everywhere: überall
+    none: Dieses Mitglied hat keine Rolle.
+    revoke: Entziehen
+    role: Rolle
+    area: Bereich
+    grant: Vergeben
+    no_email: Ohne E-Mail-Adresse kann sich dieses Mitglied nicht anmelden.
+    switch_off: Die Mitglieder-Anmeldung ist ausgeschaltet.
