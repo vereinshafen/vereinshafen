@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 Q19: Phase 11 adds the links to guides and download on the homepage
+
+- Type: change
+- Phase: change
+- What: Phase 11 prepares the homepage with the links to the guides at `/docs/` and to the download of the newest release, without the note that no version exists, and it goes public with the release (REL-09).
+- Why: The user followed the recommendation of phase 21, which left the links out because nothing is released yet.
+- Cost of change: low
+
 ## 2026-12-21 The logo is a white anchor under a roof with a chimney in a harbour blue circle
 
 - Type: change

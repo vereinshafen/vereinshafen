@@ -43,7 +43,8 @@
          makes anew.
       3. The organisation's profile page shows the logo, and the files
          for the profile picture and the link preview lie ready.
-- [ ] 11 Release and finish. Requirements: REL-02, UI-02, UI-04, HOST-11.
+- [ ] 11 Release and finish. Requirements: REL-02, REL-09, UI-02, UI-04,
+      HOST-11.
       Depends on: 10, 06, 17, 18, 20, 21, 22.
       Success criteria:
       1. A version tag produces the Docker image and the release archive.
