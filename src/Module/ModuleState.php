@@ -47,7 +47,8 @@ final readonly class ModuleState
                 self::strings($row, 'optional'),
                 self::string($row, 'name'),
                 self::string($row, 'description'),
-                self::string($row, 'folder')
+                self::string($row, 'folder'),
+                self::string($row, 'notified')
             );
         }
 
@@ -86,6 +87,7 @@ final readonly class ModuleState
                 'name' => $entry->name,
                 'description' => $entry->description,
                 'folder' => $entry->folder,
+                'notified' => $entry->notified,
             ];
         }
 

@@ -15,6 +15,7 @@ final readonly class ModuleEntry
      * @param string       $name        translation key of the name; empty: the id is shown
      * @param string       $description translation key of the description
      * @param string       $folder      the folder it was taken in from, '' when not recorded
+     * @param string       $notified    the version a failure mail of a take-over went out for, '' when none
      */
     public function __construct(
         public string $id,
@@ -31,6 +32,7 @@ final readonly class ModuleEntry
         public string $name = '',
         public string $description = '',
         public string $folder = '',
+        public string $notified = '',
     ) {
     }
 
@@ -59,6 +61,17 @@ final readonly class ModuleEntry
     public function asFaulty(string $message): self
     {
         return $this->copy(enabled: false, faulty: $message);
+    }
+
+    /** A failed take-over: stays switched on, does not run, is tried again after its folder changed. */
+    public function asHeldFaulty(string $message): self
+    {
+        return $this->copy(enabled: $this->enabled, faulty: $message);
+    }
+
+    public function notifiedFor(string $version): self
+    {
+        return $this->copy(notified: $version);
     }
 
     public function asMissing(bool $missing): self
@@ -95,6 +108,7 @@ final readonly class ModuleEntry
         ?string $description = null,
         ?string $folder = null,
         ?string $reference = null,
+        ?string $notified = null,
     ): self {
         return new self(
             $this->id,
@@ -112,6 +126,7 @@ final readonly class ModuleEntry
             $name ?? $this->name,
             $description ?? $this->description,
             $folder ?? $this->folder,
+            $notified ?? $this->notified,
         );
     }
 }
