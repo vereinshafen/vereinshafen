@@ -31,6 +31,86 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The logo file in the code is the single source of all pictures
+
+- Type: decision
+- Phase: phase 22
+- What: `assets/images/logo.svg` is an unchanged copy of the approved drawing; every other picture is generated from it, and the tab icon keeps it unchanged with the chimney.
+- Why: One source is the simplest and keeps all pictures alike.
+- Cost of change: low
+
+## 2026-12-21 Branding pictures are made by one command in the Playwright image
+
+- Type: decision
+- Phase: phase 22
+- What: `sh e2e/branding.sh` renders the banners, the profile picture (512x512), the link preview (1280x640), the apple-touch icon and `favicon.ico` in the Playwright image (E120); they are committed under `.github/branding/` and `public/`.
+- Why: No new tool, and the files stay out of the release archive and the Docker image.
+- Cost of change: low
+
+## 2026-12-21 The README banner has a light and a dark version
+
+- Type: decision
+- Phase: phase 22
+- What: The READMEs show the banner through `<picture>` with a light and a dark source.
+- Why: It reads well in GitHub's dark mode.
+- Cost of change: low
+
+## 2026-12-21 The browser tab gets an SVG icon with ICO and apple-touch fallbacks
+
+- Type: decision
+- Phase: phase 22
+- What: Pages link an SVG icon, `/favicon.ico` and an apple-touch icon; the plain-PHP installer pages link none and rely on the browser fetching `/favicon.ico`.
+- Why: Safari before 26 shows no SVG icons.
+- Cost of change: low
+
+## 2026-12-21 The core README shows the release badge before the first release
+
+- Type: decision
+- Phase: phase 22
+- What: The newest-release badge is in the core README now, although it reads "no releases" until the first version.
+- Why: REL-06 asks for the badges in this phase.
+- Cost of change: low
+
+## 2026-12-21 Screenshots come from a separate Compose project with made-up data
+
+- Type: decision
+- Phase: phase 22
+- What: `sh e2e/screenshots.sh` starts its own Compose project `vereinshafen-screenshots` with made-up data and the example module from its newest release, outside `run.sh` and the end-to-end suite, and takes the dashboard, members, bookings and the example module's page.
+- Why: REL-06 wants a command that remakes the screenshots without touching the end-to-end run or a local installation.
+- Cost of change: low
+
+## 2026-12-21 Example module and organisation profile are changed on their main without a release
+
+- Type: decision
+- Phase: phase 22
+- What: `vereinshafen/module-example` and `vereinshafen/.github` are changed in scratch clones and pushed to their `main` without a tag; the profile README uses absolute raw.githubusercontent.com URLs for images, and the module's ZIP must leave `.github/` out.
+- Why: Success criterion 3 needs the profile page changed, relative image paths there are unconfirmed, and the module archive should not grow.
+- Cost of change: low
+
+## 2026-12-21 The homepage gets the logo and icons but no link preview tags
+
+- Type: decision
+- Phase: phase 22
+- What: `index.html` and `404.html` of the homepage show the logo in the header, and the icon files lie at its root; no link-preview meta tags.
+- Why: REL-07 promises only the logo.
+- Cost of change: low
+
+## 2026-12-21 The documentation's tab icon is added only in the build
+
+- Type: decision
+- Phase: phase 22
+- What: The documentation shows the logo through `themeConfig.logo` and adds its tab icon only through `transformHead` with `siteConfig.site.base` (E119), so `vitepress dev` shows none.
+- Why: A plain `head` link breaks under the base /docs/.
+- Cost of change: low
+
+## 2026-12-21 The user uploads the profile picture and the link preview by hand
+
+- Type: decision
+- Phase: phase 22
+- What: The organisation's profile picture and the repositories' link previews are uploaded by the user in GitHub's settings, as the developer guide describes.
+- Why: GitHub offers no API for either.
+- Cost of change: low
+
 ## 2026-12-21 Q19: Phase 11 adds the links to guides and download on the homepage
 
 - Type: change

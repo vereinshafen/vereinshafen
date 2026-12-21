@@ -2795,3 +2795,34 @@ Consequence:
 - Rename and `composer update --lock` go in one commit.
 - Installations from before need no new setup for core modules; whoever installed example v1.0.0 removes it before installing a renamed v1.0.1 (say so in its release notes and the developer guide).
 - In the module repository set `APP_REPOSITORY: vereinshafen/vereinshafen`; tag v1.0.1 (annotated) only after the rename is merged into the app's milestone branch.
+
+## E119 VitePress 1.6 logo and favicon under the command-line base /docs/
+
+- Result: confirmed, with conditions
+- Checked on: 2026-12-21
+- Status: valid
+- By: experiment in a scratch copy of `docs/` with VitePress 1.6.4 in `node:24-trixie-slim` (via `compose.tools.yaml`), each variant built with `CI=true NO_COLOR=1 npx vitepress build` with and without `--base /docs/`, then a script checking that every `href`/`src` of every page resolves and no output line matches the DOC_04 warning filter.
+
+Observed:
+- `themeConfig.logo: '/logo.svg'` gets the command-line base (`/docs/logo.svg`); nothing is needed in `config.mts`.
+- A plain `head` icon link is copied unchanged (broken under /docs/); a relative href breaks on pages below the root.
+- `transformHead` returning `['link', {rel:'icon', type:'image/svg+xml', href: siteConfig.site.base + 'favicon.svg'}]` resolves in both builds; it runs only in a build, so `vitepress dev` shows no icon.
+- All builds exit 0 without warnings; files from `docs/public/` referenced in Markdown pass the dead-link check; `npm test` (DOC_04) passes.
+
+Consequence:
+- Logo and favicon lie in `docs/public/`; the favicon is added only through `transformHead` with `siteConfig.site.base`, never as a plain `head` entry.
+
+## E120 The Playwright image renders fixed-size PNGs from HTML/SVG
+
+- Result: confirmed, with conditions
+- Checked on: 2026-12-21
+- Status: valid
+- By: experiment with `mcr.microsoft.com/playwright:v1.66.1-noble` started by `docker run --rm`, a Node script using `playwright` 1.66.1 (headless Chromium): `newPage({viewport, deviceScaleFactor: 1})`, `setContent` of HTML with an inline SVG, `document.fonts.ready`, `screenshot({omitBackground, type: 'png'})`, checked with `file` and by decoding a corner pixel.
+
+Observed:
+- Exact sizes (1200x300 RGBA, 512x512, 1280x640); `omitBackground` gives transparency only with `html,body {background: transparent}`; the HTML needs `<meta charset="utf-8">`.
+- `sans-serif` is Liberation Sans; umlauts, ß and the en dash render without fallback fonts. No DejaVu, Noto Sans or Inter in the image.
+- As root the PNGs on the mounted host folder belong to 0:0; with `--user "$(id -u):$(id -g)" -e HOME=/tmp` they belong to the host user. `@playwright/test` from `e2e/` re-exports `chromium`.
+
+Consequence:
+- Generate images with `docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble node <script>`, `deviceScaleFactor: 1`, `font-family: "Liberation Sans", sans-serif`.
