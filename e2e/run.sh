@@ -82,7 +82,7 @@ MOD_10="recreated recreated.spec.ts MOD_10"
 OPS_06="restored restored.spec.ts OPS_06"
 
 # A backup made by the command in the running installation and restored by the command into a fresh one
-# (the volumes are removed, the image is the same). Leaves the fresh installation running.
+# (the volumes are removed, the image is the same). Leaves the fresh installation running in a new container.
 backup_and_restore() {
   copy=$(mktemp -d e2e/backup.XXXXXX) || { FAILED=1; return 1; }
   chmod a+rx "$copy"
@@ -93,7 +93,9 @@ backup_and_restore() {
       MSYS_NO_PATHCONV=1 $base cp "$copy/backup.tar.gz" app:/tmp/e2e-backup.tar.gz &&
       $base exec -T app bin/console vereinshafen:backup:restore /tmp/e2e-backup.tar.gz; then
       rm -rf "$copy"
-      return 0
+      # The start of the container compiles the assets of the restored modules (the restore does not).
+      replace_app_container
+      return
     fi
   fi
   rm -rf "$copy"
