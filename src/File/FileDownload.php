@@ -5,6 +5,7 @@ namespace Vereinshafen\Core\File;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Vereinshafen\Core\Environment\TimeLimit;
 
 /** The download of a stored file, always as an attachment; the rights check is the caller's. */
 #[Autoconfigure(public: true)]
@@ -23,7 +24,7 @@ final readonly class FileDownload
         $fallback = (string) preg_replace('~[^\x20-\x7e]|%~u', '_', $name);
 
         return new StreamedResponse(static function () use ($stream): void {
-            set_time_limit(0);
+            TimeLimit::set(0);
             while (!feof($stream)) {
                 echo (string) fread($stream, 65536);
                 flush();
