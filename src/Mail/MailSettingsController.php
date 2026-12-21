@@ -19,7 +19,7 @@ use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Settings\SecretUnreadableException;
 use Vereinshafen\Core\Settings\Settings;
 
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('core.mail.manage')]
 final class MailSettingsController extends AbstractController
 {
     /** The time limit of the request that sends the test mail. */

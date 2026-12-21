@@ -9,7 +9,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(MassMailModule::SEND)]
 final class MailingSettingsController extends AbstractController
 {
     public function __construct(private readonly MailingSettings $settings, private readonly TranslatorInterface $translator)
