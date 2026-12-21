@@ -12,7 +12,7 @@ use Doctrine\DBAL\Types\TimeImmutableType;
 use Doctrine\DBAL\Types\TimeType;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\SchemaTool;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -109,11 +109,29 @@ final class BackupWriter implements StepsInterface
     /** @return array<string, array<string, Type>> table => column => type */
     private function tables(): array
     {
+        // The tables of the entities have the types their mapping declares: fields, join columns, join tables.
         $tables = [];
-        $schema = (new SchemaTool($this->entities))->getSchemaFromMetadata($this->entities->getMetadataFactory()->getAllMetadata());
-        foreach ($schema->getTables() as $table) {
-            foreach ($table->getColumns() as $column) {
-                $tables[$table->getName()][$column->getName()] = $column->getType();
+        foreach ($this->entities->getMetadataFactory()->getAllMetadata() as $class) {
+            if ($class->isMappedSuperclass || $class->isEmbeddedClass) {
+                continue;
+            }
+            foreach ($class->fieldMappings as $field) {
+                $tables[$class->getTableName()][$field->columnName] = Type::getType($field->type);
+            }
+            foreach ($class->associationMappings as $association) {
+                $target = $this->entities->getClassMetadata($association->targetEntity);
+                if ($association->isToOneOwningSide()) {
+                    foreach ($association->joinColumns as $column) {
+                        $tables[$class->getTableName()][$column->name] = $this->referencedType($target, $column->referencedColumnName);
+                    }
+                } elseif ($association->isManyToManyOwningSide()) {
+                    foreach ($association->joinTable->joinColumns as $column) {
+                        $tables[$association->joinTable->name][$column->name] = $this->referencedType($class, $column->referencedColumnName);
+                    }
+                    foreach ($association->joinTable->inverseJoinColumns as $column) {
+                        $tables[$association->joinTable->name][$column->name] = $this->referencedType($target, $column->referencedColumnName);
+                    }
+                }
             }
         }
         // The tables no entity maps (the queue of the messenger, settings, task runs) have the types the database reports.
@@ -149,6 +167,25 @@ final class BackupWriter implements StepsInterface
                 $this->connection->setTransactionIsolation($level);
             }
         }
+    }
+
+    /**
+     * The type of a column a join column refers to; that column is a field or itself a join column.
+     *
+     * @param ClassMetadata<object> $class
+     */
+    private function referencedType(ClassMetadata $class, string $column): Type
+    {
+        $field = $class->getFieldForColumn($column);
+        if ($class->hasField($field)) {
+            return Type::getType((string) $class->getTypeOfField($field));
+        }
+        $association = $class->getAssociationMapping($field);
+        if (!$association->isToOneOwningSide()) {
+            throw new RuntimeException(sprintf('The column "%s" of %s refers to no field.', $column, $class->getName()));
+        }
+
+        return $this->referencedType($this->entities->getClassMetadata($association->targetEntity), $association->joinColumns[0]->referencedColumnName);
     }
 
     /** The rows as db/<table>.jsonl: values through the declared types, so both databases give the same text. */
