@@ -371,6 +371,50 @@ Befehl noch ein Neustart ist nötig. `MOD_10` ersetzt den Container und
 prüft, dass das kopierte Modul wieder läuft; `--grep MOD_10` führt deshalb
 `MOD_01` mit aus.
 
+## Logo, Bilder und Screenshots
+
+Die einzige Quelle für das Logo ist `assets/images/logo.svg`. Die Anwendung
+bindet es mit der Twig-Funktion `mapped_asset('images/logo.svg')` ein; sie
+liefert die öffentliche URL einer Datei des Asset-Mappers und wirft einen
+Fehler, wenn die Datei nicht existiert. Dieselbe Funktion steht Vorlagen von
+Modulen zur Verfügung. Das Logo steht in der Seitenleiste, auf den
+Anmeldeseiten und als Tab-Symbol. Die Dokumentation hat eine eigene Kopie in
+`docs/public/logo.svg`; ändere beide zusammen.
+
+Alles Abgeleitete entsteht aus dem Logo mit einem Befehl:
+
+```sh
+sh e2e/branding.sh
+```
+
+Er schreibt die Banner (`banner-light.png`, `banner-dark.png`), das Profilbild
+(`avatar.png`) und die Linkvorschau (`social-preview.png`) nach
+`.github/branding/` sowie `public/favicon.ico` und
+`public/apple-touch-icon.png`. Er braucht Docker und lädt beim ersten Mal das
+Playwright-Image.
+
+Die Screenshots der README entstehen so:
+
+```sh
+sh e2e/screenshots.sh
+```
+
+Das Skript startet eine frische Installation unter dem Compose-Projekt
+`vereinshafen-screenshots`, legt erfundene Mitglieder und Buchungen an,
+lädt das Beispielmodul aus dem neuesten Release von
+`vereinshafen/module-example` (dafür muss `gh` angemeldet sein), nimmt die
+Bilder auf, kopiert sie nach `.github/branding/screenshots/` und räumt alles
+wieder weg.
+
+**Von Hand bei GitHub.** GitHub bietet keine Schnittstelle für das Profilbild
+einer Organisation und für die Linkvorschau eines Repositorys. Nach einer
+Änderung des Logos lädst du beides selbst hoch:
+
+- Profilbild: Organisation `vereinshafen`, Settings, General, Profile
+  picture: `.github/branding/avatar.png`.
+- Linkvorschau: je Repository, Settings, General, Social preview:
+  `.github/branding/social-preview.png`.
+
 ## Modul-Schnittstelle
 
 Die Modul-Schnittstelle ist vorläufig und wird sich ändern. Wie du ein Modul
