@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: BLOCKED
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -47,6 +47,12 @@ STATUS: IN_PROGRESS
      up. One question each, with context, options and a recommendation.
      /wcc:project asks them before it builds and takes answers any
      time. -->
+
+- Q16 (phase 19, plan 19-06): May the HOST-10 end-to-end test accept Apache's answer 400 for an address that climbs above the web folder, or should that probe stay inside the web folder?
+  - Context: In the rebuilt hosting environment the probe `/assets/%2e%2e/%2e%2e/composer.json` (e2e/tests/hosting.spec.ts) gets 400 from Apache itself, before any `.htaccess` applies, and no file content; the test expects 403 or 404, all other probes pass. Changing the test was refused by the permission check as a possible weakening of a test, so it needs your word.
+  - Options: 1. Change the probe to `/assets/%2e%2e/composer.json`, which stays inside the web folder and still reaches `/composer.json`. 2. Keep the probe and also accept 400 when the answer holds no file content. 3. Keep the test as it is (the phase stays blocked; Apache's 400 cannot be changed by the application).
+  - Recommendation: 2, because the requirement is that no file is delivered, and 400 without content proves exactly that while the climbing probe stays covered.
+  - Affects: HOST-10, plan 19-06 and the documentation plan 19-07 of phase 19
 
 - none
 
