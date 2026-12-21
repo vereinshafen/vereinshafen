@@ -55,6 +55,9 @@ final class LoginModule implements ModuleInterface
     {
         $mail = dirname(__DIR__) . '/mail';
 
-        return [new MailTemplateDefinition('login.invitation', 'mail.invitation', $mail . '/invitation.subject.txt', $mail . '/invitation.body.txt', ['name', 'link', 'valid_until'])];
+        return [
+            new MailTemplateDefinition('login.invitation', 'mail.invitation', $mail . '/invitation.subject.txt', $mail . '/invitation.body.txt', ['name', 'link', 'valid_until']),
+            new MailTemplateDefinition('login.reset', 'mail.reset', $mail . '/reset.subject.txt', $mail . '/reset.body.txt', ['name', 'link', 'valid_until']),
+        ];
     }
 }

@@ -48,6 +48,7 @@ login:
     throttled: Zu viele fehlgeschlagene Anmeldeversuche. Versuche es in %minutes% Minuten noch einmal.
     throttled_later: Zu viele fehlgeschlagene Anmeldeversuche. Versuche es gleich noch einmal.
     logged_out: Du bist abgemeldet.
+    forgotten: Passwort vergessen?
 setup:
     title: Einrichtung
     heading: Willkommen bei Vereinshafen
