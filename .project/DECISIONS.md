@@ -29,6 +29,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-21 Core module ids for the upload check come from core-modules
+
+- Type: decision
+- Phase: phase 25
+- What: An upload reads the core module ids and packages from the project's `core-modules/` folders (folder name is the id) plus the state entries of those packages.
+- Why: The delivered folder is empty in the test kernel and cannot be the source.
+- Cost of change: low
+
+## 2026-12-21 The unpacked-size limit of an upload is enforced while copying
+
+- Type: decision
+- Phase: phase 25
+- What: The 200 MB limit of an uploaded archive is checked while its files are unpacked, not only against the sizes the archive declares.
+- Why: Declared sizes in a crafted archive can lie.
+- Cost of change: low
+
 ## 2026-12-21 Upload refusals are German messages with their own exception
 
 - Type: decision
