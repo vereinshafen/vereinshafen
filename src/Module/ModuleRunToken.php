@@ -72,6 +72,14 @@ final class ModuleRunToken
         }
     }
 
+    /** Whether the run request of the token is still to come. */
+    public function due(string $token): bool
+    {
+        $run = $this->read($token);
+
+        return $run !== null && ($run['started'] ?? null) === null;
+    }
+
     public function store(string $token, ModuleRunResult $result): void
     {
         $run = $this->read($token);
@@ -82,18 +90,22 @@ final class ModuleRunToken
         $this->write($token, $run);
     }
 
-    /** null while running; a failure when started without result and $ended or older than 120 s. */
+    /** null while running; a failure when started without result and $ended or older than 120 s, when never started and $ended or expired, or unknown. */
     public function result(string $token, bool $ended, ?int $now = null): ?ModuleRunResult
     {
         $run = $this->read($token);
         if ($run === null) {
-            return null;
+            return new ModuleRunResult(false, '', 'The run of the module work is unknown.');
         }
         $result = $run['result'] ?? null;
         if (is_array($result)) {
             return new ModuleRunResult(($result['ok'] ?? false) === true, is_string($result['output'] ?? null) ? $result['output'] : '', is_string($result['error'] ?? null) ? $result['error'] : null);
         }
         $started = $run['started'] ?? null;
+        if ($started === null && ($ended || (is_int($run['created'] ?? null) && $run['created'] < ($now ?? time()) - self::LIFETIME))) {
+            // The run request never came (or was refused): nobody will do the work.
+            return new ModuleRunResult(false, '', 'The module work was not started.');
+        }
         if (is_int($started) && ($ended || ($now ?? time()) - $started >= self::RUNNING_LIMIT)) {
             return new ModuleRunResult(false, '', 'The module work ended without a result.');
         }

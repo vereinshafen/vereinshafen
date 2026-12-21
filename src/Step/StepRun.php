@@ -73,6 +73,18 @@ final class StepRun
         }
     }
 
+    /** @return array<string, mixed>|null the data the current step returned last */
+    public function data(): ?array
+    {
+        return $this->load()['data'];
+    }
+
+    /** Forgets the state of the run. */
+    public function reset(): void
+    {
+        @unlink($this->file());
+    }
+
     /** @return array{index: int, data: array<string, mixed>|null, error: string|null} */
     private function load(): array
     {
