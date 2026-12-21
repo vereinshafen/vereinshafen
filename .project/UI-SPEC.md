@@ -104,6 +104,13 @@ reused everywhere.
   group with sums; every number is a link to its bookings.
 - "Jahresabschluss": one card with a table of years (missing categories and
   receipts, state) and a button per open year, with a confirmation.
+- Module page (System > Module): the list of modules as above; above it
+  a card "Modul hochladen" with `Core:FileUpload` for one ZIP and a
+  button (phase 25). A faulty module shows its message in its row. A
+  switched-off module has the action "Deinstallieren", which asks on a
+  page of its own, naming what is deleted (tables, settings and granted
+  rights, the folder), with a red button and "Abbrechen". There is no
+  button "Übernehmen".
 - Everything else (module list, roles, areas, mail outbox with failed
   mails, change log of a booking) is a list, form or detail page as
   above; no view has a layout of its own.

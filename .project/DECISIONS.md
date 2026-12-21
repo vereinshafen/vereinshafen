@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The idea names the upload of a module as part of the first version
+
+- Type: change
+- Phase: feedback
+- What: IDEA.md no longer lists uploading a module as an archive under "Not in the first version".
+- Why: The user asked to plan the installation from an uploaded ZIP now.
+- Cost of change: low
+
 ## 2026-12-21 Q21: a module is uninstalled with its data and its files, before the release
 
 - Type: change
@@ -86,7 +94,7 @@ in ARCHITECTURE.md or the plan.
 - What: On every request the application compares the version a running module reports with the one taken over last, holds the module at once when they differ or it cannot be loaded, and takes the new folder over by itself at once (start check, migrations, assets); a failure leaves it not running, marks it faulty and mails the administrator; the button "Übernehmen" and the advice to rename a folder go away; modules get no install function of their own; switching off keeps the data (MOD-20 to MOD-24, phase 24, before the release).
 - Why: The user rejects any state in which new code runs against old tables and wants it to work without knowing a button, as in WordPress; the mail is the user's addition because nobody watches the take-over. Rejected: the click, taking over only on the module page, a hint on every page, comparing all files on every request, a waiting time as the sign of a finished copy, dropping the tables on switching off.
 - Cost of change: medium
-- Replaces: A changed folder of a switched-on module is taken over by a click; A switched-on module pauses when its remembered folder is gone; Changing to a second copy needs no button of its own; A waiting broken module does not make another one faulty
+- Replaces: A changed folder of a switched-on module is taken over by a click; A switched-on module pauses when its remembered folder is gone; Changing to a second copy needs no button of its own; A waiting broken module does not make another one faulty; Switching off beside a waiting broken folder stays as it is
 
 ## 2026-12-21 The example module's release 1.0.0 is overwritten
 
@@ -3092,14 +3100,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase B1
 - What: If the module being switched on fails the start check also without the waiting modules, it is marked faulty with its reason.
 - Why: The waiting folder of another module must not hide its own fault.
-- Cost of change: low
-
-## 2026-12-20 Switching off beside a waiting broken folder stays as it is
-
-- Type: assumption
-- Phase: phase B1
-- What: Switching a module off while the broken folder of another one waits is not changed in phase B1.
-- Why: The backlog item names only switching on.
 - Cost of change: low
 
 ## 2026-12-20 The application always calculates in UTC

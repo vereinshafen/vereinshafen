@@ -125,8 +125,7 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
   accounts are still young.
 - Not in the first version: fee reminder, FinTS, PayPal connection, the
   login providers (OIDC, SAML, LDAP, SCIM) with roles passed as groups, a
-  second factor, uploading a module as an archive in the interface, and
-  all later modules.
+  second factor, and all later modules.
 
 ## Target vision (final scope)
 
@@ -175,12 +174,12 @@ is built for now.
   own or Docker works with commands; an operator on shared hosting has no
   command line at all. For the second one, installation and update of the
   core run in the browser, a module is copied into the modules directory
-  (later perhaps uploaded as an archive in the interface, as WordPress
-  does) and is then switched on in the interface,
+  or uploaded as an archive in the interface, as WordPress does, and is
+  then switched on in the interface,
   background work is triggered by a web call, and emergencies (resetting
   the administrator password, switching off a module that crashes) have a
   way that needs only file access. All of this is part of the first
-  version, except uploading a module as an archive.
+  version.
 
 Example roles: board (everything, everywhere); auditor (finances read-only,
 everywhere); event team (inventory and general things, own event only);

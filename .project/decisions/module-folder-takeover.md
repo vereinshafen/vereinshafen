@@ -1,5 +1,9 @@
 # Q20: when a replaced folder of a running module is taken over
 
+Partly superseded on the same day: see "Changed afterwards" at the end
+(no file list, no notice, retry after a failure, upload and uninstall in
+the first version). DECISIONS.md holds what is valid.
+
 Decided by the user on 2026-12-21 in a clarification session. Nothing was
 built or changed; this file is the only result.
 

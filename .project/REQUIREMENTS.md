@@ -228,7 +228,7 @@ far, and belong to no single phase.
 - DOC-03 Every extension point of the module interface is described in the developer handbook (goal 3) [unit]
 - DOC-04 The documentation builds without warnings and every link in it resolves (goal 3) [unit]
 - DOC-05 The guides can be followed without asking: installation, backup and restore, and the way from the exports to the statement (goal 1) [manual]
-- DOC-06 The developer handbook describes how a module in a repository of its own is tested, released and installed and how it states the versions it fits, and from phase 24 on the list of files a release brings and how a replaced module is taken over (goal 3) [unit]
+- DOC-06 The developer handbook describes how a module in a repository of its own is tested, released and installed and how it states the versions it fits, from phase 24 on how a replaced module is taken over, and from phase 25 on how a module is uploaded and uninstalled (goal 3) [unit]
 - DOC-07 Every way of operating without a command line that is built (installation, update, background work, backup and restore, emergencies) is described in the operation guide (goal 4) [unit]
 - DOC-08 Roles and their granting, the login of members and the own data of a member are described in the user guide as far as they are built (goal 1) [unit]
 
