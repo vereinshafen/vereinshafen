@@ -243,11 +243,13 @@ where no command line exists.
       (`TakeOverListener`) and from cron; the process is
       `bin/module-takeover` (`ModuleTakeOverMain`), started through a
       backgrounding shell (E122); the front door route is
-      `FrontDoorRoute::TakeOver`. The first step invalidates the
-      OPcache entries of the folder's PHP files. A release must not give
+      `FrontDoorRoute::TakeOver`. The web request that starts the run
+      invalidates the OPcache entries of the folder's PHP files (a
+      command-line process cannot, E124). A release must not give
       all its files one fixed modification time (OPcache compares
       times).
-    - A failed step ends the run; the module stays held and is marked
+    - A failed step ends the take-over of that module (the run goes on
+      with the other queued modules); the module stays held and is marked
       faulty with the message (as MOD-05), with the fingerprint of the
       folder the attempt saw, and everything else keeps running. One
       mail goes to `AdministratorContact::address()` through the mail
