@@ -31,6 +31,78 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The homepage light and dark modes are checked once with screenshots
+
+- Type: decision
+- Phase: phase 23
+- What: Phase 23 checks the homepage once in Playwright's official image (light, dark, click, reload); the check is not committed.
+- Why: REL-10 is manual and the Pages repository has no test setup.
+- Cost of change: low
+
+## 2026-12-21 Dark mode text on the homepage reaches a contrast of 4.5:1
+
+- Type: decision
+- Phase: phase 23
+- What: Every text colour in dark mode reaches a contrast of at least 4.5:1 against its background.
+- Why: It makes "readable" in REL-10 measurable.
+- Cost of change: low
+
+## 2026-12-21 The documentation names the homepage modes in at most one sentence
+
+- Type: decision
+- Phase: phase 23
+- What: Phase 23 changes at most one sentence in docs/dev/index.md, because the homepage is not part of the documentation site.
+- Why: The homepage has its own README in the Pages repository.
+- Cost of change: low
+
+## 2026-12-21 The homepage follows the device and hides the switch without JavaScript
+
+- Type: assumption
+- Phase: phase 23
+- What: The homepage is light or dark by the device setting through CSS alone; without JavaScript the switch is not shown.
+- Why: It is the default the user chose and works without the script.
+- Cost of change: low
+
+## 2026-12-21 The homepage switch flips between light and dark only
+
+- Type: assumption
+- Phase: phase 23
+- What: A round sun/moon button at the top right of the blue header flips light and dark; there is no third "follow device" setting.
+- Why: It matches the switch in the application.
+- Cost of change: low
+
+## 2026-12-21 The homepage remembers the choice in the browser
+
+- Type: assumption
+- Phase: phase 23
+- What: The choice is kept in localStorage under `vereinshafen-theme` and shown at load without a flash; until a choice is made the page follows live device changes.
+- Why: A static page has no other place to keep it.
+- Cost of change: low
+
+## 2026-12-21 The homepage 404 page gets light, dark and the switch too
+
+- Type: assumption
+- Phase: phase 23
+- What: The 404 page uses the same styles, script and switch as the homepage.
+- Why: It shares the stylesheet and would look broken otherwise.
+- Cost of change: low
+
+## 2026-12-21 The homepage dark colours stay close to the application
+
+- Type: assumption
+- Phase: phase 23
+- What: Dark mode uses a dark blue-grey background and light text, keeps the blue header with the white logo, and lightens links, headings and the note box.
+- Why: The homepage and the application should look related.
+- Cost of change: low
+
+## 2026-12-21 The homepage texts stay unchanged in phase 23
+
+- Type: assumption
+- Phase: phase 23
+- What: Phase 23 changes only colours and the switch; the note that no version can be downloaded stays until the release.
+- Why: REL-10 asks for nothing else.
+- Cost of change: low
+
 ## 2026-12-21 The homepage gets a light and a dark version with a switch
 
 - Type: change

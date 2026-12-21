@@ -43,6 +43,7 @@ STATUS: IN_PROGRESS
 - F1-04 (F1): The documentation reads as good German
 - REL-04 (21): The homepage says in German what Vereinshafen is and for whom and leads to the guides, the download and GitHub
 - IMP-08 (09): The real exports of all accounts of the club are imported without errors
+- REL-10 (23): The homepage is light or dark as the device is set, a switch changes it and is remembered, and logo and text stay readable in both
 - EUR-08 (10): The PDF of the statement is readable and suited to hand to an auditor
 - REL-08 (22): Logo and banner look right in the application, on the homepage, in the documentation and on GitHub
 
