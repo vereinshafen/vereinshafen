@@ -595,7 +595,7 @@ brauchen `members.write`.
 ## Das Finanzmodul
 
 `core-modules/finance` (Id `finance`, Kernmodul, Namensraum
-`Vereinshafen\Finance`, Paket `webcodingcat/vereinshafen-finance`, braucht
+`Vereinshafen\Finance`, Paket `vereinshafen/module-finance`, braucht
 kein Modul) verwaltet Konten, Kategorien und Buchungen. Rechte:
 `finance.read` und `finance.book` (je Bereich) sowie `finance.configure` und
 `finance.close` (ohne Bereichsbezug); die Konstanten stehen in `FinanceModule`. Beträge sind

@@ -9,7 +9,7 @@ Du brauchst Docker mit Compose. Sonst musst du nichts auf dem Server
 installieren.
 
 ```sh
-git clone https://github.com/webcodingcat/vereinshafen.git
+git clone https://github.com/vereinshafen/vereinshafen.git
 cd vereinshafen
 cp .env.example .env
 ```
