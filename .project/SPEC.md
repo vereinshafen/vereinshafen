@@ -143,6 +143,11 @@ appear here, only names.
   the release of this repository and never edited by hand. The
   homepage is worked on in a branch `wcc/milestone-<n>` of that
   repository and reaches `main`, and so the public, with the release
+  Its checkout on the user's machine is the folder
+  `vereinshafen.github.io` next to this one (provided by the user on
+  2026-12-21, cloned, still without a commit); the phase that builds
+  the homepage works there, the one folder outside this repository it
+  may read and write
 
 ## Release
 
