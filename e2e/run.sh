@@ -108,16 +108,17 @@ if start_installation compose.yaml; then
   if selected "$MOD_01" || selected "$MOD_10" || selected "$OPS_06"; then
     copy_test_module
   fi
-  if selected "$OPS_06"; then
-    # OPS_06 looks for what these tests have left behind, so they always run before it.
-    run_specs postgresql "${GREP:+$GREP|FIN_15|MEM_08|MASS_05|EUR_07|MOD_01}"
-    backup_and_restore && run_specs restored "$GREP"
-  elif selected "$MOD_10"; then
-    # MOD_10 looks for what MOD_01 has left behind, so MOD_01 always runs before it.
-    run_specs postgresql "${GREP:+$GREP|MOD_01}"
+  # MOD_10 looks for what MOD_01 has left behind, OPS_06 for what FIN_15, MEM_08, MASS_05, EUR_07 and MOD_01
+  # have left behind, so these always run before them.
+  extra=""
+  selected "$MOD_10" && extra="|MOD_01"
+  selected "$OPS_06" && extra="|FIN_15|MEM_08|MASS_05|EUR_07|MOD_01"
+  run_specs postgresql "${GREP:+$GREP$extra}"
+  if selected "$MOD_10"; then
     replace_app_container && run_specs recreated "$GREP"
-  else
-    run_specs postgresql "$GREP"
+  fi
+  if selected "$OPS_06"; then
+    backup_and_restore && run_specs restored "$GREP"
   fi
 fi
 remove_installation
