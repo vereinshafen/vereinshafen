@@ -51,6 +51,9 @@ final class RestoreController extends AbstractController
                 $this->addFlash('danger', $this->translator->trans('restore.upload_name', [], 'core'));
             } else {
                 $file->move($this->folder->path(), $name);
+
+                // The uploaded archive is restored at once, like a chosen one.
+                return $this->begin($name);
             }
         }
 
@@ -65,6 +68,13 @@ final class RestoreController extends AbstractController
         if (!in_array($name, $this->folder->archives(), true)) {
             throw $this->createNotFoundException();
         }
+
+        return $this->begin($name);
+    }
+
+    /** Checks the archive of the restore folder and marks it as the one to restore; the page then advances the run. */
+    private function begin(string $name): Response
+    {
         $path = $this->folder->path() . '/' . $name;
         try {
             $this->reader->forArchive($path)->steps();
