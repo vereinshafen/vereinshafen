@@ -8,13 +8,12 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\ResponseHeaderBag;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\File\FileResponse;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Step\StepRun;
 use Vereinshafen\Core\Step\StepStatus;
@@ -89,18 +88,7 @@ final class BackupController extends AbstractController
         if (!in_array($name, $this->folder->archives(), true)) {
             throw $this->createNotFoundException();
         }
-        // Not a BinaryFileResponse: it calls ignore_user_abort(), which shared hosts disable.
-        $path = $this->folder->path() . '/' . $name;
-        $response = new StreamedResponse(static function () use ($path): void {
-            readfile($path);
-        }, 200, [
-            'Content-Type' => 'application/gzip',
-            'Content-Length' => (string) filesize($path),
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
-        $response->headers->set('Content-Disposition', $response->headers->makeDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $name));
-
-        return $response;
+        return FileResponse::attachment($this->folder->path() . '/' . $name, 'application/gzip', $name, 'backup.tar.gz');
     }
 
     private function runDir(): string
