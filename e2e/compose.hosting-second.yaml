@@ -1,0 +1,40 @@
+# Added to compose.hosting.yaml by e2e/run.sh: a second, fresh installation of the hosting environment (own web
+# volume, own database) that HOST_14 restores a backup into. The browser reaches it as zweite.vereinshafen.test
+# (a name with a dot, see HSTS in e2e/compose.e2e.yaml). Paths are relative to the folder of compose.hosting.yaml.
+services:
+  app2:
+    build:
+      context: .
+      target: hosting
+    volumes:
+      - web2:/var/www/html
+    networks:
+      default:
+        aliases: [zweite.vereinshafen.test]
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost:8080/assets/manifest.json') === false ? 1 : 0);"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      db2:
+        condition: service_healthy
+
+  db2:
+    image: mariadb:11.8
+    environment:
+      MARIADB_USER: vereinshafen
+      MARIADB_PASSWORD: vereinshafen
+      MARIADB_ROOT_PASSWORD: vereinshafen
+      MARIADB_DATABASE: vereinshafen
+    volumes:
+      - db2-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  web2:
+  db2-data:

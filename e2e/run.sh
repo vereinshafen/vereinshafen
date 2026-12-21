@@ -93,8 +93,6 @@ backup_and_restore() {
       MSYS_NO_PATHCONV=1 $base cp "$copy/backup.tar.gz" app:/tmp/e2e-backup.tar.gz &&
       $base exec -T app bin/console vereinshafen:backup:restore /tmp/e2e-backup.tar.gz; then
       rm -rf "$copy"
-      # The start of the container compiles the assets of the restored modules (the restore does not).
-      replace_app_container
       return
     fi
   fi
@@ -128,9 +126,22 @@ if start_installation compose.yaml compose.mariadb.yaml; then
 fi
 remove_installation
 
-# The environment without a command line: HOST_10 relies on the installation of HOST_01.
-if start_installation compose.hosting.yaml; then
-  run_specs hosting "$GREP"
+# The environment without a command line: HOST_10 relies on the installation of HOST_01. HOST_14 restores into
+# a second, fresh installation of its own (e2e/compose.hosting-second.yaml). HOST_04 finds the member HOST_06 has
+# created, so HOST_06 always runs before it; then an older version goes into installed.json and the update runs.
+HOST_04="hosting_update hosting_update.spec.ts HOST_04"
+if start_installation compose.hosting.yaml e2e/compose.hosting-second.yaml; then
+  extra=""
+  selected "$HOST_04" && extra="|HOST_06"
+  run_specs hosting "${GREP:+$GREP$extra}"
+  if selected "$HOST_04"; then
+    if $base exec -T app sh -c 'printf "{\"version\": \"0.0.1\"}" > /var/www/html/var/data/installed.json'; then
+      run_specs hosting_update "$GREP"
+    else
+      echo "The older version could not be written into installed.json." >&2
+      FAILED=1
+    fi
+  fi
 fi
 remove_installation
 

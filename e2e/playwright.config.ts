@@ -31,5 +31,7 @@ export default defineConfig({
     { name: 'mariadb', testMatch: 'mariadb.spec.ts' },
     // The release archive in the environment without a command line (compose.hosting.yaml).
     { name: 'hosting', testMatch: 'hosting.spec.ts' },
+    // The same installation after e2e/run.sh has written an older version into its installed.json.
+    { name: 'hosting_update', testMatch: 'hosting_update.spec.ts' },
   ],
 });
