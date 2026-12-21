@@ -51,18 +51,7 @@ final class ModuleUpdater
     /** @return list<string> ids of the core modules, which the kernel switches on, those a module needs before the module */
     private function coreIds(ModuleState $state): array
     {
-        $ids = [];
-        foreach ($this->kernel->moduleSource()->packages($state) as $package) {
-            if ($package->delivered) {
-                foreach ($state->modules as $id => $entry) {
-                    if ($entry->package === $package->package) {
-                        $ids[] = $id;
-                    }
-                }
-            }
-        }
-
-        return array_values(array_intersect($this->running($state), $ids));
+        return ModuleDecisions::coreIds($state, $this->kernel->moduleSource()->packages($state));
     }
 
     /**
@@ -72,7 +61,7 @@ final class ModuleUpdater
     private function migrate(ModuleState $state, array $core, array &$lines): ModuleState
     {
         // The migrations run with no module loaded: they do not depend on one.
-        $bare = $this->withOnly($state, []);
+        $bare = ModuleDecisions::withOnly($state, []);
         // Core modules first: one that fails stops the update.
         $ids = [...$core, ...array_diff(array_keys($state->modules), $core)];
         $packages = $this->kernel->moduleSource()->packages($state);
@@ -109,16 +98,16 @@ final class ModuleUpdater
             // The set as a whole fails; the steps below find the part that does.
         }
         // The set without any other module: the core modules stay on.
-        $others = $this->withOnly($state, $core);
+        $others = ModuleDecisions::withOnly($state, $core);
         try {
             $this->process->check($others);
         } catch (ModuleCheckFailedException $e) {
             throw new CoreModuleBrokenException($this->brokenCore($state, $core) ?? 'The core modules cannot run: ' . $e->getMessage(), 0, $e);
         }
-        $running = array_values(array_diff($this->running($state), $core));
+        $running = array_values(array_diff(ModuleDecisions::running($state), $core));
 
         // The whole set fails: add the modules one by one to find the one that does.
-        $accepted = $this->withOnly($state, $core);
+        $accepted = ModuleDecisions::withOnly($state, $core);
         foreach ($running as $id) {
             $trial = $accepted->with($state->modules[$id]);
             try {
@@ -139,14 +128,6 @@ final class ModuleUpdater
     }
 
     /**
-     * @param list<string> $keep
-     */
-    private function withOnly(ModuleState $state, array $keep): ModuleState
-    {
-        return new ModuleState(array_map(static fn(ModuleEntry $entry): ModuleEntry => $entry->switched(in_array($entry->id, $keep, true)), $state->modules));
-    }
-
-    /**
      * Tries the core modules one after another, each with the core modules it needs.
      *
      * @param list<string> $core
@@ -156,47 +137,15 @@ final class ModuleUpdater
     private function brokenCore(ModuleState $state, array $core): ?string
     {
         foreach ($core as $id) {
-            $ids = [];
-            $queue = [$id];
-            while ($queue !== []) {
-                $next = array_pop($queue);
-                if (in_array($next, $ids, true) || !in_array($next, $core, true)) {
-                    continue;
-                }
-                $ids[] = $next;
-                array_push($queue, ...$state->modules[$next]->requires);
-            }
+            $ids = ModuleDecisions::coreWith($state, $core, $id);
             $packages = array_map(static fn(string $one): string => $state->modules[$one]->package, $ids);
             try {
-                $this->process->trial($this->withOnly($state, $ids), $packages);
+                $this->process->trial(ModuleDecisions::withOnly($state, $ids), $packages);
             } catch (ModuleCheckFailedException $e) {
                 return sprintf('The core module "%s" cannot run: %s', $id, $e->getMessage());
             }
         }
 
         return null;
-    }
-
-    /** @return list<string> ids of the modules that are on, those a module needs before the module */
-    private function running(ModuleState $state): array
-    {
-        $ordered = [];
-        $seen = [];
-        $visit = function (string $id) use (&$visit, &$ordered, &$seen, $state): void {
-            $entry = $state->modules[$id] ?? null;
-            if ($entry === null || !$entry->enabled || $entry->faulty !== null || $entry->missing || isset($seen[$id])) {
-                return;
-            }
-            $seen[$id] = true;
-            foreach ([...$entry->requires, ...$entry->optional] as $other) {
-                $visit($other);
-            }
-            $ordered[] = $id;
-        };
-        foreach (array_keys($state->modules) as $id) {
-            $visit($id);
-        }
-
-        return $ordered;
     }
 }

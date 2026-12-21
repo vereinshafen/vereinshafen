@@ -3,6 +3,9 @@
 namespace Vereinshafen\Core\Module;
 
 use RuntimeException;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Schema\MigrationRunner;
 
@@ -51,5 +54,16 @@ final class ModuleWork
             throw new RuntimeException('[migrate] The migration runner is missing.');
         }
         $runner->migrate($id);
+    }
+
+    /** Compiles the assets (asset-map:compile) of the modules the kernel was built with. */
+    public static function compileAssets(Kernel $app): void
+    {
+        $console = new Application($app);
+        $console->setAutoExit(false);
+        $output = new BufferedOutput();
+        if ($console->run(new ArrayInput(['command' => 'asset-map:compile']), $output) !== 0) {
+            throw new RuntimeException('[assets] ' . mb_substr(trim($output->fetch()), 0, 1000));
+        }
     }
 }
