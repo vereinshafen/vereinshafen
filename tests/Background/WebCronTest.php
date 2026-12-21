@@ -91,8 +91,10 @@ final class WebCronTest extends ModuleTestCase
         $first = $token ?? self::token($client)->get();
         self::ensureKernelShutdown();
         $client = self::createClient();
-        self::assertSame($first, self::token($client)->get());
-        self::assertSame($first, self::token($client)->get());
+        $second = self::token($client)->get();
+        self::assertSame($first, $second);
+        $third = self::token($client)->get();
+        self::assertSame($second, $third);
         self::assertTrue(self::token($client)->matches($first));
         if ($case === 'none') {
             self::assertFalse(self::token($client)->matches($guess));

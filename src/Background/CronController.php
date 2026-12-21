@@ -23,7 +23,7 @@ final class CronController
         }
 
         TimeLimit::set(self::SLICE + 30);
-        ignore_user_abort(true);
+        TimeLimit::ignoreAbort();
         $done = $this->runner->run(self::SLICE);
 
         return new Response($done ? 'ok' : 'busy', Response::HTTP_OK, ['Content-Type' => 'text/plain']);

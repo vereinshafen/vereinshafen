@@ -45,7 +45,7 @@ final class CronRunner
     public function run(int $seconds = 50): bool
     {
         // The lock lives in the database, so every way of calling (command, web address) shares it.
-        $lock = (new LockFactory(new DoctrineDbalStore($this->connection, ['db_table' => 'core__lock'])))->createLock(self::LOCK, $seconds + 600, false);
+        $lock = (new LockFactory(new DoctrineDbalStore($this->connection, ['db_table' => 'core__lock'])))->createLock(self::LOCK, $seconds + 60, false);
         if (!$lock->acquire()) {
             return false;
         }

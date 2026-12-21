@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Background;
 
+use Vereinshafen\Core\Settings\SecretUnreadableException;
 use Vereinshafen\Core\Settings\Settings;
 
 /** The secret in the address of background work: created on first use, then stored and unchanged. */
@@ -15,8 +16,8 @@ final class CronToken
 
     public function get(): string
     {
-        $token = $this->settings->get(self::SETTING);
-        if (!is_string($token) || $token === '') {
+        $token = $this->stored();
+        if ($token === null) {
             $token = bin2hex(random_bytes(32));
             $this->settings->set(self::SETTING, $token, true);
         }
@@ -27,8 +28,20 @@ final class CronToken
     /** False while no token exists: a call with any token must not create one. */
     public function matches(string $given): bool
     {
-        $token = $this->settings->get(self::SETTING);
+        $token = $this->stored();
 
-        return is_string($token) && $token !== '' && hash_equals($token, $given);
+        return $token !== null && hash_equals($token, $given);
+    }
+
+    /** An unreadable token (the APP_SECRET changed, for example after a restore) counts as missing. */
+    private function stored(): ?string
+    {
+        try {
+            $token = $this->settings->get(self::SETTING);
+        } catch (SecretUnreadableException) {
+            return null;
+        }
+
+        return is_string($token) && $token !== '' ? $token : null;
     }
 }
