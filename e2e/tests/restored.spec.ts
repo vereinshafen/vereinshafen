@@ -54,7 +54,10 @@ test('OPS_06', async ({ page }) => {
     .filter({ hasText: CATEGORY })
     .getByRole('link', { name: new RegExp(EXPENSE.amount) })
     .click({ timeout: STEP_TIMEOUT });
-  await page.locator('#content tbody tr').getByRole('link').first().click({ timeout: STEP_TIMEOUT });
+  await expect(page).toHaveURL(/\/finance\/statement\/bookings\?/, { timeout: STEP_TIMEOUT });
+  const bookingRows = page.locator('#content tbody tr');
+  await expect(bookingRows).toHaveCount(1, { timeout: STEP_TIMEOUT });
+  await bookingRows.getByRole('link').first().click({ timeout: STEP_TIMEOUT });
   await expect(page).toHaveURL(/\/finance\/bookings\/\d+$/, { timeout: STEP_TIMEOUT });
   await expect(page.locator('#content')).toContainText(EXPENSE.purpose, { timeout: STEP_TIMEOUT });
   const opened = await downloadReceipt(page, RECEIPT.name);

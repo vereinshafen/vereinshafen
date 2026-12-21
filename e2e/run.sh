@@ -79,17 +79,46 @@ replace_app_container() {
 
 MOD_01="postgresql modules.spec.ts MOD_01"
 MOD_10="recreated recreated.spec.ts MOD_10"
+OPS_06="restored restored.spec.ts OPS_06"
+
+# A backup made by the command in the running installation and restored by the command into a fresh one
+# (the volumes are removed, the image is the same). Leaves the fresh installation running in a new container.
+backup_and_restore() {
+  copy=$(mktemp -d e2e/backup.XXXXXX) || { FAILED=1; return 1; }
+  chmod a+rx "$copy"
+  if $base exec -T app bin/console vereinshafen:backup:create --output /tmp/e2e-backup.tar.gz &&
+    MSYS_NO_PATHCONV=1 $base cp app:/tmp/e2e-backup.tar.gz "$copy/backup.tar.gz"; then
+    $base down -v --remove-orphans
+    if $base up -d --build --wait &&
+      MSYS_NO_PATHCONV=1 $base cp "$copy/backup.tar.gz" app:/tmp/e2e-backup.tar.gz &&
+      $base exec -T app bin/console vereinshafen:backup:restore /tmp/e2e-backup.tar.gz; then
+      rm -rf "$copy"
+      # The start of the container compiles the assets of the restored modules (the restore does not).
+      replace_app_container
+      return
+    fi
+  fi
+  rm -rf "$copy"
+  echo "The backup or the restore by command failed." >&2
+  FAILED=1
+  return 1
+}
 
 if start_installation compose.yaml; then
-  if selected "$MOD_01" || selected "$MOD_10"; then
+  if selected "$MOD_01" || selected "$MOD_10" || selected "$OPS_06"; then
     copy_test_module
   fi
+  # MOD_10 looks for what MOD_01 has left behind, OPS_06 for what FIN_15, MEM_08, MASS_05, EUR_07 and MOD_01
+  # have left behind, so these always run before them.
+  extra=""
+  selected "$MOD_10" && extra="|MOD_01"
+  selected "$OPS_06" && extra="|FIN_15|MEM_08|MASS_05|EUR_07|MOD_01"
+  run_specs postgresql "${GREP:+$GREP$extra}"
   if selected "$MOD_10"; then
-    # MOD_10 looks for what MOD_01 has left behind, so MOD_01 always runs before it.
-    run_specs postgresql "${GREP:+$GREP|MOD_01}"
     replace_app_container && run_specs recreated "$GREP"
-  else
-    run_specs postgresql "$GREP"
+  fi
+  if selected "$OPS_06"; then
+    backup_and_restore && run_specs restored "$GREP"
   fi
 fi
 remove_installation
