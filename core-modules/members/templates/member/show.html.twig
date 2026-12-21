@@ -32,6 +32,31 @@
         </dl>
     </twig:Core:Card>
     {% endif %}
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">{{ 'member.change.title'|trans({}, 'members') }}</h2></div>
+        {% if changes is empty %}
+            <div class="card-body text-secondary">{{ 'member.change.empty'|trans({}, 'members') }}</div>
+        {% else %}
+        <div class="table-responsive">
+            <table class="table table-vcenter table-mobile-md card-table">
+                <thead><tr>
+                    <th>{{ 'member.change.at'|trans({}, 'members') }}</th>
+                    <th>{{ 'member.change.who'|trans({}, 'members') }}</th>
+                    <th>{{ 'member.change.fields'|trans({}, 'members') }}</th>
+                </tr></thead>
+                <tbody>
+                {% for row in changes %}
+                    <tr data-change-row>
+                        <td data-label="{{ 'member.change.at'|trans({}, 'members') }}" class="vh-num text-nowrap"><twig:Core:Date :value="row.at" /></td>
+                        <td data-label="{{ 'member.change.who'|trans({}, 'members') }}">{{ row.author }}</td>
+                        <td data-label="{{ 'member.change.fields'|trans({}, 'members') }}">{{ row.fields|join(', ') }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
     {{ slot('members.member.detail', {member: member}) }}
 </div>
 {% endblock %}
