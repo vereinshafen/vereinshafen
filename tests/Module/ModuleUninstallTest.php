@@ -3,8 +3,8 @@
 namespace Vereinshafen\Core\Tests\Module;
 
 use Closure;
-use Doctrine\DBAL\Types\Types;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
+use Doctrine\DBAL\Types\Types;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Filesystem\Filesystem;
