@@ -8,7 +8,7 @@
 
 use Vereinshafen\Core\Version;
 
-[, $app, $out] = $argv + [null, '/app', '/release'];
+[, $app, $out] = ($_SERVER['argv'] ?? []) + [null, '/app', '/release'];
 
 require $app . '/vendor/autoload.php';
 
