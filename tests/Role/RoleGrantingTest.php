@@ -13,14 +13,17 @@ use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Role\RoleGrant;
 use Vereinshafen\Core\Role\RoleGranting;
 use Vereinshafen\Core\Role\RoleGrantRefusedException;
+use Vereinshafen\Core\Role\RoleService;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
+use Vereinshafen\Core\Tests\Support\TestPrincipal;
 use Vereinshafen\Core\Tests\Support\TestRightProvider;
 
 final class RoleGrantingTest extends KernelTestCase
 {
     private const string MEMBER = 'member:7';
+    private const string GRANT = 'core.roles.grant';
 
     #[Test]
     public function ROLE_06_GrantsAndRevokes(): void
@@ -118,6 +121,149 @@ final class RoleGrantingTest extends KernelTestCase
         self::assertSame([[$role->getName(), $area?->getName()]], $after);
     }
 
+    /**
+     * @return iterable<string, array{list<array{bool, list<string>}>, list<string>, string, string, bool}>
+     */
+    public static function selectionCases(): iterable
+    {
+        // the actor's granting roles (all roles, named roles), the roles offered, action, target role, accepted
+        yield 'selected role is granted' => [[[false, ['Kasse']]], ['Kasse'], 'grant', 'Kasse', true];
+        yield 'unselected role is refused' => [[[false, ['Kasse']]], ['Kasse'], 'grant', 'Festteam', false];
+        yield 'revoking an unselected role is refused' => [[[false, ['Kasse']]], ['Kasse'], 'revoke', 'Festteam', false];
+        yield 'all roles cover a later role' => [[[true, []]], ['Festteam', 'Kasse', 'Neu', 'Vergabe 1'], 'grant', 'Neu', true];
+        yield 'two granting roles give the union' => [[[false, ['Kasse']], [false, ['Festteam']]], ['Festteam', 'Kasse'], 'grant', 'Festteam', true];
+        yield 'without the right no options' => [[], [], 'grant', 'Kasse', false];
+    }
+
+    /**
+     * @param list<array{bool, list<string>}> $granters
+     * @param list<string>                    $offered
+     */
+    #[Test]
+    #[DataProvider('selectionCases')]
+    public function ROLE_07_GrantsOnlyNamedRoles(array $granters, array $offered, string $action, string $target, bool $accepted): void
+    {
+        $container = self::getContainer();
+        $granting = self::granting();
+        $roles = [
+            'Kasse' => AccessFixture::role($container, 'Kasse', [TestRightProvider::MANAGE]),
+            'Festteam' => AccessFixture::role($container, 'Festteam', [TestRightProvider::MANAGE]),
+        ];
+        $actor = new TestPrincipal('member:1');
+        foreach ($granters as $number => [$all, $names]) {
+            $ids = array_map(static fn(string $name): int => self::id($roles[$name]), $names);
+            $granter = self::roleService()->create('Vergabe ' . ($number + 1), [self::GRANT], $all, $ids);
+            AccessFixture::grant($container, $granter, $actor->key(), null);
+        }
+        if ($granters === []) {
+            AccessFixture::grant($container, AccessFixture::role($container, 'Leser', [TestRightProvider::MANAGE]), $actor->key(), null);
+        }
+        // Created after the granting roles.
+        $roles['Neu'] = AccessFixture::role($container, 'Neu', [TestRightProvider::MANAGE]);
+        self::entityManager()->clear();
+
+        self::assertSame(
+            $offered,
+            array_map(static fn(GrantOption $option): string => $option->role->getName(), $granting->grantable($actor)),
+            'The actor is not offered exactly the named roles.'
+        );
+
+        $existing = null;
+        if ($action === 'revoke') {
+            $existing = $granting->grant(self::admin(), self::MEMBER, self::id($roles[$target]), null);
+        }
+        self::entityManager()->clear();
+        $before = self::described($granting->grantsOf(self::MEMBER));
+
+        $refused = null;
+        try {
+            if ($existing !== null) {
+                $granting->revoke($actor, (int) $existing->getId());
+            } else {
+                $granting->grant($actor, self::MEMBER, self::id($roles[$target]), null);
+            }
+        } catch (RoleGrantRefusedException $caught) {
+            $refused = $caught;
+        }
+
+        self::entityManager()->clear();
+        $after = self::described($granting->grantsOf(self::MEMBER));
+        if (!$accepted) {
+            self::assertNotNull($refused, 'The ' . $action . ' was accepted.');
+            self::assertSame($before, $after, 'A refused ' . $action . ' changed the grants.');
+
+            return;
+        }
+        self::assertNull($refused, 'The ' . $action . ' was refused: ' . $refused?->getMessage());
+        self::assertSame([[$target, null]], $after);
+    }
+
+    /**
+     * @return iterable<string, array{string|null, string, string, string|null, bool}>
+     */
+    public static function areaLimitCases(): iterable
+    {
+        // area of the actor's granting role (null = everywhere), action, role (with or without area right), area of the grant, accepted
+        yield 'area role in the own area is granted' => ['Nord', 'grant', 'area', 'Nord', true];
+        yield 'area role in another area is refused' => ['Nord', 'grant', 'area', 'Süd', false];
+        yield 'area role everywhere is refused' => ['Nord', 'grant', 'area', null, false];
+        yield 'role without area rights is refused' => ['Nord', 'grant', 'plain', null, false];
+        yield 'grant in the own area is revoked' => ['Nord', 'revoke', 'area', 'Nord', true];
+        yield 'grant in another area is not revoked' => ['Nord', 'revoke', 'area', 'Süd', false];
+        yield 'grant everywhere is not revoked' => ['Nord', 'revoke', 'area', null, false];
+        yield 'holder everywhere grants for an area' => [null, 'grant', 'area', 'Süd', true];
+        yield 'holder everywhere grants everywhere' => [null, 'grant', 'area', null, true];
+    }
+
+    #[Test]
+    #[DataProvider('areaLimitCases')]
+    public function ROLE_07_AreaLimitedGranting(?string $holderArea, string $action, string $roleKind, ?string $grantArea, bool $accepted): void
+    {
+        $container = self::getContainer();
+        $granting = self::granting();
+        $areas = ['Nord' => AccessFixture::area($container, 'Nord'), 'Süd' => AccessFixture::area($container, 'Süd')];
+        // TestRightProvider::READ knows areas, MANAGE does not.
+        $role = $roleKind === 'area'
+            ? AccessFixture::role($container, 'Festteam', [TestRightProvider::READ])
+            : AccessFixture::role($container, 'Kasse', [TestRightProvider::MANAGE]);
+        $actor = new TestPrincipal('member:1');
+        $granter = self::roleService()->create('Bereichsleitung', [self::GRANT], true);
+        AccessFixture::grant($container, $granter, $actor->key(), $holderArea === null ? null : $areas[$holderArea]);
+        $areaId = $grantArea === null ? null : self::id($areas[$grantArea]);
+
+        $existing = null;
+        if ($action === 'revoke') {
+            $existing = $granting->grant(self::admin(), self::MEMBER, self::id($role), $areaId);
+        }
+        self::entityManager()->clear();
+        $before = self::described($granting->grantsOf(self::MEMBER));
+
+        $refused = null;
+        try {
+            if ($existing !== null) {
+                $stored = self::entityManager()->find(RoleGrant::class, $existing->getId());
+                self::assertInstanceOf(RoleGrant::class, $stored);
+                self::assertSame($accepted, $granting->mayRevoke($actor, $stored), 'mayRevoke() does not match the case.');
+                $granting->revoke($actor, (int) $existing->getId());
+            } else {
+                $granting->grant($actor, self::MEMBER, self::id($role), $areaId);
+            }
+        } catch (RoleGrantRefusedException $caught) {
+            $refused = $caught;
+        }
+
+        self::entityManager()->clear();
+        $after = self::described($granting->grantsOf(self::MEMBER));
+        if (!$accepted) {
+            self::assertNotNull($refused, 'The ' . $action . ' was accepted.');
+            self::assertSame($before, $after, 'A refused ' . $action . ' changed the grants.');
+
+            return;
+        }
+        self::assertNull($refused, 'The ' . $action . ' was refused: ' . $refused?->getMessage());
+        self::assertSame($action === 'revoke' ? [] : [[$role->getName(), $grantArea]], $after);
+    }
+
     /** @param list<GrantOption> $options */
     private static function optionFor(array $options, Role $role): GrantOption
     {
@@ -161,6 +307,14 @@ final class RoleGrantingTest extends KernelTestCase
         self::assertInstanceOf(RoleGranting::class, $granting);
 
         return $granting;
+    }
+
+    private static function roleService(): RoleService
+    {
+        $service = self::getContainer()->get(RoleService::class);
+        self::assertInstanceOf(RoleService::class, $service);
+
+        return $service;
     }
 
     private static function areaService(): AreaService

@@ -12,7 +12,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Validation\InvalidNameException;
 
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('core.roles.manage')]
 final class RoleController extends AbstractController
 {
     public function __construct(
@@ -33,7 +33,7 @@ final class RoleController extends AbstractController
     {
         $form = $this->createForm(RoleType::class);
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(string $name, array $rights) => $this->roles->create($name, $rights))) {
+        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(string $name, array $rights, bool $all, array $ids) => $this->roles->create($name, $rights, $all, $ids))) {
             return $this->saved();
         }
 
@@ -44,9 +44,14 @@ final class RoleController extends AbstractController
     public function edit(int $id, Request $request): Response
     {
         $role = $this->repository->find($id) ?? throw $this->createNotFoundException();
-        $form = $this->createForm(RoleType::class, ['name' => $role->getName(), 'rights' => $role->rightKeys()]);
+        $form = $this->createForm(RoleType::class, [
+            'name' => $role->getName(),
+            'rights' => $role->rightKeys(),
+            'grants_all' => $role->grantsAll(),
+            'grantable' => array_map(static fn(Role $grantable): ?int => $grantable->getId(), $role->grantableRoles()),
+        ]);
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(string $name, array $rights) => $this->roles->update($role, $name, $rights))) {
+        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(string $name, array $rights, bool $all, array $ids) => $this->roles->update($role, $name, $rights, $all, $ids))) {
             return $this->saved();
         }
 
@@ -56,15 +61,15 @@ final class RoleController extends AbstractController
     /**
      * Runs the change with the submitted data; a refused name stands at the field.
      *
-     * @param FormInterface<mixed>                  $form
-     * @param callable(string, list<string>): mixed $change
+     * @param FormInterface<mixed>                                   $form
+     * @param callable(string, list<string>, bool, list<int>): mixed $change
      */
     private function save(FormInterface $form, callable $change): bool
     {
-        /** @var array{name: string, rights: list<string>} $data */
+        /** @var array{name: string, rights: list<string>, grants_all: bool, grantable: list<int>} $data */
         $data = $form->getData();
         try {
-            $change($data['name'], $data['rights']);
+            $change($data['name'], $data['rights'], (bool) $data['grants_all'], $data['grantable']);
         } catch (InvalidNameException $e) {
             $form->get('name')->addError(new FormError($this->translator->trans($e->translationKey(), [], 'core')));
 

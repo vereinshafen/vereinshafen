@@ -30,7 +30,7 @@
                 <span>{{ count }} {{ include('@MassMail/_state.html.twig', {state: state}) }}</span>
             {% endfor %}
         </div>
-        {% if (counts.failed > 0 or counts.unclear > 0) and is_granted('ROLE_ADMIN') %}
+        {% if (counts.failed > 0 or counts.unclear > 0) and is_granted('core.mail.manage') %}
             <p class="mt-3 mb-0"><a href="{{ path('core_mail_failed') }}">{{ 'mailing.failed_link'|trans({}, 'mass_mail') }}</a></p>
         {% endif %}
         {% if counts.unclear > 0 %}

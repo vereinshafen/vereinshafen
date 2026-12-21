@@ -7,7 +7,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Mail\MailState;
 use Vereinshafen\Core\Security\Admin;
-use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
@@ -106,9 +105,7 @@ final class MailingDeletionTest extends MassMailTestCase
     #[Test]
     public function MASS_04_PeriodIsSetByTheAdministrator(): void
     {
-        $writer = new TestPrincipal('member:2');
-        $container = self::getContainer();
-        AccessFixture::grant($container, AccessFixture::role($container, 'Schriftwart', ['mass_mail.send']), $writer->key(), null);
+        $member = new TestPrincipal('member:2');
 
         self::assertSame('', $this->shownPeriod());
         $this->save(self::SETTINGS, ['keep_days' => '365']);
@@ -118,7 +115,7 @@ final class MailingDeletionTest extends MassMailTestCase
         $form = $this->client->request('GET', self::SETTINGS)->selectButton('Speichern')->form(['keep_days' => '1']);
         foreach (['page' => fn() => $this->client->request('GET', self::SETTINGS), 'form' => fn() => $this->client->submit($form)] as $what => $request) {
             $this->logInAsAdministrator();
-            $writer->during($this->client, $request);
+            $member->during($this->client, $request);
             self::assertResponseStatusCodeSame(403, $what);
         }
         $this->logInAsAdministrator();

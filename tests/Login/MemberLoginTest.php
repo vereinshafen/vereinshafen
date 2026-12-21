@@ -9,6 +9,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bridge\PhpUnit\ClockMock;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
+use Symfony\Component\DomCrawler\Form;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Role\RoleGranting;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
@@ -282,6 +284,43 @@ final class MemberLoginTest extends LoginTestCase
         }
         $this->client->request('GET', '/members');
         self::assertResponseStatusCodeSame(403, 'The finance role opened the member list.');
+    }
+
+    #[Test]
+    public function ROLE_08_SwitchFollowsModulesRight(): void
+    {
+        $container = self::getContainer();
+        $this->switchMemberLogin(true);
+        $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
+        AccessFixture::grant($container, AccessFixture::role($container, 'Technik', ['core.modules.manage']), self::key($member), null);
+
+        $this->logIn(self::EMAIL);
+        self::assertContains('Einstellungen', self::menuEntries($this->client->request('GET', '/')), 'The menu has no entry "Einstellungen".');
+        $page = $this->client->request('GET', '/system/settings');
+        self::assertResponseStatusCodeSame(200);
+        $form = self::switchForm($page);
+        $form[0]->untick();
+        $this->client->submit($form[1]);
+        self::assertLessThan(400, $this->client->getResponse()->getStatusCode(), 'The switch was not saved.');
+
+        $this->logInAdmin();
+        $box = self::switchForm($this->client->request('GET', '/system/settings'))[0];
+        self::assertFalse($box->hasValue(), 'The member did not switch "' . self::SWITCH_LABEL . '" off.');
+    }
+
+    /** @return array{ChoiceFormField, Form} the checkbox "Mitglieder-Anmeldung" and its form */
+    private static function switchForm(Crawler $page): array
+    {
+        $labels = $page->filter('label')->reduce(static fn(Crawler $label): bool => str_contains($label->text(), self::SWITCH_LABEL));
+        self::assertCount(1, $labels, 'The settings page has no field "' . self::SWITCH_LABEL . '".');
+        $checkbox = $page->filter('#' . $labels->attr('for'));
+        $formNode = $checkbox->closest('form');
+        self::assertNotNull($formNode, 'The switch stands in no form.');
+        $form = $formNode->form();
+        $field = $form->get((string) $checkbox->attr('name'));
+        self::assertInstanceOf(ChoiceFormField::class, $field);
+
+        return [$field, $form];
     }
 
     /** @return list<string> the entries of the side menu and of the account menu */

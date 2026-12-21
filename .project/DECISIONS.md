@@ -31,6 +31,102 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The role pages test leaves out only the backup right
+
+- Type: decision
+- Phase: phase 17
+- What: ROLE_02_RegisteredRightsAppearInRoleForm now expects the core's rights in the role form except `core.backup`.
+- Why: ROLE-08 puts the core's rights into the role form, which the old test contradicted.
+- Cost of change: low
+
+## 2026-12-21 The documentation test also checks the core's rights
+
+- Type: decision
+- Phase: phase 17
+- What: A new test row DOC_08_CoreRightsAreDescribed checks that the user documentation describes the core's rights offered in the role form.
+- Why: The existing DOC_08 test covers only the rights of modules.
+- Cost of change: low
+
+## 2026-12-21 Saving a role ignores unknown grantable roles
+
+- Type: decision
+- Phase: phase 17
+- What: `RoleService::create`/`update` ignore role ids that name no role and clear the selection when the role lacks "Rollen vergeben".
+- Why: The form's choices already limit the input.
+- Cost of change: low
+
+## 2026-12-21 One check decides who may revoke a grant
+
+- Type: decision
+- Phase: phase 17
+- What: `RoleGranting::mayRevoke(actor, grant)` decides whether the roles card shows "Entziehen" and whether `revoke()` refuses.
+- Why: One rule for the button and the action keeps them consistent.
+- Cost of change: low
+
+## 2026-12-21 An area-limited granter cannot grant everywhere
+
+- Type: decision
+- Phase: phase 17
+- What: A granter limited to an area who leaves the area empty is refused with the existing NOT_ALLOWED refusal; no new message is added.
+- Why: The case does not arise through the form, which offers only that granter's areas.
+- Cost of change: low
+
+## 2026-12-21 The role form offers the core's own rights
+
+- Type: assumption
+- Phase: phase 17
+- What: The role form offers "Rollen vergeben", "Rollen und Bereiche pflegen", "E-Mail verwalten" and "Module und Schalter verwalten"; the backup right stays hidden until phase 20 builds the backup in the browser.
+- Why: No checkbox should appear that does nothing yet.
+- Cost of change: low
+
+## 2026-12-21 The grantable roles are chosen under "Rollen vergeben"
+
+- Type: assumption
+- Phase: phase 17
+- What: In the role form, "Alle Rollen" and a checkbox per role sit under the right "Rollen vergeben", always visible, stored only when that right is ticked and cleared otherwise.
+- Why: The simplest form that holds the selection ROLE-08 asks for.
+- Cost of change: low
+
+## 2026-12-21 A granter limited to an area grants only area roles for that area
+
+- Type: assumption
+- Phase: phase 17
+- What: A holder of the granting role for one area grants only roles that ask for an area, and only for that area; a holder everywhere grants the selected roles everywhere or for any active area.
+- Why: A role without area rights holds everywhere, which an area-limited granter must not hand out.
+- Cost of change: medium
+
+## 2026-12-21 Revoking is offered only for grants the viewer could have made
+
+- Type: assumption
+- Phase: phase 17
+- What: On a member's page "Entziehen" appears only next to grants of a role in the viewer's selection and, for an area-limited viewer, of that area.
+- Why: Revoking follows the same selection as granting.
+- Cost of change: low
+
+## 2026-12-21 A granter may grant roles to themselves
+
+- Type: assumption
+- Phase: phase 17
+- What: A person with the right to grant may grant roles from their selection to themselves.
+- Why: The requirements do not forbid it.
+- Cost of change: low
+
+## 2026-12-21 The member page still needs "Mitglieder ansehen"
+
+- Type: assumption
+- Phase: phase 17
+- What: Someone with only the right to grant roles does not reach the member list; a board or event role therefore also carries "Mitglieder ansehen".
+- Why: Keeps one access rule for the member pages.
+- Cost of change: low
+
+## 2026-12-21 Each administration page needs its core right
+
+- Type: assumption
+- Phase: phase 17
+- What: Areas and roles need "Rollen und Bereiche pflegen", the mail pages "E-Mail verwalten", the module page and the switches "Module und Schalter verwalten", the mass mail settings the right to send mass mail; the administrator's own password, the setup page and the server commands stay with the administrator, who keeps reaching everything.
+- Why: ROLE-07 names these rights for these pages.
+- Cost of change: medium
+
 ## 2026-12-21 The member's password entry comes through a slot
 
 - Type: decision

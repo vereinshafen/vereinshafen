@@ -2,12 +2,14 @@
 
 namespace Vereinshafen\Core\Tests\Documentation;
 
+use DOMElement;
 use FilesystemIterator;
 use PHPUnit\Framework\Attributes\Test;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -16,6 +18,7 @@ use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Module\ExtensionPoints;
 use Vereinshafen\Core\Module\ModuleInterface;
 use Vereinshafen\Core\Module\ModuleState;
+use Vereinshafen\Core\Tests\Support\AdminFixture;
 
 final class DocumentationTest extends KernelTestCase
 {
@@ -111,6 +114,33 @@ final class DocumentationTest extends KernelTestCase
             self::assertStringContainsString($label, $guide, sprintf('The right %s ("%s") is not described in docs/user/.', $right->key, $label));
         }
         $kernel->shutdown();
+    }
+
+    #[Test]
+    public function DOC_08_CoreRightsAreDescribed(): void
+    {
+        self::bootKernel();
+        $client = self::getContainer()->get('test.client');
+        self::assertInstanceOf(KernelBrowser::class, $client);
+        AdminFixture::logIn($client);
+        $page = $client->request('GET', '/system/roles/new');
+        self::assertSame(200, $client->getResponse()->getStatusCode());
+
+        $labels = [];
+        foreach ($page->filter('input[type="checkbox"][name="rights[]"]') as $box) {
+            self::assertInstanceOf(DOMElement::class, $box);
+            if (str_starts_with($box->getAttribute('value'), 'core.')) {
+                $label = $page->filter(sprintf('label[for="%s"]', $box->getAttribute('id')));
+                self::assertCount(1, $label, sprintf('The right %s has no label.', $box->getAttribute('value')));
+                $labels[$box->getAttribute('value')] = trim($label->text());
+            }
+        }
+        self::assertNotEmpty($labels, 'The role form offers no right of the core.');
+
+        $guide = (string) preg_replace('/\s+/', ' ', self::readGuide('user'));
+        foreach ($labels as $key => $label) {
+            self::assertStringContainsString($label, $guide, sprintf('The right %s ("%s") is not described in docs/user/.', $key, $label));
+        }
     }
 
     /** All Markdown files of one guide below docs/, concatenated. */

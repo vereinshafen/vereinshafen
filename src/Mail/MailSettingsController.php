@@ -19,7 +19,7 @@ use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Settings\SecretUnreadableException;
 use Vereinshafen\Core\Settings\Settings;
 
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('core.mail.manage')]
 final class MailSettingsController extends AbstractController
 {
     /** The time limit of the request that sends the test mail. */
@@ -120,10 +120,10 @@ final class MailSettingsController extends AbstractController
     /** @return FormInterface<array<string, mixed>> */
     private function testForm(): FormInterface
     {
-        $admin = $this->getUser();
-        assert($admin instanceof Admin);
+        $user = $this->getUser();
+        $recipient = $user instanceof Admin ? $user->getEmail() : '';
 
-        return $this->formFactory->createNamedBuilder('', FormType::class, ['recipient' => $admin->getEmail()], ['translation_domain' => 'core', 'csrf_token_id' => 'mail-test'])
+        return $this->formFactory->createNamedBuilder('', FormType::class, ['recipient' => $recipient], ['translation_domain' => 'core', 'csrf_token_id' => 'mail-test'])
             ->add('recipient', EmailType::class, ['label' => 'mail.recipient', 'empty_data' => '', 'constraints' => [new Assert\NotBlank(), new Assert\Email()]])
             ->getForm();
     }

@@ -19,11 +19,14 @@ final class RoleService
     }
 
     /**
-     * @param list<string> $rightKeys registered keys only
+     * The selection is stored only with the right to grant roles, otherwise it is cleared.
+     *
+     * @param list<string> $rightKeys        registered keys only
+     * @param list<int>    $grantableRoleIds
      *
      * @throws InvalidNameException|UnknownRightException
      */
-    public function create(string $name, array $rightKeys): Role
+    public function create(string $name, array $rightKeys, bool $grantsAll = false, array $grantableRoleIds = []): Role
     {
         $name = $this->validName($name);
         $this->checkRights($rightKeys);
@@ -32,6 +35,7 @@ final class RoleService
         foreach ($rightKeys as $key) {
             $role->addRightKey($key);
         }
+        $this->applyGrantable($role, $rightKeys, $grantsAll, $grantableRoleIds);
         $this->entityManager->persist($role);
         $this->entityManager->flush();
 
@@ -42,10 +46,11 @@ final class RoleService
      * Replaces the registered rights; stored keys that are not registered now are kept.
      *
      * @param list<string> $rightKeys
+     * @param list<int>    $grantableRoleIds
      *
      * @throws InvalidNameException|UnknownRightException
      */
-    public function update(Role $role, string $name, array $rightKeys): void
+    public function update(Role $role, string $name, array $rightKeys, bool $grantsAll = false, array $grantableRoleIds = []): void
     {
         $name = $this->validName($name, $role);
         $this->checkRights($rightKeys);
@@ -59,6 +64,7 @@ final class RoleService
         foreach ($rightKeys as $key) {
             $role->addRightKey($key);
         }
+        $this->applyGrantable($role, $rightKeys, $grantsAll, $grantableRoleIds);
         $this->entityManager->flush();
     }
 
@@ -93,6 +99,27 @@ final class RoleService
     {
         $this->entityManager->remove($grant);
         $this->entityManager->flush();
+    }
+
+    /**
+     * @param list<string> $rightKeys
+     * @param list<int>    $grantableRoleIds
+     */
+    private function applyGrantable(Role $role, array $rightKeys, bool $grantsAll, array $grantableRoleIds): void
+    {
+        if (!in_array('core.roles.grant', $rightKeys, true)) {
+            $role->setGrantable(false, []);
+
+            return;
+        }
+        $targets = [];
+        foreach ($grantableRoleIds as $id) {
+            $target = $this->roles->find($id);
+            if ($target instanceof Role) {
+                $targets[] = $target;
+            }
+        }
+        $role->setGrantable($grantsAll, $targets);
     }
 
     /** @param list<string> $rightKeys */

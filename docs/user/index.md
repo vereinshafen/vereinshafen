@@ -62,7 +62,7 @@ diesem Browser angemeldet; Sitzungen auf anderen Geräten enden.
 
 ## Bereiche
 
-Unter „System“ im Menü findest du „Bereiche“, die Gliederung des Vereins
+Unter „System“ im Menü findest du „Bereiche“ (für die Administration und für Mitglieder mit dem Recht „Rollen und Bereiche pflegen“), die Gliederung des Vereins
 (zum Beispiel Abteilungen). Die Liste lässt sich durchsuchen, nach Name
 sortieren und seitenweise blättern. „Neuer Bereich“ legt einen an; der Name
 ist Pflicht, höchstens 100 Zeichen lang und darf nicht doppelt vorkommen.
@@ -78,9 +78,32 @@ Kästchen. Solange keine Module Rechte mitbringen, steht dort „Es sind noch
 keine Rechte vorhanden.“ Ein Klick auf den Namen einer Rolle in der Liste öffnet sie; dort änderst du Namen und Rechte und speicherst mit „Speichern“. Die Administration darf alles, auch ohne Rolle.
 
 Die Administration vergibt Rollen an Mitglieder (siehe
-[Anmeldung der Mitglieder](#anmeldung-der-mitglieder)); das Recht „Rollen
-vergeben“ legt fest, wer das darf. Das Recht „Darf sich anmelden“ erlaubt
-einem Mitglied die Anmeldung.
+[Anmeldung der Mitglieder](#anmeldung-der-mitglieder)). Das Recht „Darf sich
+anmelden“ erlaubt einem Mitglied die Anmeldung.
+
+Die Systemseiten sind an Rechte gebunden, die du einer Rolle gibst. Die
+Menüpunkte erscheinen nur mit dem Recht:
+
+- „Rollen und Bereiche pflegen“: „Bereiche“ und „Rollen“.
+- „Module und Schalter verwalten“: „Module“ und die Schalter unter „System >
+  Einstellungen“, etwa „Mitglieder-Anmeldung“.
+- „E-Mail verwalten“: „Mail“ mit der Mailliste, den Mail-Einstellungen und
+  den Mailvorlagen.
+- „Serienmails senden“: auch die Einstellungen der Serienmail.
+
+Die Administration darf all das auch ohne Rolle. Das eigene Passwort der
+Administration und die Serverbefehle bleiben allein bei ihr; eine Rolle gibt
+sie nicht weiter.
+
+**Rollen vergeben.** Mit dem Recht „Rollen vergeben“ darf ein Mitglied selbst
+Rollen vergeben und entziehen, aber nur bestimmte. Beim Anlegen oder Ändern
+einer Rolle erscheint unter diesem Recht „Alle Rollen“ und die Liste „Diese
+Rollen“. Mit „Alle Rollen“ darf der Inhaber jede Rolle vergeben, sonst nur die
+angekreuzten. Hat die Rolle des Inhabers einen Bereich, vergibt er nur für
+diesen Bereich; „überall“ erscheint in der Karte „Rollen“ nur, wenn er überall
+vergeben darf. Entziehen kann er nur Rollen, die er auch vergeben dürfte;
+bei den übrigen fehlt „Entziehen“. Die Karte „Rollen“ erscheint nur, wenn er mindestens
+eine Rolle vergeben darf.
 
 Welches Recht was erlaubt, steht beim Modul, das es mitbringt: die Rechte
 „Mitglieder ansehen“ und „Mitglieder bearbeiten“ unter [Mitglieder](#mitglieder),
@@ -102,14 +125,16 @@ So richtest du es ein:
    und dazu die Rechte, die das Mitglied bekommen soll.
 2. Schalte unter „System > Einstellungen“ den Schalter „Mitglieder-Anmeldung“
    ein und klicke auf „Speichern“. Solange er aus ist, kann sich nur die
-   Administration anmelden. Passwörter und Rollen bleiben beim Ausschalten
+   Administration anmelden. Den Schalter bedienen die Administration und
+   Mitglieder mit dem Recht „Module und Schalter verwalten“. Passwörter und Rollen bleiben beim Ausschalten
    erhalten.
 3. Öffne das Mitglied. In der Karte „Rollen“ wählst du die Rolle (bei Rechten
    für einen Bereich auch den Bereich, sonst „überall“) und klickst auf
    „Vergeben“. „Entziehen“ nimmt eine Rolle zurück. Die Karte sagt, wenn
    das Mitglied keine E-Mail-Adresse hat (dann kann es sich nicht anmelden)
-   oder die Mitglieder-Anmeldung ausgeschaltet ist. Nur die Administration
-   sieht die Karte und vergibt Rollen.
+   oder die Mitglieder-Anmeldung ausgeschaltet ist. Die Administration und
+   Mitglieder mit dem Recht „Rollen vergeben“ sehen die Karte und vergeben
+   Rollen (siehe „Rollen“).
 4. Klicke auf „Einladung senden“. Das Mitglied bekommt eine Mail mit einem
    Link, legt dort sein Passwort fest (mindestens 12 Zeichen) und meldet sich
    danach mit seiner E-Mail-Adresse an. Der Link gilt 7 Tage und lässt sich
@@ -138,7 +163,7 @@ Anmeldung“ und „Neues Passwort“ und lassen sich anpassen; Platzhalter sind
 
 ## Module
 
-Unter „System“ findest du „Module“ (nur für die Administration). Ein Modul
+Unter „System“ findest du „Module“ (für die Administration und für Mitglieder mit dem Recht „Module und Schalter verwalten“). Ein Modul
 bringt Seiten, Menüpunkte und Rechte mit. Jedes steht mit Namen,
 Beschreibung und Zustand in der Liste: „Eingeschaltet“, „Ausgeschaltet“,
 „Fehlerhaft“, „Fehlt“ oder „Pausiert“. Ein Schalter schaltet es ein oder
@@ -296,8 +321,8 @@ Mitglieder ansehen darf, darf sie auch exportieren.
 ## Mail
 
 Unter „System“ öffnet „Mail“ die Liste aller Mails, die Vereinshafen
-verschickt hat oder noch verschicken wird, die neueste zuerst (nur für die
-Administration). Jede Zeile zeigt Empfänger, Betreff, Status und Zeitpunkt;
+verschickt hat oder noch verschicken wird, die neueste zuerst (für die
+Administration und für Mitglieder mit dem Recht „E-Mail verwalten“). Jede Zeile zeigt Empfänger, Betreff, Status und Zeitpunkt;
 ein Klick öffnet die Mail mit ihrem Text. Der Status ist „wartet“, „wird
 gesendet“, „gesendet“, „fehlgeschlagen“ oder „unklar“. Gesendet werden sie mit dem
 nächsten Durchlauf der Hintergrundarbeit, also meist innerhalb einer Minute.
@@ -449,7 +474,7 @@ und Löschen braucht das Recht „Serienmails senden“.
 
 ### Aufbewahrung
 
-Die Administration öffnet in der Liste der Serienmails „Einstellungen“ und
+Wer Serienmails senden darf (Recht „Serienmails senden“), öffnet in der Liste der Serienmails „Einstellungen“ und
 trägt bei „Serienmails aufbewahren (Tage)“ ein, wie lange versendete und
 gestoppte Serienmails nach dem Ende des Versands bleiben. Danach löscht sie der
 nächste tägliche Lauf. Entwürfe löscht er nie; ein leeres Feld oder 0 löscht
@@ -464,8 +489,9 @@ Empfänger mit Name, Adresse und Stand:
 - „gesendet“: der Mail-Server hat sie angenommen.
 - „fehlgeschlagen“: der Mail-Server hat sie abgelehnt, war auch beim dritten
   Versuch nicht erreichbar, oder ein Anhang fehlte; der Grund steht unter
-  „System > Mail > Fehlgeschlagene Mails“. Dorthin kommt nur der
-  Administrator; ihm zeigt die Seite einen Link.
+  „System > Mail > Fehlgeschlagene Mails“. Dorthin kommen die
+  Administration und Mitglieder mit dem Recht „E-Mail verwalten“; ihnen zeigt
+  die Seite einen Link.
 - „keine Adresse“: das Mitglied hatte keine E-Mail-Adresse.
 - „unklar“: der Versand war unterbrochen, während die Mail unterwegs war;
   sie ist möglicherweise angekommen.
@@ -473,8 +499,8 @@ Empfänger mit Name, Adresse und Stand:
 
 Die Anzeige hinkt um etwa eine Minute nach; lade die Seite neu. Nach 10
 Minuten gilt auch eine unterbrochene Mail als „unklar“, und die Serienmail
-zählt als „Versendet“. Erneut senden kannst du nur die Administration unter
-„System > Mail“ (siehe „Fehlgeschlagene Mails“); der Empfänger steht dann
+zählt als „Versendet“. Erneut senden kannst du nur mit dem Recht „E-Mail verwalten“ (oder als
+Administration) unter „System > Mail“ (siehe „Fehlgeschlagene Mails“); der Empfänger steht dann
 wieder auf „wartet“ und zeigt danach das neue Ergebnis, die Serienmail bleibt
 „Versendet“, nur ihre Zahlen ändern sich.
 

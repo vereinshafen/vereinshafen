@@ -19,11 +19,22 @@ final class Role
     #[ORM\OneToMany(mappedBy: 'role', targetEntity: RoleRight::class, cascade: ['persist'], orphanRemoval: true)]
     private Collection $rights;
 
+    #[ORM\Column(name: 'grants_all', type: 'boolean', options: ['default' => false])]
+    private bool $grantsAll = false;
+
+    /** @var Collection<int, Role> */
+    #[ORM\ManyToMany(targetEntity: Role::class)]
+    #[ORM\JoinTable(name: 'core__role_grantable')]
+    #[ORM\JoinColumn(name: 'role_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    #[ORM\InverseJoinColumn(name: 'grantable_role_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    private Collection $grantableRoles;
+
     public function __construct(
         #[ORM\Column(length: 100)]
         private string $name,
     ) {
         $this->rights = new ArrayCollection();
+        $this->grantableRoles = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -62,6 +73,38 @@ final class Role
         foreach ($this->rights as $right) {
             if ($right->getRightKey() === $key) {
                 $this->rights->removeElement($right);
+            }
+        }
+    }
+
+    public function grantsAll(): bool
+    {
+        return $this->grantsAll;
+    }
+
+    /** @return list<Role> the roles named for granting, by name */
+    public function grantableRoles(): array
+    {
+        $roles = $this->grantableRoles->toArray();
+        usort($roles, static fn(Role $a, Role $b): int => strcmp($a->getName(), $b->getName()));
+
+        return $roles;
+    }
+
+    /**
+     * Replaces the selection; $roles is ignored when $all is true.
+     *
+     * @param list<Role> $roles
+     */
+    public function setGrantable(bool $all, array $roles): void
+    {
+        $this->grantsAll = $all;
+        $this->grantableRoles->clear();
+        if (!$all) {
+            foreach ($roles as $role) {
+                if (!$this->grantableRoles->contains($role)) {
+                    $this->grantableRoles->add($role);
+                }
             }
         }
     }
