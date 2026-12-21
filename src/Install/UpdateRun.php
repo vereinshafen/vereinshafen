@@ -16,6 +16,7 @@ use Vereinshafen\Core\Module\ModuleIntake;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleStateFile;
 use Vereinshafen\Core\Module\ModuleWork;
+use Vereinshafen\Core\Module\TakeOverMail;
 use Vereinshafen\Core\Step\StepProgress;
 use Vereinshafen\Core\Step\StepRun;
 use Vereinshafen\Core\Step\StepsInterface;
@@ -76,6 +77,7 @@ final class UpdateRun implements StepsInterface
             case $step === 'core':
                 @unlink($this->failedMarker());
                 @unlink($this->dataDir . '/run/update-failures.json');
+                @unlink($this->changedFile());
                 $file->exclusive(fn() => ModuleWork::migrate($this->kernel(new ModuleState(), true), 'core'));
                 break;
             case $step === 'modules':
@@ -86,7 +88,10 @@ final class UpdateRun implements StepsInterface
                 (new Filesystem())->mkdir($this->dataDir . '/modules');
                 $file->exclusive(function () use ($file, $intake): void {
                     $lines = [];
-                    $file->write($intake->takeAll($file->read(), $lines));
+                    $before = $file->read();
+                    $after = $intake->takeAll($before, $lines);
+                    $file->write($after);
+                    (new Filesystem())->dumpFile($this->changedFile(), json_encode(ModuleIntake::changed($before, $after), JSON_THROW_ON_ERROR));
                 });
                 break;
             case str_starts_with($step, 'migrate:'):
@@ -104,7 +109,7 @@ final class UpdateRun implements StepsInterface
                             throw $e;
                         }
                         $this->failures($step, false);
-                        $file->exclusive(fn() => $file->write($file->read()->with($entry->asFaulty($e->getMessage()))));
+                        $this->fail($file, $id, $e->getMessage());
                     }
                 }
                 break;
@@ -172,6 +177,7 @@ final class UpdateRun implements StepsInterface
         @unlink($this->dataDir . '/run/update.json');
         @unlink($this->failedMarker());
         @unlink($this->dataDir . '/run/update-failures.json');
+        @unlink($this->changedFile());
 
         return new PlainResponse(303, ['Location' => $path], '');
     }
@@ -203,8 +209,40 @@ final class UpdateRun implements StepsInterface
         try {
             $this->check(ModuleDecisions::trialSet($state, $core, $this->moduleIds()[1], $id));
         } catch (Throwable $e) {
-            $file->exclusive(fn() => $file->write($file->read()->with($entry->asFaulty($e->getMessage()))));
+            $this->fail($file, $id, $e->getMessage());
         }
+    }
+
+    /** A module whose folder changed in this update is held and faulty and the administrator is told; another is faulty and off. */
+    private function fail(ModuleStateFile $file, string $id, string $message): void
+    {
+        $changed = in_array($id, $this->readChanged(), true);
+        $kernel = $changed ? $this->kernel(null, true) : null;
+        $kernel?->boot();
+        $file->exclusive(function () use ($file, $id, $message, $kernel): void {
+            $state = $file->read();
+            if ($kernel !== null) {
+                $mail = $kernel->getContainer()->get(TakeOverMail::class);
+                assert($mail instanceof TakeOverMail);
+                $file->write($mail->hold($state, $id, $message));
+            } else {
+                $file->write($state->with($state->modules[$id]->asFaulty($message)));
+            }
+        });
+    }
+
+    /** @return list<string> */
+    private function readChanged(): array
+    {
+        $json = @file_get_contents($this->changedFile());
+        $ids = $json === false ? [] : json_decode($json, true);
+
+        return is_array($ids) ? array_values(array_filter($ids, is_string(...))) : [];
+    }
+
+    private function changedFile(): string
+    {
+        return $this->dataDir . '/run/update-changed.json';
     }
 
     /** @return array{list<string>, list<string>} the ids of the core modules, then of the others, those a module needs first */

@@ -222,7 +222,10 @@ where no command line exists.
       implements `ModuleInterface` only and uses no parent class or
       trait of its module, because a compile error between old and new
       files cannot be caught; the developer guide says so. One helper
-      gives the kernel and the module page the same answer.
+      gives the kernel and the module page the same answer:
+      `ModuleHold::reason()`; `ModuleHold::queued()` reads the take-over
+      queue `<data dir>/run/takeover-modules.json`, whose modules are held
+      too; `Kernel::heldModules()` lists the held modules of the request.
     - A held module is taken over at once; nothing checks whether a
       copy has finished (the user's decision, no file list and no lock
       for an upload). The request that finds it held writes a run file in
@@ -235,11 +238,18 @@ where no command line exists.
       the run file advance the run by one step and then redirects it to
       its own address, and `/cron/{token}` advances it as well; one
       kernel per request, guarded by the lease of the step run as in
-      the update of the application. The first step invalidates the
-      OPcache entries of the folder's PHP files. A release must not give
+      the update of the application. `ModuleTakeOverStart` (`start`,
+      `retryChanged`, `advanceQueued`) starts it from the request
+      (`TakeOverListener`) and from cron; the process is
+      `bin/module-takeover` (`ModuleTakeOverMain`), started through a
+      backgrounding shell (E122); the front door route is
+      `FrontDoorRoute::TakeOver`. The web request that starts the run
+      invalidates the OPcache entries of the folder's PHP files (a
+      command-line process cannot, E124). A release must not give
       all its files one fixed modification time (OPcache compares
       times).
-    - A failed step ends the run; the module stays held and is marked
+    - A failed step ends the take-over of that module (the run goes on
+      with the other queued modules); the module stays held and is marked
       faulty with the message (as MOD-05), with the fingerprint of the
       folder the attempt saw, and everything else keeps running. One
       mail goes to `AdministratorContact::address()` through the mail
@@ -255,6 +265,9 @@ where no command line exists.
     - A change that keeps the version (also a folder that returned or
       moved) is noticed by the fingerprint only, on the module page and
       in `vereinshafen:update`, and taken over there by the same rules.
+    The take-over is `ModuleTakeOver` (step run "takeover", `advance()`
+    starts a new run when the queue is written again after a run ended);
+    its failure mail is `TakeOverMail::notify()`.
     There is no "Übernehmen" button and no state that waits for one.
     Switching on does everything the module still needs: start check,
     schema step, assets. The reference of a module is
@@ -283,7 +296,7 @@ where no command line exists.
     repeated after an interruption.
   - State file `<data dir>/modules.json`: per module id `enabled`,
     `faulty` (message or null), `installedVersion`, `folder` (name of the
-    folder it was taken in from, empty for a delivered module; optional). The kernel reads it
+    folder it was taken in from, empty for a delivered module; optional), `notified` (the version a take-over failure mail went out for, empty by default; optional). The kernel reads it
     before the container is built and loads the core modules, whatever the
     file says about them, and of the others only the bundles of enabled,
     non-faulty ones; the cache directory name contains a hash of the
@@ -298,10 +311,11 @@ where no command line exists.
     is off (MOD-03), then runs a trial start of the application with the
     new set in a separate process and after it the schema step; when one
     fails, the module is marked faulty with the message and stays off
-    (MOD-05). From phase 24 on a held module is not part of the set a trial start
-    checks, so the changed folder of another module cannot make it fail;
-    until then `enable` refuses in that case with a
-    `ModuleDependencyException` (`takeOverFirst`), which phase 24 removes.
+    (MOD-05). A held or queued module is not part of the set a trial start
+    checks, so the changed folder of another module cannot make it fail.
+    `all()` shows a module in the take-over queue with the condition
+    `TakingOver` ("Wird übernommen"); opening the module page
+    (`ModuleIntake::look()`) starts the take-over of changed folders.
     The trial builds the container and routes, checks the mappings and
     the syntax of the module's templates, and refuses mail templates with
     a foreign key, a missing file or an undeclared placeholder; an error that only shows when a
@@ -321,6 +335,11 @@ where no command line exists.
     `VEREINSHAFEN_SAFE_MODE=1` starts with the core modules only.
   - `vereinshafen:update` runs the core step under the lock of `modules.json`,
     so two updates at the same time do not collide.
+    A switched-on module whose folder changed in the update (references
+    compared before and after the intake, `ModuleIntake::changed()`) and
+    fails is held faulty with a mail (`TakeOverMail::hold()`); the update
+    in the browser keeps that list in `<data dir>/run/update-changed.json`
+    between its steps.
   - Schema step, `MigrationRunner::migrate(owner)`: runs the pending
     Doctrine Migrations of one owner (the core or a module). The
     migrations of an owner are the classes in `migrations/` of its

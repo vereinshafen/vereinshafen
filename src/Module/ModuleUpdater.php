@@ -18,6 +18,7 @@ final class ModuleUpdater
         private readonly ModuleStateFile $stateFile,
         private readonly ModuleProcess $process,
         private readonly ModuleCache $cache,
+        private readonly TakeOverMail $mail,
         #[Autowire(service: 'kernel')]
         private readonly Kernel $kernel,
     ) {
@@ -38,8 +39,9 @@ final class ModuleUpdater
         (new Filesystem())->mkdir($this->kernel->dataDir() . '/modules');
         $state = $this->intake->takeAll($before, $lines);
         $core = $this->coreIds($state);
-        $state = $this->migrate($state, $core, $lines);
-        $state = $this->check($state, $core, $lines);
+        $changed = ModuleIntake::changed($before, $state);
+        $state = $this->migrate($state, $core, $changed, $lines);
+        $state = $this->check($state, $core, $changed, $lines);
         $this->stateFile->write($state);
 
         $this->cache->retire($this->kernel->cacheDirFor($before));
@@ -56,9 +58,10 @@ final class ModuleUpdater
 
     /**
      * @param list<string> $core
+     * @param list<string> $changed switched on, folder changed in this update: a failure holds them
      * @param list<string> $lines
      */
-    private function migrate(ModuleState $state, array $core, array &$lines): ModuleState
+    private function migrate(ModuleState $state, array $core, array $changed, array &$lines): ModuleState
     {
         // The migrations run with no module loaded: they do not depend on one.
         $bare = ModuleDecisions::withOnly($state, []);
@@ -76,7 +79,7 @@ final class ModuleUpdater
                 if (in_array($id, $core, true)) {
                     throw new CoreModuleBrokenException(sprintf('The core module "%s" cannot be migrated: %s', $id, $e->getMessage()), 0, $e);
                 }
-                $state = $state->with($state->modules[$id]->asFaulty($e->getMessage()));
+                $state = $this->fail($state, $id, $changed, $e->getMessage());
                 $lines[] = sprintf('Module "%s" is faulty: %s', $id, $e->getMessage());
             }
         }
@@ -86,9 +89,10 @@ final class ModuleUpdater
 
     /**
      * @param list<string> $core
+     * @param list<string> $changed
      * @param list<string> $lines
      */
-    private function check(ModuleState $state, array $core, array &$lines): ModuleState
+    private function check(ModuleState $state, array $core, array $changed, array &$lines): ModuleState
     {
         try {
             $this->process->check($state);
@@ -114,7 +118,7 @@ final class ModuleUpdater
                 $this->process->check($trial);
                 $accepted = $trial;
             } catch (ModuleCheckFailedException $e) {
-                $state = $state->with($state->modules[$id]->asFaulty($e->getMessage()));
+                $state = $this->fail($state, $id, $changed, $e->getMessage());
                 $lines[] = sprintf('Module "%s" is faulty and switched off: %s', $id, $e->getMessage());
             }
         }
@@ -125,6 +129,16 @@ final class ModuleUpdater
         }
 
         return $state;
+    }
+
+    /** @param list<string> $changed */
+    private function fail(ModuleState $state, string $id, array $changed, string $message): ModuleState
+    {
+        if (in_array($id, $changed, true)) {
+            return $this->mail->hold($state, $id, $message);
+        }
+
+        return $state->with($state->modules[$id]->asFaulty($message));
     }
 
     /**

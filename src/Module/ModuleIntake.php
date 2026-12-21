@@ -22,12 +22,13 @@ final class ModuleIntake
         private readonly ModuleSourceInterface $source,
         private readonly ModuleStateFile $stateFile,
         private readonly ModuleProcess $process,
+        private readonly ModuleTakeOverStart $takeOver,
     ) {
     }
 
     /**
      * For the page: new folders, changed ones that are switched off, removed ones. A switched-on module whose folder
-     * changed or came back is left alone and keeps its stored fingerprint. Takes the lock, for at most 2 s, only when
+     * changed or came back keeps its stored fingerprint and its take-over is started. Takes the lock, for at most 2 s, only when
      * something changed; if an update or a switch holds it, the known state is returned. Never throws for a folder.
      */
     public function look(): ModuleState
@@ -38,10 +39,12 @@ final class ModuleIntake
             $unused = $this->source->unused($state);
             $prints = $this->fingerprints($packages);
             if (!$this->stale($state, $packages, $unused, $prints)) {
+                $this->startTakeOver($state, $packages, $prints);
+
                 return $state;
             }
 
-            return $this->stateFile->exclusive(function () use ($packages, $unused, $prints): ModuleState {
+            $next = $this->stateFile->exclusive(function () use ($packages, $unused, $prints): ModuleState {
                 $current = $this->stateFile->read();
                 $lines = [];
                 $next = $this->takeIn($current, $packages, $unused, $prints, false, $lines);
@@ -51,6 +54,9 @@ final class ModuleIntake
 
                 return $next;
             }, 2.0);
+            $this->startTakeOver($next, $packages, $prints);
+
+            return $next;
         } catch (Exception) {
             // Also a locked file: the known state is shown.
             return $state;
@@ -137,22 +143,41 @@ final class ModuleIntake
         return $state->with($entry->asMissing(false))->withSeen($print === '' ? $state->seen : [...$state->seen, $entry->package => $print]);
     }
 
-    /** @return list<string> ids of switched-on modules whose folder changed or came back and waits to be taken over */
-    public function waiting(ModuleState $state): array
+    /** @return list<string> ids of switched-on modules whose reference differs between the two states or whose folder came back */
+    public static function changed(ModuleState $before, ModuleState $after): array
     {
-        $packages = $this->source->packages($state);
-        $waiting = [];
-        foreach ($state->modules as $id => $entry) {
-            $package = $packages[$entry->package] ?? null;
-            if ($package === null || !$entry->enabled || $package->delivered) {
-                continue;
-            }
-            if ($entry->missing || !$entry->livesIn($package) || ($state->seen[$entry->package] ?? null) !== $this->fingerprint($package)) {
-                $waiting[] = $id;
+        $ids = [];
+        foreach ($after->modules as $id => $entry) {
+            $old = $before->modules[$id] ?? null;
+            if ($old !== null && $old->enabled && $entry->enabled && !$entry->missing && ($old->missing || $old->reference !== $entry->reference)) {
+                $ids[] = $id;
             }
         }
 
-        return $waiting;
+        return $ids;
+    }
+
+    /**
+     * Starts the take-over of switched-on modules whose folder changed or came back; failed ones are left to the retry.
+     *
+     * @param array<string, InstalledModule> $packages
+     * @param array<string, string>          $prints
+     */
+    private function startTakeOver(ModuleState $state, array $packages, array $prints): void
+    {
+        $ids = [];
+        foreach ($state->modules as $id => $entry) {
+            $package = $packages[$entry->package] ?? null;
+            if ($package === null || !$entry->enabled || $entry->faulty !== null || $package->delivered) {
+                continue;
+            }
+            if ($entry->missing || !$entry->livesIn($package) || ($state->seen[$entry->package] ?? null) !== ($prints[$entry->package] ?? null)) {
+                $ids[] = (string) $id;
+            }
+        }
+        if ($ids !== []) {
+            $this->takeOver->start($ids);
+        }
     }
 
     /**

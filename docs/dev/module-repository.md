@@ -77,11 +77,12 @@ den Namen des Archivs, den Ordner `example/` und die Datei deiner Modulklasse.
 ## Release
 
 Ein Release entsteht aus einem Tag der Form `vX.Y.Z` (Workflow `release.yml`
-des Beispielmoduls). Er läuft nur, wenn die Tests bestehen und der Tag
-mit der Version in `composer.json` und in `ExampleModule::version()` übereinstimmt. Dann
-baut er mit `git archive --prefix=example/` ein ZIP `vereinshafen-example-X.Y.Z.zip`
+des Beispielmoduls). Er läuft nur, wenn die Tests bestehen. Dann
+baut er mit `git archive` ein ZIP `vereinshafen-example-X.Y.Z.zip`
 mit einem Ordner `example` und hängt es an das GitHub-Release; die
-Beschreibung stammt aus der Annotation des Tags.
+Beschreibung stammt aus der Annotation des Tags. Den Stand des Tags schreibt er
+als Version in `composer.json` und in `ExampleModule::version()` des Archivs;
+im Repository müssen diese Werte nicht vor dem Tag angehoben werden.
 
 Welche Dateien in das Archiv kommen, bestimmt `.gitattributes`: Die Zeilen
 `export-ignore` lassen `.github`, `.gitattributes`, `.gitignore` und `tests`
@@ -162,3 +163,37 @@ Vereinshafen schaltet ein laufendes Modul aus, das danach nicht mehr passt; sein
 bleiben. Die Tabellen eines solchen Moduls rührt weder das Update noch das
 Einschalten an. Es kommt nicht von selbst zurück, auch wenn eine spätere Version
 wieder passt: Die Administration schaltet es wieder ein.
+
+## Eine neue Version übernehmen
+
+Ersetzt jemand den Ordner eines laufenden Moduls durch eine neue Version,
+nimmt die Anwendung sie von selbst auf: Sie hält das Modul an, prüft die neue
+Version, führt ihre Migrationen aus und schaltet sie wieder ein. Auf der
+Modulseite steht das Modul währenddessen als „Wird übernommen“ und hat
+keinen Schalter. Die Übernahme läuft in einem eigenen PHP-Prozess
+(`bin/module-takeover`). Ohne `proc_open` führt jede GET-Anfrage einen
+Schritt aus und antwortet mit einer Weiterleitung auf die eigene Adresse;
+auch der Cron-Aufruf führt sie in Schritten aus.
+
+Die Anwendung hält ein laufendes Modul an, wenn
+
+- `version()` der Manifest-Klasse eine andere Version nennt als die, die sie
+  zuletzt übernommen hat,
+- die `version` in der `composer.json` nicht zu der übernommenen passt,
+- die Manifest-Klasse sich nicht laden lässt oder
+- der Ordner nicht mehr der des übernommenen Pakets ist.
+
+Halte deshalb `version()` und die `version` in der `composer.json` bei jeder
+Veröffentlichung gleich; das Release des Beispielmoduls setzt beide aus dem
+Tag. Die laufende Anwendung hält ein Modul nur wegen einer anderen Version,
+einer nicht ladbaren Manifest-Klasse oder eines anderen Pakets an. Eine
+Änderung, die die Version nicht ändert, wird erst übernommen, wenn die
+Modulseite geöffnet wird oder `vereinshafen:update` läuft. Ein Modul, dessen
+Ordner fehlt, wird nicht übernommen: Es steht als „Fehlt“ da, ohne Fehler
+und ohne Mail.
+
+Besteht eine Prüfung nicht (Startprüfung, Migration oder Assets), bleibt das
+Modul „Fehlerhaft“ und aus; die Meldung steht auf der Modulseite, und der
+Administrator bekommt eine Mail, einmal je Version. Alles andere läuft weiter.
+Ändert sich der Ordner danach, versucht die Anwendung es von selbst noch
+einmal; ein erneutes Einschalten ist nicht nötig.

@@ -2845,3 +2845,50 @@ Consequence:
 - Decide "held" once per request in the kernel's constructor, before the module's libraries and bundle class are touched, inside a catch of `Throwable`; also compare `version` of `composer.json` with the stored reference. Manifest classes stay self-contained.
 - Run the take-over as a step run of its own with a run file the front door checks, one kernel per step, advanced by any request and by cron; invalidate OPcache for the folder first.
 - Check digests only for a held module, one request at a time, only after the fingerprint changed; keep the result in a file.
+
+## E122 A take-over process started from a web request outlives the request without delaying the response
+
+- Result: confirmed, with conditions
+- Checked on: 2026-12-21, FrankenPHP 1.14.2 classic mode (PHP 8.5.14 ZTS, product image) and PHP-FPM 8.5.14 behind nginx
+- Status: valid
+- By: experiment: a web page starts `php child.php <id>` (writes a line, works 6 s, writes an end line) in several ways; response time with `curl -w '%{time_total}'`, process states from `/proc/*/stat`.
+
+Observed:
+- Symfony Process `start()` without waiting: `Process::__destruct()` calls `stop(0)` and kills the child at the end of the request, on both servers.
+- `proc_open(['setsid','sh','-c','exec "$0" "$@" </dev/null >/dev/null 2>&1 &', $php, $script, ...], <all three to /dev/null>)` then `proc_close()`, `nohup sh -c '... &'`, and `Process::fromShellCommandline('setsid ... </dev/null >/dev/null 2>&1 &')->run()`: response 3-8 ms, child runs to its end. Without redirecting output the shell form took 0.2 s on FPM.
+- `create_new_console` on Linux keeps the child alive, but without `disableOutput()` it dies at its first output (SIGPIPE).
+- In the product image `frankenphp` is PID 1 and collects no foreign children: every finished child stays a zombie. With `init: true`, shell-`&` children are collected; direct children stay zombies of `frankenphp`. On FPM the master collects shell-`&` children.
+- `frankenphp_finish_request()` and `fastcgi_finish_request()` exist in FrankenPHP classic mode. After them `max_execution_time` (30 s by default) still applies: FrankenPHP counts wall-clock time, FPM CPU time. On FPM output after the finish ends the script unless `ignore_user_abort(true)`; the work occupies the worker, so other visitors wait on small pools.
+
+Consequence:
+- Start the take-over through a backgrounding shell (`setsid sh -c '... &'`) with all output to `/dev/null`; never Symfony Process `start()` without waiting.
+- `init: true` in the Compose services would let finished take-over processes be collected; without it each leaves one harmless zombie entry until the container restarts.
+- `*_finish_request()` is only a fallback: `ignore_user_abort(true)` before, `set_time_limit()` after, and it keeps the worker busy.
+
+## E123 A child process runs as the web server's user and inherits the server's environment, not the request's
+
+- Result: confirmed, with conditions
+- Checked on: 2026-12-21, setup of E122, plus FPM with `clear_env = yes`
+- Status: valid
+- By: experiment: the child records `posix_geteuid()` and `getenv()` of `APP_ENV`, `DATABASE_URL`, `VEREINSHAFEN_DATA_DIR`, `HTTP_HOST` and a variable set only in `$_ENV`/`$_SERVER`.
+
+Observed:
+- Every child ran as www-data (uid 33) and could write the data directory; `getmyuid()` reports the script owner, use `posix_geteuid()`.
+- FrankenPHP and FPM with `clear_env = no`: container variables reach the child; request variables do not. Only Symfony Process also passes variables that exist only in `$_ENV`.
+- FPM with `clear_env = yes` (upstream default, common on shared hosting): no container variable reaches the child.
+
+Consequence:
+- Pass the child its settings explicitly (`APP_ENV`, `APP_DEBUG`, `VEREINSHAFEN_DATA_DIR`, and `DATABASE_URL` as resolved in the request), as `ModuleProcess::run()` does; never rely on a null environment.
+
+## E124 A PHP command-line child sees changed module files at once but cannot clear the web server's OPcache
+
+- Result: confirmed
+- Checked on: 2026-12-21, setup of E122; `opcache.enable_cli=0` in both images, web `revalidate_freq=2`
+- Status: valid
+- By: experiment: `inc.php` returning 1 read on the web, replaced by one returning 2 with the same size and modification time, then read on the web, by a started child, after `opcache_invalidate()` from the CLI, and after `opcache_invalidate($file, true)` in a web request.
+
+Observed:
+- The web kept returning 1; the child returned 2; `opcache_invalidate()` from the CLI returned `false` and changed nothing; after invalidation in a web request the web returned 2.
+
+Consequence:
+- The web request that starts the take-over invalidates the module folder's PHP files (`opcache_invalidate($file, true)`) before it starts the child (as E23/E26 require); the child itself always uses the current files.

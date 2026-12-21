@@ -126,6 +126,7 @@ Zustand:
 | Fehlerhaft | Die Startprüfung ist fehlgeschlagen oder ein Update hat das Modul ausgeschaltet. Die Meldung steht in der Zeile. |
 | Fehlt | Der Ordner ist nicht mehr da. |
 | Pausiert | Ein Modul, das dieses braucht, läuft nicht. |
+| Wird übernommen | Eine neue Version des Ordners wird gerade geprüft und eingerichtet. Der Schalter ist gesperrt, bis es fertig ist. |
 
 Ein Schalter schaltet ein oder aus (ohne JavaScript eine Schaltfläche
 „Einschalten“ oder „Ausschalten“). Beim Einschalten läuft in dieser
@@ -137,14 +138,6 @@ Sekunden); die laufende Anwendung wird nicht unterbrochen. Schlägt ein
 Schritt fehl, bleibt der bisherige Stand bestehen, das Modul steht als
 „Fehlerhaft“ mit der Meldung in der Liste, und alles andere läuft weiter.
 Behebe die Ursache und schalte das Modul erneut ein.
-
-Liegt die Ursache in einem anderen Modul, das mit einem geänderten Ordner auf
-„Übernehmen“ wartet (auch in einem, das dieses Modul braucht), und ist dessen
-neuer Ordner kaputt, wird das Modul nicht als „Fehlerhaft“ markiert. Die Seite
-meldet stattdessen „Name wurde nicht eingeschaltet. Übernimm oder repariere
-zuerst: Name des wartenden Moduls.“ Übernimm den wartenden Ordner oder bring ihn in Ordnung
-und schalte dann erneut ein. Ist das Modul selbst kaputt, wird es wie
-bisher „Fehlerhaft“.
 
 Braucht ein Modul ein anderes („Braucht: …“), nennt die Seite die Module,
 die du zuerst einschalten musst („Schalte zuerst ein: …“) oder umgekehrt
@@ -167,19 +160,21 @@ docker compose cp mein-modul app:/app/var/data/modules/mein-modul
 Öffne danach die Modulseite:
 
 - Ist das Modul ausgeschaltet, wird die neue Version sofort übernommen.
-- Läuft es, ändert sich nichts, bis du auf „Übernehmen“ klickst; die Zeile
-  zeigt bis dahin „Der Ordner wurde geändert.“ „Übernehmen“ schaltet das
-  Modul erneut ein und führt damit Startprüfung und Migrationen aus.
-  `vereinshafen:update` übernimmt es beim nächsten Start.
+- Läuft es, übernimmt die Anwendung die neue Version von selbst, schon mit
+  der nächsten Anfrage irgendeines Besuchers; du musst die Modulseite nicht
+  öffnen. Das Modul
+  steht als „Wird übernommen“ in der Liste, ohne Schalter, bis Startprüfung
+  und Migrationen durch sind, und läuft dann wieder. Schlägt die Übernahme
+  fehl, steht es als „Fehlerhaft“ mit der Meldung da, und du bekommst eine
+  Mail, einmal je Version; ändere den Ordner, dann versucht die Anwendung es
+  noch einmal.
 - Benennst du den Ordner um oder wechselst du zu einer anderen Kopie, wird
-  der Ordner an neuer Stelle gefunden, aber nicht still benutzt: Ein
-  laufendes Modul steht als „Pausiert“ mit „Der Ordner ist wieder da.“ in der
-  Liste und läuft nicht, bis du auf „Übernehmen“ klickst oder
-  `vereinshafen:update` läuft. Ein ausgeschaltetes Modul zieht beim Öffnen
-  der Seite um.
-- Löschst du den Ordner nur, steht das Modul als „Fehlt“ in der Liste und läuft
-  nicht mehr. Kommt der Ordner zurück („Der Ordner ist wieder da.“), bringt
-  „Übernehmen“ es in den früheren Zustand zurück.
+  er ebenso übernommen. Ein ausgeschaltetes Modul zieht beim Öffnen der Seite
+  um.
+- Löschst du den Ordner zuerst (wie oben), steht das Modul als „Fehlt“ da,
+  bis der neue Ordner kopiert ist; ohne Fehler und ohne Mail. Löschst du ihn nur, steht das Modul als „Fehlt“ in der Liste und läuft
+  nicht mehr. Kommt der Ordner zurück, übernimmt die Anwendung ihn wieder und
+  schaltet das Modul wieder ein.
 
 ## Nicht verwendete Ordner
 
@@ -197,6 +192,11 @@ Kann der Webspace keinen PHP-Prozess starten (`proc_open` ist gesperrt),
 läuft der Schalter in Schritten in der Seite: Sie zeigt „Der Schalter wird
 umgelegt. Lasse diese Seite geöffnet.“ und „Weiter“, falls sie nicht von
 selbst weitergeht. Das Ergebnis ist dasselbe wie sonst.
+
+Ebenso läuft die Übernahme einer neuen Version eines laufenden Moduls ohne
+`proc_open`: Jede GET-Anfrage führt einen Schritt aus und antwortet mit einer
+Weiterleitung auf die eigene Adresse, bis sie fertig ist. Auch der Aufruf der
+Adresse für die Hintergrundarbeit führt sie schrittweise aus.
 
 ## Befehle kennen einen neuen Ordner erst später
 

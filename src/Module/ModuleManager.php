@@ -27,14 +27,14 @@ final class ModuleManager
         $packages = $this->source->packages($state);
         $state = CoreModules::forceOn($state, $packages);
         $running = $this->running($state, $packages);
-        $waiting = $this->intake->waiting($state);
+        $queued = ModuleHold::queued($this->kernel->dataDir());
 
         $statuses = [];
         foreach ($state->modules as $entry) {
             if ($this->isCore($entry, $packages)) {
                 continue;
             }
-            $statuses[] = $this->status($entry, $state, $packages, $running, in_array($entry->id, $waiting, true));
+            $statuses[] = $this->status($entry, $state, $packages, $running, in_array($entry->id, $queued, true));
         }
         foreach ($state->rejected as $package => $why) {
             $statuses[] = new ModuleStatus(null, $package, $package, '', '', ModuleCondition::Faulty, $why, false, [], [], []);
@@ -53,8 +53,12 @@ final class ModuleManager
     public function enable(string $id): ModuleStatus
     {
         $this->refuseCore($id);
+        if (in_array($id, ModuleHold::queued($this->kernel->dataDir()), true)) {
+            // Being taken over: the switch waits for the take-over, the status shows it as it is.
+            return $this->statusOf($id);
+        }
+
         $this->change(function (ModuleState $state) use ($id): ModuleState {
-            $before = $state;
             $entry = $this->entry($state, $id);
             $installed = $this->source->packages($state)[$entry->package] ?? null;
             if ($installed === null) {
@@ -82,28 +86,22 @@ final class ModuleManager
             }
 
             $candidate = $state->with($entry->switched(true));
+            $trial = $this->leftOut($candidate, $id);
             $assets = $this->kernel->getEnvironment() === 'prod' && is_dir($installed->path . '/assets');
             try {
+                $this->process->check($trial);
                 try {
-                    $this->process->check($candidate);
+                    $this->process->migrate($trial, $id);
                 } catch (ModuleCheckFailedException $e) {
-                    $this->refuseIfWaitingCause($before, $candidate, $id, false);
-
-                    throw $e;
-                }
-                try {
-                    $this->process->migrate($candidate, $id);
-                } catch (ModuleCheckFailedException $e) {
-                    $this->cache->discard($this->kernel->cacheDirFor($candidate));
+                    $this->cache->discard($this->kernel->cacheDirFor($trial));
 
                     throw $e;
                 }
                 if ($assets) {
                     try {
-                        $this->process->compileAssets($candidate);
+                        $this->process->compileAssets($trial);
                     } catch (ModuleCheckFailedException $e) {
-                        $this->cache->discard($this->kernel->cacheDirFor($candidate));
-                        $this->refuseIfWaitingCause($before, $candidate, $id, true);
+                        $this->cache->discard($this->kernel->cacheDirFor($trial));
 
                         throw $e;
                     }
@@ -126,6 +124,11 @@ final class ModuleManager
     public function disable(string $id): ModuleStatus
     {
         $this->refuseCore($id);
+        if (in_array($id, ModuleHold::queued($this->kernel->dataDir()), true)) {
+            // Being taken over: the switch waits for the take-over, the status shows it as it is.
+            return $this->statusOf($id);
+        }
+
         $this->change(function (ModuleState $state) use ($id): ModuleState {
             $entry = $this->entry($state, $id);
             $needing = $this->neededBy($state, $id);
@@ -134,9 +137,10 @@ final class ModuleManager
             }
 
             $candidate = $state->with($entry->switched(false));
-            if (!is_dir($this->kernel->cacheDirFor($candidate))) {
+            $trial = $this->leftOut($candidate, $id);
+            if (!is_dir($this->kernel->cacheDirFor($trial))) {
                 try {
-                    $this->process->check($candidate);
+                    $this->process->check($trial);
                 } catch (ModuleCheckFailedException) {
                 }
             }
@@ -147,110 +151,16 @@ final class ModuleManager
         return $this->statusOf($id);
     }
 
-    /**
-     * A step of switching on failed while other modules wait with a changed folder. Those the module does not
-     * require (transitively) are the cause when the step passes without them. Otherwise, when it requires waiting
-     * ones, the step is tried without the module, its dependents and the others: if that fails, a required waiting
-     * module is the cause. In every other case the module is at fault itself and this returns.
-     *
-     * @throws ModuleDependencyException
-     */
-    private function refuseIfWaitingCause(ModuleState $before, ModuleState $candidate, string $id, bool $assets): void
+    /** The set a trial runs with: modules that are queued or held are off in it, they run no code of a changed folder. */
+    private function leftOut(ModuleState $state, string $id): ModuleState
     {
-        $waiting = array_values(array_filter(
-            $this->intake->waiting($before),
-            static fn(string $other): bool => $other !== $id && !$before->modules[$other]->missing
-        ));
-        if ($waiting === []) {
-            return;
-        }
-
-        $required = $this->requiredBy($candidate, $id);
-        $needed = array_values(array_intersect($waiting, $required));
-        $rest = array_values(array_diff($waiting, $required));
-
-        if ($rest !== [] && $this->passes($this->without($candidate, $rest), $assets)) {
-            $this->refuse($before, $id, $rest);
-        }
-        if ($needed === []) {
-            return;
-        }
-
-        // The set without the module: a waiting module in it needs a cache directory of its own, never the live one.
-        $trial = $this->without($candidate, [$id, ...$this->dependentsOf($candidate, $id), ...$rest]);
-        foreach ($needed as $other) {
-            $trial = $trial->with($trial->modules[$other]->withReference('trial-' . bin2hex(random_bytes(4))));
-        }
-        if (!$this->passes($trial, $assets)) {
-            $this->refuse($before, $id, $needed);
-        }
-    }
-
-    /** @param list<string> $names ids */
-    private function refuse(ModuleState $before, string $id, array $names): never
-    {
-        $names = array_map(fn(string $other): string => $this->nameOf($before, $other), $names);
-
-        throw new ModuleDependencyException(sprintf('"%s" was not switched on: take over or repair first: %s.', $this->nameOf($before, $id), implode(', ', $names)), $names, true);
-    }
-
-    /** Repeats the failed step on a trial set, which never goes live. */
-    private function passes(ModuleState $trial, bool $assets): bool
-    {
-        $directory = $this->kernel->cacheDirFor($trial);
-        try {
-            if ($assets) {
-                $this->process->compileAssets($trial, true);
-            } else {
-                $this->process->check($trial);
+        foreach ([...ModuleHold::queued($this->kernel->dataDir()), ...$this->kernel->heldModules()] as $other) {
+            if ($other !== $id && isset($state->modules[$other])) {
+                $state = $state->with($state->modules[$other]->switched(false));
             }
-
-            return true;
-        } catch (ModuleCheckFailedException) {
-            return false;
-        } finally {
-            $this->cache->discard($directory);
-        }
-    }
-
-    /** @param list<string> $ids */
-    private function without(ModuleState $state, array $ids): ModuleState
-    {
-        foreach ($ids as $other) {
-            $state = $state->with($state->modules[$other]->switched(false));
         }
 
         return $state;
-    }
-
-    /** @return list<string> ids the module requires, directly or through others */
-    private function requiredBy(ModuleState $state, string $id): array
-    {
-        $found = [];
-        $todo = [$id];
-        while ($todo !== []) {
-            foreach ($state->modules[array_pop($todo)]->requires ?? [] as $required) {
-                if (!in_array($required, $found, true) && isset($state->modules[$required])) {
-                    $found[] = $required;
-                    $todo[] = $required;
-                }
-            }
-        }
-
-        return $found;
-    }
-
-    /** @return list<string> ids of the modules that require the module, directly or through others */
-    private function dependentsOf(ModuleState $state, string $id): array
-    {
-        $found = [];
-        foreach (array_keys($state->modules) as $other) {
-            if (in_array($id, $this->requiredBy($state, $other), true)) {
-                $found[] = $other;
-            }
-        }
-
-        return $found;
     }
 
     /**
@@ -349,9 +259,10 @@ final class ModuleManager
      */
     private function running(ModuleState $state, array $packages): array
     {
+        $left = [...ModuleHold::queued($this->kernel->dataDir()), ...$this->kernel->heldModules()];
         $running = array_filter(
             $state->modules,
-            static fn(ModuleEntry $entry): bool => $entry->enabled && $entry->faulty === null && !$entry->missing && $entry->livesIn($packages[$entry->package] ?? null)
+            static fn(ModuleEntry $entry): bool => $entry->enabled && $entry->faulty === null && !$entry->missing && !in_array($entry->id, $left, true) && $entry->livesIn($packages[$entry->package] ?? null)
         );
         do {
             $removed = false;
@@ -370,12 +281,14 @@ final class ModuleManager
      * @param array<string, InstalledModule> $packages
      * @param array<string, ModuleEntry>     $running
      */
-    private function status(ModuleEntry $entry, ModuleState $state, array $packages, array $running, bool $waiting): ModuleStatus
+    private function status(ModuleEntry $entry, ModuleState $state, array $packages, array $running, bool $queued): ModuleStatus
     {
         [$name, $description] = $this->texts->of($entry, ($packages[$entry->package] ?? null)?->path);
         $requires = $entry->requires;
 
-        if ($entry->missing || !$entry->livesIn($packages[$entry->package] ?? null)) {
+        if ($queued) {
+            $condition = ModuleCondition::TakingOver;
+        } elseif ($entry->missing || !$entry->livesIn($packages[$entry->package] ?? null)) {
             $condition = ModuleCondition::Missing;
         } elseif ($entry->faulty !== null) {
             $condition = ModuleCondition::Faulty;
@@ -404,8 +317,7 @@ final class ModuleManager
             $requires !== [],
             array_map(fn(string $required): string => $this->nameOf($state, $required), $requires),
             $condition === ModuleCondition::On ? [] : $blockedBy,
-            $condition === ModuleCondition::On || $condition === ModuleCondition::Paused || $waiting ? $this->neededBy($state, $entry->id) : [],
-            $waiting,
+            $condition === ModuleCondition::On || $condition === ModuleCondition::Paused || $condition === ModuleCondition::TakingOver ? $this->neededBy($state, $entry->id) : [],
         );
     }
 }

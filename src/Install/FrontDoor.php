@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Install;
 
+use Throwable;
 use Vereinshafen\Core\Environment\DataDirectory;
 use Vereinshafen\Core\Version;
 
@@ -12,14 +13,14 @@ final class FrontDoor
      * @param array<string, mixed> $env  the real environment ($_SERVER + $_ENV)
      * @param string               $path the requested path
      */
-    public static function route(string $projectDir, array $env, string $path = '/'): FrontDoorRoute
+    public static function route(string $projectDir, array $env, string $path = '/', string $method = 'GET'): FrontDoorRoute
     {
         if (Emergency::maintenance(self::dataDir($projectDir, $env))) {
             return FrontDoorRoute::Maintenance;
         }
         $database = $env['DATABASE_URL'] ?? '';
         if (is_file($projectDir . '/.env') || (is_string($database) && $database !== '')) {
-            return self::application($path);
+            return self::application($projectDir, $env, $path, $method);
         }
         if (!is_file($projectDir . '/.env.local.php')) {
             return FrontDoorRoute::Installer;
@@ -30,13 +31,65 @@ final class FrontDoor
             return FrontDoorRoute::Schema;
         }
 
-        return version_compare($installed, Version::CURRENT) === 0 ? self::application($path) : FrontDoorRoute::Update;
+        return version_compare($installed, Version::CURRENT) === 0 ? self::application($projectDir, $env, $path, $method) : FrontDoorRoute::Update;
     }
 
-    /** The module work of a browser (/system/modules/run/<token>) is answered before the kernel boots. */
-    private static function application(string $path): FrontDoorRoute
+    /**
+     * The module work of a browser (/system/modules/run/<token>) is answered before the kernel boots.
+     * Where no process can be started, a GET request advances a queued take-over (not the cron address, which does so itself).
+     *
+     * @param array<string, mixed> $env
+     */
+    private static function application(string $projectDir, array $env, string $path, string $method): FrontDoorRoute
     {
-        return str_starts_with($path, '/system/modules/run/') ? FrontDoorRoute::ModuleRun : FrontDoorRoute::Application;
+        if (str_starts_with($path, '/system/modules/run/')) {
+            return FrontDoorRoute::ModuleRun;
+        }
+        if ($method === 'GET' && !function_exists('proc_open') && !str_starts_with($path, '/cron/') && is_file(self::dataDir($projectDir, $env) . '/run/takeover-modules.json')) {
+            return FrontDoorRoute::TakeOver;
+        }
+
+        return FrontDoorRoute::Application;
+    }
+
+    /**
+     * The values the take-over needs: the environment, then .env.local.php. In the test environment DATABASE_URL names the
+     * database as config/packages/doctrine.yaml does (with its suffix), because the take-over connects itself.
+     *
+     * @param array<string, mixed> $env
+     *
+     * @return array<string, mixed>
+     */
+    public static function takeOverConfig(string $projectDir, array $env): array
+    {
+        $config = array_filter($env, is_string(...)) + self::localConfig($projectDir);
+        $url = $config['DATABASE_URL'] ?? '';
+        if (($config['APP_ENV'] ?? '') === 'test' && is_string($url)) {
+            $config['DATABASE_URL'] = (string) preg_replace('~(://[^/]*/)([^?]*)~', '${1}${2}_test' . (is_string($env['TEST_TOKEN'] ?? null) ? $env['TEST_TOKEN'] : ''), $url, 1);
+        }
+
+        return $config;
+    }
+
+    /**
+     * One step of the queued take-over, for a GET request. A redirect to the address of the request while the run goes on;
+     * null when the lease is busy, the run is finished or the step cannot be made: the request goes on to the application.
+     * Needs the autoloader and the environment of the application.
+     *
+     * @param array<string, mixed> $env the real environment after the runtime has read the .env files
+     */
+    public static function takeOverStep(string $projectDir, array $env, string $requestUri): ?PlainResponse
+    {
+        $config = self::takeOverConfig($projectDir, $env);
+        try {
+            $status = (new \Vereinshafen\Core\Module\ModuleTakeOver($projectDir, $config))->advance()->status;
+        } catch (Throwable) {
+            return null;
+        }
+
+        return $status === \Vereinshafen\Core\Step\StepStatus::Working
+            ? new PlainResponse(303, ['Location' => $requestUri, 'Cache-Control' => 'no-store'], '')
+            : null;
     }
 
     /** @param array<string, mixed> $env */
