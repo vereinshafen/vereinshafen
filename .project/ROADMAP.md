@@ -32,17 +32,7 @@
 - [x] 19 Shared hosting (HOST-01, HOST-02, HOST-03, HOST-10)
 - [x] 20 Shared hosting (HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09, HOST-13, HOST-14, OPS-05, OPS-06, AUTH-05)
 - [x] 21 Organisation and homepage (REL-03, REL-04, REL-05)
-- [ ] 22 Logo, banner and READMEs. Requirements: REL-06, REL-07, REL-08,
-      UI-06.
-      Depends on: 21.
-      Success criteria:
-      1. The logo the user chose is in the application (login page, menu,
-         browser tab), on the homepage and in the documentation.
-      2. The READMEs of the application and of the example module open
-         with the banner and show badges and screenshots that a command
-         makes anew.
-      3. The organisation's profile page shows the logo, and the files
-         for the profile picture and the link preview lie ready.
+- [x] 22 Logo, banner and READMEs (REL-06, REL-07, REL-08, UI-06)
 - [ ] 11 Release and finish. Requirements: REL-02, REL-09, UI-02, UI-04,
       HOST-11.
       Depends on: 10, 06, 17, 18, 20, 21, 22.

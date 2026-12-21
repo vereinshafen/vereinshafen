@@ -398,11 +398,11 @@ until a milestone takes it in.
 | REL-03 | 21 | x |
 | REL-04 | 21 | x |
 | REL-05 | 21 | x |
-| REL-06 | 22 | |
-| REL-07 | 22 | |
-| REL-08 | 22 | |
+| REL-06 | 22 | x |
+| REL-07 | 22 | x |
+| REL-08 | 22 | x |
 | REL-09 | 11 | |
-| UI-06 | 22 | |
+| UI-06 | 22 | x |
 | UI-02 | 11 | |
 | UI-04 | 11 | |
 | HOST-11 | 11 | |
