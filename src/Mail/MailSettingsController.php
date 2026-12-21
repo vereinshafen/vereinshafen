@@ -15,6 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Environment\TimeLimit;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Settings\SecretUnreadableException;
 use Vereinshafen\Core\Settings\Settings;
@@ -86,7 +87,7 @@ final class MailSettingsController extends AbstractController
             return $this->redirectToRoute('core_mail_settings', [], Response::HTTP_SEE_OTHER);
         }
         // Waiting for the server counts against the limit of a web request.
-        set_time_limit(self::TEST_LIMIT);
+        TimeLimit::set(self::TEST_LIMIT);
         $id = $this->mails->sendTemplate('core.test', $to, ['club_name' => $this->clubName()]);
         $state = $this->sender->deliver($id, false);
         if ($state === MailState::Sent) {
