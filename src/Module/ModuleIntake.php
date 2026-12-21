@@ -137,6 +137,20 @@ final class ModuleIntake
         return $state->with($entry->asMissing(false))->withSeen($print === '' ? $state->seen : [...$state->seen, $entry->package => $print]);
     }
 
+    /** @return list<string> ids of switched-on, non-core modules whose reference differs between the two states */
+    public static function changed(ModuleState $before, ModuleState $after): array
+    {
+        $ids = [];
+        foreach ($after->modules as $id => $entry) {
+            $old = $before->modules[$id] ?? null;
+            if ($old !== null && $old->enabled && !$old->missing && $entry->enabled && $old->reference !== $entry->reference) {
+                $ids[] = $id;
+            }
+        }
+
+        return $ids;
+    }
+
     /** @return list<string> ids of switched-on modules whose folder changed or came back and waits to be taken over */
     public function waiting(ModuleState $state): array
     {
