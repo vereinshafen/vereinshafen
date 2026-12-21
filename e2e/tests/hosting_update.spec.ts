@@ -11,9 +11,10 @@ const BACKGROUND_ADDRESS = `/cron/${'0'.repeat(64)}`;
 // written an older version into its installed.json: the files on the web space are newer than the installed version.
 test('HOST_04', async ({ page, request }) => {
   // A visitor: any page and the background work address give only the notice, and no step runs.
-  const answer = await page.goto('/members', { timeout: STEP_TIMEOUT });
+  // The dashboard: the login after the update leads back to the requested address, which login() expects to be `/`.
+  const answer = await page.goto('/', { timeout: STEP_TIMEOUT });
   expect(answer?.status(), 'status of the notice').toBe(503);
-  await expect(page).toHaveURL(/\/members$/, { timeout: STEP_TIMEOUT });
+  await expect(page).toHaveURL(/\/$/, { timeout: STEP_TIMEOUT });
   await expect(page.locator('body')).not.toContainText(STEP_PROGRESS, { timeout: STEP_TIMEOUT });
 
   const background = await request.get(BACKGROUND_ADDRESS, { timeout: STEP_TIMEOUT });

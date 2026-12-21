@@ -6,15 +6,14 @@ use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\File\FileResponse;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Step\StepRun;
 use Vereinshafen\Core\Step\StepStatus;
@@ -89,11 +88,8 @@ final class BackupController extends AbstractController
         if (!in_array($name, $this->folder->archives(), true)) {
             throw $this->createNotFoundException();
         }
-        $response = new BinaryFileResponse($this->folder->path() . '/' . $name);
-        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $name);
-        $response->headers->set('X-Content-Type-Options', 'nosniff');
 
-        return $response;
+        return FileResponse::attachment($this->folder->path() . '/' . $name, 'application/gzip', $name, 'backup.tar.gz');
     }
 
     private function runDir(): string
