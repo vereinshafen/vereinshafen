@@ -35,7 +35,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: Phase 22, after phase 21 and before phase 11, brings a logo and a banner (an anchor with a roof above it), puts them into the application, the homepage, the documentation, the READMEs and the organisation's profile, and extends the READMEs of the application and the example module with screenshots and badges (REL-06, REL-07, REL-08, UI-05).
+- What: Phase 22, after phase 21 and before phase 11, brings a logo and a banner (an anchor with a roof above it), puts them into the application, the homepage, the documentation, the READMEs and the organisation's profile, and extends the READMEs of the application and the example module with screenshots and badges (REL-06, REL-07, REL-08, UI-06).
 - Why: The user asked for logo, banner, screenshots and badges, chose a phase of its own before the release and all three places of use, and said: "an anchor with a roof above it fits".
 - Cost of change: low
 

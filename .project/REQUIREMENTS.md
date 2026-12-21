@@ -91,7 +91,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - UI-02 Every page can be used at phone width without scrolling sideways (goal 1) [e2e]
 - UI-03 Lists share search, sorting and paging (goal 1) [unit]
 - UI-04 The interface looks modern and consistent and reacts without reloading whole pages (goal 1) [manual]
-- UI-05 The application shows the logo on the login page and in the menu and as the symbol of the browser tab (goal 1) [unit]
+- UI-06 The application shows the logo on the login page and in the menu and as the symbol of the browser tab (goal 1) [unit]
 - UI-05 The dashboard greets the user by name and shows what the modules contribute: a row of cards, each with a headline, one line of text and a link, and below it larger boxes; a card or box appears only for an account that holds the right for what it shows, and without any of them the dashboard says that nothing is pending (goal 1) [unit]
 
 ### Members (`MEM`)
@@ -400,7 +400,7 @@ until a milestone takes it in.
 | REL-06 | 22 | |
 | REL-07 | 22 | |
 | REL-08 | 22 | |
-| UI-05 | 22 | |
+| UI-06 | 22 | |
 | UI-02 | 11 | |
 | UI-04 | 11 | |
 | HOST-11 | 11 | |

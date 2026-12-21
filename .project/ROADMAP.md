@@ -44,7 +44,7 @@
          the address `/docs/` and writes it into the Pages repository
          when a version tag is pushed.
 - [ ] 22 Logo, banner and READMEs. Requirements: REL-06, REL-07, REL-08,
-      UI-05.
+      UI-06.
       Depends on: 21.
       Success criteria:
       1. The logo the user chose is in the application (login page, menu,
