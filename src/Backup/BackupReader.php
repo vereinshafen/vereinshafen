@@ -23,6 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Environment\TimeLimit;
 use Vereinshafen\Core\Kernel;
+use Vereinshafen\Core\Module\ModuleWork;
 use Vereinshafen\Core\Schema\MigrationRunner;
 use Vereinshafen\Core\Security\AdminRepository;
 use Vereinshafen\Core\Step\StepsInterface;
@@ -30,10 +31,10 @@ use Vereinshafen\Core\Version;
 
 /**
  * Restores an archive of BackupWriter in steps: "check", "files", "migrate:<owner>" for the core and every module of the
- * archive, "database".
+ * archive, "database", "assets".
  *
  * "check" refuses before anything is changed; "files" writes the data directory and spools the tables into run/restore-db;
- * "database" empties the tables and loads them in the order of their foreign keys.
+ * "database" empties the tables and loads them in the order of their foreign keys; "assets" compiles the assets of the restored modules.
  */
 #[Autoconfigure(public: true)]
 final class BackupReader implements StepsInterface
@@ -79,6 +80,7 @@ final class BackupReader implements StepsInterface
                 $names[] = 'migrate:' . $id;
             }
             $names[] = 'database';
+            $names[] = 'assets';
             $this->names = $names;
         }
 
@@ -95,6 +97,12 @@ final class BackupReader implements StepsInterface
         }
         if ($step === 'database') {
             $this->database();
+
+            return null;
+        }
+        if ($step === 'assets') {
+            // A kernel of the restored modules, which the running one does not know.
+            ModuleWork::compileAssets(new Kernel($this->kernel->getEnvironment(), $this->kernel->isDebug()));
 
             return null;
         }

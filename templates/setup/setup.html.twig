@@ -12,4 +12,25 @@
     {{ form_rest(form) }}
     <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'setup.submit'|trans({}, 'core') }}</twig:Core:Button></div>
 {{ form_end(form, {render_rest: false}) }}
+<hr class="my-4">
+<h2 class="h3">{{ 'restore.title'|trans({}, 'core') }}</h2>
+<p class="text-secondary">{{ 'restore.intro'|trans({}, 'core') }}</p>
+{% if archives %}
+<form method="post" action="{{ path('core_setup_restore_start') }}" class="mb-3">
+    <input type="hidden" name="_token" value="{{ csrf_token('restore-start') }}">
+    {% for archive in archives %}
+        <div class="mb-2"><button class="btn w-100" type="submit" name="archive" value="{{ archive }}">{{ archive }}</button></div>
+    {% endfor %}
+</form>
+{% else %}
+<p class="text-secondary">{{ 'restore.empty'|trans({}, 'core') }}</p>
+{% endif %}
+<form method="post" action="{{ path('core_setup_restore_upload') }}" enctype="multipart/form-data">
+    <input type="hidden" name="_token" value="{{ csrf_token('restore-upload') }}">
+    <div class="mb-3">
+        <input class="form-control" type="file" name="archive" accept=".gz"{% if upload_limit > 0 %} data-max-size="{{ upload_limit }}" data-max-size-message="{{ 'restore.too_large'|trans({'%size%': upload_size}, 'core') }}"{% endif %}>
+        {% if upload_limit > 0 %}<div class="form-hint">{{ 'restore.limit'|trans({'%size%': upload_size}, 'core') }}</div>{% endif %}
+    </div>
+    <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'restore.upload'|trans({}, 'core') }}</twig:Core:Button></div>
+</form>
 {% endblock %}

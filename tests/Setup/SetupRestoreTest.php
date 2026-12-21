@@ -101,6 +101,7 @@ final class SetupRestoreTest extends BackupFixture
         }
 
         $this->freshInstallation();
+        $restoreFolder = self::dataDir() . '/restore';
         $page = $this->client->request('GET', '/setup');
         self::assertResponseStatusCodeSame(200);
 

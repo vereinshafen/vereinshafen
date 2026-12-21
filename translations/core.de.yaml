@@ -129,6 +129,19 @@ right:
     mail_manage: E-Mail verwalten
     modules_manage: Module und Schalter verwalten
     backup: Sicherung
+restore:
+    title: Sicherung wiederherstellen
+    intro: Hast du eine Sicherung dieses Vereins, stelle sie hier wieder her, statt ihn neu einzurichten. Lege das Archiv in den Ordner restore des Datenverzeichnisses oder lade es hier hoch.
+    empty: Im Ordner restore liegt noch kein Archiv.
+    upload: Hochladen
+    limit: 'Höchstens %size% MB.'
+    too_large: 'Die Datei ist größer als %size% MB.'
+    upload_failed: Das Archiv konnte nicht hochgeladen werden.
+    upload_name: Der Name des Archivs muss auf .tar.gz enden.
+    running: Die Sicherung wird wiederhergestellt. Lasse diese Seite geöffnet.
+    advance: Weiter
+    done: Die Sicherung ist wiederhergestellt. Du kannst dich jetzt anmelden.
+    failed: 'Die Wiederherstellung ist fehlgeschlagen: %error%'
 backup:
     title: Sicherung
     intro: Eine Sicherung enthält die Datenbank und alle hochgeladenen Dateien in einem Archiv. Lade sie herunter und bewahre sie an einem sicheren Ort auf.
