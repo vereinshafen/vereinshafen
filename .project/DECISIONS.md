@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The hosting rebuild is a standalone compose file
+
+- Type: decision
+- Phase: phase 19
+- What: `compose.hosting.yaml` stands alone (no overlay), its web directory is the named volume `web`, its health check reads `/assets/manifest.json`, and `e2e/run.sh` passes the compose files of each installation to `start_installation`.
+- Why: The hosting environment shares nothing with the Docker installation but the database image.
+- Cost of change: low
+
 ## 2026-12-21 The front door loads only its own files before the Symfony runtime
 
 - Type: decision
