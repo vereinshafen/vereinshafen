@@ -4,7 +4,11 @@ export default defineConfig({
   lang: 'de-DE',
   title: 'Vereinshafen',
   description: 'Vereinsverwaltung, erweiterbar durch Module',
+  transformHead({ siteConfig }) {
+    return [['link', { rel: 'icon', type: 'image/svg+xml', href: `${siteConfig.site.base}logo.svg` }]]
+  },
   themeConfig: {
+    logo: '/logo.svg',
     nav: [
       { text: "Betriebshandbuch", link: "/operation/" },
       { text: "Benutzerhandbuch", link: "/user/" },
