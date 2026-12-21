@@ -31,6 +31,14 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 Until the first release the homepage links only to GitHub
+
+- Type: decision
+- Phase: phase 21
+- What: The public homepage links only to the GitHub repository and says that guides and download come with the first version; the release phase adds the links to `docs/operation/`, `docs/user/`, `docs/dev/` and to `releases/latest`.
+- Why: Before the first release `/docs/` and `releases/latest` do not exist, and the homepage must not promise what does not exist (Q17).
+- Cost of change: low
+
 ## 2026-12-21 Q17: The homepage is published right away
 
 - Type: change
@@ -96,13 +104,14 @@ in ARCHITECTURE.md or the plan.
 - Why: actionlint is not installed and the workflow cannot run before a version tag.
 - Cost of change: low
 
-## 2026-12-21 The homepage links relatively and has its own 404 page
+## 2026-12-21 The homepage has its own 404 page and no Jekyll
 
 - Type: decision
 - Phase: phase 21
-- What: The homepage links to the guides relatively, the download to `releases/latest`, and has a root `404.html`, `.nojekyll`, the AGPL-3.0 LICENSE and a README saying `docs/` is written only by the release.
+- What: The homepage has a root `404.html`, `.nojekyll`, the AGPL-3.0 LICENSE and a README saying `docs/` is written only by the release.
 - Why: GitHub Pages serves only the root 404 page and Jekyll would hide or render files (E116, E117).
 - Cost of change: low
+- Replaces: 2026-12-21 The homepage links relatively and has its own 404 page
 
 ## 2026-12-21 A module renamed with the same id is removed before the new version
 
