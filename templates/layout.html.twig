@@ -11,7 +11,7 @@
         <div class="container-fluid">
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="{{ 'layout.menu.toggle'|trans({}, 'core') }}"><span class="navbar-toggler-icon"></span></button>
             <div class="navbar-brand navbar-brand-autodark">
-                <a href="{{ path('core_dashboard') }}" class="d-flex align-items-center text-reset text-decoration-none"><span class="text-primary me-2">{{ source('@Icons/anchor.svg')|raw }}</span>Vereinshafen</a>
+                <a href="{{ path('core_dashboard') }}" class="d-flex align-items-center text-reset text-decoration-none"><img src="{{ mapped_asset('images/logo.svg') }}" alt="" width="32" height="32" class="me-2">Vereinshafen</a>
             </div>
             <div class="navbar-nav flex-row d-lg-none">
                 <div class="nav-item me-2">{{ include('_theme_toggle.html.twig', {class: 'nav-link px-0'}) }}</div>

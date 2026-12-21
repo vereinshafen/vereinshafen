@@ -5,7 +5,7 @@
 <main class="page page-center" id="content">
     <div class="container container-tight py-4">
         <div class="text-center mb-4">
-            <div class="navbar-brand navbar-brand-autodark justify-content-center"><span class="text-primary me-2">{{ source('@Icons/anchor.svg')|raw }}</span><span class="h1 mb-0">Vereinshafen</span></div>
+            <div class="navbar-brand navbar-brand-autodark justify-content-center"><img src="{{ mapped_asset('images/logo.svg') }}" alt="" width="32" height="32" class="me-2"><span class="h1 mb-0">Vereinshafen</span></div>
             <div class="text-secondary mt-1">{{ club_name|default('layout.tagline'|trans({}, 'core')) }}</div>
         </div>
         <div class="card card-md"><div class="card-body">
