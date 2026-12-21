@@ -31,6 +31,30 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 A failed step keeps its saved data
+
+- Type: decision
+- Phase: phase 19
+- What: When a step of a step run fails, its saved data stays, so the next call repeats the step with the data it had.
+- Why: A step can be repeated without starting over.
+- Cost of change: low
+
+## 2026-12-21 The installer's data directory check accepts a missing directory under a writable parent
+
+- Type: decision
+- Phase: phase 19
+- What: The requirement check passes a data directory that does not exist yet when its nearest existing parent is writable.
+- Why: A failed installation then writes nothing.
+- Cost of change: low
+
+## 2026-12-21 The installer writes mysql:// for MariaDB and postgresql:// for PostgreSQL
+
+- Type: decision
+- Phase: phase 19
+- What: `DATABASE_URL` uses the scheme `mysql://` for MariaDB and `postgresql://` for PostgreSQL, and an unsupported server is an `UnsupportedDatabaseException`, a kind of `DatabaseAccessException`.
+- Why: These are the schemes DBAL reads, and the installer catches one exception type.
+- Cost of change: low
+
 ## 2026-12-21 The front controller recognises an unfinished setup by installed.json
 
 - Type: decision
