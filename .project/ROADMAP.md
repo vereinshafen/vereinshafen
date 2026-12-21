@@ -34,22 +34,7 @@
 - [x] 21 Organisation and homepage (REL-03, REL-04, REL-05)
 - [x] 22 Logo, banner and READMEs (REL-06, REL-07, REL-08, UI-06)
 - [x] 23 Homepage in light and dark (REL-10)
-- [ ] 24 Module updates without a click. Requirements: MOD-20, MOD-21,
-      MOD-22, MOD-23, MOD-24.
-      Depends on: 14, 20.
-      Success criteria:
-      1. A running module replaced by a newer version stops at once and
-         runs again in the new version after the next request, without
-         anybody opening the module page.
-      2. A module replaced while its copy is still running fails once,
-         is shown as faulty, and runs by itself after the copy is done.
-      3. A take-over that fails leaves the module not running and faulty,
-         and the administrator has a mail about it.
-      4. The release 1.0.0 of the example repository is published anew
-         by a workflow that sets the module's version from the tag.
-      Documentation that changes: the operator guide on modules (replacing
-      a module, the module page) and the developer guide on the module
-      format and the module repository.
+- [x] 24 Module updates without a click (MOD-20, MOD-21, MOD-22, MOD-23, MOD-24)
 - [ ] 25 Module upload and uninstall. Requirements: HOST-12, HOST-15,
       MOD-25.
       Depends on: 24.

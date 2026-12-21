@@ -300,11 +300,11 @@ until a milestone takes it in.
 | MOD-14 | 14 | x |
 | MOD-19 | 14 | x |
 | MOD-15 | 14 | x |
-| MOD-20 | 24 | |
-| MOD-21 | 24 | |
-| MOD-22 | 24 | |
-| MOD-23 | 24 | |
-| MOD-24 | 24 | |
+| MOD-20 | 24 | x |
+| MOD-21 | 24 | x |
+| MOD-22 | 24 | x |
+| MOD-23 | 24 | x |
+| MOD-24 | 24 | x |
 | MOD-25 | 25 | |
 | MAIL-01 | 04 | x |
 | MAIL-02 | 04 | x |
