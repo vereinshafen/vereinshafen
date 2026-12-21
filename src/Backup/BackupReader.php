@@ -107,6 +107,7 @@ final class BackupReader implements StepsInterface
             if (function_exists('proc_open')) {
                 $this->process->compileAssets($this->kernel->moduleStateFile()->read());
             }
+            $this->forgetSeen();
 
             return null;
         }
@@ -120,6 +121,22 @@ final class BackupReader implements StepsInterface
         }
 
         return $this->files($data);
+    }
+
+    /**
+     * The restored folders have new times, so their stored fingerprints no longer fit and the take-over of every
+     * switched-on module would start. The archive's folders are what was running: the fingerprints are forgotten,
+     * and the next look stores the new ones for folders with the same reference.
+     */
+    private function forgetSeen(): void
+    {
+        $file = $this->kernel->moduleStateFile();
+        $file->exclusive(function () use ($file): void {
+            $state = $file->read();
+            if ($state->seen !== []) {
+                $file->write($state->withSeen([]));
+            }
+        });
     }
 
     private function check(): void
