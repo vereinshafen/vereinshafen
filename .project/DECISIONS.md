@@ -31,6 +31,38 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The second hosting installation is a Compose overlay
+
+- Type: decision
+- Phase: phase 20
+- What: The end-to-end test of HOST-14 uses `e2e/compose.hosting-second.yaml` with `app2` (alias `zweite.vereinshafen.test`), `web2` and `db2`.
+- Why: It keeps the first hosting installation untouched.
+- Cost of change: low
+
+## 2026-12-21 An upload on the setup page starts the restore at once
+
+- Type: decision
+- Phase: phase 20
+- What: `POST /setup/restore/upload` stores the archive and starts the restore at once, then redirects to `/setup/restore`.
+- Why: The operator uploaded it to restore it; a second choice would add a step for nothing.
+- Cost of change: low
+
+## 2026-12-21 Downloads stream instead of sending a file response
+
+- Type: decision
+- Phase: phase 20
+- What: The backup download, the list export and the statement export answer through `FileResponse::attachment`, a streamed response with `Content-Disposition: attachment`.
+- Why: Symfony's file response fails where the hoster disables `ignore_user_abort`.
+- Cost of change: low
+
+## 2026-12-21 Switching modules without processes replays the manager's decisions
+
+- Type: decision
+- Phase: phase 20
+- What: Without `proc_open`, a module switch is the step run `module-<id>` with one step and a marker file `run/module-switch-marker.json`; each request replays `ModuleManager`'s decisions with the results of finished run requests, and the first call without a result becomes a run token for the browser.
+- Why: It keeps `ModuleManager` unchanged and never holds the module state lock across requests.
+- Cost of change: low
+
 ## 2026-12-21 The setup restore keeps going once started
 
 - Type: decision
