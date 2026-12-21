@@ -82,11 +82,6 @@ final class ModuleRunToken
         $this->write($token, $run);
     }
 
-    public function hasResult(string $token): bool
-    {
-        return ($this->read($token)['result'] ?? null) !== null;
-    }
-
     /** null while running; a failure when started without result and $ended or older than 120 s. */
     public function result(string $token, bool $ended, ?int $now = null): ?ModuleRunResult
     {

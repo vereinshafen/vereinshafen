@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Core\Module;
 
-use ArrayObject;
 use RuntimeException;
 use Throwable;
 use Vereinshafen\Core\Environment\DataDirectory;
@@ -34,7 +33,6 @@ final class ModuleRunRequest
         }
 
         TimeLimit::set(100);
-        $stored = new ArrayObject();
         register_shutdown_function(static function () use ($tokens, $token, $run): void {
             if (!self::$stored) {
                 $last = error_get_last();
