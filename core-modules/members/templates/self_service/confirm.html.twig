@@ -1,0 +1,15 @@
+{% extends 'layout_card.html.twig' %}
+{% block title %}{{ 'self_service.confirm.title'|trans({}, 'members') }}{% endblock %}
+{% block content %}
+<h1 class="h2 text-center mb-4">{{ 'self_service.confirm.title'|trans({}, 'members') }}</h1>
+{% if state == 'ask' %}
+<p>{{ 'self_service.confirm.text'|trans({}, 'members') }}</p>
+{{ form_start(form) }}
+    {{ form_rest(form) }}
+    <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'self_service.confirm.button'|trans({}, 'members') }}</twig:Core:Button></div>
+{{ form_end(form, {render_rest: false}) }}
+{% else %}
+<twig:Core:Alert type="{{ state == 'done' ? 'success' : 'danger' }}">{{ ('self_service.confirm.' ~ state)|trans({}, 'members') }}</twig:Core:Alert>
+{% endif %}
+<p class="text-center mt-3"><a href="{{ path('members_me') }}">{{ 'self_service.title'|trans({}, 'members') }}</a></p>
+{% endblock %}

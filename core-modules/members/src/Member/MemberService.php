@@ -102,6 +102,9 @@ final class MemberService
             }
         }
         $isNew = $member->getId() === null;
+        if (!$isNew && in_array('email', $changed, true)) {
+            $this->entityManager->createQuery('DELETE FROM ' . EmailChange::class . ' e WHERE e.memberId = :id')->setParameter('id', $member->getId())->execute();
+        }
         try {
             if ($changed !== [] && !$isNew) {
                 $this->entityManager->persist($this->entry($member, $changed, $author));

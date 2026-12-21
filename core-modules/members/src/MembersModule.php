@@ -3,6 +3,7 @@
 namespace Vereinshafen\Members;
 
 use Vereinshafen\Core\Access\Right;
+use Vereinshafen\Core\Mail\MailTemplateDefinition;
 use Vereinshafen\Core\Module\ModuleInterface;
 
 /** The manifest of the members module. */
@@ -56,6 +57,11 @@ final class MembersModule implements ModuleInterface
 
     public function mailTemplates(): array
     {
-        return [];
+        $mail = dirname(__DIR__) . '/mail';
+
+        return [
+            new MailTemplateDefinition('members.email_confirm', 'mail.email_confirm', $mail . '/email_confirm.subject.txt', $mail . '/email_confirm.body.txt', ['name', 'link', 'valid_until']),
+            new MailTemplateDefinition('members.email_changed', 'mail.email_changed', $mail . '/email_changed.subject.txt', $mail . '/email_changed.body.txt', ['name']),
+        ];
     }
 }
