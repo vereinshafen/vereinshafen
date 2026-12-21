@@ -145,3 +145,14 @@ member.actions: Aktionen
 member.card.headline: '{1} %count% Mitglied|[0,Inf[ %count% Mitglieder'
 member.card.text: '%count% ohne E-Mail-Adresse'
 member.card.link: Zur Mitgliederliste
+
+self_service.switch: Eigene Daten bearbeiten
+self_service.switch_help: Angemeldete Mitglieder sehen unter „Meine Daten“ ihre Angaben und ändern einen Teil davon selbst.
+self_service.save: Speichern
+self_service.entry: Meine Daten
+self_service.title: Meine Daten
+self_service.intro: Hier sehen Sie Ihre Angaben im Verein.
+self_service.card.text: Ihre Angaben im Verein ansehen und ändern.
+self_service.card.link: Zu Meine Daten
+field.member_editable: Mitglied darf ändern
+field.member_editable_help: Angemeldete Mitglieder können den Wert unter „Meine Daten“ selbst ändern.

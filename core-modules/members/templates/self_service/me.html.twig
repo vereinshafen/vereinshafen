@@ -1,0 +1,7 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'self_service.title'|trans({}, 'members') }}{% endblock %}
+{% block content %}
+<twig:Core:Card>
+    <p>{{ 'self_service.intro'|trans({}, 'members') }}</p>
+</twig:Core:Card>
+{% endblock %}
