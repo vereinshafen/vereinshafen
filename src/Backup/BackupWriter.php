@@ -4,6 +4,7 @@ namespace Vereinshafen\Core\Backup;
 
 use DateTimeInterface;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\TransactionIsolationLevel;
 use Doctrine\DBAL\Types\BigIntType;
 use Doctrine\DBAL\Types\DateImmutableType;
 use Doctrine\DBAL\Types\DateType;
@@ -21,7 +22,7 @@ use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Step\StepsInterface;
 
 /**
- * Writes the archive in steps: "manifest", "table:<name>" per table, "files", "finish".
+ * Writes the archive in steps: "manifest", "database", "files", "finish".
  *
  * Into <archive>.part, which "finish" renames. A step's first call (no data) only returns the length the
  * archive has; every later call cuts the archive back to that length, so a repeated call writes the same again.
@@ -64,7 +65,7 @@ final class BackupWriter implements StepsInterface
     {
         return $this->names ??= [
             'manifest',
-            ...array_map(static fn(string $table): string => 'table:' . $table, array_keys($this->tables())),
+            'database',
             'files',
             'finish',
         ];
@@ -99,7 +100,7 @@ final class BackupWriter implements StepsInterface
         if ($step === 'files') {
             return $this->files($writer, $data);
         }
-        $this->table($writer, substr($step, 6));
+        $this->database($writer);
         $writer->endMember();
 
         return null;
@@ -127,6 +128,27 @@ final class BackupWriter implements StepsInterface
         ksort($tables);
 
         return $tables;
+    }
+
+    /** All tables from one snapshot: a transaction of level REPEATABLE READ. */
+    private function database(TarWriter $writer): void
+    {
+        $nested = $this->connection->isTransactionActive();
+        $level = $this->connection->getTransactionIsolation();
+        if (!$nested) {
+            $this->connection->setTransactionIsolation(TransactionIsolationLevel::REPEATABLE_READ);
+        }
+        $this->connection->beginTransaction();
+        try {
+            foreach (array_keys($this->tables()) as $table) {
+                $this->table($writer, $table);
+            }
+        } finally {
+            $this->connection->rollBack();
+            if (!$nested) {
+                $this->connection->setTransactionIsolation($level);
+            }
+        }
     }
 
     /** The rows as db/<table>.jsonl: values through the declared types, so both databases give the same text. */
@@ -178,7 +200,18 @@ final class BackupWriter implements StepsInterface
         $root = $this->kernel->dataDir();
         $next = is_string($data['next'] ?? null) ? $data['next'] : '';
         $offset = is_int($data['offset'] ?? null) ? $data['offset'] : 0;
+        $size = is_int($data['size'] ?? null) ? $data['size'] : 0;
         $written = 0;
+        if ($offset > 0 && (!is_file($root . '/' . $next) || filesize($root . '/' . $next) !== $size)) {
+            // The file was deleted or changed since its header was written: the entry is completed with zeros, so the archive stays readable.
+            $length = min($size - $offset, self::PART_BYTES);
+            $writer->addZeros($length, $size, $offset + $length >= $size);
+            if ($offset + $length < $size) {
+                return ['length' => $writer->endMember(), 'next' => $next, 'offset' => $offset + $length, 'size' => $size];
+            }
+            $next .= "\0";
+            $offset = 0;
+        }
         $paths = $this->paths($root);
         foreach ($paths as $index => $path) {
             if (strcmp($path, $next) < 0) {
@@ -190,18 +223,18 @@ final class BackupWriter implements StepsInterface
 
                 continue;
             }
-            $size = (int) filesize($full);
-            $length = min($size - $offset, max(1, self::PART_BYTES - $written));
-            $writer->addFile($path, $full, $offset, $length);
+            $from = $path === $next ? $offset : 0;
+            $total = (int) filesize($full);
+            $length = min($total - $from, max(1, self::PART_BYTES - $written));
+            $writer->addFile($path, $full, $from, $length);
             $written += $length;
-            if ($offset + $length < $size) {
-                return ['length' => $writer->endMember(), 'next' => $path, 'offset' => $offset + $length];
+            if ($from + $length < $total) {
+                return ['length' => $writer->endMember(), 'next' => $path, 'offset' => $from + $length, 'size' => $total];
             }
-            $offset = 0;
             if ($written >= self::PART_BYTES) {
                 $rest = $paths[$index + 1] ?? null;
 
-                return $rest === null ? $this->ended($writer) : ['length' => $writer->endMember(), 'next' => $rest, 'offset' => 0];
+                return $rest === null ? $this->ended($writer) : ['length' => $writer->endMember(), 'next' => $rest, 'offset' => 0, 'size' => 0];
             }
         }
 

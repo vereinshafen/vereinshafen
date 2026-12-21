@@ -10,8 +10,10 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\DoctrineDbalStore;
+use Symfony\Component\Lock\Store\FlockStore;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Step\StepRun;
 use Vereinshafen\Core\Step\StepStatus;
@@ -42,6 +44,25 @@ final class BackupCreateCommand extends Command
         $option = $input->getOption('output');
         $archive = is_string($option) && $option !== '' ? $option : $this->folder->newArchive();
 
+        // One command at a time, until this process ends; the lock is released by the system when it dies.
+        $locks = $this->kernel->dataDir() . '/locks';
+        (new Filesystem())->mkdir($locks);
+        $lock = (new LockFactory(new FlockStore($locks)))->createLock('vereinshafen-backup-command');
+        if (!$lock->acquire()) {
+            $io->error('Another backup command is running.');
+
+            return Command::FAILURE;
+        }
+
+        try {
+            return $this->makeBackup($io, $archive);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function makeBackup(SymfonyStyle $io, string $archive): int
+    {
         // A command always makes a new backup: the state of an earlier run is not continued.
         $runDir = $this->kernel->dataDir() . '/run';
         @unlink($runDir . '/backup-command.json');

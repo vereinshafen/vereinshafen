@@ -60,6 +60,17 @@ final class TarWriter
         }
     }
 
+    /** Writes $length zero bytes of a file whose header said $size bytes; the padding with the part that reaches the end. */
+    public function addZeros(int $length, int $size, bool $last): void
+    {
+        for ($rest = $length; $rest > 0; $rest -= self::CHUNK) {
+            $this->write(str_repeat("\0", min(self::CHUNK, $rest)));
+        }
+        if ($last) {
+            $this->pad($size);
+        }
+    }
+
     public function addString(string $name, string $content): void
     {
         $this->writeHeader($name, '0', strlen($content));
