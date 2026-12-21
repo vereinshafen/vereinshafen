@@ -2,10 +2,13 @@
 
 namespace Vereinshafen\Core\Module;
 
+use Composer\Semver\Semver;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
+use UnexpectedValueException;
 use Vereinshafen\Core\Kernel;
+use Vereinshafen\Core\Version;
 use ZipArchive;
 
 /**
@@ -50,16 +53,14 @@ final class ModuleUpload
             $zip->close();
 
             $root = $this->moduleRoot($staging);
+            $this->checkComposer($root);
             try {
                 $package = InstalledModule::fromFolder($root);
-                $misfit = $package->misfit();
                 $description = $this->process->describe($package);
-            } catch (ModuleFolderException|ModuleCheckFailedException $e) {
-                throw new ModuleUploadRefusedException('module.upload.refused.composer', ['%reason%' => $e->getMessage()]);
+            } catch (ModuleFolderException|ModuleCheckFailedException) {
+                throw new ModuleUploadRefusedException('module.upload.refused.manifest');
             }
-            if ($misfit !== null) {
-                throw new ModuleUploadRefusedException('module.upload.refused.misfit', ['%reason%' => $misfit]);
-            }
+            $this->checkFit($package);
 
             return $this->putInPlace($root, $package, $description, $filesystem, $run);
         } finally {
@@ -158,7 +159,59 @@ final class ModuleUpload
             return $staging . '/' . $items[0];
         }
 
-        throw new ModuleUploadRefusedException('module.upload.refused.composer', ['%reason%' => 'There is no composer.json.']);
+        throw new ModuleUploadRefusedException('module.upload.refused.no_composer');
+    }
+
+    /** The reasons InstalledModule::fromFolder() would refuse for, each with a text of its own. */
+    private function checkComposer(string $root): void
+    {
+        $json = @file_get_contents($root . '/composer.json');
+        if ($json === false) {
+            throw new ModuleUploadRefusedException('module.upload.refused.no_composer');
+        }
+        $composer = json_decode($json, true);
+        if (!is_array($composer)) {
+            throw new ModuleUploadRefusedException('module.upload.refused.invalid_json');
+        }
+        if (!is_string($composer['name'] ?? null) || $composer['name'] === '') {
+            throw new ModuleUploadRefusedException('module.upload.refused.no_name');
+        }
+        if (($composer['type'] ?? null) !== 'vereinshafen-module') {
+            throw new ModuleUploadRefusedException('module.upload.refused.wrong_type');
+        }
+        $extra = $composer['extra'] ?? null;
+        $vereinshafen = is_array($extra) ? ($extra['vereinshafen'] ?? null) : null;
+        $manifest = is_array($vereinshafen) ? ($vereinshafen['module'] ?? null) : null;
+        if (!is_string($manifest) || $manifest === '') {
+            throw new ModuleUploadRefusedException('module.upload.refused.no_manifest');
+        }
+    }
+
+    private function checkFit(InstalledModule $package): void
+    {
+        if ($package->misfit() === null) {
+            return;
+        }
+        $range = $package->requiresCore;
+        if ($range === null) {
+            throw new ModuleUploadRefusedException('module.upload.refused.misfit_unstated');
+        }
+        if (!is_string($range) || trim($range) === '' || !$this->validRange($range)) {
+            throw new ModuleUploadRefusedException('module.upload.refused.misfit_invalid');
+        }
+
+        throw new ModuleUploadRefusedException('module.upload.refused.misfit', ['%range%' => $range, '%version%' => Version::CURRENT]);
+    }
+
+    private function validRange(string $range): bool
+    {
+        try {
+            Semver::satisfies(Version::CURRENT, $range);
+
+            return true;
+        } catch (UnexpectedValueException) {
+            return false;
+        }
     }
 
     private function putInPlace(string $root, InstalledModule $package, ModuleDescription $description, Filesystem $filesystem, string $run): ModuleUploadResult
@@ -196,7 +249,10 @@ final class ModuleUpload
             }
             $refusal = ModuleId::refusal($id, $taken);
             if ($refusal !== null) {
-                throw new ModuleUploadRefusedException(in_array($id, $taken, true) ? 'module.upload.refused.id_taken' : 'module.upload.refused.id', ['%id%' => $id, '%reason%' => $refusal]);
+                $valid = preg_match('/^[a-z][a-z0-9_]*$/', $id) === 1 && !str_contains($id, '__') && !str_ends_with($id, '_');
+                $reason = !$valid ? 'id_invalid' : (in_array($id, $taken, true) ? 'id_taken' : 'id_reserved');
+
+                throw new ModuleUploadRefusedException('module.upload.refused.' . $reason, ['%id%' => $id]);
             }
 
             $same = [];
