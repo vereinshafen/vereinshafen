@@ -159,7 +159,12 @@ final class UpdateRun implements StepsInterface
     /** Advances by one step; a finished run is closed and answered with a redirect to $path, otherwise the answer is null. */
     public function handle(string $path): ?PlainResponse
     {
-        $progress = $this->advance();
+        return $this->finish($this->advance(), $path);
+    }
+
+    /** A finished run is closed and answered with a redirect to $path, otherwise the answer is null. */
+    public function finish(StepProgress $progress, string $path): ?PlainResponse
+    {
         if ($progress->status !== StepStatus::Done) {
             return null;
         }
