@@ -1,0 +1,55 @@
+name: Publish documentation
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+      - name: Build the documentation for /docs/
+        working-directory: docs
+        run: |
+          npm ci
+          npm run build -- --base /docs/
+      - name: Check out the Pages repository
+        uses: actions/checkout@v7
+        with:
+          repository: vereinshafen/vereinshafen.github.io
+          ref: main
+          path: pages
+          ssh-key: ${{ secrets.PAGES_DEPLOY_KEY }}
+      - name: Replace docs/ in the Pages repository
+        run: |
+          rm -rf pages/docs
+          cp -r docs/.vitepress/dist pages/docs
+      - name: Commit and push
+        working-directory: pages
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          if git diff --cached --quiet; then
+            echo "The documentation did not change."
+          else
+            git commit -m "Publish the documentation of ${TAG}"
+            git push origin HEAD:main
+          fi
