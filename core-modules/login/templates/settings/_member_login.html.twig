@@ -1,0 +1,10 @@
+<form method="post" action="{{ path('core_settings') }}">
+    <input type="hidden" name="form" value="{{ form }}">
+    <input type="hidden" name="_token" value="{{ csrf_token(form) }}">
+    <label class="form-check form-switch" for="member_login">
+        <input class="form-check-input" type="checkbox" id="member_login" name="member_login" value="1"{{ enabled ? ' checked' }}>
+        <span class="form-check-label">{{ 'settings.member_login'|trans({}, 'login') }}</span>
+    </label>
+    <p class="text-secondary">{{ 'settings.member_login_help'|trans({}, 'login') }}</p>
+    <button type="submit" class="btn btn-primary">{{ 'settings.save'|trans({}, 'login') }}</button>
+</form>

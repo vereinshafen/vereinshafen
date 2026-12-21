@@ -1,0 +1,4 @@
+<form method="post" action="{{ path('login_invite', {id: member.id}) }}" class="d-inline">
+    <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+    <twig:Core:Button type="submit" variant="secondary">{{ 'invitation.button'|trans({}, 'login') }}</twig:Core:Button>
+</form>

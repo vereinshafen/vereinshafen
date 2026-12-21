@@ -1,0 +1,72 @@
+<?php
+
+namespace Vereinshafen\Login;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Clock\ClockInterface;
+
+/** Invitation and reset tokens: random, stored as a hash, used once. */
+final readonly class LoginTokens
+{
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private ClockInterface $clock,
+        private MemberPasswords $passwords,
+    ) {
+    }
+
+    /** Invalidates earlier unused tokens of the same purpose and member; returns the plain token. */
+    public function issue(int $memberId, TokenPurpose $purpose): string
+    {
+        $now = $this->now();
+        foreach ($this->entityManager->getRepository(Token::class)->findBy(['memberId' => $memberId, 'purpose' => $purpose->value, 'usedAt' => null]) as $earlier) {
+            $earlier->markUsed($now);
+        }
+        $plain = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        $this->entityManager->persist(new Token($memberId, $purpose->value, self::hash($plain), $now->modify($purpose->lifetime())));
+        $this->entityManager->flush();
+
+        return $plain;
+    }
+
+    /** The member of a valid, unused, unexpired token; null otherwise. */
+    public function memberOf(string $token, TokenPurpose $purpose): ?int
+    {
+        return $this->find($token, $purpose)?->getMemberId();
+    }
+
+    /** Sets the password and marks the token used; false when the token is no longer valid. */
+    public function redeem(string $token, TokenPurpose $purpose, string $plainPassword): bool
+    {
+        $found = $this->find($token, $purpose);
+        if ($found === null) {
+            return false;
+        }
+        $found->markUsed($this->now());
+        $this->passwords->set($found->getMemberId(), $plainPassword);
+
+        return true;
+    }
+
+    private function find(string $token, TokenPurpose $purpose): ?Token
+    {
+        $found = $this->entityManager->getRepository(Token::class)->findOneBy(['tokenHash' => self::hash($token), 'purpose' => $purpose->value]);
+        if ($found === null || $found->getUsedAt() !== null || $found->getExpiresAt() <= $this->now()) {
+            return null;
+        }
+
+        return $found;
+    }
+
+    private function now(): DateTimeImmutable
+    {
+        return DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new DateTimeZone('UTC'));
+    }
+
+    private static function hash(string $token): string
+    {
+        return hash('sha256', $token);
+    }
+}

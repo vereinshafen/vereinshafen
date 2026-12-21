@@ -12,6 +12,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\File\FileDownload;
 use Vereinshafen\Core\File\FileUnavailableException;
 use Vereinshafen\Core\File\StoredFile;
+use Vereinshafen\Core\Security\PrincipalNames;
 
 #[IsGranted(MassMailModule::SEND)]
 final class MailingController extends AbstractController
@@ -22,6 +23,7 @@ final class MailingController extends AbstractController
         private readonly MailingAttachments $attachments,
         private readonly FileDownload $downloads,
         private readonly TranslatorInterface $translator,
+        private readonly PrincipalNames $names,
     ) {
     }
 
@@ -47,7 +49,7 @@ final class MailingController extends AbstractController
             $recipients[] = ['name' => $recipient->getName(), 'email' => $recipient->getEmail(), 'state' => $state];
         }
 
-        return $this->render('@MassMail/show.html.twig', ['mailing' => $mailing, 'counts' => $counts, 'recipients' => $recipients, 'attachments' => $this->attachments->of($id)]);
+        return $this->render('@MassMail/show.html.twig', ['mailing' => $mailing, 'counts' => $counts, 'recipients' => $recipients, 'attachments' => $this->attachments->of($id), 'createdBy' => $this->names->of($mailing->getCreatedBy())]);
     }
 
     #[Route('/{id}/attachments/{file}', name: 'mass_mail_attachment', requirements: ['id' => '\d+', 'file' => '\d+'], methods: ['GET'])]

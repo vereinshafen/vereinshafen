@@ -24,6 +24,14 @@ final class MemberDirectory
         return $this->view($member, $this->fields->ordered());
     }
 
+    /** The member with this address, compared trimmed and without case; also one who has left. */
+    public function byEmail(string $email): ?MemberView
+    {
+        $member = $this->members->findByEmail($email);
+
+        return $member === null ? null : $this->view($member, $this->fields->ordered());
+    }
+
     /** @return list<MemberView> by last name, first name, id */
     public function find(MemberFilter $filter): array
     {

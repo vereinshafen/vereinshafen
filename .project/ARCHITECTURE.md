@@ -290,14 +290,17 @@ where no command line exists.
   - `PrincipalInterface`: `key(): string` (`admin`, `member:<id>`),
     `displayName(): string`, `isAdministrator(): bool`. Further account
     kinds come from services implementing `AccountProviderInterface`
-    (`loadByLogin(string): ?PrincipalInterface`, `loadByKey(string): ?PrincipalInterface`);
+    (`loadByLogin(string)` and `loadByKey(string)`, each returning a principal that is also a Symfony user with a password, or null);
     the core ships the administrator provider, the core module `login`
     the one for members. Security has one user provider,
     `PrincipalUserProvider`: at login it asks the account providers by
     priority, the administrator's first, so a login name that is the
     administrator's user name or e-mail address always leads to the
     administrator (IAM-07); on every request it loads the principal
-    again with `loadByKey`, and null ends the session (IAM-06). Every
+    again with `loadByKey`, and null ends the session (IAM-06). Account
+    providers are tagged `vereinshafen.account_provider`; a provider that
+    also implements Symfony's `PasswordUpgraderInterface` gets the hash
+    upgrades of its accounts. Every
     principal is a Symfony user whose identifier is `key()` and that
     carries its password hash; the login form checks the password
     through the configured hasher and refuses an account without one,
@@ -654,8 +657,9 @@ where no command line exists.
   - System settings page `/system/settings`, created in phase 16: the
     place for the switches of modules. A tagged service implementing
     `SettingsContributorInterface` (`key(): string`, `right(): string`,
-    `render(): string`, `handle(Request): bool`) adds a card with its own
-    form; a card shows and saves only for a principal that holds its
+    `render(): string`, `handle(Request): bool`, tag `vereinshafen.settings`)
+    adds a card with its own form; a POST is offered to each granted card
+    until one returns true; a card shows and saves only for a principal that holds its
     right, and the menu entry shows when at least one card does. The
     switches `login.member_login` and `members.self_service` are such
     cards with the right `core.modules.manage`. A module with a
@@ -664,7 +668,9 @@ where no command line exists.
     services implementing `SlotContributorInterface` (`slots():
     list<string>`, `render(string $slot, array $context): string`) add
     sections and actions there. A module documents its slot names and
-    their context. Fields are added to a form of another module with a
+    their context. The core frame offers `core.account_menu` (no
+    context), entries of the account menu for principals other than the
+    administrator. Fields are added to a form of another module with a
     Symfony form type extension; the owning module dispatches a
     documented event when the record is saved or deleted, and the
     extension stores its own data in its own table (MOD-06). The core's

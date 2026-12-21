@@ -9,7 +9,7 @@ falsche Variable nennt.
 |----------|-----------|
 | `DATABASE_URL` | Pflicht. `postgresql://...` oder `mysql://...` (MariaDB). Die Compose-Dateien setzen sie. |
 | `APP_SECRET` | Pflicht. Mindestens 16 Zeichen. Halte sie geheim und ändere sie später nicht: Das Passwort des Mail-Servers ist mit ihr verschlüsselt gespeichert und lässt sich nach einer Änderung nicht mehr lesen (siehe unten). |
-| `APP_URL` | Pflicht. Die Adresse der Installation, eine absolute `http://`- oder `https://`-URL, mit Port, wenn er nicht der Standardport ist. Compose verwendet standardmäßig `http://localhost:8080`. |
+| `APP_URL` | Pflicht. Die Adresse der Installation, auch in den Links der Mails an Mitglieder (Einladung, neues Passwort), eine absolute `http://`- oder `https://`-URL, mit Port, wenn er nicht der Standardport ist. Compose verwendet standardmäßig `http://localhost:8080`. |
 | `VEREINSHAFEN_DATA_DIR` | Optional. Wo die Installation ihre Daten ablegt; wird angelegt, falls es fehlt, und muss beschreibbar sein. Standard `var/data` (in Compose ein Volume). |
 | `TRUSTED_PROXIES` | Optional. Kommagetrennte IP-Adressen oder Netze von Reverse-Proxys vor der Anwendung, zum Beispiel `127.0.0.1,10.0.0.0/8`. Ohne Proxy leer lassen. |
 | `VEREINSHAFEN_SAFE_MODE` | Optional. Leer, `0` oder `1`; alles andere hält den Start mit einer Meldung an. Mit `1` startet die Anwendung nur mit den Kernmodulen (ohne kopierte Module), und `modules.json` bleibt unverändert, sodass sich ein Modul ausschalten lässt, das den Start abstürzen lässt (siehe [Module](./modules#abgesicherter-modus)). Compose reicht den Wert aus `.env` weiter. |
@@ -23,6 +23,13 @@ wie viele Minuten zu warten sind. Die Grenze gilt je Client-Adresse und
 Benutzername; hinter einem Reverse-Proxy musst du `TRUSTED_PROXIES` setzen,
 sonst teilen sich alle Benutzer die Adresse des Proxys. Ein Neuerstellen des
 Containers setzt die Zähler zurück.
+
+Dieselbe Sperre gilt für Mitglieder, die sich mit ihrer E-Mail-Adresse
+anmelden. Ob Mitglieder sich überhaupt anmelden dürfen, schaltet die
+Administration unter „System > Einstellungen“ mit „Mitglieder-Anmeldung“ ein
+(siehe das Benutzerhandbuch). Die Mails mit Einladung und
+Passwort-Link brauchen einen eingerichteten Mail-Server (siehe
+„Mail-Einstellungen“).
 
 ## Mail-Einstellungen
 

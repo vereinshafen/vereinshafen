@@ -96,10 +96,16 @@ Bisher gibt es:
 - **Anmeldung und Einrichtung** (`Security\`, `Setup\`): eine
   Administration, die auf der Einrichtungsseite angelegt wird, solange es
   keine gibt; jede Route verlangt eine Anmeldung, außer sie ist öffentlich
-  (siehe „Öffentliche Routen“).
+  (siehe „Öffentliche Routen“). Wer sich anmelden darf, entscheiden
+  `Security\AccountProviderInterface`-Dienste (siehe „Anmeldekonten“); die
+  Firewall `main` hat nur den `Security\PrincipalUserProvider`, der sie der
+  Reihe nach fragt.
 - **Bereiche und Rollen** (`Area\`, `Role\`): Seiten für die Administration
   im Seitenmenü unter „System“, Einträge „Bereiche“ und „Rollen“ (siehe
-  „Rechte und Zugriffsprüfungen“).
+  „Rechte und Zugriffsprüfungen“). `Role\RoleGranting` vergibt und entzieht
+  Rollen an einen Principal-Schlüssel (`grant`, `revoke`, `grantsOf`,
+  `forget`) und nennt mit `grantable()`, welche Rollen ein Akteur vergeben
+  darf: die Administration alle, andere keine.
 - **Zugriff** (`Access\`) und **Listen** (`Listing\`): die beiden
   Erweiterungspunkte weiter unten; dazu **Tabellen** (`Spreadsheet\`),
   **Beträge** (`Money\`) und **Kalendertage** (`Calendar\`), siehe die
@@ -429,6 +435,27 @@ Um Daten zu filtern, injizierst du `Access\AccessControl`:
 `ids()`, `contains($areaId)`), mit der du eine Abfrage einschränkst, und
 `rolesOf($principal)` listet die Rollen eines Principals. Ein Principal ist
 ein `Security\PrincipalInterface`.
+
+### Anmeldekonten
+
+Ein Principal ist, wer sich anmelden kann: `Security\PrincipalInterface` mit
+`key()`, `displayName()` und `isAdministrator()`, dazu Symfonys `UserInterface`
+und `PasswordAuthenticatedUserInterface`; `getUserIdentifier()` gibt `key()`
+zurück, `getPassword()` null, solange kein Passwort gesetzt ist. Der Schlüssel
+der Administration ist `admin`, der eines Mitglieds `member:<id>`. Rollen
+werden an diesen Schlüssel vergeben.
+
+Ein Dienst, der `Security\AccountProviderInterface` implementiert, bringt
+eine Art Konten mit (automatisch getaggt als `vereinshafen.account_provider`).
+`loadByLogin($login)` findet ein Konto zum eingegebenen Anmeldenamen (getrimmt,
+ohne Beachtung der Groß- und Kleinschreibung) oder gibt null zurück;
+`loadByKey($key)` lädt das Konto zu einem Schlüssel und gibt null zurück,
+wenn es nicht mehr anmelden darf, was eine laufende Sitzung bei der nächsten
+Anfrage beendet. Die Anbieter werden nach der Priorität des Tags gefragt; der
+der Administration hat die höchste (`#[AsTaggedItem(priority: 100)]`), sodass
+ihre Adresse nie zu einem Mitglied führt. Das Mitgliederkonto des Moduls
+`login` (`MemberAccountProvider`) ist das Beispiel. `Security\PrincipalNames::of($key)`
+liefert den Anzeigenamen zu einem Schlüssel.
 
 ### Listen
 

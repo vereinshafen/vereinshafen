@@ -23,20 +23,20 @@ final class MailingServiceTest extends MassMailTestCase
     #[Test]
     public function MASS_02_EachRecipientOnce(): void
     {
-        self::storeAddressee('Anna', 'Ankerberg', 'familie@example.org', 'Anni');
-        self::storeAddressee('Bert', 'Ankerberg', 'familie@example.org');
+        self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org', 'Anni');
+        self::storeAddressee('Bert', 'Ankerberg', 'bert@example.org');
         self::storeAddressee('Cora', 'Carstens');
         $id = self::saveDraft();
 
         self::assertSame(SendResult::Sent, self::service(MailingService::class)->send($id));
 
         self::assertSame(MailingState::Sending, self::stored(Mailing::class, ['id' => $id])->getState());
-        foreach (['Anna Ankerberg' => 'Moin Anni', 'Bert Ankerberg' => 'Moin Bert'] as $name => $subject) {
+        foreach ([['Anna Ankerberg', 'anna@example.org', 'Moin Anni'], ['Bert Ankerberg', 'bert@example.org', 'Moin Bert']] as [$name, $address, $subject]) {
             $recipient = self::stored(Recipient::class, ['name' => $name]);
-            self::assertSame('familie@example.org', $recipient->getEmail());
+            self::assertSame($address, $recipient->getEmail());
             self::assertSame(RecipientState::Queued, $recipient->getState());
             $mail = self::stored(MailMessage::class, ['id' => $recipient->getMailMessageId()]);
-            self::assertStringContainsString('familie@example.org', $mail->getRecipient());
+            self::assertStringContainsString($address, $mail->getRecipient());
             self::assertSame($subject, $mail->getSubject());
             self::assertSame('Hallo ' . $name, $mail->getBody());
             self::assertSame('mass_mail:' . $recipient->getId(), $mail->getReference());

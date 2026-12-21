@@ -61,23 +61,20 @@ final class MemberRepository
         return false;
     }
 
-    /** @return list<string> "first last" of the other members with this address, without case; the query narrows, PHP decides */
-    public function othersWithAddress(Member $member): array
+    public function idOfEmailKey(string $key): ?int
     {
-        $email = mb_strtolower(trim((string) $member->getEmail()));
-        if ($email === '') {
-            return [];
-        }
-        /** @var list<Member> $others */
-        $others = $this->entityManager->createQuery('SELECT m FROM ' . Member::class . ' m WHERE m.id <> :id AND LOWER(m.email) = :email ORDER BY m.id')
-            ->setParameter('id', $member->getId())
-            ->setParameter('email', $email)
-            ->getResult();
+        $id = $this->entityManager->createQuery('SELECT m.id FROM ' . Member::class . ' m WHERE m.emailKey = :key')
+            ->setParameter('key', $key)
+            ->getOneOrNullResult();
 
-        return array_values(array_map(
-            static fn(Member $other): string => $other->getFirstName() . ' ' . $other->getLastName(),
-            array_filter($others, static fn(Member $other): bool => mb_strtolower(trim((string) $other->getEmail())) === $email),
-        ));
+        return $id === null ? null : (int) $id['id'];
+    }
+
+    public function findByEmail(string $email): ?Member
+    {
+        $key = Member::keyOfEmail($email);
+
+        return $key === null ? null : $this->entityManager->getRepository(Member::class)->findOneBy(['emailKey' => $key]);
     }
 
     /**

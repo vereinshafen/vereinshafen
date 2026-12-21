@@ -1,0 +1,246 @@
+<?php
+
+namespace Vereinshafen\Core\Tests\Support;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\DBAL\Types\Types;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
+use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Vereinshafen\Core\Role\Role;
+use Vereinshafen\Core\Role\RoleGrant;
+use Vereinshafen\Core\Role\RoleGranting;
+use Vereinshafen\Core\Security\Admin;
+use Vereinshafen\Members\Member\Member;
+use Vereinshafen\Members\Member\MemberInput;
+use Vereinshafen\Members\Member\MemberService;
+
+/**
+ * Base of the tests of the module "login": members and login run, the
+ * administrator is logged in with $this->client, and the limit of failed
+ * logins starts empty.
+ *
+ * A member of these tests joined in 2019, holds the role LOGIN_ROLE with the
+ * right "Darf sich anmelden" and has the password MEMBER_PASSWORD unless the
+ * test says otherwise. The switch "Mitglieder-Anmeldung" is off until the test
+ * turns it on with switchMemberLogin().
+ */
+abstract class LoginTestCase extends MembersTestCase
+{
+    public const string LOGIN_RIGHT = 'login.login';
+    public const string LOGIN_ROLE = 'Mitglied';
+    public const string MEMBER_PASSWORD = 'mein-Passwort-an-Bord';
+    public const string SWITCH_LABEL = 'Mitglieder-Anmeldung';
+
+    private ?Role $loginRole = null;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->loginRole = null;
+
+        // Failed logins of earlier tests would count against the same addresses.
+        $container = self::getContainer();
+        if ($container->has('cache.rate_limiter')) {
+            $limits = $container->get('cache.rate_limiter');
+            self::assertInstanceOf(CacheItemPoolInterface::class, $limits);
+            $limits->clear();
+        }
+    }
+
+    protected static function modules(): array
+    {
+        return ['members', 'login'];
+    }
+
+    /** The role with the right "Darf sich anmelden", created on first use. */
+    protected function loginRole(): Role
+    {
+        $this->loginRole ??= AccessFixture::role(self::getContainer(), self::LOGIN_ROLE, [self::LOGIN_RIGHT]);
+
+        // A request resets the entity manager, which detaches a role kept from before it.
+        return self::stored(Role::class, ['id' => $this->loginRole->getId()]);
+    }
+
+    /**
+     * Stores a member who joined in 2019 and, unless $withRole is false, holds the login role everywhere.
+     *
+     * @param string|null $password null: the member has no password
+     * @param string|null $leftOn   the leaving date as for period(), e.g. "-1 day"
+     */
+    protected function storeLoginMember(
+        string $firstName,
+        string $lastName,
+        ?string $email,
+        ?string $password = self::MEMBER_PASSWORD,
+        ?string $leftOn = null,
+        bool $withRole = true,
+    ): Member {
+        $input = self::input($firstName, $lastName);
+        $input->email = $email;
+        $input->periods = [self::period('2019-03-01', $leftOn)];
+        $member = self::storeMember($input);
+        if ($withRole) {
+            $this->grantLoginRole($member);
+        }
+        if ($password !== null) {
+            self::setPassword($member, $password);
+        }
+
+        return $member;
+    }
+
+    protected function grantLoginRole(Member $member): RoleGrant
+    {
+        return AccessFixture::grant(self::getContainer(), $this->loginRole(), self::key($member), null);
+    }
+
+    /** Revokes every grant of the login role from the member, as the administrator. */
+    protected function revokeLoginRole(Member $member): void
+    {
+        $granting = self::service(RoleGranting::class);
+        $revoked = 0;
+        foreach ($granting->grantsOf(self::key($member)) as $grant) {
+            if ($grant->getRole()->getName() === self::LOGIN_ROLE) {
+                $granting->revoke(self::admin(), (int) $grant->getId());
+                ++$revoked;
+            }
+        }
+        self::assertGreaterThan(0, $revoked, 'The member does not hold the login role.');
+    }
+
+    /** The password of the member's account, stored as the login module stores it; the account is created when missing. */
+    protected static function setPassword(Member $member, string $password): void
+    {
+        $hasher = self::service(PasswordHasherFactoryInterface::class)->getPasswordHasher(PasswordAuthenticatedUserInterface::class);
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $connection = self::connection();
+        $values = ['password_hash' => $hasher->hash($password), 'password_set_at' => $now];
+        $types = ['password_set_at' => Types::DATETIME_IMMUTABLE, 'created_at' => Types::DATETIME_IMMUTABLE];
+        if ($connection->fetchOne('SELECT COUNT(*) FROM login__account WHERE member_id = ?', [$member->getId()]) > 0) {
+            $connection->update('login__account', $values, ['member_id' => $member->getId()], $types);
+        } else {
+            $connection->insert('login__account', $values + ['member_id' => $member->getId(), 'created_at' => $now], $types);
+        }
+    }
+
+    /**
+     * Changes the member through the members module, as the member form does.
+     *
+     * @param callable(MemberInput): void $change
+     */
+    protected static function changeMember(Member $member, callable $change): void
+    {
+        $stored = self::stored(Member::class, ['id' => $member->getId()]);
+        $input = MemberInput::of($stored);
+        $change($input);
+        self::service(MemberService::class)->update($stored, $input);
+    }
+
+    /** Turns the switch "Mitglieder-Anmeldung" on or off in its card on /system/settings, as the administrator; the client stays logged in as the administrator. */
+    protected function switchMemberLogin(bool $on): void
+    {
+        $this->logInAdmin();
+        $page = $this->client->request('GET', '/system/settings');
+        self::assertResponseStatusCodeSame(200);
+
+        $labels = $page->filter('label')->reduce(static fn(Crawler $label): bool => str_contains($label->text(), self::SWITCH_LABEL));
+        self::assertCount(1, $labels, 'The settings page has no field "' . self::SWITCH_LABEL . '".');
+        $checkbox = $page->filter('#' . $labels->attr('for'));
+        self::assertCount(1, $checkbox, 'The label "' . self::SWITCH_LABEL . '" belongs to no field.');
+        $formNode = $checkbox->closest('form');
+        self::assertNotNull($formNode, 'The switch stands in no form.');
+
+        $form = $formNode->form();
+        $field = $form->get((string) $checkbox->attr('name'));
+        self::assertInstanceOf(ChoiceFormField::class, $field);
+        $on ? $field->tick() : $field->untick();
+        $this->client->submit($form);
+        self::assertLessThan(400, $this->client->getResponse()->getStatusCode(), 'The switch was not saved.');
+        LoginForm::followRedirects($this->client);
+    }
+
+    /** Ends the client's session and logs it in as the administrator. */
+    protected function logInAdmin(): void
+    {
+        $this->client->restart();
+        $this->client->loginUser(self::admin(), AdminFixture::FIREWALL);
+    }
+
+    /** Ends the client's session and logs in through the login form; returns the page the form leads to. */
+    protected function logIn(string $login, string $password = self::MEMBER_PASSWORD): Crawler
+    {
+        $this->client->restart();
+
+        return LoginForm::submit($this->client, $login, $password);
+    }
+
+    /** The error the login page shows, empty when there is none. */
+    protected static function loginError(Crawler $page): string
+    {
+        $alerts = $page->filter('.alert-danger');
+
+        return $alerts->count() === 0 ? '' : trim($alerts->text());
+    }
+
+    /** The message of a refused login for an address nobody has, to compare others with. */
+    protected function unknownAccountError(): string
+    {
+        $error = self::loginError($this->logIn('niemand@example.org', 'irgendein-Passwort'));
+        self::assertNotSame('', $error, 'A refused login shows no error.');
+
+        return $error;
+    }
+
+    /**
+     * The path of the link in the newest queued mail to the address.
+     *
+     * @param string $prefix the path the link starts with, e.g. "/login/invitation/"
+     */
+    protected static function mailedLink(string $address, string $prefix): string
+    {
+        $bodies = self::connection()->fetchFirstColumn(
+            'SELECT body FROM core__mail_message WHERE recipient LIKE ? ORDER BY id DESC',
+            ['%' . $address . '%'],
+        );
+        self::assertNotSame([], $bodies, sprintf('No mail to %s is queued.', $address));
+        $pattern = '#' . preg_quote($prefix, '#') . '[A-Za-z0-9_\-]+#';
+        self::assertSame(1, preg_match($pattern, (string) $bodies[0], $match), 'The mail holds no link.');
+
+        return $match[0];
+    }
+
+    /** Ends the client's session, opens the link of an invitation or reset mail and submits the new password twice; returns the answer. */
+    protected function setPasswordWith(string $link, string $password): Crawler
+    {
+        $this->client->restart();
+        $fields = self::passwordFields($this->client->request('GET', $link));
+        self::assertCount(2, $fields, 'The page of the link does not ask for the new password twice.');
+        $formNode = $fields->first()->closest('form');
+        self::assertNotNull($formNode, 'The password fields stand in no form.');
+        $values = [];
+        foreach ($fields->extract(['name']) as $name) {
+            $values[$name] = $password;
+        }
+
+        return $this->client->submit($formNode->form(), $values);
+    }
+
+    protected static function passwordFields(Crawler $page): Crawler
+    {
+        return $page->filter('input[type="password"]');
+    }
+
+    protected static function key(Member $member): string
+    {
+        return 'member:' . $member->getId();
+    }
+
+    protected static function admin(): Admin
+    {
+        return self::stored(Admin::class, ['username' => AdminFixture::USERNAME]);
+    }
+}

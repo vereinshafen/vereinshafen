@@ -145,7 +145,10 @@ export async function downloadReceipt(page: Page, name: string): Promise<Receipt
 }
 
 async function save(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Speichern', exact: true }).click({ timeout: STEP_TIMEOUT });
+  await page
+    .locator('form:not([action$="/no-receipt"])')
+    .getByRole('button', { name: 'Speichern', exact: true })
+    .click({ timeout: STEP_TIMEOUT });
 }
 
 function partField(page: Page, index: number, field: 'area' | 'amount'): Locator {

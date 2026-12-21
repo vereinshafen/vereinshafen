@@ -1,0 +1,34 @@
+module.name: Anmeldung
+module.description: Anmeldekonten der Mitglieder.
+right.login: Darf sich anmelden
+settings:
+    member_login: Mitglieder-Anmeldung
+    member_login_help: Solange die Anmeldung ausgeschaltet ist, kann sich nur die Administratorin oder der Administrator anmelden.
+    save: Speichern
+roles:
+    title: Rollen
+    everywhere: überall
+    none: Dieses Mitglied hat keine Rolle.
+    revoke: Entziehen
+    role: Rolle
+    area: Bereich
+    grant: Vergeben
+    no_email: Ohne E-Mail-Adresse kann sich dieses Mitglied nicht anmelden.
+    switch_off: Die Mitglieder-Anmeldung ist ausgeschaltet.
+invitation:
+    button: Einladung senden
+    sent: Die Einladung ist unterwegs.
+    title: Passwort festlegen
+    submit: Passwort speichern
+    done: Dein Passwort ist gesetzt. Du kannst dich jetzt anmelden.
+    invalid: Dieser Link ist ungültig oder abgelaufen.
+    to_login: Zur Anmeldung
+reset:
+    title: Passwort vergessen
+    intro: Gib deine E-Mail-Adresse ein. Wenn du dich anmelden darfst, schicken wir dir einen Link für ein neues Passwort.
+    email: E-Mail-Adresse
+    submit: Link senden
+    sent: Wenn du dich anmelden darfst, ist ein Link zu dir unterwegs. Er gilt eine Stunde.
+mail:
+    invitation: Einladung zur Anmeldung
+    reset: Neues Passwort

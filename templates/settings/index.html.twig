@@ -1,0 +1,7 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'settings.title'|trans({}, 'core') }}{% endblock %}
+{% block content %}
+{% for card in cards %}
+<div class="card mb-3"><div class="card-body">{{ card|raw }}</div></div>
+{% endfor %}
+{% endblock %}

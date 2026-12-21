@@ -4,6 +4,7 @@ namespace Vereinshafen\Members\Member;
 
 use DateTimeImmutable;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -35,7 +36,11 @@ final class MemberFormController extends AbstractController
         $form = $this->form(new MemberInput(), [], null);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $member = $this->members->create($this->input($form), $this->custom($form));
+            try {
+                $member = $this->members->create($this->input($form), $this->custom($form));
+            } catch (MemberEmailTakenException) {
+                return $this->refuseEmail($form, null);
+            }
 
             return $this->saved($member);
         }
@@ -54,7 +59,11 @@ final class MemberFormController extends AbstractController
         $form = $this->form(MemberInput::of($member), $values, $member->getId());
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->members->update($member, $this->input($form), $this->custom($form));
+            try {
+                $this->members->update($member, $this->input($form), $this->custom($form));
+            } catch (MemberEmailTakenException) {
+                return $this->refuseEmail($form, $member);
+            }
 
             return $this->saved($member);
         }
@@ -123,12 +132,16 @@ final class MemberFormController extends AbstractController
         if ($this->repository->hasNamesake($member)) {
             $this->addFlash('warning', $this->translator->trans('member.hint.same_name', ['%name%' => $member->getFirstName() . ' ' . $member->getLastName()], 'members'));
         }
-        $others = $this->repository->othersWithAddress($member);
-        if ($others !== []) {
-            $this->addFlash('warning', $this->translator->trans('member.hint.same_email', ['%names%' => implode(', ', $others)], 'members'));
-        }
 
         return $this->redirectToRoute('members_show', ['id' => $member->getId()], Response::HTTP_SEE_OTHER);
+    }
+
+    /** @param FormInterface<MemberInput> $form */
+    private function refuseEmail(FormInterface $form, ?Member $member): Response
+    {
+        $form->get('email')->addError(new FormError($this->translator->trans('member.error.email_taken', [], 'members')));
+
+        return $this->renderForm($form, $member);
     }
 
     /** @param FormInterface<MemberInput> $form */

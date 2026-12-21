@@ -13,6 +13,8 @@ Einrichtung geschlossen.
 
 Auf der Anmeldeseite gibst du Benutzername oder E-Mail-Adresse und das
 Passwort ein. Du landest auf der Übersicht mit dem Namen deines Vereins.
+Mitglieder melden sich mit der E-Mail-Adresse an, die in ihrem Datensatz
+steht (siehe [Anmeldung der Mitglieder](#anmeldung-der-mitglieder)).
 
 Nach fünf fehlgeschlagenen Versuchen innerhalb von 15 Minuten sperrt
 Vereinshafen die Anmeldung zeitweise. Die Seite meldet „Zu viele
@@ -55,6 +57,8 @@ hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht nichts an.“
 
 Öffne das Kontomenü und wähle „Passwort ändern“. Gib das aktuelle Passwort
 und zweimal das neue ein (mindestens 12 Zeichen) und klicke auf „Speichern“.
+Das gilt für die Administration und für Mitglieder. Ein Mitglied bleibt in
+diesem Browser angemeldet; Sitzungen auf anderen Geräten enden.
 
 ## Bereiche
 
@@ -73,11 +77,64 @@ Unter „System“ findest du auch „Rollen“. Eine Rolle fasst Rechte zusamme
 Kästchen. Solange keine Module Rechte mitbringen, steht dort „Es sind noch
 keine Rechte vorhanden.“ Ein Klick auf den Namen einer Rolle in der Liste öffnet sie; dort änderst du Namen und Rechte und speicherst mit „Speichern“. Die Administration darf alles, auch ohne Rolle.
 
+Die Administration vergibt Rollen an Mitglieder (siehe
+[Anmeldung der Mitglieder](#anmeldung-der-mitglieder)); das Recht „Rollen
+vergeben“ legt fest, wer das darf. Das Recht „Darf sich anmelden“ erlaubt
+einem Mitglied die Anmeldung.
+
 Welches Recht was erlaubt, steht beim Modul, das es mitbringt: die Rechte
 „Mitglieder ansehen“ und „Mitglieder bearbeiten“ unter [Mitglieder](#mitglieder),
 „Serienmails senden“ unter [Serienmail](#serienmail), „Finanzen ansehen“,
 „Buchungen erfassen“, „Konten und Kategorien einrichten“ und „Jahre
 abschließen“ unter [Finanzen](#finanzen).
+
+## Anmeldung der Mitglieder
+
+Die Administration kann Mitgliedern erlauben, sich anzumelden. Ein Mitglied
+sieht dann die Übersicht und das, wofür seine Rollen Rechte geben. Mit nur
+dem Recht „Darf sich anmelden“ sind das die Übersicht (mit „Moin“ und dem
+Namen des Mitglieds), „Passwort ändern“ und „Abmelden“; Mitgliederliste,
+Finanzen und Systemseiten sind gesperrt.
+
+So richtest du es ein:
+
+1. Lege unter „System > Rollen“ eine Rolle an, die „Darf sich anmelden“ hat,
+   und dazu die Rechte, die das Mitglied bekommen soll.
+2. Schalte unter „System > Einstellungen“ den Schalter „Mitglieder-Anmeldung“
+   ein und klicke auf „Speichern“. Solange er aus ist, kann sich nur die
+   Administration anmelden. Passwörter und Rollen bleiben beim Ausschalten
+   erhalten.
+3. Öffne das Mitglied. In der Karte „Rollen“ wählst du die Rolle (bei Rechten
+   für einen Bereich auch den Bereich, sonst „überall“) und klickst auf
+   „Vergeben“. „Entziehen“ nimmt eine Rolle zurück. Die Karte sagt, wenn
+   das Mitglied keine E-Mail-Adresse hat (dann kann es sich nicht anmelden)
+   oder die Mitglieder-Anmeldung ausgeschaltet ist. Nur die Administration
+   sieht die Karte und vergibt Rollen.
+4. Klicke auf „Einladung senden“. Das Mitglied bekommt eine Mail mit einem
+   Link, legt dort sein Passwort fest (mindestens 12 Zeichen) und meldet sich
+   danach mit seiner E-Mail-Adresse an. Der Link gilt 7 Tage und lässt sich
+   einmal verwenden; eine neue Einladung macht den älteren Link ungültig. Die
+   Schaltfläche steht nur bei Mitgliedern, die sich anmelden dürfen: Schalter
+   an, nicht ausgetreten, E-Mail-Adresse vorhanden, Recht über eine Rolle.
+
+**Passwort vergessen.** Bei eingeschalteter Mitglieder-Anmeldung steht auf der
+Anmeldeseite „Passwort vergessen?“. Das Mitglied gibt seine E-Mail-Adresse
+ein und bekommt, wenn es sich anmelden darf, einen Link für ein neues
+Passwort; er gilt eine Stunde und lässt sich einmal verwenden. Die Seite
+antwortet immer gleich, auch bei unbekannter Adresse, damit niemand erfährt,
+wer Mitglied ist. Pro Adresse geht höchstens alle 15 Minuten eine Mail
+hinaus. Für die E-Mail-Adresse der Administration gibt es keinen Link.
+
+**Ende der Anmeldung.** Mit dem Tag nach dem Austrittsdatum, oder sobald
+die Rolle mit „Darf sich anmelden“ entzogen wird, endet auch eine laufende
+Sitzung bei der nächsten Seite. Tritt das Mitglied wieder ein oder bekommt es
+die Rolle zurück, gilt das alte Passwort wieder. Wird ein Mitglied gelöscht,
+verschwinden auch sein Zugang und seine Rollen. Falsche Passwörter bremsen
+die Anmeldung eines Mitglieds wie die der Administration (siehe „Anmelden“).
+
+Die Texte der beiden Mails stehen unter „Mail-Vorlagen“ als „Einladung zur
+Anmeldung“ und „Neues Passwort“ und lassen sich anpassen; Platzhalter sind
+`{{name}}`, `{{link}}` und `{{valid_until}}`.
 
 ## Module
 
@@ -116,9 +173,9 @@ Status, Ränge und Felder brauchen das Recht „Mitglieder bearbeiten“.
 Pflicht (dazu Felder, die als Pflichtfeld gelten, siehe unten); Spitzname, E-Mail-Adresse, Anschrift, Land (vorbelegt mit
 Deutschland), Status, Rang, Eintritt und Austritt sind frei. Daten tippst du
 als TT.MM.JJJJ; unmögliche Daten, zweistellige Jahre und Jahre vor 1900
-nimmt das Feld nicht an. Zwei Mitglieder dürfen denselben Namen oder dieselbe
-E-Mail-Adresse haben; nach dem Speichern weist Vereinshafen darauf hin (siehe
-„Gleicher Name oder gleiche Adresse“). Ein Klick auf den Namen in
+nimmt das Feld nicht an. Zwei Mitglieder dürfen denselben Namen haben; nach dem Speichern weist
+Vereinshafen darauf hin. Dieselbe E-Mail-Adresse darf nur ein Mitglied haben
+(siehe „Gleicher Name oder gleiche Adresse“). Ein Klick auf den Namen in
 der Liste öffnet die Einzelseite mit allen Angaben; „Bearbeiten“ öffnet
 das Formular.
 
@@ -144,12 +201,16 @@ Ausgetretene bleiben in der Liste.
 
 ### Gleicher Name oder gleiche Adresse
 
-Hat ein anderes Mitglied denselben Vor- und Nachnamen oder dieselbe
-E-Mail-Adresse (Groß- und Kleinschreibung ist egal, Ausgetretene zählen mit),
-zeigt die Seite des Mitglieds nach dem Speichern eine gelbe Meldung, etwa „Ein
-anderes Mitglied heißt auch Anna Beispiel.“ oder „Dieselbe E-Mail-Adresse hat
-auch: …“ mit den Namen der anderen. Die Meldung erscheint bei jedem Speichern,
-solange die Übereinstimmung besteht; gespeichert wird immer.
+Hat ein anderes Mitglied denselben Vor- und Nachnamen, zeigt die Seite des
+Mitglieds nach dem Speichern eine gelbe Meldung: „Ein anderes Mitglied heißt
+auch Anna Beispiel.“ Die Meldung erscheint bei jedem Speichern, solange die
+Übereinstimmung besteht; gespeichert wird immer.
+
+Eine E-Mail-Adresse darf nur ein Mitglied haben, weil sich Mitglieder mit ihr
+anmelden. Groß- und Kleinschreibung ist egal, Ausgetretene zählen mit. Hat sie
+schon ein anderes Mitglied, speichert Vereinshafen nichts und schreibt am Feld
+„Diese E-Mail-Adresse hat schon ein anderes Mitglied.“ Mehrere Mitglieder ohne
+Adresse sind in Ordnung.
 
 „Mitglied löschen“ im Formular fragt nach und entfernt das Mitglied mit
 allen Angaben und eigenen Feldern endgültig; es gibt keinen Papierkorb. Willst
@@ -335,8 +396,7 @@ Empfänger:
 Die Vorschau zeigt sofort die Zahl der Empfänger und die ersten fünf; „Alle
 anzeigen“ listet jeden. Darunter stehen die Mitglieder der Auswahl ohne
 E-Mail-Adresse; sie bekommen nichts. Ohne Empfänger lässt sich nichts senden.
-Haben zwei Mitglieder dieselbe Adresse, bekommt jedes seine eigene, persönlich
-angesprochene Mail. Wer beim Senden dazugehört, wird erst dann bestimmt; eine
+Wer beim Senden dazugehört, wird erst dann bestimmt; eine
 Änderung nach der Vorschau zählt also.
 
 Die Mail ist Text und kommt vom Absender aus den Mail-Einstellungen.

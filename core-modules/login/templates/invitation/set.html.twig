@@ -1,0 +1,16 @@
+{% extends 'layout_card.html.twig' %}
+{% block title %}{{ 'invitation.title'|trans({}, 'login') }}{% endblock %}
+{% block content %}
+<h1 class="h2 text-center mb-4">{{ 'invitation.title'|trans({}, 'login') }}</h1>
+{% if form is null %}
+<twig:Core:Alert type="danger">{{ 'invitation.invalid'|trans({}, 'login') }}</twig:Core:Alert>
+<div class="form-footer"><twig:Core:Button href="{{ path('core_login') }}" class="w-100">{{ 'invitation.to_login'|trans({}, 'login') }}</twig:Core:Button></div>
+{% else %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:FormRow :field="form.password.first" :help="'setup.password_help'|trans({}, 'core')" />
+    <twig:Core:FormRow :field="form.password.second" />
+    {{ form_rest(form) }}
+    <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'invitation.submit'|trans({}, 'login') }}</twig:Core:Button></div>
+{{ form_end(form, {render_rest: false}) }}
+{% endif %}
+{% endblock %}

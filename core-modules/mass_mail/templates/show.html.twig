@@ -14,7 +14,7 @@
         </div>
     {% endif %}
     <twig:Core:Card title="{{ 'mailing.text'|trans({}, 'mass_mail') }}">
-        <p class="text-secondary">{{ 'mailing.sent_by'|trans({'%user%': mailing.createdBy}, 'mass_mail') }}, <twig:Core:Date :value="mailing.createdAt" /></p>
+        <p class="text-secondary">{{ 'mailing.sent_by'|trans({'%user%': createdBy}, 'mass_mail') }}, <twig:Core:Date :value="mailing.createdAt" /></p>
         <div style="white-space: pre-wrap">{{ mailing.body }}</div>
     </twig:Core:Card>
     {% if attachments %}

@@ -16,6 +16,7 @@ layout:
         roles: Rollen
         modules: Module
         mail: Mail
+        settings: Einstellungen
     account:
         open: Kontomenü öffnen
         role: Administrator
@@ -47,6 +48,7 @@ login:
     throttled: Zu viele fehlgeschlagene Anmeldeversuche. Versuche es in %minutes% Minuten noch einmal.
     throttled_later: Zu viele fehlgeschlagene Anmeldeversuche. Versuche es gleich noch einmal.
     logged_out: Du bist abgemeldet.
+    forgotten: Passwort vergessen?
 setup:
     title: Einrichtung
     heading: Willkommen bei Vereinshafen
@@ -60,6 +62,9 @@ setup:
     password_mismatch: Die beiden Passwörter stimmen nicht überein.
     submit: Einrichten
     done: Die Einrichtung ist abgeschlossen. Du kannst dich jetzt anmelden.
+settings:
+    title: Einstellungen
+    saved: Die Einstellungen sind gespeichert.
 password:
     title: Passwort ändern
     current: Aktuelles Passwort
@@ -107,6 +112,18 @@ role:
     save: Speichern
     cancel: Abbrechen
     saved: Die Rolle ist gespeichert.
+    grant:
+        not_allowed: Diese Rolle darfst du nicht vergeben.
+        area_not_allowed: Für diese Rolle gibt es keinen Bereich.
+        area_unknown: Dieser Bereich ist nicht vorhanden oder archiviert.
+        duplicate: Diese Rolle ist schon vergeben.
+        unknown_grant: Diese Vergabe gibt es nicht mehr.
+right:
+    roles_grant: Rollen vergeben
+    roles_manage: Rollen und Bereiche pflegen
+    mail_manage: Mail verwalten
+    modules_manage: Module verwalten
+    backup: Sicherung
 module:
     title: Module
     intro: Ausgeschaltete Module zeigen keine Seiten, Menüpunkte oder Rechte.
