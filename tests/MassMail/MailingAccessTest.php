@@ -5,12 +5,14 @@ namespace Vereinshafen\Core\Tests\MassMail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
+use Vereinshafen\Core\Mail\MailState;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
 use Vereinshafen\MassMail\MailingState;
+use Vereinshafen\MassMail\MailingTracker;
 
 final class MailingAccessTest extends MassMailTestCase
 {
@@ -51,6 +53,45 @@ final class MailingAccessTest extends MassMailTestCase
         yield 'deletion' => ['/mass-mail/{draft}/delete', 303];
         yield 'stopping' => ['/mass-mail/{sent}/stop', 303];
         yield 'deletion of a sent one' => ['/mass-mail/{done}/remove', 303];
+    }
+
+    #[Test]
+    public function ROLE_08_SettingsFollowModuleRight(): void
+    {
+        $container = self::getContainer();
+        $mailing = self::storeMailing('Ansegeln');
+        self::setMail(self::storeRecipient($mailing, self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org')), MailState::Failed);
+        self::service(MailingTracker::class)->align();
+        $writer = new TestPrincipal('member:2');
+        AccessFixture::grant($container, AccessFixture::role($container, 'Schriftwart', ['mass_mail.send']), $writer->key(), null);
+        $mailManager = new TestPrincipal('member:3');
+        AccessFixture::grant($container, AccessFixture::role($container, 'Schriftwart mit Mail', ['mass_mail.send', 'core.mail.manage']), $mailManager->key(), null);
+
+        $this->getAs(new TestPrincipal('member:1'), '/mass-mail/settings');
+        self::assertResponseStatusCodeSame(403, 'The settings page opens without a right.');
+        $this->getAs($writer, '/mass-mail/settings');
+        self::assertResponseStatusCodeSame(200, 'The settings page does not open with "mass_mail.send".');
+
+        $failedLink = sprintf('a[href="%s"]', '/system/mail/failed');
+        $page = $this->getAs($writer, '/mass-mail/' . $mailing->getId());
+        self::assertResponseStatusCodeSame(200);
+        self::assertCount(0, $page->filter($failedLink), 'The link to the failed mails shows without "E-Mail verwalten".');
+        $page = $this->getAs($mailManager, '/mass-mail/' . $mailing->getId());
+        self::assertResponseStatusCodeSame(200);
+        self::assertCount(1, $page->filter($failedLink), 'The link to the failed mails does not show with "E-Mail verwalten".');
+    }
+
+    /** Opens the address with this account and returns the page. */
+    private function getAs(TestPrincipal $principal, string $path): Crawler
+    {
+        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $page = null;
+        $principal->during($this->client, function () use ($path, &$page): void {
+            $page = $this->client->request('GET', $path);
+        });
+        self::assertInstanceOf(Crawler::class, $page);
+
+        return $page;
     }
 
     /** Opens the address with this account; what is posted comes from the page of the draft or of the mailing as the administrator sees it. */

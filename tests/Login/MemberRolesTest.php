@@ -10,11 +10,13 @@ use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Form;
 use Vereinshafen\Core\Role\RoleGrant;
 use Vereinshafen\Core\Role\RoleGranting;
+use Vereinshafen\Core\Role\RoleService;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
 use Vereinshafen\Core\Tests\Support\TestRightProvider;
 use Vereinshafen\Members\Member\Member;
+use Vereinshafen\Members\MembersModule;
 
 final class MemberRolesTest extends LoginTestCase
 {
@@ -69,6 +71,51 @@ final class MemberRolesTest extends LoginTestCase
 
         $none = self::cardText($this->client->request('GET', sprintf('/members/%d', $withAddress->getId())));
         self::assertStringNotContainsString('E-Mail-Adresse', $none, 'The card gives the hint for a member with an address.');
+    }
+
+    #[Test]
+    public function ROLE_07_MemberGrantsOnMemberPage(): void
+    {
+        $this->switchMemberLogin(true);
+        $actor = $this->storeLoginMember('Gesa', 'Brandt', 'gesa@example.org');
+        $member = $this->storeLoginMember('Svea', 'Ankerberg', 'svea@example.org', password: null, withRole: false);
+        $container = self::getContainer();
+        // TestRightProvider::READ knows areas, MANAGE does not.
+        $festteam = AccessFixture::role($container, 'Festteam', [TestRightProvider::READ]);
+        $kasse = AccessFixture::role($container, 'Kasse', [TestRightProvider::MANAGE]);
+        $nord = AccessFixture::area($container, 'Nord');
+        $sued = AccessFixture::area($container, 'Süd');
+        $leitung = self::service(RoleService::class)->create('Bereichsleitung', ['core.roles.grant'], false, [(int) $festteam->getId()]);
+        AccessFixture::grant($container, $leitung, self::key($actor), $nord);
+        AccessFixture::grant($container, AccessFixture::role($container, 'Mitgliederblick', [MembersModule::READ]), self::key($actor), null);
+        $inArea = AccessFixture::grant($container, $festteam, self::key($member), $nord);
+        $otherArea = AccessFixture::grant($container, $festteam, self::key($member), $sued);
+        $everywhere = AccessFixture::grant($container, $festteam, self::key($member), null);
+        $unselected = AccessFixture::grant($container, $kasse, self::key($member), null);
+
+        $this->logIn('gesa@example.org');
+        $page = $this->client->request('GET', sprintf('/members/%d', $member->getId()));
+        self::assertResponseStatusCodeSame(200);
+
+        $form = self::grantForm($page);
+        $roles = self::optionTexts(self::selectWith('Festteam', $form));
+        foreach (['Kasse', 'Bereichsleitung', 'Mitgliederblick', self::LOGIN_ROLE] as $other) {
+            self::assertNotContains($other, $roles, sprintf('The grant form offers the role "%s" outside the selection.', $other));
+        }
+        $areas = self::optionTexts(self::selectWith('Nord', $form));
+        foreach (['Süd', 'überall'] as $other) {
+            self::assertNotContains($other, $areas, sprintf('The grant form offers "%s" outside the own area.', $other));
+        }
+
+        $card = self::rolesCard($page);
+        $revocable = [$inArea->getId() => true, $otherArea->getId() => false, $everywhere->getId() => false, $unselected->getId() => false];
+        foreach ($revocable as $grantId => $shown) {
+            self::assertCount(
+                $shown ? 1 : 0,
+                $card->filter(sprintf('form[action$="/grants/%d/revoke"]', $grantId)),
+                sprintf('The grant %d %s "Entziehen".', $grantId, $shown ? 'has no' : 'offers'),
+            );
+        }
     }
 
     /** Grants the role for the area, both chosen by their text, through the form of the card. */
@@ -139,6 +186,12 @@ final class MemberRolesTest extends LoginTestCase
         self::assertCount(1, $options, sprintf('The choice offers "%s" not exactly once.', $text));
 
         return $options;
+    }
+
+    /** @return list<string> the texts of the options of the choice */
+    private static function optionTexts(Crawler $select): array
+    {
+        return $select->filter('option')->each(static fn(Crawler $option): string => trim($option->text()));
     }
 
     /** Whether the option of a role marks it as one that asks for an area. */
