@@ -223,42 +223,33 @@ where no command line exists.
       trait of its module, because a compile error between old and new
       files cannot be caught; the developer guide says so. One helper
       gives the kernel and the module page the same answer.
-    - A held module is taken over once its folder is complete. The
-      request that finds it complete writes a run file in
+    - A held module is taken over at once; nothing checks whether a
+      copy has finished (the user's decision, no file list and no lock
+      for an upload). The request that finds it held writes a run file in
       `<data dir>/run/` under the lock of `modules.json` (only one
       request wins). While the file is there the front door, before the
       kernel, answers every request with a notice that the installation
       is being updated, without a login form, which reloads itself; each
       such request, and `/cron/{token}`, advances the run by one step
-      (full check of the file list, start check, schema step, assets,
-      saving the state), one kernel per request, guarded by the lease
-      of the step run as in the update of the application. The same way
-      is used with and without `proc_open`. The first step invalidates
-      the OPcache entries of the folder's PHP files.
-    - Complete: a module whose `composer.json` says
-      `"extra": {"vereinshafen": {"file-list": true}}` brings the file
-      `vereinshafen-files.json` in its root; the release workflow sets
-      the mark and writes the file. While the mark is there and the file
-      is missing or no valid JSON, the folder is incomplete, so a list
-      that is copied last cannot be mistaken for a module without one.
-      A folder is also incomplete while `version` of `composer.json`
-      and `ModuleInterface::version()` disagree. The file, `{"algorithm": "sha256", "files": {"<relative
-      path>": "<hex digest>"}}`, lists every file of the module except
-      itself; the folder is complete when every listed file is there
-      with its digest. Files the list does not name are ignored. A
-      module without the mark is complete at once. Only a held module
-      is ever checked: first that every listed file exists, then, by
-      one request at a time and only after the folder's fingerprint
-      changed, the digests; the result (missing files, fingerprint) is
-      kept in `<data dir>/run/` and read by the other requests and the
-      module page. A release must not give all its files one fixed
-      modification time (OPcache compares times). The module page shows
-      a held, incomplete module as still being copied with the number of
-      missing files.
-    - A failed step switches the module off and marks it faulty with the
-      message (as MOD-05), and one mail goes to
-      `AdministratorContact::address()` through the mail queue, queued
-      by the last step with the module already off.
+      (start check, schema step, assets, saving the state), one kernel
+      per request, guarded by the lease of the step run as in the update
+      of the application. The same way is used with and without
+      `proc_open`. The first step invalidates the OPcache entries of the
+      folder's PHP files. A release must not give all its files one
+      fixed modification time (OPcache compares times).
+    - A failed step ends the run; the module stays held and is marked
+      faulty with the message (as MOD-05), with the fingerprint of the
+      folder the attempt saw, and everything else keeps running. One
+      mail goes to `AdministratorContact::address()` through the mail
+      queue for the first failure of a version, queued by the last step.
+      A module that failed this way is tried again by itself as soon as
+      its folder has changed: requests compare the fingerprint (path,
+      size and times, no contents) of such a module only, one request at
+      a time and at most every few seconds, and start a new run when it
+      differs. So a take-over that started in the middle of a copy
+      succeeds after the copy without anybody acting; the module page
+      shows the message until then. Switching the module on by hand
+      tries at once.
     - A change that keeps the version (also a folder that returned or
       moved) is noticed by the fingerprint only, on the module page and
       in `vereinshafen:update`, and taken over there by the same rules.

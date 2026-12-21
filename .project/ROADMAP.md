@@ -41,13 +41,12 @@
       1. A running module replaced by a newer version stops at once and
          runs again in the new version after the next request, without
          anybody opening the module page.
-      2. A module whose listed files are not all there stays held, and the
-         module page says how many files are missing.
-      3. A take-over that fails leaves the module switched off and faulty,
+      2. A module replaced while its copy is still running fails once,
+         is shown as faulty, and runs by itself after the copy is done.
+      3. A take-over that fails leaves the module not running and faulty,
          and the administrator has a mail about it.
-      4. The release 1.0.0 of the example repository is published anew;
-         its archive holds `vereinshafen-files.json`, and the module
-         reports 1.0.0.
+      4. The release 1.0.0 of the example repository is published anew
+         by a workflow that sets the module's version from the tag.
       Documentation that changes: the operator guide on modules (replacing
       a module, the module page) and the developer guide on the module
       format and the module repository.

@@ -31,11 +31,19 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 No file list and no lock for an upload; a failed take-over is tried again
+
+- Type: change
+- Phase: feedback
+- What: Nothing checks whether the copy of a module has finished: there is no list of files with checksums and no mark in `composer.json`. A take-over that fails leaves the module held and faulty and is tried again by itself as soon as the folder has changed; the mail goes out once per version, at the first failure.
+- Why: The user rejected the mark in `composer.json` ("das ist Mist") and sees no need for a lock for an upload; asked what should happen after a failure in the middle of an upload, the user chose "try again by itself". This changes points 3 and 5 of the decision file of Q20.
+- Cost of change: low
+
 ## 2026-12-21 The take-over of a module runs as a step run of its own that any request advances
 
 - Type: decision
 - Phase: feedback
-- What: A run file in the data directory makes the front door show a notice without login to everybody; every request and the cron address advance the take-over by one step; a module is also held when the version in its `composer.json` differs from the stored one; digests are checked only for a held module; a manifest class must be self-contained (E121).
+- What: A run file in the data directory makes the front door show a notice without login to everybody; every request and the cron address advance the take-over by one step; a module is also held when the version in its `composer.json` differs from the stored one; a manifest class must be self-contained (E121).
 - Why: The existing update page asks for the administrator's login and the lock of `modules.json` lasts one request, so the user's decision of Q20 could not run from an anonymous request as first written; the version in `composer.json` closes the time until the manifest file of a copy arrives.
 - Cost of change: medium
 
@@ -43,34 +51,18 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: feedback
-- What: On every request the application compares the version a running module reports with the one taken over last, holds the module at once when they differ or it cannot be loaded, and takes the new folder over by itself (start check, migrations, assets) as soon as it is complete; a failure switches the module off, marks it faulty and mails the administrator; the button "Übernehmen" and the advice to rename a folder go away; modules get no install function of their own; switching off keeps the data (MOD-20 to MOD-24, phase 24, before the release).
+- What: On every request the application compares the version a running module reports with the one taken over last, holds the module at once when they differ or it cannot be loaded, and takes the new folder over by itself at once (start check, migrations, assets); a failure leaves it not running, marks it faulty and mails the administrator; the button "Übernehmen" and the advice to rename a folder go away; modules get no install function of their own; switching off keeps the data (MOD-20 to MOD-24, phase 24, before the release).
 - Why: The user rejects any state in which new code runs against old tables and wants it to work without knowing a button, as in WordPress; the mail is the user's addition because nobody watches the take-over. Rejected: the click, taking over only on the module page, a hint on every page, comparing all files on every request, a waiting time as the sign of a finished copy, dropping the tables on switching off.
 - Cost of change: medium
 - Replaces: A changed folder of a switched-on module is taken over by a click; A switched-on module pauses when its remembered folder is gone; Changing to a second copy needs no button of its own; A waiting broken module does not make another one faulty
 
-## 2026-12-21 A module's file list is vereinshafen-files.json with SHA-256 digests
-
-- Type: decision
-- Phase: feedback
-- What: Complete means every file named in the optional `vereinshafen-files.json` of the module's root is there with its SHA-256 digest; the release workflow writes it; a module that does not announce it is taken over at once; files the list does not name are ignored.
-- Why: The user wanted a definition of complete instead of a waiting time and accepted a file list with checksums; name and format were left to planning.
-- Cost of change: high once modules of others are released, low before the first release
-
-## 2026-12-21 The example module's release 1.0.0 is overwritten for the file list
+## 2026-12-21 The example module's release 1.0.0 is overwritten
 
 - Type: approval
 - Phase: feedback
-- What: Phase 24 deletes the release and tag v1.0.0 of `vereinshafen/module-example` and publishes 1.0.0 anew with the file list and the version from the tag; this covers only that release and tag.
+- What: Phase 24 deletes the release and tag v1.0.0 of `vereinshafen/module-example` and publishes 1.0.0 anew with the version from the tag; this covers only that release and tag.
 - Why: The user: version 1.0.0 is overwritten as long as Vereinshafen itself has no release.
 - Cost of change: low
-
-## 2026-12-21 composer.json announces the file list
-
-- Type: decision
-- Phase: feedback
-- What: A module with a file list carries the mark `extra.vereinshafen.file-list: true` in its `composer.json`; with the mark and without a valid list the folder is incomplete, and so is a folder whose two version statements disagree.
-- Why: The user asked what happens when the list is uploaded last; without the mark a half-copied module would count as one without a list and be taken over at once.
-- Cost of change: high once modules of others are released, low before the first release
 
 ## 2026-12-21 The homepage light and dark modes are checked once with screenshots
 

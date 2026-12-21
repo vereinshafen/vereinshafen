@@ -150,3 +150,11 @@ click on "Übernehmen" goes away.
   list does not name are reported, are open.
 - Without `proc_open` the take-over runs in steps in a page today; a
   take-over started by an anonymous request needs a way through that.
+
+## Changed afterwards (2026-12-21, coordinating session)
+
+- The user dropped the file list of point 3 and any lock for an upload: a
+  held module is taken over at once.
+- Point 5 changed with it: a failed take-over leaves the module held and
+  faulty and is tried again by itself as soon as the folder has changed;
+  one mail per version.
