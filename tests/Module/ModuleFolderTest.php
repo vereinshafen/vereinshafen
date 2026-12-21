@@ -8,9 +8,7 @@ use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Module\InstalledModule;
-use Vereinshafen\Core\Module\ModuleCondition;
 use Vereinshafen\Core\Module\ModuleIntake;
-use Vereinshafen\Core\Module\ModuleManager;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleUpdater;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
@@ -180,7 +178,6 @@ final class ModuleFolderTest extends ModuleTestCase
         self::writeState((new ModuleState())->with(self::entry($off, false))->with(self::entry($on)));
         $before = self::look();
         $cacheDir = self::cacheDirFor($before);
-        self::assertSame([], self::waiting());
 
         self::replaceVersion($off);
         self::replaceVersion($on);
@@ -190,16 +187,15 @@ final class ModuleFolderTest extends ModuleTestCase
         self::assertFalse($state->modules['gamma']->enabled);
         self::assertEquals($before->modules['delta'], $state->modules['delta'], 'The running module was changed by looking.');
         self::assertSame($cacheDir, self::cacheDirFor($state));
-        self::assertSame(['delta'], self::waiting());
 
-        self::switchOn('delta');
+        // Opening the page started the take-over of the running module.
+        self::waitForTakeOverEnd();
         $state = self::readState();
         self::assertSame('2.0.0', $state->modules['delta']->installedVersion);
         self::assertStringStartsWith('2.0.0@', $state->modules['delta']->reference);
         $checked = self::cacheDirFor($state);
         self::assertNotSame($cacheDir, $checked);
         self::assertDirectoryExists($checked, 'The new version was not checked.');
-        self::assertSame([], self::waiting());
 
         $filesystem = new Filesystem();
         $away = self::dataDir() . '/away';
@@ -210,13 +206,10 @@ final class ModuleFolderTest extends ModuleTestCase
 
         $filesystem->rename($away, $on->path);
         self::assertEquals($state->modules['delta'], self::look()->modules['delta'], 'Looking alone brought the module on again.');
-        self::assertSame(['delta'], self::waiting());
-
-        self::switchOn('delta');
+        self::waitForTakeOverEnd();
         $delta = self::readState()->modules['delta'];
         self::assertTrue($delta->enabled);
         self::assertFalse($delta->missing);
-        self::assertSame([], self::waiting());
     }
 
     #[Test]
@@ -239,10 +232,10 @@ final class ModuleFolderTest extends ModuleTestCase
         $unused = array_keys($state->rejected);
         sort($unused);
         self::assertSame(['modules/A-copy-delta', 'modules/A-copy-gamma'], $unused);
-        self::assertSame([], self::waiting());
+        self::assertFileDoesNotExist(self::takeOverQueue());
     }
 
-    /** @return iterable<string, array{callable(InstalledModule): string, callable(): void, string}> moves the module to the folder it returns, takes it over, the version then */
+    /** @return iterable<string, array{callable(InstalledModule): string, string}> moves the module to the folder it returns, the version after the take-over */
     public static function otherFolders(): iterable
     {
         yield 'second copy, switched on' => [
@@ -252,18 +245,14 @@ final class ModuleFolderTest extends ModuleTestCase
 
                 return $copy;
             },
-            static fn() => self::switchOn('delta'),
             '2.0.0',
         ];
-        yield 'renamed, update' => [
+        yield 'renamed' => [
             static function (InstalledModule $module): string {
                 $renamed = self::dataDir() . '/modules/renamed';
                 (new Filesystem())->rename($module->path, $renamed);
 
                 return $renamed;
-            },
-            static function (): void {
-                self::service(ModuleUpdater::class, ['withoutModules' => true])->update();
             },
             '1.0.0',
         ];
@@ -271,12 +260,11 @@ final class ModuleFolderTest extends ModuleTestCase
 
     /**
      * @param callable(InstalledModule): string $move
-     * @param callable(): void                  $takeOver
      */
     #[Test]
     #[SkipDatabaseRollback]
     #[DataProvider('otherFolders')]
-    public function MOD_11_OtherFolderRunsOnlyAfterTakeover(callable $move, callable $takeOver, string $version): void
+    public function MOD_11_OtherFolderRunsOnlyAfterTakeover(callable $move, string $version): void
     {
         $module = self::versionedPackage('delta');
         self::writeState(self::takeIn('delta'));
@@ -286,15 +274,13 @@ final class ModuleFolderTest extends ModuleTestCase
         self::assertNull(self::runningFolder('delta'), 'The other folder runs without a check.');
         self::assertTrue($delta->enabled);
         self::assertTrue($delta->missing);
-        self::assertSame(['delta'], self::waiting());
 
-        $takeOver();
+        self::waitForTakeOverEnd();
         $delta = self::look()->modules['delta'];
         self::assertSame($folder, self::runningFolder('delta'));
         self::assertTrue($delta->enabled);
         self::assertFalse($delta->missing);
         self::assertSame($version, $delta->installedVersion);
-        self::assertSame([], self::waiting());
     }
 
     /** Takes the new folders in and returns the state with this module switched on, without loading its classes here. */
@@ -340,18 +326,6 @@ final class ModuleFolderTest extends ModuleTestCase
     private static function look(): ModuleState
     {
         return self::service(ModuleIntake::class)->look();
-    }
-
-    /** @return list<string> */
-    private static function waiting(): array
-    {
-        return self::service(ModuleIntake::class)->waiting(self::readState());
-    }
-
-    private static function switchOn(string $id): void
-    {
-        $status = self::service(ModuleManager::class)->enable($id);
-        self::assertSame(ModuleCondition::On, $status->condition, (string) $status->message);
     }
 
     private static function cacheDirFor(ModuleState $state): string

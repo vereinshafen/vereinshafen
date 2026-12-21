@@ -144,9 +144,7 @@ final class ModuleController extends AbstractController
         if ($e instanceof CoreModuleSwitchException) {
             $this->addFlash('danger', $this->translator->trans('module.always_on', ['%name%' => $e->name], 'core'));
         } elseif ($e instanceof ModuleDependencyException) {
-            $this->addFlash('danger', $e->takeOverFirst
-                ? $this->translator->trans('module.take_over_first', ['%name%' => $this->nameOf($id), '%names%' => implode(', ', $e->names)], 'core')
-                : $this->translator->trans($on ? 'module.switch_first' : 'module.switch_off_first', ['%names%' => implode(', ', $e->names)], 'core'));
+            $this->addFlash('danger', $this->translator->trans($on ? 'module.switch_first' : 'module.switch_off_first', ['%names%' => implode(', ', $e->names)], 'core'));
         } else {
             $this->addFlash('danger', $this->translator->trans($on ? 'module.switch_failed' : 'module.switch_off_failed', ['%name%' => $this->nameOf($id)], 'core'));
         }
