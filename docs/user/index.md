@@ -4,7 +4,7 @@ Für Vorstand und Kassenwart.
 
 ## Einrichtung
 
-Beim ersten Aufruf zeigt Vereinshafen die Einrichtung. Trage den Namen des
+Beim ersten Aufruf zeigt Vereinshafen die Einrichtung. Hast du eine Sicherung des Vereins, kannst du sie dort wiederherstellen (siehe das Betriebshandbuch). Trage den Namen des
 Vereins sowie Benutzername, E-Mail-Adresse und Passwort (mindestens 12
 Zeichen) der Administration ein und klicke auf „Einrichten“. Danach ist die
 Einrichtung geschlossen.
@@ -87,6 +87,8 @@ Menüpunkte erscheinen nur mit dem Recht:
 - „Rollen und Bereiche pflegen“: „Bereiche“ und „Rollen“.
 - „Module und Schalter verwalten“: „Module“ und die Schalter unter „System >
   Einstellungen“, etwa „Mitglieder-Anmeldung“.
+- „Sicherung“: „Sicherung“ (Sicherungen erstellen und herunterladen, siehe
+  das Betriebshandbuch).
 - „E-Mail verwalten“: „Mail“ mit der Mailliste, den Mail-Einstellungen und
   den Mailvorlagen.
 - „Serienmails senden“: auch die Einstellungen der Serienmail.
@@ -142,13 +144,13 @@ So richtest du es ein:
    Schaltfläche steht nur bei Mitgliedern, die sich anmelden dürfen: Schalter
    an, nicht ausgetreten, E-Mail-Adresse vorhanden, Recht über eine Rolle.
 
-**Passwort vergessen.** Bei eingeschalteter Mitglieder-Anmeldung steht auf der
-Anmeldeseite „Passwort vergessen?“. Das Mitglied gibt seine E-Mail-Adresse
+**Passwort vergessen.** Auf der
+Anmeldeseite steht „Passwort vergessen?“. Das Mitglied gibt seine E-Mail-Adresse
 ein und bekommt, wenn es sich anmelden darf, einen Link für ein neues
 Passwort; er gilt eine Stunde und lässt sich einmal verwenden. Die Seite
 antwortet immer gleich, auch bei unbekannter Adresse, damit niemand erfährt,
 wer Mitglied ist. Pro Adresse geht höchstens alle 15 Minuten eine Mail
-hinaus. Für die E-Mail-Adresse der Administration gibt es keinen Link.
+hinaus. Auch die Administration nutzt „Passwort vergessen?“: Gibt sie ihre E-Mail-Adresse ein, bekommt sie denselben Link, mit dem sie ihr Passwort neu setzt. Der Link steht auch bei ausgeschalteter Mitglieder-Anmeldung auf der Anmeldeseite. Eine Adresse, die weder der Administration noch einem anmeldeberechtigten Mitglied gehört, bekommt keine Mail; die Seite antwortet trotzdem gleich.
 
 **Ende der Anmeldung.** Mit dem Tag nach dem Austrittsdatum, oder sobald
 die Rolle mit „Darf sich anmelden“ entzogen wird, endet auch eine laufende

@@ -191,6 +191,15 @@ kopierter Ordner wird nach dem nächsten Öffnen der Seite erneut gelesen;
 ein unverändert fehlerhafter wird nicht erneut gelesen. Die Ordner stören
 die anderen Module nicht.
 
+## Schalten ohne eigenen PHP-Prozess
+
+Kann der Webspace keinen PHP-Prozess starten (`proc_open` ist gesperrt),
+läuft der Schalter in Schritten in der Seite: Sie zeigt „Der Schalter wird
+umgelegt. Lasse diese Seite geöffnet.“ und „Weiter“, falls sie nicht von
+selbst weitergeht. Das Ergebnis ist dasselbe wie sonst. Das Stylesheet eines
+Moduls entsteht in diesem Fall erst bei der nächsten Änderung an den Modulen
+oder beim nächsten Update.
+
 ## Befehle kennen einen neuen Ordner erst später
 
 Die Konsolenbefehle (`vereinshafen:module:list`, `:enable`, `:disable`)
@@ -225,4 +234,5 @@ prüft sie die Präfixe: Rechte `<id>.`, Tabellen `<id>__`
 und Routennamen `<id>_` beginnen mit der Id des Moduls. Nicht gefunden werden unbelegte
 Umgebungsvariablen, ein fehlendes Eltern-Template und ein unbekannter
 Routenname in einem Template. Läuft ein solches Modul nicht, hilft der
-abgesicherte Modus.
+abgesicherte Modus; ohne Zugang zu `.env` die Datei `disable-module` unter
+[Notfälle](./emergency).
