@@ -126,6 +126,7 @@ Zustand:
 | Fehlerhaft | Die Startprüfung ist fehlgeschlagen oder ein Update hat das Modul ausgeschaltet. Die Meldung steht in der Zeile. |
 | Fehlt | Der Ordner ist nicht mehr da. |
 | Pausiert | Ein Modul, das dieses braucht, läuft nicht. |
+| Wird übernommen | Eine neue Version des Ordners wird gerade geprüft und eingerichtet. Der Schalter ist gesperrt, bis es fertig ist. |
 
 Ein Schalter schaltet ein oder aus (ohne JavaScript eine Schaltfläche
 „Einschalten“ oder „Ausschalten“). Beim Einschalten läuft in dieser
@@ -159,7 +160,9 @@ docker compose cp mein-modul app:/app/var/data/modules/mein-modul
 Öffne danach die Modulseite:
 
 - Ist das Modul ausgeschaltet, wird die neue Version sofort übernommen.
-- Läuft es, übernimmt die Anwendung die neue Version von selbst: Das Modul
+- Läuft es, übernimmt die Anwendung die neue Version von selbst, schon mit
+  der nächsten Anfrage irgendeines Besuchers; du musst die Modulseite nicht
+  öffnen. Das Modul
   steht als „Wird übernommen“ in der Liste, ohne Schalter, bis Startprüfung
   und Migrationen durch sind, und läuft dann wieder. Schlägt die Übernahme
   fehl, steht es als „Fehlerhaft“ mit der Meldung da, und du bekommst eine
@@ -168,7 +171,8 @@ docker compose cp mein-modul app:/app/var/data/modules/mein-modul
 - Benennst du den Ordner um oder wechselst du zu einer anderen Kopie, wird
   er ebenso übernommen. Ein ausgeschaltetes Modul zieht beim Öffnen der Seite
   um.
-- Löschst du den Ordner nur, steht das Modul als „Fehlt“ in der Liste und läuft
+- Löschst du den Ordner zuerst (wie oben), steht das Modul als „Fehlt“ da,
+  bis der neue Ordner kopiert ist; ohne Fehler und ohne Mail. Löschst du ihn nur, steht das Modul als „Fehlt“ in der Liste und läuft
   nicht mehr. Kommt der Ordner zurück, übernimmt die Anwendung ihn wieder und
   schaltet das Modul wieder ein.
 
@@ -188,6 +192,11 @@ Kann der Webspace keinen PHP-Prozess starten (`proc_open` ist gesperrt),
 läuft der Schalter in Schritten in der Seite: Sie zeigt „Der Schalter wird
 umgelegt. Lasse diese Seite geöffnet.“ und „Weiter“, falls sie nicht von
 selbst weitergeht. Das Ergebnis ist dasselbe wie sonst.
+
+Ebenso läuft die Übernahme einer neuen Version eines laufenden Moduls ohne
+`proc_open`: Jede GET-Anfrage führt einen Schritt aus und antwortet mit einer
+Weiterleitung auf die eigene Adresse, bis sie fertig ist. Auch der Aufruf der
+Adresse für die Hintergrundarbeit führt sie schrittweise aus.
 
 ## Befehle kennen einen neuen Ordner erst später
 

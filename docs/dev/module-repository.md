@@ -171,8 +171,9 @@ nimmt die Anwendung sie von selbst auf: Sie hält das Modul an, prüft die neue
 Version, führt ihre Migrationen aus und schaltet sie wieder ein. Auf der
 Modulseite steht das Modul währenddessen als „Wird übernommen“ und hat
 keinen Schalter. Die Übernahme läuft in einem eigenen PHP-Prozess
-(`bin/module-takeover`); ohne `proc_open` führt der Cron-Aufruf sie in
-Schritten aus.
+(`bin/module-takeover`). Ohne `proc_open` führt jede GET-Anfrage einen
+Schritt aus und antwortet mit einer Weiterleitung auf die eigene Adresse;
+auch der Cron-Aufruf führt sie in Schritten aus.
 
 Die Anwendung hält ein laufendes Modul an, wenn
 
@@ -184,8 +185,12 @@ Die Anwendung hält ein laufendes Modul an, wenn
 
 Halte deshalb `version()` und die `version` in der `composer.json` bei jeder
 Veröffentlichung gleich; das Release des Beispielmoduls setzt beide aus dem
-Tag. Eine Änderung, die die Version nicht ändert, wird ebenfalls
-übernommen, sobald sich die Dateien des Ordners ändern.
+Tag. Die laufende Anwendung hält ein Modul nur wegen einer anderen Version,
+einer nicht ladbaren Manifest-Klasse oder eines anderen Pakets an. Eine
+Änderung, die die Version nicht ändert, wird erst übernommen, wenn die
+Modulseite geöffnet wird oder `vereinshafen:update` läuft. Ein Modul, dessen
+Ordner fehlt, wird nicht übernommen: Es steht als „Fehlt“ da, ohne Fehler
+und ohne Mail.
 
 Besteht eine Prüfung nicht (Startprüfung, Migration oder Assets), bleibt das
 Modul „Fehlerhaft“ und aus; die Meldung steht auf der Modulseite, und der
