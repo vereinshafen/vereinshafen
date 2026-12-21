@@ -31,6 +31,30 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The member's password entry comes through a slot
+
+- Type: decision
+- Phase: phase 16
+- What: The account menu links the administrator to `core_password` and shows the slot `core.account_menu` for everyone else; the login module fills it with "Passwort ändern" for a member.
+- Why: The core frame must not name a route of a module.
+- Cost of change: low
+
+## 2026-12-21 Mass mail tests no longer share an address between members
+
+- Type: decision
+- Phase: phase 16
+- What: The tests of MASS-02, MASS-04 and MASS-08 give every member an address of its own.
+- Why: MEM-15 refuses an address that another member has.
+- Cost of change: low
+
+## 2026-12-21 A member with the administrator's address may not log in
+
+- Type: decision
+- Phase: phase 16
+- What: `LoginAccess::mayLogIn` refuses a member whose e-mail address equals the administrator's user name or e-mail address (case ignored), so such a member gets no invitation, no reset mail and no login.
+- Why: IAM-07 sends that login to the administrator, so a member password could never work.
+- Cost of change: low
+
 ## 2026-12-21 The core login page links to the forgotten-password page
 
 - Type: decision

@@ -290,7 +290,7 @@ where no command line exists.
   - `PrincipalInterface`: `key(): string` (`admin`, `member:<id>`),
     `displayName(): string`, `isAdministrator(): bool`. Further account
     kinds come from services implementing `AccountProviderInterface`
-    (`loadByLogin(string): ?PrincipalInterface`, `loadByKey(string): ?PrincipalInterface`);
+    (`loadByLogin(string)` and `loadByKey(string)`, each returning a principal that is also a Symfony user with a password, or null);
     the core ships the administrator provider, the core module `login`
     the one for members. Security has one user provider,
     `PrincipalUserProvider`: at login it asks the account providers by
@@ -668,7 +668,9 @@ where no command line exists.
     services implementing `SlotContributorInterface` (`slots():
     list<string>`, `render(string $slot, array $context): string`) add
     sections and actions there. A module documents its slot names and
-    their context. Fields are added to a form of another module with a
+    their context. The core frame offers `core.account_menu` (no
+    context), entries of the account menu for principals other than the
+    administrator. Fields are added to a form of another module with a
     Symfony form type extension; the owning module dispatches a
     documented event when the record is saved or deleted, and the
     extension stores its own data in its own table (MOD-06). The core's
