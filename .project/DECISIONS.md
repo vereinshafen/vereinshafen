@@ -31,6 +31,102 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The Compose services run with an init process
+
+- Type: decision
+- Phase: phase 24
+- What: The shared `x-installation` block of `compose.yaml` sets `init: true`, so `app`, `cron` and the end-to-end overlays collect finished child processes.
+- Why: `frankenphp` as PID 1 never collects foreign children, so every take-over process would stay a zombie until the container restarts (E122).
+- Cost of change: low
+
+## 2026-12-21 A take-over process is started through a backgrounding shell with its settings passed
+
+- Type: decision
+- Phase: phase 24
+- What: The take-over process starts via `setsid sh -c '… &'` with all output to /dev/null and `APP_ENV`, `APP_DEBUG`, `VEREINSHAFEN_DATA_DIR` and `DATABASE_URL` passed explicitly, never via Symfony Process `start()`; the starting web request first clears the module folder's PHP files from OPcache.
+- Why: Process `start()` kills the child at the end of the request, the child does not inherit request-only settings (FPM `clear_env`), and a command-line child cannot clear the web OPcache (E122-E124).
+- Cost of change: low
+
+## 2026-12-21 The take-over process runs one kernel per step
+
+- Type: decision
+- Phase: phase 24
+- What: `bin/module-takeover` runs each step of the take-over in a fresh blocking child PHP, like the step-by-step path without processes.
+- Why: Each step must see the module's new classes without the old ones loaded in the same process.
+- Cost of change: low
+
+## 2026-12-21 One take-over run at a time, listed in run/takeover-modules.json
+
+- Type: decision
+- Phase: phase 24
+- What: The step run "takeover" handles all modules listed in `<data dir>/run/takeover-modules.json`; the kernel holds every listed module, and a module found held during a run is added to the list.
+- Why: One run avoids two take-overs migrating at once and keeps the front door's check to one run file.
+- Cost of change: low
+
+## 2026-12-21 Without processes a busy take-over run does not redirect
+
+- Type: decision
+- Phase: phase 24
+- What: Where no process can be started, a request that finds the take-over run busy or finished is answered normally instead of redirected.
+- Why: Redirecting while another request holds the 60-second lease would loop.
+- Cost of change: low
+
+## 2026-12-21 A failed take-over keeps the module switched on but faulty
+
+- Type: decision
+- Phase: phase 24
+- What: A failed take-over marks the module switched on, faulty and not running, so it is retried; a failure when switching on by hand still switches it off (MOD-05).
+- Why: The module should run again by itself once a fixed copy is in place.
+- Cost of change: low
+
+## 2026-12-21 A faulty module's folder is checked at most every 5 seconds
+
+- Type: decision
+- Phase: phase 24
+- What: The check whether a failed module's folder changed runs at most every 5 seconds, in one request at a time, through a lock file in run/.
+- Why: The digest check is expensive for large modules (E121) and must not run on every request.
+- Cost of change: low
+
+## 2026-12-21 The failure mail goes out once per version
+
+- Type: decision
+- Phase: phase 24
+- What: `modules.json` gets the optional key `notified` (the version a failure mail went out for, empty by default); the mail is fixed German text from the translations, sent to the administrator, and none goes out without one.
+- Why: One mail per broken version is enough, existing files stay valid, and the list of editable mail templates stays unchanged.
+- Cost of change: low
+
+## 2026-12-21 The module page shows "Wird übernommen"
+
+- Type: decision
+- Phase: phase 24
+- What: A module being taken over is shown with the state "Wird übernommen".
+- Why: Otherwise it would show as "Eingeschaltet" while not running, or as "Fehlt".
+- Cost of change: low
+
+## 2026-12-21 The update treats only a changed running module as a take-over
+
+- Type: decision
+- Phase: phase 24
+- What: In `vereinshafen:update` and the update in the browser, only a switched-on module whose folder changed in that update fails as a take-over (stays on but faulty, retried, mailed); every other failure switches the module off as before.
+- Why: That is the case MOD-20 to MOD-24 describe; the rest keeps MOD-05.
+- Cost of change: low
+
+## 2026-12-21 The example module's release workflow sets the version from the tag
+
+- Type: decision
+- Phase: phase 24
+- What: The release workflow of the example repository writes the tag's version into `composer.json` and `ExampleModule::version()` of the archive, no longer refuses a differing tag, and gives only the rewritten files the build time; the repository keeps 1.0.0.
+- Why: The release must carry the tag's version without a commit per release.
+- Cost of change: low
+
+## 2026-12-21 Tests of a waiting module are removed or adjusted
+
+- Type: decision
+- Phase: phase 24
+- What: The tests MOD_05_WaitingModuleIsNotBlamedOnAnother and MOD_05_OwnFaultIsFoundBesideAWaitingModule are removed, and the folder tests start the take-over by opening a page.
+- Why: A replaced module no longer waits for a click on the module page (Q20), so that behaviour is gone.
+- Cost of change: low
+
 ## 2026-12-21 The idea names the upload of a module as part of the first version
 
 - Type: change

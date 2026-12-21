@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ReflectionMethod;
 use SplFileInfo;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -90,6 +91,19 @@ final class DocumentationTest extends KernelTestCase
         foreach (['requires-core', 'modules/', 'vereinshafen/module-example'] as $name) {
             self::assertStringContainsString($name, $page);
         }
+    }
+
+    #[Test]
+    public function DOC_06_TakeOverIsDescribed(): void
+    {
+        // The method by which the manifest of a module reports its version.
+        $method = (new ReflectionMethod(ModuleInterface::class, 'version'))->getName() . '()';
+        $heading = 'Eine neue Version übernehmen';
+
+        $pattern = '/^##[ \t]+' . preg_quote($heading, '/') . '[ \t]*(\{[^}\n]*\})?[ \t]*\n(.*?)(?=^##[ \t]|\z)/msu';
+
+        self::assertSame(1, preg_match($pattern, self::readGuide('dev'), $section), sprintf('The developer handbook has no section "%s".', $heading));
+        self::assertStringContainsString($method, $section[2] ?? '', sprintf('The section "%s" does not name %s.', $heading, $method));
     }
 
     /**

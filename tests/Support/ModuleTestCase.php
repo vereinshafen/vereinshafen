@@ -232,6 +232,179 @@ abstract class ModuleTestCase extends WebTestCase
         return InstalledModule::fromFolder($folder, $delivered);
     }
 
+    /**
+     * A module with the page /<id>, which answers "<id> <version>", and whose
+     * manifest reports the version itself (const VERSION, also in
+     * composer.json). Its classes are not loaded here: store it with
+     * storedEntry(), so that a new version can still be loaded in this process.
+     *
+     * @param array<string, string> $files path in the package => content
+     */
+    protected static function moduleWithPage(string $id, string $version = '1.0.0', array $files = []): InstalledModule
+    {
+        $module = self::writePackage($id, $files + [sprintf('translations/%s.de.yaml', $id) => sprintf("module.name: %s\nmodule.description: Modul eines Tests.\n", ucfirst($id) . 'modul')]);
+        $namespace = substr($module->manifest, 0, (int) strrpos($module->manifest, '\\'));
+        $class = substr($module->manifest, (int) strrpos($module->manifest, '\\') + 1);
+        $filesystem = new Filesystem();
+        $filesystem->dumpFile($module->path . '/config/routes.yaml', "page:\n    resource: ../src/PageController.php\n    type: attribute\n");
+        $filesystem->dumpFile($module->path . '/config/services.yaml', sprintf(
+            "services:\n    _defaults:\n        autowire: true\n        autoconfigure: true\n\n    %s\\PageController: ~\n",
+            $namespace
+        ));
+        $filesystem->dumpFile($module->path . '/src/PageController.php', sprintf(
+            <<<'PHP'
+                <?php
+
+                namespace %1$s;
+
+                final class PageController extends \Symfony\Bundle\FrameworkBundle\Controller\AbstractController
+                {
+                    #[\Symfony\Component\Routing\Attribute\Route('', name: %2$s, methods: ['GET'])]
+                    public function index(): \Symfony\Component\HttpFoundation\Response
+                    {
+                        return new \Symfony\Component\HttpFoundation\Response(%3$s . ' ' . %4$s::VERSION);
+                    }
+                }
+
+                PHP,
+            $namespace,
+            var_export($id . '_page', true),
+            var_export($id, true),
+            $class
+        ));
+        $manifest = self::manifestFileOf($module);
+        $content = (string) file_get_contents($manifest);
+        $content = str_replace(
+            '    public function id(): string',
+            "    public const string VERSION = '1.0.0';\n\n    public function version(): string\n    {\n        return self::VERSION;\n    }\n\n    public function id(): string",
+            $content
+        );
+        $filesystem->dumpFile($manifest, $content);
+
+        return self::newModuleVersion(InstalledModule::fromFolder($module->path), $version);
+    }
+
+    /**
+     * Puts another version in the place of the module's one: in its manifest
+     * and, unless $codeOnly, in its composer.json; then writes $files.
+     *
+     * @param array<string, string> $files path in the package => content
+     */
+    protected static function newModuleVersion(InstalledModule $module, string $version, array $files = [], bool $codeOnly = false): InstalledModule
+    {
+        $filesystem = new Filesystem();
+        $manifest = self::manifestFileOf($module);
+        $content = (string) preg_replace("~const string VERSION = '[^']*';~", sprintf("const string VERSION = '%s';", $version), (string) file_get_contents($manifest), 1, $count);
+        self::assertSame(1, $count, 'The manifest does not report its version itself.');
+        $filesystem->dumpFile($manifest, $content);
+        if (!$codeOnly) {
+            /** @var array<string, mixed> $composer */
+            $composer = json_decode((string) file_get_contents($module->path . '/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+            $filesystem->dumpFile($module->path . '/composer.json', json_encode(['version' => $version] + $composer, JSON_THROW_ON_ERROR));
+        }
+        foreach ($files as $path => $file) {
+            $filesystem->dumpFile($module->path . '/' . $path, $file);
+        }
+        clearstatcache();
+
+        return InstalledModule::fromFolder($module->path);
+    }
+
+    /**
+     * A migration of the module that creates the table <id>__item, as a file of the package.
+     *
+     * @return array<string, string> path => content
+     */
+    protected static function itemMigration(InstalledModule $module, string $id): array
+    {
+        $namespace = substr($module->manifest, 0, (int) strrpos($module->manifest, '\\'));
+
+        return ['migrations/Version20261221000000.php' => sprintf(
+            <<<'PHP'
+                <?php
+
+                namespace %s\Migrations;
+
+                final class Version20261221000000 extends \Vereinshafen\Core\Schema\AbstractOwnedMigration
+                {
+                    public function up(\Doctrine\DBAL\Schema\Schema $schema): void
+                    {
+                        $this->ensureTable($schema, '%s__item', function ($table): void {
+                            $this->ensureColumn($table, 'id', \Doctrine\DBAL\Types\Types::INTEGER);
+                            if (!$table->getPrimaryKey()) {
+                                $table->setPrimaryKey(['id']);
+                            }
+                        });
+                    }
+                }
+
+                PHP,
+            $namespace,
+            $id
+        )];
+    }
+
+    /** The entry of a module of moduleWithPage() as taken over in $version, written without loading its classes. */
+    protected static function storedEntry(InstalledModule $module, string $id, string $version = '1.0.0', bool $enabled = true): ModuleEntry
+    {
+        $bundle = substr($module->manifest, 0, -strlen('Module')) . 'Bundle';
+
+        return new ModuleEntry($id, $module->package, $module->manifest, $bundle, $version, $module->reference(), $enabled, name: 'module.name', description: 'module.description', folder: $module->folder);
+    }
+
+    protected static function manifestFileOf(InstalledModule $module): string
+    {
+        return $module->path . '/src/' . substr((string) strrchr($module->manifest, '\\'), 1) . '.php';
+    }
+
+    /** The queue of the take-over: while it names a module, the module is held. */
+    protected static function takeOverQueue(): string
+    {
+        return self::$dataDir . '/run/takeover-modules.json';
+    }
+
+    /**
+     * Waits until the condition holds for modules.json as it is then, and returns that state.
+     *
+     * @param callable(ModuleState): bool $condition
+     */
+    protected static function waitForState(callable $condition, string $what, float $seconds = 60.0): ModuleState
+    {
+        $deadline = microtime(true) + $seconds;
+        while (true) {
+            clearstatcache();
+            $state = self::readState();
+            if ($condition($state)) {
+                return $state;
+            }
+            if (microtime(true) > $deadline) {
+                self::fail(sprintf('Not within %d seconds: %s. modules.json: %s', $seconds, $what, json_encode($state->modules)));
+            }
+            usleep(100_000);
+        }
+    }
+
+    /** Waits until no take-over is queued any more, so that no run outlives the test. */
+    protected static function waitForTakeOverEnd(float $seconds = 60.0): void
+    {
+        self::waitForState(static fn(): bool => !is_file(self::takeOverQueue()), 'the take-over ends', $seconds);
+    }
+
+    /**
+     * Subject and body of every queued mail to the administrator of AdminFixture, oldest first.
+     *
+     * @return list<string>
+     */
+    protected static function administratorMails(): array
+    {
+        $mails = self::connection()->fetchAllNumeric(
+            'SELECT subject, body FROM core__mail_message WHERE LOWER(recipient) LIKE ? ORDER BY id',
+            ['%' . strtolower(AdminFixture::EMAIL) . '%'],
+        );
+
+        return array_map(static fn(array $mail): string => $mail[0] . "\n" . $mail[1], $mails);
+    }
+
     protected static function connection(): Connection
     {
         $connection = self::getContainer()->get(Connection::class);

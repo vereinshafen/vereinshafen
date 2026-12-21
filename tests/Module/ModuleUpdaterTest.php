@@ -11,11 +11,20 @@ use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Module\InstalledModule;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleUpdater;
+use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 
 #[SkipDatabaseRollback]
 final class ModuleUpdaterTest extends ModuleTestCase
 {
+    private const string BROKEN_SERVICES = <<<'YAML'
+        services:
+            shaky.service:
+                class: stdClass
+                public: true
+                properties: { missing: '@fixture.not_there' }
+        YAML;
+
     #[Test]
     public function MOD_05_UpdateSwitchesOffBrokenModule(): void
     {
@@ -100,6 +109,41 @@ final class ModuleUpdaterTest extends ModuleTestCase
         $schemaManager = self::connection()->createSchemaManager();
         self::assertTrue($schemaManager->tablesExist(['omega__item']), 'The switched-on module was not migrated.');
         self::assertTrue($schemaManager->tablesExist(['alpha__item']), 'The switched-off module was not migrated.');
+    }
+
+    #[Test]
+    public function MOD_23_UpdateTakesOverChangedFolder(): void
+    {
+        $client = self::createClient();
+        $admin = AdminFixture::create($client);
+        $gamma = self::moduleWithPage('gamma');
+        $delta = self::moduleWithPage('delta');
+        self::writeState((new ModuleState())->with(self::storedEntry($gamma, 'gamma'))->with(self::storedEntry($delta, 'delta')));
+        // Both folders change with the same version: gamma brings a migration, delta a service that cannot be built.
+        self::newModuleVersion($gamma, '1.0.0', self::itemMigration($gamma, 'gamma'));
+        self::newModuleVersion($delta, '1.0.0', ['config/services.yaml' => self::BROKEN_SERVICES]);
+
+        self::update();
+
+        $modules = self::readState()->modules;
+        self::assertNull($modules['gamma']->faulty, 'The take-over of the changed folder failed.');
+        self::assertTrue($modules['gamma']->enabled);
+        self::assertTrue(self::connection()->createSchemaManager()->tablesExist(['gamma__item']), 'The update did not take over the changed folder.');
+        self::assertNotNull($modules['delta']->faulty, 'The module whose take-over failed is not faulty.');
+        self::assertStringContainsString('fixture.not_there', $modules['delta']->faulty);
+        $mails = self::administratorMails();
+        self::assertCount(1, $mails, 'The failed take-over did not send one mail to the administrator.');
+        self::assertStringContainsString('Deltamodul', $mails[0], 'The mail does not name the module.');
+        self::assertStringContainsString('fixture.not_there', $mails[0], 'The mail does not name the message.');
+
+        self::ensureKernelShutdown();
+        clearstatcache();
+        $client = self::createClient();
+        $client->loginUser($admin, AdminFixture::FIREWALL);
+        $client->request('GET', '/delta');
+        self::assertResponseStatusCodeSame(404);
+        $client->request('GET', '/gamma');
+        self::assertResponseStatusCodeSame(200);
     }
 
     /** Runs the update as its command does: in an application without modules. */

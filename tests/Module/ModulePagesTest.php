@@ -21,6 +21,9 @@ use Vereinshafen\Core\Tests\Support\TestPrincipal;
 
 final class ModulePagesTest extends ModuleTestCase
 {
+    /** Seconds a take-over may take in a process of its own. */
+    private const float TAKE_OVER_SECONDS = 60.0;
+
     /** Switching on runs the migrations of the module in a process of its own. */
     #[Test]
     #[SkipDatabaseRollback]
@@ -127,6 +130,122 @@ final class ModulePagesTest extends ModuleTestCase
         self::assertResponseRedirects('/system/modules');
         self::assertSame($stateJson, (new Filesystem())->readFile(self::dataDir() . '/modules.json'), 'The direct call changed modules.json.');
         self::assertStringContainsString('Alpha gehört zur Anwendung und ist immer eingeschaltet.', $client->followRedirect()->filter('body')->text());
+    }
+
+    /** @return iterable<string, array{bool}> whether the folder of the running module was removed before it came back changed */
+    public static function changedFolders(): iterable
+    {
+        yield 'folder changed with the same version' => [false];
+        yield 'folder came back after it was removed' => [true];
+    }
+
+    #[Test]
+    #[SkipDatabaseRollback]
+    #[DataProvider('changedFolders')]
+    public function MOD_23_ChangedFolderIsTakenOverOnThePage(bool $removed): void
+    {
+        $client = self::createClient();
+        $admin = AdminFixture::logIn($client);
+        $gamma = self::moduleWithPage('gamma');
+        self::writeState((new ModuleState())->with(self::storedEntry($gamma, 'gamma')));
+
+        if ($removed) {
+            $away = self::dataDir() . '/away';
+            (new Filesystem())->rename($gamma->path, $away);
+            self::openModulePage(self::clientOf($admin));
+            self::waitForTakeOverEnd(self::TAKE_OVER_SECONDS);
+            (new Filesystem())->rename($away, $gamma->path);
+        }
+        // The same version with new files: a page of its own and a migration.
+        self::newModuleVersion($gamma, '1.0.0', self::itemMigration($gamma, 'gamma') + self::newPage($gamma, 'gamma'));
+
+        self::openModulePage(self::clientOf($admin));
+        self::waitForTakeOverEnd(self::TAKE_OVER_SECONDS);
+
+        $entry = self::readState()->modules['gamma'];
+        self::assertNull($entry->faulty, 'The take-over failed.');
+        self::assertTrue($entry->enabled);
+        self::assertFalse($entry->missing);
+        $client = self::clientOf($admin);
+        $client->request('GET', '/gamma/new');
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame('gamma new', $client->getResponse()->getContent());
+        self::assertTrue(self::connection()->createSchemaManager()->tablesExist(['gamma__item']), 'The new migration did not run.');
+    }
+
+    #[Test]
+    #[SkipDatabaseRollback]
+    public function MOD_23_NoTakeOverButton(): void
+    {
+        $client = self::createClient();
+        $admin = AdminFixture::logIn($client);
+        $state = self::install(on: ['alpha']);
+        $gamma = self::moduleWithPage('gamma');
+        self::writeState($state->with(self::storedEntry($gamma, 'gamma')));
+        self::newModuleVersion($gamma, '1.0.0', self::itemMigration($gamma, 'gamma'));
+
+        $client = self::clientOf($admin);
+        $page = $client->request('GET', '/system/modules');
+        self::assertResponseStatusCodeSame(200);
+        try {
+            self::module($page, 'gamma');
+            $buttons = $page->filterXPath('//button | //input[@type="submit" or @type="button"] | //a')->each(
+                static fn(Crawler $element): string => trim($element->text('') . ' ' . $element->attr('value'))
+            );
+            foreach ($buttons as $button) {
+                self::assertStringNotContainsString('Übernehmen', $button, 'The module page has a button "Übernehmen".');
+            }
+        } finally {
+            self::waitForTakeOverEnd(self::TAKE_OVER_SECONDS);
+        }
+    }
+
+    /** Opens the module page as the client, a fresh one that starts with the files as they are now. */
+    private static function openModulePage(KernelBrowser $client): void
+    {
+        $client->request('GET', '/system/modules');
+        self::assertResponseStatusCodeSame(200);
+        self::ensureKernelShutdown();
+    }
+
+    /**
+     * Files of a module of moduleWithPage() for a further page /<id>/new, which answers "<id> new"; its class is
+     * new, so this process has not loaded it before.
+     *
+     * @return array<string, string> path in the package => content
+     */
+    private static function newPage(InstalledModule $module, string $id): array
+    {
+        $namespace = substr($module->manifest, 0, (int) strrpos($module->manifest, '\\'));
+
+        return [
+            'config/routes.yaml' => "page:\n    resource: ../src/PageController.php\n    type: attribute\n\nnew:\n    resource: ../src/NewController.php\n    type: attribute\n",
+            'config/services.yaml' => sprintf(
+                "services:\n    _defaults:\n        autowire: true\n        autoconfigure: true\n\n    %s\\PageController: ~\n    %s\\NewController: ~\n",
+                $namespace,
+                $namespace
+            ),
+            'src/NewController.php' => sprintf(
+                <<<'PHP'
+                    <?php
+
+                    namespace %1$s;
+
+                    final class NewController extends \Symfony\Bundle\FrameworkBundle\Controller\AbstractController
+                    {
+                        #[\Symfony\Component\Routing\Attribute\Route('/new', name: %2$s, methods: ['GET'])]
+                        public function index(): \Symfony\Component\HttpFoundation\Response
+                        {
+                            return new \Symfony\Component\HttpFoundation\Response(%3$s);
+                        }
+                    }
+
+                    PHP,
+                $namespace,
+                var_export($id . '_new', true),
+                var_export($id . ' new', true)
+            ),
+        ];
     }
 
     /** Puts a module like alpha, with its page and table, into the modules directory, under another id and namespace. */
