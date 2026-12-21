@@ -4,6 +4,7 @@ namespace Vereinshafen\Core\Tests\Documentation;
 
 use DOMElement;
 use FilesystemIterator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -15,6 +16,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
+use Vereinshafen\Core\Install\WebInstaller;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Module\ExtensionPoints;
 use Vereinshafen\Core\Module\ModuleInterface;
@@ -84,6 +86,30 @@ final class DocumentationTest extends KernelTestCase
         foreach (['requires-core', 'modules/', 'webcodingcat/vereinshafen-example-module'] as $name) {
             self::assertStringContainsString($name, $page);
         }
+    }
+
+    /**
+     * Each way of operating without a command line: the class that implements it and its section in the operation guide.
+     *
+     * @return iterable<string, array{class-string, string}>
+     */
+    public static function noCommandLineWays(): iterable
+    {
+        yield 'installation' => [WebInstaller::class, 'Installation im Browser'];
+    }
+
+    /** @param class-string $implementation */
+    #[Test]
+    #[DataProvider('noCommandLineWays')]
+    public function DOC_07_NoCommandLineWaysAreDescribed(string $implementation, string $heading): void
+    {
+        self::assertTrue(class_exists($implementation), sprintf('The way "%s" is not built: %s is missing.', $heading, $implementation));
+
+        self::assertMatchesRegularExpression(
+            '/^#{2,6}[ \t]+' . preg_quote($heading, '/') . '[ \t]*(\{[^}\n]*\})?[ \t]*$/m',
+            self::readGuide('operation'),
+            sprintf('The operation guide has no section "%s".', $heading)
+        );
     }
 
     #[Test]

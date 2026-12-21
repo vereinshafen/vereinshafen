@@ -1,9 +1,41 @@
 <?php
 
+// First, in syntax every PHP 7 accepts: the rest of the product needs PHP 8.4, and the autoloader's own
+// platform check would stop with an English message. Same text as "requirements" in translations/core.de.yaml.
+// @phpstan-ignore if.alwaysFalse
+if (version_compare(PHP_VERSION, '8.4', '<')) {
+    http_response_code(200);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Voraussetzungen fehlen</title></head><body>'
+        . '<h1>Voraussetzungen fehlen</h1><p>Der Server erfüllt nicht alle Voraussetzungen. Behebe Folgendes und lade die Seite neu.</p>'
+        . '<ul><li>PHP 8.4 oder neuer ist nötig, hier läuft PHP ' . htmlspecialchars(PHP_VERSION, ENT_QUOTES) . '.</li></ul></body></html>';
+    exit;
+}
+
+use Vereinshafen\Core\Install\FrontDoor;
+use Vereinshafen\Core\Install\FrontDoorRoute;
 use Vereinshafen\Core\Kernel;
 
-require_once dirname(__DIR__) . '/vendor/autoload_runtime.php';
+$projectDir = dirname(__DIR__);
 
-return static function (array $context) {
-    return new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG']);
-};
+// Before the Symfony runtime, which stops when neither .env nor .env.local.php exists, and before the autoloader:
+// the runtime returns at once when the autoloader is already loaded. The door needs these files only.
+foreach (['Environment/DataDirectory', 'Install/FrontDoorRoute', 'Install/InstalledVersion', 'Install/FrontDoor'] as $file) {
+    require_once $projectDir . '/src/' . $file . '.php';
+}
+
+$route = FrontDoor::route($projectDir, $_SERVER + $_ENV);
+if ($route === FrontDoorRoute::Application) {
+    require_once $projectDir . '/vendor/autoload_runtime.php';
+
+    return static function (array $context) {
+        return new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG']);
+    };
+}
+
+require_once $projectDir . '/vendor/autoload.php';
+if ($route === FrontDoorRoute::Installer) {
+    (new Vereinshafen\Core\Install\WebInstaller($projectDir))->handle(is_string($_SERVER['REQUEST_METHOD'] ?? null) ? $_SERVER['REQUEST_METHOD'] : 'GET', $_SERVER, $_POST)->send();
+} else {
+    (new Vereinshafen\Core\Install\SchemaRun($projectDir, FrontDoor::localConfig($projectDir)))->handle()->send();
+}

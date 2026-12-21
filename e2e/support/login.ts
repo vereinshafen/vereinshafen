@@ -40,10 +40,12 @@ export async function grantRole(page: Page, role: string): Promise<void> {
   await expect(page.getByRole('button', { name: 'Entziehen' })).toHaveCount(1, { timeout: STEP_TIMEOUT });
 }
 
-/** On the open page of a member: sends the invitation and expects to stay on that page. */
+/** On the open page of a member: sends the invitation and expects to stay on that page with its confirmation. */
 export async function sendInvitation(page: Page): Promise<void> {
   const memberPage = page.url();
   await page.getByRole('button', { name: 'Einladung senden' }).click({ timeout: STEP_TIMEOUT });
+  // The redirect leads back to the same address, so only the message shows that the new page has arrived.
+  await expect(page.getByText('Die Einladung ist unterwegs.')).toBeVisible({ timeout: STEP_TIMEOUT });
   await expect(page).toHaveURL(memberPage, { timeout: STEP_TIMEOUT });
 }
 

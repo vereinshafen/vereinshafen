@@ -31,6 +31,166 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The front controller checks the PHP version before anything else
+
+- Type: decision
+- Phase: phase 19
+- What: `public/index.php` stays parseable by old PHP up to a version check at its top, which on PHP below 8.4 shows the installer's requirement page with its German text written inline, a copy of the `install` requirement texts of `translations/core.de.yaml`.
+- Why: Composer's platform check in the autoloader would otherwise stop the request with its own English message, and the YAML cannot be read without the autoloader.
+- Cost of change: low
+
+## 2026-12-21 The HOST-10 test also accepts 400 for an address that climbs above the web folder
+
+- Type: approval
+- Phase: phase 19
+- What: The end-to-end test of HOST-10 keeps the probe `/assets/%2e%2e/%2e%2e/composer.json` and accepts 400 besides 403 and 404, as long as the answer holds no file content (Q16); the approval covers this one change of the test.
+- Why: User chose "Auch 400 gelten lassen": Apache answers 400 itself before the application is asked, and an answer without content proves that no file is delivered.
+- Cost of change: low
+
+## 2026-12-21 The hosting rebuild is a standalone compose file
+
+- Type: decision
+- Phase: phase 19
+- What: `compose.hosting.yaml` stands alone (no overlay) under the project name `vereinshafen-hosting`, its web directory is the named volume `web`, its health check reads `/assets/manifest.json`, and `e2e/run.sh` passes the compose files of each installation to `start_installation`.
+- Why: The hosting environment shares nothing with the Docker installation but the database image.
+- Cost of change: low
+
+## 2026-12-21 The front door loads only its own files before the Symfony runtime
+
+- Type: decision
+- Phase: phase 19
+- What: `public/index.php` loads the front door files with `require_once` before `autoload_runtime.php`, and loads `vendor/autoload.php` only for the installer and the schema run.
+- Why: `autoload_runtime.php` returns at once when `autoload.php` is already loaded, so the application would never run.
+- Cost of change: low
+
+## 2026-12-21 The schema run finds the core modules from their folders and feeds the kernel from .env.local.php
+
+- Type: decision
+- Phase: phase 19
+- What: The setup run's steps come from `ModuleWork::describe` on each folder in `core-modules/`, ordered by `requires` and `optional`; its steps `core` and `modules` run under the `modules.json` lock, and it copies the values of `.env.local.php` into `$_SERVER` and `$_ENV` for the kernel; installer and schema run share their texts and styles through `InstallPage`.
+- Why: The steps must be known before `modules.json` exists, and no Symfony runtime has loaded the configuration.
+- Cost of change: low
+
+## 2026-12-21 A failed step keeps its saved data
+
+- Type: decision
+- Phase: phase 19
+- What: When a step of a step run fails, its saved data stays, so the next call repeats the step with the data it had.
+- Why: A step can be repeated without starting over.
+- Cost of change: low
+
+## 2026-12-21 The installer's data directory check accepts a missing directory under a writable parent
+
+- Type: decision
+- Phase: phase 19
+- What: The requirement check passes a data directory that does not exist yet when its nearest existing parent is writable.
+- Why: A failed installation then writes nothing.
+- Cost of change: low
+
+## 2026-12-21 The installer writes mysql:// for MariaDB and postgresql:// for PostgreSQL
+
+- Type: decision
+- Phase: phase 19
+- What: `DATABASE_URL` uses the scheme `mysql://` for MariaDB and `postgresql://` for PostgreSQL, and an unsupported server is an `UnsupportedDatabaseException`, a kind of `DatabaseAccessException`.
+- Why: These are the schemes DBAL reads, and the installer catches one exception type.
+- Cost of change: low
+
+## 2026-12-21 The front controller recognises an unfinished setup by installed.json
+
+- Type: decision
+- Phase: phase 19
+- What: The front controller sends a request to the schema run only when `.env.local.php` exists and `<data dir>/installed.json` does not, and `vereinshafen:update` writes that file as well.
+- Why: A file check costs no database query, and Docker installations never take this path because their start runs the update.
+- Cost of change: medium
+
+## 2026-12-21 A step run does one step per request under a 60 s lease
+
+- Type: decision
+- Phase: phase 19
+- What: A step run takes its lease in `core__lock` for one request and does one step per request, each booting at most one kernel, so a killed request blocks the run until the 60 s lease runs out.
+- Why: No lock key has to be kept between requests, and two kernels in one PHP process collide on the container class.
+- Cost of change: low
+
+## 2026-12-21 The state of a step run holds the step index, its data and the last error
+
+- Type: decision
+- Phase: phase 19
+- What: `<data dir>/run/<name>.json` holds the index of the current step, that step's data and the last error, and backup and update reuse it in phase 20.
+- Why: The smallest state that lets a step be repeated and an error be shown.
+- Cost of change: medium
+
+## 2026-12-21 The setup run's steps are core, modules, the migrations of each core module and the start check
+
+- Type: decision
+- Phase: phase 19
+- What: Setup runs `core`, `modules` (intake into `modules.json`), `migrate:<id>` per core module and `check`, with `ModuleWork` split out of `ModuleProcessMain` and `ModuleProcess::describe()` run in the request where `proc_open` is missing; the general `/system/modules/run/{token}` stays in phase 20.
+- Why: Each owner's step fits a request with room to spare (E111).
+- Cost of change: low
+
+## 2026-12-21 The installer refuses MySQL and MariaDB older than 11.8
+
+- Type: decision
+- Phase: phase 19
+- What: The installer accepts MariaDB from 11.8 and PostgreSQL without a version check, and refuses MySQL and older MariaDB.
+- Why: 11.8 is the supported floor, and a version string without "MariaDB" silently selects the wrong platform (E114).
+- Cost of change: low
+
+## 2026-12-21 How the installer writes .env.local.php
+
+- Type: decision
+- Phase: phase 19
+- What: The installer writes a short `serverVersion`, URL-encodes the credentials with `%` doubled, a 32-byte hex `APP_SECRET` and `APP_URL` from the request, with mode 0600, and never overwrites the file.
+- Why: `resolve:` reads `%` as a parameter reference (E114), and the file holds secrets.
+- Cost of change: low
+
+## 2026-12-21 The installer has no CSRF token and no access protection
+
+- Type: decision
+- Phase: phase 19
+- What: The database form of the installer is open without a token, like `/setup`, until the installation is done.
+- Why: Before installation there is nothing to protect, and the installer never overwrites an existing configuration.
+- Cost of change: low
+
+## 2026-12-21 The installer is a plain PHP page with Tabler CSS and German texts from core.de.yaml
+
+- Type: decision
+- Phase: phase 19
+- What: The installer uses the Tabler CSS through `public/assets/manifest.json` and `install.*` keys of `translations/core.de.yaml`, read with symfony/yaml, and its progress page reloads itself every second, showing a failed step with its message and "Erneut versuchen".
+- Why: It runs before the Symfony runtime and needs no JavaScript.
+- Cost of change: low
+
+## 2026-12-21 The release archive is a ZIP built by a Dockerfile stage
+
+- Type: decision
+- Phase: phase 19
+- What: `vereinshafen-<version>.zip` with the top folder `vereinshafen/` is built by a Dockerfile stage `archive` with ZipArchive, the `.htaccess` files come from `docker/hosting/`, and the hosting rebuild unpacks this same ZIP.
+- Why: The repository root stays free of `.htaccess` files, and HOST-01 tests the real archive.
+- Cost of change: low
+
+## 2026-12-21 The hosting rebuild runs as a third installation of the end-to-end tests
+
+- Type: decision
+- Phase: phase 19
+- What: The hosting rebuild reuses `e2e/compose.e2e.yaml` with its service `app` on Apache port 8080, started by `e2e/run.sh` as a third installation and run by the Playwright project `hosting`.
+- Why: It shares the existing harness and its limits.
+- Cost of change: low
+
+## 2026-12-21 An installation sits at the root of a domain or subdomain
+
+- Type: decision
+- Phase: phase 19
+- What: Vereinshafen is installed at the root of a domain or subdomain, not in a subfolder, and the operation guide says so.
+- Why: `/setup` and other addresses are absolute.
+- Cost of change: medium
+
+## 2026-12-21 Step runs are tested once, through the installation
+
+- Type: decision
+- Phase: phase 19
+- What: StepRun is tested in this phase under HOST-01 as behaviour of the installation after a reload, and phase 20 tests the update run against HOST-05 without testing the mechanism again.
+- Why: Shared behaviour is tested where it is implemented.
+- Cost of change: low
+
 ## 2026-12-21 Phase 18 creates its whole schema in its first plan
 
 - Type: decision

@@ -5,6 +5,7 @@ namespace Vereinshafen\Core\Module;
 use Exception;
 use InvalidArgumentException;
 use RuntimeException;
+use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\Finder\Finder;
 
 /**
@@ -14,6 +15,7 @@ use Symfony\Component\Finder\Finder;
  * so files that arrive meanwhile are seen next time. A folder that cannot be read is in `rejected` (a registered
  * module becomes faulty) and is not read again until it changes.
  */
+#[Autoconfigure(public: true)]
 final class ModuleIntake
 {
     public function __construct(

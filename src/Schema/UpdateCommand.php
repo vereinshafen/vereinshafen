@@ -10,10 +10,13 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
+use Vereinshafen\Core\Install\InstalledVersion;
+use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Module\CoreModuleBrokenException;
 use Vereinshafen\Core\Module\ModuleCache;
 use Vereinshafen\Core\Module\ModuleStateFile;
 use Vereinshafen\Core\Module\ModuleUpdater;
+use Vereinshafen\Core\Version;
 
 #[AsCommand(name: 'vereinshafen:update', description: 'Runs the schema step of the core and updates the modules and compiles the assets (production)')]
 final class UpdateCommand extends Command
@@ -29,6 +32,8 @@ final class UpdateCommand extends Command
         private readonly string $environment,
         #[Autowire('%kernel.cache_dir%')]
         private readonly string $cacheDir,
+        #[Autowire(service: 'kernel')]
+        private readonly Kernel $kernel,
     ) {
         parent::__construct();
     }
@@ -68,6 +73,8 @@ final class UpdateCommand extends Command
                 return Command::FAILURE;
             }
         }
+
+        (new InstalledVersion($this->kernel->dataDir()))->write(Version::CURRENT);
 
         return Command::SUCCESS;
     }

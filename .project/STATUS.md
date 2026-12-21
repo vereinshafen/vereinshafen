@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: -
+- Phase: 19 Shared hosting
 - Base branch: wcc/milestone-1
 - Last done: 18 With "Eigene Daten bearbeiten" switched on, a logged-in member opens "Meine Daten", changes the own address, nickname and the custom fields marked "Mitglied darf ändern", and sees names, status, rank with its fee and the periods read-only; a new e-mail address holds only after the click on the mailed link. Every change of a member is logged on the member's page under "Änderungen", and the administrator gets a mail about the changes a member makes.
 - Next: 19 Shared hosting

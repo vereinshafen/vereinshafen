@@ -261,3 +261,34 @@ money:
     invalid: Gib einen Betrag ein, zum Beispiel 12,50.
 date:
     invalid: Gib ein Datum ein, zum Beispiel 31.12.2026.
+install:
+    title: Installation
+    heading: Vereinshafen installieren
+    intro: Gib die Zugangsdaten der Datenbank ein. Die Datenbank muss schon angelegt sein.
+    requirements_heading: Voraussetzungen fehlen
+    requirements_intro: Der Server erfüllt nicht alle Voraussetzungen. Behebe Folgendes und lade die Seite neu.
+    php_version: 'PHP %required% oder neuer ist nötig, hier läuft PHP %found%.'
+    extension: 'Die PHP-Erweiterung %name% fehlt.'
+    database_extension: 'Eine der PHP-Erweiterungen pdo_mysql oder pdo_pgsql fehlt.'
+    not_writable: 'Der Ordner %folder% ist nicht beschreibbar.'
+    driver: Datenbank
+    driver_mariadb: MariaDB
+    driver_postgresql: PostgreSQL
+    host: Server
+    port: Port
+    port_help: Leer lassen für den Standardport.
+    name: Name der Datenbank
+    user: Benutzer
+    password: Passwort
+    submit: Installieren
+    exists: Die Installation ist schon geschrieben (.env.local.php). Lösche die Datei, um neu zu beginnen.
+    missing: Fülle Server, Name der Datenbank und Benutzer aus.
+    invalid_port: Der Port muss eine Zahl sein.
+    invalid_host: Der Servername der Anfrage ist ungültig.
+    write_failed: Die Datei .env.local.php konnte nicht geschrieben werden.
+    schema_title: Datenbank einrichten
+    schema_heading: Die Datenbank wird eingerichtet
+    schema_step: 'Schritt %n% von %m%'
+    schema_name: 'Aktueller Schritt: %step%'
+    schema_failed: 'Der Schritt ist fehlgeschlagen: %error%'
+    schema_retry: Erneut versuchen

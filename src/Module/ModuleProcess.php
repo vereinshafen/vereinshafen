@@ -8,6 +8,8 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
+use Throwable;
+use Vereinshafen\Core\Environment\TimeLimit;
 use Vereinshafen\Core\Kernel;
 
 /** The parent side of bin/module-process: runs a check, a migration or the reading of a manifest in a process of its own. */
@@ -28,11 +30,20 @@ final class ModuleProcess
 
     public function describe(InstalledModule $module): ModuleDescription
     {
-        $output = $this->run(['describe', $module->path], new ModuleState(), self::DESCRIBE_TIMEOUT);
-        try {
-            $data = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            throw new ModuleCheckFailedException(sprintf('The manifest of "%s" could not be read.', $module->package));
+        if (function_exists('proc_open')) {
+            $output = $this->run(['describe', $module->path], new ModuleState(), self::DESCRIBE_TIMEOUT);
+            try {
+                $data = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+            } catch (JsonException) {
+                throw new ModuleCheckFailedException(sprintf('The manifest of "%s" could not be read.', $module->package));
+            }
+        } else {
+            // No process can be started: the manifest is read in the request itself.
+            try {
+                $data = ModuleWork::describe($module->path);
+            } catch (Throwable) {
+                throw new ModuleCheckFailedException(sprintf('The manifest of "%s" could not be read.', $module->package));
+            }
         }
         if (!is_array($data) || !is_string($data['id'] ?? null) || !is_string($data['version'] ?? null) || !is_string($data['bundle'] ?? null)) {
             throw new ModuleCheckFailedException(sprintf('The manifest of "%s" could not be read.', $module->package));
@@ -135,7 +146,7 @@ final class ModuleProcess
         }
 
         // Set above the process timeout: waiting for the child counts against the limit of a web request.
-        set_time_limit(self::REQUEST_LIMIT);
+        TimeLimit::set(self::REQUEST_LIMIT);
         $environment = [
             'APP_ENV' => $this->kernel->getEnvironment(),
             'APP_DEBUG' => $this->kernel->isDebug() ? '1' : '0',

@@ -35,6 +35,18 @@ RUN touch /app/.env && composer install --no-dev --no-interaction --no-progress 
        sh -c "bin/console importmap:install && bin/console asset-map:compile && bin/console cache:warmup" \
     && mkdir -p /app/var/data /app/var/share
 
+# Archive: the release archive for hosting without a command line, written to
+# /release/vereinshafen-<version>.zip.
+FROM base AS archive
+
+COPY . /app
+# Symfony needs a .env file to exist while building; the archive does not contain it.
+RUN touch /app/.env && composer install --no-dev --no-interaction --no-progress --optimize-autoloader --no-scripts \
+    && APP_ENV=prod APP_SECRET=build-time-placeholder APP_URL=http://localhost \
+       DATABASE_URL="mysql://u:p@localhost:3306/d?serverVersion=11.8.0-MariaDB&charset=utf8mb4" \
+       sh -c "bin/console importmap:install && bin/console asset-map:compile" \
+    && php docker/release-archive.php /app /release
+
 # App: the installation image; the built application belongs to www-data.
 FROM runtime AS app
 
@@ -52,3 +64,29 @@ USER www-data
 EXPOSE 8080
 ENTRYPOINT ["vereinshafen-entrypoint"]
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]
+
+# Hosting: stand-in for a shared host without a command line. Apache with mod_php, .htaccess files honoured,
+# the functions a hoster disables switched off, and the release archive unpacked as it is into the web directory.
+FROM php:8.5-apache AS hosting
+
+COPY --from=dunglas/frankenphp:1.14-php8.5-trixie /usr/local/bin/install-php-extensions /usr/local/bin/
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends unzip \
+    && rm -rf /var/lib/apt/lists/* \
+    && install-php-extensions pdo_mysql pdo_pgsql intl zip bcmath gd \
+    && a2enmod rewrite \
+    && printf '<Directory /var/www/>\n    AllowOverride All\n</Directory>\n' > /etc/apache2/conf-available/hosting.conf \
+    && a2enconf hosting \
+    && sed -i 's/Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
+    && sed -i 's/<VirtualHost \*:80>/<VirtualHost *:8080>/' /etc/apache2/sites-available/000-default.conf
+
+COPY docker/hosting/php.ini /usr/local/etc/php/conf.d/zz-hosting.ini
+
+COPY --from=archive /release/ /tmp/release/
+RUN rm -rf /var/www/html/* \
+    && unzip -q /tmp/release/vereinshafen-*.zip -d /tmp/unpacked \
+    && cp -a /tmp/unpacked/vereinshafen/. /var/www/html/ \
+    && rm -rf /tmp/release /tmp/unpacked \
+    && chown -R www-data:www-data /var/www/html
+
+EXPOSE 8080
