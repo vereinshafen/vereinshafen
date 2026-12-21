@@ -129,12 +129,19 @@ final class ModuleTakeOver implements StepsInterface
             } catch (Throwable) {
                 $attempt['seen'] = '';
             }
+            // The version of the folder being taken over, for the mail even when the intake fails.
+            try {
+                $attempt['version'] = explode('@', $package?->reference() ?? '', 2)[0];
+            } catch (Throwable) {
+                $attempt['version'] = '';
+            }
             $this->setAttempt($id, $attempt);
 
             $state = $intake->take($state, $id);
             // The intake describes the module anew; what the mail remembers stays.
             $state = $state->with($state->modules[$id]->notifiedFor($entry->notified));
             $attempt['seen'] = $state->seen[$entry->package] ?? $attempt['seen'];
+            $attempt['version'] = $state->modules[$id]->installedVersion;
             $this->setAttempt($id, $attempt);
             $file->write($state);
         });
@@ -196,7 +203,7 @@ final class ModuleTakeOver implements StepsInterface
                     try {
                         $mail = $kernel->getContainer()->get(TakeOverMail::class);
                         assert($mail instanceof TakeOverMail);
-                        $state = $mail->notify($state, $id, $entry->installedVersion, $message);
+                        $state = $mail->notify($state, $id, ($attempt['version'] ?? '') !== '' ? $attempt['version'] : $entry->installedVersion, $message);
                     } catch (Throwable) {
                         // The module stays held and faulty; the mail is tried again with the next failure.
                     }
