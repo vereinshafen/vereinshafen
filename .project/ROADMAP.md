@@ -34,9 +34,23 @@
 - [x] 21 Organisation and homepage (REL-03, REL-04, REL-05)
 - [x] 22 Logo, banner and READMEs (REL-06, REL-07, REL-08, UI-06)
 - [x] 23 Homepage in light and dark (REL-10)
+- [ ] 24 Module updates without a click. Requirements: MOD-20, MOD-21,
+      MOD-22, MOD-23, MOD-24.
+      Depends on: 14, 20.
+      Success criteria:
+      1. A running module replaced by a newer version stops at once and
+         runs again in the new version after the next request, without
+         anybody opening the module page.
+      2. A module whose listed files are not all there stays held, and the
+         module page says how many files are missing.
+      3. A take-over that fails leaves the module switched off and faulty,
+         and the administrator has a mail about it.
+      Documentation that changes: the operator guide on modules (replacing
+      a module, the module page) and the developer guide on the module
+      format and the module repository.
 - [ ] 11 Release and finish. Requirements: REL-02, REL-09, UI-02, UI-04,
       HOST-11.
-      Depends on: 10, 06, 17, 18, 20, 21, 22, 23.
+      Depends on: 10, 06, 17, 18, 20, 21, 22, 23, 24.
       Success criteria:
       1. A version tag produces the Docker image and the release archive.
       2. Every page works on a phone.

@@ -31,6 +31,31 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 Q20: a replaced module folder is taken over by itself
+
+- Type: change
+- Phase: feedback
+- What: On every request the application compares the version a running module reports with the one taken over last, holds the module at once when they differ or it cannot be loaded, and takes the new folder over by itself (start check, migrations, assets) as soon as it is complete; a failure switches the module off, marks it faulty and mails the administrator; the button "Übernehmen" and the advice to rename a folder go away; modules get no install function of their own; switching off keeps the data (MOD-20 to MOD-24, phase 24, before the release).
+- Why: The user rejects any state in which new code runs against old tables and wants it to work without knowing a button, as in WordPress; the mail is the user's addition because nobody watches the take-over. Rejected: the click, taking over only on the module page, a hint on every page, comparing all files on every request, a waiting time as the sign of a finished copy, dropping the tables on switching off.
+- Cost of change: medium
+- Replaces: A changed folder of a switched-on module is taken over by a click; A switched-on module pauses when its remembered folder is gone; Changing to a second copy needs no button of its own; A waiting broken module does not make another one faulty
+
+## 2026-12-21 A module's file list is vereinshafen-files.json with SHA-256 digests
+
+- Type: decision
+- Phase: feedback
+- What: Complete means every file named in the optional `vereinshafen-files.json` of the module's root is there with its SHA-256 digest; the release workflow writes it; a module without it is taken over at once; files the list does not name are ignored.
+- Why: The user wanted a definition of complete instead of a waiting time and accepted a file list with checksums; name and format were left to planning.
+- Cost of change: high once modules of others are released, low before the first release
+
+## 2026-12-21 The example module is released anew as 1.0.1 for the file list
+
+- Type: assumption
+- Phase: feedback
+- What: Phase 24 publishes the example module with file list and version from the tag as a new release 1.0.1; the release 1.0.0 stays as it is.
+- Why: MOD-24 needs a release as proof, and the approval to overwrite a release covered only the one case of Q18.
+- Cost of change: low
+
 ## 2026-12-21 The homepage light and dark modes are checked once with screenshots
 
 - Type: decision
@@ -3021,30 +3046,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Nothing runs yet, so the order does no harm.
 - Cost of change: low
 
-## 2026-12-20 A switched-on module pauses when its remembered folder is gone
-
-- Type: assumption
-- Phase: phase B1
-- What: If the remembered folder is deleted or renamed, also when the module is only moved to a new folder name, a switched-on module pauses until "Übernehmen", the next update or the next container start has checked the other folder.
-- Why: Another folder is other code and must not run without a start check; until now a renamed folder simply ran on.
-- Cost of change: low
-
-## 2026-12-20 Changing to a second copy needs no button of its own
-
-- Type: assumption
-- Phase: phase B1
-- What: To change to the second copy the operator deletes or moves away the old folder and clicks "Übernehmen".
-- Why: The existing way covers it.
-- Cost of change: low
-
-## 2026-12-20 A waiting broken module does not make another one faulty
-
-- Type: assumption
-- Phase: phase B1
-- What: When a module is switched on or taken over, on the page or by command, and only the changed folder of another, waiting module breaks the start check, the switch is refused with a message that names the waiting module, and neither module is marked faulty.
-- Why: The healthy module is not to blame; the waiting one is marked faulty only when its own takeover fails.
-- Cost of change: low
-
 ## 2026-12-20 A module that is broken itself is marked faulty as before
 
 - Type: assumption
@@ -3905,14 +3906,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 03
 - What: Each view compares path, size and times of every file in a folder with the stored fingerprint and reads the contents only when it differs; a folder is described in a child process limited to 10 s and not again until it changes.
 - Why: A view stays fast, and a folder that is still being copied is read again at the next view (E26).
-- Cost of change: low
-
-## 2026-12-20 A changed folder of a switched-on module is taken over by a click
-
-- Type: decision
-- Phase: phase 03
-- What: The page shows that the folder changed or is back and offers "Übernehmen", which runs the start check, schema step and assets; the next update or start does the same.
-- Why: Opening a page must not bring a module on without its start check.
 - Cost of change: low
 
 ## 2026-12-20 Only switched-on modules count for assets and the cache directory

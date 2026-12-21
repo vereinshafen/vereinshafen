@@ -10,7 +10,7 @@ STATUS: IN_PROGRESS
 - Phase: -
 - Base branch: wcc/milestone-1
 - Last done: 23 The homepage is light or dark as the visitor's device is set, and a sun/moon switch in its header, also on the 404 page, changes it and is remembered in that browser.
-- Next: 11 Release and finish
+- Next: 24 Module updates without a click
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -43,7 +43,6 @@ STATUS: IN_PROGRESS
 - F1-04 (F1): The documentation reads as good German
 - REL-04 (21): The homepage says in German what Vereinshafen is and for whom and leads to the guides, the download and GitHub
 - IMP-08 (09): The real exports of all accounts of the club are imported without errors
-- REL-10 (23): The homepage is light or dark as the device is set, a switch changes it and is remembered, and logo and text stay readable in both
 - EUR-08 (10): The PDF of the statement is readable and suited to hand to an auditor
 - REL-08 (22): Logo and banner look right in the application, on the homepage, in the documentation and on GitHub
 
@@ -55,12 +54,11 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q20 (feedback): When does Vereinshafen check and take over the replaced folder of a running module?
-  - In clarification: decisions/module-folder-takeover.md
-  - Context: Today the module page shows "Der Ordner wurde geändert." and waits for a click on "Übernehmen", which runs the start check, the migrations and the assets; the next update or start does the same. Until then the new code already runs with the old tables. The user doubts the click is a good idea, because in WordPress a replaced plugin simply works.
-  - Options: 1. The module page takes a changed folder over by itself when it is opened; a failure switches the module off and marks it faulty. 2. The click stays as it is. 3. Check on every request (costs time on every request, because all module files are compared).
-  - Recommendation: 1, because nobody has to know about the click; the price is that a page view during a copy checks a half-copied folder.
-  - Affects: MOD-09, MOD-11, ARCHITECTURE "Core: kernel and module manager", docs/operation/modules.md
+- Q21 (feedback): Can a module be uninstalled, with its tables dropped, and is that part of the first release?
+  - Context: Switching a module off keeps its data, and nothing removes its tables. In the clarification of Q20 the user wished for a clean removal so that a module can be installed afresh; agreed direction: a step "Deinstallieren" of its own with a confirmation, apart from switching off. Not decided: who may do it, what happens to the module's files and to backups, and when it is built.
+  - Options: 1. Build it before the first release as a phase of its own. 2. Note it under "Later" and build it after the first release. 3. Discuss the details in a session of its own first.
+  - Recommendation: 2, because the first version works without it and it deletes data, which deserves its own careful design.
+  - Affects: a new MOD requirement, ARCHITECTURE "Core: kernel and module manager", ROADMAP
 
 ## If BLOCKED
 

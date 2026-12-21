@@ -201,8 +201,36 @@ where no command line exists.
     command or a restart; a module is updated by replacing its folder.
     The page compares a fingerprint (path, size and times of every file)
     per folder and reads contents only when it differs. A replaced or
-    returned folder of a switched-on module is offered there as a change
-    to take over, which runs the same steps as switching on.
+    returned folder of a switched-on module is taken over without a
+    click (MOD-20 to MOD-23, phase 24), by the same steps as switching
+    on (start check, schema step, assets):
+    - On every request the kernel compares, for every running module
+      outside `core-modules/`, `ModuleInterface::version()` with
+      `installedVersion` in `modules.json`, before the compiled
+      container is used. When they differ, or the folder or manifest
+      class is missing or cannot be parsed, the module is held: its
+      bundle is not loaded from that request on, and the kernel never
+      crashes over it.
+    - A held module is taken over by the first request after its folder
+      is complete, whoever makes it, under the lock of `modules.json`;
+      meanwhile every request gets the notice of a running update
+      (HOST-04's page without the login). Without `proc_open` the steps
+      run the way "Core: operation without a command line" gives.
+    - Complete: the optional file `vereinshafen-files.json` in the
+      module's root, `{"algorithm": "sha256", "files": {"<relative
+      path>": "<hex digest>"}}`, lists every file of the module except
+      itself; the folder is complete when every listed file is there
+      with its digest. Files the list does not name are ignored. A
+      module without the file is complete at once. The module page shows
+      a held, incomplete module as still being copied with the number of
+      missing files.
+    - A failed step switches the module off and marks it faulty with the
+      message (as MOD-05), and one mail goes to
+      `AdministratorContact::address()` through the mail queue.
+    - A change that keeps the version (also a folder that returned or
+      moved) is noticed by the fingerprint only, on the module page and
+      in `vereinshafen:update`, and taken over there by the same rules.
+    There is no "Übernehmen" button and no state that waits for one.
     Switching on does everything the module still needs: start check,
     schema step, assets. The reference of a module is
     `<version from composer.json>@<xxh128 over the sorted relative
@@ -229,10 +257,9 @@ where no command line exists.
     is off (MOD-03), then runs a trial start of the application with the
     new set in a separate process and after it the schema step; when one
     fails, the module is marked faulty with the message and stays off
-    (MOD-05). When only the changed folder of another module that waits to
-    be taken over makes it fail, `enable` refuses with a
-    `ModuleDependencyException` (`takeOverFirst`) that names that module,
-    and marks none faulty.
+    (MOD-05). A held module is not part of the set a trial start checks, so
+    the changed folder of another module cannot make it fail; phase 24
+    removes `takeOverFirst` with the waiting state.
     The trial builds the container and routes, checks the mappings and
     the syntax of the module's templates, and refuses mail templates with
     a foreign key, a missing file or an undeclared placeholder; an error that only shows when a
