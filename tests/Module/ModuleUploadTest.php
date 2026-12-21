@@ -14,6 +14,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Module\ModuleState;
+use Vereinshafen\Core\Module\ModuleStateFile;
 use Vereinshafen\Core\Module\ModuleUpload;
 use Vereinshafen\Core\Module\ModuleUploadRefusedException;
 use Vereinshafen\Core\Module\ModuleUploadResult;
@@ -95,11 +96,14 @@ final class ModuleUploadTest extends ModuleTestCase
     {
         $admin = self::administrator();
         $gamma = self::moduleWithPage('gamma');
-        self::writeState((new ModuleState())->with(self::storedEntry($gamma, 'gamma')));
         $next = self::copyOutside($gamma);
         $next = self::newModuleVersion($next, '2.0.0', self::itemMigration($next, 'gamma'));
+        // The kernel boots before gamma runs, so that this process never loads the classes of version 1.0.0
+        // (writeState() would shut it down).
+        $uploader = self::uploader();
+        (new ModuleStateFile(self::dataDir() . '/modules.json'))->write((new ModuleState())->with(self::storedEntry($gamma, 'gamma')));
 
-        $result = self::upload(self::moduleZip(self::takeOutPackage($next, 'gamma-2.0.0')));
+        $result = $uploader->upload(self::moduleZip(self::takeOutPackage($next, 'gamma-2.0.0')));
 
         self::assertSame('2.0.0', $result->version);
         self::assertTrue($result->replaced);
@@ -204,13 +208,19 @@ final class ModuleUploadTest extends ModuleTestCase
 
     private static function upload(string $archive): ModuleUploadResult
     {
+        return self::uploader()->upload($archive);
+    }
+
+    /** The upload service of a kernel booted with the modules as they are now. */
+    private static function uploader(): ModuleUpload
+    {
         self::ensureKernelShutdown();
         clearstatcache();
         self::bootKernel();
         $upload = self::getContainer()->get(ModuleUpload::class);
         self::assertInstanceOf(ModuleUpload::class, $upload);
 
-        return $upload->upload($archive);
+        return $upload;
     }
 
     /**

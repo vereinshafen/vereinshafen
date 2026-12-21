@@ -192,6 +192,26 @@ module:
         missing: Fehlt
         paused: Pausiert
         taking_over: Wird übernommen
+    upload:
+        refused:
+            not_zip: Die Datei ist kein ZIP-Archiv.
+            several_modules: Das Archiv enthält mehr als ein Modul. Es darf genau ein Modul enthalten, am besten in einem Ordner.
+            no_composer: Das Modul enthält keine Datei composer.json.
+            invalid_json: Die Datei composer.json des Moduls ist kein gültiges JSON.
+            no_name: Die Datei composer.json des Moduls nennt keinen Paketnamen.
+            wrong_type: Die Datei composer.json des Moduls hat nicht den Typ vereinshafen-module.
+            no_manifest: Die Datei composer.json des Moduls nennt keine Modulklasse (extra.vereinshafen.module).
+            manifest: Die Modulklasse des Moduls lässt sich nicht lesen.
+            path: 'Das Archiv enthält einen unzulässigen Pfad: %name%'
+            core_module: Der Name gehört zu einem Modul der Anwendung. Es kann nicht überschrieben werden.
+            id_invalid: 'Die Kennung „%id%“ ist ungültig. Erlaubt sind Kleinbuchstaben, Ziffern und einzelne Unterstriche; sie beginnt mit einem Buchstaben und endet nicht mit einem Unterstrich.'
+            id_reserved: Die Kennung „%id%“ ist für die Anwendung reserviert.
+            id_taken: Die Kennung „%id%“ wird schon von einem anderen Modul verwendet.
+            misfit: 'Das Modul passt zu Vereinshafen %range%, dies ist Version %version%.'
+            misfit_unstated: Das Modul nennt nicht, zu welchen Versionen von Vereinshafen es passt (extra.vereinshafen.requires-core in seiner composer.json).
+            misfit_invalid: Die Versionen von Vereinshafen, die das Modul nennt, sind keine gültige Versionsangabe.
+            too_large: Das Archiv ist entpackt größer als 200 MB.
+            too_many_files: Das Archiv enthält mehr als 20.000 Dateien.
     missing_hint: Der Ordner des Moduls fehlt. Lege ihn wieder in das Modulverzeichnis.
     paused_hint: Ein Modul, das es braucht, läuft nicht.
     switched_on: '%name% ist eingeschaltet.'
