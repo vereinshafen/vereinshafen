@@ -85,12 +85,15 @@ Die Systemseiten sind an Rechte gebunden, die du einer Rolle gibst. Die
 Menüpunkte erscheinen nur mit dem Recht:
 
 - „Rollen und Bereiche pflegen“: „Bereiche“ und „Rollen“.
-- „Module und Schalter verwalten“: „Module“.
+- „Module und Schalter verwalten“: „Module“ und die Schalter unter „System >
+  Einstellungen“, etwa „Mitglieder-Anmeldung“.
 - „E-Mail verwalten“: „Mail“ mit der Mailliste, den Mail-Einstellungen und
   den Mailvorlagen.
 - „Serienmails senden“: auch die Einstellungen der Serienmail.
 
-Die Administration darf all das auch ohne Rolle.
+Die Administration darf all das auch ohne Rolle. Das eigene Passwort der
+Administration und die Serverbefehle bleiben allein bei ihr; eine Rolle gibt
+sie nicht weiter.
 
 **Rollen vergeben.** Mit dem Recht „Rollen vergeben“ darf ein Mitglied selbst
 Rollen vergeben und entziehen, aber nur bestimmte. Beim Anlegen oder Ändern
@@ -122,7 +125,8 @@ So richtest du es ein:
    und dazu die Rechte, die das Mitglied bekommen soll.
 2. Schalte unter „System > Einstellungen“ den Schalter „Mitglieder-Anmeldung“
    ein und klicke auf „Speichern“. Solange er aus ist, kann sich nur die
-   Administration anmelden. Passwörter und Rollen bleiben beim Ausschalten
+   Administration anmelden. Den Schalter bedienen die Administration und
+   Mitglieder mit dem Recht „Module und Schalter verwalten“. Passwörter und Rollen bleiben beim Ausschalten
    erhalten.
 3. Öffne das Mitglied. In der Karte „Rollen“ wählst du die Rolle (bei Rechten
    für einen Bereich auch den Bereich, sonst „überall“) und klickst auf
@@ -485,8 +489,9 @@ Empfänger mit Name, Adresse und Stand:
 - „gesendet“: der Mail-Server hat sie angenommen.
 - „fehlgeschlagen“: der Mail-Server hat sie abgelehnt, war auch beim dritten
   Versuch nicht erreichbar, oder ein Anhang fehlte; der Grund steht unter
-  „System > Mail > Fehlgeschlagene Mails“. Dorthin kommt nur der
-  Administrator; ihm zeigt die Seite einen Link.
+  „System > Mail > Fehlgeschlagene Mails“. Dorthin kommen die
+  Administration und Mitglieder mit dem Recht „E-Mail verwalten“; ihnen zeigt
+  die Seite einen Link.
 - „keine Adresse“: das Mitglied hatte keine E-Mail-Adresse.
 - „unklar“: der Versand war unterbrochen, während die Mail unterwegs war;
   sie ist möglicherweise angekommen.
@@ -494,8 +499,8 @@ Empfänger mit Name, Adresse und Stand:
 
 Die Anzeige hinkt um etwa eine Minute nach; lade die Seite neu. Nach 10
 Minuten gilt auch eine unterbrochene Mail als „unklar“, und die Serienmail
-zählt als „Versendet“. Erneut senden kannst du nur die Administration unter
-„System > Mail“ (siehe „Fehlgeschlagene Mails“); der Empfänger steht dann
+zählt als „Versendet“. Erneut senden kannst du nur mit dem Recht „E-Mail verwalten“ (oder als
+Administration) unter „System > Mail“ (siehe „Fehlgeschlagene Mails“); der Empfänger steht dann
 wieder auf „wartet“ und zeigt danach das neue Ergebnis, die Serienmail bleibt
 „Versendet“, nur ihre Zahlen ändern sich.
 

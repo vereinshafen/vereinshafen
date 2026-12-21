@@ -62,7 +62,7 @@ unter „Mail-Einstellungen“ neu ein und sende die Mails erneut.
   Wartende Mails bleiben. Ohne gespeicherte Einstellung gilt 90; ein leeres
   Feld oder 0 löscht nichts.
 - **Serienmails aufbewahren (Tage)** steht in den Einstellungen unter
-  „Serienmail“ (nur für die Administration). Versendete und gestoppte
+  „Serienmail“ (für die Administration und Mitglieder mit dem Recht „Serienmails senden“). Versendete und gestoppte
   Serienmails werden so viele Tage nach dem Ende des Versands gelöscht;
   Entwürfe nie. Ein leeres Feld oder 0 löscht nichts (Standard).
 

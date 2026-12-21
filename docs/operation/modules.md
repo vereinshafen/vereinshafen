@@ -19,8 +19,8 @@ Containers, mit Docker:
 docker compose cp mein-modul app:/app/var/data/modules/mein-modul
 ```
 
-Öffne dann unter „System > Module“ die Modulseite (nur für die
-Administration). Beim Öffnen sieht Vereinshafen nach neuen, geänderten und
+Öffne dann unter „System > Module“ die Modulseite (für die
+Administration und Mitglieder mit dem Recht „Module und Schalter verwalten“). Beim Öffnen sieht Vereinshafen nach neuen, geänderten und
 entfernten Ordnern. Das neue Modul steht dort als „Ausgeschaltet“; ein
 Schalter schaltet es ein. Das Modulverzeichnis liegt im Volume `app-data` und
 überlebt ein Erneuern des Containers. Ohne Docker ist es der Ordner
