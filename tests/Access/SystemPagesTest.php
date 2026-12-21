@@ -8,6 +8,9 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Access\RightRegistry;
+use Vereinshafen\Core\Mail\MailEncryption;
+use Vereinshafen\Core\Mail\MailSettings;
+use Vereinshafen\Core\Mail\MailSettingsStore;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
@@ -38,6 +41,10 @@ final class SystemPagesTest extends WebTestCase
         $client = self::createClient();
         $admin = AdminFixture::logIn($client);
         $container = $client->getContainer();
+        // Stored settings make the mail settings page render its test mail form too.
+        $mailStore = $container->get(MailSettingsStore::class);
+        self::assertInstanceOf(MailSettingsStore::class, $mailStore);
+        $mailStore->save(new MailSettings('smtp.example.org', 587, MailEncryption::StartTls, '', '', 'verein@example.org', 'Verein'), false);
 
         // With a right the page needs no other; for the administrator's own page the holder has every right.
         $registry = $container->get(RightRegistry::class);
