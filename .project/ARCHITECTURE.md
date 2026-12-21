@@ -669,6 +669,9 @@ where no command line exists.
     `Core:Money` (cents) and `Core:DashboardCard` (icon, headline, text,
     href, link, color, hint, hintHref), which brings its own grid column; icons are read with
     `source('@Icons/<name>.svg')` from `assets/tabler/icons/`.
+  - Twig function `mapped_asset(path)`: the public path of a file of the
+    asset mapper (for example `images/logo.svg`, the logo of UI-06);
+    an unknown path is an error.
   - In the browser: a file field with `data-max-size` (bytes) and
     `data-max-size-message` refuses a larger file before it is sent
     (E99); a link that answers with a download carries
