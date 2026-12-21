@@ -1,0 +1,9 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Login\:
+        resource: '../src/'
+        exclude:
+            - '../src/{LoginBundle,LoginModule,Account,Token}.php'
