@@ -31,6 +31,22 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The screenshot installation publishes no port
+
+- Type: decision
+- Phase: phase 22
+- What: `e2e/compose.screenshots.yaml` removes the published port of `app` for the project `vereinshafen-screenshots`, and `e2e/screenshots.sh` runs Playwright as the host user and unpacks the module ZIP with Python, since `unzip` is not on the machine.
+- Why: Otherwise it collides on port 8080 with a local installation, and its output would belong to root.
+- Cost of change: low
+
+## 2026-12-21 Templates reach mapped assets through the Twig function mapped_asset
+
+- Type: decision
+- Phase: phase 22
+- What: A Twig function `mapped_asset(path)` in the existing module styles extension returns AssetMapper's public path of an asset and fails for an unknown path; symfony/asset is not installed.
+- Why: No new dependency, and the name cannot clash with `asset()` if symfony/asset is added later.
+- Cost of change: low
+
 ## 2026-12-21 The logo file in the code is the single source of all pictures
 
 - Type: decision
