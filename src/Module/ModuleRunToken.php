@@ -72,6 +72,14 @@ final class ModuleRunToken
         }
     }
 
+    /** Whether the run request of the token is still to come. */
+    public function due(string $token): bool
+    {
+        $run = $this->read($token);
+
+        return $run !== null && ($run['started'] ?? null) === null;
+    }
+
     public function store(string $token, ModuleRunResult $result): void
     {
         $run = $this->read($token);

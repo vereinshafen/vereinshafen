@@ -166,6 +166,8 @@ background:
 module:
     title: Module
     intro: Ausgeschaltete Module zeigen keine Seiten, Menüpunkte oder Rechte.
+    running: Der Schalter wird umgelegt. Lasse diese Seite geöffnet.
+    advance: Weiter
     safe_mode: Der abgesicherte Modus ist an. Es laufen nur die Module der Anwendung, die Schalter ändern aber ihre Einstellung.
     kind:
         module: Modul
