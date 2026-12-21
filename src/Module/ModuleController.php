@@ -6,6 +6,9 @@ use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Lock\LockFactory;
@@ -35,11 +38,66 @@ final class ModuleController extends AbstractController
         private readonly Kernel $kernel,
         private readonly Connection $connection,
         private readonly ModuleRunReplay $replay,
+        private readonly ModuleUpload $upload,
     ) {
     }
 
     #[Route('/system/modules', name: 'core_module_index', methods: ['GET'])]
     public function index(): Response
+    {
+        return $this->page($this->createForm(ModuleUploadType::class));
+    }
+
+    #[Route('/system/modules/upload', name: 'core_module_upload', methods: ['POST'])]
+    public function upload(Request $request): Response
+    {
+        $form = $this->createForm(ModuleUploadType::class);
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $file = $form->get('module')->getData();
+            assert($file instanceof UploadedFile);
+            try {
+                $result = $this->upload->upload($file->getPathname());
+                $this->addFlash('success', $this->translator->trans($result->replaced ? 'module.replaced' : 'module.uploaded', ['%name%' => $result->name], 'core'));
+
+                return $this->redirectToRoute('core_module_index', [], Response::HTTP_SEE_OTHER);
+            } catch (ModuleUploadRefusedException $e) {
+                $form->get('module')->addError(new FormError($this->translator->trans($e->reason, $e->parameters, 'core')));
+            }
+        }
+
+        return $this->page($form, Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
+    #[Route('/system/modules/{id}/uninstall', name: 'core_module_uninstall', requirements: ['id' => self::ID], methods: ['GET', 'POST'])]
+    public function uninstall(string $id, Request $request): Response
+    {
+        $post = $request->isMethod('POST');
+        if ($post && !$this->isCsrfTokenValid('module-uninstall-' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        try {
+            if ($post) {
+                $this->modules->uninstall($id);
+                $this->addFlash('success', $this->translator->trans('module.uninstalled', ['%name%' => $this->nameOf($id)], 'core'));
+            } else {
+                return $this->render('module/uninstall.html.twig', ['preview' => $this->modules->uninstallPreview($id)]);
+            }
+        } catch (ModuleNotFoundException) {
+            throw $this->createNotFoundException();
+        } catch (CoreModuleSwitchException $e) {
+            $this->addFlash('danger', $this->translator->trans('module.always_on', ['%name%' => $e->name], 'core'));
+        } catch (ModuleRunningException $e) {
+            $this->addFlash('danger', $this->translator->trans('module.uninstall_running', ['%name%' => $e->name], 'core'));
+        } catch (ModuleDependencyException $e) {
+            $this->addFlash('danger', $this->translator->trans('module.uninstall_needed', ['%names%' => implode(', ', $e->names)], 'core'));
+        }
+
+        return $this->redirectToRoute('core_module_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    /** @param FormInterface<mixed> $form */
+    private function page(FormInterface $form, int $status = Response::HTTP_OK): Response
     {
         $this->intake->look();
         $switch = $this->switching();
@@ -56,7 +114,8 @@ final class ModuleController extends AbstractController
             'safe_mode' => $this->kernel->isSafeMode(),
             'switching' => $switch !== null,
             'run_url' => $url,
-        ]);
+            'upload_form' => $form,
+        ], new Response(null, $status));
     }
 
     /** Where no process can be started: the page advances the switch, one request after the other. */

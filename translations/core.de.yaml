@@ -192,7 +192,30 @@ module:
         missing: Fehlt
         paused: Pausiert
         taking_over: Wird übernommen
+    uploaded: '%name% ist hochgeladen und ausgeschaltet.'
+    replaced: '%name% ist ersetzt. Die neue Version ist ausgeschaltet oder läuft, wie das Modul vorher.'
+    uninstalled: '%name% ist deinstalliert.'
+    uninstall_running: '%name% ist eingeschaltet. Schalte es zuerst aus.'
+    uninstall_needed: 'Wird gebraucht von: %names%. Deinstalliere diese zuerst.'
+    uninstall:
+        action: Deinstallieren
+        title: '%name% deinstallieren'
+        intro: 'Das wird gelöscht und kann nicht rückgängig gemacht werden:'
+        tables: 'Tabellen:'
+        no_tables: Keine Tabellen.
+        rights: 'Vergebene Rechte: %count%'
+        mail_templates: 'Angepasste Mailvorlagen: %count%'
+        settings: 'Einstellungen: %count%'
+        files: 'Gespeicherte Dateien: %count%'
+        folders: 'Ordner im Modulverzeichnis:'
+        backups: Sicherungen bleiben unverändert; mit ihnen lässt sich das Modul samt Daten zurückholen.
     upload:
+        title: Modul hochladen
+        label: ZIP-Archiv des Moduls
+        submit: Hochladen
+        limit: 'Höchstens %size% MB.'
+        too_large: 'Die Datei ist größer als %size% MB.'
+        missing: Wähle ein ZIP-Archiv aus.
         refused:
             not_zip: Die Datei ist kein ZIP-Archiv.
             several_modules: Das Archiv enthält mehr als ein Modul. Es darf genau ein Modul enthalten, am besten in einem Ordner.
