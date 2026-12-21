@@ -31,6 +31,174 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The login module's plans of phase 16 run one after another
+
+- Type: decision
+- Phase: phase 16
+- What: The plans of the login module are built in sequence, not in parallel.
+- Why: They all add to the same translation, service and route files.
+- Cost of change: low
+
+## 2026-12-21 Settings cards are a documented extension point
+
+- Type: decision
+- Phase: phase 16
+- What: The cards of `/system/settings` are added to the module extension points and documented in the developer guide in the same plan.
+- Why: The documentation test of the extension points checks them.
+- Cost of change: low
+
+## 2026-12-21 An equal e-mail address no longer gives a hint
+
+- Type: decision
+- Phase: phase 16
+- What: The name-and-address hint of MEM-10 keeps only the equal name; an equal e-mail address is refused by MEM-15.
+- Why: MEM-15 refuses what the hint used to warn about.
+- Cost of change: low
+
+## 2026-12-21 The administrator's login identifier is `admin`
+
+- Type: decision
+- Phase: phase 16
+- What: The setup test expects the key `admin` as the administrator's identifier instead of the user name.
+- Why: The principal providers identify accounts by key (E92).
+- Cost of change: low
+
+## 2026-12-21 The invitation end-to-end test gets 150 seconds
+
+- Type: decision
+- Phase: phase 16
+- What: IAM_09 has a time limit of 150 seconds like MASS_05.
+- Why: The invitation mail waits for the cron service.
+- Cost of change: low
+
+## 2026-12-21 No tests for the reset limit and link invalidation
+
+- Type: decision
+- Phase: phase 16
+- What: The 15-minute reset limit and invalidating earlier links get no tests of their own.
+- Why: Both are assumptions, not promises of a requirement.
+- Cost of change: low
+
+## 2026-12-21 Only the administrator grants roles in phase 16
+
+- Type: assumption
+- Phase: phase 16
+- What: Until phase 17 only the administrator grants and revokes roles and sends invitations.
+- Why: Board members can name grantable roles only from phase 17.
+- Cost of change: low
+
+## 2026-12-21 The role form hides the core's own rights until phase 17
+
+- Type: assumption
+- Phase: phase 16
+- What: The role form offers module rights such as "Darf sich anmelden" but not the core's own rights until phase 17.
+- Why: Those rights only matter once roles can grant roles in phase 17.
+- Cost of change: low
+
+## 2026-12-21 The roles card on a member's page
+
+- Type: assumption
+- Phase: phase 16
+- What: The card "Rollen" shows only to whoever may grant roles, lists each grant with its area ("überall" or the area name) and revokes with "Entziehen" without confirmation.
+- Why: A revoked role can simply be granted again.
+- Cost of change: low
+
+## 2026-12-21 Granting a role asks for an area only when needed
+
+- Type: assumption
+- Phase: phase 16
+- What: The grant form asks for an area ("überall" or an active area) only for a role with an area-scoped right, and a duplicate grant is refused with a short message.
+- Why: The area means nothing for a role without area-scoped rights.
+- Cost of change: low
+
+## 2026-12-21 The roles card explains why a member cannot log in
+
+- Type: assumption
+- Phase: phase 16
+- What: The card shows a line when the member has no e-mail address and another while "Mitglieder-Anmeldung" is off.
+- Why: Otherwise the missing button would not be explained.
+- Cost of change: low
+
+## 2026-12-21 When an invitation can be sent
+
+- Type: assumption
+- Phase: phase 16
+- What: "Einladung senden" shows only while member login is on and the member holds the login right, has not left and has an e-mail address; a new link makes earlier unused links of the same kind invalid.
+- Why: Only such a member could use the link.
+- Cost of change: low
+
+## 2026-12-21 An invitation replaces an existing password
+
+- Type: assumption
+- Phase: phase 16
+- What: The invitation link also works for a member who already has a password and replaces it.
+- Why: The administrator can thus help a member who is locked out.
+- Cost of change: low
+
+## 2026-12-21 No automatic login after setting a password
+
+- Type: assumption
+- Phase: phase 16
+- What: After setting the password from an invitation or reset link the member lands on the login page with a success message and logs in there.
+- Why: Simplest flow and it confirms the password works.
+- Cost of change: low
+
+## 2026-12-21 Forgotten password mails only members who may log in
+
+- Type: assumption
+- Phase: phase 16
+- What: "Passwort vergessen" mails only a member who may log in now, never the administrator, an unknown address or a blocked member, and always shows the same message.
+- Why: The page must not reveal which addresses exist.
+- Cost of change: low
+
+## 2026-12-21 Reset mails are limited per address
+
+- Type: assumption
+- Phase: phase 16
+- What: Repeated reset requests for the same address within 15 minutes send no further mail and show the same message.
+- Why: Protects members from being flooded with mails.
+- Cost of change: low
+
+## 2026-12-21 A blocked member sees the general login error
+
+- Type: assumption
+- Phase: phase 16
+- What: A member who may not log in gets the same "wrong login data" message as a wrong password.
+- Why: The login page must not reveal the state of an account.
+- Cost of change: low
+
+## 2026-12-21 Members are named by first and last name
+
+- Type: assumption
+- Phase: phase 16
+- What: The greeting and the name of a logged-in member use first and last name, not the nickname.
+- Why: The nickname is optional and not always set.
+- Cost of change: low
+
+## 2026-12-21 The member's account menu
+
+- Type: assumption
+- Phase: phase 16
+- What: A member's account menu has "Passwort ändern" (current password and the new one twice) and "Abmelden"; "Meine Daten" comes in phase 18.
+- Why: Phase 18 builds the own data.
+- Cost of change: low
+
+## 2026-12-21 The duplicate e-mail message
+
+- Type: assumption
+- Phase: phase 16
+- What: Saving a member with an e-mail address another member has (case and spaces ignored, members who left included) shows "Diese E-Mail-Adresse hat schon ein anderes Mitglied." at the field.
+- Why: The address identifies the login.
+- Cost of change: low
+
+## 2026-12-21 Invitation and reset mails use the mail queue
+
+- Type: assumption
+- Phase: phase 16
+- What: Invitation and reset mails go through the background mail queue and show as failed in the outbox when mail is not set up, while the page confirms the invitation was queued.
+- Why: Same path as every other mail.
+- Cost of change: low
+
 ## 2026-12-21 Creating a booking does not log its no-receipt mark
 
 - Type: decision
