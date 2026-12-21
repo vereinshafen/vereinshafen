@@ -28,7 +28,17 @@ foreach (['Environment/DataDirectory', 'Install/Emergency', 'Install/FrontDoorRo
 
 $path = parse_url(is_string($_SERVER['REQUEST_URI'] ?? null) ? $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH);
 $path = is_string($path) ? $path : '/';
-$route = FrontDoor::route($projectDir, $_SERVER + $_ENV, $path);
+$route = FrontDoor::route($projectDir, $_SERVER + $_ENV, $path, is_string($_SERVER['REQUEST_METHOD'] ?? null) ? $_SERVER['REQUEST_METHOD'] : 'GET');
+if ($route === FrontDoorRoute::TakeOver) {
+    // One step of the take-over; the runtime brings the environment of the application.
+    require_once $projectDir . '/vendor/autoload_runtime.php';
+    $redirect = FrontDoor::takeOverStep($projectDir, $_SERVER + $_ENV, is_string($_SERVER['REQUEST_URI'] ?? null) ? $_SERVER['REQUEST_URI'] : $path);
+    if ($redirect !== null) {
+        $redirect->send();
+        exit;
+    }
+    $route = FrontDoorRoute::Application;
+}
 if ($route === FrontDoorRoute::Application) {
     require_once $projectDir . '/vendor/autoload_runtime.php';
 

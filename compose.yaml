@@ -5,6 +5,7 @@ x-installation: &installation
     context: .
     target: app
   image: ghcr.io/vereinshafen/vereinshafen:latest
+  init: true
   environment:
     APP_ENV: prod
     APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}

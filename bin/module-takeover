@@ -1,0 +1,14 @@
+#!/usr/bin/env php
+<?php
+
+// The take-over of held modules, in a process of its own (started by the request that found a module held).
+
+use Vereinshafen\Core\Module\ModuleTakeOver;
+use Vereinshafen\Core\Module\ModuleTakeOverMain;
+
+$projectDir = dirname(__DIR__);
+require $projectDir . '/vendor/autoload.php';
+
+/** @var list<string> $arguments */
+$arguments = array_slice($_SERVER['argv'], 1);
+exit(ModuleTakeOverMain::run($projectDir, __FILE__, $arguments, static fn(array $config): ModuleTakeOver => new ModuleTakeOver($projectDir, $config)));
