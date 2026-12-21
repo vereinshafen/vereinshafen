@@ -31,6 +31,22 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first. -->
 
+## 2026-12-21 The front door loads only its own files before the Symfony runtime
+
+- Type: decision
+- Phase: phase 19
+- What: `public/index.php` loads the front door files with `require_once` before `autoload_runtime.php`, and loads `vendor/autoload.php` only for the installer and the schema run.
+- Why: `autoload_runtime.php` returns at once when `autoload.php` is already loaded, so the application would never run.
+- Cost of change: low
+
+## 2026-12-21 The schema run finds the core modules from their folders and feeds the kernel from .env.local.php
+
+- Type: decision
+- Phase: phase 19
+- What: The setup run's steps come from `ModuleWork::describe` on each folder in `core-modules/`, ordered by `requires` and `optional`; its steps `core` and `modules` run under the `modules.json` lock, and it copies the values of `.env.local.php` into `$_SERVER` and `$_ENV` for the kernel; installer and schema run share their texts and styles through `InstallPage`.
+- Why: The steps must be known before `modules.json` exists, and no Symfony runtime has loaded the configuration.
+- Cost of change: low
+
 ## 2026-12-21 A failed step keeps its saved data
 
 - Type: decision
