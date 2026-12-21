@@ -4,6 +4,7 @@ namespace Vereinshafen\Core\Module;
 
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Throwable;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Security\AdministratorContact;
 use Vereinshafen\Core\Security\NoAdministratorException;
@@ -19,6 +20,22 @@ final readonly class TakeOverMail
         private ModuleTexts $texts,
         private TranslatorInterface $translator,
     ) {
+    }
+
+    /**
+     * A switched-on module whose changed folder fails in the update: held and faulty, the administrator told once per version.
+     *
+     * @return ModuleState the state with the module held and faulty
+     */
+    public function hold(ModuleState $state, string $id, string $message): ModuleState
+    {
+        $entry = $state->modules[$id];
+        $state = $state->with($entry->asHeldFaulty($message));
+        try {
+            return $this->notify($state, $id, $entry->installedVersion, $message);
+        } catch (Throwable) {
+            return $state; // the mail is tried again with the next failure
+        }
     }
 
     /** @return ModuleState the state with `notified` of the module set when a mail was queued */
