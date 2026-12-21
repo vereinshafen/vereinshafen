@@ -17,6 +17,7 @@ layout:
         modules: Module
         mail: Mail
         background: Hintergrundarbeit
+        backup: Sicherung
         settings: Einstellungen
     account:
         open: Kontomenü öffnen
@@ -128,6 +129,19 @@ right:
     mail_manage: E-Mail verwalten
     modules_manage: Module und Schalter verwalten
     backup: Sicherung
+backup:
+    title: Sicherung
+    intro: Eine Sicherung enthält die Datenbank und alle hochgeladenen Dateien in einem Archiv. Lade sie herunter und bewahre sie an einem sicheren Ort auf.
+    create: Sicherung erstellen
+    running: Die Sicherung wird erstellt. Lasse diese Seite geöffnet.
+    advance: Weiter
+    name: Archiv
+    date: Datum
+    size: Größe
+    download: Herunterladen
+    empty: Noch keine Sicherung vorhanden.
+    done: Die Sicherung ist fertig.
+    failed: 'Die Sicherung ist fehlgeschlagen: %error%'
 background:
     title: Hintergrundarbeit
     intro: Mails und geplante Aufgaben werden im Hintergrund erledigt. Wenn dein Hoster keine Befehlszeile bietet, ruft der Cron-Dienst deines Hosters oder ein externer Dienst jede Minute diese Adresse auf.
