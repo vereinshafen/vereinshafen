@@ -46,7 +46,7 @@ final class UpdatePage
         }
 
         $cookie = $cookies[self::COOKIE] ?? null;
-        if (is_string($cookie) && $this->validCookie($cookie)) {
+        if (is_string($cookie) && $this->validCookie($cookie, $this->adminHash(null))) {
             $update = new UpdateRun($this->projectDir, $this->config);
             $progress = $update->advance();
 
@@ -58,11 +58,15 @@ final class UpdatePage
         }
         $login = $post['login'] ?? '';
         $password = $post['password'] ?? '';
-        $address = is_string($server['REMOTE_ADDR'] ?? null) ? $server['REMOTE_ADDR'] : '';
-        if (!is_string($login) || !is_string($password) || $login === '' || $password === '' || !$this->mayTry($address)) {
+        if (!is_string($login) || !is_string($password) || $login === '' || $password === '') {
             return $this->notice('update_login_refused');
         }
-        if (!$this->isAdministrator($login, $password)) {
+        $address = self::key($login, is_string($server['REMOTE_ADDR'] ?? null) ? $server['REMOTE_ADDR'] : '');
+        if (!$this->mayTry($address)) {
+            return $this->notice('update_login_refused');
+        }
+        $hash = $this->adminHash($login);
+        if ($hash === null || !password_verify($password, $hash)) {
             $this->recordFailure($address);
 
             return $this->notice('update_login_refused');
@@ -73,7 +77,7 @@ final class UpdatePage
         return new PlainResponse(303, [
             'Location' => $path,
             'Cache-Control' => 'no-store',
-            'Set-Cookie' => sprintf('%s=%s; Path=/; Max-Age=%d; HttpOnly; SameSite=Lax%s', self::COOKIE, $this->cookieValue(), self::COOKIE_SECONDS, $secure ? '; Secure' : ''),
+            'Set-Cookie' => sprintf('%s=%s; Path=/; Max-Age=%d; HttpOnly; SameSite=Lax%s', self::COOKIE, $this->cookieValue($hash), self::COOKIE_SECONDS, $secure ? '; Secure' : ''),
         ], '');
     }
 
@@ -106,41 +110,51 @@ final class UpdatePage
         return new PlainResponse($status, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-store'] + $headers, (string) ob_get_clean());
     }
 
-    private function isAdministrator(string $login, string $password): bool
+    /** The stored password hash of the administrator whose user name or e-mail address is $login (null: the administrator), null if none. */
+    private function adminHash(?string $login): ?string
     {
         $url = $this->config['DATABASE_URL'] ?? '';
         $connection = DatabaseAccess::connect(is_string($url) ? $url : '');
         try {
-            $hash = $connection->fetchOne(
-                'SELECT password_hash FROM core__admin WHERE LOWER(username) = :login OR LOWER(email) = :login',
-                ['login' => mb_strtolower(trim($login))],
-            );
+            $hash = $login === null
+                ? $connection->fetchOne('SELECT password_hash FROM core__admin ORDER BY id')
+                : $connection->fetchOne(
+                    'SELECT password_hash FROM core__admin WHERE LOWER(username) = :login OR LOWER(email) = :login',
+                    ['login' => mb_strtolower(trim($login))],
+                );
         } finally {
             $connection->close();
         }
 
-        return is_string($hash) && password_verify($password, $hash);
+        return is_string($hash) ? $hash : null;
     }
 
-    private function cookieValue(): string
+    /** The throttle counts per normalised login name and client address. */
+    private static function key(string $login, string $address): string
+    {
+        return hash('sha256', mb_strtolower(trim($login)) . '|' . $address);
+    }
+
+    private function cookieValue(string $hash): string
     {
         $expires = (string) ($this->now + self::COOKIE_SECONDS);
 
-        return $expires . '.' . $this->signature($expires);
+        return $expires . '.' . $this->signature($expires, $hash);
     }
 
-    private function validCookie(string $value): bool
+    private function validCookie(string $value, ?string $hash): bool
     {
         [$expires, $signature] = explode('.', $value, 2) + [1 => ''];
 
-        return ctype_digit($expires) && (int) $expires > $this->now && hash_equals($this->signature($expires), $signature);
+        return $hash !== null && ctype_digit($expires) && (int) $expires > $this->now && hash_equals($this->signature($expires, $hash), $signature);
     }
 
-    private function signature(string $expires): string
+    /** Covers the password hash, so a new password ends every cookie. */
+    private function signature(string $expires, string $hash): string
     {
         $secret = $this->config['APP_SECRET'] ?? $_SERVER['APP_SECRET'] ?? '';
 
-        return hash_hmac('sha256', 'update:' . $expires, is_string($secret) ? $secret : '');
+        return hash_hmac('sha256', 'update:' . $expires . ':' . $hash, is_string($secret) ? $secret : '');
     }
 
     private function mayTry(string $address): bool
