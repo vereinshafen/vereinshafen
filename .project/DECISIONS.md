@@ -45,6 +45,182 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 Dashboard changes are plain POST forms
+
+- Type: decision
+- Phase: phase 29
+- What: The editing view posts forms under /dashboard/widgets/... with CSRF id `dashboard`; success redirects 303 to /?edit=1, a bad token gets 403, an unknown or not-offered key 404, and the principal is always the logged-in account.
+- Why: Simplest approach with Turbo, no Live Component needed.
+- Cost of change: low
+
+## 2026-12-22 Each widget is wrapped with display contents
+
+- Type: decision
+- Phase: phase 29
+- What: Each widget sits in an element with `data-widget="<key>"` and `display: contents`; the rows keep `[data-dashboard="cards"]` and `[data-dashboard="boxes"]`.
+- Why: The widget's column stays a direct grid item and existing tests keep their selectors.
+- Cost of change: low
+
+## 2026-12-22 Keys of the dashboard widgets
+
+- Type: decision
+- Phase: phase 29
+- What: The widgets are keyed finance.no_category, finance.no_receipt, finance.balances, members.members, members.self_service, mass_mail.latest_mailings and example.notes (fixture alpha.card, alpha.box, alpha.extra).
+- Why: The `<module id>.<name>` rule in ARCHITECTURE.md.
+- Cost of change: medium
+
+## 2026-12-22 Column sizes of the dashboard arrangement
+
+- Type: decision
+- Phase: phase 29
+- What: core__dashboard_layout has principal_key varchar(100) and widget_key varchar(150).
+- Why: Room for 'member:<id>' and module keys.
+- Cost of change: medium
+
+## 2026-12-22 Stable order of dashboard widgets
+
+- Type: decision
+- Phase: phase 29
+- What: Ties in the default order are broken by key ascending, and labels in the selection are sorted alphabetically.
+- Why: A stable order.
+- Cost of change: low
+
+## 2026-12-22 The last import stands in the subtitle of the bookings list
+
+- Type: decision
+- Phase: phase 29
+- What: The bookings list shows the last import in its `subtitle` block.
+- Why: The page already shows a line under its title there.
+- Cost of change: low
+
+## 2026-12-22 Dashboard widgets are a listed extension point
+
+- Type: decision
+- Phase: phase 29
+- What: ExtensionPoints lists 'dashboard-widgets' => 'Widgets der Übersicht' and keeps 'slots'.
+- Why: DOC_03 then checks the new section of the developer guide; other slots remain.
+- Cost of change: low
+
+## 2026-12-22 Dashboard arranged in an editing view
+
+- Type: assumption
+- Phase: phase 29
+- What: The dashboard header always has "Anpassen", which opens an editing view with "Entfernen" and up/down arrows per widget, a selection "Widget hinzufügen" of the widgets the account may see but does not show, and "Fertig"; no drag and drop.
+- Why: Simplest way to remove, add and move that works without extra libraries.
+- Cost of change: low
+
+## 2026-12-22 Widgets move only within their row
+
+- Type: assumption
+- Phase: phase 29
+- What: Cards stay in the upper row and boxes in the lower row; moving changes a widget's place only among widgets of its own kind.
+- Why: Keeps the two-row layout agreed on 2026-12-20.
+- Cost of change: low
+
+## 2026-12-22 Dashboard changes are saved at once
+
+- Type: assumption
+- Phase: phase 29
+- What: Each change is saved at once for the account; from the first change on its dashboard no longer follows the default sets, except that default widgets of a module installed later appear at the end.
+- Why: A saved arrangement must stay as the account left it, and new modules should still show up.
+- Cost of change: medium
+
+## 2026-12-22 Empty dashboard after removing everything
+
+- Type: assumption
+- Phase: phase 29
+- What: When every widget is removed the dashboard says "Du hast alle Widgets entfernt" and leads to "Anpassen"; with no widget to show at all it says "Zurzeit steht nichts an." as before.
+- Why: The account must find the way back to its widgets.
+- Cost of change: low
+
+## 2026-12-22 The administrator arranges their own dashboard
+
+- Type: assumption
+- Phase: phase 29
+- What: The administrator arranges their own dashboard like any member account.
+- Why: One mechanism for every account.
+- Cost of change: low
+
+## 2026-12-22 A widget without the right disappears and keeps its place
+
+- Type: assumption
+- Phase: phase 29
+- What: A widget the account loses the right for disappears from its dashboard and from the selection; its place is kept, so it returns there if the right returns.
+- Why: Rights decide what is shown; the arrangement stays the account's.
+- Cost of change: low
+
+## 2026-12-22 Widgets of switched-off modules are ignored
+
+- Type: assumption
+- Phase: phase 29
+- What: A widget whose module is switched off or uninstalled disappears; the account's arrangement keeps it and ignores it.
+- Why: Switching a module on again brings it back where it was.
+- Cost of change: low
+
+## 2026-12-22 No reset of the dashboard
+
+- Type: assumption
+- Phase: phase 29
+- What: There is no "Zurücksetzen" back to the default sets.
+- Why: No requirement asks for it.
+- Cost of change: low
+
+## 2026-12-22 Names of the widgets
+
+- Type: assumption
+- Phase: phase 29
+- What: The selection names the widgets "Buchungen ohne Kategorie", "Buchungen ohne Beleg", "Mitglieder", "Meine Daten", "Kontostände", "Letzte Serienmails" and "Beispielnotizen"; all are in the default sets.
+- Why: They are the existing cards and boxes, named by what they show.
+- Cost of change: low
+
+## 2026-12-22 The last-import card is deleted
+
+- Type: assumption
+- Phase: phase 29
+- What: The card "Letzter Import" is deleted completely, not kept as a widget to add.
+- Why: IMP-13 moves the last import to the bookings page.
+- Cost of change: low
+
+## 2026-12-22 Last import line on the bookings page
+
+- Type: assumption
+- Phase: phase 29
+- What: The bookings page shows under its title "Letzter Import am <date> für <account>: <n> neue Buchungen", counting only accounts in areas the person may read, or "Noch kein Import".
+- Why: Names the last import where bookings are checked.
+- Cost of change: low
+
+## 2026-12-22 The import link needs the right to book
+
+- Type: assumption
+- Phase: phase 29
+- What: On the bookings page the link "Importieren" shows only to someone allowed to book, because the import page needs that right.
+- Why: No link to a page that would refuse the person.
+- Cost of change: low
+
+## 2026-12-22 No import line in the statement's bookings view
+
+- Type: assumption
+- Phase: phase 29
+- What: The bookings view of the income surplus statement does not show the import line.
+- Why: The statement is about a year, not about the latest import.
+- Cost of change: low
+
+## 2026-12-22 The balances box keeps its last-import column
+
+- Type: assumption
+- Phase: phase 29
+- What: The balances box keeps its column with the day of the last import and gets its test row under IMP-13.
+- Why: It already shows what IMP-13 asks there.
+- Cost of change: low
+
+## 2026-12-22 Example module card becomes a default widget
+
+- Type: assumption
+- Phase: phase 29
+- What: In the example module the card "Beispielnotizen" becomes a default widget, pushed to that repository's main only after the core is merged into wcc/milestone-1.
+- Why: As in phase 28, the module follows the core interface.
+- Cost of change: low
+
 ## 2026-12-22 The calendar closes when the field loses focus
 
 - Type: decision

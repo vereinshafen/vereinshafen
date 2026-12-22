@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: -
+- Phase: 29
 - Base branch: wcc/milestone-1
 - Last done: 28 Every module with several pages shows them as a submenu on the left that marks the current page, page headers hold only actions, every form and detail page links back above its title, and every date field opens a German calendar while still taking a typed TT.MM.JJJJ.
 - Next: 29 Dashboard of widgets
