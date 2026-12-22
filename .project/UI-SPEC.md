@@ -10,7 +10,8 @@ it is built.
   Tabler Icons 3 (outline, inline SVG). Only Tabler's classes and the Twig
   components of the core are used; no utility CSS framework, no own CSS
   per module except for what Tabler lacks, and then in one file per
-  module.
+  module. The mail editor (Jodit) is the one further library, used
+  only for formatted mail text.
 - Reference: the agreed mockups in `.project/mockups/` (see the end of
   this file).
 
@@ -25,7 +26,8 @@ it is built.
 ## Colours
 
 - Tabler's default palette through its CSS variables; nothing is written
-  as a literal colour in a template.
+  as a literal colour in a template, except in the skeleton of a mail,
+  which mail programs can only style inline.
 - Primary (accent, links, primary buttons): `#0f5e9c` (harbour blue)
 - Success `#2fb344`, warning `#f59f00`, error `#d63939`, information
   `#4299e1` (Tabler defaults)
@@ -154,9 +156,11 @@ reused everywhere.
   button "Testmail senden", which sends what stands in the form and
   leaves the form as it is. The frame is a page "Rahmen" in the submenu
   of System > E-Mail with the logo upload ("Logo", with "Logo
-  entfernen"), "Kopf" and "Fuß". A text that is not valid, an unknown
-  or broken placeholder and what the saving removed as not allowed are
-  named at the field.
+  entfernen"), "Kopf" and "Fuß". A text that is not valid and an unknown
+  or broken placeholder are named at the field; after saving the field
+  shows the cleaned text, and a help text below it says what is not
+  allowed. A logo chosen but not saved yet does not show in the preview
+  or the test mail.
 - Dashboard ("Übersicht"), as in the mockup: a greeting line under the
   title ("Moin <display name of the account>, das steht im <club name> an."), then a row
   of cards that modules contribute through the slot `core.dashboard`,

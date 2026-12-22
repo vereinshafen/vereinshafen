@@ -89,17 +89,16 @@
       Depends on: 30, 31.
       Success criteria:
       1. Every mail arrives as an HTML mail in the frame of the mail
-         settings, with a text part; the mails of the login, members,
-         finance and mass mail modules and of the example module are
-         formatted, and a template a module brings as plain text still
-         works.
+         settings, with a text part: the mails of login, members, mass
+         mail and the example module; a template a module brings as
+         plain text still works.
       2. A mail template, the frame and a mass mail are written in an
          editor with buttons that also shows the HTML source; what is
          saved and sent contains nothing the fixed list does not allow.
       3. Each of the three pages shows the finished mail and sends a
          test mail of the unsaved form to any address.
-      4. A text adapted before the update reads as before, and a sent
-         mass mail still shows what was sent.
+      4. Templates and mass mails written before the update read as
+         before, and a mail queued before it is still sent.
       The research of the phase tries first (an experiment) that the
       editor named under "Stack" in SPEC.md loads from the repository
       without a request to another server, switches to the source, and

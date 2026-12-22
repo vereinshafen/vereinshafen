@@ -509,27 +509,39 @@ where no command line exists.
     one place that makes HTML safe (`sanitize(string): string`: the
     sanitizer's safe elements, links only `http`, `https`, `mailto`, no
     images, no `class`, `style` only with a fixed list of properties and
-    never `url(`, no length cut-off) and fills placeholders
+    never `url(`; the allowed properties are `color`,
+    `background-color`, `text-align`, `font-weight`, `font-style` and
+    `text-decoration`; no length cut-off; a link target that is exactly
+    one declared placeholder survives while stored, and placeholders in
+    text and in link targets come out unchanged) and fills placeholders
     (`fill(string $html, array $values): string`: one pass, each value
-    escaped; then sanitized again, so a value used as a link target is
+    escaped and its line breaks turned into `<br>`; then sanitized again, so a value used as a link target is
     checked too). HTML is sanitized when saved and when sent. The frame
     is the stored settings `mail.frame_head` and `mail.frame_foot`
     (HTML, sanitized) and a logo in the file storage (`mail.frame_logo`,
     PNG or JPEG, at most 200 KB); the skeleton with `<html>`, `<head>`
     and the inline styles is a template of the core, the logo is
     attached inline (`cid:`), and the only image of a mail. The text
-    part is made from the content without the logo. `MailService` gets
+    part is made from head, content and foot without the logo, and
+    addresses in it are never escaped; for `send` with a text body it is
+    that text with head and foot as text. `MailService` gets
     `sendHtml(MailAddress $to, string $subject, string $htmlBody,
-    ?string $reference): int`; `send(...)` with a text body stays and
+    ?string $reference, list<int> $attachments = []): int`; `send(...)` with a text body stays and
     wraps the text as above. `core__mail_message` gets `html` (the
     content without the frame; the frame is added when the mail is
     built for sending) beside `body`, which holds the text part, and
-    `test` (bool). `MailService::preview(string $subject, string
-    $htmlBody): string` gives the finished HTML for a sandboxed
-    `<iframe>` of the page; `sendTest(MailAddress $to, string $subject,
-    string $htmlBody): int` sends through the outbox and the quota with
-    `test` set. Example values of a preview are the placeholder names
-    themselves. `mass_mail__mailing.body` holds HTML as well, migrated
+    `test` (bool); a row without `html` (queued before the update) is
+    built from `body` as plain text. `MailService::preview(string $subject, string
+    $htmlBody, ?MailFrame $frame = null): string` gives the finished
+    HTML for a sandboxed `<iframe>` of the page; `sendTest(MailAddress
+    $to, string $subject, string $htmlBody, list<int> $attachments = [],
+    ?MailFrame $frame = null): int` sends through the outbox and the
+    quota with `test` set. `MailFrame(string $head, string $foot)` is
+    an unsaved frame: `sendTest` keeps it in `core__mail_message.frame`
+    (JSON, null for every other mail), which is used instead of the
+    stored settings; the logo is always the saved one. The frame page
+    previews and tests with a fixed sample text. Preview and test mail
+    use the placeholder names as values. `mass_mail__mailing.body` holds HTML as well, migrated
     the same way.
   - `MailService`: `sendTemplate(string $key, MailAddress $to, array
     $values, ?string $reference): int` and `send(MailAddress $to, string

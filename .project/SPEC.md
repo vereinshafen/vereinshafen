@@ -144,7 +144,7 @@ appear here, only names.
   and fail on a finding; `ci.yml` also runs every week on a schedule;
   `.github/dependabot.yml` proposes weekly updates for Composer, npm
   and GitHub Actions. Libraries copied into the repository (Tabler,
-  Tabler Icons) are listed with their versions in the developer guide
+  Tabler Icons, Jodit) are listed with their versions in the developer guide
   and checked by hand before a release.
 - Reporting a vulnerability (SEC-04): `SECURITY.md` names GitHub's
   private vulnerability reporting, which the user switches on in the
