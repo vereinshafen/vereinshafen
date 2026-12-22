@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 25 The module page takes a module's release ZIP: a new module arrives switched off, a newer version of a running module replaces it and runs without a further step, and an archive that is no usable module is refused with a German reason. "Deinstallieren" removes a module that does not run, after a confirmation page listing what goes, with its tables, data and folder, so it can be uploaded again and starts empty.
-- Next: 11 Release and finish
+- Last done: 11 A version tag now builds and publishes the Docker image and the release archive with the version from the tag, every page fits a phone at 360 px (page header buttons wrap below the title), the homepage and README lead to the guides and the download (homepage pushed after the first release), and a step-by-step guide for the check on Hetzner Webhosting is ready.
+- Next: all phases of milestone 1 are built
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -32,6 +32,7 @@ STATUS: IN_PROGRESS
 - Since phase 22 the organisation's profile picture (`.github/branding/avatar.png`) and the link preview of both repositories (`.github/branding/social-preview.png`) wait to be uploaded by hand in GitHub's settings; `sh e2e/branding.sh` and `sh e2e/screenshots.sh` make the pictures anew.
 - Since phase 24 `compose.yaml` runs the services with `init: true`: a running local installation takes it after `docker compose up -d`; replacing a module folder is taken over by itself, there is no "Übernehmen" button any more.
 - Since phase 25 the test cache `var/cache/test*` has to be deleted once (an old container fails the module page with 500); the module page has an upload card and "Deinstallieren", no migration and no new setting.
+- Since phase 11 the homepage links to guides and download are committed in `../vereinshafen.github.io` but not pushed: push them only after `gh release view v0.1.0` lists the archive. After the first tag an organisation owner may have to set the container package `vereinshafen` to public once in GitHub's settings (release.yml fails its anonymous pull check until then).
 - Since phase 19 a new core migration adds the lock table `core__lock` and runs on an existing installation; `vereinshafen:update` now also writes `<data dir>/installed.json`. The end-to-end run starts a third installation (`compose.hosting.yaml`, Apache with MariaDB 11.8 from the release archive).
 
 ## Open manual checks
@@ -47,6 +48,8 @@ STATUS: IN_PROGRESS
 - IMP-08 (09): The real exports of all accounts of the club are imported without errors
 - EUR-08 (10): The PDF of the statement is readable and suited to hand to an auditor
 - REL-08 (22): Logo and banner look right in the application, on the homepage, in the documentation and on GitHub
+- UI-04 (11): The interface looks modern and consistent and reacts without reloading whole pages
+- HOST-11 (11): On the user's Hetzner Webhosting the installation, a mail and an update work
 
 ## Open decisions
 

@@ -36,14 +36,7 @@
 - [x] 23 Homepage in light and dark (REL-10)
 - [x] 24 Module updates without a click (MOD-20, MOD-21, MOD-22, MOD-23, MOD-24)
 - [x] 25 Module upload and uninstall (HOST-12, HOST-15, MOD-25)
-- [ ] 11 Release and finish. Requirements: REL-02, REL-09, UI-02, UI-04,
-      HOST-11.
-      Depends on: 10, 06, 17, 18, 20, 21, 22, 23, 24, 25.
-      Success criteria:
-      1. A version tag produces the Docker image and the release archive.
-      2. Every page works on a phone.
-      3. The guide for the check on the user's Hetzner Webhosting exists
-         (installation, a mail, an update).
+- [x] 11 Release and finish (REL-02, REL-09, UI-02, UI-04, HOST-11)
 
 ## Later
 

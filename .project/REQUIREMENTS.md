@@ -410,17 +410,17 @@ until a milestone takes it in.
 | HOST-15 | 25 | x |
 | OPS-05 | 20 | x |
 | OPS-06 | 20 | x |
-| REL-02 | 11 | |
+| REL-02 | 11 | x |
 | REL-03 | 21 | x |
 | REL-04 | 21 | x |
 | REL-05 | 21 | x |
 | REL-06 | 22 | x |
 | REL-07 | 22 | x |
 | REL-08 | 22 | x |
-| REL-09 | 11 | |
+| REL-09 | 11 | x |
 | REL-10 | 23 | x |
 | UI-06 | 22 | x |
-| UI-02 | 11 | |
-| UI-04 | 11 | |
-| HOST-11 | 11 | |
+| UI-02 | 11 | x |
+| UI-04 | 11 | x |
+| HOST-11 | 11 | x |
 | UI-05 | 15 | x |
