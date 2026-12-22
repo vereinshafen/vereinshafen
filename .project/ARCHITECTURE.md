@@ -873,7 +873,8 @@ where no command line exists.
     messages). `Core:DataList` then renders the selection and the form,
     which posts to `POST /system/lists/{name}/bulk` (`core_list_bulk`:
     list right, CSRF id `list-bulk-<name>`, 303 to a local `return`
-    path, E129), and that route calls the handler. The ticked ids live
+    path that keeps search, sort and filters, E129), and that route
+    calls the handler. The ticked ids live
     in the component, never in the address; a change of search, sort,
     filters or page clears them (scope check, E127), and the Stimulus
     controller `list-select` ticks the page and enables the button
