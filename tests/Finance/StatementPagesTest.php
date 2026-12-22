@@ -100,6 +100,43 @@ final class StatementPagesTest extends FinanceTestCase
         }
     }
 
+    #[Test]
+    public function UI_08_StatementTakesTypedDates(): void
+    {
+        $club = self::area();
+        $giro = self::storeAccount(openedOn: '2024-01-01');
+        $fees = self::storeCategory('Beiträge Test', CategoryKind::Income, 50);
+        self::storeBooking($giro, 5000, '2025-03-01', parts: [[$club, $fees, 5000]]);
+        self::storeBooking($giro, 700, '2025-07-01', parts: [[$club, $fees, 700]]);
+        $reader = self::principal('member:1', [FinanceModule::READ], $club);
+
+        // Typed as TT.MM.JJJJ: the same statement as from an ISO link, and its links stay ISO.
+        foreach (['typed' => ['01.03.2025', '30.06.2025'], 'ISO link' => ['2025-03-01', '2025-06-30']] as $way => [$from, $to]) {
+            $page = $this->statement($reader, ['from' => $from, 'to' => $to], $club);
+            self::assertResponseStatusCodeSame(200);
+            self::assertSame(0, $page->filter('.invalid-feedback')->count(), sprintf('The period %s is refused.', $way));
+            self::assertSame(5000, self::number(self::numbers($page), $fees), sprintf('The period %s counts other bookings.', $way));
+            self::assertSame('01.03.2025', $page->filter('input[name="from"]')->attr('value'), sprintf('"Von" does not show the day %s as TT.MM.JJJJ.', $way));
+            self::assertSame('30.06.2025', $page->filter('input[name="to"]')->attr('value'), sprintf('"Bis" does not show the day %s as TT.MM.JJJJ.', $way));
+
+            foreach (['pdf', 'table', 'bookings'] as $target) {
+                $links = $page->filter(sprintf('main a[href*="/finance/statement/%s"]', $target));
+                self::assertGreaterThan(0, $links->count(), sprintf('The statement has no link to "%s".', $target));
+                foreach ($links->each(static fn(Crawler $link): string => (string) $link->attr('href')) as $href) {
+                    parse_str((string) parse_url($href, PHP_URL_QUERY), $query);
+                    self::assertSame(['2025-03-01', '2025-06-30'], [$query['from'] ?? null, $query['to'] ?? null], sprintf('A link to "%s" does not carry the period as ISO.', $target));
+                }
+            }
+        }
+
+        // An impossible day is refused at its field.
+        $page = $this->statement($reader, ['from' => '31.02.2025', 'to' => '30.06.2025'], $club);
+        $row = $page->filter('[name="from"]')->first()->closest('.mb-3, [class*="col"]');
+        self::assertNotNull($row, '"Von" stands in no form row.');
+        self::assertGreaterThan(0, $row->filter('.invalid-feedback')->count(), 'No error stands at "Von".');
+        self::assertSame([], self::numbers($page), 'A statement is shown for an impossible day.');
+    }
+
     /** @param array<string, string> $period */
     private function statement(TestPrincipal $principal, array $period, Area ...$areas): Crawler
     {
