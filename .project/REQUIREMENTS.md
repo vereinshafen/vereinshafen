@@ -449,8 +449,8 @@ until a milestone takes it in.
 | UI-08 | 28 | x |
 | UI-09 | 29 | x |
 | UI-10 | 28 | x |
-| FIN-19 | 30 |  |
-| FIN-20 | 30 |  |
+| FIN-19 | 30 | x |
+| FIN-20 | 30 | x |
 | FIN-21 | 31 |  |
 | FIN-22 | 31 |  |
 | FIN-23 | 31 |  |
@@ -461,9 +461,9 @@ until a milestone takes it in.
 | SEC-02 | 33 |  |
 | SEC-03 | 33 |  |
 | SEC-04 | 33 |  |
-| MAIL-09 | 30 |  |
-| MAIL-10 | 30 |  |
-| IAM-15 | 30 |  |
+| MAIL-09 | 30 | x |
+| MAIL-10 | 30 | x |
+| IAM-15 | 30 | x |
 | UI-06 | 22 | x |
 | UI-02 | 11 | x |
 | UI-04 | 11 | x |
