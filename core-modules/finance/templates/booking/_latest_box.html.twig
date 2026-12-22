@@ -1,0 +1,23 @@
+<div class="col-lg-8" id="dashboard-latest-bookings">
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">{{ 'widget.latest_bookings'|trans({}, 'finance') }}</h2></div>
+        {% if bookings is empty %}
+        <div class="card-body text-secondary">{{ 'dashboard.latest_empty'|trans({}, 'finance') }}</div>
+        {% else %}
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td class="vh-num">{{ booking.bookedOn|date('d.m.Y') }}</td>
+                        <td><a href="{{ path('finance_booking_show', {id: booking.id}) }}">{{ booking.counterparty ?: booking.purpose }}</a></td>
+                        <td class="text-end"><twig:Core:Money :cents="booking.amountCents" /></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+        <div class="card-footer py-2"><a href="{{ path('finance_index') }}">{{ 'dashboard.all_bookings'|trans({}, 'finance') }}</a></div>
+    </div>
+</div>

@@ -350,6 +350,17 @@ mail:
         sending: wird gesendet
         sent: gesendet
         failed: fehlgeschlagen
+    widget:
+        failed_label: Fehlgeschlagene Mails
+        failed: '{0}Keine fehlgeschlagene Mail|{1}1 fehlgeschlagene Mail|]1,Inf[%count% fehlgeschlagene Mails'
+        failed_text: Sie wurden nicht zugestellt.
+        failed_done: Alle Mails sind zugestellt oder unterwegs.
+        failed_link: Zu den fehlgeschlagenen Mails
+        waiting_label: Wartende Mails
+        waiting: '{0}Keine wartende Mail|{1}1 wartende Mail|]1,Inf[%count% wartende Mails'
+        waiting_text: Sie sind noch nicht gesendet.
+        waiting_done: Es wartet keine Mail auf das Senden.
+        waiting_link: Zu den Mails
 money:
     invalid: Gib einen Betrag ein, zum Beispiel 12,50.
 date:

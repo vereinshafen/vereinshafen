@@ -86,6 +86,34 @@ getippt hast. Esc oder das Verlassen des Feldes schließt den Kalender.
   ansehen“ öffnet die Buchungsliste, schon auf diese Buchungen gefiltert. Sie
   erscheinen mit dem Recht „Finanzen ansehen“.
 
+### Widgets, die du hinzufügen kannst
+
+Fünf weitere Widgets zeigt die Übersicht nicht von selbst. Du holst sie über
+**Anpassen** > „Widget hinzufügen“. Sie stehen nur zur Wahl, wenn du das
+jeweilige Recht hast, und zeigen auch bei null ihre Zahl.
+
+- Der Kasten **Letzte Buchungen** zeigt die fünf zuletzt gebuchten Buchungen
+  aus den Bereichen, die du lesen darfst, mit Datum, Gegenpartei oder
+  Verwendungszweck und Betrag. Die Zeile führt zur Buchung, „Alle Buchungen“
+  zur Buchungsliste. Ohne Buchungen steht dort „Noch keine Buchungen“. Recht:
+  „Finanzen ansehen“.
+- Die Karte **Einnahmen und Ausgaben im Jahr** nennt den Überschuss des
+  laufenden Kalenderjahres, darunter Einnahmen und Ausgaben, über alle
+  Bereiche, die du lesen darfst. „Zur Auswertung“ öffnet die Auswertung für
+  dieses Jahr und diese Bereiche. Recht: „Finanzen ansehen“.
+- Die Karte **Fehlgeschlagene Mails** zählt die Mails, die nicht zugestellt
+  wurden. „Zu den fehlgeschlagenen Mails“ öffnet diese Liste. Recht: „E-Mail
+  verwalten“.
+- Die Karte **Wartende Mails** zählt die Mails, die noch auf das Senden
+  warten oder gerade gesendet werden. „Zu den Mails“ öffnet die Mailliste.
+  Recht: „E-Mail verwalten“.
+- Der Kasten **Offene Einladungen** listet Mitglieder, denen eine
+  Einladung geschickt wurde und die noch kein Passwort festgelegt haben, deren
+  Link aber noch gilt. Jedes Mitglied steht einmal da, mit dem Tag, bis zu dem
+  der Link gilt, das früheste zuerst. Der Name führt zum Mitglied. Ohne
+  offene Einladung steht dort „Keine offenen Einladungen“. Recht: „Rollen
+  vergeben“ für mindestens eine Rolle.
+
 ## Passwort ändern
 
 Öffne das Kontomenü und wähle „Passwort ändern“. Gib das aktuelle Passwort

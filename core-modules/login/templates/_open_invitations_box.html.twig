@@ -1,0 +1,17 @@
+<div class="col-lg-4" id="dashboard-open-invitations">
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">{{ 'widget.open_invitations'|trans({}, 'login') }}</h2></div>
+        {% if invitations is empty %}
+        <div class="card-body text-secondary">{{ 'widget.none'|trans({}, 'login') }}</div>
+        {% else %}
+        <div class="list-group list-group-flush">
+            {% for invitation in invitations %}
+            <div class="list-group-item d-flex justify-content-between gap-2">
+                <a href="{{ path('members_show', {id: invitation.member.id}) }}">{{ invitation.member.firstName }} {{ invitation.member.lastName }}</a>
+                <span class="text-secondary small">{{ 'widget.expires'|trans({'%date%': invitation.expiresAt|date('d.m.Y', 'Europe/Berlin')}, 'login') }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>

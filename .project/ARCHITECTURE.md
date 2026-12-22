@@ -850,7 +850,10 @@ where no command line exists.
     `finance.no_category`, `finance.no_receipt` and `finance.balances`
     (FIN-16, FIN-17), the box of the balances with the column of the
     last import (IMP-13); the last import itself is named on the bookings
-    page (IMP-13).
+    page (IMP-13). Outside the default set: `finance.latest_bookings`
+    (FIN-19), `finance.year_figures` (FIN-20), `core.failed_mails`
+    (MAIL-09), `core.waiting_mails` (MAIL-10) and
+    `login.open_invitations` (IAM-15).
   - Lists (UI-03): `ListDefinition` (columns, which are searchable and
     sortable, filters, default order, row link) plus a Doctrine query
     builder are rendered by the Live Component `Core:DataList` with

@@ -45,6 +45,78 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 Latest bookings show the booking's own amount
+
+- Type: decision
+- Phase: phase 30
+- What: The latest-bookings widget shows each booking's own amount, also for an area transfer, where the bookings list shows the largest part.
+- Why: The box is a short look at what came in and went out; the list stays the place for the details.
+- Cost of change: low
+
+## 2026-12-22 A set password takes its time from the clock
+
+- Type: decision
+- Phase: phase 30
+- What: Account::setPasswordHash takes the time of a set password from the Symfony clock instead of the system time.
+- Why: The open-invitations box compares it with the issue time of the invitation, which comes from the clock, so tests with a test clock agree; in operation both are the real time.
+- Cost of change: low
+
+## 2026-12-22 Open invitations list a member once, from the newest token
+
+- Type: decision
+- Phase: phase 30
+- What: The open-invitations box shows one row per member from that member's newest invitation, skips members that no longer exist, and lists a member invited again while holding a password until they set the new one.
+- Why: Avoids double rows and broken links and follows "An invitation replaces an existing password".
+- Cost of change: low
+
+## 2026-12-22 Phase 30 has no end-to-end tests
+
+- Type: decision
+- Phase: phase 30
+- What: All five requirements of phase 30 are proven by fast tests, the year card's test computes its dates from today's date, and the user guide is checked by the documentation build.
+- Why: The widgets are rendered server-side and BalanceService::today() reads the real date; no browser behaviour is new.
+- Cost of change: low
+
+## 2026-12-22 The latest bookings widget
+
+- Type: assumption
+- Phase: phase 30
+- What: "Letzte Buchungen" is a lower-row box with the five newest bookings by booking date (same day: entered last first) of the areas the account may read, each with date, other party or purpose and amount, linking to the booking, with a link to the bookings list and "Noch keine Buchungen" when empty.
+- Why: Planner's assumption for phase 30, not confirmed by the user.
+- Cost of change: low
+
+## 2026-12-22 The year figures widget
+
+- Type: assumption
+- Phase: phase 30
+- What: "Einnahmen und Ausgaben im Jahr" is an upper-row card for the current calendar year that counts exactly like the statement over all readable areas, uncategorised bookings included and transfers left out (surplus as headline, income and expenses as text) and links to that statement; both finance widgets need the right to read finances.
+- Why: Planner's assumption for phase 30, not confirmed by the user.
+- Cost of change: low
+
+## 2026-12-22 The mail widgets
+
+- Type: assumption
+- Phase: phase 30
+- What: "Fehlgeschlagene Mails" counts what the failed-mail list shows and links to it, "Wartende Mails" counts mails not yet sent and links to the mail list; both need the right to manage mail.
+- Why: Planner's assumption for phase 30, not confirmed by the user.
+- Cost of change: low
+
+## 2026-12-22 The open invitations widget
+
+- Type: assumption
+- Phase: phase 30
+- What: "Offene Einladungen" is a lower-row box listing members with an unused, unexpired invitation and no password set since, with name (linking to the member) and expiry day, soonest first, offered to every account that may grant a role.
+- Why: Planner's assumption for phase 30, not confirmed by the user.
+- Cost of change: low
+
+## 2026-12-22 Further widgets show zero and start off the dashboard
+
+- Type: assumption
+- Phase: phase 30
+- What: Every widget of phase 30 also shows when its figure is zero, and none is in a default set, so no existing dashboard changes until an account adds one.
+- Why: Planner's assumption for phase 30, not confirmed by the user.
+- Cost of change: low
+
 ## 2026-12-22 Dashboard editing controls stand in a panel above the rows
 
 - Type: decision

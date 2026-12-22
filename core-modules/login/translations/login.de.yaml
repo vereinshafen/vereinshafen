@@ -32,3 +32,6 @@ reset:
 mail:
     invitation: Einladung zur Anmeldung
     reset: Neues Passwort
+widget.open_invitations: Offene Einladungen
+widget.none: Keine offenen Einladungen
+widget.expires: 'gültig bis %date%'
