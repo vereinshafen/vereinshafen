@@ -3,8 +3,8 @@
 namespace Vereinshafen\Core\Setup;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Vereinshafen\Core\Area\AreaService;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Settings\Settings;
