@@ -15,9 +15,6 @@ final class Version20261222000000 extends AbstractOwnedMigration
 
     public function up(Schema $schema): void
     {
-        if (!$schema->hasTable('core__admin')) {
-            return;
-        }
         $table = $schema->getTable('core__admin');
         $this->dropIndexIfExists($table, 'uniq_core__admin_username');
         $this->dropColumnIfExists($table, 'username');
