@@ -873,7 +873,11 @@ where no command line exists.
     messages). `Core:DataList` then renders the selection and the form,
     which posts to `POST /system/lists/{name}/bulk` (`core_list_bulk`:
     list right, CSRF id `list-bulk-<name>`, 303 to a local `return`
-    path, E129), and that route calls the handler;
+    path, E129), and that route calls the handler. The ticked ids live
+    in the component, never in the address; a change of search, sort,
+    filters or page clears them (scope check, E127), and the Stimulus
+    controller `list-select` ticks the page and enables the button
+    (E128);
     `ListSelection::ids(): list<int>` gives the ticked ids or, for "all
     hits", the ids of the list's own query with the current search and
     filters (`ListQuery::ids()`); ticked ids also pass through that
@@ -1101,7 +1105,9 @@ where no command line exists.
     single part of every booking and logs each changed booking with the
     action `update`; a booking with several parts, a transfer or area
     transfer, a booking in a closed year or in an area without
-    `finance.book` is left out and counted by its `BookingRefusal`; an
+    `finance.book` is left out and counted by its `BookingRefusal`
+    (`NotRegular`, `Split`, `YearClosed`, `NotBookable`; closed years
+    come from `YearLock::closedAmong`); an
     unknown category or a target area without `finance.book` refuses
     the whole call. It is the only write that changes the area of an
     unsplit booking outside `split`.
