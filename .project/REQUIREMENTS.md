@@ -389,7 +389,7 @@ until a milestone takes it in.
 | IMP-07 | 09 | x |
 | IMP-08 | 09 | x |
 | IMP-12 | 09 | x |
-| IMP-13 | 29 |  |
+| IMP-13 | 29 | x |
 | EUR-01 | 10 | x |
 | EUR-02 | 10 | x |
 | EUR-03 | 10 | x |
@@ -447,7 +447,7 @@ until a milestone takes it in.
 | OPS-09 | 27 | x |
 | UI-07 | 28 | x |
 | UI-08 | 28 | x |
-| UI-09 | 29 |  |
+| UI-09 | 29 | x |
 | UI-10 | 28 | x |
 | FIN-19 | 30 |  |
 | FIN-20 | 30 |  |

@@ -42,21 +42,7 @@
 - [x] 26 README for clubs (REL-11)
 - [x] 27 Login by e-mail and a ready start (AUTH-01, OPS-02, OPS-09)
 - [x] 28 Submenus, back links and calendar in date fields (UI-07, UI-08, UI-10)
-- [ ] 29 Dashboard of widgets. Requirements: UI-09, IMP-13.
-      Depends on: 28.
-      Success criteria:
-      1. A fresh account sees the default widgets of all modules it has
-         rights for.
-      2. An account removes a widget, adds one that is not in a default
-         set, moves another, and finds the dashboard the same way after
-         logging in again; another account sees its own arrangement.
-      3. A module brings several widgets, of which only those of its
-         default set show by themselves.
-      4. The import card is gone from the dashboard, and the bookings
-         page names the last import with a link to a new one.
-      Documentation that changes: the user guide on the dashboard and on
-      the import, and the developer guide on dashboard widgets of a
-      module (it replaces the dashboard slots).
+- [x] 29 Dashboard of widgets (UI-09, IMP-13)
 - [ ] 30 Further dashboard widgets. Requirements: FIN-19, FIN-20, MAIL-09,
       MAIL-10, IAM-15.
       Depends on: 29.
