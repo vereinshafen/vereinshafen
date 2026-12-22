@@ -867,12 +867,17 @@ where no command line exists.
     last", default `field`). All exports share `/system/lists/{name}/export`, which
     checks the right of the list. Rows without a value in the sorted
     column come last in both directions. `ListDefinition` also takes
-    one `bulk`: a `BulkAction` (label, right check, form type, and a
-    handler `(ListSelection, form data): BulkResult`). `Core:DataList`
-    then renders the selection and the form and calls the handler;
+    one `bulk`: a `BulkAction` (label key, right, form type, form
+    options, a handler `(ListSelection, form data): BulkResult`, and the
+    translation keys `changedKey` and `leftOutKey` of the two result
+    messages). `Core:DataList` then renders the selection and the form,
+    which posts to `POST /system/lists/{name}/bulk` (`core_list_bulk`:
+    list right, CSRF id `list-bulk-<name>`, 303 to a local `return`
+    path, E129), and that route calls the handler;
     `ListSelection::ids(): list<int>` gives the ticked ids or, for "all
     hits", the ids of the list's own query with the current search and
-    filters, so the restriction a module put into that query holds.
+    filters (`ListQuery::ids()`); ticked ids also pass through that
+    query, so the restriction a module put into it holds.
     `BulkResult(int changed, array<string, int> leftOut)` maps a reason
     label to its count and becomes the flash messages (FIN-21, FIN-22).
   - Form types: `Vereinshafen\Core\Money\EuroType` (`?int` cents) and
