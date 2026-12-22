@@ -1,8 +1,9 @@
-{% props title, subtitle = null %}
+{% props title, subtitle = null, back = null, backLabel = null %}
 <div class="page-header d-print-none">
     <div class="container-xl">
         <div class="row g-2 align-items-center">
             <div class="col-12 col-sm">
+                {% if back %}<twig:Core:BackLink :href="back" :label="backLabel" />{% endif %}
                 <h1 class="page-title">{{ title }}</h1>
                 {% if subtitle %}<div class="text-secondary mt-1">{{ subtitle }}</div>{% endif %}
             </div>

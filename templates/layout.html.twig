@@ -22,9 +22,22 @@
                     {% for section in menu() %}
                         <li class="nav-section-title">{{ ('layout.menu.' ~ section.section)|trans({}, 'core') }}</li>
                         {% for entry in section.items %}
-                            <li class="nav-item{{ entry.active ? ' active' }}">
-                                <a class="nav-link" href="{{ path(entry.item.route) }}"{% if entry.active %} aria-current="page"{% endif %}><span class="nav-link-icon">{{ source(entry.icon)|raw }}</span><span class="nav-link-title">{{ entry.item.labelKey|trans({}, entry.item.domain) }}</span></a>
-                            </li>
+                            {% if entry.children %}
+                                <li class="nav-item dropdown{{ entry.active or entry.open ? ' active' }}">
+                                    <a class="nav-link" href="{{ path(entry.item.route) }}"{% if entry.active %} aria-current="page"{% endif %}><span class="nav-link-icon">{{ source(entry.icon)|raw }}</span><span class="nav-link-title">{{ entry.item.labelKey|trans({}, entry.item.domain) }}</span></a>
+                                    {% if entry.open %}
+                                        <div class="dropdown-menu show">
+                                            {% for child in entry.children %}
+                                                <a class="dropdown-item{{ child.active ? ' active' }}" href="{{ path(child.item.route) }}"{% if child.active %} aria-current="page"{% endif %}>{{ child.item.labelKey|trans({}, child.item.domain) }}</a>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </li>
+                            {% else %}
+                                <li class="nav-item{{ entry.active ? ' active' }}">
+                                    <a class="nav-link" href="{{ path(entry.item.route) }}"{% if entry.active %} aria-current="page"{% endif %}><span class="nav-link-icon">{{ source(entry.icon)|raw }}</span><span class="nav-link-title">{{ entry.item.labelKey|trans({}, entry.item.domain) }}</span></a>
+                                </li>
+                            {% endif %}
                         {% endfor %}
                     {% endfor %}
                 </ul>
@@ -45,7 +58,7 @@
             <div class="page-header d-print-none">
                 <div class="container-xl">
                     <div class="row g-2 align-items-center">
-                        <div class="col-12 col-sm"><h1 class="page-title">{{ block('title') }}</h1>{% if block('subtitle') is defined %}<div class="text-secondary mt-1">{{ block('subtitle') }}</div>{% endif %}</div>
+                        <div class="col-12 col-sm">{% if block('back') is defined %}{{ block('back') }}{% endif %}<h1 class="page-title">{{ block('title') }}</h1>{% if block('subtitle') is defined %}<div class="text-secondary mt-1">{{ block('subtitle') }}</div>{% endif %}</div>
                         {% if block('actions') is defined %}<div class="col-12 col-sm-auto ms-sm-auto d-print-none"><div class="btn-list flex-wrap">{{ block('actions') }}</div></div>{% endif %}
                     </div>
                 </div>

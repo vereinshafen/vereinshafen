@@ -16,6 +16,10 @@ final readonly class MenuItem
         public string $section = self::CLUB,
         public int $order = 100,
         public ?string $right = null,
+        /** @var list<MenuItem> further pages of the module; section and icon of a child are ignored */
+        public array $children = [],
+        /** @var list<string> further routes on which this entry is marked */
+        public array $activeRoutes = [],
     ) {
     }
 }
