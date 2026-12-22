@@ -811,7 +811,8 @@ where no command line exists.
     their context. The login card offers `core.login` (below the form,
     MOD-26, context: none) and the frame and the login card offer
     `core.notice` (above the page content, MOD-27, context: none; also
-    rendered for a visitor who is not logged in).The pages that work without modules (setup, update, maintenance, restore) render neither slot.  The core frame offers `core.account_menu` (no
+    rendered for a visitor who is not logged in). The pages that work without modules (setup,
+    update, maintenance, restore) render neither slot. The core frame offers `core.account_menu` (no
     context), entries of the account menu for principals other than the
     administrator. Fields are added to a form of another module with a
     Symfony form type extension; the owning module dispatches a
