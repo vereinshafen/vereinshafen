@@ -14,12 +14,20 @@ Format:
 - Why: User chose the script after the three ways were laid out; it needs nothing from the core, the sample dates are always fresh, and a failed reset shows at once. Rejected: the module restores a saved backup or empties and refills the data itself, which would put a function into every installation that overwrites or deletes all its data.
 - Cost of change: low
 
-## 2026-12-22 A public working folder vereinshafen-dev, planning stays in each repository
+## 2026-12-22 A local working folder vereinshafen-dev, planning stays in each repository
 
 - Type: change
 - Phase: change
-- What: After phases 27 to 32 are built and before the demo module and the release, the development folders move into one folder `vereinshafen-dev`, the public repository `vereinshafen/vereinshafen-dev`. It holds no planning: a README that says what it is for (the place from which Vereinshafen and its modules are developed), a script that fetches the other repositories into it as subfolders it ignores, and the fixed way to create a new module (folder from the way of the example module, repository in the organisation, its own planning). Every repository keeps its own planning documents; the core's folder keeps the name `vereinshafen`. The demo module is the first created that way.
-- Why: User: the repositories lie beside the core, which "we should perhaps still adapt, so that you can create new modules automatically"; the folder should be public in the organisation, so "everyone who wants to work with Vereinshafen can clone this repo and work with it", be called `vereinshafen-dev` and describe what it is for. The user first chose one central planning and, asked whether that forecloses a better solution, took the planning per repository: a central one would make the release wait for an extension of the wcc plugin, separate requirements from the code that fulfils them, tie modules to the core's milestones against goal 3, and let the documents every phase reads grow with every module. It stays possible later.
+- What: After phases 27 to 32 are built and before the demo module and the release, the development folders on the user's machine move into one folder `vereinshafen-dev`, which is no repository: the core (its folder keeps the name `vereinshafen`), the homepage and every `module-<name>` lie in it side by side, each with its own repository and its own planning documents. Claude sets it up together with the user, gives the example module planning documents for what it is, and creates the demo module there with its planning. The developer guide gets a chapter on how this layout is meant (phase 32).
+- Why: User: the repositories lie beside the core, which "we should perhaps still adapt, so that you can create new modules automatically"; asked whether a central planning forecloses a better solution, the user took planning per repository, and then: the working folder "need not be public, here on my development machine is enough", with "a note in the developer documentation on how it is meant", and "you help me set everything up and also supply the example module and the demo module with planning data". Rejected: a central planning repository (the release would wait for an extension of the wcc plugin, requirements would be separated from their code, modules tied to the core's milestones), a public repository for the folder.
+- Cost of change: low
+
+## 2026-12-22 A module is developed from its own folder by a mount, not a link
+
+- Type: change
+- Phase: change
+- What: Phase 32 gets MOD-28: a module's folder beside the application is mounted into the tools container and into a local installation by a Compose override file from the developer guide, so nothing is copied while developing.
+- Why: User: "when developing modules it should also be possible to work with symlinks"; today the folder is cloned or copied into `modules/<id>` for tests and copied into the data volume to try it. A symbolic link to a folder outside the checkout points nowhere inside the containers, a mount does what the link is meant to do.
 - Cost of change: low
 
 ## 2026-12-22 The demo club is a module of its own, the application gets two slots

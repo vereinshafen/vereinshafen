@@ -381,7 +381,8 @@ where no command line exists.
     hash; it has no user name, the administrator logs in and is shown
     with the e-mail address only, AUTH-01). When
     the setup form has stored the administrator, the core creates the
-    area "Verein" and dispatches the event `SetupCompleted` (it carries
+    area "Verein" and dispatches the event
+    `Vereinshafen\Core\Setup\SetupCompleted` inside the setup transaction (it carries
     the id of that area); the finances module listens and creates the
     bank account "Bankkonto" in it when it has no account (OPS-09).
     Nothing is created in an installation that was set up before or is
@@ -1200,6 +1201,13 @@ where no command line exists.
   self-contained test module, `e2e/fixtures/modules/testnotes`, in the way
   the developer handbook describes for third-party modules (MOD-01,
   MOD-10).
+- Development from a folder (MOD-28): a module's folder beside the
+  checkout of the application is not copied but bind-mounted by a
+  Compose override file the developer guide gives: into the tools
+  container as `modules/<id>` for tests and checks, and into the
+  services of a local installation as `<data dir>/modules/<id>`. A
+  symbolic link does not do: its target lies outside what the
+  containers see.
 - Depends on: core.
 
 ### Packaging, documentation and test harness

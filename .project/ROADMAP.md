@@ -112,18 +112,27 @@
          for which reason.
       Documentation that changes: the user guide on bookings, and the
       developer guide on lists (selection and bulk action).
-- [ ] 32 Places for a module on the login page and above every page.
-      Requirements: MOD-26, MOD-27.
+- [ ] 32 Places for a module on the login page and above every page,
+      and developing a module from its own folder. Requirements: MOD-26,
+      MOD-27, MOD-28.
       Depends on: 28.
       Success criteria:
       1. A module puts a block below the form of the login page; without
          such a module the login page is as before.
       2. A module puts a notice above every page, the login page
          included; without such a module nothing shows.
+      3. With the module's folder lying beside the application, the
+         commands of the developer guide run the module's tests and
+         start a local installation in which an edited template of the
+         module shows after a reload, without copying the folder.
       Documentation that changes: the developer guide on modules: the
-      two new slots, and, as what a module may rely on, how it refuses
-      an action of the core by its route, replaces the mail delivery and
-      writes data as the administrator from a server command.
+      two new slots; as what a module may rely on, how it refuses an
+      action of the core by its route, replaces the mail delivery and
+      writes data as the administrator from a server command; and a
+      chapter on the working folder (the application, the homepage and
+      every module as folders side by side, each with its own
+      repository and planning) and on developing a module from its
+      folder, which replaces the copying described today.
 
 ## Later
 

@@ -96,6 +96,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-25 On the module page a switched-off module is uninstalled after a confirmation that names what is deleted: its tables, what the core keeps for it (granted rights, adapted mail templates, settings, its state) and its folder; afterwards it is no longer listed and can be installed afresh; a core module and a module another installed module needs cannot be uninstalled; existing backups stay untouched (goal 3) [unit]
 - MOD-26 A module shows a block of its own on the login page, below the form, without changing the core (goal 3) [unit]
 - MOD-27 A module shows a notice above every page, the login page included, without changing the core (goal 3) [unit]
+- MOD-28 A module under development is used from its own folder beside the application without copying it: its tests and checks run there, and a running local installation shows a change to its files; the developer guide describes this way and the layout of a working folder that holds the application and the modules side by side (goal 3) [manual]
 
 ### Interface (`UI`)
 
@@ -448,6 +449,7 @@ until a milestone takes it in.
 | FIN-23 | 31 |  |
 | MOD-26 | 32 |  |
 | MOD-27 | 32 |  |
+| MOD-28 | 32 |  |
 | MAIL-09 | 30 |  |
 | MAIL-10 | 30 |  |
 | IAM-15 | 30 |  |
