@@ -20,4 +20,8 @@ enum BookingRefusal: string
     case YearClosed = 'year_closed';
     /** The mark "no receipt needed" is for regular bookings only. */
     case NotRegular = 'not_regular';
+    /** A mass change leaves out a booking with several parts. */
+    case Split = 'split';
+    /** A mass change leaves out a booking in an area without finance.book. */
+    case NotBookable = 'not_bookable';
 }
