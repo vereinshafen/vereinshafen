@@ -310,6 +310,8 @@ addition to "event team").
 - Further modules beyond the seven parts: the user expects more ideas
   later; the software is meant to keep growing.
 - Translations of the interface into other languages.
+- A public demo installation with the sample data, where everyone can
+  look at how the system works and try every function.
 
 ## Constraints
 

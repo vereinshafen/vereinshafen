@@ -168,6 +168,9 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - FIN-18 A category can be set to need no receipts and a single booking can be marked as needing no receipt; such bookings do not count as without a receipt in the lists, on the dashboard card and on the closing page (goal 1) [unit]
 - FIN-19 A dashboard widget outside the default set shows the five newest bookings with date, name and amount, each leading to its booking, to whoever may view bookings (goal 1) [unit]
 - FIN-20 A dashboard widget outside the default set shows the income, the expenses and the surplus of the current year and leads to the statement, to whoever may view the statement (goal 1) [unit]
+- FIN-21 In the bookings list, with any of its searches and filters (such as bookings without a category), several bookings are selected (single rows, all rows of the page, or all bookings that match the current search and filter, across pages) and given one category, one area or both in one step; each booking's change is logged like a single change; the bookings page of the statement has no selection (goal 1) [unit]
+- FIN-22 The mass change leaves out every booking a single change would refuse or that has no single category and area to set (split into several parts, a transfer, in a closed year, in an area the account may not change) and then says how many bookings were changed and how many were left out for which reason; a target area the account may not book in refuses the whole step and changes nothing (goal 1) [unit]
+- FIN-23 In the browser several bookings without a category are ticked in the list and get a category in one step (goal 1) [e2e]
 
 ### Import of account exports (`IMP`)
 
@@ -192,6 +195,16 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - EUR-06 The statement is exported as a table file (goal 1) [unit]
 - EUR-07 In the browser a number of the statement leads to its bookings and from a booking to its receipt (goal 1) [e2e]
 - EUR-08 The PDF is readable and suited to hand to an auditor (goal 1) [manual]
+
+### Sample data (`DEMO`)
+
+- DEMO-01 The setup page of an empty installation offers, beside the empty start, to start with sample data; the administrator is asked for as always, and afterwards the installation holds an invented club. Sample data cannot be loaded later or removed (goal 1) [unit]
+- DEMO-02 The sample data give every function of the base something to show: members in every status and rank, with periods, a left member and custom fields; a second area; a bank account, a PayPal account and a cash box; bookings of the last two years, dated relative to the day of the setup, with categories, splits, a transfer, a movement between areas, receipts, some bookings without category and without receipt, an import and a closed year; a sent mailing and a failed mail; roles granted to members (goal 1) [unit]
+- DEMO-03 The sample data bring one login each for a treasurer, a member administrator and a plain member; their passwords are random and shown once on the page after the setup (goal 1) [unit]
+- DEMO-04 Loading sample data sends no mail, and every sample address uses the reserved domain `example.org`; while an installation holds sample data every page says so in a notice (goal 1) [unit]
+- DEMO-05 A module outside the application brings sample data of its own without changing the core; they are loaded when the module is switched on in an installation that started with sample data (goal 3) [unit]
+- DEMO-06 In the browser the setup is finished with sample data, and the dashboard, the member list and the bookings list show them (goal 1) [e2e]
+- DEMO-07 The sample club looks believable, and every function has something to try (goal 1) [manual]
 
 ### Shared hosting without a command line (`HOST`)
 
@@ -438,6 +451,16 @@ until a milestone takes it in.
 | UI-10 | 28 |  |
 | FIN-19 | 30 |  |
 | FIN-20 | 30 |  |
+| FIN-21 | 31 |  |
+| FIN-22 | 31 |  |
+| FIN-23 | 31 |  |
+| DEMO-01 | 32 |  |
+| DEMO-02 | 32 |  |
+| DEMO-03 | 32 |  |
+| DEMO-04 | 32 |  |
+| DEMO-05 | 32 |  |
+| DEMO-06 | 32 |  |
+| DEMO-07 | 32 |  |
 | MAIL-09 | 30 |  |
 | MAIL-10 | 30 |  |
 | IAM-15 | 30 |  |

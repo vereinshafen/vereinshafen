@@ -96,8 +96,43 @@
          real figures and leads to its list or page.
       Documentation that changes: the user guide on the dashboard.
 
+- [ ] 31 Mass change of bookings. Requirements: FIN-21, FIN-22, FIN-23.
+      Depends on: 28.
+      Success criteria:
+      1. In the bookings list, also when it is searched or filtered to
+         the bookings without a category, rows are ticked one by one or
+         all on the page, and one click takes all bookings that match
+         the current search and filter instead; the bookings page of
+         the statement has no ticks.
+      2. The ticked bookings get a category, an area or both in one
+         step, and the log of each booking shows the change.
+      3. Split bookings, transfers, bookings of a closed year and
+         bookings the account may not change stay as they are, and the
+         message names how many were changed and how many were left out
+         for which reason.
+      Documentation that changes: the user guide on bookings, and the
+      developer guide on lists (selection and bulk action).
+- [ ] 32 Sample data. Requirements: DEMO-01, DEMO-02, DEMO-03, DEMO-04,
+      DEMO-05, DEMO-06, DEMO-07.
+      Depends on: 30, 31.
+      Success criteria:
+      1. The setup offers the start with sample data; after it the
+         dashboard, members, mass mail, bookings, import, statement and
+         year closing each show data of the invented club.
+      2. The page after the setup shows the logins of the treasurer, the
+         member administrator and the plain member once, and each of
+         them logs in and sees what its role allows.
+      3. No mail left the installation, and every page shows the notice
+         about sample data.
+      4. The example module shows sample data of its own after it is
+         switched on in such an installation.
+      Documentation that changes: the operation guide (setup), the user
+      guide (first steps), the developer guide (sample data of a
+      module) and the README (how to try Vereinshafen).
+
 ## Later
 
+- A public demo installation that everyone may use: it starts with the sample data, resets itself regularly and keeps visitors from locking others out or sending mail
 - Fee reminder
 - FinTS (an extension in a repository of its own) and PayPal connection; further import formats
 - The login providers (OIDC, LDAP, SAML, later SCIM) as modules in repositories of their own; roles passed as groups; a second factor; a default role for all members

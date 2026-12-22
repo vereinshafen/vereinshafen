@@ -358,7 +358,7 @@ where no command line exists.
     raw SQL for the structure), is not wrapped in a transaction, and
     asks before every change whether it is already there (helpers
     `ensureTable`, `ensureColumn`, `ensureIndex`, `ensureForeignKey`,
-    `dropTableIfExists`, `dropColumnIfExists`), so a run that was
+    `dropTableIfExists`, `dropColumnIfExists`, `dropIndexIfExists`), so a run that was
     interrupted can be repeated (MOD-09). Before a migration is executed
     the runner compares the schema before and after it and refuses the
     migration when a table without the owner's prefix would be created,
@@ -378,18 +378,30 @@ where no command line exists.
 - Purpose: who is logged in and what they may do where.
 - Interface:
   - `core__admin` holds exactly one administrator (e-mail, password
-    hash; phase 27 removes the user name with a migration, and the
-    administrator logs in with the e-mail address only, AUTH-01). When
+    hash; it has no user name, the administrator logs in and is shown
+    with the e-mail address only, AUTH-01). When
     the setup form has stored the administrator, the core creates the
     area "Verein" and dispatches the event `SetupCompleted` (it carries
     the id of that area); the finances module listens and creates the
     bank account "Bankkonto" in it when it has no account (OPS-09).
     Nothing is created in an installation that was set up before or is
-    restored from a backup. The administrator has every right everywhere, is no
+    restored from a backup. Sample data (DEMO-01 to DEMO-05): when the
+    setup form chose them, the core stores the setting
+    `core.sample_data` and, after `SetupCompleted`, calls every service
+    tagged `vereinshafen.sample_data` (`SampleData::load(SampleContext):
+    void`, ordered by `priority()`; the context carries the day of the
+    setup, the area "Verein" and `addLogin(role label, e-mail)`, which
+    creates the password and collects it for the page shown once).
+    Each base module brings one; they write through the services of
+    their module, send nothing through the mailer and use addresses at
+    `example.org`. A module switched on later while the setting is set
+    gets its `load` called once by the module switch. The setting only
+    drives the notice; it is not part of a backup's meaning and nothing
+    removes sample data. The administrator has every right everywhere, is no
     member and alone keeps the own password page, `/setup` and the server
     commands. The hashing algorithm is the configurable Symfony password
     hasher. `AdministratorContact::address(): MailAddress` gives modules
-    the address for notices to the administrator.
+    the address (without a name) for notices to the administrator.
   - `PrincipalInterface`: `key(): string` (`admin`, `member:<id>`),
     `displayName(): string`, `isAdministrator(): bool`. Further account
     kinds come from services implementing `AccountProviderInterface`
@@ -854,7 +866,15 @@ where no command line exists.
     buttons) and `sortField` (DQL expression for the order and for "empty
     last", default `field`). All exports share `/system/lists/{name}/export`, which
     checks the right of the list. Rows without a value in the sorted
-    column come last in both directions.
+    column come last in both directions. `ListDefinition` also takes
+    one `bulk`: a `BulkAction` (label, right check, form type, and a
+    handler `(ListSelection, form data): BulkResult`). `Core:DataList`
+    then renders the selection and the form and calls the handler;
+    `ListSelection::ids(): list<int>` gives the ticked ids or, for "all
+    hits", the ids of the list's own query with the current search and
+    filters, so the restriction a module put into that query holds.
+    `BulkResult(int changed, array<string, int> leftOut)` maps a reason
+    label to its count and becomes the flash messages (FIN-21, FIN-22).
   - Form types: `Vereinshafen\Core\Money\EuroType` (`?int` cents) and
     `Vereinshafen\Core\Calendar\CalendarDateType` (TT.MM.JJJJ).
   - `SpreadsheetWriter` wraps OpenSpout for all modules; there is no core
@@ -1065,7 +1085,18 @@ where no command line exists.
     `attachReceipt(int $bookingId, UploadedFile $file): Receipt`,
     `removeReceipt(int $bookingId, int $receiptId)`,
     `markNoReceipt(int $bookingId, bool $noReceipt)` (FIN-18; refused
-    with `BookingRefusal::NotRegular` for transfers and area transfers).
+    with `BookingRefusal::NotRegular` for transfers and area transfers),
+    `changeMany(list<int> $bookingIds, ?int $categoryId, ?int $areaId):
+    BulkResult` (FIN-21, FIN-22): in one transaction and in the lock
+    order below (all bookings locked in the order of their ids, the
+    closed years of all their days) it sets category and area on the
+    single part of every booking and logs each changed booking with the
+    action `update`; a booking with several parts, a transfer or area
+    transfer, a booking in a closed year or in an area without
+    `finance.book` is left out and counted by its `BookingRefusal`; an
+    unknown category or a target area without `finance.book` refuses
+    the whole call. It is the only write that changes the area of an
+    unsplit booking outside `split`.
     Every write, also
     `BookingIntake::commit`, keeps this order before any other SELECT:
     guard row shared, lock on its bookings, locking check of the closed

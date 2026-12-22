@@ -58,7 +58,15 @@ reused everywhere.
 - `Core:PageHeader`: title, optional subtitle, actions on the right.
 - `Core:DataList`: table with search field, filters, sortable headers,
   paging, empty state and optional export; below `md` each row becomes a
-  stacked card, so nothing scrolls sideways.
+  stacked card, so nothing scrolls sideways. A list with a bulk action
+  (FIN-21) shows it only to an account with the right of that action: a
+  checkbox in front of every row and one in the table head for all rows
+  of the page. As soon as a row is ticked, a bar between the filters and
+  the table shows "<n> ausgewählt", the fields of the action and its
+  button; when all rows of the page are ticked and the list has more
+  hits, the bar offers "Alle <n> Treffer auswählen". Changing the page,
+  the search, a filter or the order clears the selection. After the
+  action the list is reloaded and the result is a flash message.
 - `Core:FormRow`: label, field, help text, error text under the field.
 - `Core:Badge`: status in a word with a colour (for example sent, failed,
   no receipt).
@@ -84,6 +92,15 @@ reused everywhere.
   the confirmation of a new e-mail address, the installation in the
   browser with its steps, the update page and the maintenance page; a
   run in steps shows a progress bar and the current step in that card.
+- Setup with sample data (DEMO-01): the setup card has, under its
+  fields, the choice "Leer starten" (preselected) or "Mit Beispieldaten
+  starten" with one line saying that an invented club is created and
+  that the data cannot be removed later. After such a setup one page
+  "Beispiel-Zugänge" lists role, e-mail address and password of the
+  sample logins once, with a warning that they are not shown again and
+  the button "Zur Übersicht". While the installation holds sample data,
+  an information alert above every page says "Diese Installation enthält
+  Beispieldaten.".
 - A member's detail page gets the cards "Rollen" (the grants with area,
   a form to grant one, a button to revoke) with the action "Einladung
   senden", and "Änderungen" (the change log as a plain table).
@@ -108,6 +125,14 @@ reused everywhere.
   extensions as further cards below.
 - Booking split, import preview and mass mail recipients are Live
   Components that update in place.
+- Bookings list: the bulk action "Mehrere ändern" (right
+  `finance.book` in at least one area) has the selects "Kategorie" and
+  "Bereich", each starting with "unverändert", the area select offering
+  only areas the account may book in, and the button "Übernehmen",
+  disabled while both are unchanged. The result: a success message
+  "<n> Buchungen geändert." and, when bookings were left out, a warning
+  "<m> nicht geändert:" with the count per reason ("aufgeteilt",
+  "Umbuchung", "abgeschlossenes Jahr", "kein Recht im Bereich").
 - Statement: selection of period and areas on top, then one table per
   group with sums; every number is a link to its bookings.
 - "Jahresabschluss": one card with a table of years (missing categories and
@@ -186,7 +211,9 @@ points hold:
 - Own CSS of the core beyond Tabler: the primary colour variables and one
   class for tabular figures.
 - `Core:DataList` below `md` uses Tabler's stacked rows and offers a
-  select for the sort order, because the table head is hidden there.
+  select for the sort order, because the table head is hidden there; a
+  list with a bulk action shows the checkbox "Alle auf dieser Seite"
+  beside that select, and each stacked row carries its checkbox.
 - In the statement every number is a link; income stays in the success
   colour, expenses take the link colour with a minus sign.
 - `Core:FileUpload` is the plain file input with a hint; no drag and drop.

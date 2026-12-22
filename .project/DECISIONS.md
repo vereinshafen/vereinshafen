@@ -6,6 +6,54 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-22 Demo data before the release
+
+- Type: change
+- Phase: change
+- What: Milestone 1 gets phase 32 (DEMO-01 to DEMO-06): the setup page offers to start with sample data, an invented club with something to show for every function; a public demo installation that resets itself is noted under "Later".
+- Why: User: wants demo data so that a demo version can run later "where everyone can look at how the system works and check all functions"; the user chose before the release and the choice at the setup (not a server command, which shared hosting without a command line could not use).
+- Cost of change: low
+
+## 2026-12-22 Sample accounts get generated passwords, shown once
+
+- Type: decision
+- Phase: change
+- What: The sample data bring one login per role (treasurer, member administration, plain member) with a random password each, shown once on the page after the setup; no password is fixed in the code, and all sample addresses use the reserved domain `example.org`.
+- Why: A fixed, published password would be a known login in every installation that started with sample data; the operator of a public demo publishes the generated ones.
+- Cost of change: low
+
+## 2026-12-22 Sample data are loaded only at the setup and not removed
+
+- Type: decision
+- Phase: change
+- What: Sample data exist only as a choice of the setup of an empty installation; there is no later loading and no removal, a real start is a fresh installation, and every page shows a notice that the installation holds sample data.
+- Why: Loading into or removing from real data risks mixing or deleting them; a fresh setup is the one safe line between the two.
+- Cost of change: low
+
+## 2026-12-22 The mass change is one write of the booking service and a bulk action of lists
+
+- Type: decision
+- Phase: change
+- What: Lists of the core learn a row selection with one bulk action a module defines; finances implement it with `BookingService::changeMany`, which sets category and area on the single part and logs `update` per booking; a target area the account may not book in or an unknown category refuses the whole step.
+- Why: Review of the change: UI-SPEC.md and ARCHITECTURE.md had nothing for a selection in lists, and `update` could not set an area; one generic selection keeps other lists free to use it later without building them now.
+- Cost of change: medium
+
+## 2026-12-22 Mass change of bookings before the release
+
+- Type: change
+- Phase: change
+- What: Milestone 1 gets phase 31 (FIN-21 to FIN-23): in the bookings list several bookings, ticked singly, per page or as all hits of the current search and filter, get a category, an area or both in one step.
+- Why: User: wants it before the release, "so that I can for example assign a category to many bookings"; the user chose category and area (not only the category, and not also "needs no receipt") and the selection with "all hits".
+- Cost of change: low
+
+## 2026-12-22 The mass change leaves out what it cannot set
+
+- Type: decision
+- Phase: change
+- What: Split bookings, transfers, bookings of a closed year and bookings in areas the account may not change are left out of a mass change and counted in its message; nothing is changed halfway.
+- Why: They have no single category and area or are refused for a single change too; skipping with a count is simpler and safer than stopping the whole step or overwriting a split.
+- Cost of change: low
+
 ## <date> <short title>
 
 - Type: decision | assumption | change | approval
