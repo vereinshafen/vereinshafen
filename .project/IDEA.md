@@ -343,11 +343,12 @@ addition to "event team").
   for the first version a plain start page.
 - Added on 2026-12-22: on the development machine all Vereinshafen
   repositories lie as subfolders in one folder `vereinshafen-dev`, a
-  public repository in the organisation that holds the planning of the
-  core and of all modules, so new modules are created and planned from
-  one place and everyone who wants to work on Vereinshafen clones it
-  and works the same way. Its README says what the repository is for. The move happens before the first release, after the phases
-  of milestone 1 are built.
+  public repository in the organisation whose README says what it is
+  for. It fetches the other repositories and holds the way to create a
+  new module, so everyone who wants to work on Vereinshafen clones it
+  and works the same way. Every repository keeps its own planning. The
+  move happens before the first release, after the phases of milestone
+  1 are built.
 
 ## Documentation
 
