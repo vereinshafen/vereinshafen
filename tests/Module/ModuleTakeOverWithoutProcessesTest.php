@@ -119,8 +119,9 @@ final class ModuleTakeOverWithoutProcessesTest extends ModuleTestCase
         fclose($socket);
 
         $projectDir = dirname(__DIR__, 2);
+        // A production php.ini hides the process environment from a cli-server request; variables_order restores it.
         $server = new Process(
-            [PHP_BINARY, '-d', 'disable_functions=proc_open', '-S', $address, '-t', $projectDir . '/public', $projectDir . '/public/index.php'],
+            [PHP_BINARY, '-d', 'variables_order=EGPCS', '-d', 'disable_functions=proc_open', '-S', $address, '-t', $projectDir . '/public', $projectDir . '/public/index.php'],
             $projectDir . '/public',
             ['APP_ENV' => 'test'],
             null,

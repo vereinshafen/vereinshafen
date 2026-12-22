@@ -2892,3 +2892,17 @@ Observed:
 
 Consequence:
 - The web request that starts the take-over invalidates the module folder's PHP files (`opcache_invalidate($file, true)`) before it starts the child (as E23/E26 require); the child itself always uses the current files.
+
+## E125 PHP's built-in web server shows process environment variables only under `variables_order=EGPCS`
+
+- Result: confirmed
+- Checked on: 2026-12-22, tools container PHP 8.5.14 and `php:8.5-cli`, `variables_order=GPCS` set through an ini file on `PHP_INI_SCAN_DIR` (as setup-php's production `php.ini` in CI)
+- Status: valid
+- By: experiment: a `php -S` child started by Symfony Process with `DATABASE_URL` only in the process environment and an empty one in `.env`; dumped `$_SERVER`, `$_ENV` and `getenv()` in a request, and ran `ModuleTakeOverWithoutProcessesTest` with and without `-d variables_order=EGPCS` on the child.
+
+Observed:
+- Under `GPCS` the child inherits the variables, but a cli-server request has them only in `getenv()`, not in `$_SERVER`/`$_ENV`; Symfony's runtime and Dotenv then fall back to `.env` (`APP_ENV=prod`, empty `DATABASE_URL`) and answer 500. Passing the variables explicitly into the Process env changes nothing.
+- With `-d variables_order=EGPCS` on the child command the test passes; the tools image has no main `php.ini`, so locally the default `EGPCS` hides the problem.
+
+Consequence:
+- A test that starts `php -S` and relies on environment variables passes `-d variables_order=EGPCS` to the child.

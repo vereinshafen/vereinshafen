@@ -29,6 +29,78 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 The take-over test's web server child runs with variables_order=EGPCS
+
+- Type: decision
+- Phase: phase 11
+- What: The `php -S` child of the MOD-20 take-over test is started with `-d variables_order=EGPCS`; ci.yml keeps setup-php's production php.ini.
+- Why: Under `GPCS` a cli-server request does not see the job's environment variables (E125), so the test answered 500 only in CI.
+- Cost of change: low
+
+## 2026-12-22 The release build writes the tag's version into Version::CURRENT
+
+- Type: decision
+- Phase: phase 11
+- What: A Docker build argument `VERSION` replaces `Version::CURRENT` before the cache warmup in the release build; the repository keeps `0.1.0-dev`.
+- Why: The version comes from the tag, as in the example module's release workflow, without a commit per release.
+- Cost of change: low
+
+## 2026-12-22 Image tags and archive name carry the version without the v
+
+- Type: decision
+- Phase: phase 11
+- What: Tag `v0.1.0` publishes `ghcr.io/vereinshafen/vereinshafen:0.1.0` and `vereinshafen-0.1.0.zip`, plus `latest` for a release tag that is no pre-release.
+- Why: SPEC's `docker pull ...:<version>` names the version, and this is the usual semver tagging of metadata-action.
+- Cost of change: medium
+
+## 2026-12-22 A build stage archive-export holds only the release archive
+
+- Type: decision
+- Phase: phase 11
+- What: A `FROM scratch` stage `archive-export` holds only the ZIP, so the release workflow exports it with `type=local`; the targets `app`, `archive` and `hosting` stay as they are.
+- Why: The export then contains the archive alone and the end-to-end hosting build is untouched.
+- Cost of change: low
+
+## 2026-12-22 release.yml checks an anonymous pull after publishing
+
+- Type: decision
+- Phase: phase 11
+- What: release.yml builds the archive, pushes the image, creates the GitHub release with notes from the tag, then pulls the image anonymously and fails with the instruction to make the package public once if that is refused.
+- Why: A new ghcr package may start private and GitHub has no API to change its visibility; SPEC's done criterion is an anonymous pull.
+- Cost of change: low
+
+## 2026-12-22 release.yml has a trial run that publishes nothing
+
+- Type: decision
+- Phase: phase 11
+- What: A `workflow_dispatch` run of release.yml builds image and archive and uploads the archive as a workflow artifact, without login, push or release; it is available once the workflow is on `main`.
+- Why: It proves the builds before the first tag; a locally built archive with a lower `VERSION` also serves the update check on the hosting.
+- Cost of change: low
+
+## 2026-12-22 The phone check crawls the pages at 360 px
+
+- Type: decision
+- Phase: phase 11
+- What: UI-02 is tested by visiting one page per path pattern (at most 120) as administrator, member and logged out at 360 px width, failing when the page scrolls sideways (`scrollWidth > clientWidth`); a table scrolling inside its own box passes.
+- Why: It is the cheapest test that covers every page, and UI-SPEC sets 360 px as the phone width.
+- Cost of change: low
+
+## 2026-12-22 The homepage change waits for the first release to be pushed
+
+- Type: decision
+- Phase: phase 11
+- What: The homepage links to guides and download are committed in the Pages repository but pushed only after `gh release view v0.1.0` lists the archive, in Release.
+- Why: The homepage must never offer a download that does not exist (REL-09).
+- Cost of change: low
+
+## 2026-12-22 The Hetzner check guide lives only in the manual checks
+
+- Type: decision
+- Phase: phase 11
+- What: The step-by-step guide for HOST-11 on Hetzner Webhosting is written as a manual check; the public operation guide stays hoster-neutral.
+- Why: The Hetzner details are partly unconfirmed and specific to the user's account.
+- Cost of change: low
+
 ## 2026-12-21 Uninstall action hidden by required module names
 
 - Type: decision

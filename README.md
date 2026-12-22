@@ -13,7 +13,7 @@ Vereinshafen ist eine Webanwendung für Vereine: Mitglieder, E-Mail und
 Finanzen mit Einnahmenüberschussrechnung, erweiterbar durch Module. Sie
 basiert auf PHP und Symfony und läuft mit PostgreSQL oder MariaDB.
 
-Die Anwendung ist im Aufbau; es gibt noch keine Version zum Herunterladen.
+Die neueste Version lädst du auf der [Release-Seite](https://github.com/vereinshafen/vereinshafen/releases/latest) herunter; das Image liegt unter `ghcr.io/vereinshafen/vereinshafen`.
 
 ## Bilder
 
@@ -58,7 +58,7 @@ einen Meilenstein-Branch sowie bei jedem Pull Request.
 
 ## Dokumentation
 
-Die Homepage steht unter <https://vereinshafen.github.io>. Die Handbücher erscheinen dort unter `/docs/` mit dem ersten Release.
+Die Homepage steht unter <https://vereinshafen.github.io>. Die Handbücher stehen dort unter `/docs/`: [Betrieb](https://vereinshafen.github.io/docs/operation/), [Benutzer](https://vereinshafen.github.io/docs/user/) und [Entwicklung](https://vereinshafen.github.io/docs/dev/).
 
 Die Dokumentation ist eine VitePress-Seite in `docs/`: das [Betriebshandbuch](docs/operation/index.md), das [Benutzerhandbuch](docs/user/index.md) und das [Entwicklerhandbuch](docs/dev/index.md).
 
