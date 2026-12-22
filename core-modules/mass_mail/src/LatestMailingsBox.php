@@ -2,15 +2,14 @@
 
 namespace Vereinshafen\MassMail;
 
-use LogicException;
-use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
-use Vereinshafen\Core\Slot\SlotContributorInterface;
+use Vereinshafen\Core\Dashboard\DashboardWidgetInterface;
+use Vereinshafen\Core\Dashboard\DashboardWidgetSize;
 
 /** The box "Letzte Serienmails" on the dashboard, for those who may send mass mails. */
-#[AsTaggedItem(priority: 100)]
-final class LatestMailingsBox implements SlotContributorInterface
+final class LatestMailingsBox implements DashboardWidgetInterface
 {
     private const int SHOWN = 3;
 
@@ -18,19 +17,37 @@ final class LatestMailingsBox implements SlotContributorInterface
         private readonly AuthorizationCheckerInterface $authorization,
         private readonly LatestMailings $latestMailings,
         private readonly Environment $twig,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
-    public function slots(): array
+    public function key(): string
     {
-        return ['core.dashboard.boxes'];
+        return 'mass_mail.latest_mailings';
     }
 
-    public function render(string $slot, array $context): string
+    public function label(): string
     {
-        if ($slot !== 'core.dashboard.boxes') {
-            throw new LogicException(sprintf('Unexpected slot "%s".', $slot));
-        }
+        return $this->translator->trans('widget.latest_mailings', [], 'mass_mail');
+    }
+
+    public function size(): DashboardWidgetSize
+    {
+        return DashboardWidgetSize::Box;
+    }
+
+    public function inDefaultSet(): bool
+    {
+        return true;
+    }
+
+    public function defaultOrder(): int
+    {
+        return 100;
+    }
+
+    public function render(): string
+    {
         if (!$this->authorization->isGranted(MassMailModule::SEND)) {
             return '';
         }
