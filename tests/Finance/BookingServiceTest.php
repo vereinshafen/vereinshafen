@@ -253,6 +253,7 @@ final class BookingServiceTest extends FinanceTestCase
     {
         yield 'area' => ['area'];
         yield 'category' => ['category'];
+        yield 'neither' => ['neither'];
     }
 
     #[Test]
@@ -271,6 +272,8 @@ final class BookingServiceTest extends FinanceTestCase
         try {
             if ($target === 'area') {
                 self::service(BookingService::class)->changeMany($ids, $rooms->getId(), $youth);
+            } elseif ($target === 'neither') {
+                self::service(BookingService::class)->changeMany($ids, null, null);
             } else {
                 self::service(BookingService::class)->changeMany($ids, $unknownCategory, null);
             }
@@ -278,7 +281,7 @@ final class BookingServiceTest extends FinanceTestCase
         } catch (AccessDeniedException $exception) {
             self::assertSame('area', $target, 'An unknown category is refused as missing right: ' . $exception->getMessage());
         } catch (InvalidArgumentException $exception) {
-            self::assertSame('category', $target, 'A foreign area is refused as invalid: ' . $exception->getMessage());
+            self::assertContains($target, ['category', 'neither'], 'A foreign area is refused as invalid: ' . $exception->getMessage());
         }
 
         self::assertSame($before, self::rows());

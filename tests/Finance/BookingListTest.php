@@ -120,6 +120,18 @@ final class BookingListTest extends FinanceTestCase
         self::assertSame(['Werbung'], self::categories($stamps));
         self::assertSame([null, null], self::categories($split));
         self::assertSame(['Bootspflege'], self::categories($painted), 'A booking outside the filter changed.');
+
+        // Only the split booking is left in the filter now: everything ticked is left out.
+        $again = $this->createLiveComponent('Core:DataList', ['list' => 'finance.bookings', 'filters' => ['hint' => 'no_category'], 'returnPath' => '/finance'], $this->client)
+            ->actingAs(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
+        $again->set('selected', [(string) $split->getId()]);
+        $again->call('selectAllHits');
+        $rendered = $again->render()->crawler();
+        $this->client->request('POST', (string) $rendered->filter('form[data-bulk-bar]')->attr('action'), self::bulkValues($rendered, 'Werbung'));
+        self::assertResponseStatusCodeSame(303);
+        $page = $this->client->followRedirect();
+        self::assertStringContainsString('Keine Buchung geändert.', $page->filter('.alert-success')->text(''));
+        self::assertStringContainsString('1 nicht geändert: aufgeteilt 1', $page->filter('.alert-warning')->text(''));
     }
 
     /** @return iterable<string, array{string, bool}> the booking, and whether it counts as without receipt */

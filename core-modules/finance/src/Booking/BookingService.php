@@ -108,6 +108,10 @@ final class BookingService
      */
     public function changeMany(array $bookingIds, ?int $categoryId, ?int $areaId): BulkResult
     {
+        if ($categoryId === null && $areaId === null) {
+            throw new InvalidArgumentException('Neither category nor area given');
+        }
+
         return $this->entityManager->wrapInTransaction(function () use ($bookingIds, $categoryId, $areaId): BulkResult {
             $this->yearLock->shared();
             $rows = $this->bookings->lock($bookingIds);

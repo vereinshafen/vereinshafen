@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Listing;
 
+use InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -54,7 +55,13 @@ final class ListBulkController extends AbstractController
             return $this->redirect($target, 303);
         }
 
-        $result = ($action->handler)($selection, $form->getData());
+        try {
+            $result = ($action->handler)($selection, $form->getData());
+        } catch (InvalidArgumentException) {
+            $this->addFlash('danger', $this->translator->trans('list.bulk.invalid', [], 'core'));
+
+            return $this->redirect($target, 303);
+        }
         $this->addFlash('success', $this->translator->trans($action->changedKey, ['%count%' => $result->changed], $definition->domain));
         if ($result->leftOut !== []) {
             $reasons = [];
