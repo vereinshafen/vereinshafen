@@ -1,4 +1,5 @@
 {% extends 'layout.html.twig' %}
+{% block back %}<twig:Core:BackLink href="{{ path('mass_mail_index') }}" label="{{ 'mailing.back'|trans({}, 'mass_mail') }}" />{% endblock %}
 {% block title %}{{ mailing.subject|default('mailing.no_subject'|trans({}, 'mass_mail')) }}{% endblock %}
 {% block content %}
 <div class="d-grid gap-4">

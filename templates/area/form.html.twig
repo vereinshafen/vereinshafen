@@ -1,5 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ (area ? 'area.edit' : 'area.new')|trans({}, 'core') }}{% endblock %}
+{% block back %}<twig:Core:BackLink href="{{ path('core_area_index') }}" label="{{ 'layout.menu.areas'|trans({}, 'core') }}" />{% endblock %}
 {% block content %}
 {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
     <twig:Core:Card>

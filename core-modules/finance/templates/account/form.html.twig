@@ -1,5 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ (account ? 'account.edit' : 'account.new')|trans({}, 'finance') }}{% endblock %}
+{% block back %}<twig:Core:BackLink href="{{ path('finance_account_index') }}" label="{{ 'account.title'|trans({}, 'finance') }}" />{% endblock %}
 {% block content %}
 {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
     <twig:Core:Card>

@@ -15,7 +15,9 @@ layout:
         areas: Bereiche
         roles: Rollen
         modules: Module
-        mail: Mail
+        mail: E-Mail
+        mail_templates: Vorlagen
+        mail_settings: Einstellungen
         background: Hintergrundarbeit
         backup: Sicherung
         settings: Einstellungen
@@ -270,7 +272,6 @@ mail:
     empty_failed: Es gibt keine fehlgeschlagenen Mails.
     failed_alert: Es gibt %count% fehlgeschlagene Mails.
     failed_alert_one: Es gibt eine fehlgeschlagene Mail.
-    all_mails: Alle Mails
     retry: Erneut senden
     retry_all: Alle erneut senden
     retried: Die Mail wird beim nächsten Durchlauf gesendet.
@@ -281,7 +282,6 @@ mail:
     sent_at: Gesendet
     body: Text
     attachments: Anhänge
-    back: Zurück
     settings:
         title: Mail-Einstellungen
         host: Server

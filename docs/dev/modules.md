@@ -206,9 +206,25 @@ yield new MenuItem('menu', 'example', 'example_index', 'inbox', right: ExampleMo
 
 Die Argumente: Beschriftungsschlüssel, Übersetzungsdomäne, Routenname, Icon,
 dann `section` (`MenuItem::CLUB`, Standard, oder `MenuItem::SYSTEM`),
-`order` (Standard 100) und `right` (ein Recht für `is_granted`; ohne es sehen
-alle den Eintrag). Das Icon ist der Name eines Icons des Kerns
+`order` (Standard 100), `right` (ein Recht für `is_granted`; ohne es sehen
+alle den Eintrag), `children` und `activeRoutes`. Das Icon ist der Name eines Icons des Kerns
 (`assets/tabler/icons/`) oder ein eigener Pfad wie `@Example/icons/x.svg`.
+
+Weitere Seiten desselben Moduls gehören als Untermenü darunter:
+
+```php
+yield new MenuItem('menu', 'example', 'example_index', 'inbox', right: ExampleModule::USE, children: [
+    new MenuItem('settings.title', 'example', 'example_settings', '', right: ExampleModule::USE),
+]);
+```
+
+Die Unterpunkte erscheinen nur, solange der Eintrag oder einer von ihnen
+geöffnet ist; Abschnitt, Icon und Reihenfolge eines Unterpunkts zählen nicht,
+sein `right` schon. Hat ein Eintrag nur sichtbare Unterpunkte, bleibt er
+sichtbar. `activeRoutes` nennt weitere Routen, auf denen der Eintrag als
+geöffnet markiert wird (etwa die Bearbeiten-Seite eines Unterpunkts). Für den
+Weg zurück von einer Unterseite setzt du im Layout-Block `back` einen
+`Core:BackLink` (siehe Komponenten im Entwicklerhandbuch).
 
 ## Slots
 
@@ -439,7 +455,7 @@ Platzhalter ist `[a-z][a-z0-9_]*` und steht als `{{name}}` im Text. Die
 Startprüfung lehnt ein Modul ab, dessen Schlüssel nicht mit seiner Id
 beginnt, dessen Datei fehlt oder dessen Text einen nicht deklarierten
 Platzhalter enthält. Die Administration ändert die Texte unter „System >
-Mail > Mail-Vorlagen“; ein geänderter Text hat Vorrang vor der Datei und
+E-Mail > Vorlagen“; ein geänderter Text hat Vorrang vor der Datei und
 verschwindet nicht mit dem Modul.
 
 ## Mail senden

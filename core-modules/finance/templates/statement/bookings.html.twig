@@ -1,7 +1,7 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'statement.bookings_title'|trans({}, 'finance') }}{% endblock %}
 {% block subtitle %}{{ 'statement.surplus_text'|trans({'%from%': query.from|date('d.m.Y', false), '%to%': query.to|date('d.m.Y', false)}, 'finance') }}{% endblock %}
-{% block actions %}<twig:Core:Button href="{{ path('finance_statement', back) }}" variant="secondary">{{ 'statement.back'|trans({}, 'finance') }}</twig:Core:Button>{% endblock %}
+{% block back %}<twig:Core:BackLink href="{{ path('finance_statement', back) }}" label="{{ 'statement.title'|trans({}, 'finance') }}" />{% endblock %}
 {% block content %}
 {% if entries is empty %}
 <twig:Core:EmptyState :text="'statement.bookings_empty'|trans({}, 'finance')" />

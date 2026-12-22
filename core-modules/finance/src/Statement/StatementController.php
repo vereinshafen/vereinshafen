@@ -176,7 +176,7 @@ final class StatementController extends AbstractController
 
         $query = $start !== null && $end !== null && $errors === [] ? new StatementQuery($start, $end, AreaSelection::only($chosen)) : null;
 
-        return ['query' => $query, 'errors' => array_map(fn(string $key): string => $this->translator->trans($key, [], 'finance'), $errors), 'year' => $year, 'from' => $from, 'to' => $to, 'chosen' => $chosen];
+        return ['query' => $query, 'errors' => array_map(fn(string $key): string => $this->translator->trans($key, [], 'finance'), $errors), 'year' => $year, 'from' => $start?->format('d.m.Y') ?? $from, 'to' => $end?->format('d.m.Y') ?? $to, 'chosen' => $chosen];
     }
 
     /** @return array<string, mixed> the parameters that name period and areas in a link */
@@ -187,6 +187,9 @@ final class StatementController extends AbstractController
 
     private static function day(string $value): ?DateTimeImmutable
     {
+        if (preg_match('/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/', $value, $typed) === 1) {
+            $value = checkdate((int) $typed[2], (int) $typed[1], (int) $typed[3]) ? sprintf('%04d-%02d-%02d', $typed[3], $typed[2], $typed[1]) : '';
+        }
         $day = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
 
         return $day !== false && $day->format('Y-m-d') === $value ? $day : null;

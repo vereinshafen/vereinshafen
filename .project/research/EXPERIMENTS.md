@@ -2906,3 +2906,21 @@ Observed:
 
 Consequence:
 - A test that starts `php -S` and relies on environment variables passes `-d variables_order=EGPCS` to the child.
+
+## E126 A calendar for the date fields: air-datepicker 3.6.0 through the importmap
+
+- Result: confirmed (the statement needs a server change)
+- Checked on: 2026-12-22, the app image built from a copy of HEAD under its own Compose project, Playwright 1.66.1 at 360x780, locale de-DE; compared with flatpickr 4.6.13, vanilla-calendar-pro 3.4.3 and Litepicker 2.0.12 on a static page with Tabler 1.8 CSS
+- Status: valid
+- By: experiment: `bin/console importmap:require air-datepicker@3.6.0 air-datepicker/locale/de@3.6.0 air-datepicker/air-datepicker.css@3.6.0`; `import 'air-datepicker/air-datepicker.css';` in `assets/app.js` before `./styles/core.css`; a Stimulus controller `date-picker` with `new AirDatepicker(input, {locale, dateFormat: 'dd.MM.yyyy', autoClose: true, keyboardNav: false, onSelect: dispatch 'input' and 'change'})` and `destroy()` in `disconnect`, attached by `CalendarDateType::buildView()`; `--adp-*` mapped to `--tblr-*` in `core.css`. Playwright opens with `expect(async () => { await field.click(); await expect(page.locator('.air-datepicker.-active-')).toBeVisible({timeout: 1000}); }).toPass({timeout: 15000})` and picks `.air-datepicker.-active- .air-datepicker-cell.-day-:not(.-other-month-)` with `hasText: /^15$/`.
+
+Observed:
+- German labels, Monday first; a pick writes `15.12.2026`; typed values stay unchanged, `31.02.2026` included, and the server refuses it; it reopens after a Turbo visit and inside a Live Component form; 248 px wide, no sideways scrolling at 360 px; in dark mode its background equals the card; no requests to other hosts. MIT licence.
+- flatpickr with `allowInput` rewrites typed text on blur (`31.02.2026` becomes `03.03.2026`); Litepicker empties unreadable input; vanilla-calendar-pro stays open after Tab and covers the next field.
+- The statement's from/to work as TT.MM.JJJJ text fields when `StatementController::day()` accepts both `Y-m-d` and `j.n.Y`; its PDF, table and booking links stay ISO.
+
+Consequence:
+- Use air-datepicker. The German locale module is CommonJS: use `localeModule.default ?? localeModule`. The library CSS loads before `core.css`; its arrow has a hard-coded white background and is hidden by CSS.
+- The calendar shows on focus only: add a click listener so a focused field reopens, and an Escape handler. Use `setViewDate()`, not `selectDate()`, to show a typed date's month.
+- Tests open the calendar with a retry; screenshots wait for `getAnimations().length === 0` (0.3 s fade).
+- `compose.yaml` fixes the image name `ghcr.io/vereinshafen/vereinshafen:latest`: an experiment that builds the app overrides `image:`, or it re-tags the local installation's image.

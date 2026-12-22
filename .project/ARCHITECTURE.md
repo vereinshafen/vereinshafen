@@ -765,10 +765,13 @@ where no command line exists.
 - Purpose: the common look and the places modules plug into.
 - Interface:
   - Base layout `@Core/layout.html.twig` with the blocks `title`,
-    `subtitle` (optional line under the title), `stylesheets`, `actions`, `content`; modules extend it and use the building blocks of
+    `subtitle` (optional line under the title), `back` (optional back link
+    above the title, UI-10), `stylesheets`, `actions`, `content`; modules extend it and use the building blocks of
     UI-SPEC.md as Twig components: `Core:Button` (variant, icon, loading,
     disabled, type, href), `Core:Card` (title, block footer),
-    `Core:PageHeader` (title, subtitle, block actions), `Core:FormRow`
+    `Core:PageHeader` (title, subtitle, back, backLabel, block actions),
+    `Core:BackLink` (href, label: arrow and page name as `page-pretitle`),
+    `Core:FormRow`
     (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
     block content), `Core:Badge` (color, block content), `Core:FileUpload` (id, label, hint), `Core:ConfirmDialog` (id, title,
     text, confirm, action, token) `Core:Date` (value, a time in UTC;
@@ -793,7 +796,10 @@ where no command line exists.
     as a submenu, each by its own right, with section and icon ignored;
     the entry shows when its own right or that of a child holds; an
     entry or child is marked on its own route and on those it lists in
-    `activeRoutes`, and the submenu is open while one of them is marked.
+    `activeRoutes`; an entry whose route ends in `_index` is also marked
+    on every route of its family (the same name without `_index`), unless
+    another entry or child matches the current route exactly, and the most
+    specific match wins; the submenu is open while one of them is marked.
   - System settings page `/system/settings`, created in phase 16: the
     place for the switches of modules. A tagged service implementing
     `SettingsContributorInterface` (`key(): string`, `right(): string`,
@@ -811,7 +817,8 @@ where no command line exists.
     their context. The login card offers `core.login` (below the form,
     MOD-26, context: none) and the frame and the login card offer
     `core.notice` (above the page content, MOD-27, context: none; also
-    rendered for a visitor who is not logged in). The core frame offers `core.account_menu` (no
+    rendered for a visitor who is not logged in). The pages that work without modules (setup,
+    update, maintenance, restore) render neither slot. The core frame offers `core.account_menu` (no
     context), entries of the account menu for principals other than the
     administrator. Fields are added to a form of another module with a
     Symfony form type extension; the owning module dispatches a
@@ -868,7 +875,10 @@ where no command line exists.
     `BulkResult(int changed, array<string, int> leftOut)` maps a reason
     label to its count and becomes the flash messages (FIN-21, FIN-22).
   - Form types: `Vereinshafen\Core\Money\EuroType` (`?int` cents) and
-    `Vereinshafen\Core\Calendar\CalendarDateType` (TT.MM.JJJJ).
+    `Vereinshafen\Core\Calendar\CalendarDateType` (TT.MM.JJJJ; a text field
+    with the Stimulus controller `date-picker`, which opens a calendar
+    (air-datepicker, E126) and leaves typed text as it is; any text field
+    may use the controller).
   - `SpreadsheetWriter` wraps OpenSpout for all modules; there is no core
     PDF component yet, a module that writes a PDF calls Dompdf itself (the
     statement: `StatementPdf` in finances, fonts cache and temporary files
@@ -1207,7 +1217,13 @@ where no command line exists.
   container as `modules/<id>` for tests and checks, and into the
   services of a local installation as `<data dir>/modules/<id>`. A
   symbolic link does not do: its target lies outside what the
-  containers see.
+  containers see. The override runs the local installation with
+  `APP_ENV=dev`, so an edited template or class of the module is used
+  at the next request. A changed folder is taken over by itself as
+  everywhere (MOD-20 to MOD-24): a new version, a migration or changed
+  assets need no click. Phase 32 makes sure that the many small edits
+  of a mounted folder do not start a take-over each or leave the
+  module held while one is being edited.
 - Depends on: core.
 
 ### Packaging, documentation and test harness

@@ -96,7 +96,8 @@ reused everywhere.
   renders the slot `core.login` below its form, separated by a line;
   the frame and the login card render the slot `core.notice` above the
   page content, where flash messages show. Without a contribution
-  neither leaves a trace.
+  neither leaves a trace. Setup, update, maintenance and restore use
+  the same card and render neither slot.
 - A member's detail page gets the cards "Rollen" (the grants with area,
   a form to grant one, a button to revoke) with the action "Einladung
   senden", and "Änderungen" (the change log as a plain table).

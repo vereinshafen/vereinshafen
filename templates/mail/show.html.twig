@@ -1,6 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ mail.subject }}{% endblock %}
-{% block actions %}<twig:Core:Button href="{{ path('core_mail_index') }}" variant="secondary">{{ 'mail.back'|trans({}, 'core') }}</twig:Core:Button>{% endblock %}
+{% block back %}<twig:Core:BackLink href="{{ path('core_mail_index') }}" label="{{ 'layout.menu.mail'|trans({}, 'core') }}" />{% endblock %}
 {% block content %}
 {% if mail.stuck %}
 <twig:Core:Alert type="warning">{{ 'mail.stuck_hint'|trans({}, 'core') }}</twig:Core:Alert>

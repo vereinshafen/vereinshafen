@@ -121,6 +121,25 @@
       repository and planning) and on developing a module from its
       folder, which replaces the copying described today.
 
+- [ ] 33 Security review before the release. Requirements: SEC-01,
+      SEC-02, SEC-03, SEC-04.
+      Depends on: 30, 31, 32.
+      Success criteria:
+      1. The developer guide holds the review: what was looked at and
+         every fixed finding with its consequence; each finding is fixed
+         with a test, or is an open decision for the user that names no
+         details in a committed file until it is fixed.
+      2. The build and the release stop on a library with a known
+         vulnerability, the check also runs weekly, and the repository
+         has GitHub's update proposals configured.
+      3. `SECURITY.md` names GitHub's private vulnerability reporting as
+         the way to report and the versions that get fixes; the
+         operation guide has the page on running an installation safely.
+      Documentation that changes: the operation guide (the new page),
+      the developer guide (the review, the security checks of the build,
+      the list of copied libraries), and `SECURITY.md` in the
+      repository.
+
 ## Later
 
 - Fee reminder

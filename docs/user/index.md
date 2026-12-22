@@ -28,6 +28,16 @@ Unter dem Titel begrüßt dich die Übersicht („Moin …, das steht im … an.
 Darunter stehen oben Karten, darunter Kästen; nur die, für die du das Recht
 hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht nichts an.“
 
+Jedes Formular und jede Detailseite zeigt über dem Titel einen Link mit Pfeil
+und dem Namen der Seite, zu der sie gehört (etwa „← Mitglieder“). Seiten, die
+du über das Menü erreichst, haben keinen. Auf einem Formular führt der Link
+dorthin, wohin auch „Abbrechen“ führt.
+
+Jedes Datumsfeld öffnet einen Kalender (deutsch, Wochen ab Montag), wenn du
+hineinklickst oder mit der Tabtaste hineinspringst. Ein Klick auf einen Tag
+trägt ihn als TT.MM.JJJJ ein. Tippen geht weiter und bleibt, wie du es
+getippt hast. Esc oder das Verlassen des Feldes schließt den Kalender.
+
 - Die Karte **Mitglieder** nennt die Zahl der Mitglieder, die nicht
   ausgetreten sind, und wie viele davon keine E-Mail-Adresse haben.
   „Zur Mitgliederliste“ öffnet die Liste. Sie erscheint mit dem Recht
@@ -90,8 +100,8 @@ Menüpunkte erscheinen nur mit dem Recht:
   Einstellungen“, etwa „Mitglieder-Anmeldung“.
 - „Sicherung“: „Sicherung“ (Sicherungen erstellen und herunterladen, siehe
   das Betriebshandbuch).
-- „E-Mail verwalten“: „Mail“ mit der Mailliste, den Mail-Einstellungen und
-  den Mailvorlagen.
+- „E-Mail verwalten“: „E-Mail“ mit der Mailliste und den Untermenüpunkten
+  „Vorlagen“ und „Einstellungen“.
 - „Serienmails senden“: auch die Einstellungen der Serienmail.
 
 Die Administration darf all das auch ohne Rolle. Das eigene Passwort der
@@ -160,7 +170,7 @@ die Rolle zurück, gilt das alte Passwort wieder. Wird ein Mitglied gelöscht,
 verschwinden auch sein Zugang und seine Rollen. Falsche Passwörter bremsen
 die Anmeldung eines Mitglieds wie die der Administration (siehe „Anmelden“).
 
-Die Texte der beiden Mails stehen unter „Mail-Vorlagen“ als „Einladung zur
+Die Texte der beiden Mails stehen unter „E-Mail“ > „Vorlagen“ als „Einladung zur
 Anmeldung“ und „Neues Passwort“ und lassen sich anpassen; Platzhalter sind
 `{{name}}`, `{{link}}` und `{{valid_until}}`.
 
@@ -199,7 +209,7 @@ Administration eine Mail an die bei der Einrichtung eingetragene Adresse. Sie
 nennt das Mitglied und die Namen der geänderten Angaben, nie die Werte, und
 verlinkt die Seite des Mitglieds. Bei einer neuen E-Mail-Adresse geht sie erst
 nach der Bestätigung. Die Mails brauchen einen eingerichteten Mail-Server;
-ihre Texte stehen unter „Mail-Vorlagen“ als „Neue E-Mail-Adresse bestätigen“,
+ihre Texte stehen unter „E-Mail“ > „Vorlagen“ als „Neue E-Mail-Adresse bestätigen“,
 „Hinweis an die alte E-Mail-Adresse“ und „Hinweis an den Vorstand über
 geänderte eigene Daten“. Platzhalter sind `{{name}}`, `{{link}}` und
 `{{valid_until}}` (Bestätigung), `{{name}}` (alte Adresse) sowie `{{name}}`,
@@ -246,7 +256,7 @@ Status, Ränge und Felder brauchen das Recht „Mitglieder bearbeiten“.
 „Mitglied anlegen“ öffnet das Formular. Nur Vorname und Nachname sind
 Pflicht (dazu Felder, die als Pflichtfeld gelten, siehe unten); Spitzname, E-Mail-Adresse, Anschrift, Land (vorbelegt mit
 Deutschland), Status, Rang, Eintritt und Austritt sind frei. Daten tippst du
-als TT.MM.JJJJ; unmögliche Daten, zweistellige Jahre und Jahre vor 1900
+als TT.MM.JJJJ oder wählst sie im Kalender; unmögliche Daten, zweistellige Jahre und Jahre vor 1900
 nimmt das Feld nicht an. Zwei Mitglieder dürfen denselben Namen haben; nach dem Speichern weist
 Vereinshafen darauf hin. Dieselbe E-Mail-Adresse darf nur ein Mitglied haben
 (siehe „Gleicher Name oder gleiche Adresse“). Ein Klick auf den Namen in
@@ -294,8 +304,8 @@ Mitglieder“ unter „Serienmail“).
 
 ### Status, Ränge und eigene Felder
 
-In der Kopfzeile der Mitgliederliste führen „Status“, „Ränge“ und „Felder“ zu
-den Seiten, auf denen du sie pflegst. Anfangs gibt es nichts davon; Mitglieder
+Unter „Mitglieder“ im Menü führen die Untermenüpunkte „Status“, „Ränge“ und
+„Felder“ zu den Seiten, auf denen du sie pflegst. Anfangs gibt es nichts davon; Mitglieder
 lassen sich auch ohne anlegen.
 
 - **Status** (zum Beispiel „aktiv“, „passiv“) haben einen Namen und eine
@@ -381,7 +391,7 @@ Mitglieder ansehen darf, darf sie auch exportieren.
 
 ## Mail
 
-Unter „System“ öffnet „Mail“ die Liste aller Mails, die Vereinshafen
+Unter „System“ öffnet „E-Mail“ die Liste aller Mails, die Vereinshafen
 verschickt hat oder noch verschicken wird, die neueste zuerst (für die
 Administration und für Mitglieder mit dem Recht „E-Mail verwalten“). Jede Zeile zeigt Empfänger, Betreff, Status und Zeitpunkt;
 ein Klick öffnet die Mail mit ihrem Text. Der Status ist „wartet“, „wird
@@ -398,7 +408,7 @@ bleiben. Ein leeres Feld oder 0 löscht nichts.
 
 ### Mail-Einstellungen
 
-Damit Mails den Server verlassen, trägst du unter „Mail“ > „Mail-Einstellungen“
+Damit Mails den Server verlassen, trägst du unter „System“ > „E-Mail“ > „Einstellungen“
 Server, Port, Verschlüsselung (keine, STARTTLS oder TLS), Benutzername,
 Passwort sowie Absenderadresse und Absendername ein und klickst auf
 „Speichern“. Lässt du das Passwortfeld leer, bleibt das gespeicherte
@@ -446,7 +456,7 @@ Wunsch und einzeln erneut gesendet; „Alle erneut senden“ lässt sie aus.
 
 ### Vorlagen
 
-„Mail-Vorlagen“ zeigt die Texte, die Vereinshafen und seine Module
+„System“ > „E-Mail“ > „Vorlagen“ zeigt die Texte, die Vereinshafen und seine Module
 verschicken, mit dem Namen und dem Modul, zu dem sie gehören. Ein Klick auf
 den Namen öffnet die Vorlage: Betreff und Text lassen sich ändern. Die
 Platzhalter der Vorlage stehen unter dem Textfeld, in doppelten geschweiften
@@ -499,7 +509,7 @@ Serienmail nicht gesendet ist. Fehlt eine Datei beim Senden auf dem Server,
 steht die Mail als „fehlgeschlagen“ mit diesem Grund da.
 
 Wer Serienmails senden darf, kann die Anhänge im Entwurf und in der
-versendeten Serienmail herunterladen. Unter „System > Mail“ stehen nur ihre
+versendeten Serienmail herunterladen. Unter „System > E-Mail“ stehen nur ihre
 Namen.
 
 ### Platzhalter
@@ -525,7 +535,7 @@ innerhalb einer Minute. Ein Entwurf ohne Betreff steht in der Liste als
 Solange eine Serienmail „Wird versendet“ zeigt, hält „Versand stoppen“ sie
 nach einer Rückfrage an. Eine Mail, die gerade unterwegs ist, kann noch
 ankommen; alle anderen stehen als „nicht gesendet“ da und verschwinden aus
-„System > Mail“. Die Serienmail zeigt „Gestoppt“ und lässt sich nicht
+„System > E-Mail“. Die Serienmail zeigt „Gestoppt“ und lässt sich nicht
 fortsetzen; wer die übrigen erreichen will, schreibt eine neue. Auch Mails,
 die auf einen neuen Versuch warten, gehen nicht mehr hinaus.
 
@@ -535,7 +545,7 @@ und Löschen braucht das Recht „Serienmails senden“.
 
 ### Aufbewahrung
 
-Wer Serienmails senden darf (Recht „Serienmails senden“), öffnet in der Liste der Serienmails „Einstellungen“ und
+Wer Serienmails senden darf (Recht „Serienmails senden“), öffnet unter „Serienmail“ im Menü „Einstellungen“ und
 trägt bei „Serienmails aufbewahren (Tage)“ ein, wie lange versendete und
 gestoppte Serienmails nach dem Ende des Versands bleiben. Danach löscht sie der
 nächste tägliche Lauf. Entwürfe löscht er nie; ein leeres Feld oder 0 löscht
@@ -550,7 +560,7 @@ Empfänger mit Name, Adresse und Stand:
 - „gesendet“: der Mail-Server hat sie angenommen.
 - „fehlgeschlagen“: der Mail-Server hat sie abgelehnt, war auch beim dritten
   Versuch nicht erreichbar, oder ein Anhang fehlte; der Grund steht unter
-  „System > Mail > Fehlgeschlagene Mails“. Dorthin kommen die
+  „System > E-Mail“ > „Fehlgeschlagene Mails“. Dorthin kommen die
   Administration und Mitglieder mit dem Recht „E-Mail verwalten“; ihnen zeigt
   die Seite einen Link.
 - „keine Adresse“: das Mitglied hatte keine E-Mail-Adresse.
@@ -561,7 +571,7 @@ Empfänger mit Name, Adresse und Stand:
 Die Anzeige hinkt um etwa eine Minute nach; lade die Seite neu. Nach 10
 Minuten gilt auch eine unterbrochene Mail als „unklar“, und die Serienmail
 zählt als „Versendet“. Erneut senden kannst du nur mit dem Recht „E-Mail verwalten“ (oder als
-Administration) unter „System > Mail“ (siehe „Fehlgeschlagene Mails“); der Empfänger steht dann
+Administration) unter „System > E-Mail“ (siehe „Fehlgeschlagene Mails“); der Empfänger steht dann
 wieder auf „wartet“ und zeigt danach das neue Ergebnis, die Serienmail bleibt
 „Versendet“, nur ihre Zahlen ändern sich.
 
@@ -576,7 +586,7 @@ Mails; der Rest folgt im nächsten.
 ### Gelöschte Mitglieder
 
 Wird ein Mitglied gelöscht, löscht Vereinshafen alle Mails an seine Adresse
-unter „System > Mail“, Serienmails und andere. Eine wartende Mail geht nicht
+unter „System > E-Mail“, Serienmails und andere. Eine wartende Mail geht nicht
 mehr hinaus. Die Serienmail zeigt „Gelöschtes Mitglied“ ohne Namen und
 Adresse, wenige Augenblicke später.
 
@@ -599,17 +609,17 @@ und „Jahre abschließen“ für den ganzen Verein. Die Administration darf all
 
 ### Konten
 
-Über „Konten“ im Kopf der Buchungsliste (Recht „Konten und Kategorien
+Über „Konten“ unter „Finanzen“ im Menü (Recht „Konten und Kategorien
 einrichten“) legst du mit „Konto anlegen“ ein Konto an: Name (einmalig), Art
 (Bankkonto, PayPal-Konto oder Barkasse), Bereich, Anfangsstand und das Datum
-des Anfangsstands (TT.MM.JJJJ). Der Anfangsstand gilt zu Beginn dieses Tages.
+des Anfangsstands (TT.MM.JJJJ, auch per Kalender). Der Anfangsstand gilt zu Beginn dieses Tages.
 Eine Buchung des Kontos vor diesem Tag lehnt Vereinshafen ab, und das Datum
 lässt sich nicht hinter die älteste Buchung schieben. Konten lassen sich
 bearbeiten, aber nicht löschen.
 
 ### Kategorien
 
-„Kategorien“ steht ebenfalls im Kopf der Buchungsliste. Eine Kategorie ist
+„Kategorien“ steht ebenfalls unter „Finanzen“ im Menü. Eine Kategorie ist
 eine Einnahme oder eine Ausgabe; eine Liste von Kategorien liegt schon bereit
 (zum Beispiel „Mitgliedsbeiträge“, „Raumkosten“). Name und Position lassen
 sich ändern. Der Schalter „Braucht keine Belege“ nimmt alle Buchungen der
@@ -620,7 +630,7 @@ nichts.
 
 Gemeinnützige Vereine können jede Kategorie einem steuerlichen Bereich
 zuordnen (ideeller Bereich, Vermögensverwaltung, Zweckbetrieb, wirtschaftlicher
-Geschäftsbetrieb). Das schaltest du unter „Kategorien“ > „Steuerliche
+Geschäftsbetrieb). Das schaltest du unter „Finanzen“ > „Steuerliche
 Bereiche“ ein. Einschalten geht erst, wenn jede Kategorie, auch jede
 archivierte, einen Bereich hat; danach verlangt das Formular der Kategorie
 einen. Ausschalten behält die Zuordnungen.
@@ -628,7 +638,7 @@ einen. Ausschalten behält die Zuordnungen.
 ### Buchungen erfassen
 
 „Buchung anlegen“ (Recht „Buchungen erfassen“ für den Bereich des Kontos)
-fragt nach Konto, Art („Ausgabe“ oder „Einnahme“), Betrag über 0, Datum,
+fragt nach Konto, Art („Ausgabe“ oder „Einnahme“), Betrag über 0, Datum (TT.MM.JJJJ, auch per Kalender),
 Gegenseite, Verwendungszweck und Kategorie. Die Gegenseite darf leer sein, der
 Verwendungszweck nicht, die Kategorie ist freiwillig; jede Kategorie passt zu
 jeder Buchung, eine Erstattung kann also eine Ausgabenkategorie mindern.
@@ -696,7 +706,7 @@ Buchungen.
 
 ### Jahresabschluss
 
-„Jahresabschluss“ im Kopf der Buchungsliste (Recht „Jahre abschließen“) listet
+„Jahresabschluss“ unter „Finanzen“ im Menü (Recht „Jahre abschließen“) listet
 jedes Jahr, das vorbei ist, mit der Zahl der Buchungen ohne Kategorie und ohne
 Beleg und mit seinem Stand. Prüfe vorher beides: Öffne über die Karten der
 Übersicht oder den Filter „Hinweise“ der Buchungsliste die Buchungen, bei denen etwas fehlt, und ergänze sie.
@@ -720,7 +730,7 @@ Das Protokoll beginnt mit dem Tag, an dem es eingeführt wurde; frühere
 
 ### Import
 
-Mit „Import“ im Kopf der Buchungsliste übernimmst du die Umsätze eines Bankkontos
+Mit „Import“ unter „Finanzen“ im Menü übernimmst du die Umsätze eines Bankkontos
 oder eines PayPal-Kontos aus einer Datei. Du brauchst dafür „Buchungen erfassen“
 für den Bereich des Kontos. Eine Barkasse lässt sich nicht importieren.
 
@@ -779,7 +789,7 @@ Import einen Schlussstand mitbrachte; siehe „Import“.
 
 ### Auswertung (Einnahmen-Überschuss-Rechnung)
 
-„Auswertung“ im Kopf der Buchungsliste (Recht „Finanzen ansehen“) rechnet die
+„Auswertung“ unter „Finanzen“ im Menü (Recht „Finanzen ansehen“) rechnet die
 Einnahmen und Ausgaben eines Zeitraums zusammen und nennt den Überschuss. So
 kommst du von den Dateien deiner Bank zur Auswertung:
 
@@ -793,7 +803,7 @@ kommst du von den Dateien deiner Bank zur Auswertung:
 
 **Zeitraum und Bereiche.** Oben wählst du ein Jahr (die Jahre, in denen es
 Buchungen gibt; vorgewählt ist das neueste) oder „Eigener Zeitraum“ mit „Von“
-und „Bis“. Beide Tage zählen mit. Darunter wählst du die Bereiche; zur
+und „Bis“ (Format TT.MM.JJJJ, auch per Kalender). Beide Tage zählen mit. Darunter wählst du die Bereiche; zur
 Auswahl stehen die Bereiche, für die du „Finanzen ansehen“ hast, archivierte
 sind markiert. Ohne Bereich zeigt die Seite „Wähle mindestens einen Bereich.“
 und keine Zahlen; dasselbe gilt bei einem ungültigen Datum oder wenn das Ende
@@ -828,7 +838,7 @@ an andere abgegeben oder von ihnen bekommen hat.
 **Von der Zahl zur Buchung.** Jeder Betrag ist ein Link. Er öffnet die Buchungen
 hinter der Zahl: Datum, Gegenpartei oder Zweck, Konto, gezählter Betrag und
 ggf. die Marke „ohne Beleg“ (nicht bei Buchungen, die keinen Beleg brauchen). Ein Klick auf eine Zeile öffnet die Buchung mit
-ihren Belegen; „Zurück zur Auswertung“ führt zurück zur gleichen Auswahl.
+ihren Belegen; „Auswertung“ oben auf der Seite führt zurück zur gleichen Auswahl.
 
 **PDF und Tabelle.** „PDF“ und „Tabelle“ laden die Auswertung für die gewählte
 Auswahl als `Einnahmen-Überschuss-Rechnung-JJJJ-MM-TT-JJJJ-MM-TT.pdf` bzw.

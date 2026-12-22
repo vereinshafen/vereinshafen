@@ -1,5 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'area_transfer.title'|trans({}, 'finance') }}{% endblock %}
+{% block back %}<twig:Core:BackLink href="{{ path('finance_index') }}" label="{{ 'booking.title'|trans({}, 'finance') }}" />{% endblock %}
 {% block content %}
 <p class="text-muted">{{ 'area_transfer.intro'|trans({}, 'finance') }}</p>
 {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}

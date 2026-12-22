@@ -135,7 +135,7 @@ Bisher gibt es:
 - **Mail** (`Mail\`): `MailService` legt jede Mail im Postausgang ab
   (Tabelle `core__mail_message`) und löscht sie mit `forget` und
   `forgetAddress`, `SendMailHandler` sendet sie über
-  `MailSender` und `SmtpTransportFactory`. Die Seiten unter „System > Mail“
+  `MailSender` und `SmtpTransportFactory`. Die Seiten unter „System > E-Mail“
   (Liste, Einstellungen, Vorlagen) sind `MailController`,
   `MailSettingsController` und `MailTemplateController`. Vorlagen kommen aus
   `MailTemplates` (Kern und laufende Module); siehe [Module bauen](./modules).
@@ -234,7 +234,8 @@ Zwei Twig-Layouts, beide erweitern `base.html.twig`:
   (Seitenmenü, obere Leiste mit dem Vereinsnamen und dem Kontomenü,
   Seitenkopf, Hinweismeldungen). Blöcke: `title`, `subtitle` (eine Zeile
   unter dem Titel, optional), `stylesheets`, `actions`
-  (Schaltflächen im Seitenkopf, optional), `content`.
+  (Schaltflächen im Seitenkopf, optional), `back` (der Rückweg über dem
+  Titel, optional; meist ein `Core:BackLink`), `content`.
 - `@Core/layout_card.html.twig`: eine zentrierte Karte ohne Rahmen, für
   Anmeldung, Einrichtung und Fehlerseiten. Blöcke: `title`, `stylesheets`,
   `content`.
@@ -250,7 +251,8 @@ Twig-Komponenten in `templates/components/Core/`, verwendet als
 |------------|------------------|
 | `Core:Button` | `variant` (primary, secondary, danger, link), `icon`, `loading`, `disabled`, `type`, `href` (erzeugt einen Link); der Block ist die Beschriftung |
 | `Core:Card` | `title`; Blöcke `content` und optional `footer` |
-| `Core:PageHeader` | `title`, `subtitle`; optionaler Block `actions` |
+| `Core:PageHeader` | `title`, `subtitle`, `back` (URL) mit `backLabel`: ein Rückweg über dem Titel; optionaler Block `actions` |
+| `Core:BackLink` | `href`, `label`; ein Pfeil und der Name der Seite, zu der er führt, über dem Seitentitel. Setze ihn in den Block `back` des Layouts |
 | `Core:FormRow` | `field` (ein Symfony-Formularfeld), `help`; erzeugt Beschriftung, Eingabefeld und Fehler |
 | `Core:EmptyState` | `text`, `icon`; der Block enthält die Aktion |
 | `Core:Alert` | `type` (success, info, warning, danger); der Block ist die Meldung |
@@ -281,7 +283,7 @@ andere `php.ini` ändert das nicht).
 Ein Kalendertag (ein Eintrittsdatum, kein Zeitpunkt) ist ein
 `DateTimeImmutable` um Mitternacht in der PHP-Zeitzone und wird nicht
 umgerechnet. Im Formular steht `Calendar\CalendarDateType` (Eingabe
-`TT.MM.JJJJ`; unmögliche Daten und Jahre vor 1900 werden abgelehnt), in der
+`TT.MM.JJJJ`, mit einem deutschen Kalender zum Anklicken; Tippen bleibt möglich; unmögliche Daten und Jahre vor 1900 werden abgelehnt). Ein eigenes Textfeld bekommt denselben Kalender mit `data-controller="date-picker"`. In der
 Ausgabe `<twig:Core:Date :value="…" :calendar="true" />`. Zeitstempel bleiben in
 UTC und gehen ohne `calendar` durch dieselbe Komponente.
 

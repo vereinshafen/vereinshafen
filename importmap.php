@@ -28,4 +28,14 @@ return [
     '@symfony/ux-live-component' => [
         'path' => './vendor/symfony/ux-live-component/assets/dist/live_controller.js',
     ],
+    'air-datepicker' => [
+        'version' => '3.6.0',
+    ],
+    'air-datepicker/locale/de' => [
+        'version' => '3.6.0',
+    ],
+    'air-datepicker/air-datepicker.css' => [
+        'version' => '3.6.0',
+        'type' => 'css',
+    ],
 ];

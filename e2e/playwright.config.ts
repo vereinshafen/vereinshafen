@@ -23,7 +23,7 @@ export default defineConfig({
     // Three projects with one name, so `--project=postgresql` runs all three, in this order: the files of one
     // project run in alphabetical order, and OPS_01 needs the installation before any other test sets it up.
     { name: 'postgresql', testMatch: 'installation.spec.ts' },
-    { name: 'postgresql', testMatch: ['modules.spec.ts', 'mail.spec.ts', 'mass_mail.spec.ts', 'login.spec.ts', 'members.spec.ts', 'finance.spec.ts', 'import.spec.ts', 'statement.spec.ts', 'self_service.spec.ts'] },
+    { name: 'postgresql', testMatch: ['modules.spec.ts', 'mail.spec.ts', 'mass_mail.spec.ts', 'login.spec.ts', 'members.spec.ts', 'finance.spec.ts', 'import.spec.ts', 'statement.spec.ts', 'self_service.spec.ts', 'interface.spec.ts'] },
     // Last, so the pages it checks show what the specs before it have left behind.
     { name: 'postgresql', testMatch: 'phone.spec.ts' },
     // The same installation after e2e/run.sh has replaced the container of the application.

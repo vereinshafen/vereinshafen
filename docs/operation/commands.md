@@ -76,7 +76,7 @@ docker compose exec app php bin/console messenger:failed:retry
 
 Ohne gescheiterte Nachrichten meldet der erste „No failed messages were
 found.“ Fehlgeschlagene E-Mails verwaltest du nicht hier, sondern unter
-„System > Mail“ (siehe Benutzerhandbuch).
+„System > E-Mail“ (siehe Benutzerhandbuch).
 
 ::: warning Modul zuerst einschalten
 `messenger:failed:retry` löscht die Nachrichten eines ausgeschalteten

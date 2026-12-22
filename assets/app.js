@@ -1,3 +1,4 @@
+import 'air-datepicker/air-datepicker.css';
 import './tabler/tabler.min.css';
 import './styles/core.css';
 import './tabler/tabler.esm.min.js';
