@@ -45,6 +45,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 Dashboard editing controls stand in a panel above the rows
+
+- Type: decision
+- Phase: phase 29
+- What: In the editing view the up, down and remove forms sit in a panel above the rows, one line per shown widget, not inside the widget wrappers.
+- Why: Keeps the grid columns of the rows intact.
+- Cost of change: low
+
+## 2026-12-22 Move buttons use chevron icons
+
+- Type: decision
+- Phase: phase 29
+- What: The move buttons of the dashboard editing view use the chevron-left and chevron-right icons.
+- Why: The icon set has no arrow-up or arrow-down.
+- Cost of change: low
+
 ## 2026-12-22 Dashboard changes are plain POST forms
 
 - Type: decision

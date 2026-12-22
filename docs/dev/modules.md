@@ -42,7 +42,7 @@ der Rest dieser Seite erklärt sie.
 | Routen, Seite ohne Anmeldung | `config/routes.yaml`, `src/NoteController.php`, `src/AboutController.php` |
 | Tabellen und Migrationen | `migrations/`, `src/Note.php`, `src/Remark.php` |
 | Menü | `src/ExampleMenu.php` |
-| Slot | `src/DashboardCard.php` |
+| Widget der Übersicht | `src/DashboardCard.php` |
 | Liste | `src/NoteList.php` |
 | Formularerweiterung | `src/Member/RemarkFormExtension.php` |
 | Ereignisse des Mitgliedermoduls | `src/Member/RemarkListener.php` |
@@ -232,23 +232,60 @@ Ein Slot ist eine Stelle in einer Seite, an der Module Inhalt einfügen. Die
 Seite ruft ihn auf:
 
 ```twig
-{{ slot('core.dashboard', {}) }}
+{{ slot('members.member.detail', {'member': member}) }}
 ```
 
-Der Kern bietet `core.dashboard` (die Karten der Übersicht, oben) und
-`core.dashboard.boxes` (größere Kästen darunter). Die Übersicht rendert jeden
-Slot einmal und lässt eine Reihe ohne Beiträge weg. Eine Karte schreibt man mit
-`<twig:Core:DashboardCard>`, die ihre Spalte mitbringt; ein Kasten schreibt
-seine Spalte (`col-lg-8` oder `col-lg-4`) mit einer Karte darin selbst. Die
-Reihenfolge bestimmt `#[AsTaggedItem(priority: …)]` am Dienst, höher steht
-zuerst. Ein Modul füllt
+Ein Modul füllt
 einen Slot mit einem Dienst, der `Slot\SlotContributorInterface`
 implementiert (Tag `vereinshafen.slot`): `slots()` nennt die Slots,
 `render($slot, $context)` liefert das HTML. Prüfe das Recht in `render()`
-und gib bei fehlendem Recht `''` zurück. Das Beispielmodul zeigt so seine
-Karte. Eigene Seiten können unter dem Titel eine Zeile ausgeben, indem sie
+und gib bei fehlendem Recht `''` zurück. Eigene Seiten können unter dem Titel eine Zeile ausgeben, indem sie
 den Block `subtitle` des Layouts füllen. Ein Modul kann in seinen eigenen Seiten Slots aufrufen, in die dann
 Erweiterungen anderer Module einfügen.
+
+## Widgets der Übersicht
+
+Die Übersicht besteht aus Widgets; jedes Konto ordnet sie selbst an. Ein Modul
+bringt ein Widget mit einem Dienst, der `Core\Dashboard\DashboardWidgetInterface`
+implementiert. Das Interface trägt das Tag `vereinshafen.dashboard_widget`
+selbst; ein Dienst mit Autokonfiguration braucht nichts weiter.
+
+```php
+final class DashboardCard implements DashboardWidgetInterface
+{
+    public function key(): string { return 'example.notes'; }
+    public function label(): string { return $this->translator->trans('widget.label', [], 'example'); }
+    public function size(): DashboardWidgetSize { return DashboardWidgetSize::Card; }
+    public function inDefaultSet(): bool { return true; }
+    public function defaultOrder(): int { return 0; }
+
+    public function render(): string
+    {
+        if (!$this->authorization->isGranted(ExampleModule::USE)) {
+            return '';
+        }
+        return $this->twig->render('@Example/_dashboard_card.html.twig', ['count' => $count]);
+    }
+}
+```
+
+- `key()` heißt `<Modul-Id>.<Name>` und bleibt stabil, denn unter ihm speichert
+  die Übersicht die Anordnung.
+- `label()` ist der übersetzte Name in der Auswahl „Widget hinzufügen“.
+- `size()` ist `Card` (obere Reihe) oder `Box` (untere Reihe). Das HTML bringt
+  seine Spalte selbst mit: eine Karte mit `<twig:Core:DashboardCard>`, ein
+  Kasten mit `col-lg-8` oder `col-lg-4` und einer Karte darin.
+- `inDefaultSet()` sagt, ob das Widget ohne eigene Wahl erscheint.
+  `defaultOrder()` ordnet diese Widgets: höher steht zuerst. Sobald ein Konto
+  die Übersicht ändert, gilt seine Reihenfolge; später hinzukommende
+  Standard-Widgets stehen hinter ihr.
+- `render()` liefert das HTML. Prüfe das Recht dort und gib bei fehlendem Recht
+  `''` zurück: Dann wird das Widget weder gezeigt noch zur Auswahl angeboten.
+
+Die Anordnung steht in der Tabelle `core__dashboard_layout` (Konto,
+Widget-Schlüssel, Position, versteckt), nur für Konten, die „Anpassen“
+benutzt haben. Ein Widget, das es nicht mehr gibt, wird übersprungen. Wird ein
+Mitglied gelöscht, löscht der Kern auch seine Anordnung.
 
 ## Einstellungskarten
 
