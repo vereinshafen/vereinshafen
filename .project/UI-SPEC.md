@@ -144,6 +144,19 @@ reused everywhere.
 - Everything else (module list, roles, areas, mail outbox with failed
   mails, change log of a booking) is a list, form or detail page as
   above; no view has a layout of its own.
+- Formatted mail text (mail template, head and foot of the frame, mass
+  mail): the field is an editor with a toolbar (bold, italic, heading,
+  list, link, alignment, colour, "Platzhalter" as a menu of the
+  placeholders of this text, and a switch to the HTML source and back).
+  Below the form a card "Vorschau" shows the finished mail in its frame
+  and follows the form after "Vorschau aktualisieren"; a card "Testmail"
+  holds the field "Empfänger" (filled in with the own address) and the
+  button "Testmail senden", which sends what stands in the form and
+  leaves the form as it is. The frame is a page "Rahmen" in the submenu
+  of System > E-Mail with the logo upload ("Logo", with "Logo
+  entfernen"), "Kopf" and "Fuß". A text that is not valid, an unknown
+  or broken placeholder and what the saving removed as not allowed are
+  named at the field.
 - Dashboard ("Übersicht"), as in the mockup: a greeting line under the
   title ("Moin <display name of the account>, das steht im <club name> an."), then a row
   of cards that modules contribute through the slot `core.dashboard`,

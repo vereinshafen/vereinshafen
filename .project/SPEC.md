@@ -28,6 +28,15 @@ Reasoning and sources are in DECISIONS.md and in
   Tabler's `dist/libs` is not shipped.
 - Date picker: air-datepicker 3.6 (MIT), declared in `importmap.php` and
   downloaded at install like Turbo and Stimulus; no runtime requests (E126).
+- Mail editor: Jodit 4.22 (MIT), its single-file build
+  (`es2021/jodit.min.js` and `jodit.min.css`) copied into the repository
+  like Tabler, because the build the import map would load has no source
+  view; configured with `sourceEditor: 'area'` and `beautifyHTML: false`,
+  so it loads nothing from another server. It is in the list of copied
+  libraries (SEC-03) and is kept current, because it has had several
+  security advisories.
+- Mails: `symfony/html-sanitizer` 7.4 (at least 7.4.27) makes stored and
+  sent HTML safe; `league/html-to-markdown` 5.2 makes the text part.
 - Background work: Symfony Messenger on the Doctrine transport and Symfony
   Lock, driven by the command `vereinshafen:cron`.
 - Mail: Symfony Mailer.

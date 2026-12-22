@@ -96,6 +96,46 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-22 Formatted mails before the release
+
+- Type: change
+- Phase: phase 34
+- What: Every mail becomes an HTML mail with a text part, in a frame the administrator sets up (logo, head, foot); templates, frame and mass mails are written in an editor with buttons and an HTML source view, with a preview and a test mail to any address (MAIL-11 to MAIL-17, phase 34, before the security review).
+- Why: The user wants designed mails before the first release, wants to edit the HTML directly as well, define the frame himself and check the design in Gmail and Outlook.
+- Cost of change: medium
+
+## 2026-12-22 The frame is a logo, a head and a foot, not free HTML around the mail
+
+- Type: decision
+- Phase: phase 34
+- What: The administrator writes the head and the foot of the frame with the same editor and uploads a logo; the skeleton of the mail (`<html>`, widths, base styles) stays a template of the core.
+- Why: The user asked for a frame he defines himself (logo, club name, address); a skeleton written by hand breaks in mail programs and cannot be sanitized as a whole.
+- Cost of change: low
+
+## 2026-12-22 The logo is the only image of a mail
+
+- Type: assumption
+- Phase: phase 34
+- What: Formatted text holds no images; only the logo of the frame is shown, attached to the mail.
+- Why: Images in the text need uploads, storage per mail and size limits, and linked images are blocked by mail programs and can track readers; nobody asked for them.
+- Cost of change: medium
+
+## 2026-12-22 A module's mail template may stay plain text
+
+- Type: decision
+- Phase: phase 34
+- What: A template file ending in `.html` is formatted text, any other file is plain text as before; `MailService::send` with a text body stays, `sendHtml` is added.
+- Why: The module interface is extended, not broken; a module written before the change still sends its mails.
+- Cost of change: low
+
+## 2026-12-22 The editor is tried in the phase, not before
+
+- Type: decision
+- Phase: phase 34
+- What: Jodit 4.22 was chosen by research only; that it loads without a bundler and without a request to another server, shows the source and leaves placeholders whole is an experiment of phase 34, with SunEditor 3.4 as the fallback.
+- Why: A phase was running in this checkout and shares its containers, so no experiment could run beside it.
+- Cost of change: low
+
 The cost is high when a later change needs a migration or breaks something
 others already use: data schema, file and save formats, public URLs and
 interfaces, authentication. Claude never takes such decisions alone. They are

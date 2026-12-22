@@ -499,7 +499,38 @@ where no command line exists.
     are absolute paths. Mail templates must not link assets of modules (E34);
     the administrator's edited version is in
     `core__mail_template(key, subject, body)`. Placeholders are written
-    `{{name}}` and replaced as plain text; a template contains no logic.
+    `{{name}}`; a template contains no logic and is never rendered as
+    a Twig template.
+  - Formatted mails (MAIL-11 to MAIL-16). A body is HTML: a
+    `bodyFile` ending in `.html` holds HTML, any other holds plain text
+    that is escaped and gets its line breaks as paragraphs.
+    `core__mail_template.body` holds HTML; the migration of phase 34
+    turns the stored plain texts into such paragraphs. `MailHtml` is the
+    one place that makes HTML safe (`sanitize(string): string`: the
+    sanitizer's safe elements, links only `http`, `https`, `mailto`, no
+    images, no `class`, `style` only with a fixed list of properties and
+    never `url(`, no length cut-off) and fills placeholders
+    (`fill(string $html, array $values): string`: one pass, each value
+    escaped; then sanitized again, so a value used as a link target is
+    checked too). HTML is sanitized when saved and when sent. The frame
+    is the stored settings `mail.frame_head` and `mail.frame_foot`
+    (HTML, sanitized) and a logo in the file storage (`mail.frame_logo`,
+    PNG or JPEG, at most 200 KB); the skeleton with `<html>`, `<head>`
+    and the inline styles is a template of the core, the logo is
+    attached inline (`cid:`), and the only image of a mail. The text
+    part is made from the content without the logo. `MailService` gets
+    `sendHtml(MailAddress $to, string $subject, string $htmlBody,
+    ?string $reference): int`; `send(...)` with a text body stays and
+    wraps the text as above. `core__mail_message` gets `html` (the
+    content without the frame; the frame is added when the mail is
+    built for sending) beside `body`, which holds the text part, and
+    `test` (bool). `MailService::preview(string $subject, string
+    $htmlBody): string` gives the finished HTML for a sandboxed
+    `<iframe>` of the page; `sendTest(MailAddress $to, string $subject,
+    string $htmlBody): int` sends through the outbox and the quota with
+    `test` set. Example values of a preview are the placeholder names
+    themselves. `mass_mail__mailing.body` holds HTML as well, migrated
+    the same way.
   - `MailService`: `sendTemplate(string $key, MailAddress $to, array
     $values, ?string $reference): int` and `send(MailAddress $to, string
     $subject, string $textBody, ?string $reference): int`. Both write a
