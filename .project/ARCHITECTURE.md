@@ -765,10 +765,13 @@ where no command line exists.
 - Purpose: the common look and the places modules plug into.
 - Interface:
   - Base layout `@Core/layout.html.twig` with the blocks `title`,
-    `subtitle` (optional line under the title), `stylesheets`, `actions`, `content`; modules extend it and use the building blocks of
+    `subtitle` (optional line under the title), `back` (optional back link
+    above the title, UI-10), `stylesheets`, `actions`, `content`; modules extend it and use the building blocks of
     UI-SPEC.md as Twig components: `Core:Button` (variant, icon, loading,
     disabled, type, href), `Core:Card` (title, block footer),
-    `Core:PageHeader` (title, subtitle, block actions), `Core:FormRow`
+    `Core:PageHeader` (title, subtitle, back, backLabel, block actions),
+    `Core:BackLink` (href, label: arrow and page name as `page-pretitle`),
+    `Core:FormRow`
     (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
     block content), `Core:Badge` (color, block content), `Core:FileUpload` (id, label, hint), `Core:ConfirmDialog` (id, title,
     text, confirm, action, token) `Core:Date` (value, a time in UTC;
@@ -869,7 +872,10 @@ where no command line exists.
     `BulkResult(int changed, array<string, int> leftOut)` maps a reason
     label to its count and becomes the flash messages (FIN-21, FIN-22).
   - Form types: `Vereinshafen\Core\Money\EuroType` (`?int` cents) and
-    `Vereinshafen\Core\Calendar\CalendarDateType` (TT.MM.JJJJ).
+    `Vereinshafen\Core\Calendar\CalendarDateType` (TT.MM.JJJJ; a text field
+    with the Stimulus controller `date-picker`, which opens a calendar
+    (air-datepicker, E126) and leaves typed text as it is; any text field
+    may use the controller).
   - `SpreadsheetWriter` wraps OpenSpout for all modules; there is no core
     PDF component yet, a module that writes a PDF calls Dompdf itself (the
     statement: `StatementPdf` in finances, fonts cache and temporary files
