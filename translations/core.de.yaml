@@ -95,6 +95,10 @@ list:
     next: Nächste Seite
     export: Exportieren
     bulk:
+        selected: '%count% ausgewählt'
+        all_hits: 'Alle %total% Treffer auswählen'
+        page: Alle auf dieser Seite
+        row: Zeile auswählen
         invalid: Die Auswahl konnte nicht übernommen werden. Wähle Einträge aus und versuche es noch einmal.
 validation:
     name:
