@@ -10,7 +10,7 @@ STATUS: MANUAL_CHECK
 - Phase: -
 - Base branch: wcc/milestone-1
 - Last done: 11 A version tag now builds and publishes the Docker image and the release archive with the version from the tag, every page fits a phone at 360 px (page header buttons wrap below the title), the homepage and README lead to the guides and the download (homepage pushed after the first release), and a step-by-step guide for the check on Hetzner Webhosting is ready.
-- Next: all phases of milestone 1 are built
+- Next: F4 Feedback fixes, then 26 to 29
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.

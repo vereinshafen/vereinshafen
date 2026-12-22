@@ -8,7 +8,7 @@
 
 ## Milestone 1: first version (core, members, finances with statement, member login, shared hosting)
 
-- [x] 01 Walking skeleton (OPS-01, OPS-02, OPS-03, OPS-08, AUTH-01, AUTH-03, UI-01, REL-01)
+- [x] 01 Walking skeleton (OPS-01, OPS-03, OPS-08, AUTH-03, UI-01, REL-01)
 - [x] 02 Core (AUTH-02, AUTH-04, OPS-04, ROLE-01, ROLE-02, ROLE-03, ROLE-04, ROLE-05, UI-03)
 - [x] F1 Feedback fixes
 - [x] 03 Module system and example module (MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-06, MOD-08, MOD-09, MOD-10, MOD-11, MOD-12)
@@ -23,7 +23,7 @@
 - [x] 07 Finances (FIN-01, FIN-02, FIN-03, FIN-04, FIN-05, FIN-06, FIN-07, FIN-11, FIN-14, FIN-16)
 - [x] F2 Feedback fixes
 - [x] 08 Finances (FIN-08, FIN-09, FIN-10, FIN-12, FIN-13, FIN-15, FIN-17)
-- [x] 09 Import of account exports (IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-12, IMP-13)
+- [x] 09 Import of account exports (IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-12)
 - [x] 10 Income surplus statement (EUR-01, EUR-02, EUR-03, EUR-04, EUR-05, EUR-06, EUR-07, EUR-08)
 - [x] F3 Feedback fixes (FIN-18)
 - [x] 16 Member login (IAM-01, IAM-03, IAM-04, IAM-05, IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, IAM-14, MEM-15, ROLE-06)
@@ -37,6 +37,7 @@
 - [x] 24 Module updates without a click (MOD-20, MOD-21, MOD-22, MOD-23, MOD-24)
 - [x] 25 Module upload and uninstall (HOST-12, HOST-15, MOD-25)
 - [x] 11 Release and finish (REL-02, REL-09, UI-02, UI-04, HOST-11)
+- [ ] F4 Feedback fixes
 - [ ] 26 README for clubs. Requirements: REL-11.
       Depends on: 11.
       Success criteria:
@@ -49,6 +50,42 @@
          the developer guide and nothing of them is lost.
       Documentation that changes: `README.md`, and the developer guide
       where a command of the README is missing there.
+- [ ] 27 Login by e-mail and a ready start. Requirements: AUTH-01, OPS-02,
+      OPS-09.
+      Depends on: 11.
+      Success criteria:
+      1. The setup asks for the name of the club, an e-mail address and a
+         password, and no user name; the administrator logs in with the
+         e-mail address.
+      2. An existing installation keeps its administrator, who logs in
+         with the e-mail address from then on.
+      3. Right after the setup the area "Verein" and the account
+         "Bankkonto" are there and can be changed.
+      Documentation that changes: the operation guide (installation,
+      setup, the command that resets the password) and the user guide
+      where they name the user name or the first area and account.
+- [ ] 28 Submenus and calendar in date fields. Requirements: UI-07, UI-08.
+      Depends on: 27.
+      Success criteria:
+      1. Under "Finanzen" the menu on the left opens the pages
+         "Auswertung", "Jahresabschluss", "Kategorien", "Konten" and
+         "Import", marks the current one, and the same holds for every
+         module with more than one page.
+      2. Page headers hold only actions such as "Buchung anlegen".
+      3. A date field opens a calendar and takes a typed date.
+      Documentation that changes: the user guide where it describes the
+      way to a page, the developer guide on menu entries of a module, and
+      the screenshots of the README.
+- [ ] 29 Dashboard to arrange. Requirements: UI-09, IMP-13.
+      Depends on: 28.
+      Success criteria:
+      1. An account hides a card or box, moves another, and finds the
+         dashboard the same way after logging in again; another account
+         sees its own arrangement.
+      2. The import card is gone from the dashboard, and the bookings
+         page names the last import with a link to a new one.
+      Documentation that changes: the user guide on the dashboard and on
+      the import, and the developer guide on dashboard contributions.
 
 ## Later
 

@@ -375,8 +375,15 @@ where no command line exists.
 
 - Purpose: who is logged in and what they may do where.
 - Interface:
-  - `core__admin` holds exactly one administrator (username, e-mail,
-    password hash). The administrator has every right everywhere, is no
+  - `core__admin` holds exactly one administrator (e-mail, password
+    hash; phase 27 removes the user name with a migration, and the
+    administrator logs in with the e-mail address only, AUTH-01). When
+    the setup form has stored the administrator, the core creates the
+    area "Verein" and dispatches the event `SetupCompleted` (it carries
+    the id of that area); the finances module listens and creates the
+    bank account "Bankkonto" in it when it has no account (OPS-09).
+    Nothing is created in an installation that was set up before or is
+    restored from a backup. The administrator has every right everywhere, is no
     member and alone keeps the own password page, `/setup` and the server
     commands. The hashing algorithm is the configurable Symfony password
     hasher. `AdministratorContact::address(): MailAddress` gives modules
@@ -389,7 +396,7 @@ where no command line exists.
     the one for members. Security has one user provider,
     `PrincipalUserProvider`: at login it asks the account providers by
     priority, the administrator's first, so a login name that is the
-    administrator's user name or e-mail address always leads to the
+    administrator's e-mail address always leads to the
     administrator (IAM-07); on every request it loads the principal
     again with `loadByKey`, and null ends the session (IAM-06). Account
     providers are tagged `vereinshafen.account_provider`; a provider that
@@ -444,7 +451,7 @@ where no command line exists.
     templates the same check is `is_granted('<right>', $areaOrNull)`
     through one voter. A right of a module that is switched off does not
     exist.
-  - Login with a rate limit per user name and address (AUTH-02); every
+  - Login with a rate limit per login name and address (AUTH-02); every
     route requires a login unless it is `/login`, `/setup` or carries the
     route option `public: true`, which a module sets for pages meant for
     everyone (AUTH-03). `/setup` exists only while `core__admin` is
@@ -690,8 +697,8 @@ where no command line exists.
     update page, which runs what `vereinshafen:update` runs (schema step
     of the core and of every module that fits, modules taken in, assets
     of copied modules) as a `StepRun`. Only the administrator starts or
-    continues it: the update page asks for the administrator's user
-    name or e-mail address and password, slowed down as AUTH-02, and
+    continues it: the update page asks for the administrator's
+    e-mail address and password, slowed down as AUTH-02, and
     checks them itself against the stored account, because the normal
     login cannot run on a schema that is not updated yet. Without that
     login the page shows only the notice that the installation is
@@ -774,7 +781,13 @@ where no command line exists.
   - `MenuContributorInterface::items(): iterable<MenuItem>` with
     `MenuItem(labelKey, domain, route, icon, section, order, right)`; an
     entry shows only when the principal holds the right, and one with
-    `right` null to everyone logged in.
+    `right` null to everyone logged in. Phase 28 adds two optional last parameters,
+    `children: list<MenuItem> = []` and `activeRoutes: list<string> =
+    []` (UI-07): the children are the further pages of the module, shown
+    as a submenu, each by its own right, with section and icon ignored;
+    the entry shows when its own right or that of a child holds; an
+    entry or child is marked on its own route and on those it lists in
+    `activeRoutes`, and the submenu is open while one of them is marked.
   - System settings page `/system/settings`, created in phase 16: the
     place for the switches of modules. A tagged service implementing
     `SettingsContributorInterface` (`key(): string`, `right(): string`,
@@ -799,7 +812,15 @@ where no command line exists.
     `core.dashboard.boxes` (the larger boxes below them), both without
     context; the core puts the row around each, a contribution brings its
     own column, and the priority of its service tag decides the order; the greeting uses `displayName()` of the principal; a contributor returns nothing when the principal lacks the
-    right for what it shows (UI-05). The members module contributes the
+    right for what it shows (UI-05). Phase 29 lets every principal
+    arrange both slots (UI-09) without a change to the contributor
+    interface: the key of a card or box is the class name of the
+    contributing service, and the table `core__dashboard_layout`
+    (`principal_key`, `slot`, `item_key`, `position`, `hidden`, unique
+    over the first three) holds what a principal changed; an item
+    without a row keeps its place by priority behind the placed ones.
+    `DashboardLayout::forget(string $principalKey)` removes the rows of
+    a deleted member, called where `RoleGranting::forget` is. The members module contributes the
     members card (MEM-14), mass mail the box of the latest mailings
     (MASS-09), finances the cards for bookings without category and
     without receipt, the card of the last import and the box of the

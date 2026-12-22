@@ -76,6 +76,9 @@ reused everywhere.
 - Frame: sidebar on the left with the menu in the sections "Verein"
   (dashboard and modules) and "System" (areas, roles, modules, mail,
   settings), top bar with the name of the club and the account menu.
+  A module with more than one page has a submenu under its entry, as in
+  the mockup: the further pages of the module, open while one of them is
+  shown, the current one marked (UI-07).
 - Login and setup: one centred card without the frame. The same card
   serves setting a password from an invitation, "Passwort vergessen",
   the confirmation of a new e-mail address, the installation in the
@@ -93,9 +96,12 @@ reused everywhere.
   rights sees "Übersicht", "Meine Daten", "Passwort ändern" and
   "Abmelden".
 - List page: page header with the primary action "new", below it one
-  `Core:DataList`.
+  `Core:DataList`. A page header holds only actions on what the page
+  shows, never links to other pages of the module (UI-07).
 - Form page: page header, one or more cards, buttons "Speichern" and
-  "Abbrechen" at the bottom left; errors at the field.
+  "Abbrechen" at the bottom left; errors at the field. A date field
+  offers a calendar to pick the day and takes a typed `31.12.2026`
+  (UI-08).
 - Detail page: page header with actions, cards for the sections, slots of
   extensions as further cards below.
 - Booking split, import preview and mass mail recipients are Live
@@ -119,7 +125,7 @@ reused everywhere.
   of cards that modules contribute through the slot `core.dashboard`,
   each with an icon, a headline with the number, one line of text and a
   link in the footer (bookings without category, bookings without
-  receipt, members, last import); below it the larger boxes of the slot
+  receipt, members); below it the larger boxes of the slot
   `core.dashboard.boxes`: the table "Kontostände" (account, kind, area,
   last import, balance, and the sum of all accounts; the column of the
   last import shows "–" for an account without one) and beside it
@@ -127,7 +133,11 @@ reused everywhere.
   "<n> fehlgeschlagen", link "Serienmail schreiben"). A hint inside a
   card that needs attention (members lacking a required value) is a link
   of its own. Without any contribution the dashboard shows an empty
-  state.
+  state. Every account hides, shows and reorders its cards and boxes on
+  the dashboard itself (UI-09); the control for it is always there, and
+  with everything hidden the empty state says so and leads to it. The last import (date, account, number of
+  new bookings, link to a new import) stands on the bookings page
+  (IMP-13).
 - Member list: a warning banner above the list when members who have not
   left lack a value
   for a required custom field ("<n> Mitgliedern fehlt ein Pflichtwert",

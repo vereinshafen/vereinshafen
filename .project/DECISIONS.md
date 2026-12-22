@@ -29,6 +29,47 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 The administrator has no user name
+
+- Type: change
+- Phase: feedback
+- What: The setup asks for no user name and the administrator logs in with the e-mail address only; an existing installation keeps its administrator and loses the user name by a migration (AUTH-01, OPS-02, phase 27).
+- Why: The user said the administrator has no user name but only an e-mail address, like all other users.
+- Cost of change: high
+- Replaces: 2026-12-19 Login accepts the user name or the e-mail address
+
+## 2026-12-22 The setup leaves an area and an account
+
+- Type: change
+- Phase: feedback
+- What: After the setup the area "Verein" and the bank account "Bankkonto" (0 €, opening date 1 January of the current year) exist and can be changed (OPS-09, phase 27).
+- Why: The user wants an area and an account to be there by default after the setup; names, balance and date were proposed and confirmed.
+- Cost of change: low
+
+## 2026-12-22 Pages of a module are a submenu on the left
+
+- Type: change
+- Phase: feedback
+- What: The further pages of a module are a submenu under its menu entry as in the mockup, and page headers hold only actions (UI-07, phase 28).
+- Why: The user found the buttons in the page header ugly and the way back from a subpage hard to see, and chose the submenu over tabs.
+- Cost of change: medium
+
+## 2026-12-22 Date fields offer a calendar
+
+- Type: change
+- Phase: feedback
+- What: Every date field offers a calendar to pick from and still takes a typed date (UI-08, phase 28).
+- Why: The user asked for a calendar widget at date fields.
+- Cost of change: low
+
+## 2026-12-22 Every account arranges its dashboard; the import card goes
+
+- Type: change
+- Phase: feedback
+- What: Every account hides, shows and reorders the cards and boxes of its dashboard, before the first release; the import card leaves the dashboard and the last import is named on the bookings page (UI-09, IMP-13, phase 29).
+- Why: The user said everybody wants to see other information and that the import card is not needed on the dashboard, and chose hiding and ordering before the release.
+- Cost of change: medium
+
 ## 2026-12-22 The README addresses clubs, not developers
 
 - Type: change
@@ -1600,7 +1641,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 16
-- What: `LoginAccess::mayLogIn` refuses a member whose e-mail address equals the administrator's user name or e-mail address (case ignored), so such a member gets no invitation, no reset mail and no login.
+- What: `LoginAccess::mayLogIn` refuses a member whose e-mail address equals the administrator's e-mail address (case ignored), so such a member gets no invitation, no reset mail and no login.
 - Why: IAM-07 sends that login to the administrator, so a member password could never work.
 - Cost of change: low
 
@@ -2122,7 +2163,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 09
-- What: The import is opened from a button "Importieren" on the bookings page, an action "Import" per bank or PayPal account in the account list and the dashboard card (which shows "Noch kein Import" before the first); the menu stays; dates on the card and in the balances column are the day of the import.
+- What: The import is opened from a button "Importieren" on the bookings page, an action "Import" per bank or PayPal account in the account list; the bookings page names the last import (IMP-13); the date there and in the balances column is the day of the import.
 - Why: The places where the treasurer already looks at accounts, without a new menu entry.
 - Cost of change: low
 
@@ -2147,7 +2188,7 @@ in ARCHITECTURE.md or the plan.
 - Type: decision
 - Phase: phase 09
 - What: Entries dated before the account's opening date or in a closed year are shown with that reason and not imported; an id repeated within one upload counts as known; "Importieren" with nothing new still records an import.
-- Why: The preview never offers what the booking rules would refuse, and the balance check and dashboard card stay current.
+- Why: The preview never offers what the booking rules would refuse, and the balance check and the note on the last import stay current.
 - Cost of change: low
 
 ## 2026-12-20 Broken and unrecognised import files
@@ -2664,7 +2705,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 15
-- What: Priorities of the cards: 400 bookings without category, 300 without receipt, 200 members, 100 last import; of the boxes: 200 balances, 100 mass mails.
+- What: Priorities of the cards: 400 bookings without category, 300 without receipt, 200 members; of the boxes: 200 balances, 100 mass mails.
 - Why: The order of the mockup, with gaps for other modules.
 - Cost of change: low
 
@@ -2776,7 +2817,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: The dashboard shows what the agreed mockup shows (greeting, cards for bookings without category and without receipt, members and the last import, the balances and the latest mass mails): members card and mass mails in the new phase 15, the balances in phase 07, the booking cards in phase 08, the import card in phase 09 (UI-05, MEM-14, MASS-09, FIN-16, FIN-17, IMP-13).
+- What: The dashboard shows what the agreed mockup shows (greeting, cards for bookings without category and without receipt and members, the balances and the latest mass mails) except the card of the last import, which the user dropped on 2026-12-22: members card and mass mails in the new phase 15, the balances in phase 07, the booking cards in phase 08 (UI-05, MEM-14, MASS-09, FIN-16, FIN-17).
 - Why: User pointed to the mockup ("Wenn ich das Mockup so ansehe sollte es aber vorhanden sein") and answered "Ja, die ganze"; no requirement had promised the content of the dashboard, so nothing of it was built.
 - Cost of change: low
 
@@ -4785,7 +4826,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 01
-- What: The setup form has an empty block prefix, so its fields are named `club_name`, `username`, `email` and `password[first|second]`, and a password mismatch marks `password[first]`.
+- What: The setup form has an empty block prefix, so its fields are named `club_name`, `email` and `password[first|second]`, and a password mismatch marks `password[first]`.
 - Why: Browser tests and password managers find the fields by these names.
 - Cost of change: low
 
@@ -4837,19 +4878,11 @@ in ARCHITECTURE.md or the plan.
 - Why: Core entities live beside the code that uses them.
 - Cost of change: low
 
-## 2026-12-19 Login accepts the user name or the e-mail address
-
-- Type: decision
-- Phase: phase 01
-- What: The administrator logs in with either the user name or the e-mail address, both compared trimmed and case-insensitive and unique across the two columns.
-- Why: The agreed mockup shows an e-mail field while SPEC names E2E_ADMIN_USER.
-- Cost of change: medium
-
 ## 2026-12-19 Setup asks for the club name and the administrator
 
 - Type: decision
 - Phase: phase 01
-- What: The setup page asks for the club name, user name, e-mail and the password twice (at least 12 characters); the club name is stored as setting `club.name` and shown on the login page and in the top bar.
+- What: The setup page asks for the club name, the e-mail address and the password twice (at least 12 characters); the club name is stored as setting `club.name` and shown on the login page and in the top bar.
 - Why: UI-SPEC shows the club name in the top bar.
 - Cost of change: low
 

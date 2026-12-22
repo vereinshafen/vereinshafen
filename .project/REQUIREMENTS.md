@@ -13,17 +13,18 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 ### Installation and operation (`OPS`)
 
 - OPS-01 A fresh installation with Docker Compose, following the guide, reaches the setup page (goal 4) [e2e]
-- OPS-02 The first start asks once for the administrator account; afterwards the setup page is closed (goal 1) [e2e]
+- OPS-02 The first start asks once for the name of the club and the administrator account, which is an e-mail address and a password and no user name; afterwards the setup page is closed (goal 1) [e2e]
 - OPS-03 Settings come from environment variables; a missing or wrong one stops the start with a message naming it (goal 4) [unit]
 - OPS-04 A command on the server resets the administrator password (goal 1) [unit]
 - OPS-05 A command on the server writes a backup of the database and the uploaded files into one archive (goal 1) [unit]
 - OPS-06 A backup restored into a fresh installation shows the same data and files (goal 1) [e2e]
 - OPS-07 Work that takes long (sending mail) runs in a background worker and is not lost by a restart (goal 1) [unit]
 - OPS-08 The installation works with MariaDB in place of PostgreSQL (goal 4) [e2e]
+- OPS-09 After the setup one area "Verein" and one bank account "Bankkonto" in it exist, the account with an opening balance of 0 € on 1 January of the current year; both are changed afterwards like any other (goal 1) [unit]
 
 ### Login (`AUTH`)
 
-- AUTH-01 The administrator logs in with a password and logs out (goal 1) [e2e]
+- AUTH-01 The administrator logs in with the e-mail address and a password, like every other account, and logs out; the administrator has no user name (goal 1) [e2e]
 - AUTH-02 Repeated wrong passwords are slowed down (goal 1) [unit]
 - AUTH-03 Every page except login, setup and pages a module declares public refuses access without a login (goal 1) [unit]
 - AUTH-04 The administrator changes the own password (goal 1) [unit]
@@ -99,6 +100,9 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - UI-04 The interface looks modern and consistent and reacts without reloading whole pages (goal 1) [manual]
 - UI-06 The application shows the logo on the login page and in the menu and as the symbol of the browser tab (goal 1) [unit]
 - UI-05 The dashboard greets the user by name and shows what the modules contribute: a row of cards, each with a headline, one line of text and a link, and below it larger boxes; a card or box appears only for an account that holds the right for what it shows, and without any of them the dashboard says that nothing is pending (goal 1) [unit]
+- UI-07 The pages of a module beside its main page are reached through a submenu under the entry of the module in the menu on the left, which is open and marks the current page while one of them is shown; the page header holds only actions on what the page shows, no links to other pages of the module (goal 1) [unit]
+- UI-08 Every date field offers a calendar to pick the day from and still takes a date typed as TT.MM.JJJJ (goal 1) [e2e]
+- UI-09 Every account arranges its own dashboard: it hides and shows single cards and boxes and changes their order; the arrangement is remembered for that account, and a card or box that is new appears at the end (goal 1) [unit]
 
 ### Members (`MEM`)
 
@@ -170,7 +174,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - IMP-07 In the browser a file is uploaded, previewed and imported (goal 1) [e2e]
 - IMP-08 The real exports of all accounts of the user's club are imported without errors (goal 1) [manual]
 - IMP-12 A ZIP archive from the bank with several statement files is read as one import (goal 1) [unit]
-- IMP-13 The dashboard shows a card with the date of the last import, its account and the number of new bookings, leading to a new import, and the balances on the dashboard name the date of the last import of each account (goal 1) [unit]
+- IMP-13 The bookings page shows the date of the last import, its account and the number of new bookings, leading to a new import; the dashboard has no card for it, and the balances on the dashboard name the date of the last import of each account (goal 1) [unit]
 
 ### Income surplus statement (`EUR`)
 
@@ -267,10 +271,10 @@ until a milestone takes it in.
 | Requirement | Phase | Done |
 |-------------|-------|------|
 | OPS-01 | 01 | x |
-| OPS-02 | 01 | x |
+| OPS-02 | 27 |  |
 | OPS-03 | 01 | x |
 | OPS-08 | 01 | x |
-| AUTH-01 | 01 | x |
+| AUTH-01 | 27 |  |
 | AUTH-03 | 01 | x |
 | UI-01 | 01 | x |
 | REL-01 | 01 | x |
@@ -366,7 +370,7 @@ until a milestone takes it in.
 | IMP-07 | 09 | x |
 | IMP-08 | 09 | x |
 | IMP-12 | 09 | x |
-| IMP-13 | 09 | x |
+| IMP-13 | 29 |  |
 | EUR-01 | 10 | x |
 | EUR-02 | 10 | x |
 | EUR-03 | 10 | x |
@@ -421,6 +425,10 @@ until a milestone takes it in.
 | REL-09 | 11 | x |
 | REL-10 | 23 | x |
 | REL-11 | 26 |  |
+| OPS-09 | 27 |  |
+| UI-07 | 28 |  |
+| UI-08 | 28 |  |
+| UI-09 | 29 |  |
 | UI-06 | 22 | x |
 | UI-02 | 11 | x |
 | UI-04 | 11 | x |
