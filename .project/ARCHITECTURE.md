@@ -499,7 +499,50 @@ where no command line exists.
     are absolute paths. Mail templates must not link assets of modules (E34);
     the administrator's edited version is in
     `core__mail_template(key, subject, body)`. Placeholders are written
-    `{{name}}` and replaced as plain text; a template contains no logic.
+    `{{name}}`; a template contains no logic and is never rendered as
+    a Twig template.
+  - Formatted mails (MAIL-11 to MAIL-16). A body is HTML: a
+    `bodyFile` ending in `.html` holds HTML, any other holds plain text
+    that is escaped and gets its line breaks as paragraphs.
+    `core__mail_template.body` holds HTML; the migration of phase 34
+    turns the stored plain texts into such paragraphs. `MailHtml` is the
+    one place that makes HTML safe (`sanitize(string): string`: the
+    sanitizer's safe elements, links only `http`, `https`, `mailto`, no
+    images, no `class`, `style` only with a fixed list of properties and
+    never `url(`; the allowed properties are `color`,
+    `background-color`, `text-align`, `font-weight`, `font-style` and
+    `text-decoration`; no length cut-off; a link target that is exactly
+    one declared placeholder survives while stored, and placeholders in
+    text and in link targets come out unchanged) and fills placeholders
+    (`fill(string $html, array $values): string`: one pass, each value
+    escaped and its line breaks turned into `<br>`; then sanitized again, so a value used as a link target is
+    checked too). HTML is sanitized when saved and when sent. The frame
+    is the stored settings `mail.frame_head` and `mail.frame_foot`
+    (HTML, sanitized) and a logo in the file storage (`mail.frame_logo`,
+    PNG or JPEG, at most 200 KB); the skeleton with `<html>`, `<head>`
+    and the inline styles is a template of the core, the logo is
+    attached inline (`cid:`), and the only image of a mail. The text
+    part is made from head, content and foot without the logo, and
+    addresses in it are never escaped; for `send` with a text body it is
+    that text with head and foot as text. `MailService` gets
+    `sendHtml(MailAddress $to, string $subject, string $htmlBody,
+    ?string $reference, list<int> $attachments = []): int`; `send(...)` with a text body stays and
+    wraps the text as above. `core__mail_message` gets `html` (the
+    content without the frame; the frame is added when the mail is
+    built for sending) beside `body`, which holds the text part, and
+    `test` (bool); a row without `html` (queued before the update) is
+    built from `body` as plain text. `MailService::preview(string $subject, string
+    $htmlBody, ?MailFrame $frame = null): string` gives the finished
+    HTML for a sandboxed `<iframe>` of the page; `sendTest(MailAddress
+    $to, string $subject, string $htmlBody, list<int> $attachments = [],
+    ?MailFrame $frame = null): int` sends through the outbox and the
+    quota with `test` set. `MailFrame(string $head, string $foot)` is
+    an unsaved frame: `sendTest` keeps it in `core__mail_message.frame`
+    (JSON, null for every other mail), which is used instead of the
+    stored settings; the logo is always the saved one. The frame page
+    previews and tests with a fixed sample text. Preview and test mail
+    use the placeholder names as values. `mass_mail__mailing.body` holds HTML as well, migrated
+    the same way.
   - `MailService`: `sendTemplate(string $key, MailAddress $to, array
     $values, ?string $reference): int` and `send(MailAddress $to, string
     $subject, string $textBody, ?string $reference): int`. Both write a
@@ -867,12 +910,22 @@ where no command line exists.
     last", default `field`). All exports share `/system/lists/{name}/export`, which
     checks the right of the list. Rows without a value in the sorted
     column come last in both directions. `ListDefinition` also takes
-    one `bulk`: a `BulkAction` (label, right check, form type, and a
-    handler `(ListSelection, form data): BulkResult`). `Core:DataList`
-    then renders the selection and the form and calls the handler;
+    one `bulk`: a `BulkAction` (label key, right, form type, form
+    options, a handler `(ListSelection, form data): BulkResult`, and the
+    translation keys `changedKey` and `leftOutKey` of the two result
+    messages). `Core:DataList` then renders the selection and the form,
+    which posts to `POST /system/lists/{name}/bulk` (`core_list_bulk`:
+    list right, CSRF id `list-bulk-<name>`, 303 to a local `return`
+    path that keeps search, sort and filters, E129), and that route
+    calls the handler. The ticked ids live
+    in the component, never in the address; a change of search, sort,
+    filters or page clears them (scope check, E127), and the Stimulus
+    controller `list-select` ticks the page and enables the button
+    (E128);
     `ListSelection::ids(): list<int>` gives the ticked ids or, for "all
     hits", the ids of the list's own query with the current search and
-    filters, so the restriction a module put into that query holds.
+    filters (`ListQuery::ids()`); ticked ids also pass through that
+    query, so the restriction a module put into it holds.
     `BulkResult(int changed, array<string, int> leftOut)` maps a reason
     label to its count and becomes the flash messages (FIN-21, FIN-22).
   - Form types: `Vereinshafen\Core\Money\EuroType` (`?int` cents) and
@@ -1096,7 +1149,9 @@ where no command line exists.
     single part of every booking and logs each changed booking with the
     action `update`; a booking with several parts, a transfer or area
     transfer, a booking in a closed year or in an area without
-    `finance.book` is left out and counted by its `BookingRefusal`; an
+    `finance.book` is left out and counted by its `BookingRefusal`
+    (`NotRegular`, `Split`, `YearClosed`, `NotBookable`; closed years
+    come from `YearLock::closedAmong`); an
     unknown category or a target area without `finance.book` refuses
     the whole call. It is the only write that changes the area of an
     unsplit booking outside `split`.

@@ -83,9 +83,37 @@
       repository and planning) and on developing a module from its
       folder, which replaces the copying described today.
 
+- [ ] 34 Formatted mails with a frame, a preview and test mails.
+      Requirements: MAIL-11, MAIL-12, MAIL-13, MAIL-14, MAIL-15, MAIL-16,
+      MAIL-17.
+      Depends on: 30, 31.
+      Success criteria:
+      1. Every mail arrives as an HTML mail in the frame of the mail
+         settings, with a text part: the mails of login, members, mass
+         mail and the example module; a template a module brings as
+         plain text still works.
+      2. A mail template, the frame and a mass mail are written in an
+         editor with buttons that also shows the HTML source; what is
+         saved and sent contains nothing the fixed list does not allow.
+      3. Each of the three pages shows the finished mail and sends a
+         test mail of the unsaved form to any address.
+      4. Templates and mass mails written before the update read as
+         before, and a mail queued before it is still sent.
+      The research of the phase tries first (an experiment) that the
+      editor named under "Stack" in SPEC.md loads from the repository
+      without a request to another server, switches to the source, and
+      leaves a placeholder whole; if it does not, the phase takes
+      SunEditor 3.4 (MIT) and records it.
+      Documentation that changes: the user guide (mail templates, the
+      frame, writing a mass mail, preview and test mail, placeholders),
+      the developer guide on modules (a template as formatted text,
+      what is allowed in it, `sendHtml`), the list of copied libraries
+      in the developer guide, and the operation guide where it
+      describes the mail settings.
+
 - [ ] 33 Security review before the release. Requirements: SEC-01,
-      SEC-02, SEC-03, SEC-04.
-      Depends on: 30, 31, 32.
+      SEC-02, SEC-03, SEC-04, REL-12.
+      Depends on: 30, 31, 32, 34.
       Success criteria:
       1. The developer guide holds the review: what was looked at and
          every fixed finding with its consequence; each finding is fixed
@@ -97,9 +125,13 @@
       3. `SECURITY.md` names GitHub's private vulnerability reporting as
          the way to report and the versions that get fixes; the
          operation guide has the page on running an installation safely.
+      4. `THIRD-PARTY.md` lists every shipped library of others with
+         version and licence, the build fails when it is out of date,
+         and a release package holds it and the licence texts.
       Documentation that changes: the operation guide (the new page),
       the developer guide (the review, the security checks of the build,
-      the list of copied libraries), and `SECURITY.md` in the
+      the list of copied libraries, the command that makes
+      `THIRD-PARTY.md`), `SECURITY.md` and `THIRD-PARTY.md` in the
       repository.
 
 ## Later

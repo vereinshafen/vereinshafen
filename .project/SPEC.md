@@ -28,6 +28,15 @@ Reasoning and sources are in DECISIONS.md and in
   Tabler's `dist/libs` is not shipped.
 - Date picker: air-datepicker 3.6 (MIT), declared in `importmap.php` and
   downloaded at install like Turbo and Stimulus; no runtime requests (E126).
+- Mail editor: Jodit 4.22 (MIT), its single-file build
+  (`es2021/jodit.min.js` and `jodit.min.css`) copied into the repository
+  like Tabler, because the build the import map would load has no source
+  view; configured with `sourceEditor: 'area'` and `beautifyHTML: false`,
+  so it loads nothing from another server. It is in the list of copied
+  libraries (SEC-03) and is kept current, because it has had several
+  security advisories.
+- Mails: `symfony/html-sanitizer` 7.4 (at least 7.4.27) makes stored and
+  sent HTML safe; `league/html-to-markdown` 5.2 makes the text part.
 - Background work: Symfony Messenger on the Doctrine transport and Symfony
   Lock, driven by the command `vereinshafen:cron`.
 - Mail: Symfony Mailer.
@@ -124,7 +133,14 @@ appear here, only names.
   start (approved by the user on 2026-12-19; moved from the organisation
   `webcodingcat` on 2026-12-21, before the first release)
 - Tool: `gh` logged in with the scopes repo and workflow
-- Licence: AGPL-3.0-or-later
+- Licence: AGPL-3.0-or-later. `THIRD-PARTY.md` in the repository lists
+  every shipped library of others (Composer without development
+  packages, import map, copied ones) with version and licence; a command
+  makes it from `composer.lock`, `importmap.php` and the list of copied
+  libraries, `ci.yml` and `release.yml` fail when it is out of date or
+  a licence is not one of MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0,
+  ISC, LGPL or (A)GPL-3.0-compatible ones named in the command, and the
+  release packages hold it with the licence texts (REL-12).
 - CI: `.github/workflows/ci.yml`, on pushes to `main` and
   `wcc/milestone-*` and on pull requests: PHP-CS-Fixer (check), PHPStan,
   the PHPUnit tests against PostgreSQL, MariaDB 12.3 and MariaDB 11.8
@@ -135,7 +151,7 @@ appear here, only names.
   and fail on a finding; `ci.yml` also runs every week on a schedule;
   `.github/dependabot.yml` proposes weekly updates for Composer, npm
   and GitHub Actions. Libraries copied into the repository (Tabler,
-  Tabler Icons) are listed with their versions in the developer guide
+  Tabler Icons, Jodit) are listed with their versions in the developer guide
   and checked by hand before a release.
 - Reporting a vulnerability (SEC-04): `SECURITY.md` names GitHub's
   private vulnerability reporting, which the user switches on in the

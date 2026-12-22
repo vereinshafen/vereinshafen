@@ -4,7 +4,9 @@
 {% set columns = definition.columns|filter(c => c.listed) %}
 {% set filtered = this.activeFilters is not empty %}
 {% set sorted = result.sort|trim('-', 'left') %}
-<div {{ attributes.defaults({'data-list': this.list}) }}>
+{% set bulk = this.bulk %}
+{% set bulkId = 'bulk-form-' ~ this.list %}
+<div {{ attributes.defaults({'data-list': this.list}|merge(bulk ? {'data-controller': 'list-select'} : {})) }}>
     <div class="card" data-loading="addClass(opacity-50)">
         <div class="card-body border-bottom">
             <div class="row g-2">
@@ -28,9 +30,20 @@
                         </select>
                     </div>
                 {% endfor %}
+                {% if bulk %}
+                    {% set bulkForm = this.bulkForm %}
+                {% endif %}
                 {% if definition.exportKey %}
                     <div class="col-12 col-md-auto">
                         <a class="btn" data-turbo="false" href="{{ path('core_list_export', {name: this.list, q: search, sort: result.sort, filters: this.activeFilters}) }}">{{ source('@Icons/download.svg')|raw }}{{ 'list.export'|trans({}, 'core') }}</a>
+                    </div>
+                {% endif %}
+                {% if bulk and result.rows is not empty %}
+                    <div class="col-12 d-md-none">
+                        <label class="form-check m-0">
+                            <input type="checkbox" class="form-check-input" data-list-select-target="head" data-action="list-select#togglePage"{{ this.pageSelected ? ' checked' }}>
+                            <span class="form-check-label">{{ 'list.bulk.page'|trans({}, 'core') }}</span>
+                        </label>
                     </div>
                 {% endif %}
                 <div class="col-12 d-md-none">
@@ -44,6 +57,33 @@
                 </div>
             </div>
         </div>
+        {% if bulk and bulkForm is defined and this.selectedCount > 0 %}
+            {{ form_start(bulkForm, {action: path('core_list_bulk', {name: this.list}), attr: {id: bulkId, 'data-bulk-bar': '', class: 'card-body border-bottom'}}) }}
+                <div class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <span class="fw-medium" data-bulk-count>{{ 'list.bulk.selected'|trans({'%count%': this.selectedCount}, 'core') }}</span>
+                        {% if this.pageSelected and not this.allHitsChosen and result.total > result.rows|length %}
+                            <button type="button" class="btn btn-link p-0 ms-2" data-all-hits data-action="live#action" data-live-action-param="selectAllHits">{{ 'list.bulk.all_hits'|trans({'%total%': result.total}, 'core') }}</button>
+                        {% endif %}
+                    </div>
+                    {% for field in bulkForm|filter(f => not f.rendered and 'hidden' not in f.vars.block_prefixes) %}
+                        <div class="col-auto">{{ form_row(field) }}</div>
+                    {% endfor %}
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary" data-list-select-target="button"{{ this.selectedCount == 0 ? ' disabled' }}>{{ bulk.labelKey|trans({}, definition.domain) }}</button>
+                    </div>
+                </div>
+                {% if this.allHitsChosen %}
+                    <input type="hidden" name="all" value="1">
+                    <input type="hidden" name="q" value="{{ search }}">
+                    {% for name, value in this.activeFilters %}
+                        <input type="hidden" name="filters[{{ name }}]" value="{{ value }}">
+                    {% endfor %}
+                {% endif %}
+                <input type="hidden" name="sort" value="{{ result.sort }}">
+                <input type="hidden" name="return" value="{{ this.returnUrl }}">
+            {{ form_end(bulkForm) }}
+        {% endif %}
         {% if result.rows is empty %}
             <twig:Core:EmptyState text="{{ (search|trim is empty and not filtered ? definition.emptyKey : 'list.no_match')|trans({}, search|trim is empty and not filtered ? emptyDomain : 'core') }}" />
         {% else %}
@@ -51,6 +91,9 @@
                 <table class="table table-vcenter table-mobile-md card-table">
                     <thead>
                         <tr>
+                            {% if bulk %}
+                                <th class="w-1"><input type="checkbox" class="form-check-input" aria-label="{{ 'list.bulk.page'|trans({}, 'core') }}" data-list-select-target="head" data-action="list-select#togglePage"{{ this.pageSelected ? ' checked' }}></th>
+                            {% endif %}
                             {% for column in columns %}
                                 <th{{ column.action ? ' class="w-1"' }}>
                                     {% if column.action %}
@@ -70,6 +113,9 @@
                         {% for row in result.rows %}
                             {% set link = this.link(row) %}
                             <tr data-list-row>
+                                {% if bulk %}
+                                    <td class="w-1"><input type="checkbox" class="form-check-input" name="ids[]" form="{{ bulkId }}" value="{{ row.id }}" aria-label="{{ 'list.bulk.row'|trans({}, 'core') }}" data-model="selected"{{ this.rowSelected(row) ? ' checked' }}></td>
+                                {% endif %}
                                 {% for column in columns %}
                                     {% set value = this.value(row, column) %}
                                     <td{% if not column.action %} data-label="{{ column.label ?? column.labelKey|trans({}, definition.domain) }}"{% endif %}>

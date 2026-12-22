@@ -2924,3 +2924,56 @@ Consequence:
 - The calendar shows on focus only: add a click listener so a focused field reopens, and an Escape handler. Use `setViewDate()`, not `selectDate()`, to show a typed date's month.
 - Tests open the calendar with a retry; screenshots wait for `getAnimations().length === 0` (0.3 s fade).
 - `compose.yaml` fixes the image name `ghcr.io/vereinshafen/vereinshafen:latest`: an experiment that builds the app overrides `image:`, or it re-tags the local installation's image.
+
+## E127 A writable array LiveProp holds the ticked rows of `Core:DataList`, but only without `onUpdated` reset hooks
+
+- Result: confirmed with a change; clearing the selection in the existing `resetPage` hook is refuted
+- Checked on: 2026-12-22, ux-live-component and ux-turbo 3.9.1, Symfony 7.4, PHP 8.5.14, FrankenPHP (APP_ENV=prod), PostgreSQL 19, Playwright 1.66.1 Chromium
+- By: experiment (exported copy, list `core.areas` with 31 rows, answers delayed 700-1000 ms by `page.route`)
+- Status: valid
+
+```twig
+<input type="checkbox" data-model="selected" value="{{ row.id }}" {{ (row.id ~ '') in selected ? ' checked' }}>
+```
+
+Consequence:
+- Ids come back as strings; cast to int on the server.
+- The live controller sends every `data-model` select whose value differs from its prop (the mobile sort select, every filter select after `dropEmptyFilters`), so `onUpdated: resetPage` runs on nearly every request and would clear the selection and jump back to page 1.
+- Instead: a non-writable LiveProp `scope` (search, effective sort, active filters, page) written in `#[PreDehydrate]`, compared in `#[PostHydrate]`: search/sort/filters changed → page 1 and clear; only page changed → clear. `sortBy` and `goToPage` clear too.
+- Row checkboxes are re-set by morphing; no stale ticks. The selection never enters the address.
+- To repeat: tick 3 rows, untick 1, search, page and sort with delayed answers; read `selected` from the payload.
+
+## E128 The head checkbox of a list needs a Stimulus controller; a LiveAction alone shows a wrong state
+
+- Result: confirmed
+- Checked on: 2026-12-22, versions as E127
+- By: experiment
+- Status: valid
+
+```js
+import { getComponent } from '@symfony/ux-live-component';
+component.set('selected', ids, true);           // ticks at once, one request
+head.checked = rows.every(r => r.checked);      // on connect, row change and component.on('render:finished')
+```
+
+Consequence: a LiveAction `toggleAll` ticks the rows only when the answer arrives, and the head box (no model) keeps the clicked state after a re-render. Same pattern for a submit button disabled while both selects are empty: server render as truth plus a Stimulus `update()` on change. A Stimulus value on the component root must come from a LiveProp, not `app.request` (a live request in a re-render).
+To repeat: click the head box with a delayed answer, count checked rows after 100 ms; untick one row and check the head box.
+
+## E129 A bulk action of a live list is a normal POST with 303, not a LiveAction
+
+- Result: confirmed; a LiveAction is refuted (a second click during a late answer ran it twice)
+- Checked on: 2026-12-22, versions as E127, PHPUnit 13.5.4
+- By: experiment
+- Status: valid
+
+```twig
+<form id="bulk-form-{{ list }}" method="post" action="/system/lists/{{ list }}/bulk">…</form>
+<input type="checkbox" name="ids[]" form="bulk-form-{{ list }}" data-model="selected" value="{{ row.id }}">
+```
+
+Consequence:
+- The route checks the list's right and CSRF token `list-bulk-<name>`, answers 303 to a `return` path that starts with `/` and not `//`; Turbo disables the button, so double and late clicks run once; the flash shows under the header, q and sort stay.
+- "All hits" goes as `all=1` plus hidden q, sort and filter fields.
+- The component cannot see the page address in a live request: store it in a non-writable LiveProp `returnPath` in `#[PostMount]`; a test mount passes it in.
+- Tests (E47): `createLiveComponent('Core:DataList', ['list' => …, 'returnPath' => …], $client)->actingAs(…)`, `set('selected', [...])`, `call(...)`. `$c->component()` throws AccessDenied (rebuilt outside a request): read props from `data-live-props-value` of `render()->crawler()`. The POST route is driven with the ordinary client; the token comes from the rendered page; a wrong token is 403.
+- To repeat: double-click and late second click on the submit with a delayed POST; count handler runs.

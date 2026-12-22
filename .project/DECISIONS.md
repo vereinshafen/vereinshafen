@@ -6,6 +6,78 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-22 An invalid bulk input becomes the error message
+
+- Type: decision
+- Phase: phase 31
+- What: `ListBulkController` turns an `InvalidArgumentException` of a bulk handler (neither value chosen, unknown values) into the message `list.bulk.invalid` instead of an error page.
+- Why: A request sent without the page's script must not count unchanged bookings as changed nor end on an error page.
+- Cost of change: low
+
+## 2026-12-22 Bulk messages are translation keys of the action
+
+- Type: decision
+- Phase: phase 31
+- What: `BulkAction` gets `changedKey` and `leftOutKey`, the translation keys of the two result messages; the handler gives finished reason labels.
+- Why: The core cannot word "Buchungen geändert" for every list.
+- Cost of change: low
+
+## 2026-12-22 The bulk action is a core POST route
+
+- Type: decision
+- Phase: phase 31
+- What: `POST /system/lists/{name}/bulk` (`core_list_bulk`) with CSRF id `list-bulk-<name>` answers 303 to `return` only when it starts with `/` and not `//`, otherwise to `/`; an invalid form, token or empty selection gives an error message, a missing right 403.
+- Why: A LiveAction ran twice on a late second click (E129).
+- Cost of change: low
+
+## 2026-12-22 Ticked ids pass through the list's own query
+
+- Type: decision
+- Phase: phase 31
+- What: `ListSelection::ids()` filters ticked ids through the list's query, so a hand-made POST cannot reach rows outside the list's restriction.
+- Why: Input from outside is validated against what the list shows.
+- Cost of change: low
+
+## 2026-12-22 A left-out booking counts under one reason
+
+- Type: decision
+- Phase: phase 31
+- What: `changeMany` counts each left-out booking under the first reason in the order closed year, no right in the area, transfer or area transfer, split; a booking that already has the values counts as changed without a log entry; unknown ids are skipped and not counted.
+- Why: The message names each booking once and the log shows only real changes.
+- Cost of change: low
+
+## 2026-12-22 Refusals of the mass change reuse the single change
+
+- Type: decision
+- Phase: phase 31
+- What: `BookingRefusal` gets `Split` and `NotBookable`, `YearLock` gets `closedAmong()`; a target area without the right throws `AccessDeniedException`, an unknown or missing value `InvalidArgumentException`.
+- Why: The form's choices prevent both whole-step refusals, so no extra message is needed.
+- Cost of change: low
+
+## 2026-12-22 The mass change offers only active values
+
+- Type: decision
+- Phase: phase 31
+- What: The category select offers active categories grouped by kind, the area select active areas the account may book in, and there is no choice to remove a category.
+- Why: FIN-21 promises giving a category, not removing one.
+- Cost of change: low
+
+## 2026-12-22 Core selection is tested on a test-only list
+
+- Type: decision
+- Phase: phase 31
+- What: A list `core.test_bulk` over areas, registered under `when@test`, carries the core selection tests; no core list gets a bulk action in the product.
+- Why: The core needs a list with a bulk action to be tested without the finances module.
+- Cost of change: low
+
+## 2026-12-22 The list keeps its page by a scope check
+
+- Type: decision
+- Phase: phase 31
+- What: `Core:DataList` drops the `onUpdated: resetPage` hooks and `modifyFilters` and compares a stored scope after hydration instead; a change of search, sort or filters goes to page 1 and clears the selection, a page change clears it.
+- Why: The live controller sends filter selects on nearly every request, so the hooks would clear every tick (E127).
+- Cost of change: low
+
 ## 2026-12-22 Development from a folder and the review are checked by a person
 
 - Type: decision
@@ -31,6 +103,54 @@ Format:
 - Cost of change: low | medium | high
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
+
+## 2026-12-22 A list of the libraries of others with their licences
+
+- Type: change
+- Phase: phase 33
+- What: REL-12: `THIRD-PARTY.md` lists every shipped library with version and licence, is made by a command, checked in the build and shipped with the licence texts in the release packages.
+- Why: The user asked where the libraries of others are recorded; their licences demand that the text is shipped, and the project is published under the AGPL.
+- Cost of change: low
+
+## 2026-12-22 Formatted mails before the release
+
+- Type: change
+- Phase: phase 34
+- What: Every mail becomes an HTML mail with a text part, in a frame the administrator sets up (logo, head, foot); templates, frame and mass mails are written in an editor with buttons and an HTML source view, with a preview and a test mail to any address (MAIL-11 to MAIL-17, phase 34, before the security review).
+- Why: The user wants designed mails before the first release, wants to edit the HTML directly as well, define the frame himself and check the design in Gmail and Outlook.
+- Cost of change: medium
+
+## 2026-12-22 The frame is a logo, a head and a foot, not free HTML around the mail
+
+- Type: decision
+- Phase: phase 34
+- What: The administrator writes the head and the foot of the frame with the same editor and uploads a logo; the skeleton of the mail (`<html>`, widths, base styles) stays a template of the core.
+- Why: The user asked for a frame he defines himself (logo, club name, address); a skeleton written by hand breaks in mail programs and cannot be sanitized as a whole.
+- Cost of change: low
+
+## 2026-12-22 The logo is the only image of a mail
+
+- Type: decision
+- Phase: phase 34
+- What: Formatted text holds no images; only the logo of the frame is shown, attached to the mail.
+- Why: Images in the text need uploads, storage per mail and size limits, and linked images are blocked by mail programs and can track readers; the user confirmed it on 2026-12-22, until a reason for images comes up.
+- Cost of change: medium
+
+## 2026-12-22 A module's mail template may stay plain text
+
+- Type: decision
+- Phase: phase 34
+- What: A template file ending in `.html` is formatted text, any other file is plain text as before; `MailService::send` with a text body stays, `sendHtml` is added.
+- Why: The module interface is extended, not broken; a module written before the change still sends its mails.
+- Cost of change: low
+
+## 2026-12-22 The editor is tried in the phase, not before
+
+- Type: decision
+- Phase: phase 34
+- What: Jodit 4.22 was chosen by research only; that it loads without a bundler and without a request to another server, shows the source and leaves placeholders whole is an experiment of phase 34, with SunEditor 3.4 as the fallback.
+- Why: A phase was running in this checkout and shares its containers, so no experiment could run beside it.
+- Cost of change: low
 
 The cost is high when a later change needs a migration or breaks something
 others already use: data schema, file and save formats, public URLs and

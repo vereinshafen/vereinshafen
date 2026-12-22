@@ -67,6 +67,13 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MAIL-08 A mail the mail server refuses counts as failed at once and is not tried again by itself (goal 1) [unit]
 - MAIL-09 A dashboard widget outside the default set shows the number of failed mails and leads to their list, to whoever may see the mail list (goal 1) [unit]
 - MAIL-10 A dashboard widget outside the default set shows how many mails wait to be sent, to whoever may see the mail list (goal 1) [unit]
+- MAIL-11 Every mail the application sends is an HTML mail with a text part made from it, so a mail program without HTML still shows the whole content with the addresses of its links; a mail a module hands over as plain text is sent with its line breaks kept (goal 1) [unit]
+- MAIL-12 The mail settings hold a frame that surrounds every mail: an uploaded logo and a formatted head and foot the administrator writes (club name, address, contact); without a logo and without texts a mail shows the name of the installation above the content (goal 1) [unit]
+- MAIL-13 What an administrator or a module's template brings as formatted text is made safe when it is saved and again before it is sent: scripts, forms, content loaded from elsewhere, links other than web and mail addresses and styles outside a fixed list are removed; a value put in for a placeholder is shown as text and never read as HTML (goal 1) [unit]
+- MAIL-14 The text of a mail template, the head and foot of the frame and the text of a mass mail are formatted (bold, italic, heading, list, link, alignment, colour); a module's template file is formatted text or, as before, plain text, and templates and mass mails written before this change keep their wording and line breaks (goal 2) [unit]
+- MAIL-15 The page of a mail template, of the frame and of a mass mail shows the finished mail in its frame as it stands in the form, with example values for the placeholders (goal 1) [unit]
+- MAIL-16 From the same three pages a test mail of what stands in the form, saved or not, with example values for the placeholders and, for a mass mail, the files already attached to the draft, is sent to an address typed in, filled in with the own address; only who may edit the page may send it, it counts towards the mail limit, is marked as a test in the mail list and is no sending of the mass mail (goal 1) [unit]
+- MAIL-17 In the browser a mail template is formatted with the buttons of the editor, a placeholder is put in with its button, the view is switched to the HTML source and back, and the test mail arrives at the test mail server formatted, in the frame and with a text part (goal 1) [e2e]
 
 ### Modules and extensions (`MOD`)
 
@@ -241,6 +248,7 @@ web directory not changeable.
 - REL-08 Logo and banner, an anchor under a roof in the harbour blue of the interface as the user chose it, look right in the application, on the homepage, in the documentation and on GitHub (goal 1) [manual]
 - REL-09 Once the first release exists, the homepage leads to the guides at `/docs/` and to the download of the newest release and no longer says that no version can be downloaded; the release is the proof (goal 4) [none]
 - REL-11 The README of the application addresses someone who wants to use Vereinshafen or set it up for their club: it says what Vereinshafen is and for whom, shows the screenshots, says in short how to get it running (the download, with Docker or on webspace) and leads to the operation guide; for developers it keeps one short paragraph that leads to the developer guide, which holds the setup and the check commands (goal 4) [manual]
+- REL-12 The repository holds a list of every library of others the application ships (installed with Composer, loaded through the import map, copied into the repository), each with version and licence; it is made from the package lists by a command, the build fails when it is out of date or names a licence outside the allowed ones, and the release packages contain the list and the licence texts (goal 1) [none]
 
 ### Documentation (`DOC`)
 
@@ -463,6 +471,14 @@ until a milestone takes it in.
 | SEC-04 | 33 |  |
 | MAIL-09 | 30 | x |
 | MAIL-10 | 30 | x |
+| REL-12 | 33 |  |
+| MAIL-11 | 34 |  |
+| MAIL-12 | 34 |  |
+| MAIL-13 | 34 |  |
+| MAIL-14 | 34 |  |
+| MAIL-15 | 34 |  |
+| MAIL-16 | 34 |  |
+| MAIL-17 | 34 |  |
 | IAM-15 | 30 | x |
 | UI-06 | 22 | x |
 | UI-02 | 11 | x |

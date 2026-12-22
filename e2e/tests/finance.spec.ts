@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ensureAdmin, login } from '../support/admin';
+import { STEP_TIMEOUT, ensureAdmin, login } from '../support/admin';
 import {
   attachReceipt,
   createAccount,
@@ -46,4 +46,45 @@ test('FIN_15', async ({ page }) => {
   const downloaded = await downloadReceipt(page, RECEIPT.name);
   expect(downloaded.name).toBe(RECEIPT.name);
   expect(downloaded.content.equals(RECEIPT.content)).toBe(true);
+});
+
+const BULK_AREA = 'Stegfest';
+const BULK_ACCOUNT = { name: 'Kasse Stegfest', area: BULK_AREA, openingBalance: '0,00', openingDate: '01.01.2026', kind: 'cash' } as const;
+const BULK_MARK = 'Sammelaenderung';
+const BULK_EXPENSES = ['Bojen', 'Leinen'].map((item, index) => ({
+  account: BULK_ACCOUNT.name,
+  amount: `${12 + index},00`,
+  bookedOn: '10.03.2026',
+  counterparty: 'Hafenbedarf Nord',
+  purpose: `${BULK_MARK} ${item}`,
+}));
+
+test('FIN_23', async ({ page }) => {
+  await ensureAdmin(page);
+  await login(page);
+
+  await createArea(page, BULK_AREA);
+  await createAccount(page, BULK_ACCOUNT);
+  for (const expense of BULK_EXPENSES) {
+    await enterExpense(page, expense);
+  }
+
+  // Searching for the purposes keeps bookings of other tests out of the list.
+  await page.goto(`/finance?${new URLSearchParams({ q: BULK_MARK, 'filters[hint]': 'no_category' })}`, {
+    timeout: STEP_TIMEOUT,
+  });
+  const rows = page.locator('[data-list-row]');
+  await expect(rows).toHaveCount(BULK_EXPENSES.length, { timeout: STEP_TIMEOUT });
+  const bar = page.locator('form[data-bulk-bar]');
+  for (const [index, expense] of BULK_EXPENSES.entries()) {
+    await rows.filter({ hasText: expense.purpose }).locator('input[name="ids[]"]').check({ timeout: STEP_TIMEOUT });
+    await expect(bar).toContainText(`${index + 1} ausgewählt`, { timeout: STEP_TIMEOUT });
+  }
+
+  await bar.getByLabel('Kategorie').selectOption({ label: 'Werbung' }, { timeout: STEP_TIMEOUT });
+  await bar.getByRole('button', { name: 'Übernehmen', exact: true }).click({ timeout: STEP_TIMEOUT });
+
+  await expect(page.getByText(`${BULK_EXPENSES.length} Buchungen geändert.`)).toBeVisible({ timeout: STEP_TIMEOUT });
+  await expect(page).toHaveURL(/hint/, { timeout: STEP_TIMEOUT });
+  await expect(rows).toHaveCount(0, { timeout: STEP_TIMEOUT });
 });

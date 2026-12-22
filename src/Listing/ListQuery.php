@@ -50,6 +50,24 @@ final class ListQuery
 
     /**
      * @param array<array-key, mixed> $filters
+     * @param list<int>|null          $only
+     *
+     * @return list<int> root ids matching search and filters (and $only when given), ascending
+     */
+    public function ids(ListDefinition $definition, QueryBuilder $queryBuilder, string $search, array $filters = [], ?array $only = null): array
+    {
+        [$query] = $this->prepare($definition, $queryBuilder, $search, '', $filters);
+        $root = $query->getRootAliases()[0];
+        $query->resetDQLPart('orderBy')->select(sprintf('DISTINCT %s.id', $root))->orderBy($root . '.id', 'ASC');
+        if ($only !== null) {
+            $query->andWhere(sprintf('%s.id IN (:list_only)', $root))->setParameter('list_only', $only);
+        }
+
+        return array_values(array_map(static fn(mixed $id): int => (int) $id, $query->getQuery()->getSingleColumnResult()));
+    }
+
+    /**
+     * @param array<array-key, mixed> $filters
      *
      * @return array{QueryBuilder, string} the query and the effective sort
      */

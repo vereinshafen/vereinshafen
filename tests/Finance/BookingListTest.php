@@ -2,16 +2,24 @@
 
 namespace Vereinshafen\Core\Tests\Finance;
 
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
+use Vereinshafen\Core\Security\Admin;
+use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Booking\BookingKind;
+use Vereinshafen\Finance\Booking\BookingPart;
 use Vereinshafen\Finance\Category\CategoryKind;
 
 final class BookingListTest extends FinanceTestCase
 {
+    use InteractsWithLiveComponents;
+
     #[Test]
     public function FIN_02_ListOfBookings(): void
     {
@@ -82,6 +90,50 @@ final class BookingListTest extends FinanceTestCase
         self::assertRows(['Spende', 'Sammelrechnung'], $this->client->request('GET', '/finance', ['filters' => ['hint' => 'no_category']]));
     }
 
+    #[Test]
+    public function FIN_22_MassChangeFromTheList(): void
+    {
+        $club = self::area();
+        $giro = self::storeAccount();
+        $upkeep = self::storeCategory('Bootspflege');
+        $posters = self::storeBooking($giro, -2000, '2025-04-01', 'Plakate');
+        $stamps = self::storeBooking($giro, -500, '2025-03-01', 'Porto');
+        $split = self::storeBooking($giro, -4000, '2025-02-01', 'Sammelrechnung', parts: [[$club, null, -3000], [$club, null, -1000]]);
+        $painted = self::storeBooking($giro, -900, '2025-01-15', 'Antifouling', parts: [[$club, $upkeep, -900]]);
+
+        $list = $this->createLiveComponent('Core:DataList', ['list' => 'finance.bookings', 'filters' => ['hint' => 'no_category'], 'returnPath' => '/finance'], $this->client)
+            ->actingAs(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
+        $list->set('selected', array_map(static fn(Booking $booking): string => (string) $booking->getId(), [$posters, $stamps, $split]));
+        $list->call('selectAllHits');
+        $rendered = $list->render()->crawler();
+        $bar = $rendered->filter('form[data-bulk-bar]');
+        self::assertCount(1, $bar, 'The list offers no bulk action.');
+
+        $this->client->request('POST', (string) $bar->attr('action'), self::bulkValues($rendered, 'Werbung'));
+        self::assertResponseStatusCodeSame(303);
+        $page = $this->client->followRedirect();
+
+        self::assertStringContainsString('2 Buchungen geändert.', $page->filter('.alert-success')->text(''));
+        self::assertStringContainsString('1 nicht geändert: aufgeteilt 1', $page->filter('.alert-warning')->text(''));
+        self::assertRows(['Sammelrechnung'], $page);
+        self::assertSame(['Werbung'], self::categories($posters));
+        self::assertSame(['Werbung'], self::categories($stamps));
+        self::assertSame([null, null], self::categories($split));
+        self::assertSame(['Bootspflege'], self::categories($painted), 'A booking outside the filter changed.');
+
+        // Only the split booking is left in the filter now: everything ticked is left out.
+        $again = $this->createLiveComponent('Core:DataList', ['list' => 'finance.bookings', 'filters' => ['hint' => 'no_category'], 'returnPath' => '/finance'], $this->client)
+            ->actingAs(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
+        $again->set('selected', [(string) $split->getId()]);
+        $again->call('selectAllHits');
+        $rendered = $again->render()->crawler();
+        $this->client->request('POST', (string) $rendered->filter('form[data-bulk-bar]')->attr('action'), self::bulkValues($rendered, 'Werbung'));
+        self::assertResponseStatusCodeSame(303);
+        $page = $this->client->followRedirect();
+        self::assertStringContainsString('Keine Buchung geändert.', $page->filter('.alert-success')->text(''));
+        self::assertStringContainsString('1 nicht geändert: aufgeteilt 1', $page->filter('.alert-warning')->text(''));
+    }
+
     /** @return iterable<string, array{string, bool}> the booking, and whether it counts as without receipt */
     public static function receiptCases(): iterable
     {
@@ -124,5 +176,58 @@ final class BookingListTest extends FinanceTestCase
         $shown = self::listRow('Prüfbuchung', $page)->filter('.badge')->each(static fn(Crawler $badge): string => $badge->text());
         self::assertSame($listed, in_array('ohne Beleg', $shown, true), 'The tag "ohne Beleg" is wrong.');
         self::assertRows($listed ? ['Prüfbuchung'] : [], $this->client->request('GET', '/finance', ['filters' => ['hint' => 'no_receipt']]));
+    }
+
+    /**
+     * The fields the bar of the rendered list sends, also those outside it that name its form,
+     * with the category of this name chosen and every other select as it is offered.
+     *
+     * @return array<int|string, mixed>
+     */
+    private static function bulkValues(Crawler $list, string $category): array
+    {
+        $bar = $list->filter('form[data-bulk-bar]');
+        $fields = $bar->filter('input[name], select[name]');
+        if ($bar->attr('id') !== null) {
+            $fields = $list->filter(sprintf('form[data-bulk-bar] input[name], form[data-bulk-bar] select[name], [form="%s"][name]', $bar->attr('id')));
+        }
+        $pairs = array_filter($fields->each(static fn(Crawler $field): ?array => self::fieldValue($field, $category)));
+        parse_str(implode('&', array_map(static fn(array $pair): string => urlencode($pair[0]) . '=' . urlencode($pair[1]), $pairs)), $values);
+        self::assertArrayHasKey('all', $values, 'The bar does not send "all hits".');
+
+        return $values;
+    }
+
+    /** @return array{string, string}|null name and value the field sends, null: it sends nothing */
+    private static function fieldValue(Crawler $field, string $category): ?array
+    {
+        $name = (string) $field->attr('name');
+        if ($field->nodeName() === 'select') {
+            $chosen = $field->filter('option')->reduce(static fn(Crawler $option): bool => $option->text() === $category);
+            if ($chosen->count() === 0) {
+                $chosen = $field->filter('option[selected]');
+            }
+            if ($chosen->count() === 0) {
+                $chosen = $field->filter('option');
+            }
+
+            return [$name, (string) $chosen->first()->attr('value')];
+        }
+        if (in_array($field->attr('type'), ['checkbox', 'radio', 'submit', 'button'], true) && $field->attr('checked') === null) {
+            return null;
+        }
+
+        return [$name, (string) $field->attr('value')];
+    }
+
+    /** @return list<string|null> the category of each part of the booking as it is in the database now */
+    private static function categories(Booking $booking): array
+    {
+        self::service(EntityManagerInterface::class)->clear();
+
+        return array_map(
+            static fn(BookingPart $part): ?string => $part->getCategory()?->getName(),
+            self::stored(Booking::class, ['id' => $booking->getId()])->getParts()
+        );
     }
 }

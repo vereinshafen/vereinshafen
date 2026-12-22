@@ -137,6 +137,30 @@ final class StatementPagesTest extends FinanceTestCase
         self::assertSame([], self::numbers($page), 'A statement is shown for an impossible day.');
     }
 
+    #[Test]
+    public function FIN_21_StatementBookingsWithoutSelection(): void
+    {
+        $club = self::area();
+        $giro = self::storeAccount();
+        self::storeBooking($giro, -2000, '2025-04-01', 'Plakate', parts: [[$club, self::storeCategory('Druck Test'), -2000]]);
+        self::storeBooking($giro, -500, '2025-03-01', 'Porto');
+
+        // The same bookings in the bookings list can be ticked.
+        $list = $this->client->request('GET', '/finance');
+        self::assertResponseStatusCodeSame(200);
+        self::assertGreaterThan(0, $list->filter('input[name="ids[]"]')->count(), 'The bookings list offers no checkboxes.');
+
+        $statement = $this->client->request('GET', self::PAGE . '?' . http_build_query(['year' => '2025', 'areas' => self::ids($club)]));
+        $links = $statement->filter('main a[href*="/finance/statement/bookings"]');
+        self::assertGreaterThan(0, $links->count(), 'The statement links no number to its bookings.');
+        foreach ($links->each(static fn(Crawler $link): string => (string) $link->attr('href')) as $href) {
+            $page = $this->client->request('GET', $href);
+            self::assertResponseStatusCodeSame(200);
+            self::assertGreaterThan(0, $page->filter('main tbody tr')->count(), $href . ' lists no booking.');
+            self::assertCount(0, $page->filter('input[name="ids[]"], [data-list-select-target="head"], form[data-bulk-bar]'), $href . ' offers a selection.');
+        }
+    }
+
     /** @param array<string, string> $period */
     private function statement(TestPrincipal $principal, array $period, Area ...$areas): Crawler
     {
