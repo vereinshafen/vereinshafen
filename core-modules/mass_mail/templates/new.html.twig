@@ -1,4 +1,5 @@
 {% extends 'layout.html.twig' %}
+{% block back %}<twig:Core:BackLink href="{{ path('mass_mail_index') }}" label="{{ 'mailing.back'|trans({}, 'mass_mail') }}" />{% endblock %}
 {% block title %}{{ 'compose.title'|trans({}, 'mass_mail') }}{% endblock %}
 {% block actions %}{% if draftId %}<twig:Core:Button variant="danger" data-bs-toggle="modal" data-bs-target="#delete-draft">{{ 'compose.delete'|trans({}, 'mass_mail') }}</twig:Core:Button>{% endif %}{% endblock %}
 {% block content %}

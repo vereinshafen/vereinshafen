@@ -1,6 +1,5 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'settings.title'|trans({}, 'mass_mail') }}{% endblock %}
-{% block actions %}<twig:Core:Button href="{{ path('mass_mail_index') }}" variant="secondary">{{ 'mailing.title'|trans({}, 'mass_mail') }}</twig:Core:Button>{% endblock %}
 {% block content %}
 <div class="card"><div class="card-body">
 {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
