@@ -45,22 +45,7 @@
 - [x] 29 Dashboard of widgets (UI-09, IMP-13)
 - [x] 30 Further dashboard widgets (FIN-19, FIN-20, MAIL-09, MAIL-10, IAM-15)
 
-- [ ] 31 Mass change of bookings. Requirements: FIN-21, FIN-22, FIN-23.
-      Depends on: 28.
-      Success criteria:
-      1. In the bookings list, also when it is searched or filtered to
-         the bookings without a category, rows are ticked one by one or
-         all on the page, and one click takes all bookings that match
-         the current search and filter instead; the bookings page of
-         the statement has no ticks.
-      2. The ticked bookings get a category, an area or both in one
-         step, and the log of each booking shows the change.
-      3. Split bookings, transfers, bookings of a closed year and
-         bookings the account may not change stay as they are, and the
-         message names how many were changed and how many were left out
-         for which reason.
-      Documentation that changes: the user guide on bookings, and the
-      developer guide on lists (selection and bulk action).
+- [x] 31 Mass change of bookings (FIN-21, FIN-22, FIN-23)
 - [ ] 32 Places for a module on the login page and above every page,
       and developing a module from its own folder. Requirements: MOD-26,
       MOD-27, MOD-28.

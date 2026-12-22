@@ -459,9 +459,9 @@ until a milestone takes it in.
 | UI-10 | 28 | x |
 | FIN-19 | 30 | x |
 | FIN-20 | 30 | x |
-| FIN-21 | 31 |  |
-| FIN-22 | 31 |  |
-| FIN-23 | 31 |  |
+| FIN-21 | 31 | x |
+| FIN-22 | 31 | x |
+| FIN-23 | 31 | x |
 | MOD-26 | 32 |  |
 | MOD-27 | 32 |  |
 | MOD-28 | 32 |  |

@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 30 Five more widgets can be added to the dashboard under "Anpassen": the latest bookings, income and expenses of the year, failed mails, waiting mails and open invitations, each only for accounts with the matching right.
-- Next: 31 Mass change of bookings
+- Last done: 31 In the bookings list several bookings, or all that match the search and filter (such as those without a category), can be ticked and given a category, an area or both in one step; bookings that cannot be changed are left out and the message says how many and why.
+- Next: 32 Places for a module on the login page and above every page, and developing a module from its own folder
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -34,6 +34,7 @@ STATUS: IN_PROGRESS
 - Since phase 27 the test cache `var/cache/test*` has to be deleted once (an old container fails the setup page with 500, e.g. `var/cache/test-98e9776e54c0`; the files are root-owned, deletion was refused by a safety check in the run); a new core migration removes the administrator's user name on an existing installation, who then logs in with the e-mail address; `E2E_ADMIN_USER` in `.env.test.local` holds an e-mail address (the e2e scripts replace a value without "@").
 - Left from phases 27 to 30: the folders `../vereinshafen-worktrees/27-01` to `27-03`, `28-01` to `28-07`, `fix-28-menu`, `fix-28-docs`, `29-03`, `29-04` and `30-01` to `30-03` hold root-owned files from the tools container and need elevated rights to delete.
 - Since phase 28 `bin/console importmap:install` is needed (air-datepicker).
+- Since phase 31 the fast tests of plans running in parallel worktrees share the tools database and collide; give each worktree its own `DATABASE_URL` (a fresh `<name>_test` database) and run `bin/console importmap:install` there first.
 - Since phase 28 the example module's mail page is a submenu entry; the change is pushed to `main` of `vereinshafen/module-example` after the core reached `wcc/milestone-1`.
 - Since phase 29 a new core migration adds the table of the dashboard arrangements and runs on an existing installation; every account first sees the default widgets; if the dashboard answers 500 after pulling, delete the test cache `var/cache/test*`. The example module's notes card is a dashboard widget (pushed to `main` of `vereinshafen/module-example`).
 - Since phase 25 the test cache `var/cache/test*` has to be deleted once (an old container fails the module page with 500); the module page has an upload card and "Deinstallieren", no migration and no new setting.
@@ -42,7 +43,7 @@ STATUS: IN_PROGRESS
 - Agreed with the user on 2026-12-22: the manual checks UI-04 and HOST-11 wait until phases 27 to 29 are built, so nothing is checked twice; the rest of REL-08 (README of the core on GitHub, the documentation at /docs/, the uploaded profile picture and link preview) exists only after the first release. Only the five widgets of phase 30 are agreed; the user may wish further ones after phase 29.
 - The user's local installation was removed with its volumes on 2026-12-22, at the user's wish (it only served the manual checks); for the open manual checks a fresh one is set up (`docker compose up -d --build`).
 - Left from phase 11: the folders `../vereinshafen-worktrees/11-01` and `11-03` hold root-owned files and need elevated rights to delete; the user decides.
-- Since phase 30 the full fast test run (`bin/phpunit`, 973 tests) takes about 11 minutes: start it in the background or with a time limit of at least 25 minutes, never with the default limit of 10 minutes of a command.
+- Since phase 31 the full fast test run (`bin/phpunit`, 1003 tests) takes about 12 minutes: start it in the background or with a time limit of at least 25 minutes, never with the default limit of 10 minutes of a command.
 
 - Agreed with the user on 2026-12-22, the order before the release of milestone 1: (1) phases 27 to 33 are built here as planned; (2) together with the user, in conversation and never while a phase runs, everything moves into the local folder `vereinshafen-dev` (no repository; the core, the homepage and every module side by side, each with its own repository and planning), and the example module gets planning documents for what it is; (3) the demo module (public repository `vereinshafen/module-demo`, like the example module; its description says it is for a demo installation only) is created there with its own planning and built, developed from its folder as MOD-28 describes, and what it finds missing in the module interface comes back here as changes; (4) the release. Phase 33 (security review) is the last phase built here; after it the user switches on GitHub's private vulnerability reporting for the repository, if the phase could not.
 ## Open manual checks
