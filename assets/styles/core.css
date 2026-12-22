@@ -25,3 +25,27 @@
 .js [data-no-js] {
   display: none;
 }
+
+/* Calendar of the date fields (air-datepicker) in the Tabler colours; its arrow has a fixed white background. */
+.air-datepicker {
+  --adp-font-family: var(--tblr-font-sans-serif);
+  --adp-background-color: var(--tblr-bg-surface);
+  --adp-background-color-hover: var(--tblr-bg-surface-secondary);
+  --adp-background-color-active: var(--tblr-bg-surface-tertiary);
+  --adp-background-color-in-range: rgba(var(--tblr-primary-rgb), 0.1);
+  --adp-background-color-selected-other-month: rgba(var(--tblr-primary-rgb), 0.6);
+  --adp-background-color-selected-other-month-focused: var(--tblr-primary);
+  --adp-color: var(--tblr-body-color);
+  --adp-color-secondary: var(--tblr-secondary);
+  --adp-color-other-month: var(--tblr-secondary);
+  --adp-accent-color: var(--tblr-primary);
+  --adp-border-color: var(--tblr-border-color);
+  --adp-border-color-inner: var(--tblr-border-color);
+  --adp-border-radius: var(--tblr-border-radius);
+  --adp-cell-background-color-hover: var(--tblr-bg-surface-secondary);
+  z-index: 2000;
+}
+
+.air-datepicker--pointer {
+  display: none;
+}

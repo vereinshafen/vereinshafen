@@ -9,6 +9,8 @@ use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -37,6 +39,17 @@ final class CalendarDateType extends AbstractType
             }
             $event->setData($text);
         });
+    }
+
+    public function buildView(FormView $view, FormInterface $form, array $options): void
+    {
+        $attr = $view->vars['attr'];
+        $controllers = preg_split('/\s+/', trim((string) ($attr['data-controller'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $controllers[] = 'date-picker';
+        $attr['data-controller'] = implode(' ', array_unique($controllers));
+        $attr['inputmode'] = 'numeric';
+        $attr['autocomplete'] = 'off';
+        $view->vars['attr'] = $attr;
     }
 
     public function configureOptions(OptionsResolver $resolver): void
