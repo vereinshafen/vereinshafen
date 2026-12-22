@@ -1,9 +1,9 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'booking.title'|trans({}, 'finance') }}{% endblock %}
-{% block subtitle %}<span id="last-import">{% if intake is null %}{{ 'booking.last_import_none'|trans({}, 'finance') }}{% else %}{{ 'booking.last_import'|trans({'%date%': day|date('d.m.Y', 'Europe/Berlin'), '%account%': intake.account.name, '%news%': 'booking.last_import_count'|trans({'%count%': count}, 'finance')}, 'finance') }}{% endif %}</span>{% if is_granted('finance.book') %} <a href="{{ intake is null ? path('finance_import') : path('finance_import', {account: intake.account.id}) }}">{{ 'booking.import'|trans({}, 'finance') }}</a>{% endif %}{% endblock %}
 {% block actions %}
 {% if is_granted('finance.book') %}<twig:Core:Button href="{{ path('finance_area_transfer_new') }}" variant="secondary">{{ 'area_transfer.title'|trans({}, 'finance') }}</twig:Core:Button><twig:Core:Button href="{{ path('finance_booking_new') }}" icon="plus">{{ 'booking.new'|trans({}, 'finance') }}</twig:Core:Button>{% endif %}
 {% endblock %}
 {% block content %}
+<p><span id="last-import">{% if intake is null %}{{ 'booking.last_import_none'|trans({}, 'finance') }}{% else %}{{ 'booking.last_import'|trans({'%date%': day|date('d.m.Y', 'Europe/Berlin'), '%account%': intake.account.name, '%news%': 'booking.last_import_count'|trans({'%count%': count}, 'finance')}, 'finance') }}{% endif %}</span>{% if is_granted('finance.book') %} <a href="{{ intake is null ? path('finance_import') : path('finance_import', {account: intake.account.id}) }}">{{ 'booking.import'|trans({}, 'finance') }}</a>{% endif %}</p>
 <twig:Core:DataList list="finance.bookings" />
 {% endblock %}
