@@ -1168,6 +1168,15 @@ where no command line exists.
     packages, the compiled assets, the `.htaccess` files and no cache,
     for installation without Docker; it needs neither Composer nor a
     command (HOST-02). `proc_open` and a command line are optional.
+  - Dockerfile build argument `VERSION` (`X.Y.Z[-suffix]`, empty by
+    default): when set, the build writes it into `Version::CURRENT` before
+    the cache warmup, in the image and in the archive. The target
+    `archive-export` holds only `vereinshafen-<version>.zip`.
+  - `.github/workflows/release.yml`: a tag `vX.Y.Z` builds with
+    `VERSION=X.Y.Z`, pushes `ghcr.io/vereinshafen/vereinshafen:X.Y.Z` (and
+    `latest` unless it is a pre-release), creates the GitHub release with
+    the archive and the notes of the annotated tag, and checks an
+    anonymous pull; a manual run builds both and publishes nothing.
   - `compose.hosting.yaml`: the environment without a command line, a
     local rebuild of a web space for the end-to-end tests: the image
     `php:8.5-apache` with the shell functions and `set_time_limit`
