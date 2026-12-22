@@ -16,6 +16,7 @@ use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Mail\MailSettings;
 use Vereinshafen\Core\Mail\MailSettingsStore;
 use Vereinshafen\Core\Mail\MailState;
+use Vereinshafen\Core\Settings\Settings;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 
@@ -85,6 +86,23 @@ final class TranslationTest extends WebTestCase
         self::assertSame([], $wrong, 'Missing or fallback messages.');
         self::assertSame(0, $collector->getCountMissings());
         self::assertSame(0, $collector->getCountFallbacks());
+    }
+
+    #[Test]
+    public function UI_01_LoginHeadingShowsClubName(): void
+    {
+        $client = self::createClient();
+        AdminFixture::create($client);
+        $settings = self::getContainer()->get(Settings::class);
+        self::assertInstanceOf(Settings::class, $settings);
+        $settings->set('club.name', 'Testverein');
+
+        $page = $client->request('GET', '/login');
+        self::assertResponseIsSuccessful();
+
+        $heading = trim($page->filter('h1')->text());
+        self::assertSame('Testverein anmelden', $heading);
+        self::assertStringNotContainsString('%', $heading);
     }
 
     /** Without mail settings every mail fails. */

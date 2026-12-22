@@ -1,7 +1,7 @@
 {% extends 'layout_card.html.twig' %}
 {% block title %}{{ 'login.title'|trans({}, 'core') }}{% endblock %}
 {% block content %}
-<h1 class="h2 text-center mb-4">{{ club_name is defined and club_name ? 'login.heading_club'|trans({club: club_name}, 'core') : 'login.title'|trans({}, 'core') }}</h1>
+<h1 class="h2 text-center mb-4">{{ club_name is defined and club_name ? 'login.heading_club'|trans({'%club%': club_name}, 'core') : 'login.title'|trans({}, 'core') }}</h1>
 {% if logged_out %}<twig:Core:Alert type="success">{{ 'login.logged_out'|trans({}, 'core') }}</twig:Core:Alert>{% endif %}
 {% if throttled %}<twig:Core:Alert type="danger">{{ (minutes is not null ? 'login.throttled' : 'login.throttled_later')|trans({'%minutes%': minutes}, 'core') }}</twig:Core:Alert>{% elseif error %}<twig:Core:Alert type="danger">{{ 'login.error'|trans({}, 'core') }}</twig:Core:Alert>{% endif %}
 <form action="{{ path('core_login') }}" method="post" novalidate>
