@@ -1,0 +1,2 @@
+{# The dashboard card of a mail figure: id, kind (failed or waiting), count, route. #}
+<twig:Core:DashboardCard id="dashboard-{{ id }}" :icon="count > 0 ? 'alert-triangle' : 'check'" :color="count > 0 ? 'warning' : 'success'" :headline="('mail.widget.' ~ kind)|trans({'%count%': count}, 'core')" :text="(count > 0 ? 'mail.widget.' ~ kind ~ '_text' : 'mail.widget.' ~ kind ~ '_done')|trans({}, 'core')" :href="path(route)" :link="('mail.widget.' ~ kind ~ '_link')|trans({}, 'core')" />
