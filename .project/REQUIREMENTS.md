@@ -430,7 +430,7 @@ until a milestone takes it in.
 | REL-08 | 22 | x |
 | REL-09 | 11 | x |
 | REL-10 | 23 | x |
-| REL-11 | 26 |  |
+| REL-11 | 26 | x |
 | OPS-09 | 27 |  |
 | UI-07 | 28 |  |
 | UI-08 | 28 |  |

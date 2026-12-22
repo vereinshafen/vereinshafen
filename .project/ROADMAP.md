@@ -39,18 +39,7 @@
 - [x] 11 Release and finish (REL-02, REL-09, UI-02, UI-04, HOST-11)
 - [x] F4 Feedback fixes
 - [x] B2 Backlog
-- [ ] 26 README for clubs. Requirements: REL-11.
-      Depends on: 11.
-      Success criteria:
-      1. The README of the application says what Vereinshafen is and for
-         whom, shows the screenshots, says in short how to get it running
-         (download, Docker or webspace) and links to the operation guide.
-      2. Banner, badges and screenshots of REL-06 stay.
-      3. Developers find one short paragraph with a link to the developer
-         guide; the setup and the check commands the README held are in
-         the developer guide and nothing of them is lost.
-      Documentation that changes: `README.md`, and the developer guide
-      where a command of the README is missing there.
+- [x] 26 README for clubs (REL-11)
 - [ ] 27 Login by e-mail and a ready start. Requirements: AUTH-01, OPS-02,
       OPS-09.
       Depends on: 11.
