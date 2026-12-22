@@ -283,10 +283,10 @@ until a milestone takes it in.
 | Requirement | Phase | Done |
 |-------------|-------|------|
 | OPS-01 | 01 | x |
-| OPS-02 | 27 |  |
+| OPS-02 | 27 | x |
 | OPS-03 | 01 | x |
 | OPS-08 | 01 | x |
-| AUTH-01 | 27 |  |
+| AUTH-01 | 27 | x |
 | AUTH-03 | 01 | x |
 | UI-01 | 01 | x |
 | REL-01 | 01 | x |
@@ -437,7 +437,7 @@ until a milestone takes it in.
 | REL-09 | 11 | x |
 | REL-10 | 23 | x |
 | REL-11 | 26 | x |
-| OPS-09 | 27 |  |
+| OPS-09 | 27 | x |
 | UI-07 | 28 |  |
 | UI-08 | 28 |  |
 | UI-09 | 29 |  |

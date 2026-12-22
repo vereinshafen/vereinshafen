@@ -40,20 +40,7 @@
 - [x] F4 Feedback fixes
 - [x] B2 Backlog
 - [x] 26 README for clubs (REL-11)
-- [ ] 27 Login by e-mail and a ready start. Requirements: AUTH-01, OPS-02,
-      OPS-09.
-      Depends on: 11.
-      Success criteria:
-      1. The setup asks for the name of the club, an e-mail address and a
-         password, and no user name; the administrator logs in with the
-         e-mail address.
-      2. An existing installation keeps its administrator, who logs in
-         with the e-mail address from then on.
-      3. Right after the setup the area "Verein" and the account
-         "Bankkonto" are there and can be changed.
-      Documentation that changes: the operation guide (installation,
-      setup, the command that resets the password) and the user guide
-      where they name the user name or the first area and account.
+- [x] 27 Login by e-mail and a ready start (AUTH-01, OPS-02, OPS-09)
 - [ ] 28 Submenus, back links and calendar in date fields. Requirements:
       UI-07, UI-08, UI-10.
       Depends on: 27.
