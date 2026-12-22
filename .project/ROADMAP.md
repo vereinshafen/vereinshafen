@@ -112,7 +112,7 @@
       describes the mail settings.
 
 - [ ] 33 Security review before the release. Requirements: SEC-01,
-      SEC-02, SEC-03, SEC-04.
+      SEC-02, SEC-03, SEC-04, REL-12.
       Depends on: 30, 31, 32, 34.
       Success criteria:
       1. The developer guide holds the review: what was looked at and
@@ -125,9 +125,13 @@
       3. `SECURITY.md` names GitHub's private vulnerability reporting as
          the way to report and the versions that get fixes; the
          operation guide has the page on running an installation safely.
+      4. `THIRD-PARTY.md` lists every shipped library of others with
+         version and licence, the build fails when it is out of date,
+         and a release package holds it and the licence texts.
       Documentation that changes: the operation guide (the new page),
       the developer guide (the review, the security checks of the build,
-      the list of copied libraries), and `SECURITY.md` in the
+      the list of copied libraries, the command that makes
+      `THIRD-PARTY.md`), `SECURITY.md` and `THIRD-PARTY.md` in the
       repository.
 
 ## Later

@@ -96,6 +96,14 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-22 A list of the libraries of others with their licences
+
+- Type: change
+- Phase: phase 33
+- What: REL-12: `THIRD-PARTY.md` lists every shipped library with version and licence, is made by a command, checked in the build and shipped with the licence texts in the release packages.
+- Why: The user asked where the libraries of others are recorded; their licences demand that the text is shipped, and the project is published under the AGPL.
+- Cost of change: low
+
 ## 2026-12-22 Formatted mails before the release
 
 - Type: change

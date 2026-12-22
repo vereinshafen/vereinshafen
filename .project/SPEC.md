@@ -133,7 +133,14 @@ appear here, only names.
   start (approved by the user on 2026-12-19; moved from the organisation
   `webcodingcat` on 2026-12-21, before the first release)
 - Tool: `gh` logged in with the scopes repo and workflow
-- Licence: AGPL-3.0-or-later
+- Licence: AGPL-3.0-or-later. `THIRD-PARTY.md` in the repository lists
+  every shipped library of others (Composer without development
+  packages, import map, copied ones) with version and licence; a command
+  makes it from `composer.lock`, `importmap.php` and the list of copied
+  libraries, `ci.yml` and `release.yml` fail when it is out of date or
+  a licence is not one of MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0,
+  ISC, LGPL or (A)GPL-3.0-compatible ones named in the command, and the
+  release packages hold it with the licence texts (REL-12).
 - CI: `.github/workflows/ci.yml`, on pushes to `main` and
   `wcc/milestone-*` and on pull requests: PHP-CS-Fixer (check), PHPStan,
   the PHPUnit tests against PostgreSQL, MariaDB 12.3 and MariaDB 11.8

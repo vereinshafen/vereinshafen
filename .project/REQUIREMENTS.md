@@ -248,6 +248,7 @@ web directory not changeable.
 - REL-08 Logo and banner, an anchor under a roof in the harbour blue of the interface as the user chose it, look right in the application, on the homepage, in the documentation and on GitHub (goal 1) [manual]
 - REL-09 Once the first release exists, the homepage leads to the guides at `/docs/` and to the download of the newest release and no longer says that no version can be downloaded; the release is the proof (goal 4) [none]
 - REL-11 The README of the application addresses someone who wants to use Vereinshafen or set it up for their club: it says what Vereinshafen is and for whom, shows the screenshots, says in short how to get it running (the download, with Docker or on webspace) and leads to the operation guide; for developers it keeps one short paragraph that leads to the developer guide, which holds the setup and the check commands (goal 4) [manual]
+- REL-12 The repository holds a list of every library of others the application ships (installed with Composer, loaded through the import map, copied into the repository), each with version and licence; it is made from the package lists by a command, the build fails when it is out of date or names a licence outside the allowed ones, and the release packages contain the list and the licence texts (goal 1) [none]
 
 ### Documentation (`DOC`)
 
@@ -470,6 +471,7 @@ until a milestone takes it in.
 | SEC-04 | 33 |  |
 | MAIL-09 | 30 | x |
 | MAIL-10 | 30 | x |
+| REL-12 | 33 |  |
 | MAIL-11 | 34 |  |
 | MAIL-12 | 34 |  |
 | MAIL-13 | 34 |  |
