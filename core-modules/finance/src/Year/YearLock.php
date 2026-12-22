@@ -39,15 +39,30 @@ final class YearLock
      */
     public function assertOpen(DateTimeImmutable ...$days): void
     {
+        if ($this->closedAmong(...$days) !== []) {
+            throw new BookingRefusedException(BookingRefusal::YearClosed);
+        }
+    }
+
+    /**
+     * Locking read like assertOpen, without refusing.
+     *
+     * @return list<int> the closed years among those of the days
+     */
+    public function closedAmong(DateTimeImmutable ...$days): array
+    {
         $years = array_values(array_unique(array_map(static fn(DateTimeImmutable $day): int => (int) $day->format('Y'), $days)));
+        if ($years === []) {
+            return [];
+        }
+        /** @var list<int> $closed */
         $closed = $this->entityManager
             ->createQuery('SELECT c.year FROM ' . ClosedYear::class . ' c WHERE c.year IN (:years) ORDER BY c.year')
             ->setParameter('years', $years)
             ->setLockMode(LockMode::PESSIMISTIC_READ)
             ->getSingleColumnResult();
-        if ($closed !== []) {
-            throw new BookingRefusedException(BookingRefusal::YearClosed);
-        }
+
+        return $closed;
     }
 
     /** @param LockMode::PESSIMISTIC_* $mode */

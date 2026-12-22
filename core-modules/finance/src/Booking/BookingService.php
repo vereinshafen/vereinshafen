@@ -7,9 +7,11 @@ use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Throwable;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\File\FileStorage;
+use Vereinshafen\Core\Listing\BulkResult;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Category\Category;
 use Vereinshafen\Finance\FinanceAccess;
@@ -92,6 +94,55 @@ final class BookingService
             }
             $booking->update($account, $input->bookedOn, $input->amountCents, $input->counterparty, $input->purpose);
             $this->log->record($booking, LogAction::Updated, $before);
+        });
+    }
+
+    /**
+     * Sets category and/or area on the single part of each booking; null keeps the value. What cannot be set is
+     * left out and counted by its BookingRefusal value.
+     *
+     * @param list<int> $bookingIds
+     *
+     * @throws AccessDeniedException    the target area is not bookable
+     * @throws InvalidArgumentException unknown category or area
+     */
+    public function changeMany(array $bookingIds, ?int $categoryId, ?int $areaId): BulkResult
+    {
+        return $this->entityManager->wrapInTransaction(function () use ($bookingIds, $categoryId, $areaId): BulkResult {
+            $this->yearLock->shared();
+            $rows = $this->bookings->lock($bookingIds);
+            $closed = $this->yearLock->closedAmong(...array_map(static fn(Booking $row): DateTimeImmutable => $row->getBookedOn(), $rows));
+            if ($areaId !== null) {
+                $this->access->assertMayBook([$areaId]);
+            }
+            $category = $categoryId === null ? null : ($this->category($categoryId) ?? throw new InvalidArgumentException('Unknown category ' . $categoryId));
+            $area = $areaId === null ? null : ($this->entityManager->find(Area::class, $areaId) ?? throw new InvalidArgumentException('Unknown area ' . $areaId));
+
+            $changed = 0;
+            $leftOut = [];
+            foreach ($rows as $booking) {
+                $reason = match (true) {
+                    $booking->getKind() !== BookingKind::Regular => BookingRefusal::NotRegular,
+                    count($booking->getParts()) !== 1 => BookingRefusal::Split,
+                    in_array((int) $booking->getBookedOn()->format('Y'), $closed, true) => BookingRefusal::YearClosed,
+                    !$this->access->mayBook($booking) => BookingRefusal::NotBookable,
+                    default => null,
+                };
+                if ($reason !== null) {
+                    $leftOut[$reason->value] = ($leftOut[$reason->value] ?? 0) + 1;
+
+                    continue;
+                }
+                $before = $this->log->snapshot($booking);
+                $old = $booking->getParts()[0];
+                $part = new BookingPart($booking, $area ?? $old->getArea(), $category ?? $old->getCategory(), $old->getAmountCents());
+                $this->entityManager->persist($part);
+                $booking->replaceParts([$part]);
+                $this->log->record($booking, LogAction::Updated, $before);
+                ++$changed;
+            }
+
+            return new BulkResult($changed, $leftOut);
         });
     }
 
