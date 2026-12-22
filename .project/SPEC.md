@@ -193,7 +193,11 @@ repository (see "Repository"): for the first release one plain German
 page saying what Vereinshafen is and for whom, with links to the
 guides, the download of the newest release and GitHub. Every phase brings the
 documents up to date for what it delivers. They describe what is built,
-never the target vision. The guides and the README are written in German;
+never the target vision. The README of the application is written for
+someone who wants to use Vereinshafen or set it up for their club (what it
+is, how to get it, the way into the operation guide); what a developer needs
+to set up and check the code stands in the developer guide, and the README
+only leads there. The guides and the README are written in German;
 code, code comments, commit messages and the planning documents stay
 English.
 

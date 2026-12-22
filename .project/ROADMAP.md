@@ -37,6 +37,18 @@
 - [x] 24 Module updates without a click (MOD-20, MOD-21, MOD-22, MOD-23, MOD-24)
 - [x] 25 Module upload and uninstall (HOST-12, HOST-15, MOD-25)
 - [x] 11 Release and finish (REL-02, REL-09, UI-02, UI-04, HOST-11)
+- [ ] 26 README for clubs. Requirements: REL-11.
+      Depends on: 11.
+      Success criteria:
+      1. The README of the application says what Vereinshafen is and for
+         whom, shows the screenshots, says in short how to get it running
+         (download, Docker or webspace) and links to the operation guide.
+      2. Banner, badges and screenshots of REL-06 stay.
+      3. Developers find one short paragraph with a link to the developer
+         guide; the setup and the check commands the README held are in
+         the developer guide and nothing of them is lost.
+      Documentation that changes: `README.md`, and the developer guide
+      where a command of the README is missing there.
 
 ## Later
 

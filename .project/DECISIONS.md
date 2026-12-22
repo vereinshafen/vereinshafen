@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 The README addresses clubs, not developers
+
+- Type: change
+- Phase: feedback
+- What: The README of the application is written for someone who wants to use Vereinshafen or set it up for their club and only leads developers to the developer guide, where setup and check commands stand (REL-11, phase 26).
+- Why: At the manual check F1-04 the user found the README aimed more at developers than at someone who wants to use Vereinshafen or set it up for their club, and chose the README for clubs over keeping both parts in it.
+- Cost of change: low
+
 ## 2026-12-22 The take-over test's web server child runs with variables_order=EGPCS
 
 - Type: decision

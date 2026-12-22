@@ -217,6 +217,7 @@ web directory not changeable.
 - REL-07 Homepage, documentation and the organisation's profile page show the logo; the picture for the organisation's profile and the preview picture for shared links lie ready as files for the user to upload (goal 3) [none]
 - REL-08 Logo and banner, an anchor under a roof in the harbour blue of the interface as the user chose it, look right in the application, on the homepage, in the documentation and on GitHub (goal 1) [manual]
 - REL-09 Once the first release exists, the homepage leads to the guides at `/docs/` and to the download of the newest release and no longer says that no version can be downloaded; the release is the proof (goal 4) [none]
+- REL-11 The README of the application addresses someone who wants to use Vereinshafen or set it up for their club: it says what Vereinshafen is and for whom, shows the screenshots, says in short how to get it running (the download, with Docker or on webspace) and leads to the operation guide; for developers it keeps one short paragraph that leads to the developer guide, which holds the setup and the check commands (goal 4) [manual]
 
 ### Documentation (`DOC`)
 
@@ -419,6 +420,7 @@ until a milestone takes it in.
 | REL-08 | 22 | x |
 | REL-09 | 11 | x |
 | REL-10 | 23 | x |
+| REL-11 | 26 |  |
 | UI-06 | 22 | x |
 | UI-02 | 11 | x |
 | UI-04 | 11 | x |
