@@ -36,6 +36,11 @@ export default class extends Controller {
                 this.picker.setViewDate(date);
             }
         };
+        // Leaving the field closes the calendar; a press inside it keeps the focus in the field, so a pick is no blur.
+        this.hide = () => this.picker.hide();
+        this.keepFocus = (event) => event.preventDefault();
+        this.picker.$datepicker.addEventListener('mousedown', this.keepFocus);
+        this.element.addEventListener('blur', this.hide);
         this.element.addEventListener('click', this.show);
         this.element.addEventListener('keydown', this.onKey);
         this.element.addEventListener('input', this.showMonth);
@@ -43,6 +48,7 @@ export default class extends Controller {
     }
 
     disconnect() {
+        this.element.removeEventListener('blur', this.hide);
         this.element.removeEventListener('click', this.show);
         this.element.removeEventListener('keydown', this.onKey);
         this.element.removeEventListener('input', this.showMonth);
