@@ -97,7 +97,9 @@ reused everywhere.
   "Abmelden".
 - List page: page header with the primary action "new", below it one
   `Core:DataList`. A page header holds only actions on what the page
-  shows, never links to other pages of the module (UI-07).
+  shows, never links to other pages of the module (UI-07). Form and
+  detail pages show above the title a link back to the page they belong
+  to, with an arrow and the name of that page (UI-10).
 - Form page: page header, one or more cards, buttons "Speichern" and
   "Abbrechen" at the bottom left; errors at the field. A date field
   offers a calendar to pick the day and takes a typed `31.12.2026`

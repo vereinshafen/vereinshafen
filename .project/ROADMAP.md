@@ -64,7 +64,8 @@
       Documentation that changes: the operation guide (installation,
       setup, the command that resets the password) and the user guide
       where they name the user name or the first area and account.
-- [ ] 28 Submenus and calendar in date fields. Requirements: UI-07, UI-08.
+- [ ] 28 Submenus, back links and calendar in date fields. Requirements:
+      UI-07, UI-08, UI-10.
       Depends on: 27.
       Success criteria:
       1. Under "Finanzen" the menu on the left opens the pages
@@ -73,6 +74,8 @@
          module with more than one page.
       2. Page headers hold only actions such as "Buchung anlegen".
       3. A date field opens a calendar and takes a typed date.
+      4. "Buchung bearbeiten" and every other form and detail page show
+         a link back to the page they belong to above the title.
       Documentation that changes: the user guide where it describes the
       way to a page, the developer guide on menu entries of a module, and
       the screenshots of the README.
@@ -91,6 +94,17 @@
       Documentation that changes: the user guide on the dashboard and on
       the import, and the developer guide on dashboard widgets of a
       module (it replaces the dashboard slots).
+- [ ] 30 Further dashboard widgets. Requirements: FIN-19, FIN-20, MAIL-09,
+      MAIL-10, IAM-15.
+      Depends on: 29.
+      Success criteria:
+      1. The selection of the dashboard offers "Letzte Buchungen",
+         "Einnahmen und Ausgaben im Jahr", "Fehlgeschlagene Mails",
+         "Wartende Mails" and "Offene Einladungen", each only to an
+         account with the right for what it shows.
+      2. None of them shows before an account adds it, and each shows
+         real figures and leads to its list or page.
+      Documentation that changes: the user guide on the dashboard.
 
 ## Later
 

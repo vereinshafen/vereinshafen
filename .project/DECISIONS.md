@@ -29,6 +29,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 Five further widgets before the first release
+
+- Type: change
+- Phase: feedback
+- What: Phase 30 adds the widgets latest bookings, income and expenses of the year, failed mails, waiting mails and open invitations, all outside the default sets (FIN-19, FIN-20, MAIL-09, MAIL-10, IAM-15).
+- Why: The user asked for proposals of widgets for the current modules and chose these five; diverging balances, last import and latest member changes were not chosen.
+- Cost of change: low
+
+## 2026-12-22 Form and detail pages link back
+
+- Type: change
+- Phase: feedback
+- What: Every form and detail page shows a link back to the page it belongs to above the title, and "Abbrechen" stays (UI-10, phase 28).
+- Why: The user missed a back button on "Buchung bearbeiten" and chose the link on all pages over a more visible "Abbrechen".
+- Cost of change: low
+
 ## 2026-12-22 The administrator has no user name
 
 - Type: change

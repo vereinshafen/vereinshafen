@@ -53,6 +53,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - IAM-09 In the browser a member is given a role, invited, sets the password from the mail and logs in (goal 1) [e2e]
 - IAM-10 A logged-in member changes the own password (goal 1) [unit]
 - IAM-14 Deleting a member deletes the account and the role grants of that member (goal 1) [unit]
+- IAM-15 A dashboard widget outside the default set lists the members who were sent an invitation that is still valid and have set no password yet, each leading to the member, to whoever may send invitations (goal 1) [unit]
 
 ### Mail (`MAIL`)
 
@@ -64,6 +65,8 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MAIL-06 The certificate of the mail server is checked by default; a switch in the mail settings turns the check off (goal 1) [unit]
 - MAIL-07 The mail settings limit how many mails are sent per period; mails beyond the limit wait and are sent later (goal 1) [unit]
 - MAIL-08 A mail the mail server refuses counts as failed at once and is not tried again by itself (goal 1) [unit]
+- MAIL-09 A dashboard widget outside the default set shows the number of failed mails and leads to their list, to whoever may see the mail list (goal 1) [unit]
+- MAIL-10 A dashboard widget outside the default set shows how many mails wait to be sent, to whoever may see the mail list (goal 1) [unit]
 
 ### Modules and extensions (`MOD`)
 
@@ -103,6 +106,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - UI-07 The pages of a module beside its main page are reached through a submenu under the entry of the module in the menu on the left, which is open and marks the current page while one of them is shown; the page header holds only actions on what the page shows, no links to other pages of the module (goal 1) [unit]
 - UI-08 Every date field offers a calendar to pick the day from and still takes a date typed as TT.MM.JJJJ (goal 1) [e2e]
 - UI-09 The dashboard is made of widgets: a module brings any number of them and says which belong to its default set; an account that arranged nothing sees the default sets of all modules, and every account arranges its own dashboard by adding a widget from all those its rights allow, removing one and changing the order; the arrangement is remembered for that account, and the default widgets of a module installed later appear at the end (goal 1) [unit]
+- UI-10 Every form page and every detail page shows above its title a link back to the page it belongs to, named after that page; "Abbrechen" at the bottom of a form stays (goal 1) [unit]
 
 ### Members (`MEM`)
 
@@ -162,6 +166,8 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - FIN-16 The dashboard shows the balances of all accounts with kind and area and the sum of all accounts; each account leads to its bookings (goal 1) [unit]
 - FIN-17 The dashboard shows one card with the number of bookings without a category and one with the number of bookings without a receipt, each leading to its list (goal 1) [unit]
 - FIN-18 A category can be set to need no receipts and a single booking can be marked as needing no receipt; such bookings do not count as without a receipt in the lists, on the dashboard card and on the closing page (goal 1) [unit]
+- FIN-19 A dashboard widget outside the default set shows the five newest bookings with date, name and amount, each leading to its booking, to whoever may view bookings (goal 1) [unit]
+- FIN-20 A dashboard widget outside the default set shows the income, the expenses and the surplus of the current year and leads to the statement, to whoever may view the statement (goal 1) [unit]
 
 ### Import of account exports (`IMP`)
 
@@ -429,6 +435,12 @@ until a milestone takes it in.
 | UI-07 | 28 |  |
 | UI-08 | 28 |  |
 | UI-09 | 29 |  |
+| UI-10 | 28 |  |
+| FIN-19 | 30 |  |
+| FIN-20 | 30 |  |
+| MAIL-09 | 30 |  |
+| MAIL-10 | 30 |  |
+| IAM-15 | 30 |  |
 | UI-06 | 22 | x |
 | UI-02 | 11 | x |
 | UI-04 | 11 | x |
