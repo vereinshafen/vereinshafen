@@ -130,8 +130,22 @@ final class DataList
     public function rememberReturnPath(): void
     {
         if ($this->returnPath === '') {
-            $this->returnPath = $this->requestStack->getMainRequest()?->getRequestUri() ?? '';
+            $this->returnPath = $this->requestStack->getMainRequest()?->getPathInfo() ?? '';
         }
+    }
+
+    /** The page the bulk POST returns to: the path of the mount with the current search, order, filters and page. */
+    public function getReturnUrl(): string
+    {
+        $result = $this->getResult();
+        $query = array_filter([
+            'q' => trim($this->search),
+            'sort' => $this->sort,
+            'filters' => $this->getActiveFilters(),
+            'page' => $result->page > 1 ? $result->page : '',
+        ], static fn(mixed $value): bool => $value !== '' && $value !== []);
+
+        return $this->returnPath . ($query === [] ? '' : '?' . http_build_query($query));
     }
 
     /** A new search, order or filter starts on the first page and clears the selection; a new page clears it. */

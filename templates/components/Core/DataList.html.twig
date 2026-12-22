@@ -57,7 +57,7 @@
                 </div>
             </div>
         </div>
-        {% if bulk and bulkForm is defined %}
+        {% if bulk and bulkForm is defined and this.selectedCount > 0 %}
             {{ form_start(bulkForm, {action: path('core_list_bulk', {name: this.list}), attr: {id: bulkId, 'data-bulk-bar': '', class: 'card-body border-bottom'}}) }}
                 <div class="row g-2 align-items-center">
                     <div class="col-auto">
@@ -81,7 +81,7 @@
                     {% endfor %}
                 {% endif %}
                 <input type="hidden" name="sort" value="{{ result.sort }}">
-                <input type="hidden" name="return" value="{{ this.returnPath }}">
+                <input type="hidden" name="return" value="{{ this.returnUrl }}">
             {{ form_end(bulkForm) }}
         {% endif %}
         {% if result.rows is empty %}
