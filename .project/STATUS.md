@@ -35,6 +35,9 @@ STATUS: IN_PROGRESS
 - Since phase 25 the test cache `var/cache/test*` has to be deleted once (an old container fails the module page with 500); the module page has an upload card and "Deinstallieren", no migration and no new setting.
 - Since phase 11 the homepage links to guides and download are committed in `../vereinshafen.github.io` but not pushed: push them only after `gh release view v0.1.0` lists the archive. After the first tag an organisation owner may have to set the container package `vereinshafen` to public once in GitHub's settings (release.yml fails its anonymous pull check until then).
 - Since phase 19 a new core migration adds the lock table `core__lock` and runs on an existing installation; `vereinshafen:update` now also writes `<data dir>/installed.json`. The end-to-end run starts a third installation (`compose.hosting.yaml`, Apache with MariaDB 11.8 from the release archive).
+- Agreed with the user on 2026-12-22: the manual checks UI-04 and HOST-11 wait until phases 27 to 29 are built, so nothing is checked twice; the rest of REL-08 (README of the core on GitHub, the documentation at /docs/, the uploaded profile picture and link preview) exists only after the first release. Only the five widgets of phase 30 are agreed; the user may wish further ones after phase 29.
+- The local installation of the user is stopped (`docker compose stop`) so the end-to-end run can use port 8080; its volumes hold the user's real imports for IMP-08 and EUR-08: never run `down -v` on it.
+- Left from phase 11: the folders `../vereinshafen-worktrees/11-01` and `11-03` hold root-owned files and need elevated rights to delete; the user decides.
 
 ## Open manual checks
 
