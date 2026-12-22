@@ -1,5 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'import.preview_title'|trans({}, 'finance') }}{% endblock %}
+{% block back %}<twig:Core:BackLink href="{{ path('finance_import') }}" label="{{ 'import.title'|trans({}, 'finance') }}" />{% endblock %}
 {% block content %}
 <div class="card mb-3"><div class="card-body">
     <div class="fw-medium text-break">{{ preview.fileName }}</div>
