@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Clock\Clock;
 
 /** The login account of a member; it has no password until the member sets one. */
 #[ORM\Entity]
@@ -47,7 +48,7 @@ final class Account
     public function setPasswordHash(string $hash): void
     {
         $this->passwordHash = $hash;
-        $this->passwordSetAt = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $this->passwordSetAt = DateTimeImmutable::createFromInterface(Clock::get()->now())->setTimezone(new DateTimeZone('UTC'));
     }
 
     public function getCreatedAt(): DateTimeImmutable
