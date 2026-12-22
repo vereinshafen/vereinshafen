@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 The login heading names the club without placeholder marks
+
+- Type: assumption
+- Phase: phase F4
+- What: The login heading reads "<club name> anmelden" and, without a club name, "Anmelden"; only the login page passed the placeholder wrongly.
+- Why: Feedback on UI-01 showed "%Testverein% anmelden"; every other template passes its placeholders correctly.
+- Cost of change: low
+
 ## 2026-12-22 Five further widgets before the first release
 
 - Type: change
