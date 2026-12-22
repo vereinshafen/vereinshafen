@@ -342,7 +342,6 @@ statement.no_transfers: In diesem Zeitraum gibt es keine Umbuchungen.
 statement.bookings_empty: Keine Buchungen.
 statement.party: Gegenpartei / Zweck
 statement.counted: Gezählter Betrag
-statement.action: Auswertung
 statement.pdf_title: Einnahmen-Überschuss-Rechnung
 statement.pdf_period: 'Zeitraum: %from% bis %to%'
 statement.pdf_created: 'Erstellt am %date%'
