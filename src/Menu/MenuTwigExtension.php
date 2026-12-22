@@ -40,17 +40,26 @@ final class MenuTwigExtension extends AbstractExtension
             }
         }
 
+        $exact = false;
+        foreach ($bySection as $entries) {
+            foreach ($entries as [$item, $children]) {
+                foreach ([$item, ...$children] as $candidate) {
+                    $exact = $exact || self::matchesExactly($candidate, $current);
+                }
+            }
+        }
+
         $sections = [];
         foreach ($bySection as $section => $entries) {
             if ($entries === []) {
                 continue;
             }
             usort($entries, static fn(array $a, array $b): int => $a[0]->order <=> $b[0]->order);
-            $sections[] = ['section' => (string) $section, 'items' => array_map(function (array $entry) use ($current): array {
+            $sections[] = ['section' => (string) $section, 'items' => array_map(function (array $entry) use ($current, $exact): array {
                 [$item, $children] = $entry;
-                $marked = array_map(fn(MenuItem $child): array => ['item' => $child, 'active' => self::matches($child, $current)], $children);
+                $marked = array_map(fn(MenuItem $child): array => ['item' => $child, 'active' => self::matches($child, $current, $exact)], $children);
                 $childActive = in_array(true, array_column($marked, 'active'), true);
-                $own = self::matches($item, $current);
+                $own = self::matches($item, $current, $exact);
 
                 return [
                     'item' => $item,
@@ -70,9 +79,15 @@ final class MenuTwigExtension extends AbstractExtension
         return $item->right === null || $this->authorization->isGranted($item->right);
     }
 
-    private static function matches(MenuItem $item, string $current): bool
+    /** An exact match anywhere in the menu wins over every route-family match. */
+    private static function matches(MenuItem $item, string $current, bool $exact): bool
     {
-        return self::isActive($item->route, $current) || in_array($current, $item->activeRoutes, true);
+        return $exact ? self::matchesExactly($item, $current) : self::isActive($item->route, $current) || in_array($current, $item->activeRoutes, true);
+    }
+
+    private static function matchesExactly(MenuItem $item, string $current): bool
+    {
+        return $item->route === $current || in_array($current, $item->activeRoutes, true);
     }
 
     /** The route itself, or any route of its family: "x_index" is active on "x_form" as well. */

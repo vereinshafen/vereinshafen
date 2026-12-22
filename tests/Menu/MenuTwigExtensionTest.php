@@ -49,6 +49,7 @@ final class MenuTwigExtensionTest extends TestCase
         yield 'child\'s form page' => ['finance_category_new', false, true, 'finance_category_index', false];
         yield 'activeRoutes page' => ['finance_statement_bookings', false, true, 'finance_statement', false];
         yield 'a page of another entry' => ['members_index', false, false, null, true];
+        yield 'an exact page beats the family of another entry' => ['members_me', false, false, null, false];
     }
 
     #[Test]
@@ -71,6 +72,10 @@ final class MenuTwigExtensionTest extends TestCase
         self::assertNotNull($other);
         self::assertSame($otherMarked, $other['active'], 'The other entry is marked wrongly.');
         self::assertFalse($other['open'], 'An entry without children is open.');
+
+        $me = self::entry($menu, 'members_me');
+        self::assertNotNull($me);
+        self::assertSame($route === 'members_me', $me['active'], 'The entry of the page itself is marked wrongly.');
     }
 
     /**
@@ -91,6 +96,7 @@ final class MenuTwigExtensionTest extends TestCase
                     new MenuItem('statement.title', 'finance', 'finance_statement', 'inbox', right: MenuTwigExtensionTest::STATEMENT, activeRoutes: ['finance_statement_bookings']),
                 ]);
                 yield new MenuItem('menu', 'members', 'members_index', 'users', order: 50, right: MenuTwigExtensionTest::MEMBERS);
+                yield new MenuItem('menu', 'members', 'members_me', 'user', order: 60);
             }
         };
         $authorization = self::createStub(AuthorizationCheckerInterface::class);
