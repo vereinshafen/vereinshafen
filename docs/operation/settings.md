@@ -20,7 +20,7 @@ falsche Variable nennt.
 Nach 5 fehlgeschlagenen Anmeldungen innerhalb von 15 Minuten lehnt die
 Anmeldeseite weitere Versuche ab, auch mit dem richtigen Passwort, und sagt,
 wie viele Minuten zu warten sind. Die Grenze gilt je Client-Adresse und
-Benutzername; hinter einem Reverse-Proxy musst du `TRUSTED_PROXIES` setzen,
+angegebener E-Mail-Adresse; hinter einem Reverse-Proxy musst du `TRUSTED_PROXIES` setzen,
 sonst teilen sich alle Benutzer die Adresse des Proxys. Ein Neuerstellen des
 Containers setzt die Zähler zurück.
 

@@ -5,13 +5,14 @@ Für Vorstand und Kassenwart.
 ## Einrichtung
 
 Beim ersten Aufruf zeigt Vereinshafen die Einrichtung. Hast du eine Sicherung des Vereins, kannst du sie dort wiederherstellen (siehe das Betriebshandbuch). Trage den Namen des
-Vereins sowie Benutzername, E-Mail-Adresse und Passwort (mindestens 12
-Zeichen) der Administration ein und klicke auf „Einrichten“. Danach ist die
-Einrichtung geschlossen.
+Vereins sowie E-Mail-Adresse und Passwort (mindestens 12 Zeichen) der
+Administration ein und klicke auf „Einrichten“. Danach ist die Einrichtung
+geschlossen. Es gibt dann schon den Bereich „Verein“ und das Bankkonto
+„Bankkonto“ (Stand 0,00 €); du kannst beide umbenennen oder ändern.
 
 ## Anmelden
 
-Auf der Anmeldeseite gibst du Benutzername oder E-Mail-Adresse und das
+Auf der Anmeldeseite gibst du deine E-Mail-Adresse und das
 Passwort ein. Du landest auf der Übersicht mit dem Namen deines Vereins.
 Mitglieder melden sich mit der E-Mail-Adresse an, die in ihrem Datensatz
 steht (siehe [Anmeldung der Mitglieder](#anmeldung-der-mitglieder)).

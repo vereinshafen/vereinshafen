@@ -414,7 +414,8 @@ Seite des Kerns und der Kernmodule läuft waagerecht über) hat 150 Sekunden,
 weil er auf den Hintergrundlauf wartet, der die Einladung verschickt.
 
 Das Skript fügt `E2E_ADMIN_USER` und `E2E_ADMIN_PASSWORD` zu
-`.env.test.local` hinzu, wenn sie fehlen, und entfernt danach die
+`.env.test.local` hinzu, wenn sie fehlen (`E2E_ADMIN_USER` ist die E-Mail-Adresse
+der Administration; ein Wert ohne „@“ wird durch `e2e-admin@example.org` ersetzt), und entfernt danach die
 Test-Volumes.
 
 Vor den Tests kopiert das Skript das Testmodul `testnotes` (der Ordner
@@ -562,7 +563,7 @@ der Administration hat die höchste (`#[AsTaggedItem(priority: 100)]`), sodass
 ihre Adresse nie zu einem Mitglied führt. Das Mitgliederkonto des Moduls
 `login` (`MemberAccountProvider`) ist das Beispiel. `Security\PrincipalNames::of($key)`
 liefert den Anzeigenamen zu einem Schlüssel. `Security\AdministratorContact::address()`
-liefert die Adresse der Administration (`MailAddress` mit Benutzername) für
+liefert die Adresse der Administration (`MailAddress` ohne Namen) für
 Hinweise an sie, etwa mit `MailService::sendTemplate`; ohne eingerichtete
 Administration wirft sie `NoAdministratorException`.
 

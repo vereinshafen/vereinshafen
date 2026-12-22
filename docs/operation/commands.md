@@ -137,7 +137,7 @@ docker compose exec app php bin/console vereinshafen:admin:reset-password
 Das Passwort muss mindestens 12 Zeichen haben. Der Befehl bricht ab, wenn
 die beiden Eingaben nicht übereinstimmen oder wenn die Einrichtung die
 Administration noch nicht angelegt hat. Danach meldet nur noch das neue
-Passwort an.
+Passwort an; die Anmeldung erfolgt mit der E-Mail-Adresse der Administration.
 
 ## vereinshafen:backup:create
 
