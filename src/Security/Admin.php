@@ -16,8 +16,6 @@ final class Admin implements UserInterface, PasswordAuthenticatedUserInterface, 
     private int $id = 1;
 
     public function __construct(
-        #[ORM\Column(length: 100)]
-        private string $username,
         #[ORM\Column(length: 255)]
         private string $email,
         #[ORM\Column(name: 'password_hash', length: 255)]
@@ -29,11 +27,6 @@ final class Admin implements UserInterface, PasswordAuthenticatedUserInterface, 
     public function getUserIdentifier(): string
     {
         return 'admin';
-    }
-
-    public function getUsername(): string
-    {
-        return $this->username;
     }
 
     public function getEmail(): string
@@ -58,7 +51,7 @@ final class Admin implements UserInterface, PasswordAuthenticatedUserInterface, 
 
     public function displayName(): string
     {
-        return $this->username;
+        return $this->email;
     }
 
     public function isAdministrator(): bool

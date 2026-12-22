@@ -130,7 +130,7 @@ final class YearClosingTest extends FinanceTestCase
         );
 
         // Another kernel has a connection of its own; its transaction stays open, so the closing is not finished.
-        $admin = self::stored(Admin::class, ['username' => AdminFixture::USERNAME]);
+        $admin = self::stored(Admin::class, ['email' => AdminFixture::EMAIL]);
         $kernel = self::createKernel();
         $kernel->boot();
         $container = $kernel->getContainer()->get('test.service_container');

@@ -104,7 +104,7 @@ final class AccessControlTest extends KernelTestCase
             $role = AccessFixture::role($container, 'Rolle ' . $index, $rightKeys);
             AccessFixture::grant($container, $role, $member->key(), $grantArea === null ? null : $areas[$grantArea]);
         }
-        $principal = $administrator ? new Admin(AdminFixture::USERNAME, AdminFixture::EMAIL, '') : $member;
+        $principal = $administrator ? new Admin(AdminFixture::EMAIL, '') : $member;
 
         self::assertSame(
             $allowed,

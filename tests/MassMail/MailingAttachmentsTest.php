@@ -177,7 +177,7 @@ final class MailingAttachmentsTest extends MassMailTestCase
 
     private function openAs(TestPrincipal $principal, string $path): Crawler
     {
-        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
         $principal->during($this->client, fn() => $this->client->request('GET', $path));
 
         return $this->client->getCrawler();

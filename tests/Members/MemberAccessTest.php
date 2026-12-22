@@ -54,7 +54,7 @@ final class MemberAccessTest extends MembersTestCase
     /** Opens the page with this account, a deletion with the valid form of the administrator. */
     private function openAs(TestPrincipal $principal, string $path): void
     {
-        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
         $deletion = null;
         if (str_ends_with($path, '/delete')) {
             $deletion = $this->client->request('GET', substr($path, 0, -strlen('delete')) . 'edit')

@@ -29,9 +29,9 @@ final class AdminPasswordResetTest extends LoginTestCase
         $link = self::mailedLink(AdminFixture::EMAIL, self::LINK_PREFIX);
         $this->setPasswordWith($link, self::NEW_PASSWORD);
 
-        $this->logIn(AdminFixture::USERNAME, self::NEW_PASSWORD);
+        $this->logIn(AdminFixture::EMAIL, self::NEW_PASSWORD);
         self::assertTrue(LoginForm::isLoggedIn($this->client), 'The new password does not log the administrator in.');
-        $this->logIn(AdminFixture::USERNAME, AdminFixture::PASSWORD);
+        $this->logIn(AdminFixture::EMAIL, AdminFixture::PASSWORD);
         self::assertFalse(LoginForm::isLoggedIn($this->client), 'The old password still logs the administrator in.');
 
         $this->client->restart();

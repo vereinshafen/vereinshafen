@@ -126,7 +126,7 @@ final class MemberListTest extends MembersTestCase
             self::storeMember(self::input('Ole', sprintf('Ewald%02d', $number), $active));
         }
         $list = $this->createLiveComponent('Core:DataList', ['list' => 'members.members', 'page' => 2], $this->client)
-            ->actingAs(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+            ->actingAs(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
         self::assertStringNotContainsString('Ankerberg', $list->render()->crawler()->text());
         $names = ['Ankerberg', 'Brandt'];
         for ($number = 1; count($names) < ListDefinition::PAGE_SIZE; ++$number) {

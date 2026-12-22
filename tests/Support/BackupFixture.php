@@ -95,7 +95,7 @@ abstract class BackupFixture extends FinanceTestCase
         $in->setPartner($out);
         self::service(EntityManagerInterface::class)->flush();
 
-        self::store(new Mailing('Sommerfest', 'Moin!', new RecipientSelection(true), AdminFixture::USERNAME));
+        self::store(new Mailing('Sommerfest', 'Moin!', new RecipientSelection(true), AdminFixture::EMAIL));
         self::service(MailService::class)->send(new MailAddress(self::MEMBER_EMAIL, 'Erika Musterfrau'), 'Beitrag', 'Moin Erika!');
 
         $receiptPath = sprintf('files/%s/%s', $receipt->getFile()->getOwner(), $receipt->getFile()->getStoredName());

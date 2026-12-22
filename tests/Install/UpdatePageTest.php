@@ -46,7 +46,6 @@ final class UpdatePageTest extends LoginTestCase
         yield 'wrong password' => ['wrong password'];
         yield "member's account" => ["member's account"];
         yield 'throttled' => ['throttled'];
-        yield 'by user name' => ['by user name'];
         yield 'by e-mail address' => ['by e-mail address'];
         yield 'forged cookie' => ['forged cookie'];
         yield 'expired cookie' => ['expired cookie'];
@@ -71,7 +70,7 @@ final class UpdatePageTest extends LoginTestCase
         }
 
         if ($case === 'wrong password') {
-            foreach ([AdminFixture::USERNAME, AdminFixture::EMAIL] as $login) {
+            foreach ([AdminFixture::EMAIL] as $login) {
                 $response = $this->logInOn($page, $login, 'ein-falsches-Passwort');
                 self::assertNull(self::cookie($response), sprintf('A wrong password for "%s" sets the cookie of the update.', $login));
                 $this->assertNothingRan($before);
@@ -90,19 +89,19 @@ final class UpdatePageTest extends LoginTestCase
 
         if ($case === 'throttled') {
             for ($i = 0; $i < self::FAILED_ATTEMPTS; ++$i) {
-                self::assertNull(self::cookie($this->logInOn($page, AdminFixture::USERNAME, 'ein-falsches-Passwort')));
+                self::assertNull(self::cookie($this->logInOn($page, AdminFixture::EMAIL, 'ein-falsches-Passwort')));
             }
-            $response = $this->logInOn($page, AdminFixture::USERNAME, AdminFixture::PASSWORD);
+            $response = $this->logInOn($page, AdminFixture::EMAIL, AdminFixture::PASSWORD);
             self::assertNull(self::cookie($response), 'The sixth attempt within the interval is not refused.');
             $this->assertNothingRan($before);
 
             $later = $this->page($now + self::THROTTLE_SECONDS + 1);
-            self::assertNotNull(self::cookie($this->logInOn($later, AdminFixture::USERNAME, AdminFixture::PASSWORD)), 'The login is still refused after the interval.');
+            self::assertNotNull(self::cookie($this->logInOn($later, AdminFixture::EMAIL, AdminFixture::PASSWORD)), 'The login is still refused after the interval.');
 
             return;
         }
 
-        $login = $case === 'by e-mail address' ? AdminFixture::EMAIL : AdminFixture::USERNAME;
+        $login = AdminFixture::EMAIL;
         $cookie = self::cookie($this->logInOn($page, $login, AdminFixture::PASSWORD));
         self::assertNotNull($cookie, sprintf('The administrator\'s login by "%s" sets no cookie.', $login));
         $started = $this->runState();

@@ -119,7 +119,7 @@ final class LatestMailingsTest extends MassMailTestCase
         AccessFixture::grant($container, AccessFixture::role($container, 'Leser', ['members.read']), $reader->key(), null);
 
         foreach ([[$writer, 1], [$reader, 0]] as [$account, $boxes]) {
-            $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+            $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
             $account->during($this->client, fn() => $this->client->request('GET', '/'));
             self::assertResponseStatusCodeSame(200);
             self::assertCount($boxes, $this->client->getCrawler()->filter('#dashboard-mailings'), $account->key());

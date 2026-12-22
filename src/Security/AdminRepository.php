@@ -15,13 +15,13 @@ final class AdminRepository extends ServiceEntityRepository implements UserLoade
         parent::__construct($registry, Admin::class);
     }
 
-    /** Finds the administrator by user name or e-mail address, trimmed and case-insensitive. */
+    /** Finds the administrator by e-mail address, trimmed and case-insensitive. */
     public function loadUserByIdentifier(string $identifier): ?UserInterface
     {
         $login = mb_strtolower(trim($identifier));
 
         return $this->createQueryBuilder('a')
-            ->where('LOWER(a.username) = :login OR LOWER(a.email) = :login')
+            ->where('LOWER(a.email) = :login')
             ->setParameter('login', $login)
             ->setMaxResults(1)
             ->getQuery()

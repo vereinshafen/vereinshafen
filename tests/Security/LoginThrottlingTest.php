@@ -42,18 +42,18 @@ final class LoginThrottlingTest extends WebTestCase
         }
 
         for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; ++$attempt) {
-            LoginForm::submit($client, AdminFixture::USERNAME, 'ein-falsches-Passwort-' . $attempt);
+            LoginForm::submit($client, AdminFixture::EMAIL, 'ein-falsches-Passwort-' . $attempt);
             self::assertFalse(LoginForm::isLoggedIn($client), 'A wrong password logged in.');
         }
 
-        $page = LoginForm::submit($client, AdminFixture::USERNAME, AdminFixture::PASSWORD);
+        $page = LoginForm::submit($client, AdminFixture::EMAIL, AdminFixture::PASSWORD);
         $alert = $page->filter('.alert-danger');
         self::assertGreaterThan(0, $alert->count(), 'The throttled login shows no error.');
         self::assertStringContainsString('Zu viele fehlgeschlagene Anmeldeversuche', $alert->text());
         self::assertFalse(LoginForm::isLoggedIn($client), 'The right password logged in although the login is throttled.');
 
         ClockMock::sleep(self::INTERVAL_SECONDS + 1);
-        LoginForm::submit($client, AdminFixture::USERNAME, AdminFixture::PASSWORD);
+        LoginForm::submit($client, AdminFixture::EMAIL, AdminFixture::PASSWORD);
         self::assertTrue(LoginForm::isLoggedIn($client), 'The right password still does not log in after the throttling interval.');
     }
 }

@@ -17,6 +17,6 @@ final readonly class AdministratorContact
     {
         $admin = $this->entityManager->find(Admin::class, 1) ?? throw new NoAdministratorException();
 
-        return new MailAddress($admin->getEmail(), $admin->getUsername());
+        return new MailAddress($admin->getEmail());
     }
 }
