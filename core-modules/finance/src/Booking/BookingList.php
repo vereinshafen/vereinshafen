@@ -7,12 +7,18 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Area\AreaRepository;
+use Vereinshafen\Core\Listing\BulkAction;
+use Vereinshafen\Core\Listing\BulkResult;
 use Vereinshafen\Core\Listing\Column;
 use Vereinshafen\Core\Listing\ListDefinition;
 use Vereinshafen\Core\Listing\ListFilter;
 use Vereinshafen\Core\Listing\ListProviderInterface;
+use Vereinshafen\Core\Listing\ListSelection;
 use Vereinshafen\Finance\Account\AccountRepository;
+use Vereinshafen\Finance\Category\Category;
+use Vereinshafen\Finance\Category\CategoryRepository;
 use Vereinshafen\Finance\FinanceAccess;
 use Vereinshafen\Finance\FinanceModule;
 use Vereinshafen\Finance\Receipt\Receipt;
@@ -30,6 +36,8 @@ final class BookingList implements ListProviderInterface
         private readonly FinanceAccess $access,
         private readonly AccountRepository $accounts,
         private readonly AreaRepository $areas,
+        private readonly CategoryRepository $categories,
+        private readonly BookingService $service,
     ) {
     }
 
@@ -61,7 +69,28 @@ final class BookingList implements ListProviderInterface
             filters: [$this->accountFilter(), $this->areaFilter(), $this->yearFilter(), $this->hintFilter()],
             searchFields: ['b.purpose'],
             loadRows: $this->loadParts(...),
+            bulk: new BulkAction(
+                labelKey: 'booking.bulk.apply',
+                right: FinanceModule::BOOK,
+                formType: BookingBulkType::class,
+                handler: $this->changeMany(...),
+                changedKey: 'booking.bulk.changed',
+                leftOutKey: 'booking.bulk.left_out',
+                formOptions: ['categories' => $this->categories->active(), 'areas' => $this->access->bookableAreas()],
+            ),
         );
+    }
+
+    private function changeMany(ListSelection $selection, mixed $data): BulkResult
+    {
+        /** @var array{category: ?Category, area: ?Area} $data */
+        $result = $this->service->changeMany($selection->ids(), $data['category']?->getId(), $data['area']?->getId());
+        $leftOut = [];
+        foreach ($result->leftOut as $reason => $count) {
+            $leftOut[$this->translator->trans('booking.bulk.reason.' . $reason, [], 'finance')] = $count;
+        }
+
+        return new BulkResult($result->changed, $leftOut);
     }
 
     public function queryBuilder(): QueryBuilder

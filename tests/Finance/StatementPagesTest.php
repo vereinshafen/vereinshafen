@@ -156,7 +156,7 @@ final class StatementPagesTest extends FinanceTestCase
         foreach ($links->each(static fn(Crawler $link): string => (string) $link->attr('href')) as $href) {
             $page = $this->client->request('GET', $href);
             self::assertResponseStatusCodeSame(200);
-            self::assertGreaterThan(0, $page->filter('[data-list-row]')->count(), $href . ' lists no booking.');
+            self::assertGreaterThan(0, $page->filter('main tbody tr')->count(), $href . ' lists no booking.');
             self::assertCount(0, $page->filter('input[name="ids[]"], [data-list-select-target="head"], form[data-bulk-bar]'), $href . ' offers a selection.');
         }
     }

@@ -357,3 +357,11 @@ statement.pdf_created: 'Erstellt am %date%'
 statement.date: Datum
 statement.pdf: PDF
 statement.table: Tabelle
+booking.bulk.unchanged: unverändert
+booking.bulk.apply: Übernehmen
+booking.bulk.changed: '{1}1 Buchung geändert.|]1,Inf[%count% Buchungen geändert.'
+booking.bulk.left_out: '%count% nicht geändert: %reasons%'
+booking.bulk.reason.split: aufgeteilt
+booking.bulk.reason.not_regular: Umbuchung
+booking.bulk.reason.year_closed: abgeschlossenes Jahr
+booking.bulk.reason.not_bookable: kein Recht im Bereich

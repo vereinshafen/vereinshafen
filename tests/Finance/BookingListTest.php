@@ -100,9 +100,8 @@ final class BookingListTest extends FinanceTestCase
         $stamps = self::storeBooking($giro, -500, '2025-03-01', 'Porto');
         $split = self::storeBooking($giro, -4000, '2025-02-01', 'Sammelrechnung', parts: [[$club, null, -3000], [$club, null, -1000]]);
         $painted = self::storeBooking($giro, -900, '2025-01-15', 'Antifouling', parts: [[$club, $upkeep, -900]]);
-        $address = '/finance?' . http_build_query(['filters' => ['hint' => 'no_category']]);
 
-        $list = $this->createLiveComponent('Core:DataList', ['list' => 'finance.bookings', 'filters' => ['hint' => 'no_category'], 'returnPath' => $address], $this->client)
+        $list = $this->createLiveComponent('Core:DataList', ['list' => 'finance.bookings', 'filters' => ['hint' => 'no_category'], 'returnPath' => '/finance'], $this->client)
             ->actingAs(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
         $list->set('selected', array_map(static fn(Booking $booking): string => (string) $booking->getId(), [$posters, $stamps, $split]));
         $list->call('selectAllHits');
