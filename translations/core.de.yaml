@@ -42,6 +42,14 @@ dashboard:
     greeting: Moin %name%, das steht im %club% an.
     greeting_empty: Moin %name%.
     empty: Zurzeit steht nichts an.
+    all_removed: Du hast alle Widgets entfernt.
+    customize: Anpassen
+    done: Fertig
+    up: Nach vorne
+    down: Nach hinten
+    remove: Entfernen
+    add: Widget hinzufügen
+    add_submit: Hinzufügen
 login:
     title: Anmelden
     heading_club: '%club% anmelden'
