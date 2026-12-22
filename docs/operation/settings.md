@@ -40,7 +40,7 @@ Hinweis an die Administration, brauchen ebenfalls den Mail-Server.
 
 Server, Port, Verschlüsselung (keine, STARTTLS oder TLS), Benutzername,
 Passwort, Absenderadresse und Absendername trägt die Administration in der
-Oberfläche unter „System > Mail > Mail-Einstellungen“ ein; es gibt dafür keine
+Oberfläche unter „System > E-Mail > Einstellungen“ ein; es gibt dafür keine
 Umgebungsvariablen. Sie liegen in der Datenbank, das Passwort verschlüsselt
 mit einem Schlüssel aus `APP_SECRET`.
 
@@ -63,7 +63,7 @@ unter „Mail-Einstellungen“ neu ein und sende die Mails erneut.
   warten, gehen erst hinaus, wenn der Zeitraum zum Zeitpunkt der Änderung
   vorbei ist.
 - **Gesendete Mails aufbewahren (Tage)**: Ältere Mails löscht der tägliche Lauf
-  aus der Liste unter „System > Mail“, ebenso fehlgeschlagene und unklare.
+  aus der Liste unter „System > E-Mail“, ebenso fehlgeschlagene und unklare.
   Wartende Mails bleiben. Ohne gespeicherte Einstellung gilt 90; ein leeres
   Feld oder 0 löscht nichts.
 - **Serienmails aufbewahren (Tage)** steht in den Einstellungen unter
@@ -103,7 +103,7 @@ Sicherung.
 ## Steuerliche Bereiche
 
 Das Modul Finanzen hat einen Schalter, keine Umgebungsvariable: „Steuerliche
-Bereiche verwenden“. Er steht in der Anwendung unter „Finanzen“ > „Kategorien“ >
+Bereiche verwenden“. Er steht in der Anwendung unter „Finanzen“ >
 „Steuerliche Bereiche“ und braucht das Recht „Konten und Kategorien
 einrichten“. Er ist anfangs aus. Einschalten geht erst, wenn jede Kategorie,
 auch jede archivierte, einen der vier Bereiche (ideeller Bereich,

@@ -61,7 +61,7 @@ Browser.
 
 - **Anderes `APP_SECRET`.** Das Passwort des Mail-Servers ist mit `APP_SECRET`
   verschlüsselt. Hat die neue Installation ein anderes `APP_SECRET`, ist es
-  unlesbar: Trage es unter „System > Mail“ neu ein. Aus demselben Grund
+  unlesbar: Trage es unter „System > E-Mail > Einstellungen“ neu ein. Aus demselben Grund
   ändert sich die Webadresse der
   [Hintergrundarbeit](./#hintergrundarbeit-uber-eine-webadresse); rufe sie
   unter „System > Hintergrundarbeit“ neu ab und trage die neue Adresse beim
