@@ -24,6 +24,8 @@ use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Environment\TimeLimit;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Module\ModuleProcess;
+use Vereinshafen\Core\Module\ModuleRunDue;
+use Vereinshafen\Core\Module\ModuleRunReplay;
 use Vereinshafen\Core\Schema\MigrationRunner;
 use Vereinshafen\Core\Security\AdminRepository;
 use Vereinshafen\Core\Step\StepsInterface;
@@ -34,7 +36,7 @@ use Vereinshafen\Core\Version;
  * archive, "database", "assets".
  *
  * "check" refuses before anything is changed; "files" writes the data directory and spools the tables into run/restore-db;
- * "database" empties the tables and loads them in the order of their foreign keys; "assets" compiles the assets of the restored modules in a process of its own (where proc_open exists).
+ * "database" empties the tables and loads them in the order of their foreign keys; "assets" compiles the assets of the restored modules in a process of its own (where proc_open exists), else as a run request of the browser, which the page names while it is due ($ended: the browser reports that it has ended).
  */
 #[Autoconfigure(public: true)]
 final class BackupReader implements StepsInterface
@@ -44,6 +46,7 @@ final class BackupReader implements StepsInterface
     private const int CHECK_BYTES = 64 * 1024 * 1024;
 
     private string $archive = '';
+    private bool $ended = false;
 
     /** @var array<string, mixed>|null */
     private ?array $manifest = null;
@@ -58,13 +61,15 @@ final class BackupReader implements StepsInterface
         private readonly MigrationRunner $migrations,
         private readonly AdminRepository $admins,
         private readonly ModuleProcess $process,
+        private readonly ModuleRunReplay $replay,
     ) {
     }
 
-    public function forArchive(string $path): self
+    public function forArchive(string $path, bool $ended = false): self
     {
         $copy = clone $this;
         $copy->archive = $path;
+        $copy->ended = $ended;
         $copy->manifest = null;
         $copy->names = null;
 
@@ -102,10 +107,27 @@ final class BackupReader implements StepsInterface
             return null;
         }
         if ($step === 'assets') {
-            // In a process of its own, with the restored modules, which the running kernel does not know.
-            // Without proc_open nothing is compiled here; the next module change or update does it.
+            // With the restored modules, which the running kernel does not know: in a process of its own, or
+            // where none can be started as a run request of the browser; the step goes on until its result is known.
             if (function_exists('proc_open')) {
                 $this->process->compileAssets($this->kernel->moduleStateFile()->read());
+            } else {
+                $token = is_string($data['token'] ?? null) ? $data['token'] : null;
+                if ($token !== null) {
+                    if ($this->replay->tokens()->result($token, $this->ended) === null) {
+                        return $data;
+                    }
+                // A failed run request is swallowed: the next module change or update compiles.
+                } else {
+                    $this->replay->begin([]);
+                    try {
+                        $this->process->compileAssets($this->kernel->moduleStateFile()->read());
+                    } catch (ModuleRunDue $due) {
+                        return ['token' => $due->token, 'results' => []];
+                    } finally {
+                        $this->replay->end();
+                    }
+                }
             }
             $this->forgetSeen();
 
