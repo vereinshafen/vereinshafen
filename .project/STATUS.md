@@ -9,8 +9,9 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: F4 The login page heading now shows the club name without per cent signs, for example "Testverein anmelden".
-- Next: B2 Backlog, then 26 to 30
+- Last done: B2 Switching a module off or a failed switch-on no longer lets a broken waiting module folder break every page, and after a restore on a web space without PHP processes the restored modules are styled right away.
+- Next: 26 README for clubs
+- Phase B2 closed without its end-to-end selection (MOD_05, HOST_14): port 8080 was held by the running local installation; they run with all end-to-end tests at the end of milestone 1, which needs the local installation stopped first.
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
