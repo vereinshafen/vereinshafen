@@ -3,7 +3,7 @@
 {% block subtitle %}{{ (shown is empty ? 'dashboard.greeting_empty' : 'dashboard.greeting')|trans({'%name%': app.user.displayName, '%club%': club}, 'core') }}{% endblock %}
 {% block actions %}
 {% if editing %}<twig:Core:Button variant="primary" href="{{ path('core_dashboard') }}">{{ 'dashboard.done'|trans({}, 'core') }}</twig:Core:Button>
-{% elseif shown is not empty or offered is not empty %}<twig:Core:Button variant="secondary" href="{{ path('core_dashboard', {edit: 1}) }}">{{ 'dashboard.customize'|trans({}, 'core') }}</twig:Core:Button>{% endif %}
+{% else %}<twig:Core:Button variant="secondary" href="{{ path('core_dashboard', {edit: 1}) }}">{{ 'dashboard.customize'|trans({}, 'core') }}</twig:Core:Button>{% endif %}
 {% endblock %}
 {% block content %}
 {% if editing %}
