@@ -28,6 +28,16 @@ Unter dem Titel begrüßt dich die Übersicht („Moin …, das steht im … an.
 Darunter stehen oben Karten, darunter Kästen; nur die, für die du das Recht
 hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht nichts an.“
 
+Jedes Formular und jede Detailseite zeigt über dem Titel einen Link mit Pfeil
+und dem Namen der Seite, zu der sie gehört (etwa „← Mitglieder“). Seiten, die
+du über das Menü erreichst, haben keinen. Auf einem Formular führt der Link
+dorthin, wohin auch „Abbrechen“ führt.
+
+Jedes Datumsfeld öffnet einen Kalender (deutsch, Wochen ab Montag), wenn du
+hineinklickst oder mit der Tabtaste hineinspringst. Ein Klick auf einen Tag
+trägt ihn als TT.MM.JJJJ ein. Tippen geht weiter und bleibt, wie du es
+getippt hast. Esc oder das Verlassen des Feldes schließt den Kalender.
+
 - Die Karte **Mitglieder** nennt die Zahl der Mitglieder, die nicht
   ausgetreten sind, und wie viele davon keine E-Mail-Adresse haben.
   „Zur Mitgliederliste“ öffnet die Liste. Sie erscheint mit dem Recht
@@ -246,7 +256,7 @@ Status, Ränge und Felder brauchen das Recht „Mitglieder bearbeiten“.
 „Mitglied anlegen“ öffnet das Formular. Nur Vorname und Nachname sind
 Pflicht (dazu Felder, die als Pflichtfeld gelten, siehe unten); Spitzname, E-Mail-Adresse, Anschrift, Land (vorbelegt mit
 Deutschland), Status, Rang, Eintritt und Austritt sind frei. Daten tippst du
-als TT.MM.JJJJ; unmögliche Daten, zweistellige Jahre und Jahre vor 1900
+als TT.MM.JJJJ oder wählst sie im Kalender; unmögliche Daten, zweistellige Jahre und Jahre vor 1900
 nimmt das Feld nicht an. Zwei Mitglieder dürfen denselben Namen haben; nach dem Speichern weist
 Vereinshafen darauf hin. Dieselbe E-Mail-Adresse darf nur ein Mitglied haben
 (siehe „Gleicher Name oder gleiche Adresse“). Ein Klick auf den Namen in
@@ -602,7 +612,7 @@ und „Jahre abschließen“ für den ganzen Verein. Die Administration darf all
 Über „Konten“ unter „Finanzen“ im Menü (Recht „Konten und Kategorien
 einrichten“) legst du mit „Konto anlegen“ ein Konto an: Name (einmalig), Art
 (Bankkonto, PayPal-Konto oder Barkasse), Bereich, Anfangsstand und das Datum
-des Anfangsstands (TT.MM.JJJJ). Der Anfangsstand gilt zu Beginn dieses Tages.
+des Anfangsstands (TT.MM.JJJJ, auch per Kalender). Der Anfangsstand gilt zu Beginn dieses Tages.
 Eine Buchung des Kontos vor diesem Tag lehnt Vereinshafen ab, und das Datum
 lässt sich nicht hinter die älteste Buchung schieben. Konten lassen sich
 bearbeiten, aber nicht löschen.
@@ -628,7 +638,7 @@ einen. Ausschalten behält die Zuordnungen.
 ### Buchungen erfassen
 
 „Buchung anlegen“ (Recht „Buchungen erfassen“ für den Bereich des Kontos)
-fragt nach Konto, Art („Ausgabe“ oder „Einnahme“), Betrag über 0, Datum,
+fragt nach Konto, Art („Ausgabe“ oder „Einnahme“), Betrag über 0, Datum (TT.MM.JJJJ, auch per Kalender),
 Gegenseite, Verwendungszweck und Kategorie. Die Gegenseite darf leer sein, der
 Verwendungszweck nicht, die Kategorie ist freiwillig; jede Kategorie passt zu
 jeder Buchung, eine Erstattung kann also eine Ausgabenkategorie mindern.
@@ -793,7 +803,7 @@ kommst du von den Dateien deiner Bank zur Auswertung:
 
 **Zeitraum und Bereiche.** Oben wählst du ein Jahr (die Jahre, in denen es
 Buchungen gibt; vorgewählt ist das neueste) oder „Eigener Zeitraum“ mit „Von“
-und „Bis“ (Format TT.MM.JJJJ; ein Klick ins Feld öffnet einen Kalender, Tippen geht auch). Beide Tage zählen mit. Darunter wählst du die Bereiche; zur
+und „Bis“ (Format TT.MM.JJJJ, auch per Kalender). Beide Tage zählen mit. Darunter wählst du die Bereiche; zur
 Auswahl stehen die Bereiche, für die du „Finanzen ansehen“ hast, archivierte
 sind markiert. Ohne Bereich zeigt die Seite „Wähle mindestens einen Bereich.“
 und keine Zahlen; dasselbe gilt bei einem ungültigen Datum oder wenn das Ende
