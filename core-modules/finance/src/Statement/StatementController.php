@@ -176,7 +176,7 @@ final class StatementController extends AbstractController
 
         $query = $start !== null && $end !== null && $errors === [] ? new StatementQuery($start, $end, AreaSelection::only($chosen)) : null;
 
-        return ['query' => $query, 'errors' => array_map(fn(string $key): string => $this->translator->trans($key, [], 'finance'), $errors), 'year' => $year, 'from' => $from, 'to' => $to, 'chosen' => $chosen];
+        return ['query' => $query, 'errors' => array_map(fn(string $key): string => $this->translator->trans($key, [], 'finance'), $errors), 'year' => $year, 'from' => $start?->format('d.m.Y') ?? $from, 'to' => $end?->format('d.m.Y') ?? $to, 'chosen' => $chosen];
     }
 
     /** @return array<string, mixed> the parameters that name period and areas in a link */
