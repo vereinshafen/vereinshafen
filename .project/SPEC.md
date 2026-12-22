@@ -26,6 +26,8 @@ Reasoning and sources are in DECISIONS.md and in
   AssetMapper, no Node build. Tabler 1.8 (CSS and JavaScript, based on
   Bootstrap 5) and Tabler Icons 3 as SVG, both copied into the repository;
   Tabler's `dist/libs` is not shipped.
+- Date picker: air-datepicker 3.6 (MIT), declared in `importmap.php` and
+  downloaded at install like Turbo and Stimulus; no runtime requests (E126).
 - Background work: Symfony Messenger on the Doctrine transport and Symfony
   Lock, driven by the command `vereinshafen:cron`.
 - Mail: Symfony Mailer.

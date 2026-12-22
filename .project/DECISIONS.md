@@ -6,6 +6,229 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## <date> <short title>
+
+- Type: decision | assumption | change | approval
+- Phase: idea | spec | phase <id> | change | feedback | upgrade
+- What: <one sentence>
+- Why: <one sentence>
+- Cost of change: low | medium | high
+- Replaces: <date> <title of the earlier entry>   (only if it replaces one)
+```
+
+The cost is high when a later change needs a migration or breaks something
+others already use: data schema, file and save formats, public URLs and
+interfaces, authentication. Claude never takes such decisions alone. They are
+taken with the approval of the spec or by an answer from the user.
+
+An entry that revokes or changes an earlier one states in full what holds
+now, names the earlier entry under `Replaces:`, and the earlier entry is
+deleted, so this file holds only what is valid.
+
+Keep entries short and their titles telling: phases find the entries
+they need by their titles and do not read this file in full. Details belong
+in ARCHITECTURE.md or the plan.
+
+## 2026-12-22 The back link is a component Core:BackLink
+
+- Type: decision
+- Phase: phase 28
+- What: The back link is the component `Core:BackLink` (href, label), placed in the optional layout block `back` as Tabler's `page-pretitle`.
+- Why: One place renders every back link; no extra Twig variables.
+- Cost of change: low
+
+## 2026-12-22 Back-link labels reuse existing titles
+
+- Type: decision
+- Phase: phase 28
+- What: Each back-link label reuses the existing translation of the menu or list title it points to.
+- Why: Few new texts, and the link reads like the page it leads to.
+- Cost of change: low
+
+## 2026-12-22 UI-10 is tested per component
+
+- Type: decision
+- Phase: phase 28
+- What: UI-10 has one table-driven row per component (core, members, finance, mass mail), with one case per page.
+- Why: Each module's pages need that module's test base and fixtures.
+- Cost of change: low
+
+## 2026-12-22 UI-07 is tested on the menu extension and per module
+
+- Type: decision
+- Phase: phase 28
+- What: UI-07 has two unit rows on MenuTwigExtension and one shared page test with one case per module and per list page.
+- Why: The logic lives in the extension; the page test shows it is wired in.
+- Cost of change: low
+
+## 2026-12-22 UI-08 gets two unit rows besides its end-to-end row
+
+- Type: decision
+- Phase: phase 28
+- What: One row checks the attributes CalendarDateType adds, one that the statement accepts both date formats.
+- Why: Quick feedback on the logic without a browser.
+- Cost of change: low
+
+## 2026-12-22 The interface spec joins the second PostgreSQL project
+
+- Type: decision
+- Phase: phase 28
+- What: `e2e/tests/interface.spec.ts` is added to the `testMatch` list of the second `postgresql` project in `e2e/playwright.config.ts`.
+- Why: Otherwise the run does not pick it up.
+- Cost of change: low
+
+## 2026-12-22 The example module is pushed after the core merge
+
+- Type: decision
+- Phase: phase 28
+- What: The example module's change is committed in its repository and pushed to its `main` only after the core is merged into the milestone branch.
+- Why: Its CI checks out that branch and would fail on the new menu parameter before.
+- Cost of change: low
+
+## 2026-12-22 Clicking a module's menu entry opens its main page
+
+- Type: assumption
+- Phase: phase 28
+- What: The submenu below a module's entry lists only its further pages; the main page is not repeated in it, unlike the mockup.
+- Why: The entry itself already leads to the main page, so a second link to it adds nothing. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 A submenu is open only on its module's pages
+
+- Type: assumption
+- Phase: phase 28
+- What: The submenu is open while the module's main page or one of its pages is shown and closed elsewhere, without a click to fold it open.
+- Why: Simplest behaviour that shows where one is; no script needed. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 The Finanzen submenu lists six pages
+
+- Type: assumption
+- Phase: phase 28
+- What: Konten, Import, Auswertung, Jahresabschluss, Kategorien and Sphären, each shown by its own right; Sphären moves there from the categories header.
+- Why: These are all finance pages that were header links. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 The Mitglieder submenu lists Status, Ränge and Felder
+
+- Type: assumption
+- Phase: phase 28
+- What: They show to accounts that may change members.
+- Why: They were header links of the member list. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 The Serienmail submenu lists Einstellungen
+
+- Type: assumption
+- Phase: phase 28
+- What: It shows to accounts that may send mass mail.
+- Why: It was a header link of the mass mail page. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 The system entry E-Mail gets a submenu
+
+- Type: assumption
+- Phase: phase 28
+- What: It lists Vorlagen and Einstellungen, so the core follows the same rule as modules.
+- Why: They were header links of the mail page. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 Failed mails are reached through the warning
+
+- Type: assumption
+- Phase: phase 28
+- What: The page of failed mails stays reachable from the warning on the mail page and links back to E-Mail instead of the button Alle Mails.
+- Why: It is a filtered view, not a page of its own in the menu. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 Page headers keep only actions
+
+- Type: assumption
+- Phase: phase 28
+- What: Buttons that only lead to another page leave the headers; Buchung anlegen, Umbuchung, Bearbeiten, Erneut senden and the export stay.
+- Why: UI-08 and UI-SPEC.md allow only actions in headers. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 The back link leads to a fixed page
+
+- Type: assumption
+- Phase: phase 28
+- What: It leads where Abbrechen leads, never to the previous page of the browser history.
+- Why: Predictable target, works after a reload or from a bookmark. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 Back links of new and edited records
+
+- Type: assumption
+- Phase: phase 28
+- What: A new record links back to its list; an edit form links back to the record's detail page, named by its title.
+- Why: That is the page the form belongs to. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 Menu pages get no back link
+
+- Type: assumption
+- Phase: phase 28
+- What: Pages reached from a menu (system settings, background work, backup, mail and mass-mail settings, Passwort ändern, Meine Daten) have no back link; every other form and detail page has one.
+- Why: The menu already marks where they belong. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 The statement's booking list links back with its filter
+
+- Type: assumption
+- Phase: phase 28
+- What: The filtered booking list of the statement links back to Auswertung with the chosen period and areas kept.
+- Why: The user returns to the same view. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 Back links of import preview, uninstall and compose
+
+- Type: assumption
+- Phase: phase 28
+- What: The import preview links back to Import, the uninstall page to Module, the compose page of a mass mail to Serienmails.
+- Why: These are the pages they are started from. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 The calendar opens on click or focus
+
+- Type: assumption
+- Phase: phase 28
+- What: It shows in German with weeks from Monday, a pick writes TT.MM.JJJJ, Escape or leaving the field closes it.
+- Why: E126; matches the existing field format. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 Typed dates stay as typed
+
+- Type: assumption
+- Phase: phase 28
+- What: The calendar never rewrites typed text; an impossible date is refused by the server with the existing message.
+- Why: E126: flatpickr rewrote input, air-datepicker does not. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 The statement's Von and Bis become TT.MM.JJJJ fields
+
+- Type: assumption
+- Phase: phase 28
+- What: They get the calendar like every other date field; old links with ISO dates still work and the PDF and table links keep ISO dates.
+- Why: One date format in all forms without breaking existing links. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 The example module's second page becomes a submenu entry
+
+- Type: assumption
+- Phase: phase 28
+- What: Notiz per Mail moves from a link on the module's main page to a submenu entry, showing module authors how a submenu works.
+- Why: The example should follow the rule it demonstrates. Nobody confirmed it.
+- Cost of change: low
+
+## 2026-12-22 The example module change is pushed at the phase close
+
+- Type: assumption
+- Phase: phase 28
+- What: The change is pushed to the example module's own repository when the phase closes.
+- Why: Its README and the developer guide point to that repository. Nobody confirmed it.
+- Cost of change: low
+
 ## 2026-12-22 The demo club is reset by a script on the user's server
 
 - Type: change
@@ -69,29 +292,6 @@ Format:
 - What: Split bookings, transfers, bookings of a closed year and bookings in areas the account may not change are left out of a mass change and counted in its message; nothing is changed halfway.
 - Why: They have no single category and area or are refused for a single change too; skipping with a count is simpler and safer than stopping the whole step or overwriting a split.
 - Cost of change: low
-
-## <date> <short title>
-
-- Type: decision | assumption | change | approval
-- Phase: idea | spec | phase <id> | change | feedback | upgrade
-- What: <one sentence>
-- Why: <one sentence>
-- Cost of change: low | medium | high
-- Replaces: <date> <title of the earlier entry>   (only if it replaces one)
-```
-
-The cost is high when a later change needs a migration or breaks something
-others already use: data schema, file and save formats, public URLs and
-interfaces, authentication. Claude never takes such decisions alone. They are
-taken with the approval of the spec or by an answer from the user.
-
-An entry that revokes or changes an earlier one states in full what holds
-now, names the earlier entry under `Replaces:`, and the earlier entry is
-deleted, so this file holds only what is valid.
-
-Keep entries short and their titles telling: phases find the entries
-they need by their titles and do not read this file in full. Details belong
-in ARCHITECTURE.md or the plan.
 
 ## 2026-12-22 Removing the user name adjusts all tests in one plan
 
