@@ -130,6 +130,16 @@ appear here, only names.
   the PHPUnit tests against PostgreSQL, MariaDB 12.3 and MariaDB 11.8
   (service containers) on PHP 8.5, the PHPUnit tests once on PHP 8.6, and the build
   of the documentation; end-to-end tests stay local
+- Security checks (SEC-03, from phase 33): `ci.yml` and `release.yml`
+  run `composer audit`, `bin/console importmap:audit` and `npm audit`
+  and fail on a finding; `ci.yml` also runs every week on a schedule;
+  `.github/dependabot.yml` proposes weekly updates for Composer, npm
+  and GitHub Actions. Libraries copied into the repository (Tabler,
+  Tabler Icons) are listed with their versions in the developer guide
+  and checked by hand before a release.
+- Reporting a vulnerability (SEC-04): `SECURITY.md` names GitHub's
+  private vulnerability reporting, which the user switches on in the
+  settings of the repository, and the versions that get fixes
 - Example module: https://github.com/vereinshafen/module-example,
   public, AGPL-3.0-or-later, reached with the same login of `gh`. Its CI
   checks out this repository (the branch `wcc/milestone-1` until the
@@ -208,7 +218,7 @@ English.
   and run Vereinshafen, German; a guide covering installation with
   Docker, without, and on shared hosting without a command line,
   settings, server commands, modules, update, background work, backup
-  and restore, and emergencies
+  and restore, and emergencies From phase 33 it has a page on running an installation safely (updates, HTTPS, backups, the administrator password).
 - D2 User guide: `docs/user/`, for board and treasurer, German like the
   interface it describes; a guide covering members, roles and the login of members, the
   own data of a member, mass mail, accounts,

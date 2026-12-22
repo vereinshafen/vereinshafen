@@ -811,7 +811,7 @@ where no command line exists.
     their context. The login card offers `core.login` (below the form,
     MOD-26, context: none) and the frame and the login card offer
     `core.notice` (above the page content, MOD-27, context: none; also
-    rendered for a visitor who is not logged in). The core frame offers `core.account_menu` (no
+    rendered for a visitor who is not logged in).The pages that work without modules (setup, update, maintenance, restore) render neither slot.  The core frame offers `core.account_menu` (no
     context), entries of the account menu for principals other than the
     administrator. Fields are added to a form of another module with a
     Symfony form type extension; the owning module dispatches a
@@ -1207,7 +1207,11 @@ where no command line exists.
   container as `modules/<id>` for tests and checks, and into the
   services of a local installation as `<data dir>/modules/<id>`. A
   symbolic link does not do: its target lies outside what the
-  containers see.
+  containers see. The override runs the local installation with
+  `APP_ENV=dev`, so an edited template or class of the module is used
+  at the next request; a new version, a migration or changed assets of
+  the module are taken over as always, from the module page or by
+  `vereinshafen:update`.
 - Depends on: core.
 
 ### Packaging, documentation and test harness

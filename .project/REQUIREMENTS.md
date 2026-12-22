@@ -96,7 +96,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-25 On the module page a switched-off module is uninstalled after a confirmation that names what is deleted: its tables, what the core keeps for it (granted rights, adapted mail templates, settings, its state) and its folder; afterwards it is no longer listed and can be installed afresh; a core module and a module another installed module needs cannot be uninstalled; existing backups stay untouched (goal 3) [unit]
 - MOD-26 A module shows a block of its own on the login page, below the form, without changing the core (goal 3) [unit]
 - MOD-27 A module shows a notice above every page, the login page included, without changing the core (goal 3) [unit]
-- MOD-28 A module under development is used from its own folder beside the application without copying it: its tests and checks run there, and a running local installation shows a change to its files; the developer guide describes this way and the layout of a working folder that holds the application and the modules side by side (goal 3) [manual]
+- MOD-28 A module under development is used from its own folder beside the application without copying it: its tests and checks run there, and a running local installation shows an edited template or class of the module after a reload (goal 3) [manual]
 
 ### Interface (`UI`)
 
@@ -201,10 +201,10 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 ### Security (`SEC`)
 
-- SEC-01 Before the first release the whole application is reviewed as an attacker would look at it: login, password reset and sessions, rights per area, the uploads of receipts, modules and backups, setup and restore, the public addresses (background work, update), forms against forged requests, and the headers of the responses; every finding is written down with its consequence (goal 1) [none]
-- SEC-02 Every vulnerability the review finds is closed and has a test that fails without the fix; a finding that needs a decision of the user is an open decision and not closed silently (goal 1) [unit]
-- SEC-03 The build fails when a PHP or JavaScript library in use has a known vulnerability, and GitHub reports new ones for the repository every week (goal 1) [none]
-- SEC-04 The repository says how a vulnerability is reported confidentially and which versions get fixes, and the operation guide has a page on running an installation safely (updates, HTTPS, backups, the administrator password) (goal 1) [none]
+- SEC-01 Before the first release the whole application is reviewed as an attacker would look at it: login, password reset and sessions, rights per area, the uploads of receipts, modules and backups, setup and restore, the public addresses (background work, update), forms against forged requests, and the headers of the responses; every finding is written down with its consequence (goal 1) [manual]
+- SEC-02 Every vulnerability the review finds is closed and has a test that fails without the fix; a finding that needs a decision of the user is an open decision and not closed silently, and its details are not published before it is fixed (goal 1) [unit]
+- SEC-03 The build and the release fail when a library installed with Composer, npm or the import map has a known vulnerability; the same check runs every week without a change, and GitHub proposes updates for Composer, npm and the workflows; libraries copied into the repository are listed with their versions for a check by hand before each release (goal 1) [none]
+- SEC-04 The repository says how a vulnerability is reported confidentially and which versions get fixes, and the operation guide has a page on running an installation safely (updates, HTTPS, backups, the administrator password) (goal 1) [manual]
 
 ### Shared hosting without a command line (`HOST`)
 

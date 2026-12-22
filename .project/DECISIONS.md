@@ -6,6 +6,14 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-22 Development from a folder and the review are checked by a person
+
+- Type: decision
+- Phase: change
+- What: MOD-28, SEC-01 and SEC-04 are manual checks: the user sees the mounted module work while the demo module is developed that way, and reads the review and the reporting page; an open security finding is named in committed files only as "a security finding waits for a decision", its details stay in the uncommitted phase folder until it is fixed.
+- Why: An automated test of the mount would need one more installation in the end-to-end run for a way that is used daily anyway; whether a review is thorough only a person can judge; the repository is public, so details of an open hole must not be committed.
+- Cost of change: low
+
 ## 2026-12-22 A security review before the first release
 
 - Type: change
