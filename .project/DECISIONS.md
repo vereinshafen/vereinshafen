@@ -101,12 +101,12 @@ in ARCHITECTURE.md or the plan.
 - Why: A stable order.
 - Cost of change: low
 
-## 2026-12-22 The last import stands in the subtitle of the bookings list
+## 2026-12-22 The last import stands above the bookings list
 
 - Type: decision
 - Phase: phase 29
-- What: The bookings list shows the last import in its `subtitle` block.
-- Why: The page already shows a line under its title there.
+- What: The bookings list shows the last import with its "Importieren" link as a line at the top of the page body, above the list.
+- Why: UI-07 allows only actions in the page header, and the link leads to another page of the module.
 - Cost of change: low
 
 ## 2026-12-22 Dashboard widgets are a listed extension point

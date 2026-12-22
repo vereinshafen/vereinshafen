@@ -796,7 +796,7 @@ erkennt Vereinshafen die Buchungen wieder und legt sie nicht doppelt an.
 Importierte Buchungen stehen wie eigene in der Liste; im Änderungsprotokoll
 steht „Importiert“. Kategorie, Beleg und Aufteilung ergänzt du danach von Hand.
 
-Unter dem Titel der Buchungsliste steht „Letzter Import am … für …: N neue
+Über der Buchungsliste steht „Letzter Import am … für …: N neue
 Buchungen“, ohne Import „Noch kein Import“, daneben der Link „Importieren“
 (Recht „Buchungen erfassen“). Je Konto steht der Tag des letzten Imports in
 der Spalte „Letzter Import“ des Widgets „Kontostände“.
