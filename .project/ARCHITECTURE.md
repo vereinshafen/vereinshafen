@@ -796,7 +796,10 @@ where no command line exists.
     as a submenu, each by its own right, with section and icon ignored;
     the entry shows when its own right or that of a child holds; an
     entry or child is marked on its own route and on those it lists in
-    `activeRoutes`, and the submenu is open while one of them is marked.
+    `activeRoutes`; an entry whose route ends in `_index` is also marked
+    on every route of its family (the same name without `_index`), unless
+    another entry or child matches the current route exactly, and the most
+    specific match wins; the submenu is open while one of them is marked.
   - System settings page `/system/settings`, created in phase 16: the
     place for the switches of modules. A tagged service implementing
     `SettingsContributorInterface` (`key(): string`, `right(): string`,
