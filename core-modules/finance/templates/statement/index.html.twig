@@ -15,12 +15,12 @@
             </div>
             <div class="col-6 col-lg-2">
                 <label class="form-label" for="statement-from">{{ 'statement.from'|trans({}, 'finance') }}</label>
-                <input type="date" class="form-control{% if errors.from is defined %} is-invalid{% endif %}" id="statement-from" name="from" value="{{ from }}">
+                <input type="text" inputmode="numeric" placeholder="TT.MM.JJJJ" autocomplete="off" data-controller="date-picker" class="form-control{% if errors.from is defined %} is-invalid{% endif %}" id="statement-from" name="from" value="{{ from matches '/^\\d{4}-\\d{2}-\\d{2}$/' ? from|date('d.m.Y', false) : from }}">
                 {% if errors.from is defined %}<div class="invalid-feedback">{{ errors.from }}</div>{% endif %}
             </div>
             <div class="col-6 col-lg-2">
                 <label class="form-label" for="statement-to">{{ 'statement.to'|trans({}, 'finance') }}</label>
-                <input type="date" class="form-control{% if errors.to is defined %} is-invalid{% endif %}" id="statement-to" name="to" value="{{ to }}">
+                <input type="text" inputmode="numeric" placeholder="TT.MM.JJJJ" autocomplete="off" data-controller="date-picker" class="form-control{% if errors.to is defined %} is-invalid{% endif %}" id="statement-to" name="to" value="{{ to matches '/^\\d{4}-\\d{2}-\\d{2}$/' ? to|date('d.m.Y', false) : to }}">
                 {% if errors.to is defined %}<div class="invalid-feedback">{{ errors.to }}</div>{% endif %}
             </div>
             <div class="col-12 col-lg">
