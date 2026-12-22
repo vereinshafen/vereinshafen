@@ -6,22 +6,19 @@ export const STEP_TIMEOUT = 15_000;
 /** Club name the tests enter on the setup page. */
 export const CLUB_NAME = 'Segelclub Testhafen';
 
-/** E-mail address of the administrator the tests create. */
-export const ADMIN_EMAIL = 'e2e-admin@example.org';
-
 export interface AdminCredentials {
-  username: string;
+  email: string;
   password: string;
 }
 
 /** The administrator account from E2E_ADMIN_USER / E2E_ADMIN_PASSWORD. */
 export function adminCredentials(): AdminCredentials {
-  const username = process.env.E2E_ADMIN_USER ?? '';
+  const email = process.env.E2E_ADMIN_USER ?? '';
   const password = process.env.E2E_ADMIN_PASSWORD ?? '';
-  if (username === '' || password === '') {
+  if (email === '' || password === '') {
     throw new Error('E2E_ADMIN_USER and E2E_ADMIN_PASSWORD must be set (see e2e/run.sh)');
   }
-  return { username, password };
+  return { email, password };
 }
 
 /** A field of a Symfony form, with or without the form name prefix. */
@@ -38,11 +35,10 @@ export async function expectSetupPage(page: Page): Promise<void> {
 
 /** Fills and sends the setup form; expects to land on the login page. */
 export async function runSetup(page: Page): Promise<void> {
-  const { username, password } = adminCredentials();
+  const { email, password } = adminCredentials();
   await page.goto('/setup', { timeout: STEP_TIMEOUT });
   await formField(page, 'club_name').fill(CLUB_NAME, { timeout: STEP_TIMEOUT });
-  await formField(page, 'username').fill(username, { timeout: STEP_TIMEOUT });
-  await formField(page, 'email').fill(ADMIN_EMAIL, { timeout: STEP_TIMEOUT });
+  await formField(page, 'email').fill(email, { timeout: STEP_TIMEOUT });
   await formField(page, 'password[first]').fill(password, { timeout: STEP_TIMEOUT });
   await formField(page, 'password[second]').fill(password, { timeout: STEP_TIMEOUT });
   await page.locator('form button[type="submit"]').first().click({ timeout: STEP_TIMEOUT });
@@ -66,9 +62,9 @@ export async function expectLoginPage(page: Page): Promise<void> {
 
 /** Logs in through the login form and expects the dashboard at `/`. */
 export async function login(page: Page): Promise<void> {
-  const { username, password } = adminCredentials();
+  const { email, password } = adminCredentials();
   await page.goto('/login', { timeout: STEP_TIMEOUT });
-  await page.locator('input[name="_username"]').fill(username, { timeout: STEP_TIMEOUT });
+  await page.locator('input[name="_username"]').fill(email, { timeout: STEP_TIMEOUT });
   await page.locator('input[name="_password"]').fill(password, { timeout: STEP_TIMEOUT });
   await page.locator('form button[type="submit"]').first().click({ timeout: STEP_TIMEOUT });
   await expect(page).toHaveURL(/\/$/, { timeout: STEP_TIMEOUT });

@@ -130,12 +130,12 @@ export const STEP_PROGRESS = /Schritt\s+\d+\s+von\s+\d+/;
 
 /** Logs in as the administrator with the form on the open update page; the update then runs. */
 export async function loginOnUpdatePage(page: Page): Promise<void> {
-  const { username, password } = adminCredentials();
+  const { email, password } = adminCredentials();
   const form = page.locator('form').filter({ has: page.locator('input[type="password"]') });
   await form
     .locator('input:not([type="password"]):not([type="hidden"]):not([type="submit"])')
     .first()
-    .fill(username, { timeout: STEP_TIMEOUT });
+    .fill(email, { timeout: STEP_TIMEOUT });
   await form.locator('input[type="password"]').fill(password, { timeout: STEP_TIMEOUT });
   await form.locator('button[type="submit"]').first().click({ timeout: STEP_TIMEOUT });
 }
