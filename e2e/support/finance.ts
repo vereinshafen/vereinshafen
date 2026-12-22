@@ -51,6 +51,8 @@ export async function createAccount(page: Page, account: NewAccount): Promise<vo
   await page.locator('select[name="area"]').selectOption({ label: account.area }, { timeout: STEP_TIMEOUT });
   await page.locator('[name="opening_balance"]').fill(account.openingBalance, { timeout: STEP_TIMEOUT });
   await page.locator('[name="opening_date"]').fill(account.openingDate, { timeout: STEP_TIMEOUT });
+  // The calendar opens with the focus and would cover the button; leaving the field closes it.
+  await page.locator('[name="opening_date"]').press('Tab', { timeout: STEP_TIMEOUT });
   await save(page);
   await expect(page).toHaveURL(/\/finance\/accounts$/, { timeout: STEP_TIMEOUT });
   await expect(page.getByRole('row').filter({ hasText: account.name })).toContainText(account.area, {
