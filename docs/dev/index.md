@@ -649,6 +649,49 @@ Zahl, kein `DateTimeImmutable`, kein `null` und kein `Stringable` ist; der
 Export wirft sonst eine `LogicException`. Eine Spalte nur mit Schaltflächen
 bekommt `exported: false`.
 
+**Auswahl und Sammeländerung.** Setzt eine Liste `bulk:` in der
+`ListDefinition` auf ein `Listing\BulkAction`, zeigt die Komponente ein
+Kästchen je Zeile (`input[name="ids[]"]`, Wert = Id), eines in der Kopfzeile
+und, sobald etwas gewählt ist, eine Leiste mit den Feldern des Formulars. Die
+`BulkAction` hat `labelKey` (Text des Knopfs, in der `domain` der Liste),
+`right` (Attribut für `is_granted` ohne Objekt; ohne es gibt es weder Kästchen
+noch Leiste noch Änderung), `formType` (die Felder der Leiste, als Formular
+`bulk`), `handler`, `changedKey` und `leftOutKey` (Übersetzungsschlüssel der
+Meldungen, `%count%` und bei `leftOutKey` auch `%reasons%`) und optional
+`formOptions`.
+
+```php
+bulk: new BulkAction(
+    labelKey: 'booking.bulk.apply',
+    right: FinanceModule::BOOK,
+    formType: BookingBulkType::class,
+    handler: fn(ListSelection $selection, mixed $data): BulkResult => $this->changeMany($selection, $data),
+    changedKey: 'booking.bulk.changed',
+    leftOutKey: 'booking.bulk.left_out',
+),
+```
+
+Der `handler` erhält eine `Listing\ListSelection` und die Daten des Formulars
+und liefert ein `Listing\BulkResult(changed, leftOut)`; `leftOut` bildet einen
+fertig übersetzten Grund auf eine Anzahl ab. `ListSelection::ids()` gibt die
+gewählten Ids aufsteigend zurück, aber nur die, die die Abfrage der Liste noch
+liefert; bei „Alle Treffer“ (`isAllHits()`) sind es alle Treffer von Suche und
+Filtern (`ListQuery::ids()`). Der Handler prüft selbst, was je Zeile erlaubt
+ist, und ändert in einer Transaktion.
+
+Die Leiste schickt per POST an die Route `core_list_bulk`
+(`/system/lists/<name>/bulk`, `ListBulkController`) die Felder `bulk[...]` mit
+CSRF-Token, `ids[]` oder `all=1` mit `q`, `sort` und `filters[<name>]`, und
+`return` (Pfad der Listenseite). Unbekannte Liste oder Liste ohne `bulk` ergibt
+404, fehlendes `access()` oder `right` 403; ein Formularfehler, ein ungültiges
+Token oder eine leere Auswahl eine Fehlermeldung. Sonst folgen die Meldungen
+(Erfolg, bei ausgelassenen Zeilen zusätzlich eine Warnung) und eine
+Weiterleitung (303) auf `return`, wenn es mit `/` und nicht mit `//` beginnt,
+sonst auf `/`. Die Auswahl hält die Live-Komponente (`selected`, `allHits`);
+der Stimulus-Controller `list-select` hakt die Kopfzeile ab und schaltet den
+Knopf frei, solange ein Feld der Leiste gewählt ist. Eine neue Suche, Sortierung,
+ein neuer Filter oder ein Seitenwechsel löscht die Auswahl.
+
 ## Das Mitgliedermodul als Schnittstelle
 
 `core-modules/members` (Id `members`, Kernmodul: immer eingeschaltet) ist das

@@ -698,6 +698,26 @@ zuerst und lässt sich nach Konto, Bereich, Jahr und Hinweisen („Umbuchungen�
 Beleg“ und „ohne Kategorie“. Ein Klick auf eine Buchung öffnet ihre Seite, „Bearbeiten“ ändert sie.
 Buchungen werden nicht gelöscht.
 
+### Mehrere Buchungen ändern
+
+Wer das Recht „Buchungen erfassen“ hat, sieht in der Buchungsliste vor jeder
+Zeile ein Kästchen. Das Kästchen in der Kopfzeile wählt alle Buchungen der
+Seite. Sobald etwas gewählt ist, erscheint oben eine Leiste mit „n ausgewählt“,
+den Feldern „Kategorie“ und „Bereich“ (beide „unverändert“, solange du nichts
+wählst) und „Übernehmen“. Sind alle Buchungen der Seite gewählt und die Liste
+hat mehr Treffer, wählt „Alle n Treffer auswählen“ alle Buchungen, die zu
+Suche und Filtern passen, auch auf anderen Seiten. Eine neue Suche, ein
+anderer Filter, eine andere Sortierung oder eine andere Seite hebt die Auswahl
+auf.
+
+„Übernehmen“ setzt die gewählte Kategorie und den gewählten Bereich bei jeder
+gewählten Buchung; ein Feld, das auf „unverändert“ bleibt, rührt die Buchung
+nicht an. Danach steht oben „n Buchungen geändert.“ Nicht geändert werden
+aufgeteilte Buchungen, Umbuchungen, Buchungen in einem abgeschlossenen Jahr
+und Buchungen in einem Bereich, für den du kein Recht zum Buchen hast. Die
+Meldung „n nicht geändert: …“ nennt, wie viele aus welchem Grund
+ausgelassen wurden. Jede Änderung steht im Protokoll der Buchung.
+
 ### Aufteilen
 
 Auf der Seite einer Buchung verteilt „Aufteilung“ den Betrag auf mehrere
