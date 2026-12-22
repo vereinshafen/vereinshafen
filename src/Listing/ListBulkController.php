@@ -36,7 +36,11 @@ final class ListBulkController extends AbstractController
         $this->denyAccessUnlessGranted($action->right);
 
         $return = $request->request->getString('return');
-        $target = str_starts_with($return, '/') && !str_starts_with($return, '//') && !str_contains($return, '\\') ? $return : '/';
+        $parts = parse_url($return);
+        $local = str_starts_with($return, '/') && !str_starts_with($return, '//') && !str_contains($return, '\\')
+            && preg_match('/[\x00-\x1f\x7f]/', $return) !== 1
+            && $parts !== false && !isset($parts['scheme']) && !isset($parts['host']);
+        $target = $local ? $return : '/';
 
         $form = $this->formFactory->createNamed('bulk', $action->formType, null, [
             'csrf_protection' => true,
