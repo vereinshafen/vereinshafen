@@ -23,7 +23,10 @@ final class CoreMenu implements MenuContributorInterface
         yield new MenuItem('layout.menu.areas', 'core', 'core_area_index', 'inbox', MenuItem::SYSTEM, 10, 'core.roles.manage');
         yield new MenuItem('layout.menu.roles', 'core', 'core_role_index', 'user-circle', MenuItem::SYSTEM, 20, 'core.roles.manage');
         yield new MenuItem('layout.menu.modules', 'core', 'core_module_index', 'puzzle', MenuItem::SYSTEM, 30, 'core.modules.manage');
-        yield new MenuItem('layout.menu.mail', 'core', 'core_mail_index', 'mail', MenuItem::SYSTEM, 40, 'core.mail.manage');
+        yield new MenuItem('layout.menu.mail', 'core', 'core_mail_index', 'mail', MenuItem::SYSTEM, 40, 'core.mail.manage', [
+            new MenuItem('layout.menu.mail_templates', 'core', 'core_mail_template_index', 'mail', right: 'core.mail.manage', activeRoutes: ['core_mail_template_edit']),
+            new MenuItem('layout.menu.mail_settings', 'core', 'core_mail_settings', 'mail', right: 'core.mail.manage'),
+        ]);
         yield new MenuItem('layout.menu.background', 'core', 'core_background', 'send', MenuItem::SYSTEM, 45, 'ROLE_ADMIN');
         yield new MenuItem('layout.menu.backup', 'core', 'core_backup', 'download', MenuItem::SYSTEM, 47, 'core.backup');
         foreach ($this->cards as $card) {

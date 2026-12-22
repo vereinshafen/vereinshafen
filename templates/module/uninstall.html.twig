@@ -1,5 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'module.uninstall.title'|trans({'%name%': preview.name}, 'core') }}{% endblock %}
+{% block back %}<twig:Core:BackLink href="{{ path('core_module_index') }}" label="{{ 'layout.menu.modules'|trans({}, 'core') }}" />{% endblock %}
 {% block content %}
 <twig:Core:Card>
     <p>{{ 'module.uninstall.intro'|trans({}, 'core') }}</p>

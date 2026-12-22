@@ -1,7 +1,7 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'mail.failed_title'|trans({}, 'core') }}{% endblock %}
+{% block back %}<twig:Core:BackLink href="{{ path('core_mail_index') }}" label="{{ 'layout.menu.mail'|trans({}, 'core') }}" />{% endblock %}
 {% block actions %}
-<twig:Core:Button href="{{ path('core_mail_index') }}" variant="secondary">{{ 'mail.all_mails'|trans({}, 'core') }}</twig:Core:Button>
 <form method="post" action="{{ path('core_mail_retry_failed') }}">
     <input type="hidden" name="_token" value="{{ csrf_token('mail-retry-all') }}">
     <twig:Core:Button type="submit">{{ 'mail.retry_all'|trans({}, 'core') }}</twig:Core:Button>
