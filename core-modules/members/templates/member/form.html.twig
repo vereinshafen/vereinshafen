@@ -1,4 +1,5 @@
 {% extends 'layout.html.twig' %}
+{% block back %}{% if member %}<twig:Core:BackLink href="{{ path('members_show', {id: member.id}) }}" label="{{ member.firstName }} {{ member.lastName }}" />{% else %}<twig:Core:BackLink href="{{ path('members_index') }}" label="{{ 'member.title'|trans({}, 'members') }}" />{% endif %}{% endblock %}
 {% block title %}{{ (member ? 'member.edit' : 'member.new')|trans({}, 'members') }}{% endblock %}
 {% block content %}
 {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
