@@ -4,6 +4,7 @@ right.send: Serienmails senden
 
 menu: Serienmail
 mailing.title: Serienmail
+mailing.back: Serienmails
 mailing.subject: Betreff
 mailing.state: Stand
 mailing.created: Erstellt
