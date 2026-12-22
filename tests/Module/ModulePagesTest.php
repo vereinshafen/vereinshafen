@@ -9,18 +9,16 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpKernel\KernelEvents;
-use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Vereinshafen\Core\Module\InstalledModule;
 use Vereinshafen\Core\Module\ModuleManager;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
+use Vereinshafen\Core\Tests\Support\CsrfTokens;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
 
@@ -127,7 +125,7 @@ final class ModulePagesTest extends ModuleTestCase
         self::writeState((new ModuleState())->with(self::entry(InstalledModule::fromFolder($folder, true), $stored)));
         $client = self::createClient();
         AdminFixture::logIn($client);
-        $token = self::token($client, 'module-switch-alpha');
+        $token = CsrfTokens::of($client, 'module-switch-alpha', '/system/modules');
         $stateJson = (new Filesystem())->readFile(self::dataDir() . '/modules.json');
 
         $client->request('POST', $address, ['_token' => $token]);
@@ -492,31 +490,6 @@ final class ModulePagesTest extends ModuleTestCase
         self::assertCount(1, $module, sprintf('The page does not show the module "%s" once.', $id));
 
         return $module;
-    }
-
-    /** A token of the session of the client; the page has no form for a core module that would carry it. */
-    private static function token(KernelBrowser $client, string $id): string
-    {
-        $client->disableReboot();
-        $value = null;
-        $listener = static function () use ($id, &$value): void {
-            $tokens = self::getContainer()->get(CsrfTokenManagerInterface::class);
-            self::assertInstanceOf(CsrfTokenManagerInterface::class, $tokens);
-            $value ??= $tokens->getToken($id)->getValue();
-        };
-        $dispatcher = self::getContainer()->get(EventDispatcherInterface::class);
-        self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
-        $dispatcher->addListener(KernelEvents::CONTROLLER, $listener);
-        try {
-            $client->request('GET', '/system/modules');
-        } finally {
-            $dispatcher->removeListener(KernelEvents::CONTROLLER, $listener);
-            $client->enableReboot();
-        }
-        self::assertResponseStatusCodeSame(200);
-        self::assertIsString($value);
-
-        return $value;
     }
 
     /** A new client, which sees the modules switched on by now. */

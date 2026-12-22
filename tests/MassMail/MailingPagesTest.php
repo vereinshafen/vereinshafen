@@ -4,10 +4,8 @@ namespace Vereinshafen\Core\Tests\MassMail;
 
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
-use Symfony\Component\HttpKernel\KernelEvents;
-use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Vereinshafen\Core\Mail\MailState;
+use Vereinshafen\Core\Tests\Support\CsrfTokens;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\MassMail\MailingState;
@@ -29,7 +27,7 @@ final class MailingPagesTest extends MassMailTestCase
         self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org');
         self::storeAddressee('Bert', 'Brandt', 'bert@example.org');
         $path = '/mass-mail/' . self::storeMailing('Sommerfest', state: MailingState::Draft)->getId();
-        $token = $this->token('mailing-send-' . basename($path));
+        $token = CsrfTokens::of($this->client, 'mailing-send-' . basename($path), '/mass-mail');
 
         foreach (['first', 'second'] as $confirmation) {
             $this->client->request('POST', $path . '/send', ['_token' => $token]);
@@ -118,27 +116,5 @@ final class MailingPagesTest extends MassMailTestCase
             $after[$state] = preg_match('/' . $label . ':?\s*(\d+)/', $text, $match) === 1 ? (int) $match[1] : null;
         }
         self::assertContains($counts, [$before, $after], 'The page does not show the number per state: ' . $text);
-    }
-
-    /** A token of the session of $this->client, as a form of the application would carry it. */
-    private function token(string $id): string
-    {
-        $this->client->disableReboot();
-        $value = null;
-        $listener = static function () use ($id, &$value): void {
-            $value ??= self::service(CsrfTokenManagerInterface::class)->getToken($id)->getValue();
-        };
-        $dispatcher = self::service(EventDispatcherInterface::class);
-        $dispatcher->addListener(KernelEvents::CONTROLLER, $listener);
-        try {
-            $this->client->request('GET', '/mass-mail');
-        } finally {
-            $dispatcher->removeListener(KernelEvents::CONTROLLER, $listener);
-            $this->client->enableReboot();
-        }
-        self::assertResponseStatusCodeSame(200);
-        self::assertIsString($value);
-
-        return $value;
     }
 }
