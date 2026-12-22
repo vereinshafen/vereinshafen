@@ -6,6 +6,14 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-22 An invalid bulk input becomes the error message
+
+- Type: decision
+- Phase: phase 31
+- What: `ListBulkController` turns an `InvalidArgumentException` of a bulk handler (neither value chosen, unknown values) into the message `list.bulk.invalid` instead of an error page.
+- Why: A request sent without the page's script must not count unchanged bookings as changed nor end on an error page.
+- Cost of change: low
+
 ## 2026-12-22 Bulk messages are translation keys of the action
 
 - Type: decision
