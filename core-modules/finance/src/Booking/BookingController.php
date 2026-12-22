@@ -3,6 +3,7 @@
 namespace Vereinshafen\Finance\Booking;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -21,6 +22,7 @@ use Vereinshafen\Finance\Category\Category;
 use Vereinshafen\Finance\Category\CategoryRepository;
 use Vereinshafen\Finance\FinanceAccess;
 use Vereinshafen\Finance\FinanceModule;
+use Vereinshafen\Finance\Intake\IntakeRepository;
 use Vereinshafen\Finance\Year\YearClosing;
 
 final class BookingController extends AbstractController
@@ -34,6 +36,7 @@ final class BookingController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly BookingPage $page,
         private readonly YearClosing $years,
+        private readonly IntakeRepository $intakes,
     ) {
     }
 
@@ -41,7 +44,17 @@ final class BookingController extends AbstractController
     #[IsGranted(FinanceModule::READ)]
     public function index(): Response
     {
-        return $this->render('@Finance/booking/index.html.twig');
+        $ids = array_map(
+            static fn(Account $account): int => (int) $account->getId(),
+            $this->accounts->inAreas($this->access->readable()),
+        );
+        $intake = $this->intakes->latest($ids);
+
+        return $this->render('@Finance/booking/index.html.twig', [
+            'intake' => $intake,
+            'count' => $intake === null ? 0 : $this->intakes->newBookings((int) $intake->getId()),
+            'day' => $intake?->getCreatedAt()->setTimezone(new DateTimeZone('Europe/Berlin')),
+        ]);
     }
 
     #[Route('/bookings/new', name: 'finance_booking_new', methods: ['GET', 'POST'])]

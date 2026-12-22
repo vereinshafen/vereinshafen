@@ -475,8 +475,8 @@ einer Organisation und für die Linkvorschau eines Repositorys. Nach einer
 
 Die Modul-Schnittstelle ist vorläufig und wird sich ändern. Wie du ein Modul
 baust, steht in [Module bauen](./modules). Heute gibt es diese
-Erweiterungspunkte: öffentliche Routen, Rechte, Listen, das Menü, Slots,
-Formularerweiterungen und Stylesheets von Modulen; dazu kommen Mail-Vorlagen,
+Erweiterungspunkte: öffentliche Routen, Rechte, Listen, das Menü, Slots, Widgets
+der Übersicht, Formularerweiterungen und Stylesheets von Modulen; dazu kommen Mail-Vorlagen,
 Mails, Nachrichten im Hintergrund und geplante Aufgaben, die in
 [Module bauen](./modules) stehen. Auch Menü, Slots, Formularerweiterungen und
 Stylesheets sind dort beschrieben, ab [Menü](./modules#menu).
@@ -765,7 +765,8 @@ Dienste (Namensraum je Thema `Account\`, `Category\`, `Booking\`):
   `bookableAreas` und `restrict` für Abfragen. Jede Seite und Liste geht
   durch ihn; eine Buchung außerhalb der lesbaren Bereiche antwortet mit 404.
 - `BookingList` (Liste, siehe „Listen“), `FinanceMenu` (Menüpunkt) und
-  `BalancesBox` (Slot `core.dashboard.boxes`).
+  `BalancesBox`, `NoCategoryCard` und `NoReceiptCard`
+  (Widgets der Übersicht, siehe „Widgets der Übersicht“ in Module bauen).
 
 Core: `Security\PrincipalNames::of($key)` gibt zum Schlüssel eines Kontos
 (`PrincipalInterface::key()`) den Anzeigenamen zurück, sonst den Schlüssel

@@ -25,8 +25,30 @@ musst. Warte so lange und versuche es dann noch einmal.
 ## Übersicht
 
 Unter dem Titel begrüßt dich die Übersicht („Moin …, das steht im … an.“).
-Darunter stehen oben Karten, darunter Kästen; nur die, für die du das Recht
-hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht nichts an.“
+Sie besteht aus Widgets: oben Karten, darunter Kästen. Du siehst nur die, für
+die du das Recht hast. Gibt es nichts anzuzeigen, steht dort „Zurzeit steht
+nichts an.“
+
+### Übersicht anpassen
+
+Jedes Konto hat seine eigene Übersicht; was du änderst, sieht niemand sonst.
+Anfangs zeigt sie alle Widgets, die dir zustehen. Klicke oben rechts auf
+**Anpassen**, dann steht über den Widgets eine Liste mit allen, die gerade
+angezeigt werden:
+
+- „Nach vorne“ und „Nach hinten“ (die Pfeile) verschieben ein Widget um einen
+  Platz, Karten unter Karten und Kästen unter Kästen.
+- „Entfernen“ nimmt es von deiner Übersicht.
+- Unter „Widget hinzufügen“ wählst du ein entferntes Widget und klickst auf
+  „Hinzufügen“. Es steht danach am Ende seiner Reihe. Die Auswahl fehlt, wenn
+  nichts mehr zu ergänzen ist.
+
+„Fertig“ führt zurück zur normalen Ansicht. Hast du alle Widgets entfernt,
+steht dort „Du hast alle Widgets entfernt.“ mit einem Link „Anpassen“. Ein
+Widget, für das du später das Recht verlierst, verschwindet von selbst; bekommst
+du es wieder, steht es wieder an seinem Platz. Neue Widgets, die ein Update
+bringt, erscheinen hinter deinen eigenen; ein Widget, das du entfernt hast,
+bleibt entfernt.
 
 Jedes Formular und jede Detailseite zeigt über dem Titel einen Link mit Pfeil
 und dem Namen der Seite, zu der sie gehört (etwa „← Mitglieder“). Seiten, die
@@ -774,10 +796,10 @@ erkennt Vereinshafen die Buchungen wieder und legt sie nicht doppelt an.
 Importierte Buchungen stehen wie eigene in der Liste; im Änderungsprotokoll
 steht „Importiert“. Kategorie, Beleg und Aufteilung ergänzt du danach von Hand.
 
-Die Karte **Letzter Import** der Übersicht nennt Konto, Tag und Zahl der neuen
-Buchungen des letzten Imports; ohne Import lädt sie zum ersten ein. Dieselbe
-Auskunft je Konto steht in der Spalte „Letzter Import“ des Kastens
-„Kontostände“.
+Über der Buchungsliste steht „Letzter Import am … für …: N neue
+Buchungen“, ohne Import „Noch kein Import“, daneben der Link „Importieren“
+(Recht „Buchungen erfassen“). Je Konto steht der Tag des letzten Imports in
+der Spalte „Letzter Import“ des Widgets „Kontostände“.
 
 ### Kontostände
 

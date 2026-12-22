@@ -823,36 +823,34 @@ where no command line exists.
     administrator. Fields are added to a form of another module with a
     Symfony form type extension; the owning module dispatches a
     documented event when the record is saved or deleted, and the
-    extension stores its own data in its own table (MOD-06). The core's
-    own slots are `core.dashboard` (the cards of the dashboard) and
-    `core.dashboard.boxes` (the larger boxes below them), both without
-    context; the core puts the row around each, a contribution brings its
-    own column, and the priority of its service tag decides the order; the greeting uses `displayName()` of the principal; a contributor returns nothing when the principal lacks the
-    right for what it shows (UI-05). Phase 29 replaces these two slots by dashboard
-    widgets (UI-09): a tagged service implementing
+    extension stores its own data in its own table (MOD-06). The dashboard
+    is made of widgets (UI-09), not slots: a tagged service implementing
     `DashboardWidgetInterface` (tag `vereinshafen.dashboard_widget`) with
-    `key(): string` (`<module id>.<name>`, stable), `label(): string`
-    (the translated name in the selection), `size():
-    DashboardWidgetSize` (`Card` or `Box`), `inDefaultSet(): bool`,
-    `defaultOrder(): int` and `render(): string`, which returns nothing
-    when the principal lacks the right for what it shows; such a widget
-    is neither shown nor offered. A module brings any number of widgets;
-    the existing cards and boxes become widgets of the default set with
-    their priority as order, and the slots `core.dashboard` and
-    `core.dashboard.boxes` are removed. The table
+    `key(): string` (`<module id>.<name>`, stable, stored in
+    arrangements), `label(): string` (the translated name in the
+    selection), `size(): DashboardWidgetSize` (`Card` in the upper row,
+    `Box` in the lower row; a widget moves only within its row),
+    `inDefaultSet(): bool`, `defaultOrder(): int` (higher first, ties by
+    key) and `render(): string`, which returns nothing when the principal
+    lacks the right for what it shows (UI-05); such a widget is neither
+    shown nor offered. The greeting uses `displayName()` of the
+    principal. A module brings any number of widgets. The table
     `core__dashboard_layout` (`principal_key`, `widget_key`, `position`,
     `hidden`, unique over the first two) holds what a principal
-    arranged: without rows the principal sees the default sets; a widget
-    without a row is shown behind the placed ones when it is in a default
-    set and offered for adding otherwise. `DashboardLayout::forget(string
-    $principalKey)` removes the rows of a deleted member, called where
-    `RoleGranting::forget` is. The members module contributes the
-    members card (MEM-14), mass mail the box of the latest mailings
-    (MASS-09), finances the cards for bookings without category and
-    without receipt, the card of the last import and the box of the
-    balances (FIN-16, FIN-17, IMP-13); the box of the balances has the
-    column of the last import from the start, empty until the import
-    exists.
+    arranged; `DashboardLayout` resolves the shown and offered widgets:
+    rows not hidden by position, then default widgets without a row by
+    their order; the first change writes rows for everything shown.
+    `DashboardController` changes the arrangement of the logged-in
+    principal through POST routes under `/dashboard/widgets/` (CSRF id
+    `dashboard`). `DashboardLayout::forget(string $principalKey)` removes
+    the rows of a deleted member, called by the login module where
+    `RoleGranting::forget` is. Widgets: members `members.members` and
+    `members.self_service` (MEM-14), mass mail
+    `mass_mail.latest_mailings` (MASS-09), finances
+    `finance.no_category`, `finance.no_receipt` and `finance.balances`
+    (FIN-16, FIN-17), the box of the balances with the column of the
+    last import (IMP-13); the last import itself is named on the bookings
+    page (IMP-13).
   - Lists (UI-03): `ListDefinition` (columns, which are searchable and
     sortable, filters, default order, row link) plus a Doctrine query
     builder are rendered by the Live Component `Core:DataList` with

@@ -16,6 +16,7 @@ final class ExtensionPoints
             'lists' => 'Listen',
             'menu' => 'Menü',
             'slots' => 'Slots',
+            'dashboard-widgets' => 'Widgets der Übersicht',
             'settings-cards' => 'Einstellungskarten',
             'form-extensions' => 'Formularerweiterungen',
             'module-styles' => 'Stylesheets von Modulen',

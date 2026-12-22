@@ -171,3 +171,5 @@ self_service.confirm.taken: Diese E-Mail-Adresse hat inzwischen ein anderes Mitg
 mail.email_confirm: Neue E-Mail-Adresse bestätigen
 mail.email_changed: Hinweis an die alte E-Mail-Adresse
 mail.self_change: Hinweis an den Vorstand über geänderte eigene Daten
+widget.members: Mitglieder
+widget.self_service: Meine Daten

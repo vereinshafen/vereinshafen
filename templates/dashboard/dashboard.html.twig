@@ -1,12 +1,47 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'dashboard.title'|trans({}, 'core') }}{% endblock %}
-{% set cards = slot('core.dashboard', {})|trim %}
-{% set boxes = slot('core.dashboard.boxes', {})|trim %}
-{% block subtitle %}{{ (cards is empty and boxes is empty ? 'dashboard.greeting_empty' : 'dashboard.greeting')|trans({'%name%': app.user.displayName, '%club%': club}, 'core') }}{% endblock %}
+{% block subtitle %}{{ (shown is empty ? 'dashboard.greeting_empty' : 'dashboard.greeting')|trans({'%name%': app.user.displayName, '%club%': club}, 'core') }}{% endblock %}
+{% block actions %}
+{% if editing %}<twig:Core:Button variant="primary" href="{{ path('core_dashboard') }}">{{ 'dashboard.done'|trans({}, 'core') }}</twig:Core:Button>
+{% else %}<twig:Core:Button variant="secondary" href="{{ path('core_dashboard', {edit: 1}) }}">{{ 'dashboard.customize'|trans({}, 'core') }}</twig:Core:Button>{% endif %}
+{% endblock %}
 {% block content %}
-{% if cards is not empty %}<div class="row row-deck row-cards" data-dashboard="cards">{{ cards|raw }}</div>{% endif %}
-{% if boxes is not empty %}<div class="row row-deck row-cards{{ cards is not empty ? ' mt-0' }}" data-dashboard="boxes">{{ boxes|raw }}</div>{% endif %}
-{% if cards is empty and boxes is empty %}
+{% if editing %}
+<div class="card mb-3"><div class="card-body">
+    {% for rendered in shown %}
+    {% set widget = rendered.widget %}
+    <div class="d-flex align-items-center gap-2 mb-2" data-editing="{{ widget.key }}">
+        <span class="me-auto">{{ widget.label }}</span>
+        {% for action, label in {up: 'dashboard.up', down: 'dashboard.down'} %}
+        <form method="post" action="{{ path('core_dashboard_widget_' ~ action, {key: widget.key}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('dashboard') }}">
+            <button type="submit" class="btn btn-icon btn-sm" aria-label="{{ label|trans({}, 'core') }}">{{ source('@Icons/' ~ (action == 'up' ? 'chevron-left' : 'chevron-right') ~ '.svg')|raw }}</button>
+        </form>
+        {% endfor %}
+        <form method="post" action="{{ path('core_dashboard_widget_remove', {key: widget.key}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('dashboard') }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">{{ 'dashboard.remove'|trans({}, 'core') }}</button>
+        </form>
+    </div>
+    {% endfor %}
+    {% if offered is not empty %}
+    <form method="post" action="{{ path('core_dashboard_widget_add') }}" class="d-flex gap-2 mt-3">
+        <input type="hidden" name="_token" value="{{ csrf_token('dashboard') }}">
+        <select name="widget" class="form-select" aria-label="{{ 'dashboard.add'|trans({}, 'core') }}">
+            {% for widget in offered %}<option value="{{ widget.key }}">{{ widget.label }}</option>{% endfor %}
+        </select>
+        <twig:Core:Button type="submit">{{ 'dashboard.add_submit'|trans({}, 'core') }}</twig:Core:Button>
+    </form>
+    {% endif %}
+</div></div>
+{% endif %}
+{% if cards is not empty %}<div class="row row-deck row-cards" data-dashboard="cards">{% for rendered in cards %}<div data-widget="{{ rendered.widget.key }}" style="display: contents">{{ rendered.html|raw }}</div>{% endfor %}</div>{% endif %}
+{% if boxes is not empty %}<div class="row row-deck row-cards{{ cards is not empty ? ' mt-0' }}" data-dashboard="boxes">{% for rendered in boxes %}<div data-widget="{{ rendered.widget.key }}" style="display: contents">{{ rendered.html|raw }}</div>{% endfor %}</div>{% endif %}
+{% if shown is empty and not editing %}
+{% if offered is empty %}
 <twig:Core:EmptyState text="{{ 'dashboard.empty'|trans({}, 'core') }}" />
+{% else %}
+<twig:Core:EmptyState text="{{ 'dashboard.all_removed'|trans({}, 'core') }}"><a href="{{ path('core_dashboard', {edit: 1}) }}">{{ 'dashboard.customize'|trans({}, 'core') }}</a></twig:Core:EmptyState>
+{% endif %}
 {% endif %}
 {% endblock %}

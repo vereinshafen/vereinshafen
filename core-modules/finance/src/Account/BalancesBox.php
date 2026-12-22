@@ -4,18 +4,17 @@ namespace Vereinshafen\Finance\Account;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use LogicException;
-use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
-use Vereinshafen\Core\Slot\SlotContributorInterface;
+use Vereinshafen\Core\Dashboard\DashboardWidgetInterface;
+use Vereinshafen\Core\Dashboard\DashboardWidgetSize;
 use Vereinshafen\Finance\FinanceAccess;
 use Vereinshafen\Finance\FinanceModule;
 use Vereinshafen\Finance\Intake\IntakeRepository;
 
 /** The box "Kontostände" on the dashboard, for the accounts of the areas the user may read. */
-#[AsTaggedItem(priority: 200)]
-final class BalancesBox implements SlotContributorInterface
+final class BalancesBox implements DashboardWidgetInterface
 {
     public function __construct(
         private readonly AuthorizationCheckerInterface $authorization,
@@ -24,19 +23,37 @@ final class BalancesBox implements SlotContributorInterface
         private readonly BalanceService $balances,
         private readonly IntakeRepository $intakes,
         private readonly Environment $twig,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
-    public function slots(): array
+    public function key(): string
     {
-        return ['core.dashboard.boxes'];
+        return 'finance.balances';
     }
 
-    public function render(string $slot, array $context): string
+    public function label(): string
     {
-        if ($slot !== 'core.dashboard.boxes') {
-            throw new LogicException(sprintf('Unexpected slot "%s".', $slot));
-        }
+        return $this->translator->trans('widget.balances', [], 'finance');
+    }
+
+    public function size(): DashboardWidgetSize
+    {
+        return DashboardWidgetSize::Box;
+    }
+
+    public function inDefaultSet(): bool
+    {
+        return true;
+    }
+
+    public function defaultOrder(): int
+    {
+        return 200;
+    }
+
+    public function render(): string
+    {
         if (!$this->authorization->isGranted(FinanceModule::READ)) {
             return '';
         }
