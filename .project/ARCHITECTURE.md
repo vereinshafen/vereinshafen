@@ -1210,9 +1210,11 @@ where no command line exists.
   symbolic link does not do: its target lies outside what the
   containers see. The override runs the local installation with
   `APP_ENV=dev`, so an edited template or class of the module is used
-  at the next request; a new version, a migration or changed assets of
-  the module are taken over as always, from the module page or by
-  `vereinshafen:update`.
+  at the next request. A changed folder is taken over by itself as
+  everywhere (MOD-20 to MOD-24): a new version, a migration or changed
+  assets need no click. Phase 32 makes sure that the many small edits
+  of a mounted folder do not start a take-over each or leave the
+  module held while one is being edited.
 - Depends on: core.
 
 ### Packaging, documentation and test harness
