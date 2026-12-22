@@ -114,10 +114,10 @@ Format:
 
 ## 2026-12-22 The logo is the only image of a mail
 
-- Type: assumption
+- Type: decision
 - Phase: phase 34
 - What: Formatted text holds no images; only the logo of the frame is shown, attached to the mail.
-- Why: Images in the text need uploads, storage per mail and size limits, and linked images are blocked by mail programs and can track readers; nobody asked for them.
+- Why: Images in the text need uploads, storage per mail and size limits, and linked images are blocked by mail programs and can track readers; the user confirmed it on 2026-12-22, until a reason for images comes up.
 - Cost of change: medium
 
 ## 2026-12-22 A module's mail template may stay plain text
