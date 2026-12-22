@@ -45,6 +45,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 Latest bookings show the booking's own amount
+
+- Type: decision
+- Phase: phase 30
+- What: The latest-bookings widget shows each booking's own amount, also for an area transfer, where the bookings list shows the largest part.
+- Why: The box is a short look at what came in and went out; the list stays the place for the details.
+- Cost of change: low
+
+## 2026-12-22 A set password takes its time from the clock
+
+- Type: decision
+- Phase: phase 30
+- What: Account::setPasswordHash takes the time of a set password from the Symfony clock instead of the system time.
+- Why: The open-invitations box compares it with the issue time of the invitation, which comes from the clock, so tests with a test clock agree; in operation both are the real time.
+- Cost of change: low
+
 ## 2026-12-22 Open invitations list a member once, from the newest token
 
 - Type: decision
