@@ -41,7 +41,7 @@ final class YearPagesTest extends FinanceTestCase
         self::assertResponseRedirects(self::YEARS, 303);
         $page = $this->client->followRedirect();
         self::assertStringContainsString(
-            sprintf('abgeschlossen am %s von %s', BalanceService::today()->format('d.m.Y'), AdminFixture::USERNAME),
+            sprintf('abgeschlossen am %s von %s', BalanceService::today()->format('d.m.Y'), AdminFixture::EMAIL),
             $page->filter('[data-year="2025"]')->text()
         );
         self::assertCount(0, $page->filter('#close-2025, [data-bs-target="#close-2025"]'));

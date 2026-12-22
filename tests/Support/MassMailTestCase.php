@@ -52,7 +52,7 @@ abstract class MassMailTestCase extends MembersTestCase
 
     protected static function storeMailing(string $subject = 'Sommerfest', string $body = 'Moin!', MailingState $state = MailingState::Sending, ?RecipientSelection $selection = null): Mailing
     {
-        $mailing = self::store(new Mailing($subject, $body, $selection ?? new RecipientSelection(true), AdminFixture::USERNAME));
+        $mailing = self::store(new Mailing($subject, $body, $selection ?? new RecipientSelection(true), AdminFixture::EMAIL));
         if ($state !== MailingState::Draft) {
             // Only sending changes the state, the entity has no method for it.
             self::connection()->update('mass_mail__mailing', ['state' => $state->value], ['id' => $mailing->getId()]);

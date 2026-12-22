@@ -36,9 +36,9 @@ final class BookingLogPageTest extends FinanceTestCase
         self::assertCount(3, $times);
 
         self::assertSame([
-            [$times[2], AdminFixture::USERNAME, 'Kategorie', '–', 'Bootspflege'],
-            [$times[1], AdminFixture::USERNAME, 'Verwendungszweck', 'Lack', 'Antifouling'],
-            [$times[0], AdminFixture::USERNAME, 'Buchung', '–', 'Angelegt'],
+            [$times[2], AdminFixture::EMAIL, 'Kategorie', '–', 'Bootspflege'],
+            [$times[1], AdminFixture::EMAIL, 'Verwendungszweck', 'Lack', 'Antifouling'],
+            [$times[0], AdminFixture::EMAIL, 'Buchung', '–', 'Angelegt'],
         ], self::logRows($this->client->request('GET', '/finance/bookings/' . $id)));
     }
 

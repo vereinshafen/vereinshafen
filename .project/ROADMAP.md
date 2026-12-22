@@ -96,6 +96,44 @@
          real figures and leads to its list or page.
       Documentation that changes: the user guide on the dashboard.
 
+- [ ] 31 Mass change of bookings. Requirements: FIN-21, FIN-22, FIN-23.
+      Depends on: 28.
+      Success criteria:
+      1. In the bookings list, also when it is searched or filtered to
+         the bookings without a category, rows are ticked one by one or
+         all on the page, and one click takes all bookings that match
+         the current search and filter instead; the bookings page of
+         the statement has no ticks.
+      2. The ticked bookings get a category, an area or both in one
+         step, and the log of each booking shows the change.
+      3. Split bookings, transfers, bookings of a closed year and
+         bookings the account may not change stay as they are, and the
+         message names how many were changed and how many were left out
+         for which reason.
+      Documentation that changes: the user guide on bookings, and the
+      developer guide on lists (selection and bulk action).
+- [ ] 32 Places for a module on the login page and above every page,
+      and developing a module from its own folder. Requirements: MOD-26,
+      MOD-27, MOD-28.
+      Depends on: 28.
+      Success criteria:
+      1. A module puts a block below the form of the login page; without
+         such a module the login page is as before.
+      2. A module puts a notice above every page, the login page
+         included; without such a module nothing shows.
+      3. With the module's folder lying beside the application, the
+         commands of the developer guide run the module's tests and
+         start a local installation in which an edited template of the
+         module shows after a reload, without copying the folder.
+      Documentation that changes: the developer guide on modules: the
+      two new slots; as what a module may rely on, how it refuses an
+      action of the core by its route, replaces the mail delivery and
+      writes data as the administrator from a server command; and a
+      chapter on the working folder (the application, the homepage and
+      every module as folders side by side, each with its own
+      repository and planning) and on developing a module from its
+      folder, which replaces the copying described today.
+
 ## Later
 
 - Fee reminder

@@ -33,7 +33,7 @@ final readonly class LoginAccess
             && $this->access->allows(new MemberPrincipal($member->id, '', null), self::RIGHT, null);
     }
 
-    /** The login goes to the administrator when the address equals the user name or e-mail of the administrator. */
+    /** The login goes to the administrator when the address equals the e-mail address of the administrator. */
     private function isAdministrators(string $address): bool
     {
         $admin = $this->entityManager->getRepository(Admin::class)->findOneBy([]);
@@ -42,6 +42,6 @@ final readonly class LoginAccess
         }
         $address = mb_strtolower($address);
 
-        return mb_strtolower(trim($admin->getEmail())) === $address || mb_strtolower(trim($admin->getUsername())) === $address;
+        return mb_strtolower(trim($admin->getEmail())) === $address;
     }
 }

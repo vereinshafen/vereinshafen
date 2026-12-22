@@ -6,6 +6,70 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-22 The demo club is reset by a script on the user's server
+
+- Type: change
+- Phase: change
+- What: Every night a script on the user's server, kept in the repository of the demo module, throws the demo installation away with its volumes, starts it fresh, copies the module in, switches it on and lets a command of the module create the invented club; the application gets nothing for it and phase 32 stays at the two slots (answer to Q22, details in `decisions/demo-reset.md`).
+- Why: User chose the script after the three ways were laid out; it needs nothing from the core, the sample dates are always fresh, and a failed reset shows at once. Rejected: the module restores a saved backup or empties and refills the data itself, which would put a function into every installation that overwrites or deletes all its data.
+- Cost of change: low
+
+## 2026-12-22 A local working folder vereinshafen-dev, planning stays in each repository
+
+- Type: change
+- Phase: change
+- What: After phases 27 to 32 are built and before the demo module and the release, the development folders on the user's machine move into one folder `vereinshafen-dev`, which is no repository: the core (its folder keeps the name `vereinshafen`), the homepage and every `module-<name>` lie in it side by side, each with its own repository and its own planning documents. Claude sets it up together with the user, gives the example module planning documents for what it is, and creates the demo module there with its planning. The developer guide gets a chapter on how this layout is meant (phase 32).
+- Why: User: the repositories lie beside the core, which "we should perhaps still adapt, so that you can create new modules automatically"; asked whether a central planning forecloses a better solution, the user took planning per repository, and then: the working folder "need not be public, here on my development machine is enough", with "a note in the developer documentation on how it is meant", and "you help me set everything up and also supply the example module and the demo module with planning data". Rejected: a central planning repository (the release would wait for an extension of the wcc plugin, requirements would be separated from their code, modules tied to the core's milestones), a public repository for the folder.
+- Cost of change: low
+
+## 2026-12-22 A module is developed from its own folder by a mount, not a link
+
+- Type: change
+- Phase: change
+- What: Phase 32 gets MOD-28: a module's folder beside the application is mounted into the tools container and into a local installation by a Compose override file from the developer guide, so nothing is copied while developing.
+- Why: User: "when developing modules it should also be possible to work with symlinks"; today the folder is cloned or copied into `modules/<id>` for tests and copied into the data volume to try it. A symbolic link to a folder outside the checkout points nowhere inside the containers, a mount does what the link is meant to do.
+- Cost of change: low
+
+## 2026-12-22 The demo club is a module of its own, the application gets two slots
+
+- Type: change
+- Phase: change
+- What: The public demo club the user will host (fixed address, fixed logins including the administrator, an invented club, blocked harmful actions, a nightly reset) is a module outside the application in the public repository `vereinshafen/module-demo`, whose description says at once that it is meant for a demo installation only; milestone 1 gets phase 32 (MOD-26, MOD-27) with the two slots such a module lacks, on the login page and above every page. The module is built as a project of its own after phase 32 and before the release, so gaps it finds in the module interface still reach version 0.1.0.
+- Why: User: the aim is only "a demo club (hosted by me)" with "fixed URL, fixed users"; build "a module of its own for the sample club", which brings the data and blocks actions and is "also a test for modules and the API"; it "may well go into a public repo, it should just say directly what it is meant for". A look at the code showed a module can already do the rest (own command, nightly task, refusing core routes, creating administrator and data, no mail delivery). Rejected: sample data as a choice of every setup, a demo mode inside the core, a private repository.
+- Cost of change: low
+
+## 2026-12-22 The demo module is built outside the phases of this project
+
+- Type: decision
+- Phase: change
+- What: Like the example module, the demo module lives in its own repository and is tested there against a checkout of the application; no phase of this project builds it, and this project takes over only what it shows to be missing in the module interface, as changes.
+- Why: It is no part of the application or its release; the way of every module outside the application is already set (the example module).
+- Cost of change: low
+
+## 2026-12-22 The mass change is one write of the booking service and a bulk action of lists
+
+- Type: decision
+- Phase: change
+- What: Lists of the core learn a row selection with one bulk action a module defines; finances implement it with `BookingService::changeMany`, which sets category and area on the single part and logs `update` per booking; a target area the account may not book in or an unknown category refuses the whole step.
+- Why: Review of the change: UI-SPEC.md and ARCHITECTURE.md had nothing for a selection in lists, and `update` could not set an area; one generic selection keeps other lists free to use it later without building them now.
+- Cost of change: medium
+
+## 2026-12-22 Mass change of bookings before the release
+
+- Type: change
+- Phase: change
+- What: Milestone 1 gets phase 31 (FIN-21 to FIN-23): in the bookings list several bookings, ticked singly, per page or as all hits of the current search and filter, get a category, an area or both in one step.
+- Why: User: wants it before the release, "so that I can for example assign a category to many bookings"; the user chose category and area (not only the category, and not also "needs no receipt") and the selection with "all hits".
+- Cost of change: low
+
+## 2026-12-22 The mass change leaves out what it cannot set
+
+- Type: decision
+- Phase: change
+- What: Split bookings, transfers, bookings of a closed year and bookings in areas the account may not change are left out of a mass change and counted in its message; nothing is changed halfway.
+- Why: They have no single category and area or are refused for a single change too; skipping with a count is simpler and safer than stopping the whole step or overwriting a split.
+- Cost of change: low
+
 ## <date> <short title>
 
 - Type: decision | assumption | change | approval
@@ -28,6 +92,110 @@ deleted, so this file holds only what is valid.
 Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
+
+## 2026-12-22 Removing the user name adjusts all tests in one plan
+
+- Type: decision
+- Phase: phase 27
+- What: The plan that removes the administrator's user name also switches the 27 tests that log in or look up by user name to the e-mail address.
+- Why: Splitting it would leave the build broken between plans.
+- Cost of change: low
+
+## 2026-12-22 The update that drops the user name has its own test
+
+- Type: decision
+- Phase: phase 27
+- What: A unit test proves that the migration removing the user name keeps the administrator, and one that a restore creates no extra "Verein" or "Bankkonto".
+- Why: A mistake there would lose the administrator's account or duplicate data in normal operation.
+- Cost of change: low
+
+## 2026-12-22 Finance answers the setup with its own listener
+
+- Type: decision
+- Phase: phase 27
+- What: The event `SetupCompleted` lives in `src/Setup/`, and finance creates "Bankkonto" in `SetupAccountListener` of its own module.
+- Why: The core does not know finance; modules react to core events.
+- Cost of change: low
+
+## 2026-12-22 The administrator is shown by e-mail address
+
+- Type: assumption
+- Phase: phase 27
+- What: Wherever the administrator was shown by user name (dashboard greeting, account menu, "changed by" in change logs), the e-mail address is shown.
+- Why: The user name no longer exists (AUTH-01).
+- Cost of change: low
+
+## 2026-12-22 One login field "E-Mail-Adresse"
+
+- Type: assumption
+- Phase: phase 27
+- What: The login page labels its field "E-Mail-Adresse" and its error names the e-mail address, for administrator and members alike.
+- Why: The administrator logs in with the e-mail address like members (AUTH-01).
+- Cost of change: low
+
+## 2026-12-22 The hosting update page asks for the e-mail address
+
+- Type: assumption
+- Phase: phase 27
+- What: The shared-hosting update page asks for e-mail address and password and no longer accepts the old user name, even before the migration ran.
+- Why: One way to name the administrator keeps the lookup simple.
+- Cost of change: low
+
+## 2026-12-22 The setup asks for club name, e-mail address and password
+
+- Type: assumption
+- Phase: phase 27
+- What: The setup page asks only for "Name des Vereins", "E-Mail-Adresse", "Passwort" and "Passwort wiederholen"; the password rules stay (at least 12 characters).
+- Why: OPS-02 drops the user name and nothing else.
+- Cost of change: low
+
+## 2026-12-22 The update removes the administrator's user name
+
+- Type: assumption
+- Phase: phase 27
+- What: On an existing installation the update removes the user name; the administrator stays logged in and logs in with the e-mail address, the old user name fails like any wrong login.
+- Why: Success criterion 2 of phase 27.
+- Cost of change: medium
+
+## 2026-12-22 Old backups restore without the user name
+
+- Type: assumption
+- Phase: phase 27
+- What: A backup made before phase 27 restores as before and its stored user name is dropped.
+- Why: Backups must stay usable across versions.
+- Cost of change: medium
+
+## 2026-12-22 The setup's area and account show on the dashboard
+
+- Type: assumption
+- Phase: phase 27
+- What: Right after the setup the balance box of the dashboard shows "Bankkonto" (Verein, 0,00 €).
+- Why: The account exists, so the box lists it like any account.
+- Cost of change: low
+
+## 2026-12-22 The setup creates administrator, area and account together
+
+- Type: assumption
+- Phase: phase 27
+- What: Administrator, area "Verein" and account "Bankkonto" are created in one transaction or not at all.
+- Why: A failed setup must not leave half its data behind.
+- Cost of change: low
+
+## 2026-12-22 Mails to the administrator carry no name
+
+- Type: assumption
+- Phase: phase 27
+- What: Mails to the administrator carry only the address, without a display name.
+- Why: The user name was the only name the administrator had.
+- Cost of change: low
+
+## 2026-12-22 Starter area and account are ordinary records
+
+- Type: assumption
+- Phase: phase 27
+- What: "Verein" and "Bankkonto" are stored as ordinary German names and can be renamed, archived or deleted like any other; the account opens with 0 on 1 January of the setup year.
+- Why: Same as the starter categories.
+- Cost of change: low
 
 ## 2026-12-22 The README links to the guides instead of repeating their steps
 

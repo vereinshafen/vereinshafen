@@ -94,6 +94,9 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-23 A changed or returned folder of a running module whose version did not change is taken over by itself, by the same rules, when the module page is opened or an update runs; the module page has no button "Übernehmen" (goal 3) [unit]
 - MOD-24 The release workflow of the example module sets the version the module reports from the version tag; the release 1.0.0 of the example repository, published anew, is the proof (goal 3) [none]
 - MOD-25 On the module page a switched-off module is uninstalled after a confirmation that names what is deleted: its tables, what the core keeps for it (granted rights, adapted mail templates, settings, its state) and its folder; afterwards it is no longer listed and can be installed afresh; a core module and a module another installed module needs cannot be uninstalled; existing backups stay untouched (goal 3) [unit]
+- MOD-26 A module shows a block of its own on the login page, below the form, without changing the core (goal 3) [unit]
+- MOD-27 A module shows a notice above every page, the login page included, without changing the core (goal 3) [unit]
+- MOD-28 A module under development is used from its own folder beside the application without copying it: its tests and checks run there, and a running local installation shows a change to its files; the developer guide describes this way and the layout of a working folder that holds the application and the modules side by side (goal 3) [manual]
 
 ### Interface (`UI`)
 
@@ -168,6 +171,9 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - FIN-18 A category can be set to need no receipts and a single booking can be marked as needing no receipt; such bookings do not count as without a receipt in the lists, on the dashboard card and on the closing page (goal 1) [unit]
 - FIN-19 A dashboard widget outside the default set shows the five newest bookings with date, name and amount, each leading to its booking, to whoever may view bookings (goal 1) [unit]
 - FIN-20 A dashboard widget outside the default set shows the income, the expenses and the surplus of the current year and leads to the statement, to whoever may view the statement (goal 1) [unit]
+- FIN-21 In the bookings list, with any of its searches and filters (such as bookings without a category), several bookings are selected (single rows, all rows of the page, or all bookings that match the current search and filter, across pages) and given one category, one area or both in one step; each booking's change is logged like a single change; the bookings page of the statement has no selection (goal 1) [unit]
+- FIN-22 The mass change leaves out every booking a single change would refuse or that has no single category and area to set (split into several parts, a transfer, in a closed year, in an area the account may not change) and then says how many bookings were changed and how many were left out for which reason; a target area the account may not book in refuses the whole step and changes nothing (goal 1) [unit]
+- FIN-23 In the browser several bookings without a category are ticked in the list and get a category in one step (goal 1) [e2e]
 
 ### Import of account exports (`IMP`)
 
@@ -438,6 +444,12 @@ until a milestone takes it in.
 | UI-10 | 28 |  |
 | FIN-19 | 30 |  |
 | FIN-20 | 30 |  |
+| FIN-21 | 31 |  |
+| FIN-22 | 31 |  |
+| FIN-23 | 31 |  |
+| MOD-26 | 32 |  |
+| MOD-27 | 32 |  |
+| MOD-28 | 32 |  |
 | MAIL-09 | 30 |  |
 | MAIL-10 | 30 |  |
 | IAM-15 | 30 |  |

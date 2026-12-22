@@ -191,7 +191,7 @@ final class MailingDeletionTest extends MassMailTestCase
 
     private function logInAsAdministrator(): void
     {
-        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
     }
 
     /** The period the settings page shows. */

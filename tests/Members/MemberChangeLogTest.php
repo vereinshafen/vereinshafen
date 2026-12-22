@@ -126,7 +126,7 @@ final class MemberChangeLogTest extends MembersTestCase
                 $container = self::getContainer();
                 $editor = new TestPrincipal('member:42');
                 AccessFixture::grant($container, AccessFixture::role($container, 'Schriftführung', ['members.read', 'members.write']), $editor->key(), null);
-                $test->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+                $test->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
                 // The form comes from the administrator; only the saving request is the editor's.
                 $form = $test->client->request('GET', sprintf('/members/%d/edit', $member->getId()))->selectButton('Speichern')->form(['city' => 'Wien']);
                 $editor->during($test->client, static fn() => $test->client->submit($form));
@@ -158,7 +158,7 @@ final class MemberChangeLogTest extends MembersTestCase
             $at = new DateTimeImmutable(sprintf('2026-03-0%d 10:00:00', $index + 1), new DateTimeZone('UTC'));
             self::connection()->update('members__change', ['at' => $at], ['id' => $entry], ['at' => Types::DATETIME_IMMUTABLE]);
         }
-        $admin = self::stored(Admin::class, ['username' => AdminFixture::USERNAME])->displayName();
+        $admin = self::stored(Admin::class, ['email' => AdminFixture::EMAIL])->displayName();
         $expected = [
             ['03.03.2026', $admin, 'Beruf'],
             ['02.03.2026', $admin, 'Straße'],
@@ -168,7 +168,7 @@ final class MemberChangeLogTest extends MembersTestCase
         $container = self::getContainer();
         $reader = new TestPrincipal('member:2');
         AccessFixture::grant($container, AccessFixture::role($container, 'Leser', ['members.read']), $reader->key(), null);
-        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
         $page = null;
         $reader->during($this->client, function () use (&$page, $id): void {
             $page = $this->client->request('GET', sprintf('/members/%d', $id));
@@ -177,7 +177,7 @@ final class MemberChangeLogTest extends MembersTestCase
         self::assertInstanceOf(Crawler::class, $page);
         self::assertLog($expected, $page, 'with "Mitglieder ansehen"');
 
-        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
         $page = $this->client->request('GET', sprintf('/members/%d', $id));
         self::assertResponseStatusCodeSame(200);
         self::assertLog($expected, $page, 'as the administrator');

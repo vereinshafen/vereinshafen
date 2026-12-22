@@ -84,13 +84,13 @@ final class MailingServiceTest extends MassMailTestCase
     {
         $id = self::saveDraft();
 
-        self::assertSame($id, self::service(MailingService::class)->saveDraft($id, 'Moin {{nickname}}', 'Hallo {{name}}', new RecipientSelection(true), AdminFixture::USERNAME));
+        self::assertSame($id, self::service(MailingService::class)->saveDraft($id, 'Moin {{nickname}}', 'Hallo {{name}}', new RecipientSelection(true), AdminFixture::EMAIL));
         self::assertSame(1, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM mass_mail__mailing'));
     }
 
     private static function saveDraft(): int
     {
-        return self::service(MailingService::class)->saveDraft(null, 'Moin {{nickname}}', 'Hallo {{name}}', new RecipientSelection(true), AdminFixture::USERNAME);
+        return self::service(MailingService::class)->saveDraft(null, 'Moin {{nickname}}', 'Hallo {{name}}', new RecipientSelection(true), AdminFixture::EMAIL);
     }
 
     /** Each mail in the outbox has its message in the queue. */

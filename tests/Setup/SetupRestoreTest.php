@@ -145,7 +145,7 @@ final class SetupRestoreTest extends BackupFixture
         $this->runToEnd($page);
 
         self::assertSame('/login', $this->client->getRequest()->getPathInfo(), 'The restore does not lead to the login.');
-        LoginForm::submit($this->client, AdminFixture::USERNAME, AdminFixture::PASSWORD);
+        LoginForm::submit($this->client, AdminFixture::EMAIL, AdminFixture::PASSWORD);
         self::assertTrue(LoginForm::isLoggedIn($this->client), 'The administrator of the archive cannot log in.');
     }
 

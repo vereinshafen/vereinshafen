@@ -22,10 +22,10 @@ final class SetupController extends AbstractController
         $form = $this->createForm(SetupType::class);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{club_name: string, username: string, email: string, password: string} $data */
+            /** @var array{club_name: string, email: string, password: string} $data */
             $data = $form->getData();
             $restore->abandon();
-            $setup->run($data['club_name'], $data['username'], $data['email'], $data['password']);
+            $setup->run($data['club_name'], $data['email'], $data['password']);
             $this->addFlash('success', $translator->trans('setup.done', [], 'core'));
 
             return $this->redirectToRoute('core_login', [], Response::HTTP_SEE_OTHER);

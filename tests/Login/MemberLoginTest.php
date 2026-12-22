@@ -57,7 +57,7 @@ final class MemberLoginTest extends LoginTestCase
 
         $this->logIn(self::EMAIL);
         self::assertFalse(LoginForm::isLoggedIn($this->client), 'A member logged in while the switch is off.');
-        $this->logIn(AdminFixture::USERNAME, AdminFixture::PASSWORD);
+        $this->logIn(AdminFixture::EMAIL, AdminFixture::PASSWORD);
         self::assertTrue(LoginForm::isLoggedIn($this->client), 'The administrator cannot log in while the switch is off.');
 
         $this->switchMemberLogin(true);

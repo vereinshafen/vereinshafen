@@ -45,6 +45,13 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
   login, command line, mail with SMTP and templates, areas, roles and
   rights registered by modules, module and extension loading.
 - One club per installation.
+- Added on 2026-12-22: the user will host one public demo club with
+  fixed logins, where interested people look at how the system works.
+  It is a module in a public repository of its own, which says at once
+  that it is meant for a demo installation, brings the data and blocks
+  harmful actions, and is at the same time a test of the module
+  interface. The application itself gets only the places such a
+  module needs and nothing of the demo.
 - The area of the account is the default of a booking; a booking can be
   split across several areas and categories (e.g. the club account pays
   for an event, or a PayPal amount and its fee).
@@ -334,6 +341,11 @@ addition to "event team").
   as a release archive for installation without Docker; the complete
   documentation and a homepage on GitHub Pages of the organisation,
   for the first version a plain start page.
+- Added on 2026-12-22: on the development machine all Vereinshafen
+  repositories lie side by side in one local folder `vereinshafen-dev`,
+  each with its own planning, so new modules are created from one
+  place; the developer documentation says how this is meant, and a
+  module is developed from its own folder without copying it.
 
 ## Documentation
 

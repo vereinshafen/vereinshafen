@@ -60,7 +60,7 @@ final class MembersCardTest extends MembersTestCase
         AccessFixture::grant($container, AccessFixture::role($container, 'Leser', ['members.read']), $reader->key(), null);
 
         foreach ([[$reader, 1], [new TestPrincipal('member:1'), 0]] as [$account, $cards]) {
-            $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+            $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
             $account->during($this->client, fn() => $this->client->request('GET', '/'));
             self::assertResponseStatusCodeSame(200);
             self::assertCount($cards, $this->client->getCrawler()->filter('#dashboard-members'), $account->key());

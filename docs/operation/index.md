@@ -32,9 +32,16 @@ das Image aus dem Quellcode.
 
 Öffne die Adresse aus `APP_URL` im Browser. Solange noch keine
 Administration existiert, führt jede Seite zur Einrichtung. Trage den Namen
-des Vereins sowie Benutzername, E-Mail-Adresse und Passwort (mindestens 12
-Zeichen) der Administration ein. Danach ist die Einrichtung geschlossen (sie
-antwortet mit „nicht gefunden“) und du meldest dich unter `/login` an.
+des Vereins sowie E-Mail-Adresse und Passwort (mindestens 12 Zeichen) der
+Administration ein. Danach ist die Einrichtung geschlossen (sie antwortet mit
+„nicht gefunden“) und du meldest dich unter `/login` mit der E-Mail-Adresse
+an. Die Einrichtung legt außerdem den Bereich „Verein“ und das Bankkonto
+„Bankkonto“ (Stand 0,00 € zum 1. Januar des Jahres) an; beide kannst du
+umbenennen oder ändern wie alle anderen.
+
+Eine bestehende Installation hatte früher einen Benutzernamen. Die
+Aktualisierung entfernt ihn: Die Administration bleibt angemeldet, meldet sich
+künftig aber nur noch mit der E-Mail-Adresse an.
 
 `docker compose up -d` startet drei Dienste: `app` (die Anwendung), `db` und
 `cron`. `cron` ruft jede Minute `vereinshafen:cron` auf; ohne ihn bleiben
@@ -120,7 +127,7 @@ Anwendung ist nicht erreichbar. Auch die [Hintergrundarbeit](#hintergrundarbeit-
 ruht, bis das Update fertig ist.
 
 1. Nur die Administration startet das Update: Melde dich auf dieser Seite mit
-   Benutzername oder E-Mail-Adresse und Passwort der Administration an und
+   E-Mail-Adresse und Passwort der Administration an und
    klicke auf „Aktualisierung starten“. Alle anderen sehen nur den Hinweis.
    Nach fünf fehlgeschlagenen Anmeldungen von einer Adresse innerhalb von 15
    Minuten lehnt die Seite weitere ab.

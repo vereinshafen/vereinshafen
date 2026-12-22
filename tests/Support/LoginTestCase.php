@@ -274,7 +274,7 @@ abstract class LoginTestCase extends MembersTestCase
 
     protected static function admin(): Admin
     {
-        return self::stored(Admin::class, ['username' => AdminFixture::USERNAME]);
+        return self::stored(Admin::class, ['email' => AdminFixture::EMAIL]);
     }
 
     /** Requests a new password for the address on the page linked from the login page; returns the answer. */

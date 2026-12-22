@@ -126,7 +126,7 @@ final class BackupPagesTest extends BackupFixture
     private function as(TestPrincipal $principal, callable $request): Crawler
     {
         $page = null;
-        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
         $principal->during($this->client, function () use ($request, &$page): void {
             $page = $request();
         });
