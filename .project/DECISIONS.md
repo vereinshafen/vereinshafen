@@ -45,6 +45,46 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 The calendar closes when the field loses focus
+
+- Type: decision
+- Phase: phase 28
+- What: The date-picker controller closes the calendar on blur; a press inside the calendar keeps the focus in the field.
+- Why: An open calendar otherwise covered the next button, as in the account form.
+- Cost of change: low
+
+## 2026-12-22 The menu entry Mail is called E-Mail
+
+- Type: decision
+- Phase: phase 28
+- What: The core menu label `layout.menu.mail` reads "E-Mail", and back links to the mail page reuse it.
+- Why: The assumptions name the entry "E-Mail"; one label for menu and back link.
+- Cost of change: low
+
+## 2026-12-22 Sphären is listed as Steuerliche Bereiche
+
+- Type: decision
+- Phase: phase 28
+- What: The finance submenu entry for spheres uses the existing page title "Steuerliche Bereiche".
+- Why: The entry reads like the page it opens; no new text.
+- Cost of change: low
+
+## 2026-12-22 The back link to the mass mails reads Serienmails
+
+- Type: decision
+- Phase: phase 28
+- What: A new text `mailing.back` = "Serienmails" names the back link, because the list title reads "Serienmail".
+- Why: The link names the list it leads to.
+- Cost of change: low
+
+## 2026-12-22 The back link uses a copied Tabler arrow icon
+
+- Type: decision
+- Phase: phase 28
+- What: `assets/tabler/icons/arrow-left.svg` is copied from Tabler Icons like the other icons.
+- Why: The repository had no arrow icon.
+- Cost of change: low
+
 ## 2026-12-22 The back link is a component Core:BackLink
 
 - Type: decision
