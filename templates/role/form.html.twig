@@ -1,5 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ (role ? 'role.edit' : 'role.new')|trans({}, 'core') }}{% endblock %}
+{% block back %}<twig:Core:BackLink href="{{ path('core_role_index') }}" label="{{ 'layout.menu.roles'|trans({}, 'core') }}" />{% endblock %}
 {% block content %}
 {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
     <twig:Core:Card>
