@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 The README links to the guides instead of repeating their steps
+
+- Type: assumption
+- Phase: phase 26
+- What: The README introduces Vereinshafen for clubs, lists only what it does today, names the Docker and the webspace way in a few sentences each with links to their sections of the operation guide (published and in the repository), and leaves setup and checks to the developer guide, which gains the README's clone, Docker Desktop and Git Bash notes.
+- Why: A half command list in the README would drift from the operation guide and could leave out needed settings.
+- Cost of change: low
+
 ## 2026-12-22 The restore without processes is proven by a unit test
 
 - Type: decision
