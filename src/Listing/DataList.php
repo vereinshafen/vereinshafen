@@ -129,6 +129,10 @@ final class DataList
     #[PostMount]
     public function rememberReturnPath(): void
     {
+        // The order select must hold a value of its own; without one the browser reports its first option as a change.
+        if ($this->sort === '') {
+            $this->sort = $this->getDefinition()->defaultSort;
+        }
         if ($this->returnPath === '') {
             $this->returnPath = $this->requestStack->getMainRequest()?->getPathInfo() ?? '';
         }
