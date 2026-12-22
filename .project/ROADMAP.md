@@ -37,7 +37,7 @@
 - [x] 24 Module updates without a click (MOD-20, MOD-21, MOD-22, MOD-23, MOD-24)
 - [x] 25 Module upload and uninstall (HOST-12, HOST-15, MOD-25)
 - [x] 11 Release and finish (REL-02, REL-09, UI-02, UI-04, HOST-11)
-- [ ] F4 Feedback fixes
+- [x] F4 Feedback fixes
 - [ ] 26 README for clubs. Requirements: REL-11.
       Depends on: 11.
       Success criteria:
