@@ -6,6 +6,14 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-22 The demo club is reset by a script on the user's server
+
+- Type: change
+- Phase: change
+- What: Every night a script on the user's server, kept in the repository of the demo module, throws the demo installation away with its volumes, starts it fresh, copies the module in, switches it on and lets a command of the module create the invented club; the application gets nothing for it and phase 32 stays at the two slots (answer to Q22, details in `decisions/demo-reset.md`).
+- Why: User chose the script after the three ways were laid out; it needs nothing from the core, the sample dates are always fresh, and a failed reset shows at once. Rejected: the module restores a saved backup or empties and refills the data itself, which would put a function into every installation that overwrites or deletes all its data.
+- Cost of change: low
+
 ## 2026-12-22 One private repository holds the planning, the Vereinshafen repositories lie inside it
 
 - Type: change

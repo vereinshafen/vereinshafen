@@ -60,8 +60,7 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q22 How is the user's demo club reset every night? It does not change phase 32 unless option 2 is chosen. Options: (1) a script on the user's server throws the demo installation away at night, starts it fresh and lets the demo module fill it (no change to the core, dates always fresh, about a minute offline); (2) the demo module restores a saved state itself (no script, hardly any downtime, but the core needs a restore over existing data that also clears uploaded files, and the dates age). Recommendation: 1.
-  - In clarification: decisions/demo-reset.md
+- none
 
 ## If BLOCKED
 
