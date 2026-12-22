@@ -1,0 +1,2 @@
+{% set text = 'dashboard.year_text'|trans({'%income%': income|euro, '%expenses%': (-expenses)|euro}, 'finance') %}
+<twig:Core:DashboardCard id="dashboard-year-figures" icon="cash" :color="surplus >= 0 ? 'success' : 'warning'" :headline="'dashboard.year_surplus'|trans({'%year%': year, '%surplus%': surplus|euro}, 'finance')" :text="text" :href="path('finance_statement', {year: year, areas: areas})" :link="'dashboard.show_statement'|trans({}, 'finance')" />

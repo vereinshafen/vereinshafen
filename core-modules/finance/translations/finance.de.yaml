@@ -242,6 +242,13 @@ dashboard.show_bookings: Buchungen ansehen
 widget.no_category: Buchungen ohne Kategorie
 widget.no_receipt: Buchungen ohne Beleg
 widget.balances: Kontostände
+widget.latest_bookings: Letzte Buchungen
+widget.year_figures: Einnahmen und Ausgaben im Jahr
+dashboard.latest_empty: Noch keine Buchungen
+dashboard.all_bookings: Alle Buchungen
+dashboard.year_surplus: 'Überschuss %year%: %surplus%'
+dashboard.year_text: 'Einnahmen %income%, Ausgaben %expenses%'
+dashboard.show_statement: Zur Auswertung
 booking.last_import: 'Letzter Import am %date% für %account%: %news%'
 booking.last_import_count: '{0}0 neue Buchungen|{1}1 neue Buchung|]1,Inf[%count% neue Buchungen'
 booking.last_import_none: Noch kein Import
