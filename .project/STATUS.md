@@ -39,7 +39,7 @@ STATUS: IN_PROGRESS
 - The local installation of the user is stopped (`docker compose stop`) so the end-to-end run can use port 8080; its volumes hold the user's real imports for IMP-08 and EUR-08: never run `down -v` on it.
 - Left from phase 11: the folders `../vereinshafen-worktrees/11-01` and `11-03` hold root-owned files and need elevated rights to delete; the user decides.
 
-- Before the release of milestone 1 the user's demo module is built as a project of its own (public repository `vereinshafen/module-demo`, like the example module; its description says it is for a demo installation only); what it finds missing in the module interface comes back here as changes. Agreed with the user on 2026-12-22.
+- Agreed with the user on 2026-12-22, the order before the release of milestone 1: (1) phases 27 to 32 are built here as planned; (2) the wcc plugin is extended so the planning can lie in one repository and a phase builds in a subfolder (work on the plugin, outside this project, the user's); (3) everything moves into the folder `vereinshafen-org`, a private repository of the user with the central planning, the core's folder keeping the name `vereinshafen` (Docker names the volumes of the user's local installation after it) and never while a phase runs; (4) the demo module (public repository `vereinshafen/module-demo`, like the example module; its description says it is for a demo installation only) is planned and built there, and what it finds missing in the module interface comes back as changes; (5) the release.
 ## Open manual checks
 
 <!-- Requirements verified as "manual" that the user still has to look at,

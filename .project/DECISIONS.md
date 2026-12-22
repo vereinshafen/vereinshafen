@@ -6,6 +6,14 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-22 One private repository holds the planning, the Vereinshafen repositories lie inside it
+
+- Type: change
+- Phase: change
+- What: After phases 27 to 32 are built and before the demo module and the release, the development folders move into one folder `vereinshafen-org`, a private repository in the user's own GitHub account that holds the planning documents of the core and of all modules; the core (its folder keeps the name `vereinshafen`), the homepage, every `module-<name>` and the worktrees lie in it as subfolders it ignores. From then on a new module is created there (folder from the way of the example module, repository in the organisation `vereinshafen`). The demo module is the first planned that way.
+- Why: User: all planning documents lie in the core repository and the other repositories beside it, which "we should perhaps still adapt, so that you can create new modules automatically"; the user chose one central planning for everything and proposed making `vereinshafen-org` a repository of their private GitHub with the repositories as subfolders. The wcc plugin has to learn first that the planning lies in one repository and a phase builds in a subfolder; that is work on the plugin, outside this project. Rejected: planning per repository, moving at once (the build would stand still), moving only after the release.
+- Cost of change: medium
+
 ## 2026-12-22 The demo club is a module of its own, the application gets two slots
 
 - Type: change

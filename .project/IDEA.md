@@ -341,6 +341,12 @@ addition to "event team").
   as a release archive for installation without Docker; the complete
   documentation and a homepage on GitHub Pages of the organisation,
   for the first version a plain start page.
+- Added on 2026-12-22: on the development machine all Vereinshafen
+  repositories lie as subfolders in one folder `vereinshafen-org`, a
+  private repository of the user that holds the planning of the core
+  and of all modules, so new modules are created and planned from one
+  place. The move happens before the first release, after the phases
+  of milestone 1 are built.
 
 ## Documentation
 
