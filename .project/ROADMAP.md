@@ -112,27 +112,21 @@
          for which reason.
       Documentation that changes: the user guide on bookings, and the
       developer guide on lists (selection and bulk action).
-- [ ] 32 Sample data. Requirements: DEMO-01, DEMO-02, DEMO-03, DEMO-04,
-      DEMO-05, DEMO-06, DEMO-07.
-      Depends on: 30, 31.
+- [ ] 32 Places for a module on the login page and above every page.
+      Requirements: MOD-26, MOD-27.
+      Depends on: 28.
       Success criteria:
-      1. The setup offers the start with sample data; after it the
-         dashboard, members, mass mail, bookings, import, statement and
-         year closing each show data of the invented club.
-      2. The page after the setup shows the logins of the treasurer, the
-         member administrator and the plain member once, and each of
-         them logs in and sees what its role allows.
-      3. No mail left the installation, and every page shows the notice
-         about sample data.
-      4. The example module shows sample data of its own after it is
-         switched on in such an installation.
-      Documentation that changes: the operation guide (setup), the user
-      guide (first steps), the developer guide (sample data of a
-      module) and the README (how to try Vereinshafen).
+      1. A module puts a block below the form of the login page; without
+         such a module the login page is as before.
+      2. A module puts a notice above every page, the login page
+         included; without such a module nothing shows.
+      Documentation that changes: the developer guide on modules: the
+      two new slots, and, as what a module may rely on, how it refuses
+      an action of the core by its route, replaces the mail delivery and
+      writes data as the administrator from a server command.
 
 ## Later
 
-- A public demo installation that everyone may use: it starts with the sample data, resets itself regularly and keeps visitors from locking others out or sending mail
 - Fee reminder
 - FinTS (an extension in a repository of its own) and PayPal connection; further import formats
 - The login providers (OIDC, LDAP, SAML, later SCIM) as modules in repositories of their own; roles passed as groups; a second factor; a default role for all members

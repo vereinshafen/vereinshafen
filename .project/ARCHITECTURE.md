@@ -385,19 +385,7 @@ where no command line exists.
     the id of that area); the finances module listens and creates the
     bank account "Bankkonto" in it when it has no account (OPS-09).
     Nothing is created in an installation that was set up before or is
-    restored from a backup. Sample data (DEMO-01 to DEMO-05): when the
-    setup form chose them, the core stores the setting
-    `core.sample_data` and, after `SetupCompleted`, calls every service
-    tagged `vereinshafen.sample_data` (`SampleData::load(SampleContext):
-    void`, ordered by `priority()`; the context carries the day of the
-    setup, the area "Verein" and `addLogin(role label, e-mail)`, which
-    creates the password and collects it for the page shown once).
-    Each base module brings one; they write through the services of
-    their module, send nothing through the mailer and use addresses at
-    `example.org`. A module switched on later while the setting is set
-    gets its `load` called once by the module switch. The setting only
-    drives the notice; it is not part of a backup's meaning and nothing
-    removes sample data. The administrator has every right everywhere, is no
+    restored from a backup. The administrator has every right everywhere, is no
     member and alone keeps the own password page, `/setup` and the server
     commands. The hashing algorithm is the configurable Symfony password
     hasher. `AdministratorContact::address(): MailAddress` gives modules
@@ -819,7 +807,10 @@ where no command line exists.
     services implementing `SlotContributorInterface` (`slots():
     list<string>`, `render(string $slot, array $context): string`) add
     sections and actions there. A module documents its slot names and
-    their context. The core frame offers `core.account_menu` (no
+    their context. The login card offers `core.login` (below the form,
+    MOD-26, context: none) and the frame and the login card offer
+    `core.notice` (above the page content, MOD-27, context: none; also
+    rendered for a visitor who is not logged in). The core frame offers `core.account_menu` (no
     context), entries of the account menu for principals other than the
     administrator. Fields are added to a form of another module with a
     Symfony form type extension; the owning module dispatches a

@@ -39,6 +39,7 @@ STATUS: IN_PROGRESS
 - The local installation of the user is stopped (`docker compose stop`) so the end-to-end run can use port 8080; its volumes hold the user's real imports for IMP-08 and EUR-08: never run `down -v` on it.
 - Left from phase 11: the folders `../vereinshafen-worktrees/11-01` and `11-03` hold root-owned files and need elevated rights to delete; the user decides.
 
+- Before the release of milestone 1 the user's demo module is built as a project of its own (public repository `vereinshafen/module-demo`, like the example module; its description says it is for a demo installation only); what it finds missing in the module interface comes back here as changes. Agreed with the user on 2026-12-22.
 ## Open manual checks
 
 <!-- Requirements verified as "manual" that the user still has to look at,
@@ -59,7 +60,8 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q22 How is the user's demo club reset every night? It does not change phase 32 unless option 2 is chosen. Options: (1) a script on the user's server throws the demo installation away at night, starts it fresh and lets the demo module fill it (no change to the core, dates always fresh, about a minute offline); (2) the demo module restores a saved state itself (no script, hardly any downtime, but the core needs a restore over existing data that also clears uploaded files, and the dates age). Recommendation: 1.
+  - In clarification: decisions/demo-reset.md
 
 ## If BLOCKED
 

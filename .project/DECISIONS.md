@@ -6,28 +6,20 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
-## 2026-12-22 Demo data before the release
+## 2026-12-22 The demo club is a module of its own, the application gets two slots
 
 - Type: change
 - Phase: change
-- What: Milestone 1 gets phase 32 (DEMO-01 to DEMO-06): the setup page offers to start with sample data, an invented club with something to show for every function; a public demo installation that resets itself is noted under "Later".
-- Why: User: wants demo data so that a demo version can run later "where everyone can look at how the system works and check all functions"; the user chose before the release and the choice at the setup (not a server command, which shared hosting without a command line could not use).
+- What: The public demo club the user will host (fixed address, fixed logins including the administrator, an invented club, blocked harmful actions, a nightly reset) is a module outside the application in the public repository `vereinshafen/module-demo`, whose description says at once that it is meant for a demo installation only; milestone 1 gets phase 32 (MOD-26, MOD-27) with the two slots such a module lacks, on the login page and above every page. The module is built as a project of its own after phase 32 and before the release, so gaps it finds in the module interface still reach version 0.1.0.
+- Why: User: the aim is only "a demo club (hosted by me)" with "fixed URL, fixed users"; build "a module of its own for the sample club", which brings the data and blocks actions and is "also a test for modules and the API"; it "may well go into a public repo, it should just say directly what it is meant for". A look at the code showed a module can already do the rest (own command, nightly task, refusing core routes, creating administrator and data, no mail delivery). Rejected: sample data as a choice of every setup, a demo mode inside the core, a private repository.
 - Cost of change: low
 
-## 2026-12-22 Sample accounts get generated passwords, shown once
+## 2026-12-22 The demo module is built outside the phases of this project
 
 - Type: decision
 - Phase: change
-- What: The sample data bring one login per role (treasurer, member administration, plain member) with a random password each, shown once on the page after the setup; no password is fixed in the code, and all sample addresses use the reserved domain `example.org`.
-- Why: A fixed, published password would be a known login in every installation that started with sample data; the operator of a public demo publishes the generated ones.
-- Cost of change: low
-
-## 2026-12-22 Sample data are loaded only at the setup and not removed
-
-- Type: decision
-- Phase: change
-- What: Sample data exist only as a choice of the setup of an empty installation; there is no later loading and no removal, a real start is a fresh installation, and every page shows a notice that the installation holds sample data.
-- Why: Loading into or removing from real data risks mixing or deleting them; a fresh setup is the one safe line between the two.
+- What: Like the example module, the demo module lives in its own repository and is tested there against a checkout of the application; no phase of this project builds it, and this project takes over only what it shows to be missing in the module interface, as changes.
+- Why: It is no part of the application or its release; the way of every module outside the application is already set (the example module).
 - Cost of change: low
 
 ## 2026-12-22 The mass change is one write of the booking service and a bulk action of lists

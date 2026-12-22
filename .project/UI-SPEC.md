@@ -92,15 +92,11 @@ reused everywhere.
   the confirmation of a new e-mail address, the installation in the
   browser with its steps, the update page and the maintenance page; a
   run in steps shows a progress bar and the current step in that card.
-- Setup with sample data (DEMO-01): the setup card has, under its
-  fields, the choice "Leer starten" (preselected) or "Mit Beispieldaten
-  starten" with one line saying that an invented club is created and
-  that the data cannot be removed later. After such a setup one page
-  "Beispiel-Zugänge" lists role, e-mail address and password of the
-  sample logins once, with a warning that they are not shown again and
-  the button "Zur Übersicht". While the installation holds sample data,
-  an information alert above every page says "Diese Installation enthält
-  Beispieldaten.".
+- Slots for modules outside the content (phase 32): the login card
+  renders the slot `core.login` below its form, separated by a line;
+  the frame and the login card render the slot `core.notice` above the
+  page content, where flash messages show. Without a contribution
+  neither leaves a trace.
 - A member's detail page gets the cards "Rollen" (the grants with area,
   a form to grant one, a button to revoke) with the action "Einladung
   senden", and "Änderungen" (the change log as a plain table).

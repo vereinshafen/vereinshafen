@@ -94,6 +94,8 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-23 A changed or returned folder of a running module whose version did not change is taken over by itself, by the same rules, when the module page is opened or an update runs; the module page has no button "Übernehmen" (goal 3) [unit]
 - MOD-24 The release workflow of the example module sets the version the module reports from the version tag; the release 1.0.0 of the example repository, published anew, is the proof (goal 3) [none]
 - MOD-25 On the module page a switched-off module is uninstalled after a confirmation that names what is deleted: its tables, what the core keeps for it (granted rights, adapted mail templates, settings, its state) and its folder; afterwards it is no longer listed and can be installed afresh; a core module and a module another installed module needs cannot be uninstalled; existing backups stay untouched (goal 3) [unit]
+- MOD-26 A module shows a block of its own on the login page, below the form, without changing the core (goal 3) [unit]
+- MOD-27 A module shows a notice above every page, the login page included, without changing the core (goal 3) [unit]
 
 ### Interface (`UI`)
 
@@ -195,16 +197,6 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - EUR-06 The statement is exported as a table file (goal 1) [unit]
 - EUR-07 In the browser a number of the statement leads to its bookings and from a booking to its receipt (goal 1) [e2e]
 - EUR-08 The PDF is readable and suited to hand to an auditor (goal 1) [manual]
-
-### Sample data (`DEMO`)
-
-- DEMO-01 The setup page of an empty installation offers, beside the empty start, to start with sample data; the administrator is asked for as always, and afterwards the installation holds an invented club. Sample data cannot be loaded later or removed (goal 1) [unit]
-- DEMO-02 The sample data give every function of the base something to show: members in every status and rank, with periods, a left member and custom fields; a second area; a bank account, a PayPal account and a cash box; bookings of the last two years, dated relative to the day of the setup, with categories, splits, a transfer, a movement between areas, receipts, some bookings without category and without receipt, an import and a closed year; a sent mailing and a failed mail; roles granted to members (goal 1) [unit]
-- DEMO-03 The sample data bring one login each for a treasurer, a member administrator and a plain member; their passwords are random and shown once on the page after the setup (goal 1) [unit]
-- DEMO-04 Loading sample data sends no mail, and every sample address uses the reserved domain `example.org`; while an installation holds sample data every page says so in a notice (goal 1) [unit]
-- DEMO-05 A module outside the application brings sample data of its own without changing the core; they are loaded when the module is switched on in an installation that started with sample data (goal 3) [unit]
-- DEMO-06 In the browser the setup is finished with sample data, and the dashboard, the member list and the bookings list show them (goal 1) [e2e]
-- DEMO-07 The sample club looks believable, and every function has something to try (goal 1) [manual]
 
 ### Shared hosting without a command line (`HOST`)
 
@@ -454,13 +446,8 @@ until a milestone takes it in.
 | FIN-21 | 31 |  |
 | FIN-22 | 31 |  |
 | FIN-23 | 31 |  |
-| DEMO-01 | 32 |  |
-| DEMO-02 | 32 |  |
-| DEMO-03 | 32 |  |
-| DEMO-04 | 32 |  |
-| DEMO-05 | 32 |  |
-| DEMO-06 | 32 |  |
-| DEMO-07 | 32 |  |
+| MOD-26 | 32 |  |
+| MOD-27 | 32 |  |
 | MAIL-09 | 30 |  |
 | MAIL-10 | 30 |  |
 | IAM-15 | 30 |  |
