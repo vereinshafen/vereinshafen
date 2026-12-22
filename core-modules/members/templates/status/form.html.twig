@@ -1,4 +1,5 @@
 {% extends 'layout.html.twig' %}
+{% block back %}<twig:Core:BackLink href="{{ path('members_status_index') }}" label="{{ 'status.title'|trans({}, 'members') }}" />{% endblock %}
 {% block title %}{{ (status ? 'status.edit' : 'status.new')|trans({}, 'members') }}{% endblock %}
 {% block content %}
 {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}

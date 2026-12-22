@@ -1,4 +1,5 @@
 {% extends 'layout.html.twig' %}
+{% block back %}<twig:Core:BackLink href="{{ path('members_index') }}" label="{{ 'member.title'|trans({}, 'members') }}" />{% endblock %}
 {% block title %}{{ member.firstName }} {{ member.lastName }}{% endblock %}
 {% block actions %}{% if is_granted('members.write') %}<twig:Core:Button href="{{ path('members_edit', {id: member.id}) }}">{{ 'member.edit_button'|trans({}, 'members') }}</twig:Core:Button>{% endif %}{{ slot('members.member.actions', {member: member}) }}{% endblock %}
 {% block content %}

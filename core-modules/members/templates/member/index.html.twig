@@ -1,6 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'member.title'|trans({}, 'members') }}{% endblock %}
-{% block actions %}{% if is_granted('members.write') %}<twig:Core:Button href="{{ path('members_status_index') }}" variant="secondary">{{ 'status.title'|trans({}, 'members') }}</twig:Core:Button><twig:Core:Button href="{{ path('members_rank_index') }}" variant="secondary">{{ 'rank.title'|trans({}, 'members') }}</twig:Core:Button><twig:Core:Button href="{{ path('members_field_index') }}" variant="secondary">{{ 'field.title'|trans({}, 'members') }}</twig:Core:Button><twig:Core:Button href="{{ path('members_new') }}" icon="plus">{{ 'member.new'|trans({}, 'members') }}</twig:Core:Button>{% endif %}{{ slot('members.list.actions', {}) }}{% endblock %}
+{% block actions %}{% if is_granted('members.write') %}<twig:Core:Button href="{{ path('members_new') }}" icon="plus">{{ 'member.new'|trans({}, 'members') }}</twig:Core:Button>{% endif %}{{ slot('members.list.actions', {}) }}{% endblock %}
 {% block subtitle %}{{ 'member.counts'|trans({'%count%': counts.total + left, '%left%': left}, 'members') }}{% endblock %}
 {% block content %}
 {% if counts.missingRequired > 0 %}
