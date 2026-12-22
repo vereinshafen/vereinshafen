@@ -133,9 +133,12 @@ reused everywhere.
   "<n> fehlgeschlagen", link "Serienmail schreiben"). A hint inside a
   card that needs attention (members lacking a required value) is a link
   of its own. Without any contribution the dashboard shows an empty
-  state. Every account hides, shows and reorders its cards and boxes on
-  the dashboard itself (UI-09); the control for it is always there, and
-  with everything hidden the empty state says so and leads to it. The last import (date, account, number of
+  state. From phase 29 cards and boxes are dashboard widgets and no
+  slot contributions (UI-09): every account adds widgets from a
+  selection of all that modules bring and its rights allow, removes them
+  and reorders them on the dashboard itself; the control for it is always
+  there, and with everything removed the empty state says so and leads
+  to it. Without an arrangement the default sets of the modules show. The last import (date, account, number of
   new bookings, link to a new import) stands on the bookings page
   (IMP-13).
 - Member list: a warning banner above the list when members who have not

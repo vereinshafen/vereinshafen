@@ -76,16 +76,21 @@
       Documentation that changes: the user guide where it describes the
       way to a page, the developer guide on menu entries of a module, and
       the screenshots of the README.
-- [ ] 29 Dashboard to arrange. Requirements: UI-09, IMP-13.
+- [ ] 29 Dashboard of widgets. Requirements: UI-09, IMP-13.
       Depends on: 28.
       Success criteria:
-      1. An account hides a card or box, moves another, and finds the
-         dashboard the same way after logging in again; another account
-         sees its own arrangement.
-      2. The import card is gone from the dashboard, and the bookings
+      1. A fresh account sees the default widgets of all modules it has
+         rights for.
+      2. An account removes a widget, adds one that is not in a default
+         set, moves another, and finds the dashboard the same way after
+         logging in again; another account sees its own arrangement.
+      3. A module brings several widgets, of which only those of its
+         default set show by themselves.
+      4. The import card is gone from the dashboard, and the bookings
          page names the last import with a link to a new one.
       Documentation that changes: the user guide on the dashboard and on
-      the import, and the developer guide on dashboard contributions.
+      the import, and the developer guide on dashboard widgets of a
+      module (it replaces the dashboard slots).
 
 ## Later
 

@@ -812,15 +812,25 @@ where no command line exists.
     `core.dashboard.boxes` (the larger boxes below them), both without
     context; the core puts the row around each, a contribution brings its
     own column, and the priority of its service tag decides the order; the greeting uses `displayName()` of the principal; a contributor returns nothing when the principal lacks the
-    right for what it shows (UI-05). Phase 29 lets every principal
-    arrange both slots (UI-09) without a change to the contributor
-    interface: the key of a card or box is the class name of the
-    contributing service, and the table `core__dashboard_layout`
-    (`principal_key`, `slot`, `item_key`, `position`, `hidden`, unique
-    over the first three) holds what a principal changed; an item
-    without a row keeps its place by priority behind the placed ones.
-    `DashboardLayout::forget(string $principalKey)` removes the rows of
-    a deleted member, called where `RoleGranting::forget` is. The members module contributes the
+    right for what it shows (UI-05). Phase 29 replaces these two slots by dashboard
+    widgets (UI-09): a tagged service implementing
+    `DashboardWidgetInterface` (tag `vereinshafen.dashboard_widget`) with
+    `key(): string` (`<module id>.<name>`, stable), `label(): string`
+    (the translated name in the selection), `size():
+    DashboardWidgetSize` (`Card` or `Box`), `inDefaultSet(): bool`,
+    `defaultOrder(): int` and `render(): string`, which returns nothing
+    when the principal lacks the right for what it shows; such a widget
+    is neither shown nor offered. A module brings any number of widgets;
+    the existing cards and boxes become widgets of the default set with
+    their priority as order, and the slots `core.dashboard` and
+    `core.dashboard.boxes` are removed. The table
+    `core__dashboard_layout` (`principal_key`, `widget_key`, `position`,
+    `hidden`, unique over the first two) holds what a principal
+    arranged: without rows the principal sees the default sets; a widget
+    without a row is shown behind the placed ones when it is in a default
+    set and offered for adding otherwise. `DashboardLayout::forget(string
+    $principalKey)` removes the rows of a deleted member, called where
+    `RoleGranting::forget` is. The members module contributes the
     members card (MEM-14), mass mail the box of the latest mailings
     (MASS-09), finances the cards for bookings without category and
     without receipt, the card of the last import and the box of the

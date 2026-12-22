@@ -102,7 +102,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - UI-05 The dashboard greets the user by name and shows what the modules contribute: a row of cards, each with a headline, one line of text and a link, and below it larger boxes; a card or box appears only for an account that holds the right for what it shows, and without any of them the dashboard says that nothing is pending (goal 1) [unit]
 - UI-07 The pages of a module beside its main page are reached through a submenu under the entry of the module in the menu on the left, which is open and marks the current page while one of them is shown; the page header holds only actions on what the page shows, no links to other pages of the module (goal 1) [unit]
 - UI-08 Every date field offers a calendar to pick the day from and still takes a date typed as TT.MM.JJJJ (goal 1) [e2e]
-- UI-09 Every account arranges its own dashboard: it hides and shows single cards and boxes and changes their order; the arrangement is remembered for that account, and a card or box that is new appears at the end (goal 1) [unit]
+- UI-09 The dashboard is made of widgets: a module brings any number of them and says which belong to its default set; an account that arranged nothing sees the default sets of all modules, and every account arranges its own dashboard by adding a widget from all those its rights allow, removing one and changing the order; the arrangement is remembered for that account, and the default widgets of a module installed later appear at the end (goal 1) [unit]
 
 ### Members (`MEM`)
 

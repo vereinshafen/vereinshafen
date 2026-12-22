@@ -42,7 +42,6 @@ STATUS: MANUAL_CHECK
      phases/<id>/CHECKS.md. /wcc:project walks through them at the end of the
      milestone. -->
 
-- IMP-08 (09): The real exports of all accounts of the club are imported without errors
 - EUR-08 (10): The PDF of the statement is readable and suited to hand to an auditor
 - REL-08 (22): Logo and banner look right in the application, on the homepage, in the documentation and on GitHub
 - UI-04 (11): The interface looks modern and consistent and reacts without reloading whole pages

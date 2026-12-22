@@ -62,12 +62,20 @@ in ARCHITECTURE.md or the plan.
 - Why: The user asked for a calendar widget at date fields.
 - Cost of change: low
 
-## 2026-12-22 Every account arranges its dashboard; the import card goes
+## 2026-12-22 The dashboard is made of widgets every account arranges; the import card goes
 
 - Type: change
 - Phase: feedback
-- What: Every account hides, shows and reorders the cards and boxes of its dashboard, before the first release; the import card leaves the dashboard and the last import is named on the bookings page (UI-09, IMP-13, phase 29).
-- Why: The user said everybody wants to see other information and that the import card is not needed on the dashboard, and chose hiding and ordering before the release.
+- What: A module brings any number of dashboard widgets and a default set; every account adds, removes and reorders widgets for itself, before the first release; the import card leaves the dashboard and the last import is named on the bookings page (UI-09, IMP-13, phase 29).
+- Why: The user wants a fitting dashboard for every use, for example a treasurer with finances on top and a secretary with everything about e-mail, and said the import card is not needed on the dashboard.
+- Cost of change: medium
+
+## 2026-12-22 Dashboard widgets replace the dashboard slots
+
+- Type: decision
+- Phase: feedback
+- What: Cards and boxes come from services implementing `DashboardWidgetInterface` as ARCHITECTURE.md describes it, and the slots `core.dashboard` and `core.dashboard.boxes` are removed in phase 29.
+- Why: A widget needs a stable key, a name for the selection and a mark for the default set, which a slot contribution does not have, and no version is released yet that a module could rely on.
 - Cost of change: medium
 
 ## 2026-12-22 The README addresses clubs, not developers
