@@ -6,6 +6,70 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-22 Bulk messages are translation keys of the action
+
+- Type: decision
+- Phase: phase 31
+- What: `BulkAction` gets `changedKey` and `leftOutKey`, the translation keys of the two result messages; the handler gives finished reason labels.
+- Why: The core cannot word "Buchungen geändert" for every list.
+- Cost of change: low
+
+## 2026-12-22 The bulk action is a core POST route
+
+- Type: decision
+- Phase: phase 31
+- What: `POST /system/lists/{name}/bulk` (`core_list_bulk`) with CSRF id `list-bulk-<name>` answers 303 to `return` only when it starts with `/` and not `//`, otherwise to `/`; an invalid form, token or empty selection gives an error message, a missing right 403.
+- Why: A LiveAction ran twice on a late second click (E129).
+- Cost of change: low
+
+## 2026-12-22 Ticked ids pass through the list's own query
+
+- Type: decision
+- Phase: phase 31
+- What: `ListSelection::ids()` filters ticked ids through the list's query, so a hand-made POST cannot reach rows outside the list's restriction.
+- Why: Input from outside is validated against what the list shows.
+- Cost of change: low
+
+## 2026-12-22 A left-out booking counts under one reason
+
+- Type: decision
+- Phase: phase 31
+- What: `changeMany` counts each left-out booking under the first reason in the order closed year, no right in the area, transfer or area transfer, split; a booking that already has the values counts as changed without a log entry; unknown ids are skipped and not counted.
+- Why: The message names each booking once and the log shows only real changes.
+- Cost of change: low
+
+## 2026-12-22 Refusals of the mass change reuse the single change
+
+- Type: decision
+- Phase: phase 31
+- What: `BookingRefusal` gets `Split` and `NotBookable`, `YearLock` gets `closedAmong()`; a target area without the right throws `AccessDeniedException`, an unknown or missing value `InvalidArgumentException`.
+- Why: The form's choices prevent both whole-step refusals, so no extra message is needed.
+- Cost of change: low
+
+## 2026-12-22 The mass change offers only active values
+
+- Type: decision
+- Phase: phase 31
+- What: The category select offers active categories grouped by kind, the area select active areas the account may book in, and there is no choice to remove a category.
+- Why: FIN-21 promises giving a category, not removing one.
+- Cost of change: low
+
+## 2026-12-22 Core selection is tested on a test-only list
+
+- Type: decision
+- Phase: phase 31
+- What: A list `core.test_bulk` over areas, registered under `when@test`, carries the core selection tests; no core list gets a bulk action in the product.
+- Why: The core needs a list with a bulk action to be tested without the finances module.
+- Cost of change: low
+
+## 2026-12-22 The list keeps its page by a scope check
+
+- Type: decision
+- Phase: phase 31
+- What: `Core:DataList` drops the `onUpdated: resetPage` hooks and `modifyFilters` and compares a stored scope after hydration instead; a change of search, sort or filters goes to page 1 and clears the selection, a page change clears it.
+- Why: The live controller sends filter selects on nearly every request, so the hooks would clear every tick (E127).
+- Cost of change: low
+
 ## 2026-12-22 Development from a folder and the review are checked by a person
 
 - Type: decision
