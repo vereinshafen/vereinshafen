@@ -84,7 +84,7 @@ final class MailingAccessTest extends MassMailTestCase
     /** Opens the address with this account and returns the page. */
     private function getAs(TestPrincipal $principal, string $path): Crawler
     {
-        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
         $page = null;
         $principal->during($this->client, function () use ($path, &$page): void {
             $page = $this->client->request('GET', $path);
@@ -97,7 +97,7 @@ final class MailingAccessTest extends MassMailTestCase
     /** Opens the address with this account; what is posted comes from the page of the draft or of the mailing as the administrator sees it. */
     private function openAs(TestPrincipal $principal, string $path, int $draft): void
     {
-        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
         $request = fn(): Crawler => $this->client->request('GET', $path);
         if ($path === self::COMPONENT) {
             $props = $this->draftPage($draft)->filter('[data-live-name-value="MassMail:Compose"]')->attr('data-live-props-value');

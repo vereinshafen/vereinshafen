@@ -14,7 +14,6 @@ use Vereinshafen\Core\Security\Admin;
  */
 final class AdminFixture
 {
-    public const string USERNAME = 'vorstand';
     public const string EMAIL = 'vorstand@example.org';
     public const string PASSWORD = 'ein-sehr-langes-Passwort';
     public const string FIREWALL = 'main';
@@ -26,9 +25,9 @@ final class AdminFixture
 
         /** @var UserPasswordHasherInterface $hasher */
         $hasher = $container->get(UserPasswordHasherInterface::class);
-        $hash = $hasher->hashPassword(new Admin(self::USERNAME, self::EMAIL, ''), self::PASSWORD);
+        $hash = $hasher->hashPassword(new Admin(self::EMAIL, ''), self::PASSWORD);
 
-        $admin = new Admin(self::USERNAME, self::EMAIL, $hash);
+        $admin = new Admin(self::EMAIL, $hash);
 
         /** @var EntityManagerInterface $entityManager */
         $entityManager = $container->get(EntityManagerInterface::class);

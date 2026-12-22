@@ -119,7 +119,7 @@ abstract class FinanceTestCase extends MembersTestCase
             self::current($account),
             'test',
             'umsaetze.xml',
-            AdminFixture::USERNAME,
+            AdminFixture::EMAIL,
             $closingCents,
             $closingOn === null ? null : new DateTimeImmutable($closingOn)
         ));
@@ -305,7 +305,7 @@ abstract class FinanceTestCase extends MembersTestCase
     {
         $tokens = self::getContainer()->get('security.token_storage');
         self::assertInstanceOf(TokenStorageInterface::class, $tokens);
-        $user = $principal ?? self::stored(Admin::class, ['username' => AdminFixture::USERNAME]);
+        $user = $principal ?? self::stored(Admin::class, ['email' => AdminFixture::EMAIL]);
         $tokens->setToken(new UsernamePasswordToken($user, AdminFixture::FIREWALL, $user->getRoles()));
     }
 
@@ -333,7 +333,7 @@ abstract class FinanceTestCase extends MembersTestCase
      */
     protected function requestAs(TestPrincipal $principal, string $path, string $method = 'GET', array $values = []): Crawler
     {
-        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
         $principal->during($this->client, fn() => $this->client->request($method, $path, $values));
 
         return $this->client->getCrawler();

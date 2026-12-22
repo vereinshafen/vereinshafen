@@ -5,7 +5,6 @@
 <p class="text-secondary text-center mb-4">{{ 'setup.intro'|trans({}, 'core') }}</p>
 {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
     <twig:Core:FormRow :field="form.club_name" />
-    <twig:Core:FormRow :field="form.username" />
     <twig:Core:FormRow :field="form.email" />
     <twig:Core:FormRow :field="form.password.first" :help="'setup.password_help'|trans({}, 'core')" />
     <twig:Core:FormRow :field="form.password.second" />

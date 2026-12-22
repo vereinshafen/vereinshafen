@@ -93,6 +93,13 @@ abstract class AbstractOwnedMigration extends AbstractMigration
         }
     }
 
+    protected function dropIndexIfExists(Table $table, string $name): void
+    {
+        if ($table->hasIndex($name)) {
+            $table->dropIndex($name);
+        }
+    }
+
     protected function dropColumnIfExists(Table $table, string $name): void
     {
         if ($table->hasColumn($name)) {

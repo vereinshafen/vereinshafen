@@ -133,7 +133,7 @@ final class FinanceAccessTest extends FinanceTestCase
     /** Requests the component of the split form directly, with the properties it has on the page the administrator sees. */
     private function requestSplitAs(TestPrincipal $principal, int $booking): void
     {
-        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
         $page = $this->client->request('GET', '/finance/bookings/' . $booking);
         self::assertResponseStatusCodeSame(200);
         $props = $page->filter('[data-live-name-value="Finance:Split"]')->attr('data-live-props-value');
@@ -144,7 +144,7 @@ final class FinanceAccessTest extends FinanceTestCase
     /** Sends the form with this action as this account; it comes from the page as the administrator sees it, in the same session, so its token is valid. */
     private function submitAs(TestPrincipal $principal, string $page, string $action): void
     {
-        $this->client->loginUser(self::stored(Admin::class, ['username' => AdminFixture::USERNAME]), AdminFixture::FIREWALL);
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
         $form = $this->client->request('GET', $page)->filter(sprintf('form[action="%s"]', $action));
         self::assertResponseStatusCodeSame(200);
         self::assertCount(1, $form, sprintf('The page has not exactly one form for "%s".', $action));

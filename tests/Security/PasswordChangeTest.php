@@ -101,7 +101,7 @@ final class PasswordChangeTest extends WebTestCase
     /** @phpstan-impure */
     private static function logsIn(KernelBrowser $client, string $password): bool
     {
-        LoginForm::submit($client, AdminFixture::USERNAME, $password);
+        LoginForm::submit($client, AdminFixture::EMAIL, $password);
 
         return LoginForm::isLoggedIn($client);
     }

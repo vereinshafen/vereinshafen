@@ -110,7 +110,7 @@ final class UpdatePage
         return new PlainResponse($status, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-store'] + $headers, (string) ob_get_clean());
     }
 
-    /** The stored password hash of the administrator whose user name or e-mail address is $login (null: the administrator), null if none. */
+    /** The stored password hash of the administrator whose e-mail address is $login (null: the administrator), null if none. */
     private function adminHash(?string $login): ?string
     {
         $url = $this->config['DATABASE_URL'] ?? '';
@@ -119,7 +119,7 @@ final class UpdatePage
             $hash = $login === null
                 ? $connection->fetchOne('SELECT password_hash FROM core__admin ORDER BY id')
                 : $connection->fetchOne(
-                    'SELECT password_hash FROM core__admin WHERE LOWER(username) = :login OR LOWER(email) = :login',
+                    'SELECT password_hash FROM core__admin WHERE LOWER(email) = :login',
                     ['login' => mb_strtolower(trim($login))],
                 );
         } finally {

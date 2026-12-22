@@ -298,7 +298,7 @@ final class RoleGrantingTest extends KernelTestCase
 
     private static function admin(): Admin
     {
-        return new Admin(AdminFixture::USERNAME, AdminFixture::EMAIL, '');
+        return new Admin(AdminFixture::EMAIL, '');
     }
 
     private static function granting(): RoleGranting

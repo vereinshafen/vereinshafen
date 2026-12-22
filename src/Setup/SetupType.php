@@ -16,7 +16,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Fields: club_name, username, email, password[first], password[second].
+ * Fields: club_name, email, password[first], password[second].
  *
  * @extends AbstractType<array<string, mixed>>
  */
@@ -32,10 +32,6 @@ final class SetupType extends AbstractType
             ->add('club_name', TextType::class, [
                 'label' => 'setup.club_name',
                 'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 190)],
-            ])
-            ->add('username', TextType::class, [
-                'label' => 'setup.username',
-                'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 100)],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'setup.email',

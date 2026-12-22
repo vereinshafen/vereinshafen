@@ -17,11 +17,11 @@ final class AdminSetup
     ) {
     }
 
-    public function run(string $clubName, string $username, string $email, string $password): void
+    public function run(string $clubName, string $email, string $password): void
     {
-        $hash = $this->hasher->hashPassword(new Admin($username, $email, ''), $password);
-        $this->entityManager->wrapInTransaction(function () use ($clubName, $username, $email, $hash): void {
-            $this->entityManager->persist(new Admin($username, $email, $hash));
+        $hash = $this->hasher->hashPassword(new Admin($email, ''), $password);
+        $this->entityManager->wrapInTransaction(function () use ($clubName, $email, $hash): void {
+            $this->entityManager->persist(new Admin($email, $hash));
             $this->entityManager->flush();
             $this->settings->set('club.name', $clubName);
         });

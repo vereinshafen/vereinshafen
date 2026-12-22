@@ -43,10 +43,10 @@ dashboard:
 login:
     title: Anmelden
     heading_club: '%club% anmelden'
-    username: Benutzername oder E-Mail
+    username: E-Mail-Adresse
     password: Passwort
     submit: Anmelden
-    error: Die Anmeldung hat nicht geklappt. Prüfe Benutzername oder E-Mail und das Passwort.
+    error: Die Anmeldung hat nicht geklappt. Prüfe die E-Mail-Adresse und das Passwort.
     throttled: Zu viele fehlgeschlagene Anmeldeversuche. Versuche es in %minutes% Minuten noch einmal.
     throttled_later: Zu viele fehlgeschlagene Anmeldeversuche. Versuche es gleich noch einmal.
     logged_out: Du bist abgemeldet.
@@ -56,7 +56,6 @@ setup:
     heading: Willkommen bei Vereinshafen
     intro: Lege den Verein und das Konto der Administration an. Danach meldest du dich an.
     club_name: Name des Vereins
-    username: Benutzername
     email: E-Mail-Adresse
     password: Passwort
     password_repeat: Passwort wiederholen
@@ -380,7 +379,7 @@ install:
     schema_retry: Erneut versuchen
     update_title: Die Anwendung wird aktualisiert
     update_notice: Neue Dateien wurden eingespielt. Die Aktualisierung muss vom Administrator gestartet werden; bis sie fertig ist, ist die Anwendung nicht erreichbar. Melde dich mit dem Konto des Administrators an.
-    update_login: Benutzername oder E-Mail-Adresse
+    update_login: E-Mail-Adresse
     update_submit: Aktualisierung starten
     update_login_refused: Die Anmeldung ist fehlgeschlagen oder im Moment nicht möglich. Versuche es später noch einmal.
     update_refused_title: Die Dateien sind älter als die Installation
