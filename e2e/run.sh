@@ -6,8 +6,11 @@ cd "$(dirname "$0")/.." || exit 1
 
 ENV_FILE=.env.test.local
 touch "$ENV_FILE"
-if ! grep -q '^E2E_ADMIN_USER=.' "$ENV_FILE"; then
-  printf 'E2E_ADMIN_USER=e2e-admin\n' >> "$ENV_FILE"
+# The administrator logs in with an e-mail address; an older user name is replaced.
+if ! grep -q '^E2E_ADMIN_USER=.*@' "$ENV_FILE"; then
+  grep -v '^E2E_ADMIN_USER=' "$ENV_FILE" > "$ENV_FILE.tmp"
+  printf 'E2E_ADMIN_USER=e2e-admin@example.org\n' >> "$ENV_FILE.tmp"
+  mv "$ENV_FILE.tmp" "$ENV_FILE"
 fi
 if ! grep -q '^E2E_ADMIN_PASSWORD=.' "$ENV_FILE"; then
   printf 'E2E_ADMIN_PASSWORD=%s\n' "$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')" >> "$ENV_FILE"
