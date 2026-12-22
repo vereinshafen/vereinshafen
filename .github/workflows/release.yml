@@ -1,0 +1,118 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version for a trial run, without v (X.Y.Z or X.Y.Z-suffix)'
+        required: true
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      IS_TAG: ${{ github.ref_type == 'tag' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Derive the version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$IS_TAG" = "true" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$INPUT_VERSION"
+          fi
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "The version must look like X.Y.Z or X.Y.Z-suffix, got: $VERSION" >&2
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Require an annotated tag with a message
+        if: env.IS_TAG == 'true'
+        run: |
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          if [ "$(git cat-file -t "refs/tags/$GITHUB_REF_NAME")" != "tag" ]; then
+            echo "The tag $GITHUB_REF_NAME is not annotated." >&2
+            exit 1
+          fi
+          if [ -z "$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | tr -d '[:space:]')" ]; then
+            echo "The tag $GITHUB_REF_NAME has an empty message." >&2
+            exit 1
+          fi
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the release archive
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: archive-export
+          build-args: VERSION=${{ env.VERSION }}
+          outputs: type=local,dest=out
+      - name: Check the archive
+        run: test -f "out/vereinshafen-$VERSION.zip"
+      - name: Keep the archive of a trial run
+        if: env.IS_TAG != 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: vereinshafen-${{ env.VERSION }}
+          path: out/vereinshafen-${{ env.VERSION }}.zip
+      - name: Build the image without publishing (trial run)
+        if: env.IS_TAG != 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: app
+          push: false
+          build-args: VERSION=${{ env.VERSION }}
+      - name: Log in to ghcr.io
+        if: env.IS_TAG == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image metadata
+        id: meta
+        if: env.IS_TAG == 'true'
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/vereinshafen/vereinshafen
+          tags: type=semver,pattern={{version}}
+      - name: Build and push the image
+        if: env.IS_TAG == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: app
+          push: true
+          build-args: VERSION=${{ env.VERSION }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+      - name: Create the GitHub release
+        if: env.IS_TAG == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --notes-from-tag "out/vereinshafen-$VERSION.zip"
+      - name: Check that the image can be pulled anonymously
+        if: env.IS_TAG == 'true'
+        run: |
+          TOKEN=$(curl -fsS "https://ghcr.io/token?scope=repository:vereinshafen/vereinshafen:pull" | jq -r .token)
+          if ! curl -fsS -o /dev/null \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+              "https://ghcr.io/v2/vereinshafen/vereinshafen/manifests/$VERSION"; then
+            echo "The image cannot be pulled anonymously: set the package vereinshafen to public once (GitHub, Packages, Package settings, Change visibility)." >&2
+            exit 1
+          fi
