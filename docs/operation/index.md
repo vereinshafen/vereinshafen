@@ -22,8 +22,13 @@ Port, zum Beispiel `http://localhost:8080`. Die Beispieldatei enthält
 passt nicht zu Port 8080.
 
 ```sh
+docker compose pull
 docker compose up -d
 ```
+
+`docker compose pull` lädt das veröffentlichte Image
+`ghcr.io/vereinshafen/vereinshafen:latest`; ohne diesen Schritt baut Compose
+das Image aus dem Quellcode.
 
 Öffne die Adresse aus `APP_URL` im Browser. Solange noch keine
 Administration existiert, führt jede Seite zur Einrichtung. Trage den Namen
@@ -60,17 +65,17 @@ PHP 8.4 oder neuer mit den Erweiterungen `ctype`, `dom`, `fileinfo`, `iconv`,
 Benutzer. Die Datenbank muss MariaDB ab Version 11.8 oder PostgreSQL sein;
 MySQL und ältere MariaDB-Versionen lehnt die Installation ab.
 
-Es gibt noch kein veröffentlichtes Archiv. Du erzeugst es auf einem Rechner
-mit Docker und dem Quellcode:
+Lade `vereinshafen-<Version>.zip` vom [neuesten Release auf GitHub](https://github.com/vereinshafen/vereinshafen/releases/latest)
+herunter. Gibt es noch kein Release, oder brauchst du einen anderen Stand des
+Quellcodes, erzeugst du das Archiv auf einem Rechner mit Docker und dem
+Quellcode; `--build-arg VERSION=` setzt die Versionsnummer (ohne die Angabe
+bleibt `0.1.0-dev`):
 
 ```sh
-docker build --target archive -t vereinshafen-archive .
-docker create --name vereinshafen-archive vereinshafen-archive
-docker cp vereinshafen-archive:/release ./release
-docker rm vereinshafen-archive
+docker build --target archive-export --build-arg VERSION=0.1.0 -o release .
 ```
 
-In `release/` liegt `vereinshafen-<Version>.zip`. Entpacke es und lade den
+Im Ordner `release/` liegt dann `vereinshafen-0.1.0.zip`. Entpacke das Archiv und lade den
 Inhalt des Ordners `vereinshafen/` (einschließlich der versteckten
 `.htaccess`-Dateien) in das Hauptverzeichnis der Domain hoch, sodass `public/`
 direkt darin liegt. Die `.htaccess` im Hauptverzeichnis leitet alle Anfragen

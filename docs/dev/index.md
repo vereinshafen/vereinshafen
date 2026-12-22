@@ -60,6 +60,46 @@ setzt deshalb kein `base`; ohne die Angabe läuft `npm run build` für die
 lokale Vorschau. Die Homepage liegt im Wurzelordner jenes Repositorys und wird
 dort gepflegt, nicht hier.
 
+## Veröffentlichung einer Version
+
+Eine Version entsteht durch einen annotierten Tag mit Text auf `main`:
+
+```sh
+git tag -a v0.1.0 -m "Vereinshafen 0.1.0: Kurzfassung der Änderungen"
+git push origin v0.1.0
+```
+
+Der Text des Tags wird zum Text des Releases; ein leichter Tag oder ein Tag
+ohne Text lässt den Workflow scheitern. Die Version muss `X.Y.Z` oder
+`X.Y.Z-Zusatz` lauten.
+
+Der Workflow `release.yml` baut dann das Archiv für Webspace
+(`vereinshafen-X.Y.Z.zip`), veröffentlicht das Image
+`ghcr.io/vereinshafen/vereinshafen` mit den Tags `X.Y.Z` und `latest`, legt
+das GitHub-Release mit dem Archiv an und prüft zuletzt, dass sich das Image
+ohne Anmeldung laden lässt. Parallel baut `pages.yml` die Handbücher (siehe
+oben). Die Versionsnummer schreibt das Build-Argument `VERSION` des
+Dockerfiles in `src/Version.php`; ohne das Argument bleibt `0.1.0-dev`:
+
+```sh
+docker build --target archive-export --build-arg VERSION=0.1.0 -o release .
+```
+
+Einen Probelauf ohne Veröffentlichung startest du in GitHub unter Actions
+mit „Run workflow“ und der Version ohne `v`: Er baut Archiv und Image, legt
+nur das Archiv als Artefakt ab und veröffentlicht nichts. „Run workflow“
+erscheint erst, wenn `release.yml` auf dem Standard-Branch liegt.
+
+Einmalig nach dem ersten Release: Das Container-Paket `vereinshafen` ist
+zunächst privat. Stelle es in GitHub unter Packages, Package settings,
+Change visibility auf öffentlich; sonst scheitert die letzte Prüfung des
+Workflows und `docker compose pull` ohne Anmeldung.
+
+Nach dem Release prüfst du Download und Handbücher und schiebst dann die
+Änderungen der Homepage im Repository `vereinshafen/vereinshafen.github.io`
+(Links zu den Handbüchern und zum neuesten Release); vorher würden die Links
+ins Leere führen.
+
 ## Überblick über die Architektur
 
 Vereinshafen ist eine Symfony-Anwendung (der Kern) mit Twig für die Seiten
@@ -359,6 +399,10 @@ schnellen Tests.
 sh e2e/run.sh                      # alle Tests
 sh e2e/run.sh --grep "OPS_01"      # Tests, deren Name passt
 ```
+
+Jeder Test hat höchstens 60 Sekunden; `UI_02` (Handybreite 360 px: keine
+Seite des Kerns und der Kernmodule läuft waagerecht über) hat 150 Sekunden,
+weil er auf den Hintergrundlauf wartet, der die Einladung verschickt.
 
 Das Skript fügt `E2E_ADMIN_USER` und `E2E_ADMIN_PASSWORD` zu
 `.env.test.local` hinzu, wenn sie fehlen, und entfernt danach die

@@ -11,8 +11,10 @@ docker compose exec app php bin/console vereinshafen:update
 Bringt die Installation auf den neuesten Stand: führt die
 Schema-Migrationen des Kerns aus, aktualisiert die Module und kompiliert im
 Produktivbetrieb die Assets. Der Container führt ihn bei jedem Start aus; ein
-Update besteht also aus `git pull` und anschließend
-`docker compose up -d --build`. Schlägt ein Schritt des Kerns fehl, hält der
+Update besteht also aus `git pull`, `docker compose pull` (holt das
+veröffentlichte Image) und anschließend `docker compose up -d`. Willst du den
+Quellcode selbst bauen, nimmst du statt `docker compose pull` die Option
+`--build` bei `up -d`. Schlägt ein Schritt des Kerns fehl, hält der
 Container mit der zugehörigen Meldung an.
 
 Für die Module legt er das Modulverzeichnis an, nimmt neue Ordner auf
