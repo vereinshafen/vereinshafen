@@ -8,12 +8,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Process\Process;
-use Vereinshafen\Core\Module\ModuleRunRequest;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
+use Vereinshafen\Core\Tests\Support\WithoutProcesses;
 
 /**
  * Switching a module on the module page where no process can be started, as on shared hosting.
@@ -27,8 +26,9 @@ use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 #[SkipDatabaseRollback]
 final class ModuleSwitchInBrowserTest extends ModuleTestCase
 {
+    use WithoutProcesses;
+
     private const int MAX_RUN_REQUESTS = 20;
-    private const int CHILD_TIMEOUT = 120;
     private const string STYLE = '.alpha-in-browser { color: #654321; }';
 
     /** @return iterable<string, array{string}> */
@@ -44,7 +44,7 @@ final class ModuleSwitchInBrowserTest extends ModuleTestCase
     public function HOST_09_SwitchWithoutProcesses(string $case): void
     {
         if (function_exists('proc_open')) {
-            self::runWithoutProcesses($case);
+            self::runWithoutProcesses('HOST_09_SwitchWithoutProcesses@' . $case, __FILE__);
 
             return;
         }
@@ -88,21 +88,6 @@ final class ModuleSwitchInBrowserTest extends ModuleTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
-    /** Runs this case in a PHP that cannot start processes. */
-    private static function runWithoutProcesses(string $case): void
-    {
-        $projectDir = dirname(__DIR__, 2);
-        $child = new Process(
-            [PHP_BINARY, '-d', 'disable_functions=proc_open', $projectDir . '/bin/phpunit', '--filter', 'HOST_09_SwitchWithoutProcesses@' . $case, __FILE__],
-            $projectDir,
-            timeout: self::CHILD_TIMEOUT,
-        );
-        $child->run();
-        $output = $child->getOutput() . $child->getErrorOutput();
-        self::assertTrue($child->isSuccessful(), "The run without processes failed:\n" . $output);
-        self::assertStringContainsString('OK (1 test', $output, "The run without processes did not run this case:\n" . $output);
-    }
-
     /** Uses the switch of the module on the module page, then makes the requests the page asks for until the switch is done. */
     private static function switchInBrowser(KernelBrowser $client, string $id): void
     {
@@ -122,11 +107,7 @@ final class ModuleSwitchInBrowserTest extends ModuleTestCase
             }
             $url = (string) $run->attr('data-module-run-url-value');
             if ($url !== '') {
-                $path = (string) parse_url($url, PHP_URL_PATH);
-                self::assertMatchesRegularExpression('~^/system/modules/run/[0-9a-f]+$~', $path);
-                $databaseUrl = $_SERVER['DATABASE_URL'] ?? '';
-                $response = ModuleRunRequest::handle(dirname(__DIR__, 2), ['DATABASE_URL' => is_string($databaseUrl) ? $databaseUrl : ''], basename($path));
-                self::assertNotSame(404, $response->status, 'The run request refused the token the page named.');
+                self::runRequest($url);
             }
             $client->submit($run->filter('form')->form());
             self::assertResponseRedirects('/system/modules');

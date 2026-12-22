@@ -29,6 +29,47 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 The restore without processes is proven by a unit test
+
+- Type: decision
+- Phase: phase B2
+- What: The browser-built assets after a restore without `proc_open` are checked by a unit case of HOST-14 in a PHP with `proc_open` disabled, not by the hosting end-to-end run.
+- Why: The end-to-end run would first have to install a copied module with a stylesheet before the backup, which costs far more than the unit run.
+- Cost of change: low
+
+## 2026-12-22 The restore page reuses the module-run controller
+
+- Type: decision
+- Phase: phase B2
+- What: While a run request is due, the restore page uses the existing module-run Stimulus controller, and `BackupReader::forArchive()` takes an optional `$ended` parameter instead of a new method.
+- Why: Simplest reuse of what switching modules without processes already does; existing calls keep working.
+- Cost of change: low
+
+## 2026-12-22 The restore builds module assets through the browser without processes
+
+- Type: decision
+- Phase: phase B2
+- What: The restore ends with an `assets` step that compiles the assets of the restored modules through `ModuleProcess::compileAssets` in a process of its own; where `proc_open` is missing, the restore page lets the browser run that compile in a request of its own (`/system/modules/run/{token}`), as switching a module on does, and a failure there ends the restore normally without a message.
+- Why: Without it a restored module has no stylesheet until the next module change on a web space, and a second kernel in the running process would collide.
+- Cost of change: low
+- Replaces: 2026-12-21 The restore compiles the assets of restored modules
+
+## 2026-12-22 Switching modules checks the set as the next start runs it
+
+- Type: assumption
+- Phase: phase B2
+- What: When another module's changed folder waits to be taken over, switching a module off or marking a failed switch-on faulty checks the remaining set with the waiting module treated as missing, exactly as the next start runs it; if that set still fails, switching off still goes through and a failed switch-on is still marked faulty with both messages.
+- Why: The backlog item names the ignored start check; switching off stays the way out of a misbehaving module.
+- Cost of change: low
+
+## 2026-12-22 A restore page shows "läuft" while the browser builds the assets
+
+- Type: assumption
+- Phase: phase B2
+- What: On a web space without PHP processes the restore page stays at "läuft" a few seconds longer while the stylesheets are built, and the restore by server command or with processes stays as it is.
+- Why: The browser request is the only way to compile there, as for switching modules.
+- Cost of change: low
+
 ## 2026-12-22 The login heading names the club without placeholder marks
 
 - Type: assumption
@@ -874,14 +915,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 20
 - What: On `/setup`, the restore runs under its own step run `setup-restore`, the command restore drops the setup's marker, and progress and advance of a running setup restore stay allowed after its database step has created the administrator, while start and upload require that no administrator exists; setting up an administrator through the form drops a left-over restore marker.
 - Why: A restore must finish once begun, and an abandoned run must not wipe a new setup.
-- Cost of change: low
-
-## 2026-12-21 The restore compiles the assets of restored modules
-
-- Type: decision
-- Phase: phase 20
-- What: The restore ends with an `assets` step that compiles the assets of the restored modules through `ModuleProcess::compileAssets` in a process of its own; where `proc_open` is missing, the step compiles nothing and the assets follow at the next module change or update.
-- Why: Without it a restored module has no stylesheet until the next start, and a second kernel in the running process would collide.
 - Cost of change: low
 
 ## 2026-12-21 The restored installation test waits for the restored page
