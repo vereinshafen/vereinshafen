@@ -96,3 +96,4 @@ dashboard.sending: Wird gesendet
 dashboard.stopped: Gestoppt
 dashboard.unclear: '%count% unklar'
 dashboard.done: Gesendet
+widget.latest_mailings: Letzte Serienmails
