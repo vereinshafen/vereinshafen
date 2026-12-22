@@ -73,7 +73,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 30
-- What: "Einnahmen und Ausgaben im Jahr" is an upper-row card for the current calendar year that counts like the statement over all readable areas (surplus as headline, income and expenses as text) and links to that statement; both finance widgets need the right to read finances.
+- What: "Einnahmen und Ausgaben im Jahr" is an upper-row card for the current calendar year that counts exactly like the statement over all readable areas, uncategorised bookings included and transfers left out (surplus as headline, income and expenses as text) and links to that statement; both finance widgets need the right to read finances.
 - Why: Planner's assumption for phase 30, not confirmed by the user.
 - Cost of change: low
 
