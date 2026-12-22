@@ -41,21 +41,7 @@
 - [x] B2 Backlog
 - [x] 26 README for clubs (REL-11)
 - [x] 27 Login by e-mail and a ready start (AUTH-01, OPS-02, OPS-09)
-- [ ] 28 Submenus, back links and calendar in date fields. Requirements:
-      UI-07, UI-08, UI-10.
-      Depends on: 27.
-      Success criteria:
-      1. Under "Finanzen" the menu on the left opens the pages
-         "Auswertung", "Jahresabschluss", "Kategorien", "Konten" and
-         "Import", marks the current one, and the same holds for every
-         module with more than one page.
-      2. Page headers hold only actions such as "Buchung anlegen".
-      3. A date field opens a calendar and takes a typed date.
-      4. "Buchung bearbeiten" and every other form and detail page show
-         a link back to the page they belong to above the title.
-      Documentation that changes: the user guide where it describes the
-      way to a page, the developer guide on menu entries of a module, and
-      the screenshots of the README.
+- [x] 28 Submenus, back links and calendar in date fields (UI-07, UI-08, UI-10)
 - [ ] 29 Dashboard of widgets. Requirements: UI-09, IMP-13.
       Depends on: 28.
       Success criteria:

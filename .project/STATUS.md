@@ -9,9 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 27 The setup asks for the club name, an e-mail address and a password; the administrator logs in with the e-mail address, also on an existing installation, and finds the area "Verein" and the account "Bankkonto" ready right after the setup.
-- Next: 28 Submenus, back links and calendar in date fields
-- Phase B2 closed without its end-to-end selection (MOD_05, HOST_14): port 8080 was held by the running local installation; they run with all end-to-end tests at the end of milestone 1, which needs the local installation stopped first.
+- Last done: 28 Every module with several pages shows them as a submenu on the left that marks the current page, page headers hold only actions, every form and detail page links back above its title, and every date field opens a German calendar while still taking a typed TT.MM.JJJJ.
+- Next: 29 Dashboard of widgets
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -33,7 +32,9 @@ STATUS: IN_PROGRESS
 - Since phase 22 the organisation's profile picture (`.github/branding/avatar.png`) and the link preview of both repositories (`.github/branding/social-preview.png`) wait to be uploaded by hand in GitHub's settings; `sh e2e/branding.sh` and `sh e2e/screenshots.sh` make the pictures anew.
 - Since phase 24 `compose.yaml` runs the services with `init: true`: a running local installation takes it after `docker compose up -d`; replacing a module folder is taken over by itself, there is no "Übernehmen" button any more.
 - Since phase 27 the test cache `var/cache/test*` has to be deleted once (an old container fails the setup page with 500, e.g. `var/cache/test-98e9776e54c0`; the files are root-owned, deletion was refused by a safety check in the run); a new core migration removes the administrator's user name on an existing installation, who then logs in with the e-mail address; `E2E_ADMIN_USER` in `.env.test.local` holds an e-mail address (the e2e scripts replace a value without "@").
-- Left from phase 27: the folders `../vereinshafen-worktrees/27-01`, `27-02` and `27-03` hold root-owned files from the tools container and need elevated rights to delete.
+- Left from phases 27 and 28: the folders `../vereinshafen-worktrees/27-01` to `27-03`, `28-01` to `28-07`, `fix-28-menu` and `fix-28-docs` hold root-owned files from the tools container and need elevated rights to delete.
+- Since phase 28 `bin/console importmap:install` is needed (air-datepicker); the local installation's image `ghcr.io/vereinshafen/vereinshafen:latest` was untagged by an experiment, so the local installation is started again with `docker compose up -d --build`.
+- Since phase 28 the example module's mail page is a submenu entry; the change is pushed to `main` of `vereinshafen/module-example` after the core reached `wcc/milestone-1`.
 - Since phase 25 the test cache `var/cache/test*` has to be deleted once (an old container fails the module page with 500); the module page has an upload card and "Deinstallieren", no migration and no new setting.
 - Since phase 11 the homepage links to guides and download are committed in `../vereinshafen.github.io` but not pushed: push them only after `gh release view v0.1.0` lists the archive. After the first tag an organisation owner may have to set the container package `vereinshafen` to public once in GitHub's settings (release.yml fails its anonymous pull check until then).
 - Since phase 19 a new core migration adds the lock table `core__lock` and runs on an existing installation; `vereinshafen:update` now also writes `<data dir>/installed.json`. The end-to-end run starts a third installation (`compose.hosting.yaml`, Apache with MariaDB 11.8 from the release archive).
