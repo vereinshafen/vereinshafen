@@ -4,15 +4,24 @@ Für Mitwirkende und Autorinnen und Autoren von Modulen.
 
 ## Einrichtung
 
-Alles läuft in Containern. Der Rechner braucht Docker mit Compose und `git`,
-sonst nichts: kein PHP, kein Composer, kein Node.
+Alles läuft in Containern. Dein Rechner braucht:
+
+- Docker mit Compose (Docker Desktop unter Windows und macOS)
+- `git`
+
+PHP, Composer, Node und die Datenbanken musst du nicht installieren.
 
 ```sh
+git clone https://github.com/vereinshafen/vereinshafen.git
+cd vereinshafen
 cp .env.example .env          # dann die leeren Werte ausfüllen
 docker compose -f compose.tools.yaml build
 docker compose -f compose.tools.yaml run --rm php composer install
 docker compose -f compose.tools.yaml run --rm node npm ci
 ```
+
+In Git Bash unter Windows setzt du `MSYS_NO_PATHCONV=1` vor jeden Befehl,
+der einen Pfad mit `/` am Anfang in einen Container übergibt.
 
 ::: warning Eine Entwicklungsinstallation von vor der Modul-Schnittstelle startet leer
 Die Tabellen des Kerns heißen jetzt `core__...` (vorher `core_...`), die
