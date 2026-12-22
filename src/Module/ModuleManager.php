@@ -209,12 +209,12 @@ final class ModuleManager
         return $entry;
     }
 
-    /** The set a trial runs with: modules that are queued or held are off in it, they run no code of a changed folder. */
+    /** The set a trial runs with: modules that are queued or held are missing in it, as the kernel starts them: they run no code of a changed folder. */
     private function leftOut(ModuleState $state, string $id): ModuleState
     {
         foreach ([...ModuleHold::queued($this->kernel->dataDir()), ...$this->kernel->heldModules()] as $other) {
             if ($other !== $id && isset($state->modules[$other])) {
-                $state = $state->with($state->modules[$other]->switched(false));
+                $state = $state->with($state->modules[$other]->asMissing(true));
             }
         }
 
@@ -229,9 +229,10 @@ final class ModuleManager
     private function failed(ModuleState $state, ModuleEntry $entry, string $message): ModuleState
     {
         $result = $state->with($entry->asFaulty($message)->asMissing(false));
-        if (!is_dir($this->kernel->cacheDirFor($result))) {
+        $trial = $this->leftOut($result, $entry->id);
+        if (!is_dir($this->kernel->cacheDirFor($trial))) {
             try {
-                $this->process->check($result);
+                $this->process->check($trial);
             } catch (ModuleCheckFailedException $e) {
                 $result = $state->with($entry->asFaulty(sprintf('%s (The set without the module could not be prepared either: %s)', $message, $e->getMessage()))->asMissing(false));
             }

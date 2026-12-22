@@ -2,10 +2,11 @@
 {% block title %}{{ 'restore.title'|trans({}, 'core') }}{% endblock %}
 {% block content %}
 <h1 class="h2 text-center mb-2">{{ 'restore.title'|trans({}, 'core') }}</h1>
-<div data-controller="step-run">
+<div data-controller="{{ run_url ? 'module-run' : 'step-run' }}"{% if run_url %} data-module-run-url-value="{{ run_url }}"{% endif %}>
     <p class="text-secondary text-center mb-4">{{ 'restore.running'|trans({}, 'core') }}</p>
-    <form method="post" action="{{ path('core_setup_restore_advance') }}" data-step-run-target="form">
+    <form method="post" action="{{ path('core_setup_restore_advance') }}" data-{{ run_url ? 'module-run' : 'step-run' }}-target="form">
         <input type="hidden" name="_token" value="{{ csrf_token('restore-advance') }}">
+        {% if run_url %}<input type="hidden" name="ended" value="" data-module-run-target="ended">{% endif %}
         <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'restore.advance'|trans({}, 'core') }}</twig:Core:Button></div>
     </form>
 </div>

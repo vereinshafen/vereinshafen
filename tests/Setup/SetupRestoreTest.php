@@ -6,6 +6,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
@@ -17,6 +18,7 @@ use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\BackupFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
+use Vereinshafen\Core\Tests\Support\WithoutProcesses;
 use Vereinshafen\Members\Member\Member;
 
 /**
@@ -24,9 +26,16 @@ use Vereinshafen\Members\Member\Member;
  * form. While the restore runs, the page shows an element with
  * data-controller "step-run" holding a form; submitting it does the next
  * step, and the page repeats this until the element is gone.
+ *
+ * Where no process can be started, the page shows instead, while a run
+ * request is due, an element with data-controller "module-run": its value
+ * data-module-run-url-value names the run request, its form (with the hidden
+ * field "ended") advances the restore, as on the module page.
  */
 final class SetupRestoreTest extends BackupFixture
 {
+    use WithoutProcesses;
+
     private const string ARCHIVE = 'vereinshafen-backup-20250601-120000.tar.gz';
 
     /** A member stored after the archive was written, which a restore would remove. */
@@ -34,6 +43,11 @@ final class SetupRestoreTest extends BackupFixture
 
     /** More calls than any restore of the test needs; a run beyond it does not end. */
     private const int MAX_CALLS = 200;
+
+    /** The id of the switched-on copied module with a style sheet. */
+    private const string STYLED_MODULE = 'hafenstil';
+
+    private const string STYLE = '.hafenstil-restored { color: #123456; }';
 
     private string $folder = '';
 
@@ -133,6 +147,61 @@ final class SetupRestoreTest extends BackupFixture
         self::assertSame('/login', $this->client->getRequest()->getPathInfo(), 'The restore does not lead to the login.');
         LoginForm::submit($this->client, AdminFixture::USERNAME, AdminFixture::PASSWORD);
         self::assertTrue(LoginForm::isLoggedIn($this->client), 'The administrator of the archive cannot log in.');
+    }
+
+    #[Test]
+    public function HOST_14_RestoredModuleStylesWithoutProcesses(): void
+    {
+        if (function_exists('proc_open')) {
+            self::runWithoutProcesses('HOST_14_RestoredModuleStylesWithoutProcesses', __FILE__);
+
+            return;
+        }
+
+        self::fill();
+        $module = self::writePackage(self::STYLED_MODULE, ['assets/styles.css' => self::STYLE . "\n"]);
+        self::writeState(self::readState()->with(self::entry($module, true)));
+        $archive = $this->folder . '/' . self::ARCHIVE;
+        $tester = new CommandTester((new Application(self::bootKernel()))->find('vereinshafen:backup:create'));
+        self::assertSame(Command::SUCCESS, $tester->execute(['--output' => $archive]));
+
+        $this->freshInstallation();
+        (new Filesystem())->copy($archive, self::dataDir() . '/restore/' . self::ARCHIVE);
+        $page = $this->client->request('GET', '/setup');
+        self::assertResponseStatusCodeSame(200);
+        if ($page->filter('[data-controller~="step-run"], [data-controller~="module-run"]')->count() === 0) {
+            $this->client->submit(self::archiveForm($page, self::ARCHIVE));
+            $page = LoginForm::followRedirects($this->client);
+        }
+
+        $named = false;
+        for ($calls = 0; ($run = $page->filter('[data-controller~="step-run"], [data-controller~="module-run"]'))->count() > 0; ++$calls) {
+            self::assertLessThan(self::MAX_CALLS, $calls, 'The restore does not end.');
+            $form = $run->filter('form')->form();
+            $url = (string) $run->attr('data-module-run-url-value');
+            if (str_contains((string) $run->attr('data-controller'), 'module-run') && $url !== '') {
+                $named = true;
+                self::runRequest($url);
+                $form->setValues(['ended' => '1']);
+            }
+            $this->client->submit($form);
+            $page = LoginForm::followRedirects($this->client);
+        }
+        self::assertTrue($named, 'The restore page never named a run request.');
+        self::assertSame('/login', $this->client->getRequest()->getPathInfo(), 'The restore does not lead to the login.');
+
+        self::ensureKernelShutdown();
+        $this->client = self::createClient();
+        $assets = self::getContainer()->get(AssetMapperInterface::class);
+        self::assertInstanceOf(AssetMapperInterface::class, $assets);
+        $path = $assets->getPublicPath(self::STYLED_MODULE . '/styles.css');
+        self::assertNotNull($path, 'The style sheet of the restored module is not known.');
+        $compiled = dirname(__DIR__, 2) . '/public' . $path;
+        self::assertFileExists($compiled, 'The style sheet of the restored module is not compiled.');
+        self::assertStringContainsString(self::STYLE, (string) file_get_contents($compiled));
+        $this->client->request('GET', $path);
+        self::assertResponseStatusCodeSame(200);
+        self::assertStringContainsString(self::STYLE, (string) $this->client->getInternalResponse()->getContent());
     }
 
     /** Submits the form of the run in steps until the page no longer shows one. */

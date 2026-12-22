@@ -17,6 +17,7 @@ use Vereinshafen\Core\Backup\BackupReader;
 use Vereinshafen\Core\Backup\RestoreRefusedException;
 use Vereinshafen\Core\Backup\UnsafeArchiveException;
 use Vereinshafen\Core\Kernel;
+use Vereinshafen\Core\Module\ModuleRunReplay;
 use Vereinshafen\Core\Security\AdminRepository;
 use Vereinshafen\Core\Step\StepRun;
 use Vereinshafen\Core\Step\StepStatus;
@@ -29,6 +30,7 @@ final class RestoreController extends AbstractController
 {
     public function __construct(
         private readonly BackupReader $reader,
+        private readonly ModuleRunReplay $replay,
         private readonly RestoreFolder $folder,
         private readonly AdminRepository $admins,
         private readonly Connection $connection,
@@ -98,7 +100,10 @@ final class RestoreController extends AbstractController
             return $this->redirectToRoute('core_setup', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('setup/restore.html.twig');
+        $token = $this->run()->data()['token'] ?? null;
+        $due = is_string($token) && $this->replay->tokens()->due($token);
+
+        return $this->render('setup/restore.html.twig', ['run_url' => $due ? '/system/modules/run/' . $token : '']);
     }
 
     #[Route('/setup/restore/advance', name: 'core_setup_restore_advance', methods: ['POST'], options: ['public' => true])]
@@ -109,8 +114,8 @@ final class RestoreController extends AbstractController
         if ($archive === null) {
             return $this->redirectToRoute('core_setup', [], Response::HTTP_SEE_OTHER);
         }
-        $progress = (new StepRun('setup-restore', $this->runDir(), new LockFactory(new DoctrineDbalStore($this->connection, ['db_table' => 'core__lock']))))
-            ->advance($this->reader->forArchive($archive));
+        $progress = $this->run()
+            ->advance($this->reader->forArchive($archive, $request->request->get('ended') === '1'));
         if ($progress->status === StepStatus::Done) {
             $this->finish();
             $this->addFlash('success', $this->translator->trans('restore.done', [], 'core'));
@@ -137,6 +142,11 @@ final class RestoreController extends AbstractController
         if ($tokenId !== null && !$this->isCsrfTokenValid($tokenId, (string) $request?->request->get('_token'))) {
             throw $this->createAccessDeniedException();
         }
+    }
+
+    private function run(): StepRun
+    {
+        return new StepRun('setup-restore', $this->runDir(), new LockFactory(new DoctrineDbalStore($this->connection, ['db_table' => 'core__lock'])));
     }
 
     private function finish(): void

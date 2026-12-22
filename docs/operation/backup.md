@@ -66,9 +66,12 @@ Browser.
   [Hintergrundarbeit](./#hintergrundarbeit-uber-eine-webadresse); rufe sie
   unter „System > Hintergrundarbeit“ neu ab und trage die neue Adresse beim
   Hoster ein.
-- **Module.** Die Module der Sicherung sind wieder da. Ohne die Möglichkeit,
-  einen eigenen PHP-Prozess zu starten (Webspace), werden ihre Stylesheets
-  erst bei der nächsten Änderung an den Modulen oder beim nächsten Update
-  erzeugt; bis dahin kann ein Modul unformatiert aussehen.
+- **Module.** Die Module der Sicherung sind wieder da, ihre Stylesheets
+  werden am Ende der Wiederherstellung erzeugt. Kann der Webspace keinen
+  eigenen PHP-Prozess starten (`proc_open` gesperrt), geschieht das in einem
+  weiteren Schritt in der Seite: Lasse sie geöffnet, bis die Anmeldung
+  erscheint. Schlägt dieser Schritt fehl, bricht die Wiederherstellung nicht
+  ab; die Stylesheets entstehen dann bei der nächsten Änderung an den Modulen
+  oder beim nächsten Update, bis dahin kann ein Modul unformatiert aussehen.
 - **Version.** Ein Zurückgehen auf eine ältere Version der Anwendung wird
   nicht unterstützt, auch nicht über eine Sicherung.

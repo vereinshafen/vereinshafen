@@ -317,8 +317,10 @@ where no command line exists.
     is off (MOD-03), then runs a trial start of the application with the
     new set in a separate process and after it the schema step; when one
     fails, the module is marked faulty with the message and stays off
-    (MOD-05). A held or queued module is not part of the set a trial start
-    checks, so the changed folder of another module cannot make it fail.
+    (MOD-05). A held or queued module is in the set a trial start, a
+    switch-off or a faulty mark checks as missing, as the kernel starts it,
+    so the changed folder of another module is not loaded and the checked
+    cache directory is the one the next request uses.
     `all()` shows a module in the take-over queue with the condition
     `TakingOver` ("Wird übernommen"); opening the module page
     (`ModuleIntake::look()`) starts the take-over of changed folders.
@@ -717,8 +719,8 @@ where no command line exists.
     module, compiling assets) runs in a request of its own to
     `/system/modules/run/{token}`, which the module page lets the browser
     make (the update page runs its steps in its own requests, one kernel
-    per step). An authorised request creates the
-    token: random, used once, valid 10 minutes. The front controller
+    per step). An authorised request, or the
+    restore run of the setup (HOST-14), creates the token: random, used once, valid 10 minutes. The front controller
     hands this address to `ModuleRunRequest` before the normal kernel
     boots; it reads the candidate state from `<data dir>/run/<token>.json`,
     writes a mark that it started, boots a kernel for the candidate,
@@ -740,7 +742,10 @@ where no command line exists.
     right or fetched by file access; old archives are deleted there by
     hand. Restore (HOST-14): `/setup` of an empty installation offers
     the archives found in `<data dir>/restore/` and an upload, and runs
-    `BackupReader` as a `StepRun`.
+    `BackupReader` as a `StepRun`; without `proc_open` its last step
+    (`assets`) compiles the restored modules' assets through a run
+    request at `/system/modules/run/{token}`, which the restore page
+    calls like the modules page does.
   - Emergencies by file (HOST-08), read by the front controller before
     the container: files in `<data dir>/emergency/`. `maintenance`:
     every request answers with the maintenance page while it exists.
