@@ -135,7 +135,6 @@ final class DashboardLayout
             ->setParameter('principal', $principalKey)
             ->getQuery()
             ->execute();
-        $this->entityManager->clear();
     }
 
     private function requireShown(string $principalKey, string $widgetKey): DashboardWidgetSize
