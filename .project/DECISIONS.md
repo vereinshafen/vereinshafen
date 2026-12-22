@@ -6,6 +6,14 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-22 A security review before the first release
+
+- Type: change
+- Phase: change
+- What: Milestone 1 gets phase 33 (SEC-01 to SEC-04) as its last phase: a review of the whole application from an attacker's view with its findings fixed and tested, a build that fails on libraries with known vulnerabilities plus the weekly check of GitHub, and the way to report a vulnerability with a page on safe operation.
+- Why: User asked how to make sure the system has no security holes and took the proposal in before the release; until now nothing checked the libraries, nobody had looked at the finished system as an attacker, and there was no way to report a hole; the planned public demo with a public administrator login raises the exposure. A review by Claude does not replace an independent test by third parties, which can follow later.
+- Cost of change: low
+
 ## <date> <short title>
 
 - Type: decision | assumption | change | approval
