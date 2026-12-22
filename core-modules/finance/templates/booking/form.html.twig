@@ -1,5 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ (booking ? 'booking.edit' : 'booking.new')|trans({}, 'finance') }}{% endblock %}
+{% block back %}{% if booking %}<twig:Core:BackLink href="{{ path('finance_booking_show', {id: booking.id}) }}" label="{{ booking.kind.value == 'area_transfer' ? 'booking.area_transfer_name'|trans({}, 'finance') : (booking.counterparty ?: booking.purpose) }}" />{% else %}<twig:Core:BackLink href="{{ path('finance_index') }}" label="{{ 'booking.title'|trans({}, 'finance') }}" />{% endif %}{% endblock %}
 {% block content %}
 {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
     <twig:Core:Card>

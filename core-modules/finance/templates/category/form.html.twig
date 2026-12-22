@@ -1,5 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ (category ? 'category.edit' : 'category.new')|trans({}, 'finance') }}{% endblock %}
+{% block back %}<twig:Core:BackLink href="{{ path('finance_category_index') }}" label="{{ 'category.title'|trans({}, 'finance') }}" />{% endblock %}
 {% block content %}
 {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
     <twig:Core:Card>

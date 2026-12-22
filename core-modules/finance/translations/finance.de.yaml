@@ -309,7 +309,6 @@ intake.invalid.zero_amount: Der Betrag ist null. Dieser Eintrag wird nicht impor
 
 statement.title: Auswertung
 statement.bookings_title: Buchungen der Auswertung
-statement.back: Zurück zur Auswertung
 statement.period: Zeitraum
 statement.year: 'Jahr %year%'
 statement.custom: Eigener Zeitraum
