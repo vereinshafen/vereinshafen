@@ -42,7 +42,6 @@ STATUS: MANUAL_CHECK
      phases/<id>/CHECKS.md. /wcc:project walks through them at the end of the
      milestone. -->
 
-- F1-03 (F1): The code follows the conventions the user decided
 - F1-04 (F1): The documentation reads as good German
 - REL-04 (21): The homepage says in German what Vereinshafen is and for whom and leads to the guides, the download and GitHub
 - IMP-08 (09): The real exports of all accounts of the club are imported without errors
