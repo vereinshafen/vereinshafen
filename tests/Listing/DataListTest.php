@@ -194,7 +194,8 @@ final class DataListTest extends WebTestCase
             $crawler = $component->render()->crawler();
         });
         self::assertInstanceOf(Crawler::class, $crawler);
-        self::assertCount(3, $crawler->filter('tr[data-list-row]'), 'The reader does not see the list.');
+        // Three areas plus the reader's own area 'Leser-Bereich'.
+        self::assertCount(4, $crawler->filter('tr[data-list-row]'), 'The reader does not see the list.');
         self::assertCount(0, $crawler->filter('input[name="ids[]"]'), 'The reader sees checkboxes.');
         self::assertCount(0, $crawler->filter('form[data-bulk-bar]'), 'The reader sees the bar.');
 
