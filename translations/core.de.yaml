@@ -94,6 +94,8 @@ list:
     previous: Vorherige Seite
     next: Nächste Seite
     export: Exportieren
+    bulk:
+        invalid: Die Auswahl konnte nicht übernommen werden. Wähle Einträge aus und versuche es noch einmal.
 validation:
     name:
         blank: Gib einen Namen ein.

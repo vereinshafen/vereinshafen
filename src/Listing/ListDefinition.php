@@ -16,6 +16,7 @@ final readonly class ListDefinition
      * @param list<string>                       $searchFields further DQL expressions the search covers
      * @param (Closure(list<object>): void)|null $loadRows     loads related rows once per page or export
      * @param string|null                        $exportKey    translation key naming file and sheet; null: no export
+     * @param BulkAction|null                    $bulk         the action on selected rows; null: none
      */
     public function __construct(
         public string $domain,
@@ -27,6 +28,7 @@ final readonly class ListDefinition
         public array $searchFields = [],
         public ?Closure $loadRows = null,
         public ?string $exportKey = null,
+        public ?BulkAction $bulk = null,
     ) {
     }
 
