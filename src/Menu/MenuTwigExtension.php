@@ -25,34 +25,54 @@ final class MenuTwigExtension extends AbstractExtension
         return [new TwigFunction('menu', $this->menu(...))];
     }
 
-    /** @return list<array{section: string, items: list<array{item: MenuItem, icon: string, active: bool}>}> */
+    /** @return list<array{section: string, items: list<array{item: MenuItem, icon: string, active: bool, open: bool, children: list<array{item: MenuItem, active: bool}>}>}> */
     public function menu(): array
     {
         $current = (string) $this->requests->getCurrentRequest()?->attributes->get('_route');
         $bySection = [MenuItem::CLUB => [], MenuItem::SYSTEM => []];
         foreach ($this->contributors as $contributor) {
             foreach ($contributor->items() as $item) {
-                if ($item->right !== null && !$this->authorization->isGranted($item->right)) {
+                $children = array_values(array_filter($item->children, fn(MenuItem $child): bool => $this->granted($child)));
+                if (!$this->granted($item) && $children === []) {
                     continue;
                 }
-                $bySection[$item->section][] = $item;
+                $bySection[$item->section][] = [$item, $children];
             }
         }
 
         $sections = [];
-        foreach ($bySection as $section => $items) {
-            if ($items === []) {
+        foreach ($bySection as $section => $entries) {
+            if ($entries === []) {
                 continue;
             }
-            usort($items, static fn(MenuItem $a, MenuItem $b): int => $a->order <=> $b->order);
-            $sections[] = ['section' => (string) $section, 'items' => array_map(fn(MenuItem $item): array => [
-                'item' => $item,
-                'icon' => str_contains($item->icon, '@') ? $item->icon : '@Icons/' . $item->icon . '.svg',
-                'active' => self::isActive($item->route, $current),
-            ], $items)];
+            usort($entries, static fn(array $a, array $b): int => $a[0]->order <=> $b[0]->order);
+            $sections[] = ['section' => (string) $section, 'items' => array_map(function (array $entry) use ($current): array {
+                [$item, $children] = $entry;
+                $marked = array_map(fn(MenuItem $child): array => ['item' => $child, 'active' => self::matches($child, $current)], $children);
+                $childActive = in_array(true, array_column($marked, 'active'), true);
+                $own = self::matches($item, $current);
+
+                return [
+                    'item' => $item,
+                    'icon' => str_contains($item->icon, '@') ? $item->icon : '@Icons/' . $item->icon . '.svg',
+                    'active' => $own && !$childActive,
+                    'open' => $children !== [] && ($own || $childActive),
+                    'children' => $marked,
+                ];
+            }, $entries)];
         }
 
         return $sections;
+    }
+
+    private function granted(MenuItem $item): bool
+    {
+        return $item->right === null || $this->authorization->isGranted($item->right);
+    }
+
+    private static function matches(MenuItem $item, string $current): bool
+    {
+        return self::isActive($item->route, $current) || in_array($current, $item->activeRoutes, true);
     }
 
     /** The route itself, or any route of its family: "x_index" is active on "x_form" as well. */
