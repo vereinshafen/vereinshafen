@@ -29,6 +29,110 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-22 Removing the user name adjusts all tests in one plan
+
+- Type: decision
+- Phase: phase 27
+- What: The plan that removes the administrator's user name also switches the 27 tests that log in or look up by user name to the e-mail address.
+- Why: Splitting it would leave the build broken between plans.
+- Cost of change: low
+
+## 2026-12-22 The update that drops the user name has its own test
+
+- Type: decision
+- Phase: phase 27
+- What: A unit test proves that the migration removing the user name keeps the administrator, and one that a restore creates no extra "Verein" or "Bankkonto".
+- Why: A mistake there would lose the administrator's account or duplicate data in normal operation.
+- Cost of change: low
+
+## 2026-12-22 Finance answers the setup with its own listener
+
+- Type: decision
+- Phase: phase 27
+- What: The event `SetupCompleted` lives in `src/Setup/`, and finance creates "Bankkonto" in `SetupAccountListener` of its own module.
+- Why: The core does not know finance; modules react to core events.
+- Cost of change: low
+
+## 2026-12-22 The administrator is shown by e-mail address
+
+- Type: assumption
+- Phase: phase 27
+- What: Wherever the administrator was shown by user name (dashboard greeting, account menu, "changed by" in change logs), the e-mail address is shown.
+- Why: The user name no longer exists (AUTH-01).
+- Cost of change: low
+
+## 2026-12-22 One login field "E-Mail-Adresse"
+
+- Type: assumption
+- Phase: phase 27
+- What: The login page labels its field "E-Mail-Adresse" and its error names the e-mail address, for administrator and members alike.
+- Why: The administrator logs in with the e-mail address like members (AUTH-01).
+- Cost of change: low
+
+## 2026-12-22 The hosting update page asks for the e-mail address
+
+- Type: assumption
+- Phase: phase 27
+- What: The shared-hosting update page asks for e-mail address and password and no longer accepts the old user name, even before the migration ran.
+- Why: One way to name the administrator keeps the lookup simple.
+- Cost of change: low
+
+## 2026-12-22 The setup asks for club name, e-mail address and password
+
+- Type: assumption
+- Phase: phase 27
+- What: The setup page asks only for "Name des Vereins", "E-Mail-Adresse", "Passwort" and "Passwort wiederholen"; the password rules stay (at least 12 characters).
+- Why: OPS-02 drops the user name and nothing else.
+- Cost of change: low
+
+## 2026-12-22 The update removes the administrator's user name
+
+- Type: assumption
+- Phase: phase 27
+- What: On an existing installation the update removes the user name; the administrator stays logged in and logs in with the e-mail address, the old user name fails like any wrong login.
+- Why: Success criterion 2 of phase 27.
+- Cost of change: medium
+
+## 2026-12-22 Old backups restore without the user name
+
+- Type: assumption
+- Phase: phase 27
+- What: A backup made before phase 27 restores as before and its stored user name is dropped.
+- Why: Backups must stay usable across versions.
+- Cost of change: medium
+
+## 2026-12-22 The setup's area and account show on the dashboard
+
+- Type: assumption
+- Phase: phase 27
+- What: Right after the setup the balance box of the dashboard shows "Bankkonto" (Verein, 0,00 €).
+- Why: The account exists, so the box lists it like any account.
+- Cost of change: low
+
+## 2026-12-22 The setup creates administrator, area and account together
+
+- Type: assumption
+- Phase: phase 27
+- What: Administrator, area "Verein" and account "Bankkonto" are created in one transaction or not at all.
+- Why: A failed setup must not leave half its data behind.
+- Cost of change: low
+
+## 2026-12-22 Mails to the administrator carry no name
+
+- Type: assumption
+- Phase: phase 27
+- What: Mails to the administrator carry only the address, without a display name.
+- Why: The user name was the only name the administrator had.
+- Cost of change: low
+
+## 2026-12-22 Starter area and account are ordinary records
+
+- Type: assumption
+- Phase: phase 27
+- What: "Verein" and "Bankkonto" are stored as ordinary German names and can be renamed, archived or deleted like any other; the account opens with 0 on 1 January of the setup year.
+- Why: Same as the starter categories.
+- Cost of change: low
+
 ## 2026-12-22 The README links to the guides instead of repeating their steps
 
 - Type: assumption

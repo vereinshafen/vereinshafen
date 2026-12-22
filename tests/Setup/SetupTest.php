@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Form;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Settings\Settings;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
@@ -17,7 +18,6 @@ final class SetupTest extends WebTestCase
 {
     private const array VALID = [
         'club_name' => 'TSV Hafenstadt 1898 e. V.',
-        'username' => 'vorstand',
         'email' => 'vorstand@example.org',
         'password[first]' => 'ein-sehr-langes-Passwort',
         'password[second]' => 'ein-sehr-langes-Passwort',
@@ -50,6 +50,9 @@ final class SetupTest extends WebTestCase
         $page = $client->request('GET', '/setup');
         self::assertResponseStatusCodeSame(200);
         $form = self::setupForm($page);
+        foreach (array_keys($form->all()) as $name) {
+            self::assertStringNotContainsString('username', $name, 'The setup form still asks for a user name.');
+        }
 
         $values = array_merge(self::VALID, $changes);
         $fields = [];
@@ -75,7 +78,11 @@ final class SetupTest extends WebTestCase
         self::assertResponseRedirects('/login', 303);
         $admin = self::entityManager($client)->getRepository(Admin::class)->findOneBy([]);
         self::assertInstanceOf(Admin::class, $admin, 'No administrator was created.');
-        self::assertSame(self::VALID['username'], $admin->getUsername());
+        self::assertSame(self::VALID['email'], $admin->getEmail());
+        self::assertSame(1, self::admins($client), 'The setup created more than one administrator.');
+        /** @var UserPasswordHasherInterface $hasher */
+        $hasher = $client->getContainer()->get(UserPasswordHasherInterface::class);
+        self::assertTrue($hasher->isPasswordValid($admin, self::VALID['password[first]']), 'The password was not stored.');
         self::assertSame(self::VALID['club_name'], self::settings($client)->get('club.name'));
 
         $client->request('GET', '/setup');
