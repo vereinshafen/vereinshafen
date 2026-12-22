@@ -47,6 +47,16 @@ das Cache-Verzeichnis, das ein Leeren des Caches ebenfalls leert.
 | Build | `docker compose -f compose.tools.yaml run --rm php sh -c "composer validate --strict && bin/console lint:container"` |
 | Dokumentation | `docker compose -f compose.tools.yaml run --rm node npm run build` |
 
+Die schnellen Tests verwenden die Datenbank `vereinshafen_test` des Dienstes
+`db` aus `compose.tools.yaml`. Alle Arbeitskopien (`git worktree`) teilen
+sich diesen Dienst; damit sich gleichzeitige Testläufe nicht stören, bekommt
+jede Arbeitskopie eine eigene Datenbank: `tests/bootstrap.php` liest den Namen
+der Arbeitskopie aus `.git`, hängt ihn an (`vereinshafen_test_wt_<name>`) und
+legt die Datenbank an, wenn sie fehlt. Im Hauptverzeichnis und in der CI
+bleibt es bei `vereinshafen_test`. Die Datenbank einer entfernten Arbeitskopie
+löschst du mit
+`docker compose -f compose.tools.yaml exec db dropdb -U vereinshafen vereinshafen_test_wt_<name>`.
+
 Die Tests des Kerns laufen ohne Kernmodule (`TestKernel`, `KERNEL_CLASS` in
 `.env.test`). Ein Test eines Moduls erbt von `ModuleTestCase`;
 `MembersTestCase` installiert `members` und meldet die Administration an.

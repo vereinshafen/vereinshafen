@@ -5,6 +5,9 @@ use Symfony\Component\Dotenv\Dotenv;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
+// A git worktree gets a database of its own.
+Vereinshafen\Core\Tests\Support\TestDatabase::scope(dirname(__DIR__));
+
 (new Dotenv())->bootEnv(dirname(__DIR__) . '/.env');
 
 // The login throttling and its cache storage read the time through these namespaces.
@@ -24,6 +27,9 @@ if ($_SERVER['APP_DEBUG']) {
 if (($_SERVER['APP_ENV'] ?? null) === 'test') {
     $kernel = new Vereinshafen\Core\Tests\Support\TestKernel('test', false, withoutModules: true);
     $kernel->boot();
+    $connection = $kernel->getContainer()->get('database_connection');
+    assert($connection instanceof Doctrine\DBAL\Connection);
+    Vereinshafen\Core\Tests\Support\TestDatabase::ensure($connection);
     $runner = $kernel->getContainer()->get(Vereinshafen\Core\Schema\MigrationRunner::class);
     assert($runner instanceof Vereinshafen\Core\Schema\MigrationRunner);
     $runner->migrate('core');
