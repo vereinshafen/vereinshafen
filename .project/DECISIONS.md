@@ -20,7 +20,7 @@ Format:
 
 - Type: change
 - Phase: change
-- What: The administrator stays a separate account and no member, described in the guides as the account for the installation and for emergencies; the setup asks for the first member with the basic data for a login and gives it the role "Vorstand" (OPS-10, phase 36).
+- What: The administrator stays a separate account and no member, described in the guides as the account for the installation and for emergencies; the setup asks for the first member with the basic data for a login and gives it the roles "Mitglied" and "Vorstand" (OPS-10, phase 36).
 - Why: The user: the separation makes sense technically and is an emergency login when something went wrong, but the first steps after an installation should not need creating oneself by hand.
 - Cost of change: medium
 
@@ -32,12 +32,12 @@ Format:
 - Why: The user: the switch is practically always on, because auditors and board members need access; the role already decides who logs in.
 - Cost of change: medium
 
-## 2026-12-23 The first member of the setup is optional and gets a password there
+## 2026-12-23 The first member is a second page of the setup, can be skipped and gets a password there
 
-- Type: decision
+- Type: change
 - Phase: change
-- What: The part "Erstes Mitglied" of the setup may be left empty, and the password of that member is typed in the setup instead of being sent by invitation.
-- Why: Who runs an installation need not be a member of the club, and no mail server is configured at the setup.
+- What: The first member is asked on a second page of the setup, as the user wants; the page can be skipped, the password is typed there instead of being sent by invitation, and nothing is stored before the last page.
+- Why: Who runs an installation need not be a member, no mail server is configured at the setup, and a setup left half way must not leave an installation with an administrator only half set up.
 - Cost of change: low
 
 ## 2026-12-23 MOD-29 is built in two plans
@@ -116,16 +116,16 @@ Format:
 
 - Type: change
 - Phase: change
-- What: The setup creates the roles "Vorstand" (every right), "Finanzprüfer" (log in, see finances) and "Mitglied" (log in), built as phase 35 before the release (ROLE-09).
+- What: The setup creates the roles "Vorstand" (every other right), "Finanzprüfer" (see finances) and "Mitglied" (log in), built as phase 35 before the release (ROLE-09).
 - Why: The user: as the setup already creates an area and a bank account, it should create the usual roles too.
 - Cost of change: low
 
-## 2026-12-23 What the three roles hold
+## 2026-12-23 The roles of the setup build on "Mitglied"
 
-- Type: decision
+- Type: change
 - Phase: change
-- What: "Mitglied" holds only the right to log in, because the own data, the password and the start page need no further right; "Finanzprüfer" holds the right to log in too, so one role is enough for an auditor; "Vorstand" is a fixed bundle and does not grow when a module brings a right later.
-- Why: The simplest reading of the user's wish with the rights that exist; a role is a list of rights and nothing follows new rights by itself.
+- What: Only "Mitglied" holds the right to log in; "Finanzprüfer" and "Vorstand" add rights and do not hold it, so the first member gets "Mitglied" and "Vorstand"; "Vorstand" is a fixed bundle and does not grow when a module brings a right later.
+- Why: The user: all roles build on each other, and "Vorstand" and "Finanzprüfer" give additive rights only.
 - Cost of change: low
 
 ## 2026-12-23 Q26: only scripts of the installation run, and a module names the servers it loads from

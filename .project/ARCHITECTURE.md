@@ -409,21 +409,23 @@ where no command line exists.
     the id of that area); the finances module listens and creates the
     bank account "Bankkonto" in it when it has no account (OPS-09).
     In the same transaction three roles are created (ROLE-09): the core
-    creates "Vorstand" with every right registered at that moment and
-    the permission to grant all roles; the login module, on
-    `SetupCompleted`, creates "Mitglied" with its right to log in; the
-    finances module creates "Finanzprüfer" with that right and its
-    right to read (both are core modules and always loaded, so the
-    finances module may name the right of the login module). They create
+    creates "Vorstand" with every right registered at that moment
+    except `login.login`, and the permission to grant all roles; the
+    login module, on `SetupCompleted`, creates "Mitglied" with its right
+    to log in; the finances module creates "Finanzprüfer" with its
+    right to read only. The roles build on "Mitglied": only that one
+    lets a member log in. They create
     the roles through `RoleService` of the core, which phase 35 extends
     without breaking it where creating a role by name and right keys
     from a listener is missing. A role whose name exists already is left
-    alone. The setup form also asks for the first member (OPS-10);
+    alone. The setup asks for the first member on a second page that can
+    be skipped (OPS-10); nothing is stored before that page is sent or
+    skipped, so the setup transaction and its event run once, at the end;
     `SetupCompleted` carries these data, the password as a hash, when
     the part was filled in (an added, optional property). One listener
     of the login module, run after the listeners that create the
     roles, creates the member through the members module (author: the
-    administrator), stores the password hash and grants "Vorstand"
+    administrator), stores the password hash and grants "Mitglied" and "Vorstand"
     everywhere to `member:<id>`, all inside the setup transaction.
     Nothing is created in an installation that was set up before or is
     restored from a backup. The administrator has every right everywhere, is no

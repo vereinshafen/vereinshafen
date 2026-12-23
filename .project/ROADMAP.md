@@ -89,9 +89,11 @@
       1. A fresh installation shows the roles "Vorstand", "Finanzprüfer"
          and "Mitglied" on the roles page right after the setup, with the
          rights ROLE-09 names, and no member holds one.
-      2. With the switch "member login" on, a member given "Mitglied" can log in and sees the own data and
-         nothing else; one given "Finanzprüfer" sees the finances of
-         every area and changes nothing.
+      2. With the switch "member login" on, a member given "Mitglied"
+         can log in and sees the own data and nothing else; given
+         "Finanzprüfer" as well, the member sees the finances of every
+         area and changes nothing; "Finanzprüfer" or "Vorstand" without
+         "Mitglied" does not let anyone log in.
       3. An installation set up before, or restored from a backup, gets
          no role added.
       4. A role is deleted on the roles page after a confirmation that
@@ -105,10 +107,11 @@
       members. Requirements: OPS-10, IAM-01, AUTH-05, ROLE-08.
       Depends on: 35.
       Success criteria:
-      1. The setup page has a part "Erstes Mitglied"; filled in, that
+      1. The setup has a second page "Erstes Mitglied"; filled in, that
          member logs in right after the setup with the password typed
-         there and holds the role "Vorstand"; left empty, the setup
-         works as before.
+         there and holds the roles "Mitglied" and "Vorstand"; skipped,
+         the setup ends as before; leaving after the first page stores
+         nothing.
       2. The switch "member login" is gone from the settings page; a
          member with a role that holds "may log in" logs in, one without
          does not, and nothing else decides it.
