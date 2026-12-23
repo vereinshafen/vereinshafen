@@ -546,7 +546,7 @@ HTML zeigen.
 „System“ > „E-Mail“ > „Rahmen“ legt fest, was um jede Mail steht:
 
 - **Logo**: eine PNG- oder JPEG-Datei bis 200 KB. Sie gilt erst nach „Speichern“.
-  „Logo entfernen“ fragt nach und löscht sie. Das Logo ist das einzige Bild einer Mail.
+  „Logo löschen“ fragt nach; „Logo entfernen“ im Dialog löscht sie. Das Logo ist das einzige Bild einer Mail.
 - **Kopf** und **Fuß**: Text über und unter dem Inhalt, im selben Editor, aber ohne Platzhalter.
 
 Ohne Logo, Kopf und Fuß steht der Vereinsname über dem Text. Die Karten
