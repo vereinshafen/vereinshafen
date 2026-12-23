@@ -109,7 +109,7 @@
       Success criteria:
       1. The setup has a second page "Erstes Mitglied"; filled in, that
          member logs in right after the setup with the password typed
-         there and holds the role "Vorstand"; skipped,
+         there and holds the roles "Mitglied" and "Vorstand"; skipped,
          the setup ends as before; leaving after the first page stores
          nothing.
       2. The switch "member login" is gone from the settings page; a

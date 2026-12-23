@@ -425,7 +425,7 @@ where no command line exists.
     the part was filled in (an added, optional property). One listener
     of the login module, run after the listeners that create the
     roles, creates the member through the members module (author: the
-    administrator), stores the password hash and grants "Vorstand"
+    administrator), stores the password hash and grants "Mitglied" and "Vorstand"
     everywhere to `member:<id>`, all inside the setup transaction.
     Nothing is created in an installation that was set up before or is
     restored from a backup. The administrator has every right everywhere, is no

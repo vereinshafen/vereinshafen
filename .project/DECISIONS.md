@@ -20,7 +20,7 @@ Format:
 
 - Type: change
 - Phase: change
-- What: The administrator stays a separate account and no member, described in the guides as the account for the installation and for emergencies; the setup asks for the first member with the basic data for a login and gives it the role "Vorstand" (OPS-10, phase 36).
+- What: The administrator stays a separate account and no member, described in the guides as the account for the installation and for emergencies; the setup asks for the first member with the basic data for a login and gives it the roles "Mitglied" and "Vorstand", both at the user's wish (OPS-10, phase 36).
 - Why: The user: the separation makes sense technically and is an emergency login when something went wrong, but the first steps after an installation should not need creating oneself by hand.
 - Cost of change: medium
 
