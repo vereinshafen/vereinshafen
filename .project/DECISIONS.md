@@ -16,11 +16,19 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
-## 2026-12-23 The text part of a mail is light Markdown without escapes
+## 2026-12-23 The mail editor's form theme is registered globally
 
 - Type: decision
 - Phase: phase 34
-- What: league/html-to-markdown makes the text part (no tags kept, `#` headings, plain line breaks), then its backslash escapes are removed and non-breaking spaces become spaces, so readers see `**bold**` and `[text](address)`.
+- What: `config/packages/twig.yaml` registers `form/mail_html.html.twig` as a global form theme beside `form_div_layout`, and a fixed German help text `mail.html.help` below every mail editor says what is not allowed.
+- Why: The project had no form theme setup; one line makes the editor widget available to every form.
+- Cost of change: low
+
+## 2026-12-23 The text part of a mail is plain text made through Markdown
+
+- Type: decision
+- Phase: phase 34
+- What: league/html-to-markdown makes the text part (no tags kept, `#` headings, plain line breaks), then its backslash escapes and `**` are removed, `%2A`/`%5F` in addresses are decoded, non-breaking spaces become spaces and links read "text (address)".
 - Why: The library cannot switch off escaping, and MAIL-11 needs whole addresses and links.
 - Cost of change: low
 

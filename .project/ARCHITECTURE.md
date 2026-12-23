@@ -519,7 +519,7 @@ where no command line exists.
     text and in link targets come out unchanged) and fills placeholders
     (`fill(string $html, array $values): string`: one pass, each value
     escaped and its line breaks turned into `<br>`; then sanitized again, so a value used as a link target is
-    checked too). HTML is sanitized when saved and when sent. The frame
+    checked too); `toText`, `fromText` and `placeholderProblems` (undeclared and broken placeholders) complete it, and the Twig filter `mail_html` shows stored mail HTML sanitized. HTML is sanitized when saved and when sent. The frame
     is the stored settings `mail.frame_head` and `mail.frame_foot`
     (HTML, sanitized) and a logo in the file storage (`mail.frame_logo`,
     PNG or JPEG, at most 200 KB); the skeleton with `<html>`, `<head>`
@@ -545,7 +545,13 @@ where no command line exists.
     stored settings; the logo is always the saved one. The frame page
     previews and tests with a fixed sample text. Preview and test mail
     use the placeholder names as values. `mass_mail__mailing.body` holds HTML as well, migrated
-    the same way.
+    the same way. The form type `Vereinshafen\Core\Mail\MailHtmlType`
+    (block prefix `mail_html`, option `placeholders`: `'{{name}}' =>
+    label`, empty means no "Platzhalter" menu) is the one mail editor:
+    its wrapper `<field id>_editor` carries `data-live-ignore` and the
+    Stimulus controller `mail-editor`, which loads Jodit (import map
+    entry `jodit`) lazily and keeps the textarea current for every
+    submit and every `FormData` of the form.
   - `MailService`: `sendTemplate(string $key, MailAddress $to, array
     $values, ?string $reference): int` and `send(MailAddress $to, string
     $subject, string $textBody, ?string $reference): int`. Both write a
