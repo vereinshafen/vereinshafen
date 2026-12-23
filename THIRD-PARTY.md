@@ -44,7 +44,7 @@ the others from `importmap.php` and `licenses/libraries.php`. The texts sit in t
 | psr/http-factory | 1.1.0 | MIT | `vendor/psr/http-factory/` |
 | psr/http-message | 2.0 | MIT | `vendor/psr/http-message/` |
 | psr/log | 3.0.2 | MIT | `vendor/psr/log/` |
-| public.htaccess (from symfony/apache-pack) | 1.0 | MIT | `docker/hosting/NOTICE` |
+| public.htaccess (from symfony/apache-pack) | 1.0 | MIT | `licenses/symfony-apache-pack.txt` |
 | sabberworm/php-css-parser | 9.5.0 | MIT | `vendor/sabberworm/php-css-parser/` |
 | symfony/asset-mapper | 7.4.26 | MIT | `vendor/symfony/asset-mapper/` |
 | symfony/cache | 7.4.27 | MIT | `vendor/symfony/cache/` |

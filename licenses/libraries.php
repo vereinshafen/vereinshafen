@@ -15,5 +15,5 @@ return [
     ['name' => 'Tabler Icons', 'source' => 'copied', 'version' => '3.61.0', 'licence' => 'MIT', 'text' => 'licenses/tabler-icons.txt', 'path' => 'assets/tabler/icons/'],
     ['name' => 'Jodit', 'source' => 'copied', 'version' => '4.22.3', 'licence' => 'MIT', 'text' => 'assets/jodit/LICENSE.txt', 'path' => 'assets/jodit/'],
     ['name' => 'DejaVu fonts (in dompdf/dompdf)', 'source' => 'bundled', 'version' => '2.37', 'licence' => 'Bitstream-Vera', 'text' => 'licenses/dejavu-fonts.txt', 'path' => 'vendor/dompdf/dompdf/lib/fonts/'],
-    ['name' => 'public.htaccess (from symfony/apache-pack)', 'source' => 'copied', 'version' => '1.0', 'licence' => 'MIT', 'text' => 'docker/hosting/NOTICE', 'path' => 'docker/hosting/public.htaccess'],
+    ['name' => 'public.htaccess (from symfony/apache-pack)', 'source' => 'copied', 'version' => '1.0', 'licence' => 'MIT', 'text' => 'licenses/symfony-apache-pack.txt', 'path' => 'docker/hosting/public.htaccess'],
 ];
