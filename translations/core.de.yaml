@@ -72,7 +72,16 @@ setup:
     password_repeat: Passwort wiederholen
     password_help: Mindestens 12 Zeichen.
     password_mismatch: Die beiden Passwörter stimmen nicht überein.
-    submit: Einrichten
+    submit: Weiter
+    first_member_heading: Erstes Mitglied
+    first_member_intro: Lege dich oder eine andere Person als erstes Mitglied an. Das Mitglied hat die Rollen „Mitglied“ und „Vorstand“ und meldet sich mit dieser E-Mail-Adresse und diesem Passwort an. Die Administration bleibt ein eigenes Konto für die Installation und für Notfälle. Du kannst diesen Schritt auch überspringen und das Mitglied später anlegen.
+    first_name: Vorname
+    last_name: Nachname
+    finish: Einrichtung abschließen
+    skip: Überspringen
+    back: Zurück
+    email_is_admin: Diese E-Mail-Adresse gehört der Administration. Nimm eine andere Adresse.
+    session_lost: Die Sitzung ist abgelaufen. Gib den Verein und die Administration noch einmal ein.
     done: Die Einrichtung ist abgeschlossen. Du kannst dich jetzt anmelden.
 settings:
     title: Einstellungen
