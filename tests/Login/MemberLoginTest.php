@@ -9,10 +9,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bridge\PhpUnit\ClockMock;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\DomCrawler\Field\ChoiceFormField;
-use Symfony\Component\DomCrawler\Form;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Role\RoleGranting;
+use Vereinshafen\Core\Settings\Settings;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
@@ -24,6 +23,7 @@ use Vereinshafen\Members\Member\MemberInput;
 final class MemberLoginTest extends LoginTestCase
 {
     private const string EMAIL = 'svea@example.org';
+    private const string SWITCH = 'Mitglieder-Anmeldung';
     private const int MAX_ATTEMPTS = 5;
     // The throttling interval of the test environment (config/packages/security.yaml, when@test).
     private const int INTERVAL_SECONDS = 2;
@@ -43,26 +43,35 @@ final class MemberLoginTest extends LoginTestCase
         self::assertInstanceOf(TestKernel::class, $kernel);
         $kernel->boot();
         self::assertContains('login', array_keys($kernel->modules()->loaded()), 'The login module does not run without a step.');
+    }
+
+    #[Test]
+    public function IAM_01_RoleAloneDecides(): void
+    {
+        // A switch stored by an earlier version is ignored.
+        self::service(Settings::class)->set('login.member_login', false);
+        $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
+        $this->storeLoginMember('Jan', 'Brandt', 'jan@example.org', withRole: false);
+
+        $this->logIn(self::EMAIL);
+        self::assertTrue(LoginForm::isLoggedIn($this->client), 'A member with "Darf sich anmelden" cannot log in.');
+        $this->logIn('jan@example.org');
+        self::assertFalse(LoginForm::isLoggedIn($this->client), 'A member without "Darf sich anmelden" logged in.');
+    }
+
+    #[Test]
+    public function IAM_01_NoSwitch(): void
+    {
+        $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
 
         $this->logInAdmin();
         $page = $this->client->request('GET', '/system/settings');
         self::assertResponseStatusCodeSame(200);
-        self::assertStringContainsString(self::SWITCH_LABEL, $page->text(), 'The switch of the login module is not offered.');
-    }
+        self::assertStringNotContainsString(self::SWITCH, $page->text(), 'System > Einstellungen still offers the switch.');
 
-    #[Test]
-    public function IAM_01_SwitchDecides(): void
-    {
-        $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
-
-        $this->logIn(self::EMAIL);
-        self::assertFalse(LoginForm::isLoggedIn($this->client), 'A member logged in while the switch is off.');
-        $this->logIn(AdminFixture::EMAIL, AdminFixture::PASSWORD);
-        self::assertTrue(LoginForm::isLoggedIn($this->client), 'The administrator cannot log in while the switch is off.');
-
-        $this->switchMemberLogin(true);
-        $this->logIn(self::EMAIL);
-        self::assertTrue(LoginForm::isLoggedIn($this->client), 'The member cannot log in after the switch was turned on.');
+        $page = $this->client->request('GET', sprintf('/members/%d', $member->getId()));
+        self::assertResponseStatusCodeSame(200);
+        self::assertStringNotContainsString(self::SWITCH, $page->text(), "The member's roles card still says the member login is off.");
     }
 
     /** @return iterable<string, array{string, bool}> the case and whether the member logs in */
@@ -284,43 +293,6 @@ final class MemberLoginTest extends LoginTestCase
         }
         $this->client->request('GET', '/members');
         self::assertResponseStatusCodeSame(403, 'The finance role opened the member list.');
-    }
-
-    #[Test]
-    public function ROLE_08_SwitchFollowsModulesRight(): void
-    {
-        $container = self::getContainer();
-        $this->switchMemberLogin(true);
-        $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
-        AccessFixture::grant($container, AccessFixture::role($container, 'Technik', ['core.modules.manage']), self::key($member), null);
-
-        $this->logIn(self::EMAIL);
-        self::assertContains('Einstellungen', self::menuEntries($this->client->request('GET', '/')), 'The menu has no entry "Einstellungen".');
-        $page = $this->client->request('GET', '/system/settings');
-        self::assertResponseStatusCodeSame(200);
-        $form = self::switchForm($page);
-        $form[0]->untick();
-        $this->client->submit($form[1]);
-        self::assertLessThan(400, $this->client->getResponse()->getStatusCode(), 'The switch was not saved.');
-
-        $this->logInAdmin();
-        $box = self::switchForm($this->client->request('GET', '/system/settings'))[0];
-        self::assertFalse($box->hasValue(), 'The member did not switch "' . self::SWITCH_LABEL . '" off.');
-    }
-
-    /** @return array{ChoiceFormField, Form} the checkbox "Mitglieder-Anmeldung" and its form */
-    private static function switchForm(Crawler $page): array
-    {
-        $labels = $page->filter('label')->reduce(static fn(Crawler $label): bool => str_contains($label->text(), self::SWITCH_LABEL));
-        self::assertCount(1, $labels, 'The settings page has no field "' . self::SWITCH_LABEL . '".');
-        $checkbox = $page->filter('#' . $labels->attr('for'));
-        $formNode = $checkbox->closest('form');
-        self::assertNotNull($formNode, 'The switch stands in no form.');
-        $form = $formNode->form();
-        $field = $form->get((string) $checkbox->attr('name'));
-        self::assertInstanceOf(ChoiceFormField::class, $field);
-
-        return [$field, $form];
     }
 
     /** @return list<string> the entries of the side menu and of the account menu */

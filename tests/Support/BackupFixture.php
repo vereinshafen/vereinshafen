@@ -9,6 +9,7 @@ use Psr\Cache\CacheItemPoolInterface;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 use Vereinshafen\Core\Mail\MailAddress;
@@ -129,8 +130,20 @@ abstract class BackupFixture extends FinanceTestCase
         self::removeAdministrator();
     }
 
-    /** Brings the installation into the state before the setup and fills the setup form; it must lead to the login. */
+    /** Brings the installation into the state before the setup, sends its first page and skips the second; it must lead to the login. */
     protected function runSetup(): void
+    {
+        $page = $this->sendFirstPage();
+        $this->client->submit($page->selectButton('Überspringen')->form());
+        self::assertResponseRedirects('/login', 303);
+    }
+
+    /**
+     * Brings the installation into the state before the setup, fills the
+     * first page of the setup (club and administrator) and follows it to the
+     * second page "Erstes Mitglied", which it returns.
+     */
+    protected function sendFirstPage(): Crawler
     {
         self::removeAdministrator();
         $this->client->restart();
@@ -144,7 +157,12 @@ abstract class BackupFixture extends FinanceTestCase
             'password[first]' => AdminFixture::PASSWORD,
             'password[second]' => AdminFixture::PASSWORD,
         ]);
-        self::assertResponseRedirects('/login', 303);
+        self::assertResponseRedirects('/setup', 303, 'The first page of the setup does not lead to the second.');
+        $page = $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(200);
+        self::assertCount(1, $page->selectButton('Überspringen'), 'The second page of the setup has no button "Überspringen".');
+
+        return $page;
     }
 
     /** Removes the administrator, also from what the application remembers in its cache (see AdminFixture::withoutAdmin()). */
