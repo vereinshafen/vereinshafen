@@ -227,6 +227,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - SEC-03 The build and the release fail when a library installed with Composer, npm or the import map has a known vulnerability; the same check runs every week without a change, and GitHub proposes updates for Composer, npm and the workflows; libraries copied into the repository are listed with their versions for a check by hand before each release (goal 1) [none]
 - SEC-04 The repository says how a vulnerability is reported confidentially and which versions get fixes, and the operation guide has a page on running an installation safely (updates, HTTPS, backups, the administrator password) (goal 1) [manual]
 - SEC-05 An automatic scanner attacks a throwaway installation, logged in as the administrator, through every page: one command runs it locally, it runs every week, and a release is not made while it reports a finding of medium risk or higher that is not in the committed list of accepted findings, each with its reason; destructive addresses and the login form are left out of the attack (goal 1) [none]
+- SEC-06 The code is read by tools that follow input from outside to the places where it can do harm: for the PHP code an analysis in the build, which fails on a finding that is not in the committed list of accepted findings with its reason, and for the workflows and the JavaScript GitHub's code scanning (CodeQL), which does not know PHP (goal 1) [none]
 
 ### Shared hosting without a command line (`HOST`)
 
@@ -489,6 +490,7 @@ until a milestone takes it in.
 | SEC-03 | 33 | x |
 | SEC-04 | 33 | x |
 | SEC-05 | 39 |  |
+| SEC-06 | 39 |  |
 | MAIL-09 | 30 | x |
 | MAIL-10 | 30 | x |
 | REL-12 | 33 | x |

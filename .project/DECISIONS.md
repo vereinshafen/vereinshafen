@@ -16,6 +16,14 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 CodeQL for workflows and JavaScript, an own analysis for PHP
+
+- Type: change
+- Phase: change
+- What: GitHub's code scanning is switched on for what CodeQL knows (JavaScript now, the workflows once they are on the default branch), and phase 39 adds an analysis for PHP that follows input through the code (SEC-06); the tool is chosen by the research of that phase.
+- Why: The user asked for CodeQL; it does not support PHP, which is nearly all of the code.
+- Cost of change: low
+
 ## 2026-12-23 An automatic scanner before the release, no fuzzing
 
 - Type: change
