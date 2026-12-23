@@ -698,6 +698,14 @@ final class LinesFormat implements FileFormatInterface
   `DateTimeImmutable` in UTC).
 - Eine Liste und ihre Zellen: siehe „Listen“.
 
+## Antwortköpfe
+
+Der Kern setzt auf jede Antwort, auch auf die Seiten eines Moduls,
+`X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy: frame-ancestors 'self'`,
+`Referrer-Policy: same-origin` und `X-Content-Type-Options: nosniff`, über
+HTTPS außerdem `Strict-Transport-Security`. Er setzt sie nach der Antwort des
+Moduls: Ein Kopf gleichen Namens, den ein Modul setzt, wird überschrieben.
+
 ## Worauf sich ein Modul verlassen kann
 
 Drei Dinge brauchen keine Änderung am Kern. Sie nutzen nur, was die

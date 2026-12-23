@@ -6,9 +6,9 @@ Installation. Diese Seite hält fest, was geprüft wurde, was sich als sicher
 erwies und was gefunden und behoben wurde. Wie du eine Lücke meldest, steht in
 `SECURITY.md` im Repository.
 
-## Ein Fund wartet auf eine Entscheidung
+## Funde warten auf eine Entscheidung
 
-Ein Sicherheitsfund wartet auf eine Entscheidung. Einzelheiten stehen hier
+Vier Sicherheitsfunde warten auf eine Entscheidung. Einzelheiten stehen hier
 erst, wenn er behoben ist.
 
 ## Was geprüft wurde
@@ -52,7 +52,7 @@ erst, wenn er behoben ist.
 
 ## Behobene Funde
 
-Jeder Fund hat einen Test, der ohne die Korrektur scheitert.
+Jede Korrektur hat einen Test, der ohne sie scheitert, außer der Härtung der PDF-Auszüge und dem Hinweis zum Hochladen von Modulen; für beide gibt es bewusst keinen Test.
 
 | Fund | Folge | Korrektur |
 | --- | --- | --- |

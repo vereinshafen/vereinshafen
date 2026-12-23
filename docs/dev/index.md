@@ -258,7 +258,7 @@ aus und committe das Ergebnis. Release-Archiv und Image enthalten
 Die kopierten Bibliotheken kennt kein Werkzeug als Paket; prüfe sie vor jedem
 Release von Hand: Sieh auf den Seiten von Tabler, Tabler Icons und Jodit nach
 neuen Versionen und bekannten Sicherheitslücken, heb sie an, wo nötig, und
-trage die neue Version in `licenses/libraries.php` ein. Was die Prüfung
+trage die neue Version in `licenses/libraries.php` und in die Tabelle oben ein. Was die Prüfung
 der Sicherheit insgesamt ergab, steht in der [Sicherheitsprüfung](./security-review).
 
 ## Schema-Schritt
