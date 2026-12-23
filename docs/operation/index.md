@@ -36,9 +36,11 @@ niemandem weiter, denn die offene Einrichtung kann jeder ausführen (siehe
 Solange noch keine
 Administration existiert, führt jede Seite zur Einrichtung. Trage den Namen
 des Vereins sowie E-Mail-Adresse und Passwort (mindestens 12 Zeichen) der
-Administration ein. Danach ist die Einrichtung geschlossen (sie antwortet mit
-„nicht gefunden“) und du meldest dich unter `/login` mit der E-Mail-Adresse
-an. Die Einrichtung legt außerdem den Bereich „Verein“ und das Bankkonto
+Administration ein und klicke auf „Weiter“. Auf der zweiten Seite
+(„Erstes Mitglied“, siehe unten) schließt du die Einrichtung ab oder
+überspringst die Seite. Erst danach ist die Einrichtung geschlossen (sie
+antwortet mit „nicht gefunden“) und du meldest dich unter `/login` mit der
+E-Mail-Adresse an. Die Einrichtung legt außerdem den Bereich „Verein“ und das Bankkonto
 „Bankkonto“ (Stand 0,00 € zum 1. Januar des Jahres) an; beide kannst du
 umbenennen oder ändern wie alle anderen.
 
@@ -51,7 +53,8 @@ du die Seite, legst du später ein Mitglied an und gibst ihm Rollen (siehe
 Benutzerhandbuch).
 
 Die Einrichtung legt auch drei Rollen an: „Mitglied“, „Finanzprüfer“ und
-„Vorstand“. Kein Mitglied hat sie, bis du sie vergibst. Eine
+„Vorstand“. Das erste Mitglied von Seite 2 bekommt „Mitglied“ und „Vorstand“;
+überspringst du die Seite, hat kein Mitglied sie, bis du sie vergibst. Eine
 Wiederherstellung und eine bestehende Installation, die schon eingerichtet
 war, bekommen diese Rollen nicht.
 
