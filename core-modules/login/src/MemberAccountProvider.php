@@ -56,7 +56,7 @@ final class MemberAccountProvider implements AccountProviderInterface, PasswordU
         if ($account === null) {
             return null;
         }
-        $principal = new MemberPrincipal($member->id, trim($member->firstName . ' ' . $member->lastName), $account->getPasswordHash());
+        $principal = new MemberPrincipal($member->id, trim($member->firstName . ' ' . $member->lastName), $account->getPasswordHash(), $member->email);
 
         return $this->access->mayLogIn($member) ? $principal : null;
     }

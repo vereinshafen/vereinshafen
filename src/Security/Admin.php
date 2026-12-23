@@ -9,7 +9,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 /** The one administrator of the installation; its row always has id 1. */
 #[ORM\Entity(repositoryClass: AdminRepository::class)]
 #[ORM\Table(name: 'core__admin')]
-final class Admin implements UserInterface, PasswordAuthenticatedUserInterface, PrincipalInterface
+final class Admin implements UserInterface, PasswordAuthenticatedUserInterface, PrincipalInterface, MailRecipientInterface
 {
     #[ORM\Id]
     #[ORM\Column(type: 'integer')]
@@ -42,6 +42,11 @@ final class Admin implements UserInterface, PasswordAuthenticatedUserInterface, 
     public function getRoles(): array
     {
         return ['ROLE_ADMIN'];
+    }
+
+    public function mailAddress(): string
+    {
+        return $this->email;
     }
 
     public function key(): string

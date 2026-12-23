@@ -26,12 +26,13 @@ final class RoleService
      *
      * @throws InvalidNameException|UnknownRightException
      */
-    public function create(string $name, array $rightKeys, bool $grantsAll = false, array $grantableRoleIds = []): Role
+    public function create(string $name, array $rightKeys, bool $grantsAll = false, array $grantableRoleIds = [], bool $secondFactorRequired = false): Role
     {
         $name = $this->validName($name);
         $this->checkRights($rightKeys);
 
         $role = new Role($name);
+        $role->setSecondFactorRequired($secondFactorRequired);
         foreach ($rightKeys as $key) {
             $role->addRightKey($key);
         }
@@ -87,12 +88,13 @@ final class RoleService
      *
      * @throws InvalidNameException|UnknownRightException
      */
-    public function update(Role $role, string $name, array $rightKeys, bool $grantsAll = false, array $grantableRoleIds = []): void
+    public function update(Role $role, string $name, array $rightKeys, bool $grantsAll = false, array $grantableRoleIds = [], bool $secondFactorRequired = false): void
     {
         $name = $this->validName($name, $role);
         $this->checkRights($rightKeys);
 
         $role->rename($name);
+        $role->setSecondFactorRequired($secondFactorRequired);
         foreach ($role->rightKeys() as $key) {
             if ($this->registry->has($key) && !in_array($key, $rightKeys, true)) {
                 $role->removeRightKey($key);

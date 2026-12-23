@@ -135,6 +135,7 @@ role:
     name: Name
     rights: Rechte
     grants_all: Alle Rollen
+    second_factor_required: Zweiter Faktor ist Pflicht
     grantable: Diese Rollen
     grant_help: Gilt nur mit dem Recht „Rollen vergeben“. Das Recht gilt für alle Rollen oder für die angekreuzten.
     no_rights: Es sind noch keine Rechte vorhanden.
@@ -160,6 +161,7 @@ right:
     mail_manage: E-Mail verwalten
     modules_manage: Module und Schalter verwalten
     backup: Sicherung
+    second_factor_reset: Zweiten Faktor zurücksetzen
 restore:
     title: Sicherung wiederherstellen
     intro: Hast du eine Sicherung dieses Vereins, stelle sie hier wieder her, statt ihn neu einzurichten. Lege das Archiv in den Ordner restore des Datenverzeichnisses oder lade es hier hoch.
@@ -294,6 +296,8 @@ confirm:
     cancel: Abbrechen
 mail:
     test: Testmail
+    second_factor_added: Zweiter Faktor hinzugefügt
+    second_factor_removed: Zweiter Faktor entfernt
     html:
         help: 'Erlaubt sind Absätze, Überschriften, Listen, Links (http, https, mailto), Fett, Kursiv, Ausrichtung und Farben. Anderes wird beim Speichern entfernt.'
     error:

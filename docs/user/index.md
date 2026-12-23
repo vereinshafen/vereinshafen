@@ -188,6 +188,11 @@ Menüpunkte erscheinen nur mit dem Recht:
 - „E-Mail verwalten“: „E-Mail“ mit der Mailliste und den Untermenüpunkten
   „Vorlagen“ und „Einstellungen“.
 - „Serienmails senden“: auch die Einstellungen der Serienmail.
+- „Zweiten Faktor zurücksetzen“: setzt auf der Seite eines Mitglieds dessen
+  zweiten Faktor zurück, etwa nach einem verlorenen Gerät.
+
+In der Rollenmaske macht „Zweiter Faktor ist Pflicht“ den zweiten Faktor für alle
+Inhaber der Rolle zur Pflicht.
 
 Achtung: „Module und Schalter verwalten“, „Rollen und Bereiche pflegen“,
 „Sicherung“, „E-Mail verwalten“ und „Mitglieder bearbeiten“ geben die volle

@@ -4,15 +4,17 @@ namespace Vereinshafen\Login;
 
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Vereinshafen\Core\Security\MailRecipientInterface;
 use Vereinshafen\Core\Security\PrincipalInterface;
 
 /** A member who is logged in or logs in; the key is `member:<id>`. */
-final class MemberPrincipal implements UserInterface, PasswordAuthenticatedUserInterface, PrincipalInterface
+final class MemberPrincipal implements UserInterface, PasswordAuthenticatedUserInterface, PrincipalInterface, MailRecipientInterface
 {
     public function __construct(
         private readonly int $memberId,
         private readonly string $name,
         private readonly ?string $passwordHash,
+        private readonly ?string $email = null,
     ) {
     }
 
@@ -35,6 +37,11 @@ final class MemberPrincipal implements UserInterface, PasswordAuthenticatedUserI
     public function getRoles(): array
     {
         return ['ROLE_USER'];
+    }
+
+    public function mailAddress(): ?string
+    {
+        return $this->email;
     }
 
     public function key(): string
