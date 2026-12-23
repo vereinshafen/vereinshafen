@@ -3158,3 +3158,83 @@ if (preg_match('/[\\\\"\'<>{}@]|\/\*|url\s*\(|expression|image-set|var\s*\(/i', 
 - Placeholders `{{name}}`, `{{ name }}`, `{{a.b}}` stay byte-for-byte in text and attributes, but other characters in attribute values are encoded (`=`→`&#61;`, `@`→`&#64;`, `+`→`&#43;`, quotes): placeholder names use letters, digits, `.` and `_` only, and replacing them works on the sanitized HTML and escapes the inserted values itself. The value put in for `{{link}}` is not sanitized and must be an application URL.
 - Observed: `javascript:` (any case, with `&#x09;`), `data:`, `ftp:`, `/path`, `//evil.example`, `url(...)`, `expression()`, `} body {` and `\72 ed` in styles all removed; the editor sample of E135 comes out unchanged and a second pass changes nothing.
 To repeat: as above, run a script with this configuration over the editor sample and hostile variants.
+
+## E139 A Composer update within the constraints clears the known library advisories
+
+- Result: confirmed
+- Checked on: 2026-12-23, Composer 2.11.4 in the tools container
+- By: experiment
+- Status: valid
+
+`composer audit` found five advisories in two packages: four for twig/twig 3.31.1 and one for openspout/openspout 5.16.0 (a crafted spreadsheet can exhaust memory). `composer update twig/twig openspout/openspout --with-dependencies --dry-run` moves twig/twig to 3.32.1 and openspout/openspout to 5.16.2 and nothing else; `bump-after-update: true` also rewrites composer.json, so both files are committed.
+To repeat: `T php composer audit`, then the dry run above.
+
+## E140 `composer audit` fails on abandoned packages by default
+
+- Result: confirmed
+- Checked on: 2026-12-23, Composer 2.11.4
+- By: experiment
+- Status: valid
+
+`composer config audit.abandoned` prints `fail` (the default, nothing set in composer.json); an abandoned package gives exit 1 like an advisory, without a separate exit code. `config.audit.abandoned` (`ignore`, `report`, `fail`) or `--abandoned=` change it. No package is abandoned today.
+To repeat: `T php composer config audit.abandoned` and `T php composer audit --format=json`.
+
+## E141 `importmap:audit` exits 1 on a finding and asks GitHub's advisory API
+
+- Result: confirmed
+- Checked on: 2026-12-23, Symfony AssetMapper 7.4
+- By: experiment
+- Status: valid
+
+Clean today ("No vulnerabilities found.", exit 0). It checks only pins with a version; local files such as the copied Jodit are not checked. A test pin of lodash 4.17.15 through the command class gave 6 findings and exit 1. It makes one unauthenticated GET to `https://api.github.com/advisories?affects=...` (60 anonymous requests per hour per IP). Withdrawn advisories still count, a pin whose version cannot be read fails the run, and there is no severity threshold.
+To repeat: `T php bin/console importmap:audit; echo $?`.
+
+## E142 `npm audit` in docs/ is clean only with a vite override
+
+- Result: refuted (not fixable within VitePress 1.x alone)
+- Checked on: 2026-12-23, VitePress 1.6.4
+- By: experiment
+- Status: valid
+
+Three findings (two moderate, one critical: remote code execution through a network-exposed vite dev server, fixed in vite 6.4.6), all in the dev server, none in the published static build. VitePress 1.6.4 is the last 1.x and needs vite 5 (last 5.4.21). With `"overrides": {"vite": "^6.4.6"}` in docs/package.json `npm audit` reports 0 and `npm run build` succeeds; the dev server was not tried. `--omit=dev` checks nothing there (only dev dependencies); `--audit-level=high` or `critical` still fails.
+To repeat: `T -w /app/docs node npm audit`, then the same in a copy of docs/ with the override after `npm install`.
+
+## E143 Dependabot covers Composer, npm in docs/ and GitHub Actions, not the import map
+
+- Result: confirmed (documentation)
+- Checked on: 2026-12-23, Dependabot options reference on docs.github.com
+- By: documentation
+- Status: valid
+
+`.github/dependabot.yml`: `version: 2`, `updates` with one entry per `package-ecosystem` (`composer` at `/`, `npm` at `/docs`, `github-actions` at `/`, which searches `.github/workflows`), each with `schedule.interval: weekly` (Mondays, at most 5 open pull requests by default). There is no importmap ecosystem, so `importmap.php` is not touched. Dependabot alerts were off on the repository (`GET repos/vereinshafen/vereinshafen/vulnerability-alerts` gives 404).
+To repeat: the options reference; the GET above.
+
+## E144 The `gh` login can switch on private vulnerability reporting
+
+- Result: confirmed as far as reading shows
+- Checked on: 2026-12-23
+- By: experiment (read only)
+- Status: valid
+
+`gh api repos/vereinshafen/vereinshafen/private-vulnerability-reporting` returns `{"enabled":false}`; the login has the `repo` scope and admin rights on the repository. `gh api -X PUT` on the same endpoint switches it on; an organisation policy could still refuse it.
+To repeat: the GET above and `gh api repos/vereinshafen/vereinshafen --jq .permissions`.
+
+## E145 Every shipped Composer package has an allowed licence and its own licence file
+
+- Result: confirmed
+- Checked on: 2026-12-23, Composer 2.11.4
+- By: experiment
+- Status: valid
+
+101 production packages: 97 MIT, twig/twig BSD-3-Clause, dompdf/dompdf `LGPL-2.1` (the deprecated SPDX name, neither `-only` nor `-or-later`: the allow-list must match it exactly), dompdf/php-font-lib `LGPL-2.1-or-later`, dompdf/php-svg-lib `LGPL-3.0-or-later`. All 151 installed packages have a top-level `LICENSE*|LICENCE*|COPYING*|NOTICE*`, and the release archive holds `vendor/`. Gap: dompdf bundles 12 DejaVu font files (used by the finance statement PDF) whose Bitstream Vera licence notice sits only inside each font file (name table entry 13). `composer.lock` holds the same licence data as `composer licenses`.
+To repeat: `docker compose -f compose.tools.yaml run --rm -T php composer licenses --no-dev --format=json > licenses.json 2> err.txt` (stderr carries Compose and git warnings; stdout is complete).
+
+## E146 Import map packages and copied libraries: licences and where their texts are
+
+- Result: confirmed, except a single Tabler Icons version
+- Checked on: 2026-12-23
+- By: experiment (npm registry, jsDelivr, GitHub)
+- Status: valid
+
+All MIT. Stimulus 3.2.2 has `LICENSE.md` in the npm package; Turbo 8.0.23 only at github hotwired/turbo tag v8.0.23 `MIT-LICENSE`; air-datepicker 3.6.0 only at github t1m0n/air-datepicker tag v3.6.0 `LICENSE.md`. `importmap:install` fetches no licence text and `assets/vendor/` is ignored, so the texts have to be committed once. Tabler 1.8.4: text at github tabler/tabler tag `@tabler/core@1.8.4` `LICENSE` (no `v1.8.4` tag). Jodit 4.22.3 has `assets/jodit/LICENSE.txt`. Tabler Icons (github tabler/tabler-icons `LICENSE`): the 24 copied icons come from no single release; 22 match 3.37.0 to 3.61.0, `cash.svg` and `users.svg` only 3.36.0 or older. `docker/hosting/public.htaccess` comes from symfony/apache-pack (MIT, notice in `docker/hosting/NOTICE`).
+To repeat: `curl -s https://registry.npmjs.org/<pkg>/<ver>` (field `license`); compare the `d=` attributes of each local icon with `https://cdn.jsdelivr.net/npm/@tabler/icons@<v>/icons/outline/<name>.svg`.

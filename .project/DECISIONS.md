@@ -16,6 +16,270 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 Plans waiting for a decision come after the documentation
+
+- Type: decision
+- Phase: phase 33
+- What: In phase 33 the plans waiting for Q23 to Q25 come after the documentation plan, and each moves its own finding to the fixed findings on the review page.
+- Why: The documentation can close the phase while they wait, and no plan of the same wave edits the same guide page.
+- Cost of change: low
+
+## 2026-12-23 One dummy password helper serves both logins
+
+- Type: decision
+- Phase: phase 33
+- What: A shared helper makes an unknown login cost as much time as a known one, used by the main login and the update page; its timing is tested once, at the main login.
+- Why: The behaviour is implemented once and tested where it is implemented.
+- Cost of change: low
+
+## 2026-12-23 Two review changes have no test
+
+- Type: decision
+- Phase: phase 33
+- What: The PDF without JavaScript and the module page note on uploads get no test row.
+- Why: One is configuration without logic, the other documentation within the accepted trust model.
+- Cost of change: low
+
+## 2026-12-23 Tests of waiting findings are written with their plan
+
+- Type: decision
+- Phase: phase 33
+- What: Tests of findings waiting for a decision have general names and are written only with their plan.
+- Why: Nothing committed may name an open finding before it is fixed.
+- Cost of change: low
+
+## 2026-12-23 The list of libraries outside composer.lock is a PHP file
+
+- Type: decision
+- Phase: phase 33
+- What: `licenses/libraries.php` lists the import map packages, the copied libraries and the DejaVu fonts with version, licence and text path; `bin/third-party --check` compares its import map versions with `importmap.php`.
+- Why: A PHP array is read by the script without a parser.
+- Cost of change: low
+
+## 2026-12-23 The security review is a page of the developer guide
+
+- Type: assumption
+- Phase: phase 33
+- What: The review goes into the developer guide as a new page saying what was looked at, what was found sound and every fixed finding with its consequence and fix; a finding still waiting for the user appears only as "a security finding waits for a decision".
+- Why: SEC-01 asks for the review in the developer guide and open findings must not be committed in detail.
+- Cost of change: low
+
+## 2026-12-23 Twig and OpenSpout are updated to their fixed versions
+
+- Type: assumption
+- Phase: phase 33
+- What: twig/twig goes to 3.32.1 and openspout/openspout to 5.16.2 within the existing constraints, nothing else moves.
+- Why: Both have known advisories and the build must pass the library check (E139).
+- Cost of change: low
+
+## 2026-12-23 The documentation build forces a fixed vite
+
+- Type: assumption
+- Phase: phase 33
+- What: docs/package.json forces vite ^6.4.6 through `overrides`, so `npm audit` passes while VitePress stays at 1.x.
+- Why: No VitePress 1.x release fixes the dev-server advisories and the published documentation does not change (E142).
+- Cost of change: low
+
+## 2026-12-23 An abandoned library fails the build
+
+- Type: assumption
+- Phase: phase 33
+- What: The Composer default `audit.abandoned: fail` stays, so an abandoned package fails the build like one with a known hole.
+- Why: It is the default and no package is abandoned today (E140).
+- Cost of change: low
+
+## 2026-12-23 Security fixes go only into the newest release
+
+- Type: assumption
+- Phase: phase 33
+- What: SECURITY.md says that only the newest release gets security fixes and that reports go through GitHub's private vulnerability reporting.
+- Why: One maintainer cannot keep older lines patched.
+- Cost of change: low
+
+## 2026-12-23 The safe-operation page covers five topics
+
+- Type: assumption
+- Phase: phase 33
+- What: The operation guide page "Sicher betreiben" covers updates, HTTPS behind a proxy with TRUSTED_PROXIES, backups, the administrator password, and running the setup right after the start.
+- Why: These are what an operator controls and the review found relevant.
+- Cost of change: low
+
+## 2026-12-23 THIRD-PARTY.md is made by a developer script
+
+- Type: assumption
+- Phase: phase 33
+- What: A plain PHP script in `bin/` makes and checks THIRD-PARTY.md, listing the shipped Composer packages, the import map packages, Tabler, Tabler Icons, Jodit, the DejaVu fonts of dompdf and the copied Apache rules.
+- Why: It is a build tool, not a server command, so the operation guide does not describe it.
+- Cost of change: low
+
+## 2026-12-23 Missing licence texts are committed once
+
+- Type: assumption
+- Phase: phase 33
+- What: Licence texts the packages do not bring themselves are committed into `licenses/`, and the release archive and the Docker image carry that folder with THIRD-PARTY.md.
+- Why: The build must not fetch licences over the network (E146).
+- Cost of change: low
+
+## 2026-12-23 All copied icons come from Tabler Icons 3.61.0
+
+- Type: assumption
+- Phase: phase 33
+- What: The icons cash and users are copied anew from Tabler Icons 3.61.0, so every icon comes from one recorded release.
+- Why: The copied icons came from no single release (E146); they look the same.
+- Cost of change: low
+
+## 2026-12-23 Update-page login failures are counted per client and for the administrator
+
+- Type: assumption
+- Phase: phase 33
+- What: Wrong passwords on the update page are counted per client address and for the administrator, not per typed address.
+- Why: Counting per typed address could be bypassed with variants of the address.
+- Cost of change: low
+
+## 2026-12-23 Login limits count simultaneous attempts
+
+- Type: assumption
+- Phase: phase 33
+- What: The rate limiters of every login and reset form get a lock, so simultaneous attempts are counted correctly.
+- Why: Without a lock, parallel requests passed the limit.
+- Cost of change: low
+
+## 2026-12-23 The client address follows the proxy settings everywhere
+
+- Type: assumption
+- Phase: phase 33
+- What: Behind a proxy every login limit takes the client address as TRUSTED_PROXIES says.
+- Why: Otherwise one client can lock out everyone behind the same proxy.
+- Cost of change: low
+
+## 2026-12-23 Every login takes the same time
+
+- Type: assumption
+- Phase: phase 33
+- What: A login with an unknown address checks a dummy password hash, so the response time does not tell whether an account exists.
+- Why: Accounts must not be discoverable by timing.
+- Cost of change: low
+
+## 2026-12-23 Reset mails are limited per account and per client
+
+- Type: assumption
+- Phase: phase 33
+- What: "Passwort vergessen" counts requests per account and per client address.
+- Why: A member must not be flooded with reset mails.
+- Cost of change: low
+
+## 2026-12-23 A changed e-mail address ends open login links
+
+- Type: assumption
+- Phase: phase 33
+- What: When a member's e-mail address changes, that member's open invitation and reset links stop working.
+- Why: A link sent to an old address must not lead into the account.
+- Cost of change: low
+
+## 2026-12-23 An area-bound granter is not offered mixed roles
+
+- Type: assumption
+- Phase: phase 33
+- What: A granter limited to one area is not offered a role that also carries rights without areas; roles with only area-bound rights are offered as before.
+- Why: Such a role would otherwise hold everywhere.
+- Cost of change: low
+
+## 2026-12-23 A role is revoked only on its own member's page
+
+- Type: assumption
+- Phase: phase 33
+- What: The revoke action removes a role only from the member whose page it was sent from.
+- Why: It must not act on another account.
+- Cost of change: low
+
+## 2026-12-23 Four system rights carry a warning
+
+- Type: assumption
+- Phase: phase 33
+- What: The role form and the user guide warn that "Module und Schalter verwalten", "Rollen und Bereiche pflegen", "Sicherung" and "E-Mail verwalten" give full control of the installation.
+- Why: The rights are kept as designed, so granters must know what they hand out.
+- Cost of change: low
+
+## 2026-12-23 Uploading a module runs its code
+
+- Type: assumption
+- Phase: phase 33
+- What: The module page and the operation guide say that uploading a module already runs its code; the module format stays.
+- Why: Installed modules are trusted, but the upload itself must not be mistaken for harmless.
+- Cost of change: low
+
+## 2026-12-23 A restore refuses what a backup never holds
+
+- Type: assumption
+- Phase: phase 33
+- What: A restore refuses an archive part that unpacks to far more than a backup writes and files in places a backup never fills; real backups restore as before.
+- Why: A crafted archive must neither crash the restore nor write outside what a backup contains.
+- Cost of change: low
+
+## 2026-12-23 Every page sends the plain security headers
+
+- Type: assumption
+- Phase: phase 33
+- What: Every page sends frame protection, a Referrer-Policy and nosniff, over HTTPS also HSTS, and no longer announces the PHP version.
+- Why: None was set; they cost nothing for the application.
+- Cost of change: low
+
+## 2026-12-23 No page loads a script from another server
+
+- Type: assumption
+- Phase: phase 33
+- What: The import map polyfill for old browsers is switched off and the unused hot-reload block is removed from the base template.
+- Why: Scripts are served only by the installation itself.
+- Cost of change: low
+
+## 2026-12-23 The module take-over redirect stays inside the installation
+
+- Type: assumption
+- Phase: phase 33
+- What: The redirect during a module take-over on hosts without a command line goes only to an address of the installation.
+- Why: A redirect must not lead to another site.
+- Cost of change: low
+
+## 2026-12-23 The update-page cookie follows APP_URL for Secure
+
+- Type: assumption
+- Phase: phase 33
+- What: The update page's cookie is marked secure whenever APP_URL starts with https.
+- Why: Behind a TLS-terminating proxy the server variable does not show HTTPS.
+- Cost of change: low
+
+## 2026-12-23 Mail texts lose id attributes
+
+- Type: assumption
+- Phase: phase 33
+- What: The mail sanitizer removes `id` attributes when mail texts are saved and sent.
+- Why: Mail HTML is shown inside the application page.
+- Cost of change: low
+
+## 2026-12-23 PDF statements have JavaScript switched off
+
+- Type: assumption
+- Phase: phase 33
+- What: Dompdf makes PDF statements with its JavaScript option off.
+- Why: Defence in depth at no cost.
+- Cost of change: low
+
+## 2026-12-23 The cron address is not renewable
+
+- Type: assumption
+- Phase: phase 33
+- What: The review records that the cron address cannot be renewed as an accepted risk and builds no way to renew it.
+- Why: A leaked address only starts due work and shows no data.
+- Cost of change: low
+
+## 2026-12-23 Private reporting and alerts are switched on by the user
+
+- Type: decision
+- Phase: phase 33
+- What: The run does not switch on GitHub's private vulnerability reporting or Dependabot alerts; they wait as a step for the user in the repository settings.
+- Why: SPEC "Repository" leaves it to the user, and it changes settings of the user's GitHub account.
+- Cost of change: low
+
 ## 2026-12-23 The frame page stores a new logo only on "Speichern"
 
 - Type: decision

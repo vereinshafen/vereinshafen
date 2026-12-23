@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: -
+- Phase: 33 Security review before the release
 - Base branch: wcc/milestone-1
 - Last done: 34 Every mail goes out as a formatted HTML mail in the club's frame (logo, head, foot) with a plain text part; templates, the frame and mass mails are written in an editor with a Platzhalter menu, show a preview of the finished mail and send a test mail marked Test.
 - Next: 33 Security review before the release
@@ -71,7 +71,26 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q23 (phase 33, review): a security finding waits for a decision.
+  - Context: details are kept out of the repository until it is fixed; the result of the phase run names the question, its options and the recommendation.
+  - Options: given with the details.
+  - Recommendation: given with the details.
+  - Affects: SEC-02
+- Q24 (phase 33, review): a security finding waits for a decision.
+  - Context: details are kept out of the repository until it is fixed; the result of the phase run names the question, its options and the recommendation.
+  - Options: given with the details.
+  - Recommendation: given with the details.
+  - Affects: SEC-02
+- Q25 (phase 33, review): a security finding waits for a decision.
+  - Context: details are kept out of the repository until it is fixed; the result of the phase run names the question, its options and the recommendation.
+  - Options: given with the details.
+  - Recommendation: given with the details.
+  - Affects: SEC-02
+- Q26 (phase 33, review): a security finding waits for a decision.
+  - Context: details are kept out of the repository until it is fixed; the result of the phase run names the question, its options and the recommendation.
+  - Options: given with the details.
+  - Recommendation: given with the details.
+  - Affects: SEC-02
 
 ## If BLOCKED
 
