@@ -57,6 +57,14 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - IAM-10 A logged-in member changes the own password (goal 1) [unit]
 - IAM-14 Deleting a member deletes the account and the role grants of that member (goal 1) [unit]
 - IAM-15 A dashboard widget outside the default set lists the members who were sent an invitation that is still valid and have set no password yet, each leading to the member, to whoever may send invitations (goal 1) [unit]
+- IAM-12 Every account that logs in with a password, the administrator included, can set up a second factor on a page of its own: an authenticator app, shown as a QR code and as text and confirmed with a first code; setting up, adding and removing a factor asks for the password again, and the account gets a mail when one is added or removed (goal 1) [unit]
+- IAM-16 With a second factor set up the login asks for it after the password, and until it is passed the account reaches no page and no data; a code works once, wrong codes are slowed down like wrong passwords, and a password set through "forgotten password" or an invitation does not replace the factor (goal 1) [unit]
+- IAM-17 Setting up the first factor shows ten recovery codes once; each works once in place of the factor, the page says how many are left, and making new ones ends the old ones (goal 1) [unit]
+- IAM-18 A role says whether a second factor is required for its holders; a member who holds such a role and has none is led to setting one up right after the password and reaches nothing else before, and cannot remove the last factor while the role is held; the roles the setup creates do not require one (goal 1) [unit]
+- IAM-19 Whoever holds the right "reset second factor", which a role can carry, removes all factors and recovery codes of a member on the member's page, and the member gets a mail; for the administrator a command on the server does it, and where there is no command line a file put on the server (goal 1) [unit]
+- IAM-20 A security key or passkey (WebAuthn) is a second factor too: an account registers several, each with a name, and removes them; a key can be added only once the authenticator app is set up, and keys are offered only where the installation is reached over HTTPS, so an account never depends on a key alone (goal 1) [unit]
+- IAM-21 In the browser a member sets up the authenticator app, logs out and logs in with password and code, and a recovery code works once (goal 1) [e2e]
+- IAM-22 In the browser an account registers a security key and logs in with it (goal 1) [e2e]
 
 ### Mail (`MAIL`)
 
@@ -280,7 +288,6 @@ until a milestone takes it in.
 - IMP-10 Retrieval through the PayPal interface
 - IMP-11 Further file formats (MT940, bank CSV)
 - IAM-11 Roles are passed to connected software as groups
-- IAM-12 A second factor at login as the module `login-mfa`, an extension to the login core module in a repository of its own: per role its holders must or may use one; the factors are one-time codes from an authenticator app (OTP) and WebAuthn (passkeys, hardware keys)
 - IAM-13 A default role every member holds, and invitations to all members at once
 - IAM-02 Login providers as modules in repositories of their own, installed by the operator: OIDC, read-only LDAP, SAML, SCIM
 - INV-01 Inventory with QR labels, single and bulk items, as a module in a repository of its own
@@ -492,6 +499,14 @@ until a milestone takes it in.
 | MAIL-17 | 34 | x |
 | MAIL-18 | 33 |  |
 | IAM-15 | 30 | x |
+| IAM-12 | 37 |  |
+| IAM-16 | 37 |  |
+| IAM-17 | 37 |  |
+| IAM-18 | 37 |  |
+| IAM-19 | 37 |  |
+| IAM-20 | 38 |  |
+| IAM-21 | 37 |  |
+| IAM-22 | 38 |  |
 | UI-06 | 22 | x |
 | UI-02 | 11 | x |
 | UI-04 | 11 | x |

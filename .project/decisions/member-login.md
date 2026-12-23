@@ -3,6 +3,8 @@
 Changed 2026-12-23: the switch "member login" is removed; only the right
 "may log in" decides whether a member logs in. The administrator stays a
 separate account, and the setup asks for the first member.
+Where this file says a second factor comes later: superseded 2026-12-23,
+it is built in milestone 1 (DECISIONS.md).
 
 Date: 2026-12-20. Discussed with the user in German; the quotes are the
 user's own words or the label of the option the user picked (the options

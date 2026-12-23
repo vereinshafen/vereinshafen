@@ -16,13 +16,29 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
-## 2026-12-23 The second factor becomes the module login-mfa
+## 2026-12-23 The second factor is built into the application, in milestone 1
 
 - Type: change
 - Phase: change
-- What: The second factor (IAM-12, later) is planned as the module `login-mfa`, an extension to the login core module in a repository of its own, with OTP and WebAuthn and a rule per role (required or allowed), instead of an addition inside the login module.
-- Why: The user asked for it as an extension module of its own, with passkeys and hardware keys besides the authenticator app.
-- Cost of change: low
+- What: A second factor at login (authenticator app, then security keys and passkeys) is built before the release as phases 37 and 38, inside the application and not as a module; every account may set one up, a role can require it, the roles of the setup do not, and the administrator may use one.
+- Why: The user: it is important for the base system; a module of its own would need a public extension point in the middle of the login and would be missing where nobody installs it.
+- Cost of change: high
+
+## 2026-12-23 What surrounds the second factor
+
+- Type: decision
+- Phase: change
+- What: Ten recovery codes; a right of its own to reset a member's factors; for the administrator a server command and an emergency file; changing factors asks for the password and mails the account; a reset password never replaces the factor; the mechanism is in the core because the administrator logs in there.
+- Why: A lost device must not need a developer, and resetting a factor must not be possible for whoever can merely change a member's e-mail address.
+- Cost of change: medium
+
+## 2026-12-23 Libraries for the second factor
+
+- Type: decision
+- Phase: change
+- What: otphp, bacon-qr-code and webauthn-lib with a hand-written second step; not scheb/2fa-bundle, not endroid/qr-code, no JavaScript library.
+- Why: The researcher: scheb has no WebAuthn of its own and two account kinds share one login; endroid needs PHP 8.5; current browsers bring the WebAuthn JSON functions.
+- Cost of change: medium
 
 ## 2026-12-23 The administrator stays a separate emergency account; the setup asks for the first member
 
@@ -6693,7 +6709,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: spec
-- What: Amounts are in euro only; the administrator logs in with a password, a second factor comes with the login module.
+- What: Amounts are in euro only; the administrator logs in with a password.
 - Why: User agreed to both recommendations.
 - Cost of change: high
 

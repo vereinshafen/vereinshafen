@@ -531,6 +531,64 @@ where no command line exists.
     entered again.
 - Depends on: kernel.
 
+### Core: second factor
+
+- Purpose: a second step after the password for every account kind
+  (IAM-12, IAM-16 to IAM-20). It is in the core, not in the core module
+  `login`, because the administrator's login is in the core.
+- Interface:
+  - Factors belong to a principal key (`admin`, `member:<id>`):
+    `core__second_factor(id, principal, kind totp | webauthn, label,
+    data, created_at, last_used_at)` and
+    `core__recovery_code(id, principal, code_hash, used_at NULL)`. A
+    TOTP secret is encrypted like a secret setting (key from
+    `APP_SECRET`); the last accepted time step is stored, so a code
+    works once. WebAuthn data is the credential record of the library;
+    the record it returns is saved after every login, and no counter
+    check of our own is added (synced passkeys report 0).
+  - After the password check an account with a factor, or one that
+    must set one up, holds a session that reaches only the routes of
+    the second step and the logout; every other route answers with a
+    redirect there (main requests) or 403 (Live Components and other
+    sub-requests). The full session starts, with a new session id, when
+    the step is passed.
+  - `core__role.second_factor_required` (bool, default false).
+    `SecondFactor::requiredFor(PrincipalInterface): bool` is true when
+    a role the principal holds, in any area, requires one; never for
+    the administrator.
+  - Right `core.second_factor.reset` ("Zweiten Faktor zurücksetzen",
+    not area-scoped). `SecondFactor::resetFor(string $principal)`
+    removes factors and recovery codes; the members page offers it
+    through a slot contribution of the core module `login`. Command
+    `vereinshafen:admin:reset-second-factor`; emergency file
+    `reset-admin-second-factor` in the data folder, handled and deleted
+    like the other emergency files and listed with them (HOST-08): it
+    is applied and deleted at the next request, after a pending update.
+    `SecondFactor::forget(string $principal)` removes the same without
+    a mail; the core module `login` calls it when a member is deleted
+    (IAM-14).
+  - A TOTP secret that cannot be opened any more (changed `APP_SECRET`,
+    for example after a restore elsewhere) does not switch the factor
+    off: the step is still asked, and recovery codes and the resets
+    work.
+  - The update page (HOST-04) logs the administrator in by itself: when
+    the administrator has a factor it also asks for a code of the
+    authenticator app or a recovery code, never for a key; while the
+    tables of the second factor do not exist yet, the password alone
+    is enough.
+  - A key is added only while a TOTP factor exists, and the TOTP
+    factor cannot be removed while keys exist (IAM-20).
+  - Server requirements: the PHP extensions `xmlwriter` and `openssl`
+    join the ones the installer and the start check ask for.
+  - WebAuthn: the origin is scheme, host and port of `APP_URL`, the
+    relying-party id its host; attestation "none", user verification
+    "preferred", no resident key asked. The browser side uses the
+    browser's own functions (`parseCreationOptionsFromJSON`,
+    `parseRequestOptionsFromJSON`, `toJSON`) from a Stimulus
+    controller, no library; where they or HTTPS are missing the keys
+    are not offered.
+- Depends on: kernel, accounts and roles, mail.
+
 ### Core: mail
 
 - Purpose: every mail of the application leaves through one outbox.
@@ -1442,11 +1500,7 @@ where no command line exists.
   `<data dir>/modules/`, and follows the way the example module shows
   (MOD-14, MOD-15).
 - A default role for all members is an addition inside the core module
-  `login`. A second factor is the module `login-mfa` in a repository of
-  its own, requiring `login`; the step it adds between the password and
-  the session, and whether it also covers the administrator, are
-  settled when it is planned, the first as an added extension point of
-  the login.
+  `login`.
 - Fee reminder: an extension requiring `members` and `finance`; it listens
   to `BookingsImported`, matches payments with `MemberDirectory`, keeps
   claims in its own tables, and sends through `MailService` from a

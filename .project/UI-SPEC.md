@@ -100,6 +100,19 @@ reused everywhere.
   member, the fields "Vorname", "Nachname", "E-Mail-Adresse",
   "Passwort", the button "Einrichtung abschließen" and the link
   "Überspringen" (OPS-10).
+- Second factor (phases 37 and 38): the step after the password is the
+  same centred card, with the field "Code", the link "Wiederherstellungscode
+  verwenden" and, where keys are registered and usable, the button
+  "Sicherheitsschlüssel verwenden". The page "Zweiter Faktor" in the
+  account menu lists "Authenticator-App" and "Sicherheitsschlüssel und
+  Passkeys" with "Einrichten", "Hinzufügen", "Entfernen" (ConfirmDialog)
+  and the number of recovery codes left with "Neue Codes erzeugen"; the
+  recovery codes are shown once, with "Kopieren" and a note to keep them.
+  The role form has the checkbox "Zweiter Faktor ist Pflicht"; the
+  member's page has "Zweiten Faktor zurücksetzen" (ConfirmDialog).
+  The forced set-up is the centred card without the menu, with
+  "Abmelden"; "Hinzufügen" of a key shows only once the authenticator
+  app is set up.
 - Slots for modules outside the content (phase 32): the login card
   renders the slot `core.login` below its form, separated by a line;
   the frame and the login card render the slot `core.notice` above the

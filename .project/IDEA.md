@@ -134,8 +134,8 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
   are filled completely from the online banking exports, because the
   accounts are still young.
 - Not in the first version: fee reminder, FinTS, PayPal connection, the
-  login providers (OIDC, SAML, LDAP, SCIM) with roles passed as groups, a
-  second factor (the module `login-mfa`), and all later modules.
+  login providers (OIDC, SAML, LDAP, SCIM) with roles passed as groups,
+  and all later modules.
 
 ## Target vision (final scope)
 
@@ -244,12 +244,12 @@ addition to "event team").
   the board may, ordinary members may not); rights reach a member through
   roles only.
 - Roles are passed to the connected software as groups.
-- A second factor is a module of its own, `login-mfa`, in a repository
-  of its own, an extension to the login core module: per role it is set
-  whether its holders must use a second factor (for example "Vorstand")
-  or may use one (for example "Mitglied"). The factors are one-time
-  codes from an authenticator app (OTP) and WebAuthn, which covers
-  passkeys and hardware keys such as a YubiKey.
+- A second factor at login is part of the first version and built into
+  the application, not a module: every account that logs in, the
+  administrator included, may set one up, and a role can make it
+  required for its holders (for example "Vorstand"). The factors are
+  one-time codes from an authenticator app (OTP) and WebAuthn, which
+  covers passkeys and hardware keys such as a YubiKey.
 - Whether a member has an account depends only on a role with the right
   "may log in"; the switch "edit own data" only governs the data page of
   the self-service. Editing off: pure single sign-on.

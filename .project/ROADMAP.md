@@ -123,6 +123,48 @@
       setup, the administrator as the emergency account), the developer
       guide where it names the switch.
 
+- [ ] 37 A second factor at login: authenticator app, recovery codes and
+      the rule per role. Requirements: IAM-12, IAM-16, IAM-17, IAM-18,
+      IAM-19, IAM-21.
+      Depends on: 36.
+      Success criteria:
+      1. An account sets up an authenticator app and is asked for a code
+         at every login after the password; before the code no page of
+         the application answers, Live Components included.
+      2. A recovery code lets the account in once; a member whose
+         factor was reset logs in with the password alone again.
+      3. A member holding a role that requires a second factor and
+         having none lands on the set-up after the password and
+         nowhere else.
+      4. The administrator's factor is removed by the server command
+         and by the file, and the operation guide says how.
+      Research first: the three libraries are new (SPEC.md, "Second
+      factor"); the PHP extensions `xmlwriter` and `openssl` join the
+      checks of the installer.
+      Documentation that changes: the user guide (logging in, the page
+      for the second factor, roles and rights, a lost device), the
+      operation guide (requirements of the server, emergencies, the
+      administrator), `THIRD-PARTY.md`.
+
+- [ ] 38 Security keys and passkeys as a second factor. Requirements:
+      IAM-20, IAM-22.
+      Depends on: 37.
+      Success criteria:
+      1. Over HTTPS an account registers two keys with names, logs in
+         with either and removes one; over plain HTTP the keys are not
+         offered and the authenticator app still works.
+      2. A passkey synced between devices (signature counter 0) logs
+         in.
+      3. A key cannot be added before the authenticator app is set up.
+      Research first: an experiment shows that the Playwright version
+      in use offers a virtual authenticator whose keys work with the
+      browser's own WebAuthn functions; if not in every browser, the
+      test runs in Chromium only.
+      Documentation that changes: the user guide (security keys and
+      passkeys, which browsers and devices), the operation guide (HTTPS
+      and the address of the installation: a changed host name ends
+      registered keys).
+
 Before the release of milestone 1, not a phase of this roadmap: the demo
 club. It is a module of its own (public repository
 `vereinshafen/module-demo`) with planning documents and a roadmap of its
@@ -138,5 +180,4 @@ in the module interface comes back here as a change.
 - Fee reminder
 - FinTS (an extension in a repository of its own) and PayPal connection; further import formats
 - The login providers (OIDC, LDAP, SAML, later SCIM) as modules in repositories of their own; roles passed as groups; a default role for all members
-- The module `login-mfa` in a repository of its own: a second factor at login (OTP from an authenticator app, and WebAuthn for passkeys and hardware keys), per role required or allowed
 - Inventory with QR labels, password manager, website builder: each a module in a repository of its own
