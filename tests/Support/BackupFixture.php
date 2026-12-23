@@ -129,6 +129,24 @@ abstract class BackupFixture extends FinanceTestCase
         self::removeAdministrator();
     }
 
+    /** Brings the installation into the state before the setup and fills the setup form; it must lead to the login. */
+    protected function runSetup(): void
+    {
+        self::removeAdministrator();
+        $this->client->restart();
+        $page = $this->client->request('GET', '/setup');
+        self::assertResponseStatusCodeSame(200);
+        $form = $page->filter('input[type="password"]')->closest('form');
+        self::assertNotNull($form, 'The page has no setup form.');
+        $this->client->submit($form->form(), [
+            'club_name' => 'TSV Hafenstadt 1898 e. V.',
+            'email' => AdminFixture::EMAIL,
+            'password[first]' => AdminFixture::PASSWORD,
+            'password[second]' => AdminFixture::PASSWORD,
+        ]);
+        self::assertResponseRedirects('/login', 303);
+    }
+
     /** Removes the administrator, also from what the application remembers in its cache (see AdminFixture::withoutAdmin()). */
     protected static function removeAdministrator(): void
     {

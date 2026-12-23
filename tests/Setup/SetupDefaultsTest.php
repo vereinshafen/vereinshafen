@@ -103,24 +103,6 @@ final class SetupDefaultsTest extends BackupFixture
         self::assertSame(['Girokonto'], array_map(static fn(Account $account): string => $account->getName(), $entityManager->getRepository(Account::class)->findAll()));
     }
 
-    /** Brings the installation into the state before the setup and fills the setup form; it must lead to the login. */
-    private function runSetup(): void
-    {
-        self::removeAdministrator();
-        $this->client->restart();
-        $page = $this->client->request('GET', '/setup');
-        self::assertResponseStatusCodeSame(200);
-        $form = $page->filter('input[type="password"]')->closest('form');
-        self::assertNotNull($form, 'The page has no setup form.');
-        $this->client->submit($form->form(), [
-            'club_name' => 'TSV Hafenstadt 1898 e. V.',
-            'email' => AdminFixture::EMAIL,
-            'password[first]' => AdminFixture::PASSWORD,
-            'password[second]' => AdminFixture::PASSWORD,
-        ]);
-        self::assertResponseRedirects('/login', 303);
-    }
-
     /** @param array<string, mixed> $input */
     private static function command(string $command, array $input): int
     {
