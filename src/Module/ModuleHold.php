@@ -18,11 +18,13 @@ final class ModuleHold
      * Held when its id is in the queue, the package found is not the one it was taken in from, the manifest
      * class cannot be loaded or instantiated (any Throwable is caught), version() differs from installedVersion,
      * or the version in composer.json differs from the part of the stored reference before "@".
+     * $live (kernel environment dev, the local installation of a mounted module folder): the queue does not hold,
+     * and an error while loading the manifest is rethrown (error page) instead of holding the module.
      * Registers only the psr-4 autoloader of the module to ask the manifest; never its libraries.
      */
-    public static function reason(ModuleEntry $entry, ?InstalledModule $package, string $dataDir): ?string
+    public static function reason(ModuleEntry $entry, ?InstalledModule $package, string $dataDir, bool $live = false): ?string
     {
-        if (in_array($entry->id, self::queued($dataDir), true)) {
+        if (!$live && in_array($entry->id, self::queued($dataDir), true)) {
             return 'The module is being taken over.';
         }
         if ($package === null || !$entry->livesIn($package)) {
@@ -39,6 +41,10 @@ final class ModuleHold
             }
             $version = $manifest->version();
         } catch (Throwable $e) {
+            if ($live) {
+                throw $e;
+            }
+
             return 'The manifest of the module cannot be loaded: ' . $e->getMessage();
         }
 
