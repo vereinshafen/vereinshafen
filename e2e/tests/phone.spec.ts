@@ -7,7 +7,6 @@ import {
   loginAsMember,
   sendInvitation,
   setPasswordFromInvitation,
-  switchMemberLoginOn,
 } from '../support/login';
 import { saveMailSettings } from '../support/mail';
 import { createMember } from '../support/members';
@@ -87,7 +86,6 @@ test('UI_02', async ({ page, request, baseURL }) => {
   await saveMailSettings(page, SENDER);
   await expect(page.getByText('Die Mail-Einstellungen sind gespeichert.')).toBeVisible({ timeout: STEP_TIMEOUT });
   await createLoginRole(page, ROLE);
-  await switchMemberLoginOn(page);
   await switchSelfServiceOn(page);
   await createMember(page, MEMBER);
   await grantRole(page, ROLE);

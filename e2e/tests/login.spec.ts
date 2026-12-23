@@ -7,7 +7,6 @@ import {
   loginAsMember,
   sendInvitation,
   setPasswordFromInvitation,
-  switchMemberLoginOn,
 } from '../support/login';
 import { saveMailSettings } from '../support/mail';
 import { createMember } from '../support/members';
@@ -27,7 +26,6 @@ test('IAM_09', async ({ page, request }) => {
   await expect(page.getByText('Die Mail-Einstellungen sind gespeichert.')).toBeVisible({ timeout: STEP_TIMEOUT });
 
   await createLoginRole(page, ROLE);
-  await switchMemberLoginOn(page);
   await createMember(page, MEMBER);
   await grantRole(page, ROLE);
   await sendInvitation(page);

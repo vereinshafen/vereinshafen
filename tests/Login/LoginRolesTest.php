@@ -52,7 +52,6 @@ final class LoginRolesTest extends LoginTestCase
     public function ROLE_09_SetupRolesDecideLogin(array $roles, string $outcome): void
     {
         $verein = $this->setupRoles();
-        $this->switchMemberLogin(true);
         $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL, withRole: false);
         foreach ($roles as $name) {
             AccessFixture::grant(self::getContainer(), self::setupRole($name), self::key($member), null);
@@ -93,7 +92,6 @@ final class LoginRolesTest extends LoginTestCase
     public function ROLE_10_DeletedRoleEndsLogin(): void
     {
         $this->setupRoles();
-        $this->switchMemberLogin(true);
         $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL, withRole: false);
         AccessFixture::grant(self::getContainer(), self::setupRole('Mitglied'), self::key($member), null);
         $this->logIn(self::EMAIL);

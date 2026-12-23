@@ -62,7 +62,6 @@ final class MemberRolesTest extends LoginTestCase
     #[Test]
     public function ROLE_06_HintWithoutEmail(): void
     {
-        $this->switchMemberLogin(true);
         $withAddress = $this->storeLoginMember('Svea', 'Ankerberg', 'svea@example.org');
         $withoutAddress = $this->storeLoginMember('Jan', 'Brandt', null);
 
@@ -76,7 +75,6 @@ final class MemberRolesTest extends LoginTestCase
     #[Test]
     public function ROLE_07_MemberGrantsOnMemberPage(): void
     {
-        $this->switchMemberLogin(true);
         $actor = $this->storeLoginMember('Gesa', 'Brandt', 'gesa@example.org');
         $member = $this->storeLoginMember('Svea', 'Ankerberg', 'svea@example.org', password: null, withRole: false);
         $container = self::getContainer();

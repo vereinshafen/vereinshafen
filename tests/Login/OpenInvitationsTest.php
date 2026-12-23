@@ -27,7 +27,6 @@ final class OpenInvitationsTest extends LoginTestCase
     {
         self::saveMailSettings();
         self::mockTime();
-        $this->switchMemberLogin(true);
         $expired = $this->storeLoginMember('Ebba', 'Abgelaufen', 'ebba@example.org', password: null);
         $used = $this->storeLoginMember('Ulf', 'Benutzt', 'ulf@example.org', password: null);
         $reset = $this->storeLoginMember('Rieke', 'Zurueck', 'rieke@example.org', password: null);
@@ -81,7 +80,6 @@ final class OpenInvitationsTest extends LoginTestCase
     public function IAM_15_OnlyAddedAndWithRight(): void
     {
         self::saveMailSettings();
-        $this->switchMemberLogin(true);
         $this->invite($this->storeLoginMember('Svea', 'Ankerberg', 'svea@example.org', password: null));
 
         self::assertCount(0, $this->client->request('GET', '/')->filter(self::ID), 'The widget is shown before it is added.');

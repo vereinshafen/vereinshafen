@@ -15,20 +15,6 @@ export async function createLoginRole(page: Page, name: string): Promise<void> {
   await expect(page).toHaveURL(/\/system\/roles$/, { timeout: STEP_TIMEOUT });
 }
 
-/** Switches "Mitglieder-Anmeldung" on in its card of the system settings and expects it stored. */
-export async function switchMemberLoginOn(page: Page): Promise<void> {
-  await page.goto('/system/settings', { timeout: STEP_TIMEOUT });
-  const toggle = page.getByRole('checkbox', { name: 'Mitglieder-Anmeldung' });
-  await toggle.check({ timeout: STEP_TIMEOUT });
-  await page
-    .locator('form')
-    .filter({ has: toggle })
-    .getByRole('button', { name: 'Speichern' })
-    .click({ timeout: STEP_TIMEOUT });
-  await expect(page).toHaveURL(/\/system\/settings$/, { timeout: STEP_TIMEOUT });
-  await expect(page.getByRole('checkbox', { name: 'Mitglieder-Anmeldung' })).toBeChecked({ timeout: STEP_TIMEOUT });
-}
-
 /** On the open page of a member: grants the role everywhere in the card "Rollen" and expects the grant listed. */
 export async function grantRole(page: Page, role: string): Promise<void> {
   const memberPage = page.url();
