@@ -163,7 +163,17 @@ appear here, only names.
   `.github/dependabot.yml` proposes weekly updates for Composer, npm
   and GitHub Actions. Libraries copied into the repository (Tabler,
   Tabler Icons, Jodit) are listed with their versions in the developer guide
-  and checked by hand before a release.
+  and checked by hand before a release. The tools of the end-to-end
+  tests (`e2e/package.json`) are not part of these checks, because they
+  are not shipped.
+- Scanner and code analysis (SEC-05 to SEC-09, from phase 39, not there
+  yet): the scanner ZAP named under "Stack" runs every week on
+  PostgreSQL, and `release.yml` needs a passing run on PostgreSQL and
+  MariaDB; the analysis of the PHP code runs in `ci.yml`, its tool
+  (Psalm's taint analysis or Semgrep) and version are entered here by
+  the research of phase 39; GitHub's code scanning (CodeQL, the action
+  `github/codeql-action`) reads the workflows and the JavaScript on
+  `wcc/milestone-*`, on `main` and every week.
 - Reporting a vulnerability (SEC-04): `SECURITY.md` names GitHub's
   private vulnerability reporting, which the user switches on in the
   settings of the repository, and the versions that get fixes

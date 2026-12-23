@@ -61,7 +61,7 @@
 - [x] 37 A second factor at login (IAM-12, IAM-16, IAM-17, IAM-18, IAM-19, IAM-21)
 
 - [ ] 38 Security keys and passkeys as a second factor. Requirements:
-      IAM-20, IAM-22.
+      IAM-20, IAM-22, IAM-23.
       Depends on: 37.
       Success criteria:
       1. Over HTTPS an account registers two keys with names, logs in
@@ -71,7 +71,21 @@
          in.
       3. An account with a key and no authenticator app logs in, and
          the update page in the browser accepts the administrator's key.
-      Research first: an experiment shows that the Playwright version
+      4. The rules of the authenticator app hold for keys: adding and
+         removing a key asks for the password again and sends the mail
+         (IAM-12); an account whose first factor is a key sees its ten
+         recovery codes before the key is registered, and one of them
+         logs it in (IAM-17); the last factor, a key, cannot be removed
+         while a role requires one (IAM-18).
+      Research first: the end-to-end tests reach the installation as
+      `http://vereinshafen.test:8080`, which no browser treats as
+      secure. The tests of the keys reach it over HTTPS, through a
+      service with a throwaway certificate in the Compose projects of
+      the key tests, the web space of the update page included, against
+      an installation whose `APP_URL` is the HTTPS address; every other
+      test stays on the address it has. The researcher names that
+      service, and an experiment shows that the browser of the tests
+      accepts its certificate. Then: an experiment shows that the Playwright version
       in use offers a virtual authenticator whose keys work with the
       browser's own WebAuthn functions; if not in every browser, the
       test runs in Chromium only. The same experiment shows in which
@@ -82,15 +96,36 @@
       and the address of the installation: a changed host name ends
       registered keys).
 
-- [ ] 39 An automatic scanner against the running installation, and
-      an analysis that follows input through the code. Requirements:
-      SEC-05, SEC-06.
+- [ ] 41 Balances per account on the statement, a right of its own for
+      the mass mail settings, no import into a cash box. Requirements:
+      EUR-09, MASS-10, IMP-14.
       Depends on: 38.
       Success criteria:
-      1. One command starts a fresh installation, logs the scanner in,
-         lets it visit every page and attack them, and ends with a
-         report; a run in which the login failed or too few pages were
-         found fails.
+      1. For a period the statement lists every account of the selected
+         areas with opening balance, income, expenses, transfers and
+         closing balance; opening balance plus income minus expenses
+         plus and minus transfers gives the closing balance, which is
+         the balance the account shows for that day; the PDF and the
+         table file carry the same lines.
+      2. An account whose role carries only the right to send mass
+         mails does not see the settings of the period and is refused
+         on their page; with the right "Massenmail einstellen", which
+         the role form offers, it changes the period.
+      3. An import into a cash box is refused with a message and saves
+         nothing.
+      Documentation that changes: the user guide (the statement, the
+      list of rights, the settings of mass mails).
+
+- [ ] 39 An automatic scanner against the running installation, and
+      an analysis that follows input through the code. Requirements:
+      SEC-05, SEC-06, SEC-07, SEC-08, SEC-09.
+      Depends on: 41.
+      Success criteria:
+      1. One command starts a fresh installation, logs the scanner in
+         as the administrator and as a member, lets it visit every page
+         each of them reaches and attack them, and ends with a
+         report; a run in which the login failed or fewer pages were
+         found than the minimum committed with the scan plan fails.
       2. A planted finding of medium risk makes the run fail; an
          accepted one with its reason in the committed list does not.
       3. The weekly workflow runs it on PostgreSQL; the release
@@ -99,8 +134,13 @@
          analysis, is fixed with a test, or accepted with a reason, or
          is an open decision for the user.
       5. The build fails on a planted flow of request input into a
-         database query written by hand, and passes without it.
-      Research first: nothing of the scanner was tried yet. An
+         database query written by hand, and the CodeQL workflow, which
+         runs on `wcc/milestone-*`, on `main` and every week, fails on
+         a planted finding in a workflow or a script; both pass without
+         the planted part.
+      Research first: nothing of the scanner was tried yet. The
+      researcher also says how a CodeQL run fails on a finding (it
+      reports alerts and does not fail by itself). An
       experiment shows the scripted login with the installation's
       forgery protection, the pages fed in from a walk with Playwright
       through the scanner's proxy, and how long a run takes (start with

@@ -1257,8 +1257,9 @@ where no command line exists.
     nothing) has passed since `finished_at` (MASS-04). By hand it is
     deleted the same way after a confirmation (MASS-08); the attachments
     leave only together with their mailing.
-  - Rights: `mass_mail.send`, and `mass_mail.configure` for the settings
-    page of the period.
+  - Rights: `mass_mail.send`, and `mass_mail.configure` ("Massenmail
+    einstellen", MASS-10) for the settings page of the period; phase 41
+    builds that right, until then the page checks `mass_mail.send`.
   - Inside a transaction the conditional or locking statement on the
     mailing comes first and ids are read before it: on MariaDB a plain
     select opens a snapshot, and changing a row the background work
@@ -1360,10 +1361,15 @@ where no command line exists.
     of `transfer` and `area_transfer` bookings in the selected areas; it
     is zero when both sides lie inside the selection (EUR-02). Every line
     carries the filter that lists its bookings (EUR-07).
-  - Events: `BookingSaved(id)`, `BookingsImported(intakeId)`.
-  - Slots: `finance.booking.detail`, `finance.account.actions` (where an
-    import path places its button); `finance.statement.actions` is planned
-    for module actions on the statement and not built yet.
+  - Per account (EUR-09, phase 41, not built yet) the statement also
+    carries opening balance, income, expenses, transfers and closing
+    balance of every account of the selected areas.
+  - Events: `BookingsImported(intakeId)`; `BookingSaved(id)` is planned
+    and not built yet.
+  - Slots: none is built yet. Planned, and built when a module needs
+    them: `finance.booking.detail`, `finance.account.actions` (where an
+    import path places its button) and `finance.statement.actions`
+    (module actions on the statement).
   - Rights: `finance.read`, `finance.book` (area-scoped),
     `finance.close`, `finance.configure`. Receipts are delivered by a
     controller of this module after `finance.read` for an area of the
@@ -1501,7 +1507,11 @@ where no command line exists.
   - `docs/` is a VitePress site with the three guides of SPEC.md.
   - `e2e/` holds the Playwright tests; they run against the Compose
     installation with a Mailpit service as mail server, once per
-    supported database for OPS-08.
+    supported database for OPS-08. The tests of the security keys reach
+    it over HTTPS through a service with a throwaway certificate, against
+    an installation whose `APP_URL` is the HTTPS address, the web space
+    of the update page included (IAM-22, IAM-23; phase 38, not built
+    yet).
 - Depends on: everything.
 
 ## Extension to the target vision

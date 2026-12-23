@@ -27,7 +27,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 - AUTH-01 The administrator logs in with the e-mail address and a password, like every other account, and logs out; the administrator has no user name (goal 1) [e2e]
 - AUTH-02 Repeated wrong passwords are slowed down (goal 1) [unit]
-- AUTH-03 Every page except login, setup, the web address that triggers background work, the update page, the maintenance notice and pages a module declares public refuses access without a login (goal 1) [unit]
+- AUTH-03 Every page except login, setup, the web address that triggers background work, the update page, the maintenance notice and pages a module declares public (among them the pages for a forgotten password and for mailed links: invitation, new password, confirming an address) refuses access without a login (goal 1) [unit]
 - AUTH-04 The administrator changes the own password (goal 1) [unit]
 - AUTH-05 "Forgotten password" on the login page mails the administrator a link valid one hour to the administrator's e-mail address, with which the administrator sets a new password; the page does not reveal whether the address exists (goal 1) [unit]
 
@@ -41,7 +41,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - ROLE-06 Roles are granted to and revoked from a member on the member's page, everywhere or for one area; an area is asked only when the role holds a right that knows areas, and the page says so when a member cannot log in for lack of an e-mail address (goal 1) [unit]
 - ROLE-07 A role with the right "grant roles" names the roles its holders may grant, or all roles; a holder grants and revokes only these, and who holds it for one area only for that area (goal 1) [unit]
 - ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, switching modules and their switches; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password, the server commands and the start of an update in the browser (HOST-04) (goal 1) [unit]
-- ROLE-09 After the setup three roles exist: "Mitglied" with the right to log in only, "Finanzprüfer", which builds on it and holds only the right to see the finances of every area, and "Vorstand" with every right there is at that moment, logging in and granting all roles included; nobody holds them except the first member of OPS-10, who holds "Mitglied" and "Vorstand"; they are changed and deleted afterwards like any other, and a right a module brings later is not added to them (goal 1) [unit]
+- ROLE-09 After the setup three roles exist: "Mitglied" with the right to log in only, "Finanzprüfer", which is granted in addition to "Mitglied", carries no right to log in itself and holds only the right to see the finances of every area, and "Vorstand" with every right there is at that moment, logging in and granting all roles included; nobody holds them except the first member of OPS-10, who holds "Mitglied" and "Vorstand"; they are changed and deleted afterwards like any other, and a right a module brings later is not added to them (goal 1) [unit]
 - ROLE-10 Whoever may maintain roles deletes a role after a confirmation that names how many members hold it; its grants end with it, it leaves the lists of roles other roles may grant, and a member left without the right to log in is treated as IAM-06 says (goal 1) [unit]
 
 ### Member login (`IAM`)
@@ -62,9 +62,10 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - IAM-17 Setting up the first factor begins with ten recovery codes, made at that moment and not earlier and shown once before the factor itself is set up; each works once in place of the factor, the page says how many are left, and making new ones ends the old ones (goal 1) [unit]
 - IAM-18 A role says whether a second factor is required for its holders; a member who holds such a role and has none is led to setting one up right after the password and reaches nothing else before, and cannot remove the last factor while the role is held; the roles the setup creates do not require one (goal 1) [unit]
 - IAM-19 Whoever holds the right "reset second factor", which a role can carry, removes all factors and recovery codes of a member on the member's page, and the member gets a mail; for the administrator a command on the server does it; no file and no other way without the command line does, there the recovery codes are the way back (goal 1) [unit]
-- IAM-20 A security key or passkey (WebAuthn) is a second factor too: an account registers several, each with a name, and removes them; a key alone is enough, without the authenticator app; keys are offered only where the installation is reached over HTTPS, and the update page in the browser (HOST-04) asks the administrator for whichever factor is set up, key included (goal 1) [unit]
+- IAM-20 A security key or passkey (WebAuthn) is a second factor too: an account registers several, each with a name, and removes them; a key alone is enough, without the authenticator app; keys are offered only where the installation is reached over HTTPS (goal 1) [unit]
 - IAM-21 In the browser a member sets up the authenticator app, logs out and logs in with password and code, and a recovery code works once (goal 1) [e2e]
 - IAM-22 In the browser an account registers a security key and logs in with it (goal 1) [e2e]
+- IAM-23 In the browser the update page (HOST-04) asks the administrator for whichever factor is set up, and a security key is accepted there (goal 1) [e2e]
 
 ### Mail (`MAIL`)
 
@@ -162,7 +163,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 ### Mass mail (`MASS`)
 
 - MASS-01 A mail is written to all members or to a selection by status and rank, with a preview of the recipients (goal 1) [unit]
-- MASS-02 Every recipient gets the mail exactly once; members without an address are listed instead (goal 1) [unit]
+- MASS-02 No recipient gets the mail twice, and every recipient gets it unless the mass mail is stopped (MASS-07) or the mail fails, which the record shows (MASS-04); members without an address are listed instead (goal 1) [unit]
 - MASS-03 The text can address each member personally with name or nickname (goal 1) [unit]
 - MASS-04 A sent mass mail stays as a record with subject, text, attachments, counts and every recipient with name, address and delivery state, also after its single mails have left by MAIL-05; a period of its own in the settings, never by default, deletes mass mails automatically (goal 1) [unit]
 - MASS-05 In the browser a mass mail is sent and arrives once per member at the test mail server (goal 1) [e2e]
@@ -170,6 +171,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MASS-07 A confirmed mass mail can be stopped; the mails not sent yet stay unsent and are shown as such (goal 1) [unit]
 - MASS-08 A sent or stopped mass mail can be deleted by hand after a confirmation, with its recipients and attachments (goal 1) [unit]
 - MASS-09 The dashboard shows the latest mass mails, each with subject, date, number of recipients and whether it was sent or how many mails failed, and leads to writing a new one (goal 1) [unit]
+- MASS-10 The period after which sent mass mails are deleted is set only by whoever holds the right "Massenmail einstellen", which a role can carry; the right to send alone does not open that settings page (goal 1) [unit]
 
 ### Finances (`FIN`)
 
@@ -188,11 +190,11 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - FIN-13 Every change to a booking is logged with time, account and old and new values (goal 1) [unit]
 - FIN-14 A switch, off by default, assigns every category to one of the four tax spheres (goal 1) [unit]
 - FIN-15 In the browser an account is created and a booking is entered, split and given a receipt (goal 1) [e2e]
-- FIN-16 The dashboard shows the balances of all accounts with kind and area and the sum of all accounts; each account leads to its bookings (goal 1) [unit]
+- FIN-16 The dashboard shows the balances of all accounts of the areas the account may read, with kind and area, and their sum; each account leads to its bookings (goal 1) [unit]
 - FIN-17 The dashboard shows one card with the number of bookings without a category and one with the number of bookings without a receipt, each leading to its list (goal 1) [unit]
 - FIN-18 A category can be set to need no receipts and a single booking can be marked as needing no receipt; such bookings do not count as without a receipt in the lists, on the dashboard card and on the closing page (goal 1) [unit]
 - FIN-19 A dashboard widget outside the default set shows the five newest bookings with date, name and amount, each leading to its booking, to whoever may view bookings (goal 1) [unit]
-- FIN-20 A dashboard widget outside the default set shows the income, the expenses and the surplus of the current year and leads to the statement, to whoever may view the statement (goal 1) [unit]
+- FIN-20 A dashboard widget outside the default set shows the income, the expenses and the surplus of the current year over the areas the account may read and leads to the statement, to whoever may view the statement (goal 1) [unit]
 - FIN-21 In the bookings list, with any of its searches and filters (such as bookings without a category), several bookings are selected (single rows, all rows of the page, or all bookings that match the current search and filter, across pages) and given one category, one area or both in one step; each booking's change is logged like a single change; the bookings page of the statement has no selection (goal 1) [unit]
 - FIN-22 The mass change leaves out every booking a single change would refuse or that has no single category and area to set (split into several parts, a transfer, in a closed year, in an area the account may not change) and then says how many bookings were changed and how many were left out for which reason; a target area the account may not book in refuses the whole step and changes nothing (goal 1) [unit]
 - FIN-23 In the browser several bookings without a category are ticked in the list and get a category in one step (goal 1) [e2e]
@@ -209,6 +211,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - IMP-08 The real exports of all accounts of the user's club are imported without errors (goal 1) [manual]
 - IMP-12 A ZIP archive from the bank with several statement files is read as one import (goal 1) [unit]
 - IMP-13 The bookings page shows the date of the last import, its account and the number of new bookings, leading to a new import; the dashboard has no card for it, and the balances on the dashboard name the date of the last import of each account (goal 1) [unit]
+- IMP-14 An import into a cash box is refused with a message; its bookings are entered by hand only (goal 1) [unit]
 
 ### Income surplus statement (`EUR`)
 
@@ -220,15 +223,19 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - EUR-06 The statement is exported as a table file (goal 1) [unit]
 - EUR-07 In the browser a number of the statement leads to its bookings and from a booking to its receipt (goal 1) [e2e]
 - EUR-08 The PDF is readable and suited to hand to an auditor (goal 1) [manual]
+- EUR-09 The statement shows for every account of the selected areas the opening balance at the start of the period, the income, the expenses, the transfers and the closing balance at its end (for an account opened within the period, its opening balance at its opening date), on the page and in both exports; the closing balance equals the balance the account shows for that day (goal 1) [unit]
 
 ### Security (`SEC`)
 
 - SEC-01 Before the first release the whole application is reviewed as an attacker would look at it: login, password reset and sessions, rights per area, the uploads of receipts, modules and backups, setup and restore, the public addresses (background work, update), forms against forged requests, and the headers of the responses; every finding is written down with its consequence (goal 1) [manual]
 - SEC-02 Every vulnerability the review finds is closed and has a test that fails without the fix; a finding that needs a decision of the user is an open decision and not closed silently, and its details are not published before it is fixed (goal 1) [unit]
-- SEC-03 The build and the release fail when a library installed with Composer, npm or the import map has a known vulnerability; the same check runs every week without a change, and GitHub proposes updates for Composer, npm and the workflows; libraries copied into the repository are listed with their versions for a check by hand before each release (goal 1) [none]
+- SEC-03 The build and the release fail when a library installed with Composer, npm (the tools of the end-to-end tests, which are not shipped, excepted) or the import map has a known vulnerability; the same check runs every week without a change, and GitHub proposes updates for Composer, npm and the workflows; libraries copied into the repository are listed with their versions for a check by hand before each release (goal 1) [none]
 - SEC-04 The repository says how a vulnerability is reported confidentially and which versions get fixes, and the operation guide has a page on running an installation safely (updates, HTTPS, backups, the administrator password) (goal 1) [manual]
-- SEC-05 An automatic scanner attacks a throwaway installation, logged in as the administrator, through every page: one command runs it locally, it runs every week, and a release is not made while it reports a finding of medium risk or higher that is not in the committed list of accepted findings, each with its reason; destructive addresses and the login form are left out of the attack (goal 1) [none]
-- SEC-06 The code is read by tools that follow input from outside to the places where it can do harm: for the PHP code an analysis in the build, which fails on a finding that is not in the committed list of accepted findings with its reason, and for the workflows and the JavaScript GitHub's code scanning (CodeQL), which does not know PHP (goal 1) [none]
+- SEC-05 An automatic scanner attacks a throwaway installation through every page the administrator reaches and, logged in as a member, through the pages only a member reaches (own data, own password, the forced set-up of the second factor); destructive addresses and the login form are left out of the attack, and one command runs it locally (goal 1) [none]
+- SEC-06 The PHP code is read in the build by an analysis that follows input from outside to the places where it can do harm; the build fails on a finding that is not in the committed list of accepted findings with its reason (goal 1) [none]
+- SEC-07 A run of the scanner fails on a finding of medium risk or higher that is not in the committed list of accepted findings, each with its reason, and when its login failed or it found fewer pages than the minimum committed with the scan plan (goal 1) [none]
+- SEC-08 The scanner runs every week, and a release is not made without a passing run on PostgreSQL and on MariaDB (goal 1) [none]
+- SEC-09 The workflows and the JavaScript are read by GitHub's code scanning (CodeQL), which does not know PHP, on the milestone branches, on `main` and every week; its run fails on a finding that is not dismissed with a reason (goal 1) [none]
 
 ### Shared hosting without a command line (`HOST`)
 
@@ -518,3 +525,10 @@ until a milestone takes it in.
 | HOST-11 | 11 | x |
 | UI-05 | 15 | x |
 | MOD-30 | 40 |  |
+| IAM-23 | 38 |  |
+| EUR-09 | 41 |  |
+| MASS-10 | 41 |  |
+| IMP-14 | 41 |  |
+| SEC-07 | 39 |  |
+| SEC-08 | 39 |  |
+| SEC-09 | 39 |  |

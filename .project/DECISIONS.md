@@ -29,6 +29,86 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 The settings of mass mails get a right of their own
+
+- Type: change
+- Phase: change
+- What: The period after which sent mass mails are deleted is set only with the right `mass_mail.configure` ("Massenmail einstellen"), which the role form offers; the right to send no longer opens that page (MASS-10, phase 41). Until phase 41 is built the page checks the right to send.
+- Why: The user chose a right of its own over the built behaviour, knowing that roles have to be given it; ARCHITECTURE.md named the right and the code did not have it.
+- Cost of change: medium
+
+## 2026-12-24 The statement shows the balances per account
+
+- Type: change
+- Phase: change
+- What: For every account of the selected areas the statement shows opening balance, income, expenses, transfers and closing balance, also in both exports (EUR-09, phase 41, before the scanner of phase 39).
+- Why: Success criterion 4 of IDEA.md had no requirement; the user chose to build it over rewording the criterion, so that every account can be checked against its bank statement.
+- Cost of change: low
+
+## 2026-12-24 Phase 38 checks the factor rules for keys and tests over HTTPS
+
+- Type: change
+- Phase: change
+- What: Phase 38 gets success criteria for IAM-12, IAM-17 and IAM-18 with keys; the key on the update page is a requirement of its own with a browser test (IAM-23, taken out of IAM-20); the end-to-end tests of the keys reach the installation over HTTPS through a service with a throwaway certificate in the end-to-end Compose project, every other test keeps its address.
+- Why: The criteria checked none of these rules, and the address of the tests (`http://vereinshafen.test:8080`) is not secure for any browser. The user chose real HTTPS in the test environment over a browser switch that treats the address as secure, which would soften "only over HTTPS".
+- Cost of change: low
+
+## 2026-12-24 The scanner also runs as a member, and CodeQL has a criterion
+
+- Type: change
+- Phase: change
+- What: The scanner of phase 39 attacks the pages the administrator reaches and, logged in as a member, the pages only a member reaches; SEC-05 and SEC-06 are split into single promises (SEC-05 to SEC-09); the CodeQL run covers the milestone branches, `main` and a weekly run and fails on a finding that is not dismissed with a reason; SPEC.md names the tools. The level stays `none`: that a run or the build fails is shown once by the planted findings of the success criteria.
+- Why: The administrator does not reach the member-only pages, no criterion observed the CodeQL half, and each requirement bundled several promises; the user chose to sharpen all of it.
+- Cost of change: low
+
+## 2026-12-24 MOD-07 stays: the example module is to use every extension point
+
+- Type: change
+- Phase: change
+- What: MOD-07 is not reworded; the example module does not use every extension point today (the review names the settings card, a file format, an account provider, a mail transport and the slots `core.login` and `core.notice`), and it is extended in its own project `module-example`, where the wish is planned. Nothing changes in this repository.
+- Why: The user chose extending the example module over rewording the requirement.
+- Cost of change: low
+
+## 2026-12-24 BookingSaved and the finance slots are planned, not built
+
+- Type: change
+- Phase: change
+- What: ARCHITECTURE.md names the event `BookingSaved` and the slots `finance.booking.detail`, `finance.account.actions` and `finance.statement.actions` as planned; they are built when a module needs them.
+- Why: They stood in ARCHITECTURE.md as built and no module uses them; the user chose "planned" over striking them or building them before the release.
+- Cost of change: low
+
+## 2026-12-24 Wording of FIN-16, FIN-20, MASS-02 and ROLE-09 follows what is built
+
+- Type: change
+- Phase: change
+- What: FIN-16 and FIN-20 speak of the accounts and areas the account may read; MASS-02 says no recipient gets the mail twice and every recipient gets it unless the mass mail is stopped or the mail fails; ROLE-09 says "Finanzprüfer" is granted in addition to "Mitglied" and carries no right to log in itself.
+- Why: The texts promised more than the rights per area and the stopping of a mass mail allow; the user confirmed that a holder of "Finanzprüfer" alone not logging in is meant.
+- Cost of change: low
+
+## 2026-12-24 An import into a cash box is refused, as a requirement
+
+- Type: change
+- Phase: change
+- What: IMP-14 states what the code already does: an import into a cash box is refused; phase 41 adds its test.
+- Why: IDEA.md says a cash box takes entries by hand only, and no requirement said so; the user wanted it written down.
+- Cost of change: low
+
+## 2026-12-24 The tools of the end-to-end tests are not checked for vulnerabilities
+
+- Type: change
+- Phase: change
+- What: `npm audit` and Dependabot cover `docs/` and not `e2e/package.json`, and SPEC.md says so.
+- Why: They are not shipped; the user chose to leave it.
+- Cost of change: low
+
+## 2026-12-24 HOST-09, DOC-06 to DOC-08 and the demo module stay as they are
+
+- Type: change
+- Phase: change
+- What: No change for the test level of HOST-09 (fast tests already show that a copied module runs without a command), for the tests of DOC-06 to DOC-08 (a heading, not a description; low risk) and for blocking harmful actions in the demo, which belongs to the demo module, a project of its own.
+- Why: Findings of the review of 2026-12-24 that the user confirmed need no change.
+- Cost of change: low
+
 ## 2026-12-24 The example module, the homepage and the organisation profile are not changed by a phase
 
 - Type: change
@@ -3462,7 +3542,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 17
-- What: Areas and roles need "Rollen und Bereiche pflegen", the mail pages "E-Mail verwalten", the module page and the switches "Module und Schalter verwalten", the mass mail settings the right to send mass mail; the administrator's own password, the setup page and the server commands stay with the administrator, who keeps reaching everything.
+- What: Areas and roles need "Rollen und Bereiche pflegen", the mail pages "E-Mail verwalten", the module page and the switches "Module und Schalter verwalten"; the administrator's own password, the setup page and the server commands stay with the administrator, who keeps reaching everything.
 - Why: ROLE-07 names these rights for these pages.
 - Cost of change: medium
 
