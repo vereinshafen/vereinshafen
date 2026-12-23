@@ -233,6 +233,12 @@ Releases aus. `.github/dependabot.yml` schlägt wöchentlich Updates für
 Composer, npm (`docs/`) und die GitHub-Workflows vor. Eine aufgegebene
 Bibliothek lässt `composer audit` ebenfalls scheitern.
 
+In CI meldet sich die Prüfung der Import-Map mit dem Token des Workflows
+(`GITHUB_TOKEN`) bei GitHub an. Lokal läuft sie ohne Token; GitHub erlaubt
+dann 60 Anfragen pro Stunde und Adresse. Antwortet GitHub dort mit 403, später
+erneut versuchen oder für diesen Befehl `GITHUB_TOKEN` auf ein persönliches
+Token setzen.
+
 `THIRD-PARTY.md` listet jede mitgelieferte Bibliothek mit Version, Lizenz und
 dem Ort des Lizenztextes: die Composer-Pakete ohne Entwicklungspakete (aus
 `composer.lock`), die Pakete der Import-Map (`importmap.php`) und die

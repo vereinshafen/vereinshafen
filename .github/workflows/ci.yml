@@ -44,6 +44,8 @@ jobs:
       - run: bin/console lint:container
       - run: composer audit --locked
       - run: bin/console importmap:audit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: php bin/third-party --check
 
   tests:
