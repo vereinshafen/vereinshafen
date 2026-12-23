@@ -34,7 +34,10 @@ test('MAIL_17', async ({ page, request }) => {
   // Formatted with the buttons: "fett" selected and made bold.
   await editor.area.click({ timeout: STEP_TIMEOUT });
   await page.keyboard.press('ControlOrMeta+A');
-  await page.keyboard.type('Moin fett');
+  await page.keyboard.type('Moin fett von ');
+  for (let i = 0; i < ' von '.length; i++) {
+    await page.keyboard.press('ArrowLeft');
+  }
   for (let i = 0; i < 'fett'.length; i++) {
     await page.keyboard.press('Shift+ArrowLeft');
   }
@@ -42,7 +45,6 @@ test('MAIL_17', async ({ page, request }) => {
   await expect(editor.area.locator('strong')).toHaveText('fett', { timeout: STEP_TIMEOUT });
   await editor.area.click({ timeout: STEP_TIMEOUT });
   await page.keyboard.press('ControlOrMeta+End');
-  await page.keyboard.type(' von ');
 
   // A placeholder put in with its menu.
   await insertPlaceholder(page, editor, '{{club_name}}');

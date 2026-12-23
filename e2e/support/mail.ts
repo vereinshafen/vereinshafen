@@ -58,7 +58,7 @@ export async function mailEditor(page: Page, name: string): Promise<MailEditor> 
     field,
     area: container.locator('.jodit-wysiwyg[contenteditable="true"]'),
     source: container.locator('.jodit-source textarea'),
-    button: (control) => container.locator(`button[data-ref="${control}"]`),
+    button: (control) => container.locator(`[data-ref="${control}"] button`).first(),
   };
   await expect(editor.area).toBeVisible({ timeout: STEP_TIMEOUT });
   return editor;
