@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: BLOCKED
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 33 Security review before the release
+- Phase: 33 Security review before the release, blocked: ten plans built on the unmerged branch `wcc/phase-33`, four wait for Q23 to Q26
 - Base branch: wcc/milestone-1
 - Last done: 34 Every mail goes out as a formatted HTML mail in the club's frame (logo, head, foot) with a plain text part; templates, the frame and mass mails are written in an editor with a Platzhalter menu, show a preview of the finished mail and send a test mail marked Test.
 - Next: 33 Security review before the release
@@ -96,5 +96,5 @@ STATUS: IN_PROGRESS
 
 ## If BLOCKED
 
-- Reason: -
-- Decision needed: -
+- Reason: phase 33 plans 33-09, 33-11, 33-12 and 33-13 each fix a security finding whose fix needs the user's decision (Q23 to Q26); everything else of the phase is built, reviewed and green on the branch `wcc/phase-33`, which is not merged into `wcc/milestone-1` and not pushed.
+- Decision needed: answer Q23, Q24, Q25 and Q26 (the details are in the result of the phase 33 run); then the run resumes on `wcc/phase-33`. Separately, switch on GitHub's private vulnerability reporting (and optionally Dependabot alerts) in the repository settings.

@@ -16,6 +16,14 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 The test harness clears the time limit before each test
+
+- Type: decision
+- Phase: phase 33
+- What: A PHPUnit extension resets the PHP time limit before every test, and tests that change `$_SERVER` or `$_ENV` restore them in full.
+- Why: Product code arms a time limit and copies configuration into the environment, which in one long test process made later tests fail.
+- Cost of change: low
+
 ## 2026-12-23 Login limiters lock through the database
 
 - Type: decision
