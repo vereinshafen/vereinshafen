@@ -38,4 +38,7 @@ return [
         'version' => '3.6.0',
         'type' => 'css',
     ],
+    'jodit' => [
+        'path' => './assets/jodit/jodit.min.js',
+    ],
 ];

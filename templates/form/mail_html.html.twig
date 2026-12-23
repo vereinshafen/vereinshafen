@@ -1,0 +1,6 @@
+{% block mail_html_widget %}
+    <div id="{{ id }}_editor" data-live-ignore data-controller="mail-editor" data-mail-editor-placeholders-value="{{ placeholders|json_encode }}">
+        {{ block('textarea_widget') }}
+    </div>
+    <div class="form-hint">{{ 'mail.html.help'|trans({}, 'core') }}</div>
+{% endblock %}
