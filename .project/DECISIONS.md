@@ -20,7 +20,7 @@ Format:
 
 - Type: change
 - Phase: change
-- What: The administrator stays a separate account and no member, described in the guides as the account for the installation and for emergencies; the setup asks for the first member with the basic data for a login and gives it the roles "Mitglied" and "Vorstand" (OPS-10, phase 36).
+- What: The administrator stays a separate account and no member, described in the guides as the account for the installation and for emergencies; the setup asks for the first member with the basic data for a login and gives it the role "Vorstand" (OPS-10, phase 36).
 - Why: The user: the separation makes sense technically and is an emergency login when something went wrong, but the first steps after an installation should not need creating oneself by hand.
 - Cost of change: medium
 
@@ -116,16 +116,16 @@ Format:
 
 - Type: change
 - Phase: change
-- What: The setup creates the roles "Vorstand" (every other right), "Finanzprüfer" (see finances) and "Mitglied" (log in), built as phase 35 before the release (ROLE-09).
+- What: The setup creates the roles "Vorstand" (every right), "Finanzprüfer" (see finances) and "Mitglied" (log in), built as phase 35 before the release (ROLE-09).
 - Why: The user: as the setup already creates an area and a bank account, it should create the usual roles too.
 - Cost of change: low
 
-## 2026-12-23 The roles of the setup build on "Mitglied"
+## 2026-12-23 Only "Finanzprüfer" builds on "Mitglied"
 
 - Type: change
 - Phase: change
-- What: Only "Mitglied" holds the right to log in; "Finanzprüfer" and "Vorstand" add rights and do not hold it, so the first member gets "Mitglied" and "Vorstand"; "Vorstand" is a fixed bundle and does not grow when a module brings a right later.
-- Why: The user: all roles build on each other, and "Vorstand" and "Finanzprüfer" give additive rights only.
+- What: "Mitglied" and "Vorstand" each hold the right to log in; "Finanzprüfer" holds only the right to see the finances and is given together with "Mitglied"; "Vorstand" is a fixed bundle and does not grow when a module brings a right later.
+- Why: The user: a "Vorstand" who cannot log in without a second role is awkward, and "Finanzprüfer" alone is enough to show how a role that only adds rights is built.
 - Cost of change: low
 
 ## 2026-12-23 Q26: only scripts of the installation run, and a module names the servers it loads from

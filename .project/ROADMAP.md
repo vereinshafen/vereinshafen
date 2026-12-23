@@ -92,8 +92,8 @@
       2. With the switch "member login" on, a member given "Mitglied"
          can log in and sees the own data and nothing else; given
          "Finanzprüfer" as well, the member sees the finances of every
-         area and changes nothing; "Finanzprüfer" or "Vorstand" without
-         "Mitglied" does not let anyone log in.
+         area and changes nothing; "Finanzprüfer" alone does not let
+         anyone log in, "Vorstand" alone does.
       3. An installation set up before, or restored from a backup, gets
          no role added.
       4. A role is deleted on the roles page after a confirmation that
@@ -109,7 +109,7 @@
       Success criteria:
       1. The setup has a second page "Erstes Mitglied"; filled in, that
          member logs in right after the setup with the password typed
-         there and holds the roles "Mitglied" and "Vorstand"; skipped,
+         there and holds the role "Vorstand"; skipped,
          the setup ends as before; leaving after the first page stores
          nothing.
       2. The switch "member login" is gone from the settings page; a
