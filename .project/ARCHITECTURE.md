@@ -1441,8 +1441,12 @@ where no command line exists.
   in a repository of its own, which the operator copies into
   `<data dir>/modules/`, and follows the way the example module shows
   (MOD-14, MOD-15).
-- A second factor and a default role for all members
-  are additions inside the core module `login`.
+- A default role for all members is an addition inside the core module
+  `login`. A second factor is the module `login-mfa` in a repository of
+  its own, requiring `login`; the step it adds between the password and
+  the session, and whether it also covers the administrator, are
+  settled when it is planned, the first as an added extension point of
+  the login.
 - Fee reminder: an extension requiring `members` and `finance`; it listens
   to `BookingsImported`, matches payments with `MemberDirectory`, keeps
   claims in its own tables, and sends through `MailService` from a

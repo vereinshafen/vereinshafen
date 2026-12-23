@@ -280,7 +280,7 @@ until a milestone takes it in.
 - IMP-10 Retrieval through the PayPal interface
 - IMP-11 Further file formats (MT940, bank CSV)
 - IAM-11 Roles are passed to connected software as groups
-- IAM-12 A second factor at login (authenticator app)
+- IAM-12 A second factor at login as the module `login-mfa`, an extension to the login core module in a repository of its own: per role its holders must or may use one; the factors are one-time codes from an authenticator app (OTP) and WebAuthn (passkeys, hardware keys)
 - IAM-13 A default role every member holds, and invitations to all members at once
 - IAM-02 Login providers as modules in repositories of their own, installed by the operator: OIDC, read-only LDAP, SAML, SCIM
 - INV-01 Inventory with QR labels, single and bulk items, as a module in a repository of its own

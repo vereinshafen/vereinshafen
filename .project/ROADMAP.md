@@ -137,5 +137,6 @@ in the module interface comes back here as a change.
 
 - Fee reminder
 - FinTS (an extension in a repository of its own) and PayPal connection; further import formats
-- The login providers (OIDC, LDAP, SAML, later SCIM) as modules in repositories of their own; roles passed as groups; a second factor; a default role for all members
+- The login providers (OIDC, LDAP, SAML, later SCIM) as modules in repositories of their own; roles passed as groups; a default role for all members
+- The module `login-mfa` in a repository of its own: a second factor at login (OTP from an authenticator app, and WebAuthn for passkeys and hardware keys), per role required or allowed
 - Inventory with QR labels, password manager, website builder: each a module in a repository of its own

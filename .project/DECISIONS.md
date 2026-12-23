@@ -16,6 +16,14 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 The second factor becomes the module login-mfa
+
+- Type: change
+- Phase: change
+- What: The second factor (IAM-12, later) is planned as the module `login-mfa`, an extension to the login core module in a repository of its own, with OTP and WebAuthn and a rule per role (required or allowed), instead of an addition inside the login module.
+- Why: The user asked for it as an extension module of its own, with passkeys and hardware keys besides the authenticator app.
+- Cost of change: low
+
 ## 2026-12-23 The administrator stays a separate emergency account; the setup asks for the first member
 
 - Type: change
