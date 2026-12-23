@@ -75,7 +75,7 @@ final class RoleController extends AbstractController
     /**
      * Runs the change with the submitted data; a refused name stands at the field.
      *
-     * @param FormInterface<mixed>                                   $form
+     * @param FormInterface<mixed>                                         $form
      * @param callable(string, list<string>, bool, list<int>, bool): mixed $change
      */
     private function save(FormInterface $form, callable $change): bool

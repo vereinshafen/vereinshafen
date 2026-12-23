@@ -77,7 +77,7 @@ final class SecondFactorFixture
             assert($value !== false, 'The secret is no Base32.');
             $bits .= str_pad(decbin($value), 5, '0', STR_PAD_LEFT);
         }
-        $key = implode('', array_map(static fn(string $byte): string => chr((int) bindec($byte)), str_split(substr($bits, 0, intdiv(strlen($bits), 8) * 8), 8)));
+        $key = implode('', array_map(static fn(string $byte): string => chr((int) bindec($byte) & 0xFF), str_split(substr($bits, 0, intdiv(strlen($bits), 8) * 8), 8)));
 
         $hash = hash_hmac('sha1', pack('J', $step), $key, true);
         $offset = ord($hash[19]) & 0x0F;
