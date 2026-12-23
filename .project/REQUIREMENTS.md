@@ -472,13 +472,13 @@ until a milestone takes it in.
 | MAIL-09 | 30 | x |
 | MAIL-10 | 30 | x |
 | REL-12 | 33 |  |
-| MAIL-11 | 34 |  |
-| MAIL-12 | 34 |  |
-| MAIL-13 | 34 |  |
-| MAIL-14 | 34 |  |
-| MAIL-15 | 34 |  |
-| MAIL-16 | 34 |  |
-| MAIL-17 | 34 |  |
+| MAIL-11 | 34 | x |
+| MAIL-12 | 34 | x |
+| MAIL-13 | 34 | x |
+| MAIL-14 | 34 | x |
+| MAIL-15 | 34 | x |
+| MAIL-16 | 34 | x |
+| MAIL-17 | 34 | x |
 | IAM-15 | 30 | x |
 | UI-06 | 22 | x |
 | UI-02 | 11 | x |

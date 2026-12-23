@@ -48,33 +48,7 @@
 - [x] 31 Mass change of bookings (FIN-21, FIN-22, FIN-23)
 - [x] 32 Places for a module on the login page and above every page, (MOD-26, MOD-27, MOD-28)
 
-- [ ] 34 Formatted mails with a frame, a preview and test mails.
-      Requirements: MAIL-11, MAIL-12, MAIL-13, MAIL-14, MAIL-15, MAIL-16,
-      MAIL-17.
-      Depends on: 30, 31.
-      Success criteria:
-      1. Every mail arrives as an HTML mail in the frame of the mail
-         settings, with a text part: the mails of login, members, mass
-         mail and the example module; a template a module brings as
-         plain text still works.
-      2. A mail template, the frame and a mass mail are written in an
-         editor with buttons that also shows the HTML source; what is
-         saved and sent contains nothing the fixed list does not allow.
-      3. Each of the three pages shows the finished mail and sends a
-         test mail of the unsaved form to any address.
-      4. Templates and mass mails written before the update read as
-         before, and a mail queued before it is still sent.
-      The research of the phase tries first (an experiment) that the
-      editor named under "Stack" in SPEC.md loads from the repository
-      without a request to another server, switches to the source, and
-      leaves a placeholder whole; if it does not, the phase takes
-      SunEditor 3.4 (MIT) and records it.
-      Documentation that changes: the user guide (mail templates, the
-      frame, writing a mass mail, preview and test mail, placeholders),
-      the developer guide on modules (a template as formatted text,
-      what is allowed in it, `sendHtml`), the list of copied libraries
-      in the developer guide, and the operation guide where it
-      describes the mail settings.
+- [x] 34 Formatted mails with a frame, a preview and test mails (MAIL-11, MAIL-12, MAIL-13, MAIL-14, MAIL-15, MAIL-16, MAIL-17)
 
 - [ ] 33 Security review before the release. Requirements: SEC-01,
       SEC-02, SEC-03, SEC-04, REL-12.
