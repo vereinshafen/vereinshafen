@@ -1,5 +1,6 @@
 {% extends 'layout_card.html.twig' %}
 {% block title %}{{ 'restore.title'|trans({}, 'core') }}{% endblock %}
+{% block notice %}{% endblock %}
 {% block content %}
 <h1 class="h2 text-center mb-2">{{ 'restore.title'|trans({}, 'core') }}</h1>
 <div data-controller="{{ run_url ? 'module-run' : 'step-run' }}"{% if run_url %} data-module-run-url-value="{{ run_url }}"{% endif %}>

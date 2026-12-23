@@ -17,4 +17,6 @@
     <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'login.submit'|trans({}, 'core') }}</twig:Core:Button></div>
 </form>
 <p class="text-center mt-3"><a href="/login/forgotten">{{ 'login.forgotten'|trans({}, 'core') }}</a></p>
+{% set below = slot('core.login', {}) %}
+{% if below|trim %}<hr class="my-3">{{ below|raw }}{% endif %}
 {% endblock %}
