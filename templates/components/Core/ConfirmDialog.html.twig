@@ -1,5 +1,5 @@
-{# Modal for what deletes or cannot be undone. Open it with a button carrying data-bs-toggle="modal" data-bs-target="#<id>". `text` names what happens; the POST form with its CSRF token is inside. #}
-{% props id, title, text, confirm, action, token %}
+{# Modal for what deletes or cannot be undone. Open it with a button carrying data-bs-toggle="modal" data-bs-target="#<id>". `text` names what happens; the POST form with its CSRF token is inside. With `password` (the label of the field) the form asks for the password too. #}
+{% props id, title, text, confirm, action, token, password = null %}
 <div class="modal modal-blur fade" id="{{ id }}" tabindex="-1" role="dialog" aria-labelledby="{{ id }}-title" aria-hidden="true">
     <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
         <form method="post" action="{{ action }}" class="modal-content">
@@ -7,6 +7,12 @@
             <div class="modal-body">
                 <h2 class="modal-title h3" id="{{ id }}-title">{{ title }}</h2>
                 <div>{{ text }}</div>
+                {% if password %}
+                <div class="mt-3">
+                    <label class="form-label" for="{{ id }}-password">{{ password }}</label>
+                    <input type="password" class="form-control" id="{{ id }}-password" name="password" autocomplete="current-password" required>
+                </div>
+                {% endif %}
             </div>
             <div class="modal-footer">
                 <twig:Core:Button variant="link" data-bs-dismiss="modal">{{ 'confirm.cancel'|trans({}, 'core') }}</twig:Core:Button>

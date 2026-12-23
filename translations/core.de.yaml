@@ -50,6 +50,12 @@ dashboard:
     up: Nach vorne
     down: Nach hinten
     remove: Entfernen
+    remove_title: Authenticator-App entfernen
+    remove_text: Danach meldest du dich nur noch mit dem Passwort an. Deine Wiederherstellungscodes werden ungültig. Gib dein Passwort ein, um das zu bestätigen.
+    removed: Die Authenticator-App ist entfernt.
+    remove_required: Eine deiner Rollen verlangt einen zweiten Faktor. Die App kann nicht entfernt werden.
+    new_codes: Neue Codes erzeugen
+    new_codes_text: Die bisherigen Wiederherstellungscodes werden ungültig. Gib dein Passwort ein, um das zu bestätigen.
     add: Widget hinzufügen
     add_submit: Hinzufügen
 login:

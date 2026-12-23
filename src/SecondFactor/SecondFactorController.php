@@ -38,11 +38,66 @@ final class SecondFactorController extends AbstractController
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function index(): Response
     {
+        return $this->page([]);
+    }
+
+    #[Route('/system/second-factor/remove', name: 'core_second_factor_remove', methods: ['POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    public function remove(Request $request): Response
+    {
+        $user = $this->principal();
+        if (!$this->confirmed($request)) {
+            return $this->redirectToRoute('core_second_factor', [], Response::HTTP_SEE_OTHER);
+        }
+        try {
+            $this->factors->removeTotp($user);
+            $this->addFlash('success', $this->translator->trans('second_factor.removed', [], 'core'));
+        } catch (FactorRequiredException) {
+            $this->addFlash('danger', $this->translator->trans('second_factor.remove_required', [], 'core'));
+        }
+
+        return $this->redirectToRoute('core_second_factor', [], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/system/second-factor/codes', name: 'core_second_factor_codes', methods: ['POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    public function newCodes(Request $request): Response
+    {
+        $user = $this->principal();
+        if (!$this->confirmed($request) || !$this->factors->has($user->key())) {
+            return $this->redirectToRoute('core_second_factor', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->page($this->factors->newRecoveryCodes($user->key()));
+    }
+
+    /** True when the token and the password of the form are right; otherwise a message is flashed. */
+    private function confirmed(Request $request): bool
+    {
+        $user = $this->principal();
+        if (!$this->csrf->isTokenValid(new CsrfToken('second_factor_manage', (string) $request->request->get('_token', '')))) {
+            $this->addFlash('danger', $this->translator->trans('second_factor.csrf', [], 'core'));
+
+            return false;
+        }
+        if (!$user instanceof PasswordAuthenticatedUserInterface || !$this->hasher->isPasswordValid($user, (string) $request->request->get('password', ''))) {
+            $this->addFlash('danger', $this->translator->trans('second_factor.password_wrong', [], 'core'));
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /** @param list<string> $newCodes codes to show once */
+    private function page(array $newCodes): Response
+    {
         $user = $this->principal();
 
         return $this->render('second_factor/index.html.twig', [
             'has' => $this->factors->has($user->key()),
             'left' => $this->factors->recoveryCodesLeft($user->key()),
+            'newCodes' => $newCodes,
         ]);
     }
 
