@@ -2906,6 +2906,7 @@ Observed:
 
 Consequence:
 - A test that starts `php -S` and relies on environment variables passes `-d variables_order=EGPCS` to the child.
+- Checked again on 2026-12-23 with `PlainResponseTest` (SEC_02): 500 under `GPCS`, 503 with the flag on the child.
 
 ## E126 A calendar for the date fields: air-datepicker 3.6.0 through the importmap
 
@@ -3238,3 +3239,32 @@ To repeat: `docker compose -f compose.tools.yaml run --rm -T php composer licens
 
 All MIT. Stimulus 3.2.2 has `LICENSE.md` in the npm package; Turbo 8.0.23 only at github hotwired/turbo tag v8.0.23 `MIT-LICENSE`; air-datepicker 3.6.0 only at github t1m0n/air-datepicker tag v3.6.0 `LICENSE.md`. `importmap:install` fetches no licence text and `assets/vendor/` is ignored, so the texts have to be committed once. Tabler 1.8.4: text at github tabler/tabler tag `@tabler/core@1.8.4` `LICENSE` (no `v1.8.4` tag). Jodit 4.22.3 has `assets/jodit/LICENSE.txt`. Tabler Icons (github tabler/tabler-icons `LICENSE`): the 24 copied icons come from no single release; 22 match 3.37.0 to 3.61.0, `cash.svg` and `users.svg` only 3.36.0 or older. `docker/hosting/public.htaccess` comes from symfony/apache-pack (MIT, notice in `docker/hosting/NOTICE`).
 To repeat: `curl -s https://registry.npmjs.org/<pkg>/<ver>` (field `license`); compare the `d=` attributes of each local icon with `https://cdn.jsdelivr.net/npm/@tabler/icons@<v>/icons/outline/<name>.svg`.
+
+## E147 On MariaDB a module migration inside a rolled-back test ends the test bundle's transaction for every later test
+
+- Result: confirmed
+- Checked on: 2026-12-23, tools container PHP 8.5, `mariadb:12.3`, full `bin/phpunit` at commit 363b6c3 in a separate worktree (recipe of E85; the worktree's test database has a `_wt_` suffix, so the database user needs ``GRANT ALL ON `vereinshafen\_test%`.*``, and `composer install` needs `APP_SECRET` in the environment)
+- Status: valid
+- By: experiment: full runs at HEAD, with `#[SkipDatabaseRollback]` added to `MailPagesTest::MAIL_18_LoginMailsHideTheirText`, and with it added to `RolePagesTest::MEM_17_EditingMembersCarriesTheWarning` as well.
+
+Observed:
+- At HEAD: 1105 tests, 365 errors, 5 failures; the first error is MAIL_18 ("SAVEPOINT DAMA_TEST does not exist" at `AdminFixture.php:35`), because its `MigrationRunner::migrate` DDL commits implicitly; every later test runs without rollback.
+- With the attribute on MAIL_18 only: 39 errors, MEM_17 does the same. With it on both: green (1105 tests, 12 min, cold cache).
+- PostgreSQL runs DDL inside the transaction and stays green.
+
+Consequence:
+- Every test that runs a module migration carries `#[SkipDatabaseRollback]` (the rule in the `ModuleTestCase` docblock); a missing one shows only on MariaDB.
+
+## E148 Two test runs on the same checkout's test database break each other; a cold cache alone does not
+
+- Result: confirmed
+- Checked on: 2026-12-23, tools container PHP 8.5, PostgreSQL, main checkout
+- Status: valid
+- By: experiment: full runs after deleting `var/cache/test*`, `.phpunit.cache` and both; then a full run with a second run of `tests/Background tests/Module tests/Setup` started 20 s later in another container on the same checkout.
+
+Observed:
+- Every solo run was green (1105 tests, about 15 min), whatever cache was deleted; the order is the same in all runs.
+- The overlapping run reproduced the reported 12 errors (`WebCronTest.php:174` → `AdminFixture.php:35`, unique violation on `core__admin_pkey`): the other run's `#[SkipDatabaseRollback]` tests commit rows, its `cleanDatabase()` drops module tables, and `ModuleTestCase::tearDown` deletes the other run's `var/cache/test*`. It depends on timing.
+
+Consequence:
+- Only one test run at a time per checkout; a worktree has its own database and is not affected.
