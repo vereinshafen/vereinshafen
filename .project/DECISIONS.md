@@ -16,6 +16,22 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 An automatic scanner before the release, no fuzzing
+
+- Type: change
+- Phase: change
+- What: A scanner (ZAP) attacks a test installation weekly and before every release (SEC-05, phase 39); fuzzing of file formats and a paid penetration test are not done now.
+- Why: The user took the scanner and judged fuzzing as not sensible yet; a paid test is out of proportion before real clubs use the software.
+- Cost of change: low
+
+## 2026-12-23 How the scanner runs
+
+- Type: decision
+- Phase: change
+- What: One Automation Framework plan with a scripted login, pages fed from a Playwright walk through the proxy plus the classic spider, the login form and destructive addresses excluded, accepted findings as committed alert filters with reasons, failing from medium risk; the scan administrator has no second factor.
+- Why: The researcher: the installation's forgery protection makes browser logins and clicking spiders unreliable, and an attacked login form would lock the scanner out.
+- Cost of change: low
+
 ## 2026-12-23 The key dialog opens on a click
 
 - Type: change

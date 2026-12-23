@@ -170,6 +170,30 @@
       and the address of the installation: a changed host name ends
       registered keys).
 
+- [ ] 39 An automatic scanner against the running installation.
+      Requirements: SEC-05.
+      Depends on: 38.
+      Success criteria:
+      1. One command starts a fresh installation, logs the scanner in,
+         lets it visit every page and attack them, and ends with a
+         report; a run in which the login failed or too few pages were
+         found fails.
+      2. A planted finding of medium risk makes the run fail; an
+         accepted one with its reason in the committed list does not.
+      3. The weekly workflow runs it on PostgreSQL; the release
+         workflow needs it on PostgreSQL and MariaDB.
+      4. Every finding of the first run is fixed with a test, or
+         accepted with a reason, or is an open decision for the user.
+      Research first: nothing of the scanner was tried yet. An
+      experiment shows the scripted login with the installation's
+      forgery protection, the pages fed in from a walk with Playwright
+      through the scanner's proxy, and how long a run takes (start with
+      a limit of 120 minutes).
+      Documentation that changes: the developer guide (running the
+      scanner, reading the report, accepting a finding, the list of
+      addresses left out), `SECURITY.md` where it says how the project
+      is checked.
+
 Before the release of milestone 1, not a phase of this roadmap: the demo
 club. It is a module of its own (public repository
 `vereinshafen/module-demo`) with planning documents and a roadmap of its
