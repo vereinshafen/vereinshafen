@@ -6,6 +6,8 @@ on:
       - main
       - 'wcc/milestone-*'
   pull_request:
+  schedule:
+    - cron: '17 4 * * 1'
 
 permissions:
   contents: read
@@ -40,6 +42,8 @@ jobs:
       - run: vendor/bin/php-cs-fixer check --diff
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
       - run: bin/console lint:container
+      - run: composer audit --locked
+      - run: bin/console importmap:audit
 
   tests:
     name: Tests (PHP ${{ matrix.php }}, ${{ matrix.database }} ${{ matrix.mariadb }})
@@ -117,5 +121,6 @@ jobs:
           cache: npm
           cache-dependency-path: docs/package-lock.json
       - run: npm ci
+      - run: npm audit
       - run: npm run build
       - run: npm test
