@@ -869,7 +869,11 @@ where no command line exists.
     administrator. Fields are added to a form of another module with a
     Symfony form type extension; the owning module dispatches a
     documented event when the record is saved or deleted, and the
-    extension stores its own data in its own table (MOD-06). The dashboard
+    extension stores its own data in its own table (MOD-06). A module
+    replaces the mail delivery by aliasing `Mail\MailTransportFactoryInterface`
+    (`create(MailSettings): TransportInterface`) to its own class; the
+    compiler pass `DefaultMailTransportPass` sets the core's
+    `SmtpTransportFactory` only when no module did. The dashboard
     is made of widgets (UI-09), not slots: a tagged service implementing
     `DashboardWidgetInterface` (tag `vereinshafen.dashboard_widget`) with
     `key(): string` (`<module id>.<name>`, stable, stored in
@@ -1280,8 +1284,9 @@ where no command line exists.
   `APP_ENV=dev` on the product image (the web profiler is registered only
   when its class exists), so an edited template or class of the module is used
   at the next request. A changed folder is taken over by itself as
-  everywhere (MOD-20 to MOD-24): a new version, a migration or changed
-  assets need no click. Phase 32 makes sure that the many small edits
+  everywhere (MOD-20 to MOD-24): a new version needs no click; a
+  migration without a new version or changed assets arrive when the
+  module page is opened or the installation restarts. Phase 32 makes sure that the many small edits
   of a mounted folder do not start a take-over each or leave the
   module held while one is being edited. The override files are
   `compose.module.yaml` (tools, second `-f`) and `compose.module-dev.yaml`

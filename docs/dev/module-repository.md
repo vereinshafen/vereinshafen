@@ -90,9 +90,9 @@ auf der Modulseite ein. Danach gilt:
 - Ändert sich eine Datei nicht sichtbar, speichere sie noch einmal. Ein
   Editor, der in derselben Sekunde zweimal schreibt, kann eine Änderung
   verschlucken.
-- Eine geänderte `version()` oder eine neue Migration übernimmt die
-  Anwendung, sobald du die Modulseite öffnest oder die Installation
-  neu startest.
+- Eine geänderte `version()` übernimmt die Anwendung von selbst beim
+  nächsten Seitenaufruf; eine neue Migration ohne neue Version, sobald du
+  die Modulseite öffnest oder die Installation neu startest.
 - In der Umgebung `dev` hält die Anwendung ein Modul nicht an, während du
   Dateien speicherst, und ein Fehler beim Laden des Manifests erscheint als
   Fehlerseite statt als gesperrtes Modul.
