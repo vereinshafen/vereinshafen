@@ -20,6 +20,12 @@ services:
     # this creates a service per class whose id is the fully-qualified class name
     Vereinshafen\Core\:
         resource: '../src/'
+        exclude:
+            - '../src/Mail/SmtpTransportFactory.php'
+
+    # Not scanned: the scan would alias the interface to it, and that alias would win over the one of a module.
+    # DefaultMailTransportPass aliases it when no module did.
+    Vereinshafen\Core\Mail\SmtpTransportFactory: ~
 
     # Made by the kernel when they are used, so nothing of the data directory is compiled into the container.
     Vereinshafen\Core\Module\ModuleSet:
