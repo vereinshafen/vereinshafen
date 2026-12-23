@@ -1,0 +1,50 @@
+{# The set-up of the authenticator app in the centred card, without the menu: password (account page only), recovery codes, QR code and first code. #}
+{% extends 'layout_card.html.twig' %}
+{% block title %}{{ 'second_factor.setup_title'|trans({}, 'core') }}{% endblock %}
+{% block theme_toggle %}{% endblock %}
+{% block content %}
+<h1 class="h2 text-center mb-4">{{ 'second_factor.setup_title'|trans({}, 'core') }}</h1>
+{% if forced and stage != 'app' %}<p class="text-secondary">{{ 'second_factor.forced_intro'|trans({}, 'core') }}</p>{% endif %}
+{% if error %}<div class="alert alert-danger" role="alert">{{ ('second_factor.' ~ error)|trans({}, 'core') }}</div>{% endif %}
+<form action="{{ path(forced ? 'core_second_step_setup' : 'core_second_factor_setup') }}" method="post" novalidate>
+    <input type="hidden" name="_csrf_token" value="{{ token }}">
+    {% if stage == 'password' %}
+        <p class="text-secondary">{{ 'second_factor.password_intro'|trans({}, 'core') }}</p>
+        <div class="mb-3">
+            <label class="form-label" for="second-factor-password">{{ 'second_factor.password'|trans({}, 'core') }}</label>
+            <input type="password" class="form-control" id="second-factor-password" name="password" autocomplete="current-password" autofocus required>
+        </div>
+    {% elseif stage == 'codes' %}
+        <h2 class="h3">{{ 'second_factor.codes_title'|trans({}, 'core') }}</h2>
+        <p class="text-secondary">{{ 'second_factor.codes_intro'|trans({}, 'core') }}</p>
+        <div data-controller="codes-copy">
+            <ul class="list-unstyled font-monospace" data-codes-copy-target="codes">
+                {% for code in codes %}
+                <li>{{ code }}</li>
+                {% endfor %}
+            </ul>
+            <button type="button" class="btn btn-secondary mb-3" data-action="codes-copy#copy" data-codes-copy-target="button" data-copied="{{ 'second_factor.copied'|trans({}, 'core') }}">{{ 'second_factor.copy'|trans({}, 'core') }}</button>
+        </div>
+        <div class="mb-3">
+            <label class="form-check" for="second-factor-saved"><input type="checkbox" class="form-check-input" id="second-factor-saved" name="saved" value="1"><span class="form-check-label">{{ 'second_factor.saved'|trans({}, 'core') }}</span></label>
+        </div>
+    {% else %}
+        <p class="text-secondary">{{ 'second_factor.app_intro'|trans({}, 'core') }}</p>
+        <div class="text-center mb-3">{{ qr|raw }}</div>
+        <p class="text-center"><span class="text-secondary">{{ 'second_factor.secret'|trans({}, 'core') }}:</span> <span class="font-monospace user-select-all">{{ secret }}</span></p>
+        <div class="mb-3">
+            <label class="form-label" for="second-factor-code">{{ 'second_factor.code'|trans({}, 'core') }}</label>
+            <input type="text" class="form-control" id="second-factor-code" name="code" inputmode="numeric" autocomplete="one-time-code" autofocus required>
+        </div>
+    {% endif %}
+    <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'second_factor.continue'|trans({}, 'core') }}</twig:Core:Button></div>
+</form>
+{% if forced %}
+<form action="{{ path('core_logout') }}" method="post" class="text-center mt-3">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+    <button type="submit" class="btn btn-link">{{ 'layout.account.logout'|trans({}, 'core') }}</button>
+</form>
+{% else %}
+<p class="text-center mt-3"><a href="{{ path('core_second_factor') }}">{{ 'second_factor.cancel'|trans({}, 'core') }}</a></p>
+{% endif %}
+{% endblock %}

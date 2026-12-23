@@ -1,0 +1,16 @@
+{# The page "Zweiter Faktor": the authenticator app and the recovery codes left. #}
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'second_factor.title'|trans({}, 'core') }}{% endblock %}
+{% block subtitle %}{{ 'second_factor.subtitle'|trans({}, 'core') }}{% endblock %}
+{% block content %}
+<twig:Core:Card title="{{ 'second_factor.totp'|trans({}, 'core') }}">
+    {% if has %}
+        <p>{{ 'second_factor.totp_on'|trans({}, 'core') }}</p>
+        <p class="text-secondary"><span>{{ 'second_factor.codes_left'|trans({'%count%': left}, 'core') }}</span></p>
+        <button type="button" class="btn btn-danger">{{ 'second_factor.remove'|trans({}, 'core') }}</button>
+    {% else %}
+        <p>{{ 'second_factor.totp_off'|trans({}, 'core') }}</p>
+        <a href="{{ path('core_second_factor_setup') }}" class="btn btn-primary">{{ 'second_factor.setup'|trans({}, 'core') }}</a>
+    {% endif %}
+</twig:Core:Card>
+{% endblock %}

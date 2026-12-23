@@ -27,6 +27,7 @@ layout:
         role: Administrator
         logout: Abmelden
         password: Passwort ändern
+        second_factor: Zweiter Faktor
 error:
     back: Zur Übersicht
     not_found:
@@ -75,6 +76,35 @@ second_step:
     wrong_recovery: Der Wiederherstellungscode stimmt nicht oder wurde schon benutzt.
     throttled: Zu viele falsche Codes. Versuche es in %minutes% Minuten noch einmal.
     csrf: Die Eingabe ist abgelaufen. Versuche es noch einmal.
+second_factor:
+    title: Zweiter Faktor
+    subtitle: Schütze dein Konto mit einem Code aus einer App auf deinem Telefon.
+    totp: Authenticator-App
+    totp_off: Nicht eingerichtet.
+    totp_on: Eingerichtet.
+    setup: Einrichten
+    remove: Entfernen
+    codes_left: 'Wiederherstellungscodes übrig: %count%'
+    setup_title: Authenticator-App einrichten
+    password_intro: Gib zur Sicherheit dein Passwort ein.
+    password: Passwort
+    password_wrong: Das Passwort stimmt nicht.
+    continue: Weiter
+    codes_title: Wiederherstellungscodes
+    codes_intro: Bewahre diese Codes sicher auf, zum Beispiel in einem Passwortmanager. Mit jedem Code kannst du dich einmal anmelden, wenn du die App nicht hast. Sie werden nur jetzt angezeigt.
+    copy: Kopieren
+    copied: Kopiert
+    saved: Ich habe die Codes gesichert
+    saved_missing: Bestätige, dass du die Codes gesichert hast.
+    app_title: Authenticator-App verbinden
+    app_intro: Scanne den QR-Code mit deiner App oder gib den Schlüssel von Hand ein. Gib danach den Code ein, den die App anzeigt.
+    secret: Schlüssel
+    code: Code
+    code_wrong: Der Code stimmt nicht. Prüfe ihn und versuche es noch einmal.
+    csrf: Die Eingabe ist abgelaufen. Versuche es noch einmal.
+    done: Die Authenticator-App ist eingerichtet.
+    cancel: Abbrechen
+    forced_intro: Für deine Rolle ist ein zweiter Faktor Pflicht. Richte ihn jetzt ein.
 setup:
     title: Einrichtung
     heading: Willkommen bei Vereinshafen
