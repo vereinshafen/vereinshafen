@@ -2,11 +2,15 @@
 
 namespace Vereinshafen\Core\Install;
 
+use Doctrine\DBAL\Connection;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Vereinshafen\Core\Environment\DataDirectory;
 use Vereinshafen\Core\Security\DummyPassword;
+use Vereinshafen\Core\SecondFactor\FactorCheck;
+use Vereinshafen\Core\Settings\SecretBox;
 use Vereinshafen\Core\Step\StepProgress;
 use Vereinshafen\Core\Step\StepStatus;
 use Vereinshafen\Core\Version;
@@ -20,6 +24,8 @@ final class UpdatePage
 {
     public const string COOKIE = 'vereinshafen_update';
     private const int COOKIE_SECONDS = 2 * 3600;
+    public const string STEP_COOKIE = 'vereinshafen_update_step';
+    private const int STEP_SECONDS = 300;
     private const int ATTEMPTS = 5;
 
     private readonly string $dataDir;
@@ -57,13 +63,10 @@ final class UpdatePage
             return $update->finish($progress, $path) ?? $this->progress($progress);
         }
 
+        $step = $cookies[self::STEP_COOKIE] ?? null;
+        $passed = is_string($step) && $this->validCookie($step, $this->adminHash(null), 'step');
         if ($method !== 'POST') {
-            return $this->notice(null);
-        }
-        $login = $post['login'] ?? '';
-        $password = $post['password'] ?? '';
-        if (!is_string($login) || !is_string($password) || $login === '' || $password === '') {
-            return $this->notice('update_login_refused');
+            return $passed ? $this->codeForm(null, str_contains((string) ($server['QUERY_STRING'] ?? ''), 'recovery=1')) : $this->notice(null);
         }
         $address = self::key($this->clientAddress($server));
         $run = $this->dataDir . '/run';
@@ -84,7 +87,12 @@ final class UpdatePage
             usleep(20000);
         }
         try {
-            if (!$this->mayTry($address)) {
+            if (is_string($post['code'] ?? null)) {
+                return $this->checkCode($connection, $address, $passed, $post['code'], $server, $path);
+            }
+            $login = $post['login'] ?? '';
+            $password = $post['password'] ?? '';
+            if (!is_string($login) || !is_string($password) || $login === '' || $password === '' || !$this->mayTry($address)) {
                 return $this->notice('update_login_refused');
             }
             $hash = $this->adminHash($login);
@@ -97,24 +105,66 @@ final class UpdatePage
 
                 return $this->notice('update_login_refused');
             }
+            if ((new FactorCheck($connection, new SecretBox($this->secret()), new NativeClock()))->hasFactor('admin')) {
+                // The failures stay until the code is right too.
+                return $this->redirect($path, self::STEP_COOKIE, $this->cookieValue($hash, 'step', self::STEP_SECONDS), self::STEP_SECONDS, $server);
+            }
             $this->clearFailures($address);
         } finally {
             $lock->release();
             $connection->close();
         }
+
+        return $this->redirect($path, self::COOKIE, $this->cookieValue($hash), self::COOKIE_SECONDS, $server);
+    }
+
+    /** @param array<string, mixed> $server */
+    private function checkCode(Connection $connection, string $address, bool $passed, string $code, array $server, string $path): PlainResponse
+    {
+        $hash = $this->adminHash(null);
+        if (!$passed || $hash === null || !$this->mayTry($address)) {
+            return $this->notice('update_login_refused');
+        }
+        $check = new FactorCheck($connection, new SecretBox($this->secret()), new NativeClock());
+        $code = trim($code);
+        if ($code === '' || !($check->checkCode('admin', $code) || $check->useRecoveryCode('admin', $code))) {
+            $this->recordFailure($address);
+
+            return $this->codeForm('update_code_refused', false);
+        }
+        $this->clearFailures($address);
+
+        return $this->redirect($path, self::COOKIE, $this->cookieValue($hash), self::COOKIE_SECONDS, $server);
+    }
+
+    /** @param array<string, mixed> $server */
+    private function redirect(string $path, string $name, string $value, int $seconds, array $server): PlainResponse
+    {
         $url = $this->config['APP_URL'] ?? $_SERVER['APP_URL'] ?? '';
         $secure = (($server['HTTPS'] ?? '') !== '' && $server['HTTPS'] !== 'off') || (is_string($url) && str_starts_with(strtolower($url), 'https://'));
 
         return new PlainResponse(303, [
             'Location' => $path,
             'Cache-Control' => 'no-store',
-            'Set-Cookie' => sprintf('%s=%s; Path=/; Max-Age=%d; HttpOnly; SameSite=Lax%s', self::COOKIE, $this->cookieValue($hash), self::COOKIE_SECONDS, $secure ? '; Secure' : ''),
+            'Set-Cookie' => sprintf('%s=%s; Path=/; Max-Age=%d; HttpOnly; SameSite=Lax%s', $name, $value, $seconds, $secure ? '; Secure' : ''),
         ], '');
+    }
+
+    private function codeForm(?string $error, bool $recovery): PlainResponse
+    {
+        return $this->render('update.html.php', 503, ['error' => $error, 'progress' => null, 'codeStep' => true, 'recovery' => $recovery], ['Retry-After' => '60']);
+    }
+
+    private function secret(): string
+    {
+        $secret = $this->config['APP_SECRET'] ?? $_SERVER['APP_SECRET'] ?? '';
+
+        return is_string($secret) ? $secret : '';
     }
 
     private function notice(?string $error): PlainResponse
     {
-        return $this->render('update.html.php', 503, ['error' => $error, 'progress' => null], ['Retry-After' => '60']);
+        return $this->render('update.html.php', 503, ['error' => $error, 'progress' => null, 'codeStep' => false, 'recovery' => false], ['Retry-After' => '60']);
     }
 
     private function progress(StepProgress $progress): PlainResponse
@@ -122,7 +172,7 @@ final class UpdatePage
         $texts = InstallPage::texts($this->projectDir);
         $position = strtr($texts['schema_step'], ['%n%' => (string) min($progress->done + 1, $progress->total), '%m%' => (string) $progress->total]);
 
-        return $this->render('update.html.php', 200, ['error' => null, 'progress' => $progress, 'position' => $position, 'failed' => $progress->status === StepStatus::Failed]);
+        return $this->render('update.html.php', 200, ['error' => null, 'codeStep' => false, 'recovery' => false, 'progress' => $progress, 'position' => $position, 'failed' => $progress->status === StepStatus::Failed]);
     }
 
     /**
@@ -185,26 +235,24 @@ final class UpdatePage
         }
     }
 
-    private function cookieValue(string $hash): string
+    private function cookieValue(string $hash, string $kind = 'update', int $seconds = self::COOKIE_SECONDS): string
     {
-        $expires = (string) ($this->now + self::COOKIE_SECONDS);
+        $expires = (string) ($this->now + $seconds);
 
-        return $expires . '.' . $this->signature($expires, $hash);
+        return $expires . '.' . $this->signature($expires, $hash, $kind);
     }
 
-    private function validCookie(string $value, ?string $hash): bool
+    private function validCookie(string $value, ?string $hash, string $kind = 'update'): bool
     {
         [$expires, $signature] = explode('.', $value, 2) + [1 => ''];
 
-        return $hash !== null && ctype_digit($expires) && (int) $expires > $this->now && hash_equals($this->signature($expires, $hash), $signature);
+        return $hash !== null && ctype_digit($expires) && (int) $expires > $this->now && hash_equals($this->signature($expires, $hash, $kind), $signature);
     }
 
     /** Covers the password hash, so a new password ends every cookie. */
-    private function signature(string $expires, string $hash): string
+    private function signature(string $expires, string $hash, string $kind): string
     {
-        $secret = $this->config['APP_SECRET'] ?? $_SERVER['APP_SECRET'] ?? '';
-
-        return hash_hmac('sha256', 'update:' . $expires . ':' . $hash, is_string($secret) ? $secret : '');
+        return hash_hmac('sha256', $kind . ':' . $expires . ':' . $hash, $this->secret());
     }
 
     private function mayTry(string $address): bool

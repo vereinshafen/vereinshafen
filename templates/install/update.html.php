@@ -6,6 +6,8 @@
  * @var array<string, string>                    $texts
  * @var string|null                              $stylesheet
  * @var string|null                              $error
+ * @var bool                                      $codeStep
+ * @var bool                                      $recovery
  * @var Vereinshafen\Core\Step\StepProgress|null $progress
  * @var string                                   $position
  * @var bool                                     $failed
@@ -31,10 +33,22 @@ $e = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES);
             <div class="card-body">
                 <h1 class="h2 text-center mb-4"><?php echo $e($texts['update_title']); ?></h1>
 <?php if ($progress === null) { ?>
-                <p><?php echo $e($texts['update_notice']); ?></p>
+                <p><?php echo $e($codeStep ? $texts['update_code_notice'] : $texts['update_notice']); ?></p>
 <?php if ($error !== null) { ?>
                 <div class="alert alert-danger" role="alert"><?php echo $e($texts[$error]); ?></div>
 <?php } ?>
+<?php if ($codeStep) { ?>
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="update-code"><?php echo $e($recovery ? $texts['update_recovery_label'] : $texts['update_code']); ?></label>
+                        <input class="form-control" type="text" id="update-code" name="code" autocomplete="one-time-code" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><?php echo $e($texts['update_submit']); ?></button>
+                </form>
+<?php if (!$recovery) { ?>
+                <p class="mt-3 mb-0"><a href="?recovery=1"><?php echo $e($texts['update_use_recovery']); ?></a></p>
+<?php } ?>
+<?php } else { ?>
                 <form method="post">
                     <div class="mb-3">
                         <label class="form-label" for="update-login"><?php echo $e($texts['update_login']); ?></label>
@@ -46,6 +60,7 @@ $e = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES);
                     </div>
                     <button type="submit" class="btn btn-primary w-100"><?php echo $e($texts['update_submit']); ?></button>
                 </form>
+<?php } ?>
 <?php } else { ?>
                 <div class="progress mb-3">
                     <div class="progress-bar" style="width: <?php echo $progress->total > 0 ? (int) round(100 * $progress->done / $progress->total) : 0; ?>%"></div>
