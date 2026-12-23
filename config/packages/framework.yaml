@@ -17,6 +17,7 @@ framework:
             policy: fixed_window
             limit: 1
             interval: '15 minutes'
+            lock_factory: vereinshafen.limiter_lock_factory
 
     #esi: true
     #fragments: true

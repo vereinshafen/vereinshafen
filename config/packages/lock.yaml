@@ -1,3 +1,5 @@
-# No lock service of the framework: the cron run creates its own lock in the data directory.
+# The component is enabled for the rate limiters. The lock service of the framework (flock) is not used:
+# the login limiters take the factory `vereinshafen.limiter_lock_factory` (services.yaml, table `core__lock`),
+# and the cron run creates its own lock in the data directory.
 framework:
-    lock: false
+    lock: 'flock'
