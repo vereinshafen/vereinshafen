@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Security\PrincipalInterface;
 use Vereinshafen\Members\Field\Field;
@@ -117,6 +118,12 @@ final class MemberService
         } catch (UniqueConstraintViolationException) {
             throw new MemberEmailTakenException((string) $member->getEmail());
         }
+        $old = trim($before['email'] ?? '');
+        if (!$isNew && in_array('email', $changed, true) && $old !== '' && $this->authorKey($author) !== 'member:' . $member->getId()) {
+            $name = trim($member->getFirstName() . ' ' . $member->getLastName());
+            $new = trim((string) $member->getEmail());
+            $this->mails->sendTemplate('members.email_changed_by_other', new MailAddress($old, $name), ['name' => $name, 'email' => $new === '' ? '(keine)' : $new]);
+        }
         $this->dispatcher->dispatch(new MemberSaved((int) $member->getId(), $changed));
 
         return $changed;
@@ -125,10 +132,14 @@ final class MemberService
     /** @param list<string> $fields */
     private function entry(Member $member, array $fields, ?string $author): MemberChange
     {
-        $user = $this->security->getUser();
-        $key = $author ?? ($user instanceof PrincipalInterface ? $user->key() : 'system');
+        return new MemberChange((int) $member->getId(), new DateTimeImmutable('now', new DateTimeZone('UTC')), $this->authorKey($author), $fields);
+    }
 
-        return new MemberChange((int) $member->getId(), new DateTimeImmutable('now', new DateTimeZone('UTC')), $key, $fields);
+    private function authorKey(?string $author): string
+    {
+        $user = $this->security->getUser();
+
+        return $author ?? ($user instanceof PrincipalInterface ? $user->key() : 'system');
     }
 
     /**
