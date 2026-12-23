@@ -16,6 +16,134 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 The setup service takes the administrator's password as a hash
+
+- Type: decision
+- Phase: phase 36
+- What: `AdminSetup::run` takes the administrator's password hash instead of the plain password.
+- Why: Page 1 keeps only the hash in the session between the two pages; the setup controller is the only caller.
+- Cost of change: low
+
+## 2026-12-23 The page "Erstes Mitglied" has its own form name
+
+- Type: decision
+- Phase: phase 36
+- What: Page 2 uses the form prefix `first_member[...]` with the buttons `finish` and `skip`, and "Zurück" is the link `/setup?page=1`.
+- Why: Page 1 has an `email` field too; the public route `/setup` keeps its URL.
+- Cost of change: low
+
+## 2026-12-23 The first member is created after the setup roles
+
+- Type: decision
+- Phase: phase 36
+- What: The login-module listener for the first member runs at priority -100, finds "Mitglied" and "Vorstand" by name and skips a missing one.
+- Why: The role listeners at priority 0 must have created both roles first.
+- Cost of change: low
+
+## 2026-12-23 ROLE-08 for the settings page is one case of the system pages table
+
+- Type: decision
+- Phase: phase 36
+- What: ROLE-08 is tested by one new case in `SystemPagesTest::ROLE_08_PagesFollowTheirRights` instead of a test of the removed switch.
+- Why: The only switch left, self-service, is already covered by `SELF_01_SwitchNeedsModulesRight`.
+- Cost of change: low
+
+## 2026-12-23 The setup leads from page 1 to the page "Erstes Mitglied"
+
+- Type: assumption
+- Phase: phase 36
+- What: Page 1 (club and administrator) works as before but its button leads to page 2 "Erstes Mitglied", and the restore section stays on page 1 only.
+- Why: UI-SPEC names two pages and the restore belongs to an empty installation's first look.
+- Cost of change: low
+
+## 2026-12-23 Page 2 of the setup has a back link
+
+- Type: assumption
+- Phase: phase 36
+- What: A "Zurück" link returns to page 1 with club name and administrator address filled in; both passwords are typed again.
+- Why: Passwords are never kept in plain text between pages.
+- Cost of change: low
+
+## 2026-12-23 The first member repeats the password
+
+- Type: assumption
+- Phase: phase 36
+- What: Page 2 asks for "Passwort wiederholen" as page 1 does.
+- Why: A typo would lock the member out until a mail server is set up.
+- Cost of change: low
+
+## 2026-12-23 Finishing the setup needs every field of page 2
+
+- Type: assumption
+- Phase: phase 36
+- What: "Einrichtung abschließen" needs all fields of page 2; an error shows on page 2 and nothing is stored.
+- Why: A half-filled member would be useless and stores nothing worth keeping.
+- Cost of change: low
+
+## 2026-12-23 Skipping ignores what page 2 holds
+
+- Type: assumption
+- Phase: phase 36
+- What: "Überspringen" looks like a link but submits the page, ignores anything typed on page 2 and ends the setup as before.
+- Why: Skipping must never create a partial member.
+- Cost of change: low
+
+## 2026-12-23 The first member cannot use the administrator's address
+
+- Type: assumption
+- Phase: phase 36
+- What: The member's address is refused if it equals the administrator's, ignoring case and surrounding spaces, with a message saying it belongs to the administrator.
+- Why: Two accounts with one address would make the login and password reset ambiguous.
+- Cost of change: low
+
+## 2026-12-23 The first member's password has at least 12 characters
+
+- Type: assumption
+- Phase: phase 36
+- What: The member password follows the administrator's rule of at least 12 characters.
+- Why: One rule for both passwords typed in the setup.
+- Cost of change: low
+
+## 2026-12-23 The first member gets only name and address
+
+- Type: assumption
+- Phase: phase 36
+- What: The first member gets first name, last name and e-mail address; joining date, status and rank are added later on the member's page.
+- Why: The setup stays short; a member without joining date has not left and can log in.
+- Cost of change: low
+
+## 2026-12-23 A lost session between the setup pages starts over
+
+- Type: assumption
+- Phase: phase 36
+- What: If the browser session ends between the two pages, sending page 2 leads back to page 1 with a note; nothing has been stored.
+- Why: The database is only written at the end of the setup.
+- Cost of change: low
+
+## 2026-12-23 No automatic login after the setup
+
+- Type: assumption
+- Phase: phase 36
+- What: After the setup the browser lands on the login page with the success message, and the member logs in there with the new password.
+- Why: Same end as before; logging in proves the password works.
+- Cost of change: low
+
+## 2026-12-23 The stored member-login switch value stays unused
+
+- Type: assumption
+- Phase: phase 36
+- What: A `login.member_login` value stored by an earlier version stays in the database unused; no migration removes it.
+- Why: It is harmless and a migration for one settings row is not worth it.
+- Cost of change: low
+
+## 2026-12-23 The member-login card and its note disappear
+
+- Type: assumption
+- Phase: phase 36
+- What: The card "Mitglieder-Anmeldung" leaves System > Einstellungen and the note "Die Mitglieder-Anmeldung ist ausgeschaltet" leaves the roles card on a member's page.
+- Why: Without the switch both would describe something that no longer exists.
+- Cost of change: low
+
 ## 2026-12-23 Only the audit step sees the workflow token
 
 - Type: decision
