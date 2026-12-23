@@ -10,13 +10,26 @@ aufgebaut ist, steht in [Module bauen](./modules).
 
 ## Lokal entwickeln
 
-Klone die Anwendung und das Modul in deren Ordner `modules/<id>`. Der
-Ordner `modules/` im Wurzelordner einer Kopie wird von Git und Docker
-ignoriert; die Tests und PHPStan finden die Module darin.
+Das Modul bleibt in seinem eigenen Ordner mit seinem eigenen Repository. Du
+kopierst es nicht in die Anwendung: Docker bindet den Ordner ein.
+
+### Der Arbeitsordner
+
+Lege einen Ordner an, in dem alles nebeneinander liegt, zum Beispiel
+`vereinshafen-dev`: die Anwendung, die Homepage und jedes Modul, jedes mit
+einem eigenen Repository und eigenen Planungsunterlagen.
+
+```
+vereinshafen-dev/
+  vereinshafen/         die Anwendung
+  vereinshafen.github.io/   die Homepage
+  module-example/       ein Modul
+```
 
 ```sh
+mkdir vereinshafen-dev && cd vereinshafen-dev
 git clone https://github.com/vereinshafen/vereinshafen.git
-git clone https://github.com/vereinshafen/module-example.git vereinshafen/modules/example
+git clone https://github.com/vereinshafen/module-example.git
 cd vereinshafen
 cp .env.example .env
 ```
@@ -25,30 +38,76 @@ Bis zum ersten Release von Vereinshafen liegt die Anwendung im Zweig
 `wcc/milestone-1` (`git clone -b wcc/milestone-1 ...`), und das Entwicklerhandbuch
 dort.
 
-Fülle in der neuen `.env` die beiden leeren Werte aus. Für die Tests genügen diese:
+Fülle in der neuen `.env` die leeren Werte aus (siehe „Einrichtung“ im
+[Entwicklerhandbuch](./)) und nenne dort das Modul, das du bearbeitest:
 
 ```sh
-APP_SECRET=nur-fuer-die-entwicklung
-DATABASE_URL="postgresql://vereinshafen:vereinshafen@db:5432/vereinshafen?serverVersion=19&charset=utf8"
+VEREINSHAFEN_MODULE_DIR=../module-example
+VEREINSHAFEN_MODULE_ID=example
 ```
 
-Danach installierst du die Abhängigkeiten der Anwendung:
+`VEREINSHAFEN_MODULE_DIR` ist der Ordner des Moduls (von der Anwendung aus
+gesehen), `VEREINSHAFEN_MODULE_ID` seine Id, also der Name, unter dem die
+Anwendung es sieht. Es ist immer ein Modul auf einmal; für mehrere legst du
+eine lokale Override-Datei an, die weitere Ordner einbindet.
+
+Installiere dann die Abhängigkeiten der Anwendung:
 
 ```sh
 docker compose -f compose.tools.yaml run --rm php composer install
 ```
 
-Der Ordner `modules/example` bleibt ein eigenes Git-Repository; `git` im
-Wurzelordner übersieht ihn.
+### Tests und Prüfungen
+
+Die Datei `compose.module.yaml` bindet den Ordner des Moduls als
+`modules/<id>` in den Werkzeug-Container ein. Lege den Ordner vorher selbst
+an, damit er dir gehört und nicht root:
+
+```sh
+mkdir -p modules/example
+docker compose -f compose.tools.yaml -f compose.module.yaml run --rm php bin/phpunit modules/example/tests
+```
+
+Alle Befehle unter „Tests gegen die Anwendung“ laufen so, mit den zwei
+`-f` vor `run`.
+
+### Die lokale Installation
+
+Mit `compose.module-dev.yaml` startet die Installation aus `compose.yaml` in der
+Umgebung `dev` und sieht den Ordner des Moduls (nur lesend) unter
+`/app/var/data/modules/<id>`:
+
+```sh
+docker compose -f compose.yaml -f compose.module-dev.yaml up -d
+```
+
+Öffne `http://localhost:8080`, richte die Installation ein und schalte das Modul
+auf der Modulseite ein. Danach gilt:
+
+- Eine geänderte Vorlage oder PHP-Klasse zeigt sich nach dem Neuladen der Seite.
+- Ändert sich das Stylesheet des Moduls, zeigt es sich erst nach einer
+  Übernahme oder einem Neustart (`docker compose restart app`).
+- Ändert sich eine Datei nicht sichtbar, speichere sie noch einmal. Ein
+  Editor, der in derselben Sekunde zweimal schreibt, kann eine Änderung
+  verschlucken.
+- Eine geänderte `version()` übernimmt die Anwendung von selbst beim
+  nächsten Seitenaufruf; eine neue Migration ohne neue Version, sobald du
+  die Modulseite öffnest oder die Installation neu startest.
+- In der Umgebung `dev` hält die Anwendung ein Modul nicht an, während du
+  Dateien speicherst, und ein Fehler beim Laden des Manifests erscheint als
+  Fehlerseite statt als gesperrtes Modul.
+
+Beenden: `docker compose -f compose.yaml -f compose.module-dev.yaml down`
+(mit `-v` verschwinden auch die Daten).
 
 ## Tests gegen die Anwendung
 
-Tests und Prüfungen nehmen den Ordner des Moduls als Pfad:
+Tests und Prüfungen nehmen den Ordner des Moduls als Pfad (mit `compose.module.yaml`, siehe oben):
 
 ```sh
-docker compose -f compose.tools.yaml run --rm php bin/phpunit modules/example/tests
-docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer check --diff modules/example
-docker compose -f compose.tools.yaml run --rm php vendor/bin/phpstan analyse --no-progress --memory-limit=1G modules/example
+docker compose -f compose.tools.yaml -f compose.module.yaml run --rm php bin/phpunit modules/example/tests
+docker compose -f compose.tools.yaml -f compose.module.yaml run --rm php vendor/bin/php-cs-fixer check --diff modules/example
+docker compose -f compose.tools.yaml -f compose.module.yaml run --rm php vendor/bin/phpstan analyse --no-progress --memory-limit=1G modules/example
 ```
 
 Die Tests erben von `ModuleTestCase`, `MembersTestCase` oder

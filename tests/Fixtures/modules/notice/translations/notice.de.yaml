@@ -1,0 +1,4 @@
+module.name: Hinweis
+module.description: Testmodul mit einem Block auf der Anmeldeseite und einem Hinweis über jeder Seite.
+login_block: Neu hier? Frag den Vorstand nach einem Zugang.
+banner: Am Samstag ist der Hafen gesperrt.

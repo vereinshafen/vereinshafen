@@ -16,6 +16,94 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 A module's mail transport factory takes precedence
+
+- Type: decision
+- Phase: phase 32
+- What: `SmtpTransportFactory` is registered outside the resource scan, and the compiler pass `DefaultMailTransportPass` aliases `MailTransportFactoryInterface` to it only when no module has set the alias.
+- Why: The alias of the core's scan was merged over a module's alias, so the documented way to replace the mail delivery did not work.
+- Cost of change: low
+
+## 2026-12-23 The dev profiler configuration is PHP
+
+- Type: decision
+- Phase: phase 32
+- What: The dev configuration and routes of the web profiler moved to `config/packages/web_profiler.php` and `config/routes/web_profiler.php`, which apply only when the class exists; `framework.profiler` stays in YAML.
+- Why: YAML cannot depend on whether a class exists, and the product image has no development packages.
+- Cost of change: low
+
+## 2026-12-23 The login block follows the form and its link
+
+- Type: decision
+- Phase: phase 32
+- What: The block of `core.login` stands after the form and the "Passwort vergessen" link, with the separating line only when a block exists.
+- Why: UI-SPEC says "below its form" and "no trace without a contribution".
+- Cost of change: low
+
+## 2026-12-23 The notice shows on every page of the login card
+
+- Type: decision
+- Phase: phase 32
+- What: `core.notice` renders on login, forgotten password, setting a password, confirming an e-mail address and the error pages; setup and restore switch it off.
+- Why: UI-SPEC excludes only setup, update, maintenance and restore, and update and maintenance are plain PHP pages without slots.
+- Cost of change: low
+
+## 2026-12-23 A fixture module `notice` for the slot tests
+
+- Type: decision
+- Phase: phase 32
+- What: The slot tests use a fixture module `notice` of their own instead of alpha or beta.
+- Why: A notice on every page would disturb the many tests that switch on alpha or beta.
+- Cost of change: low
+
+## 2026-12-23 `compose.module-dev.yaml` for the local installation
+
+- Type: decision
+- Phase: phase 32
+- What: The override of the local installation for a mounted module is `compose.module-dev.yaml`, read-only mount and `APP_ENV: dev` for `app` and `cron`.
+- Why: It stands next to `compose.module.yaml` of the tools container, and the developer guide names it.
+- Cost of change: low
+
+## 2026-12-23 No new documentation test row
+
+- Type: decision
+- Phase: phase 32
+- What: The two new slots fall under the existing "Slots" extension point, so DOC-03 and DOC-06 keep their tests.
+- Why: The new chapter does not change what DOC_06 checks.
+- Cost of change: low
+
+## 2026-12-23 The dev environment runs on the product image
+
+- Type: decision
+- Phase: phase 32
+- What: `WebProfilerBundle` is registered only when its class exists and its dev configuration and routes take effect only then, so the local installation of MOD-28 runs the product image with `APP_ENV=dev` as ARCHITECTURE.md says.
+- Why: The image has no development packages and failed in dev (E130); a second image or the checkout mounted at `/app` would write root-owned files into the checkout.
+- Cost of change: low
+
+## 2026-12-23 A module is not held for small edits in the dev environment
+
+- Type: decision
+- Phase: phase 32
+- What: In the kernel environment `dev`, `ModuleHold` does not hold a module while it is being taken over and lets a manifest load error surface as an error page instead of holding it; a changed version is still held and taken over.
+- Why: Each save of a mounted module otherwise gave 404s, take-overs and a failure mail (E132); `kernel.debug` is true in the test runs, the environment `dev` is used only by the override of MOD-28.
+- Cost of change: low
+
+## 2026-12-23 The modules folder of the data directory exists in the image
+
+- Type: decision
+- Phase: phase 32
+- What: The image creates `<data dir>/modules` owned by `www-data` at build, so a mount below it does not leave a root-owned folder in a fresh volume.
+- Why: With a mounted module, Docker created the folder owned by root and uploads failed (E131).
+- Cost of change: low
+
+## 2026-12-23 One mounted module at a time through `compose.module.yaml`
+
+- Type: decision
+- Phase: phase 32
+- What: A committed `compose.module.yaml`, given as second `-f`, mounts the folder named by `VEREINSHAFEN_MODULE_DIR` as module `VEREINSHAFEN_MODULE_ID` into the tools container; the local installation gets its own override with the same variables; both names stand commented in `.env.example`.
+- Why: `COMPOSE_FILE` breaks the plain `docker compose` calls of the local installation, and one file cannot hold an optional second module (E133).
+- Cost of change: low
+
 ## 2026-12-23 A test database per worktree, no parallel run for now
 
 - Type: change

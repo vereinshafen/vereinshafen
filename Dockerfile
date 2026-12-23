@@ -41,7 +41,7 @@ RUN if [ -n "$VERSION" ]; then \
 RUN APP_ENV=prod APP_SECRET=build-time-placeholder APP_URL=http://localhost \
     DATABASE_URL="postgresql://u:p@localhost:5432/d?serverVersion=19&charset=utf8" \
     sh -c "bin/console importmap:install && bin/console asset-map:compile && bin/console cache:warmup" \
-    && mkdir -p /app/var/data /app/var/share
+    && mkdir -p /app/var/data /app/var/data/modules /app/var/share
 
 # Archive: the release archive for hosting without a command line, written to
 # /release/vereinshafen-<version>.zip.

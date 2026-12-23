@@ -243,6 +243,30 @@ und gib bei fehlendem Recht `''` zurück. Eigene Seiten können unter dem Titel 
 den Block `subtitle` des Layouts füllen. Ein Modul kann in seinen eigenen Seiten Slots aufrufen, in die dann
 Erweiterungen anderer Module einfügen.
 
+Zwei Slots gehören dem Kern und haben keinen Kontext (`{}`); sie erscheinen
+auch für Besucher, die nicht angemeldet sind, denn `render()` läuft ohne
+Anmeldung. Prüfe im Dienst also selbst, wem du was zeigst.
+
+| Slot | Stelle |
+|------|--------|
+| `core.login` | Auf der Anmeldeseite unter dem Formular und dem Verweis „Passwort vergessen“, durch eine Linie abgesetzt. Liefert kein Modul Inhalt, bleibt die Seite wie sie war, auch ohne Linie. |
+| `core.notice` | Über dem Inhalt jeder Seite mit dem Rahmen der Anwendung, vor den Meldungen der Seite, und auf jeder Seite im Kartenlayout (Anmeldung, „Passwort vergessen“, Passwort setzen, Bestätigung einer E-Mail-Adresse, Fehlerseiten). Ohne Inhalt bleibt nichts zurück. |
+
+```php
+public function slots(): array
+{
+    return ['core.login', 'core.notice'];
+}
+
+public function render(string $slot, array $context): string
+{
+    return $slot === 'core.notice' ? '<div class="alert alert-info">Am Samstag ist der Hafen gesperrt.</div>' : '';
+}
+```
+
+Nicht erscheinen die beiden Slots in der Einrichtung, bei der Wiederherstellung
+einer Sicherung, auf der Seite des Updates und auf der Wartungsseite.
+
 ## Widgets der Übersicht
 
 Die Übersicht besteht aus Widgets; jedes Konto ordnet sie selbst an. Ein Modul
@@ -654,6 +678,74 @@ final class LinesFormat implements FileFormatInterface
   Domäne. Zeitstempel gibst du mit `<twig:Core:Date :value="...">` aus (ein
   `DateTimeImmutable` in UTC).
 - Eine Liste und ihre Zellen: siehe „Listen“.
+
+## Worauf sich ein Modul verlassen kann
+
+Drei Dinge brauchen keine Änderung am Kern. Sie nutzen nur, was die
+Anwendung ohnehin als Dienst hat.
+
+**Eine Aktion des Kerns über ihre Route verweigern.** Ein Listener auf
+`kernel.request` prüft den Routennamen und setzt eine Antwort. Die Priorität
+muss unter der des Routers (32) liegen, sonst ist der Name noch nicht
+bekannt; liegt sie über der der Firewall (8), gilt die Sperre auch vor der
+Anmeldung.
+
+```php
+#[AsEventListener(event: 'kernel.request', priority: 16)]
+final class RefuseAreaArchive
+{
+    public function __invoke(RequestEvent $event): void
+    {
+        if ($event->isMainRequest() && $event->getRequest()->attributes->get('_route') === 'core_area_archive') {
+            $event->setResponse(new Response('Gesperrt.', Response::HTTP_FORBIDDEN));
+        }
+    }
+}
+```
+
+Die Namen der Routen des Kerns beginnen mit `core_`; sie stehen in den
+Attributen `#[Route]` der Controller unter `src/`.
+
+**Die Zustellung von Mails ersetzen.** Der Versand baut seinen Transport
+über `Mail\MailTransportFactoryInterface` (eine Methode,
+`create(MailSettings $settings): TransportInterface`); der Kern liefert
+`SmtpTransportFactory`. Ein Modul bringt eine eigene Klasse mit und
+verweist in seiner `config/services.yaml` die Schnittstelle auf sie:
+
+```yaml
+Vereinshafen\Example\MyTransportFactory: ~
+Vereinshafen\Core\Mail\MailTransportFactoryInterface: '@Vereinshafen\Example\MyTransportFactory'
+```
+
+**Als Administrator Daten schreiben, aus einem Serverbefehl.** Ein Befehl
+des Moduls (siehe „Befehle, Übersetzungen, Texte“) bekommt die Dienste des
+Kerns wie jeder andere. Der Befehl `vereinshafen:admin:reset-password` des Kerns
+ist das Vorbild: Er setzt das Passwort über `Security\AdminPassword::reset()`
+und meldet `NoAdministratorException`, solange die Einrichtung nicht gelaufen
+ist.
+
+```php
+#[AsCommand(name: 'vereinshafen:example:set-password', description: 'Sets the administrator password')]
+final class SetPasswordCommand extends Command
+{
+    public function __construct(private readonly AdminPassword $passwords) { parent::__construct(); }
+
+    protected function configure(): void
+    {
+        $this->addArgument('password', InputArgument::REQUIRED);
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $this->passwords->reset((string) $input->getArgument('password'));
+
+        return Command::SUCCESS;
+    }
+}
+```
+
+`Security\AdminRepository::exists()` sagt, ob schon ein Administrator
+angelegt ist.
 
 ## Eigene Bibliotheken
 

@@ -47,6 +47,11 @@ das Cache-Verzeichnis, das ein Leeren des Caches ebenfalls leert.
 | Build | `docker compose -f compose.tools.yaml run --rm php sh -c "composer validate --strict && bin/console lint:container"` |
 | Dokumentation | `docker compose -f compose.tools.yaml run --rm node npm run build` |
 
+Ein Modul in einem eigenen Ordner prüfst du mit zusätzlichem
+`-f compose.module.yaml`, die lokale Installation mit ihm startest du mit
+`-f compose.yaml -f compose.module-dev.yaml`; siehe
+[Lokal entwickeln](./module-repository#lokal-entwickeln).
+
 Die schnellen Tests verwenden die Datenbank `vereinshafen_test` des Dienstes
 `db` aus `compose.tools.yaml`. Alle Arbeitskopien (`git worktree`) teilen
 sich diesen Dienst; damit sich gleichzeitige Testläufe nicht stören, bekommt
