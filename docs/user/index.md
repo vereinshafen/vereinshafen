@@ -8,7 +8,9 @@ Beim ersten Aufruf zeigt Vereinshafen die Einrichtung. Hast du eine Sicherung de
 Vereins sowie E-Mail-Adresse und Passwort (mindestens 12 Zeichen) der
 Administration ein und klicke auf „Einrichten“. Danach ist die Einrichtung
 geschlossen. Es gibt dann schon den Bereich „Verein“ und das Bankkonto
-„Bankkonto“ (Stand 0,00 €); du kannst beide umbenennen oder ändern.
+„Bankkonto“ (Stand 0,00 €); du kannst beide umbenennen oder ändern. Dazu
+kommen die Rollen „Mitglied“, „Finanzprüfer“ und „Vorstand“ (siehe
+[Rollen](#rollen)).
 
 ## Anmelden
 
