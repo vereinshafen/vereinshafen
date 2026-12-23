@@ -58,6 +58,19 @@ final class RoleController extends AbstractController
         return $this->renderForm($form, $role);
     }
 
+    #[Route('/system/roles/{id}/delete', name: 'core_role_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function delete(int $id, Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('role-delete-' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        $role = $this->repository->find($id) ?? throw $this->createNotFoundException();
+        $this->roles->delete($role);
+        $this->addFlash('success', $this->translator->trans('role.deleted', [], 'core'));
+
+        return $this->redirectToRoute('core_role_index', [], Response::HTTP_SEE_OTHER);
+    }
+
     /**
      * Runs the change with the submitted data; a refused name stands at the field.
      *
@@ -89,6 +102,6 @@ final class RoleController extends AbstractController
     /** @param FormInterface<mixed> $form */
     private function renderForm(FormInterface $form, ?Role $role): Response
     {
-        return $this->render('role/form.html.twig', ['form' => $form, 'role' => $role], new Response(null, $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+        return $this->render('role/form.html.twig', ['form' => $form, 'role' => $role, 'holders' => $role === null ? 0 : $this->roles->holderCount($role)], new Response(null, $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 }

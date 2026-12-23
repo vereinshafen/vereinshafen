@@ -43,6 +43,43 @@ final class RoleService
     }
 
     /**
+     * Creates the role as create() does, inside the caller's transaction;
+     * returns null and changes nothing when a role of that name exists (any case).
+     *
+     * @param list<string> $rightKeys registered keys only
+     *
+     * @throws InvalidNameException|UnknownRightException
+     */
+    public function createIfAbsent(string $name, array $rightKeys, bool $grantsAll = false): ?Role
+    {
+        if ($this->roles->nameTaken(trim($name))) {
+            return null;
+        }
+
+        return $this->create($name, $rightKeys, $grantsAll);
+    }
+
+    /** Number of distinct principals holding the role; a member holding it in two areas counts once. */
+    public function holderCount(Role $role): int
+    {
+        return (int) $this->entityManager->createQueryBuilder()
+            ->select('COUNT(DISTINCT g.principalKey)')
+            ->from(RoleGrant::class, 'g')
+            ->where('g.role = :role')
+            ->setParameter('role', $role)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /** Deletes the role; its grants and its place in other roles' grantable lists go with it (ON DELETE CASCADE). */
+    public function delete(Role $role): void
+    {
+        $this->entityManager->remove($role);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+    }
+
+    /**
      * Replaces the registered rights; stored keys that are not registered now are kept.
      *
      * @param list<string> $rightKeys

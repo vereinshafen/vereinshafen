@@ -33,4 +33,8 @@
         </twig:block>
     </twig:Core:Card>
 {{ form_end(form, {render_rest: false}) }}
+{% if role %}
+    <twig:Core:Button class="mt-4" variant="secondary" data-bs-toggle="modal" data-bs-target="#delete-role">{{ 'role.delete'|trans({}, 'core') }}</twig:Core:Button>
+    <twig:Core:ConfirmDialog id="delete-role" :title="'role.delete_title'|trans({}, 'core')" :text="'role.delete_text'|trans({'%name%': role.name}, 'core') ~ ' ' ~ 'role.delete_holders'|trans({'%count%': holders}, 'core')" :confirm="'role.delete'|trans({}, 'core')" :action="path('core_role_delete', {id: role.id})" :token="csrf_token('role-delete-' ~ role.id)" />
+{% endif %}
 {% endblock %}

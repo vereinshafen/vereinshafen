@@ -415,10 +415,13 @@ where no command line exists.
     to log in; the finances module creates "Finanzprüfer" with its
     right to read only: it builds on "Mitglied" and shows a role that
     only adds rights. They create
-    the roles through `RoleService` of the core, which phase 35 extends
-    without breaking it where creating a role by name and right keys
-    from a listener is missing. A role whose name exists already is left
-    alone. The setup asks for the first member on a second page that can
+    the roles through `RoleService::createIfAbsent(name, rightKeys,
+    grantsAll)` of the core, which returns null and leaves the role
+    alone when its name exists already. `RoleService` also offers
+    `holderCount(role)` (distinct principals holding it) and
+    `delete(role)` (ROLE-10: grants and grantable lists go by the
+    database cascade; it clears the entity manager afterwards, so
+    callers do not keep managed entities across it). The setup asks for the first member on a second page that can
     be skipped (OPS-10); nothing is stored before that page is sent or
     skipped, so the setup transaction and its event run once, at the end;
     `SetupCompleted` carries these data, the password as a hash, when

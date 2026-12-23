@@ -134,6 +134,11 @@ role:
     save: Speichern
     cancel: Abbrechen
     saved: Die Rolle ist gespeichert.
+    deleted: Die Rolle wurde gelöscht.
+    delete: Rolle löschen
+    delete_title: Rolle löschen?
+    delete_text: 'Die Rolle „%name%“ wird gelöscht. Das kann nicht rückgängig gemacht werden.'
+    delete_holders: '{0} Kein Mitglied hat diese Rolle.|{1} Ein Mitglied hat diese Rolle und verliert sie.|]1,Inf[ %count% Mitglieder haben diese Rolle und verlieren sie.'
     grant:
         not_allowed: Diese Rolle darfst du nicht vergeben.
         area_not_allowed: Für diese Rolle gibt es keinen Bereich.

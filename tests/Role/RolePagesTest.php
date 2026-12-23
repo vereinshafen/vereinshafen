@@ -7,18 +7,23 @@ use Doctrine\ORM\EntityManagerInterface;
 use DOMElement;
 use DOMNode;
 use DOMText;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Form;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Vereinshafen\Core\Access\CoreRights;
 use Vereinshafen\Core\Access\RightRegistry;
 use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Schema\MigrationRunner;
+use Vereinshafen\Core\Setup\SetupCompleted;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
+use Vereinshafen\Core\Tests\Support\CsrfTokens;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
+use Vereinshafen\Core\Tests\Support\TestPrincipal;
 use Vereinshafen\Core\Tests\Support\TestRightProvider;
 use Vereinshafen\Members\MembersModule;
 
@@ -214,6 +219,122 @@ final class RolePagesTest extends ModuleTestCase
         self::assertNotEmpty($warning, 'The four strong rights carry no common warning.');
 
         self::assertSame($warning, array_values(array_intersect($warning, $texts[MembersModule::WRITE])), 'The right "Mitglieder bearbeiten" does not carry the full-control warning.');
+    }
+
+    #[Test]
+    public function ROLE_09_SetupRolesChangedLikeOthers(): void
+    {
+        $client = self::createClient();
+        AdminFixture::logIn($client);
+        $container = $client->getContainer();
+        $area = AccessFixture::area($container, 'Verein');
+        $dispatcher = $container->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
+        $dispatcher->dispatch(new SetupCompleted((int) $area->getId()));
+        $role = self::roleNamed($client, 'Vorstand');
+
+        $page = $client->request('GET', sprintf('/system/roles/%d', $role->getId()));
+        self::assertResponseStatusCodeSame(200);
+        $form = $page->selectButton('Speichern')->form();
+        $form['name'] = 'Vereinsvorstand';
+        self::chooseRights($form, [TestRightProvider::READ]);
+        $client->submit($form);
+        self::assertResponseRedirects('/system/roles');
+        self::assertListed($client->followRedirect(), 'Vereinsvorstand');
+        $changed = self::roleNamed($client, 'Vereinsvorstand');
+        self::assertSame($role->getId(), $changed->getId());
+        self::assertSame([TestRightProvider::READ], $changed->rightKeys());
+        self::assertFalse($changed->grantsAll(), '"Alle Rollen" stayed without the right "Rollen vergeben".');
+
+        $list = self::deleteThroughDialog($client, (int) $role->getId());
+        self::assertCount(0, $list->filter('[data-list-row]')->reduce(static fn(Crawler $row): bool => str_contains($row->text(), 'Vereinsvorstand')), 'The deleted setup role is still listed.');
+        $entityManager = $container->get(EntityManagerInterface::class);
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+        $entityManager->clear();
+        self::assertNull($entityManager->find(Role::class, $role->getId()), 'The setup role was not deleted.');
+    }
+
+    /** @return iterable<string, array{list<array{string, string|null}>, string}> grants of the role (principal, area name or null) => the count sentence */
+    public static function holderCases(): iterable
+    {
+        yield 'none' => [[], 'Kein Mitglied hat diese Rolle.'];
+        yield 'one' => [[['member:1', null]], 'Ein Mitglied hat diese Rolle und verliert sie.'];
+        yield 'two, one of them in two areas' => [[['member:1', 'Hafen'], ['member:1', 'Jugend'], ['member:2', null]], '2 Mitglieder haben diese Rolle und verlieren sie.'];
+    }
+
+    /** @param list<array{string, string|null}> $grants */
+    #[Test]
+    #[DataProvider('holderCases')]
+    public function ROLE_10_ConfirmationNamesHolders(array $grants, string $sentence): void
+    {
+        $client = self::createClient();
+        AdminFixture::logIn($client);
+        $container = $client->getContainer();
+        $role = AccessFixture::role($container, 'Kasse', [TestRightProvider::READ]);
+        $areas = [];
+        foreach ($grants as [$principal, $areaName]) {
+            $area = $areaName === null ? null : ($areas[$areaName] ??= AccessFixture::area($container, $areaName));
+            AccessFixture::grant($container, $role, $principal, $area);
+        }
+
+        $page = $client->request('GET', sprintf('/system/roles/%d', $role->getId()));
+        self::assertResponseStatusCodeSame(200);
+        $openers = $page->filter('[data-bs-target="#delete-role"]')->reduce(static fn(Crawler $button): bool => trim($button->text()) === 'Rolle löschen');
+        self::assertCount(1, $openers, 'The edit page has no button "Rolle löschen" opening the confirmation.');
+        $dialog = $page->filter('#delete-role');
+        self::assertCount(1, $dialog, 'The edit page has no confirmation dialog.');
+        $text = preg_replace('/\s+/u', ' ', $dialog->filter('.modal-body')->text(''));
+        self::assertIsString($text);
+        self::assertStringContainsString('Die Rolle „Kasse“ wird gelöscht.', $text, 'The confirmation does not name the role.');
+        self::assertStringContainsString($sentence, $text, 'The confirmation does not name the number of holders.');
+    }
+
+    #[Test]
+    public function ROLE_10_DeletedOnRolesPage(): void
+    {
+        $client = self::createClient();
+        $admin = AdminFixture::logIn($client);
+        $container = $client->getContainer();
+        $kasse = AccessFixture::role($container, 'Kasse', [TestRightProvider::READ]);
+        AccessFixture::grant($container, $kasse, 'member:3', null);
+        $festteam = AccessFixture::role($container, 'Festteam', [TestRightProvider::READ]);
+        $keeper = new TestPrincipal('member:1');
+        AccessFixture::grant($container, AccessFixture::role($container, 'Pflege', [CoreRights::ROLES_MANAGE]), $keeper->key(), null);
+        $reader = new TestPrincipal('member:2');
+        AccessFixture::grant($container, AccessFixture::role($container, 'Leser', [TestRightProvider::READ]), $reader->key(), null);
+        $kasseId = (int) $kasse->getId();
+        $festteamId = (int) $festteam->getId();
+
+        // Without the right, a valid token is of no use.
+        $token = CsrfTokens::of($client, 'role-delete-' . $festteamId, sprintf('/system/roles/%d', $festteamId));
+        $client->loginUser($admin, AdminFixture::FIREWALL);
+        $reader->during($client, static fn(): Crawler => $client->request('POST', sprintf('/system/roles/%d/delete', $festteamId), ['_token' => $token]));
+        self::assertResponseStatusCodeSame(403);
+        self::roleNamed($client, 'Festteam');
+
+        // With "Rollen und Bereiche pflegen", through the dialog.
+        $client->loginUser($admin, AdminFixture::FIREWALL);
+        $list = null;
+        $keeper->during($client, static function () use ($client, $kasseId, &$list): void {
+            $list = self::deleteThroughDialog($client, $kasseId);
+        });
+        self::assertInstanceOf(Crawler::class, $list);
+        self::assertNotSame('', trim($list->filter('.alert-success')->text('')), 'The roles list shows no success message.');
+        self::assertCount(0, $list->filter('[data-list-row]')->reduce(static fn(Crawler $row): bool => str_contains($row->text(), 'Kasse')), 'The deleted role is still listed.');
+        self::assertListed($list, 'Festteam');
+    }
+
+    /** Opens the edit page of the role, confirms the dialog "delete-role" and returns the roles list it leads to. */
+    private static function deleteThroughDialog(KernelBrowser $client, int $roleId): Crawler
+    {
+        $page = $client->request('GET', sprintf('/system/roles/%d', $roleId));
+        self::assertResponseStatusCodeSame(200);
+        $form = $page->filter('#delete-role form');
+        self::assertCount(1, $form, 'The edit page has no confirmation dialog with a form.');
+        $client->submit($form->form());
+        self::assertResponseRedirects('/system/roles', 303);
+
+        return $client->followRedirect();
     }
 
     /**

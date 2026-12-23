@@ -73,6 +73,7 @@
       setup, roles and rights), the operation guide where it describes
       what the setup creates.
 
+- [ ] F6 Feedback fixes
 - [ ] 36 The first member in the setup, and no switch for the login of
       members. Requirements: OPS-10, IAM-01, AUTH-05, ROLE-08.
       Depends on: 35.

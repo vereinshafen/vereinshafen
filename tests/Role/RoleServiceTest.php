@@ -92,6 +92,51 @@ final class RoleServiceTest extends KernelTestCase
         self::assertSame([TestRightProvider::READ], $kasse->rightKeys());
     }
 
+    #[Test]
+    public function ROLE_10_DeleteEndsGrantsAndGrantableLists(): void
+    {
+        $container = self::getContainer();
+        $service = self::service();
+        $hafen = AccessFixture::area($container, 'Hafen');
+        $jugend = AccessFixture::area($container, 'Jugend');
+        $kasse = AccessFixture::role($container, 'Kasse', [TestRightProvider::READ]);
+        $vorstand = AccessFixture::role($container, 'Vorstand', [TestRightProvider::MANAGE]);
+        $chef = AccessFixture::role($container, 'Vorsitz', [TestRightProvider::MANAGE]);
+        $chef->setGrantable(false, [$kasse, $vorstand]);
+        self::entityManager()->flush();
+        AccessFixture::grant($container, $kasse, 'member:1', $hafen);
+        AccessFixture::grant($container, $kasse, 'member:1', $jugend);
+        AccessFixture::grant($container, $kasse, 'member:2', null);
+        AccessFixture::grant($container, $vorstand, 'member:1', null);
+        AccessFixture::grant($container, $vorstand, 'member:3', $hafen);
+        $kasseId = $kasse->getId();
+        $vorstandId = $vorstand->getId();
+        $chefId = $chef->getId();
+        self::assertNotNull($kasseId);
+        self::assertNotNull($vorstandId);
+        self::assertNotNull($chefId);
+
+        self::assertSame(2, $service->holderCount(self::reload($kasseId)), 'A member holding the role in two areas is not counted once.');
+        self::assertSame(2, $service->holderCount(self::reload($vorstandId)));
+
+        $service->delete(self::reload($kasseId));
+
+        $entityManager = self::entityManager();
+        $entityManager->clear();
+        self::assertNull($entityManager->find(Role::class, $kasseId), 'The role is still there.');
+        self::assertSame([['Vorsitz', 'Vorstand'], [TestRightProvider::MANAGE, TestRightProvider::MANAGE]], self::stored(), 'Other roles or their rights changed.');
+        $connection = $entityManager->getConnection();
+        self::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM core__role_grant WHERE role_id = ?', [$kasseId]), 'A grant of the deleted role is left.');
+        $left = $connection->fetchAllAssociative('SELECT principal_key, area_id FROM core__role_grant WHERE role_id = ? ORDER BY principal_key', [$vorstandId]);
+        self::assertSame(
+            [['member:1', null], ['member:3', $hafen->getId()]],
+            array_map(static fn(array $row): array => [(string) $row['principal_key'], $row['area_id'] === null ? null : (int) $row['area_id']], $left),
+            'The grants of another role changed.',
+        );
+        self::assertSame(['Vorstand'], array_map(static fn(Role $role): string => $role->getName(), self::reload($chefId)->grantableRoles()), 'The grantable list still names the deleted role or lost another.');
+        self::assertSame([TestRightProvider::MANAGE], self::reload($vorstandId)->rightKeys());
+    }
+
     /** @return array{list<string>, list<string>} names of all roles and all stored role rights, sorted */
     private static function stored(): array
     {

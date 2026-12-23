@@ -8,7 +8,9 @@ Beim ersten Aufruf zeigt Vereinshafen die Einrichtung. Hast du eine Sicherung de
 Vereins sowie E-Mail-Adresse und Passwort (mindestens 12 Zeichen) der
 Administration ein und klicke auf „Einrichten“. Danach ist die Einrichtung
 geschlossen. Es gibt dann schon den Bereich „Verein“ und das Bankkonto
-„Bankkonto“ (Stand 0,00 €); du kannst beide umbenennen oder ändern.
+„Bankkonto“ (Stand 0,00 €); du kannst beide umbenennen oder ändern. Dazu
+kommen die Rollen „Mitglied“, „Finanzprüfer“ und „Vorstand“ (siehe
+[Rollen](#rollen)).
 
 ## Anmelden
 
@@ -137,6 +139,30 @@ Unter „System“ findest du auch „Rollen“. Eine Rolle fasst Rechte zusamme
 „Neue Rolle“ fragt nach einem Namen und zeigt für jedes vorhandene Recht ein
 Kästchen. Solange keine Module Rechte mitbringen, steht dort „Es sind noch
 keine Rechte vorhanden.“ Ein Klick auf den Namen einer Rolle in der Liste öffnet sie; dort änderst du Namen und Rechte und speicherst mit „Speichern“. Die Administration darf alles, auch ohne Rolle.
+
+**Die drei Rollen nach der Einrichtung.** Nach der Einrichtung gibt es drei
+Rollen:
+
+- „Mitglied“ hat nur das Recht „Darf sich anmelden“.
+- „Finanzprüfer“ hat nur das Recht, die Finanzen einzusehen, und ändert
+  nichts. Es gibt kein Recht zur Anmeldung; vergib sie deshalb zusammen mit
+  „Mitglied“, und für alle Bereiche, damit die Finanzen jedes Bereichs zu
+  sehen sind.
+- „Vorstand“ hat alle Rechte, die zu diesem Zeitpunkt existieren, auch das
+  Anmelden und das Vergeben aller Rollen. Rechte, die ein Modul später
+  mitbringt, bekommt „Vorstand“ nicht von selbst; hake sie in der Rolle an.
+
+Kein Mitglied hat diese Rollen, bis du sie vergibst. Du änderst und löschst die Rollen wie jede
+andere. Eine bestehende Installation, die vor dieser Neuerung eingerichtet
+wurde, bekommt sie nicht.
+
+**Rolle löschen.** Öffne die Rolle und wähle „Rolle löschen“. Die Rückfrage
+nennt, wie viele Mitglieder die Rolle haben und verlieren. Nach „Rolle löschen“
+in der Rückfrage sind ihre Rechte weg, und sie fehlt in den Listen der Rollen,
+die andere Rollen vergeben dürfen. Verliert ein Mitglied damit das Recht zur
+Anmeldung, kann es sich nicht mehr anmelden und offene Sitzungen enden; gibst
+du ihm das Recht zurück, geht die Anmeldung mit dem alten Passwort wieder.
+Das Löschen lässt sich nicht rückgängig machen.
 
 Die Administration vergibt Rollen an Mitglieder (siehe
 [Anmeldung der Mitglieder](#anmeldung-der-mitglieder)). Das Recht „Darf sich
