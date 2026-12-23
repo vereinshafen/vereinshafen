@@ -20,6 +20,6 @@ final readonly class SetupRolesListener
     public function setupCompleted(SetupCompleted $event): void
     {
         $keys = array_map(static fn(Right $right): string => $right->key, $this->registry->all());
-        $this->roles->createIfAbsent('Vorstand', array_values($keys), true);
+        $this->roles->createIfAbsent('Vorstand', $keys, true);
     }
 }
