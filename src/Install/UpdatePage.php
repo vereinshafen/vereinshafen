@@ -80,7 +80,7 @@ final class UpdatePage
             $hash = $this->adminHash($login);
             if ($hash === null) {
                 // An unknown login costs the same time as a known one.
-                password_verify($password, DummyPassword::HASH);
+                DummyPassword::verify($password);
             }
             if ($hash === null || !password_verify($password, $hash)) {
                 $this->recordFailure($address);
@@ -166,7 +166,7 @@ final class UpdatePage
         $proxies = $this->config['TRUSTED_PROXIES'] ?? $_SERVER['TRUSTED_PROXIES'] ?? '';
         $before = [Request::getTrustedProxies(), Request::getTrustedHeaderSet()];
         try {
-            Request::setTrustedProxies(is_string($proxies) && $proxies !== '' ? explode(',', $proxies) : [], Request::HEADER_X_FORWARDED_FOR);
+            Request::setTrustedProxies(is_string($proxies) && $proxies !== '' ? array_map(trim(...), explode(',', $proxies)) : [], Request::HEADER_X_FORWARDED_FOR);
             $request = new Request([], [], [], [], [], $server);
 
             return $request->getClientIp() ?? '';

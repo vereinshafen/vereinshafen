@@ -6,7 +6,7 @@ namespace Vereinshafen\Core\Security;
 final class DummyPassword
 {
     /** Made with the algorithm and cost of the password hasher of the accounts (bcrypt, cost 13) from a random password nobody knows. */
-    public const string HASH = '$2y$13$H17s1uzyXCaEjB.dZlXF3uWR3pL2b1o3gCrNmDyWfyWyaE/LXftPK';
+    private const string HASH = '$2y$13$H17s1uzyXCaEjB.dZlXF3uWR3pL2b1o3gCrNmDyWfyWyaE/LXftPK';
 
     public static function verify(string $plainPassword): void
     {
