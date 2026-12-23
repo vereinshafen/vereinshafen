@@ -11,8 +11,9 @@ final readonly class MailTemplateDefinition
      * @param string       $subjectFile  absolute path of a UTF-8 text file
      * @param string       $bodyFile     absolute path of a UTF-8 file, `.html` is formatted text, any other plain text
      * @param list<string> $placeholders names [a-z][a-z0-9_]*, written {{name}} in the texts
+     * @param bool         $confidential the mail carries a login link or another secret; its text never shows on the mail pages
      */
-    public function __construct(public string $key, public string $labelKey, public string $subjectFile, public string $bodyFile, public array $placeholders = [])
+    public function __construct(public string $key, public string $labelKey, public string $subjectFile, public string $bodyFile, public array $placeholders = [], public bool $confidential = false)
     {
     }
 

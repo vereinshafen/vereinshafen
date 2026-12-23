@@ -517,6 +517,10 @@ Sanitizer des Kerns; erlaubt sind Absätze, Überschriften, Listen, Links
 Ausrichtung und Farben, keine Bilder und keine Klassen. Ein Link auf einen
 Platzhalter schreibst du so: `<a href="{{link}}">{{link}}</a>`.
 
+Trägt die Mail einer Vorlage einen Anmeldelink oder ein anderes Geheimnis,
+setzt die Vorlage als letztes Argument `confidential: true`; der Text einer
+solchen Mail erscheint nie auf den Mailseiten, nur ein Hinweis.
+
 Die Argumente: der Schlüssel `<Modul-Id>.<Name>` (höchstens 190 Zeichen), der
 Übersetzungsschlüssel des Namens in der Domäne des Moduls, die absoluten
 Pfade der Betreff- und der Textdatei (UTF-8) und die Platzhalter. Ein

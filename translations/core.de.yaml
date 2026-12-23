@@ -300,6 +300,7 @@ mail:
     attempts: Versuche
     sent_at: Gesendet
     body: Text
+    confidential: Diese Mail enthält einen Anmeldelink; ihr Text wird nicht angezeigt.
     attachments: Anhänge
     settings:
         title: Mail-Einstellungen
