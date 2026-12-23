@@ -1,7 +1,0 @@
-Hallo {{name}},
-
-du hast ein neues Passwort angefordert. Lege es mit diesem Link fest:
-
-{{link}}
-
-Der Link gilt bis {{valid_until}} und lässt sich einmal verwenden. Hast du nichts angefordert, kannst du diese Mail ignorieren.
