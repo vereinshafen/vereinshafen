@@ -7,9 +7,21 @@ verlinkten Seiten.
 ## Direkt nach dem Start einrichten
 
 Öffne die Adresse der neuen Installation sofort nach dem Start und lege die
-Administration an (siehe [Installation](./)). Solange die Einrichtung offen
-ist, kann jeder, der die Adresse kennt, sie ausführen. Gib die Adresse erst
-weiter, wenn die Administration existiert.
+Administration an (siehe [Installation](./)). Solange keine Administration
+existiert, sind drei Einstiege offen: auf Webspace die Installation im
+Browser, danach die Einrichtungsseite und auf der Einrichtungsseite die
+Wiederherstellung einer Sicherung. Wer die Adresse kennt, kann dort die
+Installation übernehmen: Er legt seine eigene Administration an und kann als
+Administration ein Modul hochladen, dessen Code auf deinem Server läuft.
+
+Schließe die Einrichtung deshalb direkt nach dem Start ab und bevor andere die
+Adresse kennen: Verlinke sie nirgends, kündige keinen DNS-Eintrag an und öffne
+die Route im Reverse-Proxy nicht früher als nötig.
+
+Hat sich eine fremde Person als Administration angelegt, vertraue dieser
+Installation nicht mehr. Fange mit einer leeren Installation neu an (neue
+Datenbank und neues Datenverzeichnis) und lege die Administration dort selbst
+an.
 
 ## Aktuell bleiben
 
