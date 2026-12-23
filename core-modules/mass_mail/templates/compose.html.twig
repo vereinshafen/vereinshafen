@@ -47,7 +47,6 @@
                     </fieldset>
                 {% endfor %}
             </twig:Core:Card>
-            </twig:Core:Card>
             <twig:Core:Card title="{{ 'compose.preview'|trans({}, 'mass_mail') }}">
                 <div class="d-flex align-items-baseline gap-2">
                     <div class="h1 mb-0" data-recipient-count>{{ recipients.reachable|length }}</div>
@@ -87,6 +86,7 @@
                     <div class="form-hint">{{ 'compose.test_hint'|trans({}, 'mass_mail') }}</div>
                 </div>
                 <twig:Core:Button variant="secondary" data-action="live#action" data-live-action-param="sendTest" data-loading="action(sendTest)|addAttribute(disabled)">{{ 'compose.test_send'|trans({}, 'mass_mail') }}</twig:Core:Button>
+            </twig:Core:Card>
         </div>
         <div class="col-12">
             <div class="btn-list">
