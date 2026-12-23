@@ -964,7 +964,7 @@ where no command line exists.
     `Core:FormRow`
     (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
     block content), `Core:Badge` (color, block content), `Core:FileUpload` (id, label, hint), `Core:ConfirmDialog` (id, title,
-    text, confirm, action, token) `Core:Date` (value, a time in UTC;
+    text, confirm, action, token, optional password: the label of a password field sent with the form) `Core:Date` (value, a time in UTC;
     with `calendar` a calendar date without time zone conversion) and
     `Core:Money` (cents) and `Core:DashboardCard` (icon, headline, text,
     href, link, color, hint, hintHref), which brings its own grid column; icons are read with
