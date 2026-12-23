@@ -499,7 +499,9 @@ where no command line exists.
     `mail.from_name`).
   - `MailTemplateDefinition(key, labelKey, subjectFile, bodyFile,
     placeholders)`; the key starts with the module id and a dot, the files
-    are absolute paths. Mail templates must not link assets of modules (E34);
+    are absolute paths; `bodyIsHtml()` says whether `bodyFile` ends in
+    `.html`, and `MailTemplates::render()` returns the body as HTML
+    either way. Mail templates must not link assets of modules (E34);
     the administrator's edited version is in
     `core__mail_template(key, subject, body)`. Placeholders are written
     `{{name}}`; a template contains no logic and is never rendered as

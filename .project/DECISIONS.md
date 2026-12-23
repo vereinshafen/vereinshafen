@@ -16,6 +16,14 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 The test flag of a mail message is set only by the database default
+
+- Type: decision
+- Phase: phase 34
+- What: `core__mail_message.test` has a database default of false and `MailService` writes it only for test mails.
+- Why: An explicit `false` through Doctrine DBAL reached PostgreSQL as an empty string and failed.
+- Cost of change: low
+
 ## 2026-12-23 The mail editor's form theme is registered globally
 
 - Type: decision
