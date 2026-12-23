@@ -77,6 +77,6 @@ final class SecondStepController extends AbstractController
             'error' => $error,
             'minutes' => $minutes,
             'token' => $this->csrf->getToken(self::CSRF_ID)->getValue(),
-        ]);
+        ], new Response(null, $error !== null ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 }
