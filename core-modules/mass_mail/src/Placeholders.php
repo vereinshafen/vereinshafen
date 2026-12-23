@@ -21,14 +21,20 @@ final class Placeholders
         )));
     }
 
-    /** One pass: a {{...}} inside a value stays as it is. */
-    public static function render(string $text, MemberView $member): string
+    /** @return array<string, string> */
+    public static function values(MemberView $member): array
     {
-        $values = [
+        return [
             'name' => $member->firstName . ' ' . $member->lastName,
             'first_name' => $member->firstName,
             'nickname' => $member->nickname ?? $member->firstName,
         ];
+    }
+
+    /** One pass: a {{...}} inside a value stays as it is. */
+    public static function render(string $text, MemberView $member): string
+    {
+        $values = self::values($member);
 
         return (string) preg_replace_callback(
             self::PATTERN,
