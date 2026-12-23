@@ -508,14 +508,51 @@ Wunsch und einzeln erneut gesendet; „Alle erneut senden“ lässt sie aus.
 
 „System“ > „E-Mail“ > „Vorlagen“ zeigt die Texte, die Vereinshafen und seine Module
 verschicken, mit dem Namen und dem Modul, zu dem sie gehören. Ein Klick auf
-den Namen öffnet die Vorlage: Betreff und Text lassen sich ändern. Die
-Platzhalter der Vorlage stehen unter dem Textfeld, in doppelten geschweiften
-Klammern, zum Beispiel `{{club_name}}`. Ein Text mit einem unbekannten
-Platzhalter lässt sich nicht speichern; die Seite nennt ihn. Eine geänderte
+den Namen öffnet die Vorlage: Betreff und Text lassen sich ändern. Der Text
+steht in einem Editor (siehe „Formatierter Mailtext“). Die
+Platzhalter der Vorlage wählst du im Editor im Menü „Platzhalter“; sie stehen
+im Text in doppelten geschweiften Klammern, zum Beispiel `{{club_name}}`. Ein Text mit einem unbekannten
+oder kaputten Platzhalter (etwa `{{ name }}` mit Leerzeichen) lässt sich nicht speichern; die Seite nennt ihn am Feld. Eine geänderte
 Vorlage steht als „angepasst“ in der Liste. „Zurücksetzen“ fragt nach und
 stellt danach den mitgelieferten Text wieder her. Schaltest du ein Modul
 aus, verschwinden seine Vorlagen aus der Liste; deine Änderungen sind wieder
 da, sobald du es einschaltest.
+
+Unter der Vorlage zeigt die Karte „Vorschau“ die fertige Mail im Rahmen;
+„Vorschau aktualisieren“ zeigt, was gerade im Formular steht, ohne zu speichern.
+Die Karte „Testmail“ sendet mit „Testmail senden“ dieselbe Mail an den
+„Empfänger“ (vorbelegt mit deiner Adresse); auch das speichert nichts.
+Platzhalter bleiben in Vorschau und Testmail als Namen stehen. In der
+Mailliste trägt eine Testmail das Zeichen „Test“, und sie zählt zum Limit der
+Mails.
+
+### Formatierter Mailtext
+
+Der Text einer Vorlage, der Kopf und der Fuß des Rahmens und eine Serienmail
+schreibst du in einem Editor mit Knöpfen für fett, kursiv, Überschrift, Liste,
+Link, Ausrichtung und Farbe. „Platzhalter“ fügt einen Platzhalter des Textes an
+der Schreibmarke ein. Mit dem Knopf für den HTML-Code wechselst du zur
+Quelltext-Ansicht und zurück.
+
+Erlaubt sind Absätze, Überschriften, Listen, Links (`http`, `https`, `mailto`),
+fett, kursiv, Ausrichtung und Farben. Bilder und alles andere entfernt
+Vereinshafen beim Speichern; danach zeigt das Feld den bereinigten Text. Als Link
+darf auch genau ein Platzhalter stehen, zum Beispiel `{{link}}`. Der Text
+geht als HTML hinaus, zusätzlich immer als reiner Text für Programme, die kein
+HTML zeigen.
+
+### Rahmen
+
+„System“ > „E-Mail“ > „Rahmen“ legt fest, was um jede Mail steht:
+
+- **Logo**: eine PNG- oder JPEG-Datei bis 200 KB. Sie gilt erst nach „Speichern“.
+  „Logo entfernen“ fragt nach und löscht sie. Das Logo ist das einzige Bild einer Mail.
+- **Kopf** und **Fuß**: Text über und unter dem Inhalt, im selben Editor, aber ohne Platzhalter.
+
+Ohne Logo, Kopf und Fuß steht der Vereinsname über dem Text. Die Karten
+„Vorschau“ und „Testmail“ der Seite zeigen den ungespeicherten Rahmen mit einem
+Beispieltext; ein gewähltes, noch nicht gespeichertes Logo zeigen sie nicht.
+Nach „Speichern“ gilt der Rahmen für alle Mails, die danach hinausgehen.
 
 ## Serienmail
 
@@ -545,7 +582,7 @@ E-Mail-Adresse; sie bekommen nichts. Ohne Empfänger lässt sich nichts senden.
 Wer beim Senden dazugehört, wird erst dann bestimmt; eine
 Änderung nach der Vorschau zählt also.
 
-Die Mail ist Text und kommt vom Absender aus den Mail-Einstellungen.
+Der Text ist formatiert (siehe „Formatierter Mailtext“); die Mail kommt vom Absender aus den Mail-Einstellungen.
 
 ### Anhänge
 
@@ -566,9 +603,17 @@ Namen.
 
 In Betreff und Text ersetzt Vereinshafen für jedes Mitglied `{{name}}`
 (Vor- und Nachname), `{{first_name}}` (Vorname) und `{{nickname}}`
-(Spitzname, fehlt er, der Vorname). Die Knöpfe über dem Textfeld fügen sie an
+(Spitzname, fehlt er, der Vorname). Das Menü „Platzhalter“ im Editor fügt sie an
 der Schreibmarke ein. Ein anderer Platzhalter in doppelten Klammern, auch
 `{{Name}}`, wird abgelehnt; die Seite nennt ihn.
+
+### Vorschau und Testmail
+
+Unter dem Formular zeigt „Vorschau der Mail“ die Mail im Rahmen;
+„Vorschau aktualisieren“ lädt den aktuellen Text. „Testmail senden“ schickt
+Text und Dateien des Entwurfs an den „Empfänger“ (vorbelegt mit deiner Adresse).
+Dabei wird nichts gespeichert und keine Serienmail gesendet; Platzhalter bleiben
+als Namen stehen.
 
 ### Entwurf und Senden
 
