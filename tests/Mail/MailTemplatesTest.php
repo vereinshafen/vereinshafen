@@ -21,7 +21,8 @@ final class MailTemplatesTest extends ModuleTestCase
         $templates = self::templates();
 
         $name = 'Anna & <b>{{name}}</b>';
-        $original = ['Moin ' . $name, "Hallo $name,\n\nwillkommen an Bord, $name!"];
+        $shown = 'Anna &amp; &lt;b&gt;{{name}}&lt;/b&gt;';
+        $original = ['Moin ' . $name, "<p>Hallo $shown,</p><p>willkommen an Bord, $shown!</p>"];
         self::assertSame($original, $templates->render(self::KEY, ['name' => $name]));
 
         $templates->edit(self::KEY, 'Ahoi {{name}}', 'Schön, dass du da bist, {{name}}.');

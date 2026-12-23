@@ -9,11 +9,17 @@ final readonly class MailTemplateDefinition
      * @param string       $key          "<module id>.<name>" ("core.<name>"), at most 190 characters
      * @param string       $labelKey     name in the interface, translation key in the domain of the owner
      * @param string       $subjectFile  absolute path of a UTF-8 text file
-     * @param string       $bodyFile     absolute path of a UTF-8 text file
+     * @param string       $bodyFile     absolute path of a UTF-8 file, `.html` is formatted text, any other plain text
      * @param list<string> $placeholders names [a-z][a-z0-9_]*, written {{name}} in the texts
      */
     public function __construct(public string $key, public string $labelKey, public string $subjectFile, public string $bodyFile, public array $placeholders = [])
     {
+    }
+
+    /** A body file ending in `.html` is formatted text; any other is plain text. */
+    public function bodyIsHtml(): bool
+    {
+        return str_ends_with($this->bodyFile, '.html');
     }
 
     /**

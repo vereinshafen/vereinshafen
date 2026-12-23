@@ -21,6 +21,7 @@ final readonly class MailService
         private Connection $connection,
         private MessageBusInterface $bus,
         private MailTemplates $templates,
+        private MailHtml $html,
         private EventDispatcherInterface $dispatcher,
         private LoggerInterface $logger,
     ) {
@@ -36,7 +37,19 @@ final readonly class MailService
     {
         [$subject, $body] = $this->templates->render($key, $values);
 
-        return $this->send($to, $subject, $body, $reference, $attachments);
+        return $this->sendHtml($to, $subject, $body, $reference, $attachments);
+    }
+
+    /**
+     * @param list<int> $attachments ids in FileStorage
+     *
+     * @return int the id of the row
+     */
+    public function sendHtml(MailAddress $to, string $subject, string $htmlBody, ?string $reference = null, array $attachments = []): int
+    {
+        $html = $this->html->sanitize($htmlBody);
+
+        return $this->store($to, $subject, $html, $this->html->toText($html), $reference, $attachments);
     }
 
     /**
@@ -46,14 +59,21 @@ final readonly class MailService
      */
     public function send(MailAddress $to, string $subject, string $textBody, ?string $reference = null, array $attachments = []): int
     {
+        return $this->store($to, $subject, MailHtml::fromText($textBody), $textBody, $reference, $attachments);
+    }
+
+    /** @param list<int> $attachments */
+    private function store(MailAddress $to, string $subject, string $html, string $textBody, ?string $reference, array $attachments): int
+    {
         $subject = trim((string) preg_replace('/\s*[\r\n]+\s*/', ' ', $subject));
         $subject = mb_substr($subject, 0, self::SUBJECT_LENGTH);
 
         // The row and the message are committed together; nothing of the caller is flushed.
-        return $this->connection->transactional(function () use ($to, $subject, $textBody, $reference, $attachments): int {
+        return $this->connection->transactional(function () use ($to, $subject, $html, $textBody, $reference, $attachments): int {
             $this->connection->insert('core__mail_message', [
                 'recipient' => $to->toString(),
                 'subject' => $subject,
+                'html' => $html,
                 'body' => $textBody,
                 'state' => MailState::Queued->value,
                 'attempts' => 0,
