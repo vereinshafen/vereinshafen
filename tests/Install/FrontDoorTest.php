@@ -162,18 +162,13 @@ final class FrontDoorTest extends TestCase
         mkdir($dataDir . '/run');
         // A take-over waits for a module that is not there: the run goes on with its next step.
         file_put_contents($dataDir . '/run/takeover-modules.json', json_encode(['sec02absent']));
-        $saved = [$_SERVER['VEREINSHAFEN_DATA_DIR'] ?? null, $_ENV['VEREINSHAFEN_DATA_DIR'] ?? null];
+        // The take-over copies the values it reads between $_SERVER and $_ENV; the child processes of later tests inherit $_ENV.
+        $saved = [$_SERVER, $_ENV];
         $_SERVER['VEREINSHAFEN_DATA_DIR'] = $_ENV['VEREINSHAFEN_DATA_DIR'] = $dataDir;
         try {
             $response = FrontDoor::takeOverStep(dirname(__DIR__, 2), array_filter($_SERVER + $_ENV, is_string(...)), $requestUri);
         } finally {
-            unset($_SERVER['VEREINSHAFEN_DATA_DIR'], $_ENV['VEREINSHAFEN_DATA_DIR']);
-            if ($saved[0] !== null) {
-                $_SERVER['VEREINSHAFEN_DATA_DIR'] = $saved[0];
-            }
-            if ($saved[1] !== null) {
-                $_ENV['VEREINSHAFEN_DATA_DIR'] = $saved[1];
-            }
+            [$_SERVER, $_ENV] = $saved;
         }
 
         self::assertNotNull($response, 'The take-over step answered with no redirect.');
