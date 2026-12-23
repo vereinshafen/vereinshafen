@@ -4,3 +4,4 @@
 {% set color = {queued: 'secondary', sending: 'info', sent: 'success', failed: 'danger'}[row.state.value] %}
 <twig:Core:Badge color="{{ color }}">{{ ('mail.states.' ~ row.state.value)|trans({}, 'core') }}</twig:Core:Badge>
 {% endif %}
+{% if row.test %} <twig:Core:Badge color="azure">{{ 'mail.test_badge'|trans({}, 'core') }}</twig:Core:Badge>{% endif %}
