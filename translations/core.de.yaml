@@ -362,7 +362,9 @@ mail:
         logo: Logo
         logo_help: 'PNG oder JPEG, höchstens 200 KB. Das Logo wird mit Speichern übernommen.'
         logo_invalid: Das Logo muss eine PNG- oder JPEG-Datei von höchstens 200 KB sein.
+        logo_delete: Logo löschen
         logo_remove: Logo entfernen
+        logo_remove_text: Das Logo wird gelöscht. Die Mails haben danach kein Logo mehr.
         logo_removed: Das Logo ist entfernt.
         saved: Der Rahmen ist gespeichert.
         sample_subject: Beispielmail

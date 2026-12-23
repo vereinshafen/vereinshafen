@@ -15,9 +15,7 @@
 {{ form_rest(form) }}
 {{ form_end(form, {render_rest: false}) }}
 {% if hasLogo %}
-    <form method="post" action="{{ path('core_mail_frame_logo_remove') }}" class="mt-4">
-        <input type="hidden" name="_token" value="{{ csrf_token('mail-frame-logo-remove') }}">
-        <twig:Core:Button type="submit" variant="secondary">{{ 'mail.frame.logo_remove'|trans({}, 'core') }}</twig:Core:Button>
-    </form>
+    <twig:Core:Button class="mt-4" variant="secondary" data-bs-toggle="modal" data-bs-target="#remove-logo">{{ 'mail.frame.logo_delete'|trans({}, 'core') }}</twig:Core:Button>
+    <twig:Core:ConfirmDialog id="remove-logo" :title="'mail.frame.logo_remove'|trans({}, 'core')" :text="'mail.frame.logo_remove_text'|trans({}, 'core')" :confirm="'mail.frame.logo_remove'|trans({}, 'core')" :action="path('core_mail_frame_logo_remove')" :token="csrf_token('mail-frame-logo-remove')" />
 {% endif %}
 {% endblock %}
