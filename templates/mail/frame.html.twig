@@ -1,0 +1,30 @@
+{# Skeleton of every mail: mail programs only accept inline styles and tables. content, head and foot are sanitized HTML. #}
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f8;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f6f8;">
+<tr><td align="center" style="padding:16px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#1d273b;">
+{% if logo %}
+<tr><td style="padding:16px 24px 0 24px;"><img src="{{ logo }}" alt="" style="display:block;max-width:100%;height:auto;border:0;"></td></tr>
+{% endif %}
+{% if name %}
+<tr><td style="padding:16px 24px 0 24px;font-size:18px;font-weight:bold;color:#0f5e9c;">{{ name }}</td></tr>
+{% endif %}
+{% if head %}
+<tr><td style="padding:16px 24px 0 24px;">{{ head|raw }}</td></tr>
+{% endif %}
+<tr><td style="padding:16px 24px;">{{ content|raw }}</td></tr>
+{% if foot %}
+<tr><td style="padding:0 24px 16px 24px;font-size:12px;color:#667382;">{{ foot|raw }}</td></tr>
+{% endif %}
+</table>
+</td></tr>
+</table>
+</body>
+</html>
