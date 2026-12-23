@@ -1012,7 +1012,7 @@ where no command line exists.
     `members.email_confirm`, `members.email_changed`,
     `members.self_change`. The menu entry "my data" and a dashboard card
     show only while the switch is on.
-  - Events: `MemberSaved(id)`, `MemberDeleted(id)`. Deleting removes the
+  - Events: `MemberSaved(id, changed)` (`changed`: the names of the changed fields, empty when unknown), `MemberDeleted(id)`. Deleting removes the
     row, its values, its periods, its change log, a waiting e-mail change and, through
     `MailService::forgetAddress`, every mail to the member's address
     (MEM-07). A module that keeps data about a member deletes or

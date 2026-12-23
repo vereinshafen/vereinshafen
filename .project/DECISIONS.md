@@ -16,6 +16,22 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 Login limiters lock through the database
+
+- Type: decision
+- Phase: phase 33
+- What: The login and reset rate limiters share a lock factory on the Doctrine lock table `core__lock`, which needs `framework.lock` switched on; an unknown login is checked against a fixed bcrypt hash of production cost by a listener on failed logins.
+- Why: The framework's lock DSN cannot name the table, the table works on shared hosting too, and a fixed hash costs the same as a real check on every request.
+- Cost of change: low
+
+## 2026-12-23 composer bump raises every lower bound to the installed version
+
+- Type: decision
+- Phase: phase 33
+- What: The library update ran `composer bump`, which raised the lower bound of every constraint in composer.json to the installed version, each still a caret bound at the major version.
+- Why: The project config `bump-after-update` does this on every update; the lock moved only twig/twig and openspout/openspout.
+- Cost of change: low
+
 ## 2026-12-23 Plans waiting for a decision come after the documentation
 
 - Type: decision
