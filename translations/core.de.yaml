@@ -269,6 +269,8 @@ confirm:
     cancel: Abbrechen
 mail:
     test: Testmail
+    html:
+        help: 'Erlaubt sind Absätze, Überschriften, Listen, Links (http, https, mailto), Fett, Kursiv, Ausrichtung und Farben. Anderes wird beim Speichern entfernt.'
     error:
         no_settings: Die Mail-Einstellungen fehlen. Trage Server und Absender in den Einstellungen ein.
         password_unreadable: Das gespeicherte Passwort des Mail-Servers lässt sich nicht lesen. Speichere es in den Einstellungen neu.
