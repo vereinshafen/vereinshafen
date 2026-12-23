@@ -992,10 +992,9 @@ where no command line exists.
     adds a card with its own form; a POST is offered to each granted card
     until one returns true; a card shows and saves only for a principal that holds its
     right, and the menu entry shows when at least one card does. The
-    switches `login.member_login` and `members.self_service` are such
-    cards with the right `core.modules.manage`; phase 36 removes the
-    card and the setting `login.member_login` (IAM-01), and a stored
-    value is ignored. A module with a
+    switch `members.self_service` is such a card with the right
+    `core.modules.manage`; there is no switch for the login of members
+    (IAM-01), and a stored `login.member_login` value is ignored. A module with a
     settings page of its own (mass mail) keeps it.
   - Slots: a template marks a place with `{{ slot('<name>', context) }}`;
     services implementing `SlotContributorInterface` (`slots():
