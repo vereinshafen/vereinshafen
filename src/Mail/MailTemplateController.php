@@ -54,8 +54,8 @@ final class MailTemplateController extends AbstractController
                 if ($this->placeholdersAreFine($form, $data, $template)) {
                     if ($action === 'preview') {
                         $preview = $this->mails->preview($data['subject'], $data['body']);
-                    } elseif (($redirect = $this->sendTest($form, $data, $key)) !== null) {
-                        return $redirect;
+                    } else {
+                        $this->sendTest($form, $data);
                     }
                 }
             } else {
@@ -102,19 +102,17 @@ final class MailTemplateController extends AbstractController
      * @param FormInterface<mixed>                                    $form
      * @param array{subject: string, body: string, recipient: string} $data
      */
-    private function sendTest(FormInterface $form, array $data, string $key): ?Response
+    private function sendTest(FormInterface $form, array $data): void
     {
         try {
             $to = new MailAddress($data['recipient']);
         } catch (InvalidMailAddressException) {
             $form->get('recipient')->addError(new FormError($this->translator->trans('mail.settings.recipient_invalid', [], 'core')));
 
-            return null;
+            return;
         }
         $outcome = $this->tester->send($to, $data['subject'], $data['body']);
         $this->addFlash($outcome->type, $outcome->message);
-
-        return $this->redirectToRoute('core_mail_template_edit', ['key' => $key], Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/system/mail/templates/{key}/reset', name: 'core_mail_template_reset', methods: ['POST'])]
