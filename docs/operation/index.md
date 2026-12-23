@@ -30,7 +30,10 @@ docker compose up -d
 `ghcr.io/vereinshafen/vereinshafen:latest`; ohne diesen Schritt baut Compose
 das Image aus dem Quellcode.
 
-Öffne die Adresse aus `APP_URL` im Browser. Solange noch keine
+Öffne die Adresse aus `APP_URL` sofort nach dem Start und gib sie vorher
+niemandem weiter, denn die offene Einrichtung kann jeder ausführen (siehe
+[Direkt nach dem Start einrichten](./safe-operation#direkt-nach-dem-start-einrichten)).
+Solange noch keine
 Administration existiert, führt jede Seite zur Einrichtung. Trage den Namen
 des Vereins sowie E-Mail-Adresse und Passwort (mindestens 12 Zeichen) der
 Administration ein. Danach ist die Einrichtung geschlossen (sie antwortet mit
@@ -91,7 +94,11 @@ nach `public/` um und die in `var`, `vendor`, `config`, `src` und
 
 ### Installation im Browser
 
-Öffne die Domain im Browser. Solange es weder `.env` noch `.env.local.php`
+Öffne die Domain sofort nach dem Hochladen im Browser, bevor andere sie
+kennen; bis die Administration existiert, kann jeder die Installation
+übernehmen (siehe
+[Direkt nach dem Start einrichten](./safe-operation#direkt-nach-dem-start-einrichten)).
+Solange es weder `.env` noch `.env.local.php`
 gibt, erscheint die Installation.
 
 1. Fehlt etwas auf dem Webspace (PHP-Version, eine Erweiterung, ein
@@ -181,3 +188,4 @@ Passwort der Administration: siehe [Notfälle](./emergency).
 - [Module](./modules): Module hinzufügen, hochladen, schalten, ersetzen, deinstallieren; abgesicherter Modus
 - [Sicherung](./backup): sichern und wiederherstellen
 - [Notfälle](./emergency): Dateien für den Notfall, verlorenes Passwort
+- [Sicher betreiben](./safe-operation): Updates, HTTPS, Sicherungen, Passwort der Administration

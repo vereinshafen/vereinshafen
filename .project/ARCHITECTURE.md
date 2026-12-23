@@ -136,6 +136,26 @@ where no command line exists.
     edits files of the application. The core registers the asset and
     controller paths of the switched-on modules; they are compiled when a
     module is switched on and by `vereinshafen:update`. The layout links the CSS of the switched-on modules.
+    Script rules (MOD-29): every page of the application is sent with a
+    content security policy whose `script-src` holds only a key (nonce)
+    made new for each main request; the layout passes it to the import
+    map and to `<meta name="csp-nonce">`. The Twig function `csp_nonce()`
+    gives the key to a template that needs a `<script>` of its own;
+    event attributes (`on...=`), `javascript:` addresses and `eval` do
+    not run. Everything else loads from the installation only, unless a
+    switched-on module names other servers in its `composer.json` under
+    `extra.vereinshafen.sources`: an object with any of the keys
+    `script`, `style`, `image`, `font`, `connect` and `frame`, each a
+    list of origins of the form `https://host` or `https://host:port`
+    (no path, no wildcard, no keyword). The origins of all switched-on
+    modules are added to the matching directive of every page. The entry
+    is read without loading code of the module (`InstalledModule`), so
+    the module page shows it before the module is switched on; another
+    key, another form of an origin or a value that is no list makes the
+    module faulty with that reason, like an unreadable
+    `requires-core`. A module without the entry loads from the
+    installation only. Modules delivered with the application are never
+    made faulty by the entry; an unusable entry of theirs is ignored.
   - Modules directories: `core-modules/` of the application holds the
     core modules (replaced with every update of the application),
     `<data dir>/modules/` those the operator copies in (kept across
@@ -388,6 +408,25 @@ where no command line exists.
     `Vereinshafen\Core\Setup\SetupCompleted` inside the setup transaction (it carries
     the id of that area); the finances module listens and creates the
     bank account "Bankkonto" in it when it has no account (OPS-09).
+    In the same transaction three roles are created (ROLE-09): the core
+    creates "Vorstand" with every right registered at that moment,
+    `login.login` included, and the permission to grant all roles; the
+    login module, on `SetupCompleted`, creates "Mitglied" with its right
+    to log in; the finances module creates "Finanzprüfer" with its
+    right to read only: it builds on "Mitglied" and shows a role that
+    only adds rights. They create
+    the roles through `RoleService` of the core, which phase 35 extends
+    without breaking it where creating a role by name and right keys
+    from a listener is missing. A role whose name exists already is left
+    alone. The setup asks for the first member on a second page that can
+    be skipped (OPS-10); nothing is stored before that page is sent or
+    skipped, so the setup transaction and its event run once, at the end;
+    `SetupCompleted` carries these data, the password as a hash, when
+    the part was filled in (an added, optional property). One listener
+    of the login module, run after the listeners that create the
+    roles, creates the member through the members module (author: the
+    administrator), stores the password hash and grants "Mitglied" and "Vorstand"
+    everywhere to `member:<id>`, all inside the setup transaction.
     Nothing is created in an installation that was set up before or is
     restored from a backup. The administrator has every right everywhere, is no
     member and alone keeps the own password page, `/setup` and the server
@@ -444,7 +483,9 @@ where no command line exists.
     account). An actor may grant and revoke the roles named by
     `core__role_grantable` of the roles through which the actor holds
     `core.roles.grant`, or every role where such a role has `grants_all`;
-    holding that role for one area limits the grant to that area. A role
+    holding that role for one area limits the grant to that area, and
+    such a granter is not offered a role that also carries a right
+    without areas (it would hold everywhere). A role
     without an area-scoped right is granted without an area
     (`needsArea` false). The administrator may grant everything. The
     core has no page for it: the module that owns an account kind shows
@@ -490,6 +531,65 @@ where no command line exists.
     entered again.
 - Depends on: kernel.
 
+### Core: second factor
+
+- Purpose: a second step after the password for every account kind
+  (IAM-12, IAM-16 to IAM-20). It is in the core, not in the core module
+  `login`, because the administrator's login is in the core.
+- Interface:
+  - Factors belong to a principal key (`admin`, `member:<id>`):
+    `core__second_factor(id, principal, kind totp | webauthn, label,
+    data, created_at, last_used_at)` and
+    `core__recovery_code(id, principal, code_hash, used_at NULL)`. A
+    TOTP secret is encrypted like a secret setting (key from
+    `APP_SECRET`); the last accepted time step is stored, so a code
+    works once. WebAuthn data is the credential record of the library;
+    the record it returns is saved after every login, and no counter
+    check of our own is added (synced passkeys report 0).
+  - After the password check an account with a factor, or one that
+    must set one up, holds a session that reaches only the routes of
+    the second step and the logout; every other route answers with a
+    redirect there (main requests) or 403 (Live Components and other
+    sub-requests). The full session starts, with a new session id, when
+    the step is passed.
+  - `core__role.second_factor_required` (bool, default false).
+    `SecondFactor::requiredFor(PrincipalInterface): bool` is true when
+    a role the principal holds, in any area, requires one; never for
+    the administrator.
+  - Right `core.second_factor.reset` ("Zweiten Faktor zurücksetzen",
+    not area-scoped). `SecondFactor::resetFor(string $principal)`
+    removes factors and recovery codes; the members page offers it
+    through a slot contribution of the core module `login`. Command
+    `vereinshafen:admin:reset-second-factor`; there is no emergency
+    file for it and none is added (HOST-08).
+    `SecondFactor::forget(string $principal)` removes the same without
+    a mail; the core module `login` calls it when a member is deleted
+    (IAM-14).
+  - A TOTP secret that cannot be opened any more (changed `APP_SECRET`,
+    for example after a restore elsewhere) does not switch the factor
+    off: the step is still asked, and recovery codes and the resets
+    work.
+  - The update page (HOST-04) logs the administrator in by itself: when
+    the administrator has a factor it also asks for a code of the
+    authenticator app, a key or a recovery code (the page then carries
+    the one script of the key step, with the nonce of the page); while the
+    tables of the second factor do not exist yet, the password alone
+    is enough.
+  - TOTP and keys are equal: either alone is a complete second factor.
+    The recovery codes are created when the set-up of the first factor
+    starts and shown before its first step (IAM-17); a set-up left
+    there leaves no codes and no factor.
+  - Server requirements: the PHP extensions `xmlwriter` and `openssl`
+    join the ones the installer and the start check ask for.
+  - WebAuthn: the origin is scheme, host and port of `APP_URL`, the
+    relying-party id its host; attestation "none", user verification
+    "preferred", no resident key asked. The browser side uses the
+    browser's own functions (`parseCreationOptionsFromJSON`,
+    `parseRequestOptionsFromJSON`, `toJSON`) from a Stimulus
+    controller, no library; where they or HTTPS are missing the keys
+    are not offered.
+- Depends on: kernel, accounts and roles, mail.
+
 ### Core: mail
 
 - Purpose: every mail of the application leaves through one outbox.
@@ -506,6 +606,18 @@ where no command line exists.
     `core__mail_template(key, subject, body)`. Placeholders are written
     `{{name}}`; a template contains no logic and is never rendered as
     a Twig template.
+  - Mails with a login link (MAIL-18). `MailTemplateDefinition` takes a
+    further, optional last argument `confidential` (default false). A
+    mail queued from such a template gets `core__mail_message.confidential`
+    (bool, default false, set once when the mail is queued), and no page
+    shows the subject-independent content of such a row (`body`, `html`):
+    the mail pages show a note in its place, for every reader, the
+    administrator included. The templates of invitation and password reset
+    of the login module (`login.invitation`, `login.reset`) and of the
+    address confirmation of the members module (`members.email_confirm`)
+    are confidential; a
+    module marks its own templates the same way. The SMTP settings stay
+    with the right to manage mail.
   - Formatted mails (MAIL-11 to MAIL-16). A body is HTML: a
     `bodyFile` ending in `.html` holds HTML, any other holds plain text
     that is escaped and gets its line breaks as paragraphs.
@@ -627,7 +739,10 @@ where no command line exists.
     migration of the core), not through a file lock: a web space may
     keep its files on network storage where a file lock does not
     exclude, and a step run's step is exclusive across requests (E89).
-    Phase 20 moves the lock of `vereinshafen:cron` there.
+    Phase 20 moves the lock of `vereinshafen:cron` there. The login and
+    reset rate limiters lock through the same table
+    (`vereinshafen.limiter_lock_factory`), and so does the login of the
+    update page.
   - `vereinshafen:cron`: takes the lock of background work
     (a second call ends at once),
     runs the due tasks, then processes queued messages until the queue is
@@ -691,7 +806,11 @@ where no command line exists.
     it saves where it is, and a continued step first cuts the archive
     back to that length. The reader continues at member boundaries and
     accepts only archives the writer wrote; it refuses absolute paths,
-    `..` and entries that are neither file, folder nor pax header (E88).
+    `..` and entries that are neither file, folder nor pax header (E88),
+    a gzip member that inflates beyond `TarWriter::MEMBER_BYTES` plus
+    1 MiB, a pax header over 64 KiB, and, in the check step before
+    anything is written, an entry whose first path segment (after `.`
+    and empty segments) is one of `BackupWriter::LEFT_OUT`.
   - `vereinshafen:admin:reset-password` (OPS-04).
 - Depends on: kernel, module manager (order of tables).
 
@@ -818,6 +937,15 @@ where no command line exists.
 
 - Purpose: the common look and the places modules plug into.
 - Interface:
+  - Response headers: `SecurityHeadersListener` (on `kernel.response`,
+    main requests) sets on every page, module pages included and
+    overwriting a header a module set, `X-Frame-Options: SAMEORIGIN`,
+    `Content-Security-Policy` (the script policy of MOD-29, including `frame-ancestors 'self'`), `Referrer-Policy`,
+    `X-Content-Type-Options: nosniff` and, over HTTPS, HSTS, from
+    `SecurityHeaders::forPage(bool $secure, string $nonce, array $sources = [])` (the script policy of MOD-29, with the key of `CspNonce::get()`, one per main request, also given to templates as `csp_nonce()`); `PlainResponse` sends
+    `SecurityHeaders::forPlainPage(bool $secure)`. `X-Powered-By` is not
+    sent; the import map polyfill of AssetMapper is off, so no page loads
+    a script from another server.
   - Base layout `@Core/layout.html.twig` with the blocks `title`,
     `subtitle` (optional line under the title), `back` (optional back link
     above the title, UI-10), `stylesheets`, `actions`, `content`; modules extend it and use the building blocks of
@@ -862,7 +990,9 @@ where no command line exists.
     until one returns true; a card shows and saves only for a principal that holds its
     right, and the menu entry shows when at least one card does. The
     switches `login.member_login` and `members.self_service` are such
-    cards with the right `core.modules.manage`. A module with a
+    cards with the right `core.modules.manage`; phase 36 removes the
+    card and the setting `login.member_login` (IAM-01), and a stored
+    value is ignored. A module with a
     settings page of its own (mass mail) keeps it.
   - Slots: a template marks a place with `{{ slot('<name>', context) }}`;
     services implementing `SlotContributorInterface` (`slots():
@@ -1010,9 +1140,14 @@ where no command line exists.
     public, 24 hours), the old address gets a notice, and every change a
     member makes is mailed to `AdministratorContact`. Mail templates
     `members.email_confirm`, `members.email_changed`,
-    `members.self_change`. The menu entry "my data" and a dashboard card
+    `members.self_change`, `members.email_changed_by_other`. When someone
+    other than the member changes a member's address (the administrator
+    or an editor), the change holds at once and the old address, if
+    there was one, gets `members.email_changed_by_other` naming the new
+    address (MEM-17); a change the member confirms keeps only its own
+    notice. The menu entry "my data" and a dashboard card
     show only while the switch is on.
-  - Events: `MemberSaved(id)`, `MemberDeleted(id)`. Deleting removes the
+  - Events: `MemberSaved(id, changed)` (`changed`: the names of the changed fields, empty when unknown), `MemberDeleted(id)`. Deleting removes the
     row, its values, its periods, its change log, a waiting e-mail change and, through
     `MailService::forgetAddress`, every mail to the member's address
     (MEM-07). A module that keeps data about a member deletes or
@@ -1046,15 +1181,16 @@ where no command line exists.
     password_set_at NULL, created_at)`, `login__token(id, member_id,
     purpose invitation | reset, token_hash, expires_at, used_at NULL)`.
     Tokens are random, stored as a hash and used once.
-  - Stored setting `login.member_login` (the switch "member login",
-    default off, on the system settings page). Right `login.login`
+  - No switch for the login of members: a stored `login.member_login`
+    is ignored (IAM-01). Right `login.login`
     ("may log in", not area-scoped).
   - Its `AccountProviderInterface` makes a member the principal
-    `member:<id>` only while the switch is on, the member has not left
+    `member:<id>` only while the member has not left
     (`MemberView::hasLeft`), holds `login.login` through a role and, for
     a login, has a password; the login name is the e-mail address of the
     member (`MemberDirectory::byEmail`). Wrong passwords run into the
-    rate limit of the core (IAM-03).
+    rate limit of the core (IAM-03); a login with an unknown address is
+    checked against a fixed dummy hash, so it takes as long as a known one.
   - Pages: on the member's page (slots `members.member.detail` and
     `members.member.actions`) the roles of the member with granting and
     revoking through `RoleGranting`, and "send invitation", offered when
@@ -1062,12 +1198,18 @@ where no command line exists.
     grant at least one role (IAM-04, ROLE-06). Public routes
     `/login/invitation/{token}` (7 days), `/login/forgotten` (answers
     the same whether the address exists) and `/login/reset/{token}`
-    (1 hour) (IAM-05); the same two routes serve the administrator,
-    whose address is looked up first, and the link on `/login` shows
-    also while member login is off (AUTH-05); `/login/password` for a
+    (1 hour) (IAM-05); reset mails are limited per account
+    (`member:<id>` / `administrator`) and per client address
+    (`login_reset_client`); the same two routes serve the administrator,
+    whose address is looked up first, and the link on `/login` always
+    shows (AUTH-05); `/login/password` for a
     logged-in member (IAM-10). The password rule is the administrator's. `/login` itself
     stays the form of the core. Mail templates `login.invitation`,
     `login.reset`.
+  - Revoking answers 404 unless the grant belongs to the member whose
+    page sent it. `LoginTokens::endAllOf(int $memberId)` ends a member's
+    open invitation and reset links; it runs on `MemberSaved` when
+    `email` is among the changed fields.
   - On `MemberDeleted` the account, its tokens and, through
     `RoleGranting::forget`, the role grants of `member:<id>` are deleted.
     A member who has left or lost the right keeps account and password.
@@ -1358,8 +1500,8 @@ where no command line exists.
   in a repository of its own, which the operator copies into
   `<data dir>/modules/`, and follows the way the example module shows
   (MOD-14, MOD-15).
-- A second factor and a default role for all members
-  are additions inside the core module `login`.
+- A default role for all members is an addition inside the core module
+  `login`.
 - Fee reminder: an extension requiring `members` and `finance`; it listens
   to `BookingsImported`, matches payments with `MemberDirectory`, keeps
   claims in its own tables, and sends through `MailService` from a

@@ -78,10 +78,13 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
   twice creates no duplicates.
 - The statement is shown on screen and exported as PDF and as a table
   file.
-- Besides the administrator, members log in: with the switch "member
-  login" on, a member who holds a role with the right "may log in" logs
-  in with the e-mail address and a password, set through an invitation
-  the administrator sends. Roles are granted on the member's page; a
+- Besides the administrator, members log in: a member who holds a role
+  with the right "may log in" logs in with the e-mail address and a
+  password, set through an invitation the administrator sends; there is
+  no switch for the login of members. The administrator is a separate
+  account for the installation and for emergencies and no member; the
+  daily work is done by members with roles, and the setup asks for the
+  first of them. Roles are granted on the member's page; a
   member with roles works in the modules, and every administrative task
   has a right, so members of the board can do it. No single sign-on for
   other applications yet. The decisions are in
@@ -131,8 +134,8 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
   are filled completely from the online banking exports, because the
   accounts are still young.
 - Not in the first version: fee reminder, FinTS, PayPal connection, the
-  login providers (OIDC, SAML, LDAP, SCIM) with roles passed as groups, a
-  second factor, and all later modules.
+  login providers (OIDC, SAML, LDAP, SCIM) with roles passed as groups,
+  and all later modules.
 
 ## Target vision (final scope)
 
@@ -229,8 +232,8 @@ addition to "event team").
 
 ### Login (IAM / single sign-on)
 
-- Core module: always present, but in use only after it is switched on in
-  the settings. It makes the software the identity provider for other
+- Core module: always present; a member logs in as soon as a role
+  allows it. It later makes the software the identity provider for other
   applications.
 - The IAM providers are not part of it: OIDC, SAML, LDAP and SCIM are each
   a module in a repository of its own that the operator installs; own
@@ -241,11 +244,15 @@ addition to "event team").
   the board may, ordinary members may not); rights reach a member through
   roles only.
 - Roles are passed to the connected software as groups.
-- Two separate switches: "member login" decides whether members have an
-  account at all, and the IAM depends on it; "edit own data" only governs
-  the data page of the self-service. Login off: members cannot log in, the
-  IAM does not work for them, only the administrator remains. Login on,
-  editing off: pure single sign-on.
+- A second factor at login is part of the first version and built into
+  the application, not a module: every account that logs in, the
+  administrator included, may set one up, and a role can make it
+  required for its holders (for example "Vorstand"). The factors are
+  one-time codes from an authenticator app (OTP) and WebAuthn, which
+  covers passkeys and hardware keys such as a YubiKey.
+- Whether a member has an account depends only on a role with the right
+  "may log in"; the switch "edit own data" only governs the data page of
+  the self-service. Editing off: pure single sign-on.
 
 ### Inventory
 

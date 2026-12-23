@@ -266,6 +266,7 @@ class Kernel extends BaseKernel
 
         $assets = [];
         $controllers = [];
+        $sources = [];
         $entries = $this->effectiveState()->modules;
         $packages = $entries === [] ? [] : $this->moduleSource()->packages($this->effectiveState());
         foreach ($entries as $id => $entry) {
@@ -273,6 +274,9 @@ class Kernel extends BaseKernel
                 continue;
             }
             $path = isset($packages[$entry->package]) ? $packages[$entry->package]->path : null;
+            foreach (isset($packages[$entry->package]) ? $packages[$entry->package]->sources() : [] as $kind => $origins) {
+                $sources[$kind] = array_values(array_unique([...($sources[$kind] ?? []), ...$origins]));
+            }
             if ($path === null || !is_dir($path . '/assets')) {
                 continue;
             }
@@ -281,6 +285,7 @@ class Kernel extends BaseKernel
                 $controllers[] = $path . '/assets/controllers';
             }
         }
+        $container->setParameter('vereinshafen.modules.sources', $sources);
         if ($assets !== []) {
             $container->prependExtensionConfig('framework', ['asset_mapper' => ['paths' => $assets]]);
         }

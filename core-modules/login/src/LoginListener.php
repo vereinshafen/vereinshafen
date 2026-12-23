@@ -7,11 +7,21 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Vereinshafen\Core\Dashboard\DashboardLayout;
 use Vereinshafen\Core\Role\RoleGranting;
 use Vereinshafen\Members\Member\MemberDeleted;
+use Vereinshafen\Members\Member\MemberSaved;
 
 final readonly class LoginListener
 {
-    public function __construct(private EntityManagerInterface $entityManager, private RoleGranting $granting, private DashboardLayout $dashboardLayout)
+    public function __construct(private EntityManagerInterface $entityManager, private RoleGranting $granting, private DashboardLayout $dashboardLayout, private LoginTokens $tokens)
     {
+    }
+
+    /** A changed e-mail address ends the member's open invitation and reset links. */
+    #[AsEventListener]
+    public function memberSaved(MemberSaved $event): void
+    {
+        if (in_array('email', $event->changed, true)) {
+            $this->tokens->endAllOf($event->id);
+        }
     }
 
     /** A deleted member leaves no account, token or role grant. */

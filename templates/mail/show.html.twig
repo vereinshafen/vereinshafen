@@ -14,7 +14,7 @@
         <dt class="col-sm-3">{{ 'mail.attempts'|trans({}, 'core') }}</dt><dd class="col-sm-9">{{ mail.attempts }}</dd>
         {% if mail.error %}<dt class="col-sm-3">{{ 'mail.reason'|trans({}, 'core') }}</dt><dd class="col-sm-9">{{ mail.error }}</dd>{% endif %}
         {% if attachments %}<dt class="col-sm-3">{{ 'mail.attachments'|trans({}, 'core') }}</dt><dd class="col-sm-9">{% for name in attachments %}{{ name }}{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
-        <dt class="col-sm-3">{{ 'mail.body'|trans({}, 'core') }}</dt><dd class="col-sm-9" style="white-space: pre-wrap">{{ mail.body }}</dd>
+        <dt class="col-sm-3">{{ 'mail.body'|trans({}, 'core') }}</dt><dd class="col-sm-9" {% if mail.confidential %}>{{ 'mail.confidential'|trans({}, 'core') }}{% else %}style="white-space: pre-wrap">{{ mail.body }}{% endif %}</dd>
     </dl>
 </div></div>
 {% endblock %}

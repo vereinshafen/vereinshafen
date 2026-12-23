@@ -202,14 +202,64 @@ Bisher gibt es:
 
 Diese Dateien liegen im Repository und werden nicht beim Bauen geholt:
 
-| Bibliothek | Ort | Lizenz |
-| --- | --- | --- |
-| Tabler (CSS, JavaScript) | `assets/tabler/` | MIT |
-| Tabler Icons | `assets/tabler/icons/` | MIT |
-| Jodit 4.22.3 (Editor für Mailtexte) | `assets/jodit/` | MIT |
+| Bibliothek | Version | Ort | Lizenz |
+| --- | --- | --- | --- |
+| Tabler (CSS, JavaScript) | 1.8.4 | `assets/tabler/` | MIT |
+| Tabler Icons | 3.61.0 | `assets/tabler/icons/` | MIT |
+| Jodit (Editor für Mailtexte) | 4.22.3 | `assets/jodit/` | MIT |
 
 Jodit lädt der Stimulus-Controller `mail_editor_controller.js` erst auf Seiten
 mit einem Mailtext-Feld.
+
+Alle Symbole stammen aus derselben Version von Tabler Icons. Ein neues Symbol
+kopierst du aus genau dieser Version (oder hebst alle gemeinsam an) und
+behältst `aria-hidden="true"` bei.
+
+## Sicherheitsprüfungen und Bibliotheksliste
+
+`ci.yml` und `release.yml` führen bei jedem Lauf diese Prüfungen aus und
+scheitern bei einem Fund:
+
+```sh
+composer audit --locked
+bin/console importmap:audit
+npm audit                      # im Ordner docs/
+php bin/third-party --check
+```
+
+`ci.yml` läuft zusätzlich einmal pro Woche ohne Änderung, damit eine neu
+bekannt gewordene Lücke auffällt; `release.yml` führt sie vor dem Bau eines
+Releases aus. `.github/dependabot.yml` schlägt wöchentlich Updates für
+Composer, npm (`docs/`) und die GitHub-Workflows vor. Eine aufgegebene
+Bibliothek lässt `composer audit` ebenfalls scheitern.
+
+`THIRD-PARTY.md` listet jede mitgelieferte Bibliothek mit Version, Lizenz und
+dem Ort des Lizenztextes: die Composer-Pakete ohne Entwicklungspakete (aus
+`composer.lock`), die Pakete der Import-Map (`importmap.php`) und die
+kopierten Bibliotheken aus der Liste `licenses/libraries.php` (Tabler,
+Tabler Icons, Jodit, die Schriften DejaVu in dompdf, `public.htaccess`).
+Fehlende Lizenztexte liegen im Ordner `licenses/`. Die Datei ist erzeugt;
+ändere sie nicht von Hand:
+
+```sh
+docker compose -f compose.tools.yaml run --rm php php bin/third-party          # schreibt THIRD-PARTY.md
+docker compose -f compose.tools.yaml run --rm php php bin/third-party --check  # schreibt nichts, Exit-Code 1 bei Abweichung
+```
+
+`--check` scheitert, wenn `THIRD-PARTY.md` nicht zum Stand von
+`composer.lock`, `importmap.php` und `licenses/libraries.php` passt, wenn
+eine Lizenz nicht zu den erlaubten gehört (MIT, BSD-2-Clause, BSD-3-Clause,
+Apache-2.0, ISC, LGPL, GPL-3.0 und AGPL-3.0 sowie die Schriftlizenz
+Bitstream-Vera) oder wenn ein Lizenztext fehlt. Ändere Version oder Lizenz
+einer kopierten Bibliothek in `licenses/libraries.php`, führe `bin/third-party`
+aus und committe das Ergebnis. Release-Archiv und Image enthalten
+`THIRD-PARTY.md` und `licenses/`.
+
+Die kopierten Bibliotheken kennt kein Werkzeug als Paket; prüfe sie vor jedem
+Release von Hand: Sieh auf den Seiten von Tabler, Tabler Icons und Jodit nach
+neuen Versionen und bekannten Sicherheitslücken, heb sie an, wo nötig, und
+trage die neue Version in `licenses/libraries.php` und in die Tabelle oben ein. Was die Prüfung
+der Sicherheit insgesamt ergab, steht in der [Sicherheitsprüfung](./security-review).
 
 ## Schema-Schritt
 

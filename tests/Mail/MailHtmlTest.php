@@ -155,6 +155,12 @@ final class MailHtmlTest extends ModuleTestCase
         }
     }
 
+    #[Test]
+    public function SEC_02_IdAttributesAreDropped(): void
+    {
+        self::assertSame('<p>Moin</p>', self::mailHtml()->sanitize('<p id="x">Moin</p>'));
+    }
+
     private static function mailHtml(): MailHtml
     {
         if (!self::$booted) {

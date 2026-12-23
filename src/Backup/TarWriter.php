@@ -9,6 +9,7 @@ use RuntimeException;
 final class TarWriter
 {
     private const int BLOCK = 512;
+    public const int MEMBER_BYTES = 8 * 1024 * 1024;
     private const int CHUNK = 1024 * 1024;
 
     /** @var resource */
@@ -17,7 +18,7 @@ final class TarWriter
     private int $memberSize = 0;
 
     /** Opens $path for appending; cuts it back to $length first (a continued step). */
-    public function __construct(string $path, int $length = 0, private readonly int $memberBytes = 8 * 1024 * 1024)
+    public function __construct(string $path, int $length = 0, private readonly int $memberBytes = self::MEMBER_BYTES)
     {
         $handle = fopen($path, 'cb');
         if ($handle === false || !ftruncate($handle, max(0, $length)) || fseek($handle, $length) !== 0) {

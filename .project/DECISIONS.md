@@ -16,6 +16,510 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 An automatic scanner before the release, no fuzzing
+
+- Type: change
+- Phase: change
+- What: A scanner (ZAP) attacks a test installation weekly and before every release (SEC-05, phase 39); fuzzing of file formats and a paid penetration test are not done now.
+- Why: The user took the scanner and judged fuzzing as not sensible yet; a paid test is out of proportion before real clubs use the software.
+- Cost of change: low
+
+## 2026-12-23 How the scanner runs
+
+- Type: decision
+- Phase: change
+- What: One Automation Framework plan with a scripted login, pages fed from a Playwright walk through the proxy plus the classic spider, the login form and destructive addresses excluded, accepted findings as committed alert filters with reasons, failing from medium risk; the scan administrator has no second factor.
+- Why: The researcher: the installation's forgery protection makes browser logins and clicking spiders unreliable, and an attacked login form would lock the scanner out.
+- Cost of change: low
+
+## 2026-12-23 The key dialog opens on a click
+
+- Type: change
+- Phase: change
+- What: With an authenticator app and keys set up, the code field waits and the button starts the key; no cookie remembers a choice; only an account with keys alone gets the dialog by itself (phase 38).
+- Why: The user doubted a cookie for it and chose the button over a preference in the account or a dialog on every device.
+- Cost of change: low
+
+## 2026-12-23 No way around the administrator's second factor without the command line
+
+- Type: change
+- Phase: change
+- What: No emergency file removes the administrator's second factor and the guides describe no way through the database; the recovery codes are the way back, and the server command stays for servers with a command line.
+- Why: The user: for that there are the recovery codes; anything more only opens security holes.
+- Cost of change: low
+
+## 2026-12-23 A key alone is a second factor; recovery codes come first
+
+- Type: change
+- Phase: change
+- What: A security key or passkey is enough without the authenticator app; the recovery codes are made when the set-up of the first factor starts and shown before it; the update page in the browser accepts codes and keys.
+- Why: The user wants key-only accounts, codes that exist only once a factor is really being set up, and an administrator who does not burn a recovery code at every update.
+- Cost of change: low
+
+## 2026-12-23 The second factor is built into the application, in milestone 1
+
+- Type: change
+- Phase: change
+- What: A second factor at login (authenticator app, then security keys and passkeys) is built before the release as phases 37 and 38, inside the application and not as a module; every account may set one up, a role can require it, the roles of the setup do not, and the administrator may use one.
+- Why: The user: it is important for the base system; a module of its own would need a public extension point in the middle of the login and would be missing where nobody installs it.
+- Cost of change: high
+
+## 2026-12-23 What surrounds the second factor
+
+- Type: decision
+- Phase: change
+- What: Ten recovery codes; a right of its own to reset a member's factors; for the administrator a server command only; changing factors asks for the password and mails the account; a reset password never replaces the factor; the mechanism is in the core because the administrator logs in there.
+- Why: A lost device must not need a developer, and resetting a factor must not be possible for whoever can merely change a member's e-mail address.
+- Cost of change: medium
+
+## 2026-12-23 Libraries for the second factor
+
+- Type: decision
+- Phase: change
+- What: otphp, bacon-qr-code and webauthn-lib with a hand-written second step; not scheb/2fa-bundle, not endroid/qr-code, no JavaScript library.
+- Why: The researcher: scheb has no WebAuthn of its own and two account kinds share one login; endroid needs PHP 8.5; current browsers bring the WebAuthn JSON functions.
+- Cost of change: medium
+
+## 2026-12-23 The administrator stays a separate emergency account; the setup asks for the first member
+
+- Type: change
+- Phase: change
+- What: The administrator stays a separate account and no member, described in the guides as the account for the installation and for emergencies; the setup asks for the first member with the basic data for a login and gives it the roles "Mitglied" and "Vorstand", both at the user's wish (OPS-10, phase 36).
+- Why: The user: the separation makes sense technically and is an emergency login when something went wrong, but the first steps after an installation should not need creating oneself by hand.
+- Cost of change: medium
+
+## 2026-12-23 No switch for the login of members
+
+- Type: change
+- Phase: change
+- What: The switch "member login" is removed; whether a member logs in depends only on a role with the right "may log in" (IAM-01, AUTH-05, ROLE-08, phase 36).
+- Why: The user: the switch is practically always on, because auditors and board members need access; the role already decides who logs in.
+- Cost of change: medium
+
+## 2026-12-23 The first member is a second page of the setup, can be skipped and gets a password there
+
+- Type: change
+- Phase: change
+- What: The first member is asked on a second page of the setup, as the user wants; the page can be skipped, the password is typed there instead of being sent by invitation, and nothing is stored before the last page.
+- Why: Who runs an installation need not be a member, no mail server is configured at the setup, and a setup left half way must not leave an installation with an administrator only half set up.
+- Cost of change: low
+
+## 2026-12-23 The test run has a memory limit of 1 GB
+
+- Type: decision
+- Phase: phase 33
+- What: `phpunit.dist.xml` sets the memory limit of the test process to 1G instead of 512M.
+- Why: A full run loads the classes of about 70 compiled containers, one per module set, which PHP cannot unload, and peaked at 488 to 518 MB without any leak.
+- Cost of change: low
+
+## 2026-12-23 MOD-29 is built in two plans
+
+- Type: decision
+- Phase: phase 33
+- What: The script policy (nonce, `csp_nonce()`, base template) and the module entry naming other servers (module page, faulty reason) are separate plans.
+- Why: Together they exceed the size of one plan.
+- Cost of change: low
+
+## 2026-12-23 The answers of Q23 to Q26 are documented in one closing plan
+
+- Type: decision
+- Phase: phase 33
+- What: The review page and the user guide are updated by one plan after the four fixes; module and operation guide changes go with their plans.
+- Why: Every fix touches those two files, which would otherwise force them into separate waves.
+- Cost of change: low
+
+## 2026-12-23 The fresh-installation risk is recorded as accepted
+
+- Type: decision
+- Phase: phase 33
+- What: The security review lists the takeover of a fresh installation under the knowingly accepted risks, not under the fixed findings.
+- Why: Only guidance was added for it.
+- Cost of change: low
+
+## 2026-12-23 The members module tells the old address
+
+- Type: decision
+- Phase: phase 33
+- What: `MemberService` queues the new template `members.email_changed_by_other` to the old address after an update by someone other than the member; a change confirmed through SELF-02 keeps only its own notice.
+- Why: It knows every member and, from the change log, who made the change; a new template leaves an edited SELF-02 template working.
+- Cost of change: low
+
+## 2026-12-23 Editing members is listed among the strong rights
+
+- Type: decision
+- Phase: phase 33
+- What: `members.write` joins the role form's list of rights carrying the full-control warning, without a new flag on rights.
+- Why: One list already decides the warning.
+- Cost of change: low
+
+## 2026-12-23 The address confirmation mail is confidential too
+
+- Type: decision
+- Phase: phase 33
+- What: Besides invitation and reset, `members.email_confirm` is marked confidential; the mark is written only when true.
+- Why: It carries a link that acts for the member; writing only true avoids the PostgreSQL boolean issue.
+- Cost of change: medium
+
+## 2026-12-23 An unusable sources entry makes a module unfit
+
+- Type: decision
+- Phase: phase 33
+- What: An unusable `extra.vereinshafen.sources` entry is reported after the requires-core check, so intake, update and switching mark the module faulty and an upload is refused; modules delivered with the application ignore it.
+- Why: The existing fit check already covers all paths.
+- Cost of change: medium
+
+## 2026-12-23 The page policy names each fetch kind explicitly
+
+- Type: decision
+- Phase: phase 33
+- What: `SecurityHeaders::forPage()` writes `font-src`, `connect-src` and `frame-src` as `'self'` so module origins can be appended; `forPlainPage()` stays.
+- Why: Module sources must be added per kind.
+- Cost of change: medium
+
+## 2026-12-23 Roles can be deleted
+
+- Type: change
+- Phase: change
+- What: A role is deleted after a confirmation that names its holders; its grants end with it (ROLE-10, phase 35).
+- Why: The user wants roles to be deletable, also the three the setup creates.
+- Cost of change: low
+
+## 2026-12-23 Three roles ready after the setup
+
+- Type: change
+- Phase: change
+- What: The setup creates the roles "Vorstand" (every right), "Finanzprüfer" (see finances) and "Mitglied" (log in), built as phase 35 before the release (ROLE-09).
+- Why: The user: as the setup already creates an area and a bank account, it should create the usual roles too.
+- Cost of change: low
+
+## 2026-12-23 Only "Finanzprüfer" builds on "Mitglied"
+
+- Type: change
+- Phase: change
+- What: "Mitglied" and "Vorstand" each hold the right to log in; "Finanzprüfer" holds only the right to see the finances and is given together with "Mitglied"; "Vorstand" is a fixed bundle and does not grow when a module brings a right later.
+- Why: The user: a "Vorstand" who cannot log in without a second role is awkward, and "Finanzprüfer" alone is enough to show how a role that only adds rights is built.
+- Cost of change: low
+
+## 2026-12-23 Q26: only scripts of the installation run, and a module names the servers it loads from
+
+- Type: change
+- Phase: change
+- What: Every page gets a strict script policy with a key per page (`csp_nonce()` for a module's own script in a template), and a module names the other servers it loads scripts, styles, images, fonts, data or frames from in its `composer.json`; the module page shows them.
+- Why: The user wants the protection against injected scripts and asked for an interface through which a module says what it needs, instead of forbidding other servers outright; no module of others exists yet, so the rule costs nothing now.
+- Cost of change: high
+
+## 2026-12-23 Q25: a fresh installation is protected by guidance, not by a setup code
+
+- Type: change
+- Phase: change
+- What: Installer, setup and setup restore stay as they are; the page on running an installation safely tells the operator to finish the setup right after the start and before the address is known to others.
+- Why: The user chose guidance only over a setup code asked at every new installation.
+- Cost of change: medium
+
+## 2026-12-23 Q24: the text of a mail with a login link is never shown; the mail server stays with the mail right
+
+- Type: change
+- Phase: change
+- What: Mails with a login link are marked when queued and the mail pages never show their text (MAIL-18); the SMTP settings stay with the right to manage mail, which the user guide describes as equal to the administrator.
+- Why: The user chose this over making the SMTP settings administrator-only.
+- Cost of change: medium
+
+## 2026-12-23 Q23: whoever may edit members may change every address; the old address is told
+
+- Type: change
+- Phase: change
+- What: A change of a member's e-mail address by someone else holds at once, without a confirmation link; the old address of every member, also one without an account, invitation or role, always gets a notice, and the right to edit members carries the full-control warning (MEM-17).
+- Why: The user: whoever gives the right to edit member data to someone not trustworthy is to blame themselves, but a mail to the old address there has to be in any case.
+- Cost of change: low
+
+## 2026-12-23 The test harness clears the time limit before each test
+
+- Type: decision
+- Phase: phase 33
+- What: A PHPUnit extension resets the PHP time limit before every test, and tests that change `$_SERVER` or `$_ENV` restore them in full.
+- Why: Product code arms a time limit and copies configuration into the environment, which in one long test process made later tests fail.
+- Cost of change: low
+
+## 2026-12-23 Login limiters lock through the database
+
+- Type: decision
+- Phase: phase 33
+- What: The login and reset rate limiters share a lock factory on the Doctrine lock table `core__lock`, which needs `framework.lock` switched on; an unknown login is checked against a fixed bcrypt hash of production cost by a listener on failed logins.
+- Why: The framework's lock DSN cannot name the table, the table works on shared hosting too, and a fixed hash costs the same as a real check on every request.
+- Cost of change: low
+
+## 2026-12-23 composer bump raises every lower bound to the installed version
+
+- Type: decision
+- Phase: phase 33
+- What: The library update ran `composer bump`, which raised the lower bound of every constraint in composer.json to the installed version, each still a caret bound at the major version.
+- Why: The project config `bump-after-update` does this on every update; the lock moved only twig/twig and openspout/openspout.
+- Cost of change: low
+
+## 2026-12-23 Plans waiting for a decision come after the documentation
+
+- Type: decision
+- Phase: phase 33
+- What: In phase 33 the plans waiting for Q23 to Q25 come after the documentation plan, and each moves its own finding to the fixed findings on the review page.
+- Why: The documentation can close the phase while they wait, and no plan of the same wave edits the same guide page.
+- Cost of change: low
+
+## 2026-12-23 One dummy password helper serves both logins
+
+- Type: decision
+- Phase: phase 33
+- What: A shared helper makes an unknown login cost as much time as a known one, used by the main login and the update page; its timing is tested once, at the main login.
+- Why: The behaviour is implemented once and tested where it is implemented.
+- Cost of change: low
+
+## 2026-12-23 Two review changes have no test
+
+- Type: decision
+- Phase: phase 33
+- What: The PDF without JavaScript and the module page note on uploads get no test row.
+- Why: One is configuration without logic, the other documentation within the accepted trust model.
+- Cost of change: low
+
+## 2026-12-23 Tests of waiting findings are written with their plan
+
+- Type: decision
+- Phase: phase 33
+- What: Tests of findings waiting for a decision have general names and are written only with their plan.
+- Why: Nothing committed may name an open finding before it is fixed.
+- Cost of change: low
+
+## 2026-12-23 The list of libraries outside composer.lock is a PHP file
+
+- Type: decision
+- Phase: phase 33
+- What: `licenses/libraries.php` lists the import map packages, the copied libraries and the DejaVu fonts with version, licence and text path; `bin/third-party --check` compares its import map versions with `importmap.php`.
+- Why: A PHP array is read by the script without a parser.
+- Cost of change: low
+
+## 2026-12-23 The security review is a page of the developer guide
+
+- Type: assumption
+- Phase: phase 33
+- What: The review goes into the developer guide as a new page saying what was looked at, what was found sound and every fixed finding with its consequence and fix; a finding still waiting for the user appears only as "a security finding waits for a decision".
+- Why: SEC-01 asks for the review in the developer guide and open findings must not be committed in detail.
+- Cost of change: low
+
+## 2026-12-23 Twig and OpenSpout are updated to their fixed versions
+
+- Type: assumption
+- Phase: phase 33
+- What: twig/twig goes to 3.32.1 and openspout/openspout to 5.16.2 within the existing constraints, nothing else moves.
+- Why: Both have known advisories and the build must pass the library check (E139).
+- Cost of change: low
+
+## 2026-12-23 The documentation build forces a fixed vite
+
+- Type: assumption
+- Phase: phase 33
+- What: docs/package.json forces vite ^6.4.6 through `overrides`, so `npm audit` passes while VitePress stays at 1.x.
+- Why: No VitePress 1.x release fixes the dev-server advisories and the published documentation does not change (E142).
+- Cost of change: low
+
+## 2026-12-23 An abandoned library fails the build
+
+- Type: assumption
+- Phase: phase 33
+- What: The Composer default `audit.abandoned: fail` stays, so an abandoned package fails the build like one with a known hole.
+- Why: It is the default and no package is abandoned today (E140).
+- Cost of change: low
+
+## 2026-12-23 Security fixes go only into the newest release
+
+- Type: assumption
+- Phase: phase 33
+- What: SECURITY.md says that only the newest release gets security fixes and that reports go through GitHub's private vulnerability reporting.
+- Why: One maintainer cannot keep older lines patched.
+- Cost of change: low
+
+## 2026-12-23 The safe-operation page covers five topics
+
+- Type: assumption
+- Phase: phase 33
+- What: The operation guide page "Sicher betreiben" covers updates, HTTPS behind a proxy with TRUSTED_PROXIES, backups, the administrator password, and running the setup right after the start.
+- Why: These are what an operator controls and the review found relevant.
+- Cost of change: low
+
+## 2026-12-23 THIRD-PARTY.md is made by a developer script
+
+- Type: assumption
+- Phase: phase 33
+- What: A plain PHP script in `bin/` makes and checks THIRD-PARTY.md, listing the shipped Composer packages, the import map packages, Tabler, Tabler Icons, Jodit, the DejaVu fonts of dompdf and the copied Apache rules.
+- Why: It is a build tool, not a server command, so the operation guide does not describe it.
+- Cost of change: low
+
+## 2026-12-23 Missing licence texts are committed once
+
+- Type: assumption
+- Phase: phase 33
+- What: Licence texts the packages do not bring themselves are committed into `licenses/`, and the release archive and the Docker image carry that folder with THIRD-PARTY.md.
+- Why: The build must not fetch licences over the network (E146).
+- Cost of change: low
+
+## 2026-12-23 All copied icons come from Tabler Icons 3.61.0
+
+- Type: assumption
+- Phase: phase 33
+- What: The icons cash and users are copied anew from Tabler Icons 3.61.0, so every icon comes from one recorded release.
+- Why: The copied icons came from no single release (E146); they look the same.
+- Cost of change: low
+
+## 2026-12-23 Update-page login failures are counted per client and for the administrator
+
+- Type: assumption
+- Phase: phase 33
+- What: Wrong passwords on the update page are counted per client address and for the administrator, not per typed address.
+- Why: Counting per typed address could be bypassed with variants of the address.
+- Cost of change: low
+
+## 2026-12-23 Login limits count simultaneous attempts
+
+- Type: assumption
+- Phase: phase 33
+- What: The rate limiters of every login and reset form get a lock, so simultaneous attempts are counted correctly.
+- Why: Without a lock, parallel requests passed the limit.
+- Cost of change: low
+
+## 2026-12-23 The client address follows the proxy settings everywhere
+
+- Type: assumption
+- Phase: phase 33
+- What: Behind a proxy every login limit takes the client address as TRUSTED_PROXIES says.
+- Why: Otherwise one client can lock out everyone behind the same proxy.
+- Cost of change: low
+
+## 2026-12-23 Every login takes the same time
+
+- Type: assumption
+- Phase: phase 33
+- What: A login with an unknown address checks a dummy password hash, so the response time does not tell whether an account exists.
+- Why: Accounts must not be discoverable by timing.
+- Cost of change: low
+
+## 2026-12-23 Reset mails are limited per account and per client
+
+- Type: assumption
+- Phase: phase 33
+- What: "Passwort vergessen" counts requests per account and per client address.
+- Why: A member must not be flooded with reset mails.
+- Cost of change: low
+
+## 2026-12-23 A changed e-mail address ends open login links
+
+- Type: assumption
+- Phase: phase 33
+- What: When a member's e-mail address changes, that member's open invitation and reset links stop working.
+- Why: A link sent to an old address must not lead into the account.
+- Cost of change: low
+
+## 2026-12-23 An area-bound granter is not offered mixed roles
+
+- Type: assumption
+- Phase: phase 33
+- What: A granter limited to one area is not offered a role that also carries rights without areas; roles with only area-bound rights are offered as before.
+- Why: Such a role would otherwise hold everywhere.
+- Cost of change: low
+
+## 2026-12-23 A role is revoked only on its own member's page
+
+- Type: assumption
+- Phase: phase 33
+- What: The revoke action removes a role only from the member whose page it was sent from.
+- Why: It must not act on another account.
+- Cost of change: low
+
+## 2026-12-23 Four system rights carry a warning
+
+- Type: assumption
+- Phase: phase 33
+- What: The role form and the user guide warn that "Module und Schalter verwalten", "Rollen und Bereiche pflegen", "Sicherung" and "E-Mail verwalten" give full control of the installation.
+- Why: The rights are kept as designed, so granters must know what they hand out.
+- Cost of change: low
+
+## 2026-12-23 Uploading a module runs its code
+
+- Type: assumption
+- Phase: phase 33
+- What: The module page and the operation guide say that uploading a module already runs its code; the module format stays.
+- Why: Installed modules are trusted, but the upload itself must not be mistaken for harmless.
+- Cost of change: low
+
+## 2026-12-23 A restore refuses what a backup never holds
+
+- Type: assumption
+- Phase: phase 33
+- What: A restore refuses an archive part that unpacks to far more than a backup writes and files in places a backup never fills; real backups restore as before.
+- Why: A crafted archive must neither crash the restore nor write outside what a backup contains.
+- Cost of change: low
+
+## 2026-12-23 Every page sends the plain security headers
+
+- Type: assumption
+- Phase: phase 33
+- What: Every page sends frame protection, a Referrer-Policy and nosniff, over HTTPS also HSTS, and no longer announces the PHP version.
+- Why: None was set; they cost nothing for the application.
+- Cost of change: low
+
+## 2026-12-23 No page loads a script from another server
+
+- Type: assumption
+- Phase: phase 33
+- What: The import map polyfill for old browsers is switched off and the unused hot-reload block is removed from the base template.
+- Why: Scripts are served only by the installation itself.
+- Cost of change: low
+
+## 2026-12-23 The module take-over redirect stays inside the installation
+
+- Type: assumption
+- Phase: phase 33
+- What: The redirect during a module take-over on hosts without a command line goes only to an address of the installation.
+- Why: A redirect must not lead to another site.
+- Cost of change: low
+
+## 2026-12-23 The update-page cookie follows APP_URL for Secure
+
+- Type: assumption
+- Phase: phase 33
+- What: The update page's cookie is marked secure whenever APP_URL starts with https.
+- Why: Behind a TLS-terminating proxy the server variable does not show HTTPS.
+- Cost of change: low
+
+## 2026-12-23 Mail texts lose id attributes
+
+- Type: assumption
+- Phase: phase 33
+- What: The mail sanitizer removes `id` attributes when mail texts are saved and sent.
+- Why: Mail HTML is shown inside the application page.
+- Cost of change: low
+
+## 2026-12-23 PDF statements have JavaScript switched off
+
+- Type: assumption
+- Phase: phase 33
+- What: Dompdf makes PDF statements with its JavaScript option off.
+- Why: Defence in depth at no cost.
+- Cost of change: low
+
+## 2026-12-23 The cron address is not renewable
+
+- Type: assumption
+- Phase: phase 33
+- What: The review records that the cron address cannot be renewed as an accepted risk and builds no way to renew it.
+- Why: A leaked address only starts due work and shows no data.
+- Cost of change: low
+
+## 2026-12-23 Private reporting and alerts are switched on by the user
+
+- Type: decision
+- Phase: phase 33
+- What: The run does not switch on GitHub's private vulnerability reporting or Dependabot alerts; they wait as a step for the user in the repository settings.
+- Why: SPEC "Repository" leaves it to the user, and it changes settings of the user's GitHub account.
+- Cost of change: low
+
 ## 2026-12-23 The frame page stores a new logo only on "Speichern"
 
 - Type: decision
@@ -2746,16 +3250,8 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 16
-- What: The core login page reads the switch `login.member_login` through `Settings` and links to `/login/forgotten` while it is on.
+- What: The core login page always links to `/login/forgotten`.
 - Why: `login` is a core module that is always loaded, so the route always exists; a login-page slot would be a later extension.
-- Cost of change: low
-
-## 2026-12-21 The member login switch is a stored boolean
-
-- Type: decision
-- Phase: phase 16
-- What: The switch "Mitglieder-Anmeldung" is stored as the boolean setting `login.member_login`; its card recognises its form by a hidden field and its own CSRF token; the member account provider is asked after the administrator's (priority 50 against 100).
-- Why: Simplest form that fits the settings cards.
 - Cost of change: low
 
 ## 2026-12-21 Each settings card recognises its own form
@@ -2890,7 +3386,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 16
-- What: "Einladung senden" shows only while member login is on and the member holds the login right, has not left and has an e-mail address; a new link makes earlier unused links of the same kind invalid.
+- What: "Einladung senden" shows only while the member holds the login right, has not left and has an e-mail address; a new link makes earlier unused links of the same kind invalid.
 - Why: Only such a member could use the link.
 - Cost of change: low
 
@@ -3508,7 +4004,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: change
-- What: The member accounts, the invitation, the password pages and the switch "member login" belong to the core module `login`, which requires `members`; the data page and the switch "edit own data" are a topic of the core module `members`, not a module of their own.
+- What: The member accounts, the invitation, and the password pages belong to the core module `login`, which requires `members`; the data page and the switch "edit own data" are a topic of the core module `members`, not a module of their own.
 - Why: The self-service changes only member data and needs nothing but the key of the logged-in principal; a further always-on module would add a package without adding a boundary, as with the file import inside finances.
 - Cost of change: low
 - Replaces: 2026-12-20 The login core module owns the member accounts
@@ -5855,12 +6351,12 @@ in ARCHITECTURE.md or the plan.
 - Why: Avoids an irreversible action and a confirm dialog.
 - Cost of change: low
 
-## 2026-12-19 Roles are not deleted in milestone 1 so far
+## 2026-12-19 A role is edited as one flat checkbox list
 
 - Type: decision
 - Phase: phase 02
 - What: Roles are created, renamed and given rights as one flat checkbox list; saving keeps stored rights that are not registered now, so they return with their module.
-- Why: No requirement asks for deletion, and it would need a confirm dialog.
+- Why: The simplest form that shows every right; rights of a switched-off module must not be lost by saving.
 - Cost of change: low
 
 ## 2026-12-19 Roles are granted without a page until a second account kind exists
@@ -6261,7 +6757,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: spec
-- What: Amounts are in euro only; the administrator logs in with a password, a second factor comes with the login module.
+- What: Amounts are in euro only; the administrator logs in with a password.
 - Why: User agreed to both recommendations.
 - Cost of change: high
 

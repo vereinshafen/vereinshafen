@@ -13,7 +13,11 @@ use RuntimeException;
 final class TarReader
 {
     private const int BLOCK = 512;
-    private const int PIECE = 1024 * 1024;
+    /** Compressed bytes inflated at a time; a piece cannot inflate to much more than a thousand times its size. */
+    private const int PIECE = 4096;
+    /** What TarWriter puts into a member, plus room for headers and padding it does not count. */
+    private const int MEMBER_LIMIT = TarWriter::MEMBER_BYTES + 1024 * 1024;
+    private const int PAX_LIMIT = 64 * 1024;
 
     private string $buffer = '';
     private int $position = 0;
@@ -79,6 +83,7 @@ final class TarReader
             throw new RuntimeException('zlib cannot decompress.');
         }
         $consumed = 0;
+        $inflated = 0;
         while (true) {
             fseek($handle, $offset + $consumed);
             $piece = fread($handle, self::PIECE);
@@ -88,6 +93,10 @@ final class TarReader
             $data = @inflate_add($context, $piece, ZLIB_SYNC_FLUSH);
             if ($data === false) {
                 throw new UnsafeArchiveException('The archive is not a series of gzip members.');
+            }
+            $inflated += strlen($data);
+            if ($inflated > self::MEMBER_LIMIT) {
+                throw new UnsafeArchiveException('A gzip member of the archive inflates beyond the size of a member.');
             }
             $this->buffer = $this->position === 0 ? $this->buffer . $data : substr($this->buffer, $this->position) . $data;
             $this->position = 0;
@@ -163,6 +172,9 @@ final class TarReader
             default => throw new UnsafeArchiveException('The archive holds an entry that is neither a file nor a folder.'),
         };
         if ($type === 'pax') {
+            if ($size > self::PAX_LIMIT) {
+                throw new UnsafeArchiveException('A pax header of the archive is too large.');
+            }
             $this->entry = ['name' => '', 'type' => 'pax', 'remaining' => $size, 'padding' => $padding, 'content' => ''];
 
             return;

@@ -22,12 +22,14 @@ export default defineConfig({
         { text: "Module", link: "/operation/modules" },
         { text: "Sicherung", link: "/operation/backup" },
         { text: "Notfälle", link: "/operation/emergency" },
+        { text: "Sicher betreiben", link: "/operation/safe-operation" },
       ] }],
       "/user/": [{ text: "Benutzerhandbuch", items: [{ text: "Einrichtung und Anmeldung", link: "/user/" }] }],
       "/dev/": [{ text: "Entwicklerhandbuch", items: [
         { text: "Handbuch", link: "/dev/" },
         { text: "Module bauen", link: "/dev/modules" },
         { text: "Ein Modul im eigenen Repository", link: "/dev/module-repository" },
+        { text: "Sicherheitsprüfung", link: "/dev/security-review" },
       ] }],
     },
     socialLinks: [

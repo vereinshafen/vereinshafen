@@ -87,8 +87,14 @@ final class FrontDoor
             return null;
         }
 
+        // A local path from the parsed path and query, never the raw request address.
+        $parts = parse_url($requestUri);
+        $path = '/' . ltrim(str_replace('\\', '/', is_array($parts) && is_string($parts['path'] ?? null) ? $parts['path'] : ''), '/');
+        $query = is_array($parts) && is_string($parts['query'] ?? null) && $parts['query'] !== '' ? '?' . $parts['query'] : '';
+        $target = preg_replace('/[\x00-\x1f\x7f]/', '', $path . $query) ?? '/';
+
         return $status === \Vereinshafen\Core\Step\StepStatus::Working
-            ? new PlainResponse(303, ['Location' => $requestUri, 'Cache-Control' => 'no-store'], '')
+            ? new PlainResponse(303, ['Location' => $target, 'Cache-Control' => 'no-store'], '')
             : null;
     }
 

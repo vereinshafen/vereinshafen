@@ -35,6 +35,17 @@ Reasoning and sources are in DECISIONS.md and in
   so it loads nothing from another server. It is in the list of copied
   libraries (SEC-03) and is kept current, because it has had several
   security advisories.
+- Security scanner: ZAP 2.17 (Apache-2.0), the image
+  `zaproxy/zap-stable:2.17.1` pinned by digest, run with one plan of its
+  Automation Framework as a service of the end-to-end Compose project;
+  not shipped, not in `THIRD-PARTY.md`, and none of the packaged scans
+  or GitHub Actions of ZAP.
+- Second factor: `spomky-labs/otphp` 11.6 (at least 11.6.0, MIT) for the
+  one-time codes, `bacon/bacon-qr-code` 3.1 (BSD-2-Clause) for the QR
+  code as SVG (needs the PHP extension `xmlwriter`),
+  `web-auth/webauthn-lib` 5.3 (at least 5.3.18, MIT) for security keys
+  and passkeys (needs the PHP extension `openssl`), without its Symfony
+  bundle; no JavaScript library.
 - Mails: `symfony/html-sanitizer` 7.4 (at least 7.4.27) makes stored and
   sent HTML safe; `league/html-to-markdown` 5.2 makes the text part.
 - Background work: Symfony Messenger on the Doctrine transport and Symfony

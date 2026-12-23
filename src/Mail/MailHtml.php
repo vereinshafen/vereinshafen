@@ -128,7 +128,7 @@ final class MailHtml
 
         $config = (new HtmlSanitizerConfig())->allowSafeElements()
             ->allowLinkSchemes(['http', 'https', 'mailto'])->allowMediaSchemes([])->dropElement('img')
-            ->dropAttribute('class', '*')->allowAttribute('style', '*')
+            ->dropAttribute('class', '*')->dropAttribute('id', '*')->allowAttribute('style', '*')
             ->withAttributeSanitizer(new StyleAttributeSanitizer())->withMaxInputLength(-1);
         foreach ($config->getAttributeSanitizers() as $sanitizer) {
             if ($sanitizer instanceof UrlAttributeSanitizer) {

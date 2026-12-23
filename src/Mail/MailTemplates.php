@@ -104,6 +104,11 @@ final class MailTemplates
         return [$replace($template->subject), $this->html->fill($template->body, $values)];
     }
 
+    public function isConfidential(string $key): bool
+    {
+        return $this->definition($key)->confidential;
+    }
+
     private function definition(string $key): MailTemplateDefinition
     {
         foreach ($this->definitions() as $definition) {

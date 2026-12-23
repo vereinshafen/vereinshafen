@@ -377,6 +377,7 @@ final class ModuleManager
             array_map(fn(string $required): string => $this->nameOf($state, $required), $requires),
             $condition === ModuleCondition::On ? [] : $blockedBy,
             $condition === ModuleCondition::On || $condition === ModuleCondition::Paused || $condition === ModuleCondition::TakingOver ? $this->neededBy($state, $entry->id) : [],
+            ($packages[$entry->package] ?? null)?->sources() ?? [],
         );
     }
 }

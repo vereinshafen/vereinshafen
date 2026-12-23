@@ -34,6 +34,7 @@ final readonly class StatementPdf
         $options->set('fontDir', $this->directory);
         $options->set('fontCache', $this->directory);
         $options->set('tempDir', $this->directory);
+        $options->set('isJavascriptEnabled', false);
 
         $html = $this->twig->render('@Finance/statement/pdf.html.twig', [
             'club' => (string) $this->settings->get('club.name'),

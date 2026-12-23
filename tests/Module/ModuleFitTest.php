@@ -21,6 +21,9 @@ final class ModuleFitTest extends ModuleTestCase
     /** Versions from before the first one of the application: no version to come fits them. */
     private const string OTHER_VERSIONS = '0.0.*';
 
+    /** Marks a module without the entry extra.vereinshafen.sources. */
+    private const string NO_SOURCES = 'none';
+
     private const string NOTHING_STATED = 'The module does not state which versions of Vereinshafen it fits (extra.vereinshafen.requires-core in its composer.json).';
 
     /** @return iterable<string, array{mixed, string, string|null, 3?: bool}> what the module states, the version of the application, the reason (null: it fits), whether it is a core module */
@@ -146,6 +149,48 @@ final class ModuleFitTest extends ModuleTestCase
         $entry = self::readState()->modules['gamma'];
         self::assertTrue($entry->enabled, (string) $entry->faulty);
         self::assertNull($entry->faulty);
+    }
+
+    /** @return iterable<string, array{mixed, list<string>}> the entry extra.vereinshafen.sources (NO_SOURCES: none), what the reason names ([]: it fits) */
+    public static function sourceEntries(): iterable
+    {
+        yield 'unknown key' => [['video' => ['https://video.example.org']], ['extra.vereinshafen.sources', 'video']];
+        yield 'value no list' => [['script' => 'https://cdn.example.org'], ['extra.vereinshafen.sources', 'script', 'https://cdn.example.org']];
+        yield 'origin with a path' => [['script' => ['https://cdn.example.org/lib']], ['extra.vereinshafen.sources', 'script', 'https://cdn.example.org/lib']];
+        yield 'wildcard host' => [['image' => ['https://*.example.org']], ['extra.vereinshafen.sources', 'image', 'https://*.example.org']];
+        yield 'keyword self' => [['style' => ["'self'"]], ['extra.vereinshafen.sources', 'style', "'self'"]];
+        yield 'http origin' => [['connect' => ['http://data.example.org']], ['extra.vereinshafen.sources', 'connect', 'http://data.example.org']];
+        yield 'entry no object' => ['https://cdn.example.org', ['extra.vereinshafen.sources']];
+        yield 'usable entry' => [['script' => ['https://cdn.example.org'], 'frame' => ['https://maps.example.org:8443']], []];
+        yield 'no entry' => [self::NO_SOURCES, []];
+    }
+
+    /** @param list<string> $named */
+    #[Test]
+    #[DataProvider('sourceEntries')]
+    public function MOD_29_UnusableSourcesAreAReason(mixed $sources, array $named): void
+    {
+        $module = self::writePackage('gamma');
+        if ($sources !== self::NO_SOURCES) {
+            $composer = $module->path . '/composer.json';
+            $manifest = json_decode((string) file_get_contents($composer), true, flags: JSON_THROW_ON_ERROR);
+            self::assertIsArray($manifest);
+            $manifest['extra']['vereinshafen']['sources'] = $sources;
+            (new Filesystem())->dumpFile($composer, json_encode($manifest, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+            $module = InstalledModule::fromFolder($module->path);
+        }
+
+        $reason = $module->misfit(Version::CURRENT);
+
+        if ($named === []) {
+            self::assertNull($reason);
+
+            return;
+        }
+        self::assertNotNull($reason, 'The unusable entry is no reason.');
+        foreach ($named as $part) {
+            self::assertStringContainsString($part, $reason);
+        }
     }
 
     private static function otherVersionsReason(): string

@@ -94,6 +94,31 @@ reused everywhere.
   the confirmation of a new e-mail address, the installation in the
   browser with its steps, the update page and the maintenance page; a
   run in steps shows a progress bar and the current step in that card.
+  The setup has two pages in that card: the club and the administrator,
+  then "Erstes Mitglied" with a help text saying that the administrator
+  is the account for emergencies and that the daily work is done as a
+  member, the fields "Vorname", "Nachname", "E-Mail-Adresse",
+  "Passwort", the button "Einrichtung abschließen" and the link
+  "Überspringen" (OPS-10).
+- Second factor (phases 37 and 38): the step after the password is the
+  same centred card, with the field "Code", the link "Wiederherstellungscode
+  verwenden" and, where keys are registered and usable, the button
+  "Sicherheitsschlüssel verwenden". The key dialog of the
+  browser opens only on that button; it opens by itself only for an
+  account that has keys and no authenticator app, where the browser
+  allows a dialog without a click. Nothing is remembered in the browser
+  for it. The
+  page "Zweiter Faktor" in the
+  account menu lists "Authenticator-App" and "Sicherheitsschlüssel und
+  Passkeys" with "Einrichten", "Hinzufügen", "Entfernen" (ConfirmDialog)
+  and the number of recovery codes left with "Neue Codes erzeugen"; the
+  recovery codes are shown once, with "Kopieren" and a note to keep them.
+  The role form has the checkbox "Zweiter Faktor ist Pflicht"; the
+  member's page has "Zweiten Faktor zurücksetzen" (ConfirmDialog).
+  The forced set-up is the centred card without the menu, with
+  "Abmelden". Setting up the first factor starts with the recovery
+  codes and the checkbox "Ich habe die Codes gesichert" before the
+  factor itself.
 - Slots for modules outside the content (phase 32): the login card
   renders the slot `core.login` below its form, separated by a line;
   the frame and the login card render the slot `core.notice` above the

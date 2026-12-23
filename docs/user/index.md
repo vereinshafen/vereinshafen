@@ -154,6 +154,18 @@ Menüpunkte erscheinen nur mit dem Recht:
   „Vorlagen“ und „Einstellungen“.
 - „Serienmails senden“: auch die Einstellungen der Serienmail.
 
+Achtung: „Module und Schalter verwalten“, „Rollen und Bereiche pflegen“,
+„Sicherung“, „E-Mail verwalten“ und „Mitglieder bearbeiten“ geben die volle
+Kontrolle über den Verein (auch das Hochladen eines Moduls führt dessen Code
+auf dem Server aus). Vergib sie nur Menschen, denen du die Administration
+anvertraust; die Rollenmaske warnt bei diesen fünf Rechten.
+
+- „Mitglieder bearbeiten“ erreicht das Konto jedes Mitglieds, das der Inhaber
+  bearbeiten darf: Wer dessen E-Mail-Adresse ändert, kann mit „Passwort
+  vergessen“ ein neues Passwort für dieses Konto anfordern.
+- „E-Mail verwalten“ entspricht der Administration: Es stellt auch den
+  Mail-Server ein, über den alle Mails laufen.
+
 Die Administration darf all das auch ohne Rolle. Das eigene Passwort der
 Administration und die Serverbefehle bleiben allein bei ihr; eine Rolle gibt
 sie nicht weiter.
@@ -293,6 +305,14 @@ laufendes Modul durch eine neue Version, steht es kurz als „Wird übernommen�
 Braucht ein Modul ein
 anderes, sagt die Seite, welches du zuerst einschalten musst.
 
+Lädt ein Modul Skripte, Stile, Bilder, Schriften, Daten oder Rahmen von einem
+anderen Server, nennt die Zeile ihn (etwa „Skripte: https://cdn.example.org“),
+auch bevor du das Modul einschaltest. Ist es eingeschaltet, dürfen die Seiten
+der ganzen Anwendung von diesen Servern laden; schalte ein solches Modul nur
+ein, wenn du den Servern traust. Nennt ein Modul einen Server in einer Form,
+die die Anwendung nicht nutzen kann, ist es „Fehlerhaft“ und der Grund steht
+in der Zeile.
+
 ## Mitglieder
 
 „Mitglieder“ gehört zur Anwendung und ist immer eingeschaltet; du musst nichts
@@ -312,6 +332,12 @@ Vereinshafen darauf hin. Dieselbe E-Mail-Adresse darf nur ein Mitglied haben
 (siehe „Gleicher Name oder gleiche Adresse“). Ein Klick auf den Namen in
 der Liste öffnet die Einzelseite mit allen Angaben; „Bearbeiten“ öffnet
 das Formular.
+
+Ändert jemand anderes als das Mitglied selbst (auch die Administration) die
+E-Mail-Adresse, gilt die neue Adresse sofort, mit oder ohne Konto. Die alte
+Adresse bekommt eine Mail, die den Namen des Mitglieds und die neue Adresse
+nennt („(keine)“, wenn die Adresse entfernt wurde). Ein Mitglied, das seine
+Adresse selbst ändert, bestätigt sie über einen Link (siehe „Meine Daten“).
 
 ### Mitgliedschaften, Austritt und Wiedereintritt
 
@@ -444,7 +470,10 @@ Mitglieder ansehen darf, darf sie auch exportieren.
 Unter „System“ öffnet „E-Mail“ die Liste aller Mails, die Vereinshafen
 verschickt hat oder noch verschicken wird, die neueste zuerst (für die
 Administration und für Mitglieder mit dem Recht „E-Mail verwalten“). Jede Zeile zeigt Empfänger, Betreff, Status und Zeitpunkt;
-ein Klick öffnet die Mail mit ihrem Text. Der Status ist „wartet“, „wird
+ein Klick öffnet die Mail mit ihrem Text. Trägt eine Mail einen Anmeldelink
+(Einladung, neues Passwort, Bestätigung einer Adresse), steht statt ihres Textes
+der Hinweis „Diese Mail enthält einen Anmeldelink; ihr Text wird nicht
+angezeigt.“, für jeden, der die Liste sieht. Der Status ist „wartet“, „wird
 gesendet“, „gesendet“, „fehlgeschlagen“ oder „unklar“. Gesendet werden sie mit dem
 nächsten Durchlauf der Hintergrundarbeit, also meist innerhalb einer Minute.
 Die Seite einer Mail zeigt auch die Namen ihrer Anhänge (zum Herunterladen

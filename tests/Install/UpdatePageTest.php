@@ -1,5 +1,22 @@
 <?php
 
+namespace Vereinshafen\Core\Install;
+
+/**
+ * Records every password the update page verifies against a hash (in the file UpdatePageTest::$checks names, when
+ * set), then verifies it as PHP does. Defined before any test runs, so calls from this namespace reach it.
+ */
+function password_verify(string $password, string $hash): bool
+{
+    $checks = \Vereinshafen\Core\Tests\Install\UpdatePageTest::$checks;
+    if ($checks !== null) {
+        file_put_contents($checks, "checked\n", FILE_APPEND | LOCK_EX);
+    }
+    $verify = 'password_verify';
+
+    return $verify($password, $hash);
+}
+
 namespace Vereinshafen\Core\Tests\Install;
 
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -23,6 +40,13 @@ final class UpdatePageTest extends LoginTestCase
     private const int THROTTLE_SECONDS = 60;
     private const int FAILED_ATTEMPTS = 5;
     private const int COOKIE_SECONDS = 2 * 3600;
+    private const string PROXY = '10.0.0.1';
+    private const int SIMULTANEOUS_LOGINS = 12;
+    /** Deadline for the forked logins to start and to end. */
+    private const int FORK_SECONDS = 30;
+
+    /** File that records each password check of the update page; null records nothing. */
+    public static ?string $checks = null;
 
     /** @var array<string, mixed> */
     private array $config = [];
@@ -37,6 +61,15 @@ final class UpdatePageTest extends LoginTestCase
         ];
         file_put_contents(self::dataDir() . '/installed.json', json_encode(['version' => self::OLD_VERSION]));
         $this->storeLoginMember('Svea', 'Ankerberg', self::MEMBER_EMAIL);
+    }
+
+    protected function tearDown(): void
+    {
+        if (self::$checks !== null && is_file(self::$checks)) {
+            unlink(self::$checks);
+        }
+        self::$checks = null;
+        parent::tearDown();
     }
 
     /** @return iterable<string, array{string}> */
@@ -128,9 +161,137 @@ final class UpdatePageTest extends LoginTestCase
         self::assertNotSame($first, $this->runState(), 'The next request with the cookie did not continue the update.');
     }
 
-    private function page(int $now): UpdatePage
+    #[Test]
+    public function SEC_02_FailuresCountPerClientAndAdministrator(): void
     {
-        return new UpdatePage(dirname(__DIR__, 2), $this->config, $now, self::THROTTLE_SECONDS);
+        $page = $this->page(time());
+        $before = $this->runState();
+        $variants = [
+            strtoupper(AdminFixture::EMAIL),
+            ucfirst(AdminFixture::EMAIL),
+            'vörstand@example.org',
+            'vorständ@exámple.org',
+            'ｖｏｒｓｔａｎｄ@example.org',
+        ];
+        self::assertCount(self::FAILED_ATTEMPTS, $variants);
+
+        foreach ($variants as $login) {
+            self::assertNull(self::cookie($this->logInOn($page, $login, 'ein-falsches-Passwort')), sprintf('A wrong password for "%s" sets the cookie of the update.', $login));
+        }
+
+        $response = $this->logInOn($page, AdminFixture::EMAIL, AdminFixture::PASSWORD);
+        self::assertNull(self::cookie($response), 'The sixth attempt after failures with variants of the address is not refused.');
+        $this->assertNothingRan($before);
+    }
+
+    #[Test]
+    public function SEC_02_SimultaneousFailuresAreCounted(): void
+    {
+        $page = $this->page(time());
+        $scratch = sys_get_temp_dir() . '/vereinshafen-update-burst-' . bin2hex(random_bytes(6));
+        $checks = self::$checks = $scratch . '-checks';
+        $go = $scratch . '-go';
+        [$path, $values] = $this->loginForm($page, AdminFixture::EMAIL, 'ein-falsches-Passwort');
+
+        $children = [];
+        try {
+            for ($i = 0; $i < self::SIMULTANEOUS_LOGINS; ++$i) {
+                $child = pcntl_fork();
+                self::assertNotSame(-1, $child, 'No process could be forked.');
+                if ($child === 0) {
+                    try {
+                        $deadline = microtime(true) + self::FORK_SECONDS;
+                        while (!is_file($go) && microtime(true) < $deadline) {
+                            usleep(1000);
+                            clearstatcache();
+                        }
+                        $page->handle('POST', $path, self::server('POST', $path), $values, []);
+                    } finally {
+                        // No destructor may close the connections this process shares with the test.
+                        posix_kill(posix_getpid(), SIGKILL);
+                    }
+                }
+                $children[] = $child;
+            }
+            touch($go);
+            self::waitForChildren($children);
+            $children = [];
+        } finally {
+            foreach ($children as $child) {
+                posix_kill($child, SIGKILL);
+                pcntl_waitpid($child, $status);
+            }
+            if (is_file($go)) {
+                unlink($go);
+            }
+        }
+
+        $checked = is_file($checks) ? count(file($checks) ?: []) : 0;
+        self::assertLessThanOrEqual(self::FAILED_ATTEMPTS, $checked, sprintf('%d simultaneous logins checked the password %d times.', self::SIMULTANEOUS_LOGINS, $checked));
+        self::assertNull(self::cookie($this->logInOn($page, AdminFixture::EMAIL, AdminFixture::PASSWORD)), 'After the simultaneous failures the right password is not refused.');
+    }
+
+    #[Test]
+    public function SEC_02_ClientAddressFollowsTrustedProxies(): void
+    {
+        $trusted = $this->page(time(), ['TRUSTED_PROXIES' => self::PROXY]);
+        for ($i = 0; $i < self::FAILED_ATTEMPTS; ++$i) {
+            $this->logInOn($trusted, AdminFixture::EMAIL, 'ein-falsches-Passwort', self::forwardedFor('198.51.100.1'));
+        }
+        $other = $this->logInOn($trusted, AdminFixture::EMAIL, AdminFixture::PASSWORD, self::forwardedFor('198.51.100.2'));
+        self::assertNotNull(self::cookie($other), 'Failures of one client behind the trusted proxy block another client.');
+
+        // Without trusted proxies the forwarded address is the client's own word: the client is the proxy itself.
+        $untrusted = $this->page(time());
+        for ($i = 0; $i < self::FAILED_ATTEMPTS; ++$i) {
+            $this->logInOn($untrusted, AdminFixture::EMAIL, 'ein-falsches-Passwort', self::forwardedFor('198.51.100.' . (10 + $i)));
+        }
+        $forged = $this->logInOn($untrusted, AdminFixture::EMAIL, AdminFixture::PASSWORD, self::forwardedFor('198.51.100.99'));
+        self::assertNull(self::cookie($forged), 'Without trusted proxies a forwarded address escapes the limit.');
+    }
+
+    #[Test]
+    public function SEC_02_CookieIsSecureWithHttpsAddress(): void
+    {
+        $page = $this->page(time(), ['APP_URL' => 'https://verein.example']);
+
+        $response = $this->logInOn($page, AdminFixture::EMAIL, AdminFixture::PASSWORD);
+
+        self::assertNotNull(self::cookie($response), 'The administrator\'s login sets no cookie.');
+        self::assertMatchesRegularExpression('/;\s*secure(;|$)/i', (string) self::header($response, 'Set-Cookie'), 'The cookie of the update lacks Secure.');
+    }
+
+    /**
+     * Waits for the forked processes to end, with a deadline.
+     *
+     * @param list<int> $children
+     */
+    private static function waitForChildren(array $children): void
+    {
+        $deadline = microtime(true) + self::FORK_SECONDS;
+        while ($children !== []) {
+            foreach ($children as $index => $child) {
+                if (pcntl_waitpid($child, $status, WNOHANG) !== 0) {
+                    unset($children[$index]);
+                }
+            }
+            if ($children !== [] && microtime(true) > $deadline) {
+                self::fail(sprintf('%d forked logins did not end within %d seconds.', count($children), self::FORK_SECONDS));
+            }
+            usleep(10000);
+        }
+    }
+
+    /** @return array<string, string> */
+    private static function forwardedFor(string $client): array
+    {
+        return ['REMOTE_ADDR' => self::PROXY, 'HTTP_X_FORWARDED_FOR' => $client];
+    }
+
+    /** @param array<string, mixed> $config added to the configuration of the test */
+    private function page(int $now, array $config = []): UpdatePage
+    {
+        return new UpdatePage(dirname(__DIR__, 2), $config + $this->config, $now, self::THROTTLE_SECONDS);
     }
 
     private function get(UpdatePage $page, ?string $cookie = null): PlainResponse
@@ -138,8 +299,24 @@ final class UpdatePageTest extends LoginTestCase
         return $page->handle('GET', '/', self::server('GET', '/'), [], $cookie === null ? [] : [self::COOKIE => $cookie]);
     }
 
-    /** Fills the login form of the notice with the login and the password and sends it. */
-    private function logInOn(UpdatePage $page, string $login, string $password): PlainResponse
+    /**
+     * Fills the login form of the notice with the login and the password and sends it.
+     *
+     * @param array<string, string> $server added to the server variables of the request
+     */
+    private function logInOn(UpdatePage $page, string $login, string $password, array $server = []): PlainResponse
+    {
+        [$path, $values] = $this->loginForm($page, $login, $password);
+
+        return $page->handle('POST', $path, $server + self::server('POST', $path), $values, []);
+    }
+
+    /**
+     * The address and the values of the login form of the notice, filled with the login and the password.
+     *
+     * @return array{string, array<string, mixed>}
+     */
+    private function loginForm(UpdatePage $page, string $login, string $password): array
     {
         $notice = $this->get($page);
         $passwords = (new Crawler($notice->body, 'http://localhost/'))->filter('form input[type="password"]');
@@ -154,7 +331,7 @@ final class UpdatePageTest extends LoginTestCase
         $values[(string) $passwords->attr('name')] = $password;
         $path = (string) (parse_url($form->getUri(), PHP_URL_PATH) ?: '/');
 
-        return $page->handle('POST', $path, self::server('POST', $path), $values, []);
+        return [$path, $values];
     }
 
     /** @return array<string, mixed> */

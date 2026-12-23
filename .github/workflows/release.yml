@@ -18,8 +18,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  audit:
+    name: Security audits
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_SECRET: not-a-secret-only-for-ci
+      APP_URL: http://localhost
+      DATABASE_URL: postgresql://vereinshafen:vereinshafen@127.0.0.1:5432/vereinshafen?serverVersion=19&charset=utf8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql, pdo_mysql, intl, zip, bcmath, gd, sodium, mbstring, dom
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --no-progress
+      - run: composer audit --locked
+      - run: bin/console importmap:audit
+      - run: php bin/third-party --check
+      - run: npm ci && npm audit
+        working-directory: docs
+
   release:
     name: Build and publish the release
+    needs: audit
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

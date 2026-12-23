@@ -21,6 +21,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - OPS-07 Work that takes long (sending mail) runs in a background worker and is not lost by a restart (goal 1) [unit]
 - OPS-08 The installation works with MariaDB in place of PostgreSQL (goal 4) [e2e]
 - OPS-09 After the setup one area "Verein" and one bank account "Bankkonto" in it exist, the account with an opening balance of 0 € on 1 January of the current year; both are changed afterwards like any other (goal 1) [unit]
+- OPS-10 The setup asks for the first member on a second page, after the club and the administrator: first name, last name, an e-mail address that is not the administrator's, and a password under the administrator's rule; the page can be skipped, and nothing is stored before the last page is sent or skipped. Filled in, that member exists after the setup, holds the roles "Mitglied" and "Vorstand" everywhere and logs in at once, without a mail being sent (goal 1) [unit]
 
 ### Login (`AUTH`)
 
@@ -28,7 +29,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - AUTH-02 Repeated wrong passwords are slowed down (goal 1) [unit]
 - AUTH-03 Every page except login, setup and pages a module declares public refuses access without a login (goal 1) [unit]
 - AUTH-04 The administrator changes the own password (goal 1) [unit]
-- AUTH-05 "Forgotten password" on the login page, offered also while the switch "member login" is off, mails the administrator a link valid one hour to the administrator's e-mail address, with which the administrator sets a new password; the page does not reveal whether the address exists (goal 1) [unit]
+- AUTH-05 "Forgotten password" on the login page mails the administrator a link valid one hour to the administrator's e-mail address, with which the administrator sets a new password; the page does not reveal whether the address exists (goal 1) [unit]
 
 ### Areas, roles and rights (`ROLE`)
 
@@ -39,11 +40,13 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - ROLE-05 An action is refused when the account lacks the right for the area concerned (goal 1) [unit]
 - ROLE-06 Roles are granted to and revoked from a member on the member's page, everywhere or for one area; an area is asked only when the role holds a right that knows areas, and the page says so when a member cannot log in for lack of an e-mail address (goal 1) [unit]
 - ROLE-07 A role with the right "grant roles" names the roles its holders may grant, or all roles; a holder grants and revokes only these, and who holds it for one area only for that area (goal 1) [unit]
-- ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, switching modules and the switch "member login"; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password and the server commands (goal 1) [unit]
+- ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, switching modules and their switches; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password and the server commands (goal 1) [unit]
+- ROLE-09 After the setup three roles exist: "Mitglied" with the right to log in only, "Finanzprüfer", which builds on it and holds only the right to see the finances of every area, and "Vorstand" with every right there is at that moment, logging in and granting all roles included; nobody holds them except the first member of OPS-10, who holds "Mitglied" and "Vorstand"; they are changed and deleted afterwards like any other, and a right a module brings later is not added to them (goal 1) [unit]
+- ROLE-10 Whoever may maintain roles deletes a role after a confirmation that names how many members hold it; its grants end with it, it leaves the lists of roles other roles may grant, and a member left without the right to log in is treated as IAM-06 says (goal 1) [unit]
 
 ### Member login (`IAM`)
 
-- IAM-01 The login core module is always present; members can log in only while the switch "member login" is on, and with it off only the administrator logs in (goal 2) [unit]
+- IAM-01 The login core module is always present; whether a member can log in depends only on a role with the right "may log in" (IAM-03); there is no switch "member login", and one stored by an earlier version is ignored (goal 2) [unit]
 - IAM-03 A member logs in with the e-mail address of the member record and a password, only while holding a role with the right "may log in" and not having left; wrong passwords are slowed down as for the administrator (goal 1) [unit]
 - IAM-04 "Send invitation" on the member's page mails a link, valid 7 days, with which the member sets the password; it is offered to whoever may grant at least one role, only for a member who may log in and has an e-mail address (goal 1) [unit]
 - IAM-05 "Forgotten password" on the login page mails a member who may log in a link valid one hour and does not reveal whether the address exists (goal 1) [unit]
@@ -54,6 +57,14 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - IAM-10 A logged-in member changes the own password (goal 1) [unit]
 - IAM-14 Deleting a member deletes the account and the role grants of that member (goal 1) [unit]
 - IAM-15 A dashboard widget outside the default set lists the members who were sent an invitation that is still valid and have set no password yet, each leading to the member, to whoever may send invitations (goal 1) [unit]
+- IAM-12 Every account that logs in with a password, the administrator included, can set up a second factor on a page of its own: an authenticator app, shown as a QR code and as text and confirmed with a first code; setting up, adding and removing a factor asks for the password again, and the account gets a mail when one is added or removed (goal 1) [unit]
+- IAM-16 With a second factor set up the login asks for it after the password, and until it is passed the account reaches no page and no data; a code works once, wrong codes are slowed down like wrong passwords, and a password set through "forgotten password" or an invitation does not replace the factor (goal 1) [unit]
+- IAM-17 Setting up the first factor begins with ten recovery codes, made at that moment and not earlier and shown once before the factor itself is set up; each works once in place of the factor, the page says how many are left, and making new ones ends the old ones (goal 1) [unit]
+- IAM-18 A role says whether a second factor is required for its holders; a member who holds such a role and has none is led to setting one up right after the password and reaches nothing else before, and cannot remove the last factor while the role is held; the roles the setup creates do not require one (goal 1) [unit]
+- IAM-19 Whoever holds the right "reset second factor", which a role can carry, removes all factors and recovery codes of a member on the member's page, and the member gets a mail; for the administrator a command on the server does it; no file and no other way without the command line does, there the recovery codes are the way back (goal 1) [unit]
+- IAM-20 A security key or passkey (WebAuthn) is a second factor too: an account registers several, each with a name, and removes them; a key alone is enough, without the authenticator app; keys are offered only where the installation is reached over HTTPS, and the update page in the browser (HOST-04) asks the administrator for whichever factor is set up, key included (goal 1) [unit]
+- IAM-21 In the browser a member sets up the authenticator app, logs out and logs in with password and code, and a recovery code works once (goal 1) [e2e]
+- IAM-22 In the browser an account registers a security key and logs in with it (goal 1) [e2e]
 
 ### Mail (`MAIL`)
 
@@ -74,6 +85,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MAIL-15 The page of a mail template, of the frame and of a mass mail shows the finished mail in its frame as it stands in the form, with example values for the placeholders (goal 1) [unit]
 - MAIL-16 From the same three pages a test mail of what stands in the form, saved or not, with example values for the placeholders and, for a mass mail, the files already attached to the draft, is sent to an address typed in, filled in with the own address; only who may edit the page may send it, it counts towards the mail limit, is marked as a test in the mail list and is no sending of the mass mail (goal 1) [unit]
 - MAIL-17 In the browser a mail template is formatted with the buttons of the editor, a placeholder is put in with its button, the view is switched to the HTML source and back, and the test mail arrives at the test mail server formatted, in the frame and with a text part (goal 1) [e2e]
+- MAIL-18 A mail that carries a login link (invitation, password reset, confirmation of an address; a module marks its own when it hands the mail over) never shows its text on the mail pages, whoever looks; the outgoing mail server stays with the right to manage mail, and the user guide says that this right equals the administrator (goal 1) [unit]
 
 ### Modules and extensions (`MOD`)
 
@@ -104,6 +116,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-26 A module shows a block of its own on the login page, below the form, without changing the core (goal 3) [unit]
 - MOD-27 A module shows a notice above every page, the login page included, without changing the core (goal 3) [unit]
 - MOD-28 A module under development is used from its own folder beside the application without copying it: its tests and checks run there, and a running local installation shows an edited template or class of the module after a reload (goal 3) [manual]
+- MOD-29 Every page tells the browser to run only scripts of the installation: a script written into a template runs only with the key of the page (`csp_nonce()`), event attributes (`on...=`) never; a module names in its `composer.json` the other servers its pages load scripts, styles, images, fonts, data or frames from, these are allowed on every page while it is switched on, the module page shows them before and after switching on, and a module with an unusable entry is faulty with that reason (goal 2) [unit]
 
 ### Interface (`UI`)
 
@@ -136,6 +149,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MEM-14 The dashboard shows a members card with the number of members who have not left, how many of them have no e-mail address and how many lack a value for a required custom field; the card leads to the member list, the hint on missing values to the list filtered to these members (goal 1) [unit]
 - MEM-15 No two members have the same e-mail address, compared without regard to case; saving a second one is refused, an empty one stays allowed (goal 1) [unit]
 - MEM-16 Every change to a member is logged with time, who made it and which fields, without values; the log is shown on the member's page to whoever may view members and is deleted with the member (goal 1) [unit]
+- MEM-17 When someone other than the member, the administrator included, changes the e-mail address of a member, with or without an account, the change holds at once and the old address gets a notice that names the new one; the role form shows the full-control warning at the right to edit members, and the user guide says that this right lets its holder reach the account of every member it may edit (goal 1) [unit]
 
 ### Self-service (`SELF`)
 
@@ -212,6 +226,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - SEC-02 Every vulnerability the review finds is closed and has a test that fails without the fix; a finding that needs a decision of the user is an open decision and not closed silently, and its details are not published before it is fixed (goal 1) [unit]
 - SEC-03 The build and the release fail when a library installed with Composer, npm or the import map has a known vulnerability; the same check runs every week without a change, and GitHub proposes updates for Composer, npm and the workflows; libraries copied into the repository are listed with their versions for a check by hand before each release (goal 1) [none]
 - SEC-04 The repository says how a vulnerability is reported confidentially and which versions get fixes, and the operation guide has a page on running an installation safely (updates, HTTPS, backups, the administrator password) (goal 1) [manual]
+- SEC-05 An automatic scanner attacks a throwaway installation, logged in as the administrator, through every page: one command runs it locally, it runs every week, and a release is not made while it reports a finding of medium risk or higher that is not in the committed list of accepted findings, each with its reason; destructive addresses and the login form are left out of the attack (goal 1) [none]
 
 ### Shared hosting without a command line (`HOST`)
 
@@ -274,7 +289,6 @@ until a milestone takes it in.
 - IMP-10 Retrieval through the PayPal interface
 - IMP-11 Further file formats (MT940, bank CSV)
 - IAM-11 Roles are passed to connected software as groups
-- IAM-12 A second factor at login (authenticator app)
 - IAM-13 A default role every member holds, and invitations to all members at once
 - IAM-02 Login providers as modules in repositories of their own, installed by the operator: OIDC, read-only LDAP, SAML, SCIM
 - INV-01 Inventory with QR labels, single and bulk items, as a module in a repository of its own
@@ -406,7 +420,7 @@ until a milestone takes it in.
 | EUR-06 | 10 | x |
 | EUR-07 | 10 | x |
 | EUR-08 | 10 | x |
-| IAM-01 | 16 | x |
+| IAM-01 | 36 |  |
 | IAM-03 | 16 | x |
 | IAM-04 | 16 | x |
 | IAM-05 | 16 | x |
@@ -419,18 +433,21 @@ until a milestone takes it in.
 | MEM-15 | 16 | x |
 | ROLE-06 | 16 | x |
 | ROLE-07 | 17 | x |
-| ROLE-08 | 17 | x |
+| ROLE-08 | 36 |  |
+| ROLE-09 | 35 |  |
+| ROLE-10 | 35 |  |
 | SELF-01 | 18 | x |
 | SELF-02 | 18 | x |
 | SELF-03 | 18 | x |
 | SELF-04 | 18 | x |
 | MEM-16 | 18 | x |
+| MEM-17 | 33 |  |
 | HOST-01 | 19 | x |
 | HOST-02 | 19 | x |
 | HOST-03 | 19 | x |
 | HOST-10 | 19 | x |
 | HOST-04 | 20 | x |
-| AUTH-05 | 20 | x |
+| AUTH-05 | 36 |  |
 | HOST-05 | 20 | x |
 | HOST-06 | 20 | x |
 | HOST-07 | 20 | x |
@@ -453,6 +470,7 @@ until a milestone takes it in.
 | REL-10 | 23 | x |
 | REL-11 | 26 | x |
 | OPS-09 | 27 | x |
+| OPS-10 | 36 |  |
 | UI-07 | 28 | x |
 | UI-08 | 28 | x |
 | UI-09 | 29 | x |
@@ -465,10 +483,12 @@ until a milestone takes it in.
 | MOD-26 | 32 | x |
 | MOD-27 | 32 | x |
 | MOD-28 | 32 | x |
+| MOD-29 | 33 |  |
 | SEC-01 | 33 |  |
 | SEC-02 | 33 |  |
 | SEC-03 | 33 |  |
 | SEC-04 | 33 |  |
+| SEC-05 | 39 |  |
 | MAIL-09 | 30 | x |
 | MAIL-10 | 30 | x |
 | REL-12 | 33 |  |
@@ -479,7 +499,16 @@ until a milestone takes it in.
 | MAIL-15 | 34 | x |
 | MAIL-16 | 34 | x |
 | MAIL-17 | 34 | x |
+| MAIL-18 | 33 |  |
 | IAM-15 | 30 | x |
+| IAM-12 | 37 |  |
+| IAM-16 | 37 |  |
+| IAM-17 | 37 |  |
+| IAM-18 | 37 |  |
+| IAM-19 | 37 |  |
+| IAM-20 | 38 |  |
+| IAM-21 | 37 |  |
+| IAM-22 | 38 |  |
 | UI-06 | 22 | x |
 | UI-02 | 11 | x |
 | UI-04 | 11 | x |

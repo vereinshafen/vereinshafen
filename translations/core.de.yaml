@@ -122,6 +122,7 @@ area:
     restored: Der Bereich ist wiederhergestellt.
 role:
     title: Rollen
+    strong_warning: Dieses Recht gibt die volle Kontrolle über den Verein; vergib es nur Menschen, denen du die Administration anvertraust.
     name: Name
     rights: Rechte
     grants_all: Alle Rollen
@@ -189,6 +190,13 @@ module:
         module: Modul
         extension: Erweiterung
     version: Version %version%
+    sources:
+        script: Skripte
+        style: Stile
+        image: Bilder
+        font: Schriften
+        connect: Daten
+        frame: Rahmen
     needs: 'Braucht: %names%'
     needed_by: 'Wird gebraucht von: %names%'
     switch_first: 'Schalte zuerst ein: %names%'
@@ -227,6 +235,7 @@ module:
         backups: Sicherungen bleiben unverändert; mit ihnen lässt sich das Modul samt Daten zurückholen.
     upload:
         title: Modul hochladen
+        warning: Schon das Hochladen führt den Code des Moduls auf dem Server aus. Lade nur Module aus Quellen hoch, denen du vertraust.
         label: ZIP-Archiv des Moduls
         submit: Hochladen
         limit: 'Höchstens %size% MB.'
@@ -249,6 +258,7 @@ module:
             misfit: 'Das Modul passt zu Vereinshafen %range%, dies ist Version %version%.'
             misfit_unstated: Das Modul nennt nicht, zu welchen Versionen von Vereinshafen es passt (extra.vereinshafen.requires-core in seiner composer.json).
             misfit_invalid: Die Versionen von Vereinshafen, die das Modul nennt, sind keine gültige Versionsangabe.
+            sources: 'Das Modul nennt fremde Server, die nicht zulässig sind: %reason%'
             too_large: Das Archiv ist entpackt größer als 200 MB.
             too_many_files: Das Archiv enthält mehr als 20.000 Dateien.
     missing_hint: Der Ordner des Moduls fehlt. Lege ihn wieder in das Modulverzeichnis.
@@ -298,6 +308,7 @@ mail:
     attempts: Versuche
     sent_at: Gesendet
     body: Text
+    confidential: Diese Mail enthält einen Anmeldelink; ihr Text wird nicht angezeigt.
     attachments: Anhänge
     settings:
         title: Mail-Einstellungen

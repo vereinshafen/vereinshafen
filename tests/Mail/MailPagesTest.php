@@ -3,6 +3,7 @@
 namespace Vereinshafen\Core\Tests\Mail;
 
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
@@ -15,6 +16,8 @@ use Vereinshafen\Core\Mail\MailSettings;
 use Vereinshafen\Core\Mail\MailSettingsStore;
 use Vereinshafen\Core\Mail\MailState;
 use Vereinshafen\Core\Mail\MailTransportFactoryInterface;
+use Vereinshafen\Core\Schema\MigrationRunner;
+use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 use Vereinshafen\Core\Tests\Support\RecordingTransportFactory;
@@ -131,6 +134,59 @@ final class MailPagesTest extends ModuleTestCase
         } finally {
             date_default_timezone_set($timeZone);
         }
+    }
+
+    /** @return iterable<string, array{string, string, bool}> template, recipient, whether a member holding "E-Mail verwalten" looks */
+    public static function loginMails(): iterable
+    {
+        yield 'reset for the administrator' => ['login.reset', AdminFixture::EMAIL, true];
+        yield 'reset for a member' => ['login.reset', 'anna@example.org', false];
+        yield 'invitation' => ['login.invitation', 'anna@example.org', false];
+        yield 'address confirmation' => ['members.email_confirm', 'anna@example.org', false];
+    }
+
+    #[Test]
+    #[DataProvider('loginMails')]
+    public function MAIL_18_LoginMailsHideTheirText(string $template, string $recipient, bool $byMailManager): void
+    {
+        // The templates come with the members and login modules.
+        self::install(['members', 'login']);
+        $client = self::createClient();
+        $client->disableReboot();
+        foreach (['members', 'login'] as $module) {
+            self::service(MigrationRunner::class)->migrate($module);
+        }
+        AdminFixture::logIn($client);
+
+        $secret = 'Geheimer-Schluessel-4711';
+        $login = self::service(MailService::class)->sendTemplate($template, new MailAddress($recipient), [
+            'name' => 'Quirin Zettelmann',
+            'link' => 'https://verein.example.org/login/x/' . $secret,
+            'valid_until' => '24.12.2026 18:00',
+        ]);
+        $ordinary = self::service(MailService::class)->send(new MailAddress('bert@example.org'), 'Moin', 'Die Regatta beginnt um zehn.');
+
+        $show = static function (int $id) use ($client, $byMailManager): string {
+            if (!$byMailManager) {
+                $client->request('GET', '/system/mail/' . $id);
+            } else {
+                $container = $client->getContainer();
+                $manager = new TestPrincipal('member:7');
+                AccessFixture::grant($container, AccessFixture::role($container, 'Postwart ' . $id, ['core.mail.manage']), $manager->key(), null);
+                $manager->during($client, static fn() => $client->request('GET', '/system/mail/' . $id));
+            }
+            self::assertResponseStatusCodeSame(200);
+
+            return (string) $client->getResponse()->getContent();
+        };
+
+        $page = $show($login);
+        self::assertStringContainsString($recipient, $page, 'The page does not show the mail.');
+        self::assertStringNotContainsString($secret, $page, 'The page shows the link of the mail.');
+        self::assertStringNotContainsString('Zettelmann', $page, 'The page shows the text of the mail.');
+        self::assertStringContainsString('Anmeldelink', $page, 'The page does not say why the text is missing.');
+
+        self::assertStringContainsString('Die Regatta beginnt um zehn.', $show($ordinary), 'The page of an ordinary mail does not show its text.');
     }
 
     private static function failedMails(KernelBrowser $client): Crawler

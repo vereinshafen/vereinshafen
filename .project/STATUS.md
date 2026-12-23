@@ -47,7 +47,7 @@ STATUS: IN_PROGRESS
 - Left from phase 11: the folders `../vereinshafen-worktrees/11-01` and `11-03` hold root-owned files and need elevated rights to delete; the user decides.
 - Since phase 31 the full fast test run (`bin/phpunit`, 1003 tests) takes about 12 minutes: start it in the background or with a time limit of at least 25 minutes, never with the default limit of 10 minutes of a command.
 - Tooling, 2026-12-23: every git worktree uses its own test database (`vereinshafen_test_wt_<name>`), so plans built in parallel no longer disturb each other's tests. The branch `tooling/parallel-tests` (commit ef1568a, not merged, not pushed) holds a parallel full run with ParaTest (1:55 instead of 11:49, three runs green; 14 tests stay sequential; about 3 GB of cache per checkout); the user chose not to take it for now. It also holds a fix for a PHP time limit of 60 seconds that product code leaves armed in the test process. Left over: the worktree folder `../vereinshafen-worktrees/tooling-check` with root-owned files.
-- `composer audit` reports four advisories for `twig/twig` below 3.32.1 (one rated high); not updated yet.
+- Since phase 33 `composer install` is needed (twig/twig 3.32.1, openspout/openspout 5.16.2) and `npm ci` in `docs/` (vite override); a fresh worktree needs `.env` made from `.env.example` and `bin/console importmap:install` before page tests render.
 
 - Agreed with the user on 2026-12-22, the order before the release of milestone 1: (1) phases 27 to 33 are built here as planned; (2) together with the user, in conversation and never while a phase runs, everything moves into the local folder `vereinshafen-dev` (no repository; the core, the homepage and every module side by side, each with its own repository and planning), and the example module gets planning documents for what it is; (3) the demo module (public repository `vereinshafen/module-demo`, like the example module; its description says it is for a demo installation only) is created there with its own planning and built, developed from its folder as MOD-28 describes, and what it finds missing in the module interface comes back here as changes; (4) the release. Phase 33 (security review) is the last phase built here; after it the user switches on GitHub's private vulnerability reporting for the repository, if the phase could not.
 ## Open manual checks
@@ -62,6 +62,8 @@ STATUS: IN_PROGRESS
 - HOST-11 (11): On the user's Hetzner Webhosting the installation, a mail and an update work
 - REL-11 (26): The README speaks to clubs, shows how to get started and leads developers to the developer guide
 - MOD-28 (32): A module under development is used from its own folder beside the application: its tests run there and a local installation shows an edited template or class after a reload
+- SEC-01 (33): Before the first release the whole application is reviewed as an attacker would, every finding written down with its consequence
+- SEC-04 (33): The repository says how to report a vulnerability and which versions get fixes; the operation guide has a page on running an installation safely
 
 ## Open decisions
 
@@ -75,5 +77,5 @@ STATUS: IN_PROGRESS
 
 ## If BLOCKED
 
-- Reason: -
-- Decision needed: -
+- Reason: none
+- Decision needed: none. Still for the user, not blocking: switch on GitHub's private vulnerability reporting (and optionally Dependabot alerts) in the repository settings.
