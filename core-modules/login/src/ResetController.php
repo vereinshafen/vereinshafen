@@ -30,6 +30,7 @@ final class ResetController extends AbstractController
         private readonly MailService $mail,
         private readonly AdministratorContact $administrator,
         private readonly RateLimiterFactoryInterface $loginResetLimiter,
+        private readonly RateLimiterFactoryInterface $loginResetClientLimiter,
         private readonly UrlGeneratorInterface $urls,
         private readonly ClockInterface $clock,
         private readonly TranslatorInterface $translator,
@@ -49,7 +50,7 @@ final class ResetController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var array{email: string} $data */
             $data = $form->getData();
-            $this->send(trim($data['email']));
+            $this->send(trim($data['email']), (string) $request->getClientIp());
             $sent = true;
         }
 
@@ -84,16 +85,24 @@ final class ResetController extends AbstractController
         return $this->render('@Login/invitation/set.html.twig', ['form' => $form], new Response(null, $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
-    private function send(string $address): void
+    private function send(string $address, string $client): void
     {
-        if (!$this->loginResetLimiter->create(mb_strtolower($address))->consume()->isAccepted()) {
+        if (!$this->loginResetClientLimiter->create($client)->consume()->isAccepted()) {
             return;
         }
-        if ($this->sendToAdministrator($address)) {
+        if ($this->isAdministrator($address)) {
+            if ($this->loginResetLimiter->create('administrator')->consume()->isAccepted()) {
+                $this->sendToAdministrator();
+            }
+
             return;
         }
         $member = $this->directory->byEmail($address);
         if ($member === null || !$this->access->mayLogIn($member)) {
+            return;
+        }
+        // Counted per account: other forms of the same address reach the same member.
+        if (!$this->loginResetLimiter->create('member:' . $member->id)->consume()->isAccepted()) {
             return;
         }
         $token = $this->tokens->issue($member->id, TokenPurpose::Reset);
@@ -107,17 +116,19 @@ final class ResetController extends AbstractController
         ]);
     }
 
-    /** True when the address is the administrator's (any case); then the mail goes to them. */
-    private function sendToAdministrator(string $address): bool
+    /** True when the address is the administrator's (any case). */
+    private function isAdministrator(string $address): bool
     {
         try {
-            $admin = $this->administrator->address();
+            return mb_strtolower($this->administrator->address()->address) === mb_strtolower($address);
         } catch (NoAdministratorException) {
             return false;
         }
-        if (mb_strtolower($admin->address) !== mb_strtolower($address)) {
-            return false;
-        }
+    }
+
+    private function sendToAdministrator(): void
+    {
+        $admin = $this->administrator->address();
         $token = $this->tokens->issue(1, TokenPurpose::AdminReset);
         $link = rtrim($this->appUrl, '/') . $this->urls->generate('login_reset', ['token' => $token]);
         $until = $this->clock->now()->modify(TokenPurpose::AdminReset->lifetime())->setTimezone(new DateTimeZone('Europe/Berlin'));
@@ -126,7 +137,5 @@ final class ResetController extends AbstractController
             'link' => $link,
             'valid_until' => $until->format('d.m.Y H:i'),
         ]);
-
-        return true;
     }
 }

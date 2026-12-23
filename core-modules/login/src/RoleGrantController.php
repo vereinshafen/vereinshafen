@@ -2,12 +2,15 @@
 
 namespace Vereinshafen\Login;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Role\RoleGrant;
 use Vereinshafen\Core\Role\RoleGranting;
 use Vereinshafen\Core\Role\RoleGrantRefusedException;
 use Vereinshafen\Core\Security\PrincipalInterface;
@@ -20,6 +23,7 @@ final class RoleGrantController extends AbstractController
         private readonly RoleGranting $granting,
         private readonly MemberDirectory $directory,
         private readonly TranslatorInterface $translator,
+        private readonly EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -42,6 +46,9 @@ final class RoleGrantController extends AbstractController
     public function revoke(int $id, int $grant, Request $request): RedirectResponse
     {
         $actor = $this->check($id, $request);
+        if ($this->entityManager->find(RoleGrant::class, $grant)?->getPrincipalKey() !== 'member:' . $id) {
+            throw new NotFoundHttpException();
+        }
         try {
             $this->granting->revoke($actor, $grant);
         } catch (RoleGrantRefusedException $e) {
