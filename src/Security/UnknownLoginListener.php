@@ -16,7 +16,7 @@ final class UnknownLoginListener
             return;
         }
         $password = $event->getRequest()->request->get('_password');
-        if (is_string($password) && $password !== '') {
+        if (is_string($password)) {
             DummyPassword::verify($password);
         }
     }
