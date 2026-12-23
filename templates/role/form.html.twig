@@ -10,7 +10,7 @@
             {% if form.rights|length %}
                 {% for box in form.rights %}
                     {{ form_row(box) }}
-                    {% if box.vars.value in ['core.modules.manage', 'core.roles.manage', 'core.backup', 'core.mail.manage'] %}
+                    {% if box.vars.value in ['core.modules.manage', 'core.roles.manage', 'core.backup', 'core.mail.manage', 'members.write'] %}
                         <div class="form-text ms-4 mb-2 text-warning-emphasis">{{ 'role.strong_warning'|trans({}, 'core') }}</div>
                     {% endif %}
                     {% if box.vars.value == 'core.roles.grant' %}
