@@ -96,7 +96,6 @@ second_factor:
     copied: Kopiert
     saved: Ich habe die Codes gesichert
     saved_missing: Bestätige, dass du die Codes gesichert hast.
-    app_title: Authenticator-App verbinden
     app_intro: Scanne den QR-Code mit deiner App oder gib den Schlüssel von Hand ein. Gib danach den Code ein, den die App anzeigt.
     secret: Schlüssel
     code: Code

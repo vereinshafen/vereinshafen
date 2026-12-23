@@ -75,7 +75,7 @@ final class LoginRolesTest extends LoginTestCase
                 $page->filter('#sidebar-menu .nav-link-title')->each(static fn(Crawler $entry): string => trim($entry->text())),
                 $page->filter('.dropdown-menu .dropdown-item')->each(static fn(Crawler $entry): string => trim($entry->text())),
             )));
-            self::assertEqualsCanonicalizing(['Übersicht', 'Passwort ändern', 'Abmelden'], $entries, 'The start page offers more than the own entries.');
+            self::assertEqualsCanonicalizing(['Übersicht', 'Passwort ändern', 'Zweiter Faktor', 'Abmelden'], $entries, 'The start page offers more than the own entries.');
         } elseif ($outcome === 'reads finances') {
             $page = $this->client->request('GET', '/finance');
             self::assertResponseStatusCodeSame(200);

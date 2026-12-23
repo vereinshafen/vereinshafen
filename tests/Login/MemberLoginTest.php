@@ -255,7 +255,7 @@ final class MemberLoginTest extends LoginTestCase
         $page = $this->client->request('GET', '/');
         self::assertResponseStatusCodeSame(200);
         self::assertStringContainsString('Moin Svea Ankerberg', $page->filter('main')->text());
-        self::assertEqualsCanonicalizing(['Übersicht', 'Passwort ändern', 'Abmelden'], self::menuEntries($page));
+        self::assertEqualsCanonicalizing(['Übersicht', 'Passwort ändern', 'Zweiter Faktor', 'Abmelden'], self::menuEntries($page));
 
         foreach (['/members', '/finance', '/system/settings', '/system/roles', '/system/areas', '/system/mail', '/system/modules'] as $path) {
             $this->client->request('GET', $path);
