@@ -169,7 +169,7 @@ path starting with `/` into a container (and not in front of `wcc`).
   `sh e2e/run.sh [--grep <regexp>]`, e.g. `--grep "OPS_01|OPS_08"`. It adds
   missing `E2E_ADMIN_USER` / `E2E_ADMIN_PASSWORD` to `.env.test.local`, then
   (under its own Compose project name `vereinshafen-e2e`, so a local
-  installation and its volumes are never touched) for PostgreSQL and for MariaDB (`compose.mariadb.yaml`) starts a fresh
+  installation and its volumes are never touched) for PostgreSQL, for MariaDB (`compose.mariadb.yaml`) and for the web space without a command line (`compose.hosting.yaml`) starts a fresh
   installation (`down -v`, `up -d --build --wait`), runs that project's specs
   in the `playwright` container, and removes everything again. It logs
   `START`/`END` with the duration of every test and exits non-zero if any run

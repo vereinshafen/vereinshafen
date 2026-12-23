@@ -29,6 +29,16 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 The example module, the homepage and the organisation profile are not changed by a phase
+
+- Type: change
+- Phase: change
+- What: The example module is the wcc project `module-example` next to this repository, with its own planning and repository; no phase of this project changes or pushes it, the homepage repository or the organisation profile. What the example module has to follow is noted in `WORKSPACE.md` of the workspace and built in that project; the one push of the homepage that is still open is a step of Release.
+- Why: The user: the example module is a wcc project of its own now, and a phase never writes outside its repository.
+- Cost of change: low
+- Replaces: 2026-12-21 The example module has a checkout next to this repository
+- Replaces: 2026-12-21 Example module and organisation profile are changed on their main without a release
+
 ## 2026-12-24 Refused-input messages as translation keys become the practice for modules
 
 - Type: change
@@ -53,12 +63,12 @@ in ARCHITECTURE.md or the plan.
 - Why: Phases reported green while the CI was red, and a full run or an edit of STATUS.md beside a running phase disturbed it. Moved here from "Current state" in STATUS.md, which holds only where the project stands.
 - Cost of change: low
 
-## 2026-12-23 The tools containers work as the owner of the project folder; one-time cleanup as root approved
+## 2026-12-23 The tools containers work as the owner of the project folder
 
-- Type: approval
+- Type: change
 - Phase: change
-- What: After phase 37 and before phase 38: (1) the tools containers of `compose.tools.yaml` no longer write as root but as whoever owns the mounted project folder, found at the start of the container, with no user id or name in the repository or in `.env`; (2) once, through a container as root, the root-owned files in the main checkout are handed to the owner of the folder; (3) once, the same way, the leftover folders under `../vereinshafen-worktrees/` and the leftovers of the parallel test experiment in `var/` are deleted. The approval covers only these two one-time actions.
-- Why: Files the containers wrote belonged to root, so no phase could remove its worktree folders (34 folders, 7.9 GB). User: the worktrees should be cleared without them, and it must not be nailed to exactly their user, because other developers may join; "Ja, mach das nach Phase 37". Rejected: passing the user id from the environment (has to be set on every machine).
+- What: The tools containers of `compose.tools.yaml` do not write as root but as whoever owns the mounted project folder, found at the start of the container, with no user id or name in the repository or in `.env`.
+- Why: Files the containers wrote belonged to root, so no phase could remove its worktree folders; the user: it must not be nailed to exactly their user, because other developers may join. Rejected: passing the user id from the environment (has to be set on every machine).
 - Cost of change: low
 
 ## 2026-12-23 The set-up of the second factor is a centred card
@@ -373,14 +383,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Roles have no inheritance, and adding it is a new concept beyond ROLE-09.
 - Cost of change: medium
 
-## 2026-12-23 Member login switch stays until phase 36
-
-- Type: assumption
-- Phase: phase 35
-- What: The "member login" switch stays on the settings page in phase 35, and the login of a "Mitglied" is tested with it on.
-- Why: Phase 36 removes the switch.
-- Cost of change: low
-
 ## 2026-12-23 Deleting a role from its edit page
 
 - Type: assumption
@@ -525,22 +527,6 @@ in ARCHITECTURE.md or the plan.
 - Why: A full run loads the classes of about 70 compiled containers, one per module set, which PHP cannot unload, and peaked at 488 to 518 MB without any leak.
 - Cost of change: low
 
-## 2026-12-23 MOD-29 is built in two plans
-
-- Type: decision
-- Phase: phase 33
-- What: The script policy (nonce, `csp_nonce()`, base template) and the module entry naming other servers (module page, faulty reason) are separate plans.
-- Why: Together they exceed the size of one plan.
-- Cost of change: low
-
-## 2026-12-23 The answers of Q23 to Q26 are documented in one closing plan
-
-- Type: decision
-- Phase: phase 33
-- What: The review page and the user guide are updated by one plan after the four fixes; module and operation guide changes go with their plans.
-- Why: Every fix touches those two files, which would otherwise force them into separate waves.
-- Cost of change: low
-
 ## 2026-12-23 The fresh-installation risk is recorded as accepted
 
 - Type: decision
@@ -669,14 +655,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The project config `bump-after-update` does this on every update; the lock moved only twig/twig and openspout/openspout.
 - Cost of change: low
 
-## 2026-12-23 Plans waiting for a decision come after the documentation
-
-- Type: decision
-- Phase: phase 33
-- What: In phase 33 the plans waiting for Q23 to Q25 come after the documentation plan, and each moves its own finding to the fixed findings on the review page.
-- Why: The documentation can close the phase while they wait, and no plan of the same wave edits the same guide page.
-- Cost of change: low
-
 ## 2026-12-23 One dummy password helper serves both logins
 
 - Type: decision
@@ -691,14 +669,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 33
 - What: The PDF without JavaScript and the module page note on uploads get no test row.
 - Why: One is configuration without logic, the other documentation within the accepted trust model.
-- Cost of change: low
-
-## 2026-12-23 Tests of waiting findings are written with their plan
-
-- Type: decision
-- Phase: phase 33
-- What: Tests of findings waiting for a decision have general names and are written only with their plan.
-- Why: Nothing committed may name an open finding before it is fixed.
 - Cost of change: low
 
 ## 2026-12-23 The list of libraries outside composer.lock is a PHP file
@@ -817,9 +787,10 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 33
-- What: "Passwort vergessen" counts requests per account and per client address.
+- What: "Passwort vergessen" counts requests per account (one mail in 15 minutes) and per client address (10 in 15 minutes); a request over the limit sends no mail and shows the same message.
 - Why: A member must not be flooded with reset mails.
 - Cost of change: low
+- Replaces: 2026-12-21 Reset mails are limited per address
 
 ## 2026-12-23 A changed e-mail address ends open login links
 
@@ -1145,7 +1116,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: The test bootstrap gives every git worktree its own test database; the parallel full run with ParaTest is not taken, and its branch `tooling/parallel-tests` was deleted unmerged on 2026-12-23 at the user's wish.
+- What: The test bootstrap gives every git worktree its own test database; the parallel full run with ParaTest is not taken.
 - Why: The user wanted plans built in parallel to stop disturbing each other and, after seeing the numbers of both parts, took only this one.
 - Cost of change: low
 
@@ -1276,27 +1247,6 @@ in ARCHITECTURE.md or the plan.
 - What: A template file ending in `.html` is formatted text, any other file is plain text as before; `MailService::send` with a text body stays, `sendHtml` is added.
 - Why: The module interface is extended, not broken; a module written before the change still sends its mails.
 - Cost of change: low
-
-## 2026-12-22 The editor is tried in the phase, not before
-
-- Type: decision
-- Phase: phase 34
-- What: Jodit 4.22 was chosen by research only; that it loads without a bundler and without a request to another server, shows the source and leaves placeholders whole is an experiment of phase 34, with SunEditor 3.4 as the fallback.
-- Why: A phase was running in this checkout and shares its containers, so no experiment could run beside it.
-- Cost of change: low
-
-The cost is high when a later change needs a migration or breaks something
-others already use: data schema, file and save formats, public URLs and
-interfaces, authentication. Claude never takes such decisions alone. They are
-taken with the approval of the spec or by an answer from the user.
-
-An entry that revokes or changes an earlier one states in full what holds
-now, names the earlier entry under `Replaces:`, and the earlier entry is
-deleted, so this file holds only what is valid.
-
-Keep entries short and their titles telling: phases find the entries
-they need by their titles and do not read this file in full. Details belong
-in ARCHITECTURE.md or the plan.
 
 ## 2026-12-22 Latest bookings show the booking's own amount
 
@@ -1554,14 +1504,6 @@ in ARCHITECTURE.md or the plan.
 - Why: It already shows what IMP-13 asks there.
 - Cost of change: low
 
-## 2026-12-22 Example module card becomes a default widget
-
-- Type: assumption
-- Phase: phase 29
-- What: In the example module the card "Beispielnotizen" becomes a default widget, pushed to that repository's main only after the core is merged into wcc/milestone-1.
-- Why: As in phase 28, the module follows the core interface.
-- Cost of change: low
-
 ## 2026-12-22 The calendar closes when the field loses focus
 
 - Type: decision
@@ -1650,14 +1592,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Otherwise the run does not pick it up.
 - Cost of change: low
 
-## 2026-12-22 The example module is pushed after the core merge
-
-- Type: decision
-- Phase: phase 28
-- What: The example module's change is committed in its repository and pushed to its `main` only after the core is merged into the milestone branch.
-- Why: Its CI checks out that branch and would fail on the new menu parameter before.
-- Cost of change: low
-
 ## 2026-12-22 Clicking a module's menu entry opens its main page
 
 - Type: assumption
@@ -1681,6 +1615,7 @@ in ARCHITECTURE.md or the plan.
 - What: Konten, Import, Auswertung, Jahresabschluss, Kategorien and Sphären, each shown by its own right; Sphären moves there from the categories header.
 - Why: These are all finance pages that were header links. Nobody confirmed it.
 - Cost of change: low
+- Replaces: 2026-12-20 The statement is opened from the bookings page
 
 ## 2026-12-22 The Mitglieder submenu lists Status, Ränge and Felder
 
@@ -1689,6 +1624,7 @@ in ARCHITECTURE.md or the plan.
 - What: They show to accounts that may change members.
 - Why: They were header links of the member list. Nobody confirmed it.
 - Cost of change: low
+- Replaces: 2026-12-20 Statuses, ranks and custom fields have their own pages
 
 ## 2026-12-22 The Serienmail submenu lists Einstellungen
 
@@ -1794,14 +1730,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The example should follow the rule it demonstrates. Nobody confirmed it.
 - Cost of change: low
 
-## 2026-12-22 The example module change is pushed at the phase close
-
-- Type: assumption
-- Phase: phase 28
-- What: The change is pushed to the example module's own repository when the phase closes.
-- Why: Its README and the developer guide point to that repository. Nobody confirmed it.
-- Cost of change: low
-
 ## 2026-12-22 The demo club is reset by a script on the user's server
 
 - Type: change
@@ -1864,14 +1792,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: change
 - What: Split bookings, transfers, bookings of a closed year and bookings in areas the account may not change are left out of a mass change and counted in its message; nothing is changed halfway.
 - Why: They have no single category and area or are refused for a single change too; skipping with a count is simpler and safer than stopping the whole step or overwriting a split.
-- Cost of change: low
-
-## 2026-12-22 Removing the user name adjusts all tests in one plan
-
-- Type: decision
-- Phase: phase 27
-- What: The plan that removes the administrator's user name also switches the 27 tests that log in or look up by user name to the e-mail address.
-- Why: Splitting it would leave the build broken between plans.
 - Cost of change: low
 
 ## 2026-12-22 The update that drops the user name has its own test
@@ -1966,7 +1886,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 27
-- What: "Verein" and "Bankkonto" are stored as ordinary German names and can be renamed, archived or deleted like any other; the account opens with 0 on 1 January of the setup year.
+- What: "Verein" and "Bankkonto" are stored as ordinary German names and can be renamed like any other (the area also archived); the account opens with 0 on 1 January of the setup year.
 - Why: Same as the starter categories.
 - Cost of change: low
 
@@ -2067,6 +1987,7 @@ in ARCHITECTURE.md or the plan.
 - What: The further pages of a module are a submenu under its menu entry as in the mockup, and page headers hold only actions (UI-07, phase 28).
 - Why: The user found the buttons in the page header ugly and the way back from a subpage hard to see, and chose the submenu over tabs.
 - Cost of change: medium
+- Replaces: 2026-12-20 Finances are one menu entry
 
 ## 2026-12-22 Date fields offer a calendar
 
@@ -2091,6 +2012,8 @@ in ARCHITECTURE.md or the plan.
 - What: Cards and boxes come from services implementing `DashboardWidgetInterface` as ARCHITECTURE.md describes it, and the slots `core.dashboard` and `core.dashboard.boxes` are removed in phase 29.
 - Why: A widget needs a stable key, a name for the selection and a mark for the default set, which a slot contribution does not have, and no version is released yet that a module could rely on.
 - Cost of change: medium
+- Replaces: 2026-12-20 The dashboard has a second slot for the larger boxes
+- Replaces: 2026-12-20 The order on the dashboard comes from the priority of the service tag
 
 ## 2026-12-22 The README addresses clubs, not developers
 
@@ -2160,7 +2083,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 11
-- What: The homepage links to guides and download are committed in the Pages repository but pushed only after `gh release view v0.1.0` lists the archive, in Release.
+- What: The homepage links to guides and download are committed in the Pages repository (`../vereinshafen.github.io`) and not pushed; pushing them is a step of Release, taken only after `gh release view v0.1.0` lists the archive. No phase pushes them.
 - Why: The homepage must never offer a download that does not exist (REL-09).
 - Cost of change: low
 
@@ -2308,8 +2231,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The requirements name the module page only.
 - Cost of change: low
 
-<!-- Entries follow below this line, newest first. -->
-
 ## 2026-12-21 A restore forgets the stored module fingerprints
 
 - Type: decision
@@ -2373,6 +2294,7 @@ in ARCHITECTURE.md or the plan.
 - What: A failed take-over marks the module switched on, faulty and not running, so it is retried; a failure when switching on by hand still switches it off (MOD-05).
 - Why: The module should run again by itself once a fixed copy is in place.
 - Cost of change: low
+- Replaces: 2026-12-20 Taking over a version that does not fit switches the module off
 
 ## 2026-12-21 A faulty module's folder is checked at most every 5 seconds
 
@@ -2414,14 +2336,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The release must carry the tag's version without a commit per release.
 - Cost of change: low
 
-## 2026-12-21 Tests of a waiting module are removed or adjusted
-
-- Type: decision
-- Phase: phase 24
-- What: The tests MOD_05_WaitingModuleIsNotBlamedOnAnother and MOD_05_OwnFaultIsFoundBesideAWaitingModule are removed, and the folder tests start the take-over by opening a page.
-- Why: A replaced module no longer waits for a click on the module page (Q20), so that behaviour is gone.
-- Cost of change: low
-
 ## 2026-12-21 The idea names the upload of a module as part of the first version
 
 - Type: change
@@ -2437,6 +2351,7 @@ in ARCHITECTURE.md or the plan.
 - What: The module page gets "Deinstallieren" for a switched-off module: after a confirmation its tables, what the core keeps for it and its folder are deleted; existing backups stay untouched (MOD-25, phase 25).
 - Why: The user wants a module to be removable cleanly so that it can be installed afresh, chose "before the release, with the upload" and "data and files".
 - Cost of change: low
+- Replaces: 2026-12-19 No command uninstalls a module or deletes its data yet
 
 ## 2026-12-21 Modules are uploaded as a ZIP on the module page, by everybody with the module right
 
@@ -2452,14 +2367,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: feedback
 - What: While a module is taken over nobody sees a notice; the module does not run for that time and everything else answers as usual.
 - Why: The user: "Den Update Hinweis braucht es nicht". This changes point 4 of the decision file of Q20.
-- Cost of change: low
-
-## 2026-12-21 The example module has a checkout next to this repository
-
-- Type: decision
-- Phase: feedback
-- What: A phase that changes the example module works in the folder `module-example` next to this repository instead of a clone in a scratch folder.
-- Why: The user added the folder to the session on 2026-12-21.
 - Cost of change: low
 
 ## 2026-12-21 No file list and no lock for an upload; a failed take-over is tried again
@@ -2486,22 +2393,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The user rejects any state in which new code runs against old tables and wants it to work without knowing a button, as in WordPress; the mail is the user's addition because nobody watches the take-over. Rejected: the click, taking over only on the module page, a hint on every page, comparing all files on every request, a waiting time as the sign of a finished copy, dropping the tables on switching off.
 - Cost of change: medium
 - Replaces: A changed folder of a switched-on module is taken over by a click; A switched-on module pauses when its remembered folder is gone; Changing to a second copy needs no button of its own; A waiting broken module does not make another one faulty; Switching off beside a waiting broken folder stays as it is
-
-## 2026-12-21 The example module's release 1.0.0 is overwritten
-
-- Type: approval
-- Phase: feedback
-- What: Phase 24 deletes the release and tag v1.0.0 of `vereinshafen/module-example` and publishes 1.0.0 anew with the version from the tag; this covers only that release and tag.
-- Why: The user: version 1.0.0 is overwritten as long as Vereinshafen itself has no release.
-- Cost of change: low
-
-## 2026-12-21 The homepage light and dark modes are checked once with screenshots
-
-- Type: decision
-- Phase: phase 23
-- What: Phase 23 checks the homepage once in Playwright's official image (light, dark, click, reload); the check is not committed.
-- Why: REL-10 is manual and the Pages repository has no test setup.
-- Cost of change: low
 
 ## 2026-12-21 Dark mode text on the homepage reaches a contrast of 4.5:1
 
@@ -2557,14 +2448,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 23
 - What: Dark mode uses a dark blue-grey background and light text, keeps the blue header with the white logo, and lightens links, headings and the note box.
 - Why: The homepage and the application should look related.
-- Cost of change: low
-
-## 2026-12-21 The homepage texts stay unchanged in phase 23
-
-- Type: assumption
-- Phase: phase 23
-- What: Phase 23 changes only colours and the switch; the note that no version can be downloaded stays until the release.
-- Why: REL-10 asks for nothing else.
 - Cost of change: low
 
 ## 2026-12-21 The homepage gets a light and a dark version with a switch
@@ -2639,14 +2522,6 @@ in ARCHITECTURE.md or the plan.
 - Why: REL-06 wants a command that remakes the screenshots without touching the end-to-end run or a local installation.
 - Cost of change: low
 
-## 2026-12-21 Example module and organisation profile are changed on their main without a release
-
-- Type: decision
-- Phase: phase 22
-- What: `vereinshafen/module-example` and `vereinshafen/.github` are changed in scratch clones and pushed to their `main` without a tag; the profile README uses absolute raw.githubusercontent.com URLs for images, and the module's ZIP must leave `.github/` out.
-- Why: Success criterion 3 needs the profile page changed, relative image paths there are unconfirmed, and the module archive should not grow.
-- Cost of change: low
-
 ## 2026-12-21 The homepage gets the logo and icons but no link preview tags
 
 - Type: decision
@@ -2671,13 +2546,14 @@ in ARCHITECTURE.md or the plan.
 - Why: GitHub offers no API for either.
 - Cost of change: low
 
-## 2026-12-21 Q19: Phase 11 adds the links to guides and download on the homepage
+## 2026-12-21 Q19: The homepage links to guides and download go public with the release
 
 - Type: change
 - Phase: change
-- What: Phase 11 prepares the homepage with the links to the guides at `/docs/` and to the download of the newest release, without the note that no version exists, and it goes public with the release (REL-09).
+- What: The homepage commit prepared for the release carries the links to the guides at `/docs/` and to the download of the newest release, without the note that no version exists, and goes public with the release (REL-09).
 - Why: The user followed the recommendation of phase 21, which left the links out because nothing is released yet.
 - Cost of change: low
+- Replaces: 2026-12-21 Until the first release the homepage links only to GitHub
 
 ## 2026-12-21 The logo is a white anchor under a roof with a chimney in a harbour blue circle
 
@@ -2695,14 +2571,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The user asked for logo, banner, screenshots and badges, chose a phase of its own before the release and all three places of use, and said: "an anchor with a roof above it fits".
 - Cost of change: low
 
-## 2026-12-21 Until the first release the homepage links only to GitHub
-
-- Type: decision
-- Phase: phase 21
-- What: The public homepage links only to the GitHub repository and says that guides and download come with the first version; the release phase adds the links to `docs/operation/`, `docs/user/`, `docs/dev/` and to `releases/latest`.
-- Why: Before the first release `/docs/` and `releases/latest` do not exist, and the homepage must not promise what does not exist (Q17).
-- Cost of change: low
-
 ## 2026-12-21 Q17: The homepage is published right away
 
 - Type: change
@@ -2712,14 +2580,6 @@ in ARCHITECTURE.md or the plan.
 - Cost of change: low
 - Replaces: 2026-12-21 The homepage is plain static pages and goes public with the release
 
-## 2026-12-21 Q18: The example module keeps version 1.0.0, published anew with the new names
-
-- Type: approval
-- Phase: change
-- What: Phase 21 may clone `vereinshafen/module-example` into the session's scratch folder, push the organisation's names to its `main`, delete its release and tag `v1.0.0` and create both anew on the changed commit; this covers only that one release and tag.
-- Why: The user: "change it, but overwrite the release 1.0.0", in place of a version 1.0.1.
-- Cost of change: low
-
 ## 2026-12-21 The core modules are named vereinshafen/module-<id>
 
 - Type: decision
@@ -2727,14 +2587,6 @@ in ARCHITECTURE.md or the plan.
 - What: The four core module packages become `vereinshafen/module-<id>`, including `vereinshafen/module-mass_mail`.
 - Why: REL-05 names this pattern and E118 confirms the underscore is a valid name.
 - Cost of change: medium
-
-## 2026-12-21 The root package rename and its lock update go in one commit
-
-- Type: decision
-- Phase: phase 21
-- What: Renaming the root package to `vereinshafen/vereinshafen` and `composer update --lock` are committed together.
-- Why: `composer validate --strict` fails on the lock content-hash otherwise (E118).
-- Cost of change: low
 
 ## 2026-12-21 The example module's archive keeps the name vereinshafen-example-X.Y.Z.zip
 
@@ -2962,14 +2814,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Each extra step costs a request on shared hosting, and the trials already decide what runs.
 - Cost of change: low
 
-## 2026-12-21 The members' reset test no longer expects silence for the administrator's address
-
-- Type: decision
-- Phase: phase 20
-- What: The case "the administrator's address" is removed from IAM_05_DoesNotRevealAddress, because that address now gets the administrator's reset mail; AUTH_05_DoesNotRevealAddress covers it.
-- Why: The case contradicted AUTH-05.
-- Cost of change: low
-
 ## 2026-12-21 The administrator's reset link is a token purpose of its own
 
 - Type: decision
@@ -2998,7 +2842,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 20
-- What: Failed logins on the update page are counted in `<data dir>/run/update-login.json` per name and client address, at 5 in 15 minutes as AUTH-02.
+- What: Failed logins on the update page are counted in `<data dir>/run/update-login.json`, at 5 in 15 minutes as AUTH-02.
 - Why: The database schema may be mid-update.
 - Cost of change: low
 
@@ -3017,6 +2861,7 @@ in ARCHITECTURE.md or the plan.
 - What: After new files are uploaded, the update page asks for the administrator's login before it starts or continues the update; every other visitor sees only a notice that the installation is being updated, and background work rests until the update is finished (HOST-04).
 - Why: The user: "the update should only be allowed to be started by the administrator", not by whichever visitor opens a page first.
 - Cost of change: medium
+- Replaces: 2026-12-20 The update in the browser needs no login
 
 ## 2026-12-21 A lost administrator password goes through "forgotten password", not through a file
 
@@ -3074,6 +2919,8 @@ in ARCHITECTURE.md or the plan.
 - Why: The backup page needs a right that roles can grant (HOST-13), and no checkbox appears that does nothing.
 - Cost of change: low
 - Replaces: 2026-12-21 The role form offers the core's own rights (phase 17)
+- Replaces: 2026-12-21 The role form hides the core's own rights until phase 17
+- Replaces: 2026-12-21 The role pages test leaves out only the backup right
 
 ## 2026-12-21 An update to an older version is refused
 
@@ -3347,14 +3194,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Shared behaviour is tested where it is implemented.
 - Cost of change: low
 
-## 2026-12-21 Phase 18 creates its whole schema in its first plan
-
-- Type: decision
-- Phase: phase 18
-- What: One migration in the first plan adds member_editable, members__change and members__email_change with their mappings.
-- Why: The schema contract test passes after every plan instead of only at the end.
-- Cost of change: low
-
 ## 2026-12-21 The change log stores field keys
 
 - Type: decision
@@ -3523,11 +3362,11 @@ in ARCHITECTURE.md or the plan.
 - Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
 - Cost of change: low
 
-## 2026-12-21 The self-service switch is off by default and independent
+## 2026-12-21 The self-service switch is off by default
 
 - Type: assumption
 - Phase: phase 18
-- What: The settings card "Eigene Daten bearbeiten" is off by default, independent of "Mitglieder-Anmeldung", without effect while members cannot log in.
+- What: The settings card "Eigene Daten bearbeiten" is off by default and has no effect for a member who cannot log in.
 - Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
 - Cost of change: low
 
@@ -3545,14 +3384,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 18
 - What: The rank is shown with its fee kind, interval and amount in the existing formats.
 - Why: Not settled by the requirements or decisions/member-login.md; the simplest fitting behaviour.
-- Cost of change: low
-
-## 2026-12-21 The role pages test leaves out only the backup right
-
-- Type: decision
-- Phase: phase 17
-- What: ROLE_02_RegisteredRightsAppearInRoleForm now expects the core's rights in the role form except `core.backup`.
-- Why: ROLE-08 puts the core's rights into the role form, which the old test contradicted.
 - Cost of change: low
 
 ## 2026-12-21 The documentation test also checks the core's rights
@@ -3707,14 +3538,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Keeps `AccountProviderInterface` at its two documented methods.
 - Cost of change: low
 
-## 2026-12-21 The login module's plans of phase 16 run one after another
-
-- Type: decision
-- Phase: phase 16
-- What: The plans of the login module are built in sequence, not in parallel.
-- Why: They all add to the same translation, service and route files.
-- Cost of change: low
-
 ## 2026-12-21 Settings cards are a documented extension point
 
 - Type: decision
@@ -3755,22 +3578,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Both are assumptions, not promises of a requirement.
 - Cost of change: low
 
-## 2026-12-21 Only the administrator grants roles in phase 16
-
-- Type: assumption
-- Phase: phase 16
-- What: Until phase 17 only the administrator grants and revokes roles and sends invitations.
-- Why: Board members can name grantable roles only from phase 17.
-- Cost of change: low
-
-## 2026-12-21 The role form hides the core's own rights until phase 17
-
-- Type: assumption
-- Phase: phase 16
-- What: The role form offers module rights such as "Darf sich anmelden" but not the core's own rights until phase 17.
-- Why: Those rights only matter once roles can grant roles in phase 17.
-- Cost of change: low
-
 ## 2026-12-21 The roles card on a member's page
 
 - Type: assumption
@@ -3778,6 +3585,7 @@ in ARCHITECTURE.md or the plan.
 - What: The card "Rollen" shows only to whoever may grant roles, lists each grant with its area ("überall" or the area name) and revokes with "Entziehen" without confirmation.
 - Why: A revoked role can simply be granted again.
 - Cost of change: low
+- Replaces: 2026-12-19 Roles are granted without a page until a second account kind exists
 
 ## 2026-12-21 Granting a role asks for an area only when needed
 
@@ -3791,7 +3599,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 16
-- What: The card shows a line when the member has no e-mail address and another while "Mitglieder-Anmeldung" is off.
+- What: The card shows a line when the member has no e-mail address.
 - Why: Otherwise the missing button would not be explained.
 - Cost of change: low
 
@@ -3823,16 +3631,8 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 16
-- What: "Passwort vergessen" mails only a member who may log in now, never the administrator, an unknown address or a blocked member, and always shows the same message.
+- What: "Passwort vergessen" mails a member only if the member may log in now, never an unknown address or a blocked member, and always shows the same message; the administrator's address gets the administrator's reset mail (AUTH-05).
 - Why: The page must not reveal which addresses exist.
-- Cost of change: low
-
-## 2026-12-21 Reset mails are limited per address
-
-- Type: assumption
-- Phase: phase 16
-- What: Repeated reset requests for the same address within 15 minutes send no further mail and show the same message.
-- Why: Protects members from being flooded with mails.
 - Cost of change: low
 
 ## 2026-12-21 A blocked member sees the general login error
@@ -3855,8 +3655,8 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 16
-- What: A member's account menu has "Passwort ändern" (current password and the new one twice) and "Abmelden"; "Meine Daten" comes in phase 18.
-- Why: Phase 18 builds the own data.
+- What: A member's account menu has "Passwort ändern" (current password and the new one twice) and "Abmelden".
+- Why: The same entries the administrator has.
 - Cost of change: low
 
 ## 2026-12-21 The duplicate e-mail message
@@ -4011,14 +3811,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 10
 - What: The warning links to the statement's list of bookings behind the two "Ohne Kategorie" lines, limited to the chosen period and areas, not to the booking list filter.
 - Why: The booking list filter takes no period.
-- Cost of change: low
-
-## 2026-12-20 The statement is opened from the bookings page
-
-- Type: decision
-- Phase: phase 10
-- What: A button "Auswertung" on the bookings page opens the income surplus statement; there is no menu entry of its own.
-- Why: Finances are one menu entry by an earlier decision.
 - Cost of change: low
 
 ## 2026-12-20 The statement drops areas the account may not read
@@ -4381,14 +4173,6 @@ in ARCHITECTURE.md or the plan.
 - Why: A click between the answer and the new page stored a file twice (E100).
 - Cost of change: low
 
-## 2026-12-20 DOC-08 is tested now, DOC-07 in phase 19
-
-- Type: decision
-- Phase: phase 08
-- What: A test checks that the user guide names every right of the core modules; DOC-07 gets its test in phase 19.
-- Why: Nothing DOC-07 describes is built yet.
-- Cost of change: low
-
 ## 2026-12-20 Locks of background work and step runs live in the database
 
 - Type: decision
@@ -4421,14 +4205,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The self-service changes only member data and needs nothing but the key of the logged-in principal; a further always-on module would add a package without adding a boundary, as with the file import inside finances.
 - Cost of change: low
 - Replaces: 2026-12-20 The login core module owns the member accounts
-
-## 2026-12-20 The update in the browser needs no login
-
-- Type: decision
-- Phase: change
-- What: While the uploaded files are newer than the installed version, every page shows the update page, and anyone who opens it lets it run; it takes no input and runs only the pending steps of the files on the web space.
-- Why: A login can depend on the very tables the update changes, and the same steps run without anyone asking at every start of the Docker container. Rejected: the administrator's login (may not work before the update), a token file (one more step by file access for every update).
-- Cost of change: medium
 
 ## 2026-12-20 Without environment variables the configuration is the file .env.local.php
 
@@ -4482,7 +4258,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: Milestone 1 also builds the login of members (IAM-01, IAM-03 to IAM-10, IAM-14, ROLE-06 to ROLE-08, MEM-15; phases 16 and 17), the self-service (SELF-01 to SELF-04, MEM-16; phase 18) and operation on shared hosting without a command line (HOST-01 to HOST-11, HOST-13, HOST-14, DOC-07; phases 19 and 20, which also takes backup and restore, OPS-05 and OPS-06, from phase 11; the check by hand in 11); the login providers with roles as groups, the fee reminder, a second factor and uploading a module as an archive stay "Later". Running the product on shared hosting keeps two ways side by side: commands for an operator with a server or Docker, the browser and file access for an operator without a command line.
+- What: Milestone 1 also builds the login of members (IAM-01, IAM-03 to IAM-10, IAM-14, ROLE-06 to ROLE-08, MEM-15; phases 16 and 17), the self-service (SELF-01 to SELF-04, MEM-16; phase 18) and operation on shared hosting without a command line (HOST-01 to HOST-11, HOST-13, HOST-14, DOC-07; phases 19 and 20, which also takes backup and restore, OPS-05 and OPS-06, from phase 11; the check by hand in 11); the login providers with roles as groups and the fee reminder stay "Later". Running the product on shared hosting keeps two ways side by side: commands for an operator with a server or Docker, the browser and file access for an operator without a command line.
 - Why: User: "Wir ziehen übrigens noch folgende Punkte in Meilenstein 1: Login (ohne OIDC, SCIM, LDAP oder SAML) - nur die reine Option für Login; Self-Service - aber ohne Fee Reminder; Operation on Shared Hosting". The user was told that shared hosting is several phases and the riskiest part.
 - Cost of change: medium
 - Replaces: 2026-12-20 Shared hosting without a command line becomes a goal, built later
@@ -4659,28 +4435,12 @@ in ARCHITECTURE.md or the plan.
 - Why: They are set up by the same person.
 - Cost of change: low
 
-## 2026-12-20 Finances are one menu entry
-
-- Type: assumption
-- Phase: phase 07
-- What: "Finanzen" is one entry, and buttons on the booking page lead to the rest, not a dropdown as in the mockup.
-- Why: The menu has no second level.
-- Cost of change: low
-
 ## 2026-12-20 The comparison with the closing balance stands in the list of accounts
 
 - Type: assumption
 - Phase: phase 07
 - What: The comparison stands in the list of accounts, not above the bookings as in the mockup.
 - Why: The filter of the booking list works in place, so a balance above it would go stale.
-- Cost of change: low
-
-## 2026-12-20 The table of imports exists before the import
-
-- Type: decision
-- Phase: phase 07
-- What: `finance__intake` is created in phase 07 and stays empty until phase 09.
-- Why: FIN-11 compares with it and is tested with stored rows.
 - Cost of change: low
 
 ## 2026-12-20 Parts of the finance schema and interface come with the phase that needs them
@@ -4711,7 +4471,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 15
-- What: Priorities of the cards: 400 bookings without category, 300 without receipt, 200 members; of the boxes: 200 balances, 100 mass mails.
+- What: Default order of the cards: 400 bookings without category, 300 without receipt, 200 members; of the boxes: 200 balances, 100 mass mails.
 - Why: The order of the mockup, with gaps for other modules.
 - Cost of change: low
 
@@ -4811,14 +4571,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The old sentence is wrong once modules fill the dashboard.
 - Cost of change: low
 
-## 2026-12-20 The order on the dashboard comes from the priority of the service tag
-
-- Type: assumption
-- Phase: phase 15
-- What: Cards and boxes are ordered by the tag priority of their slot contributor, with room left for the finance parts; the slot interface stays unchanged.
-- Why: It is Symfony's own means and breaks no module.
-- Cost of change: low
-
 ## 2026-12-20 The dashboard of the mockup is built, each part with its module
 
 - Type: change
@@ -4835,28 +4587,12 @@ in ARCHITECTURE.md or the plan.
 - Why: User: "Dann aber bitte mit einem Hinweis", named the three places and "Ja, Banner und Dashboard-Hinweis sollen zur gefilterten Liste führen"; that the card shows both hints follows the mockup and was put to the user, who did not object.
 - Cost of change: low
 
-## 2026-12-20 The dashboard has a second slot for the larger boxes
-
-- Type: decision
-- Phase: change
-- What: Besides `core.dashboard` for the cards the core offers `core.dashboard.boxes` for the balances and the latest mass mails; each contribution checks its own right.
-- Why: The mockup has two zones, and one slot cannot keep cards and boxes apart; the existing slot and its contributors stay as they are.
-- Cost of change: medium
-
 ## 2026-12-20 The version of a module is compared before the start check
 
 - Type: decision
 - Phase: phase 14
 - What: The comparison runs when a folder is taken in, when a module is switched on or taken over and in every update, not inside the start check.
 - Why: Every way to the start check already passes it, and inside it a fitting module would be blamed for another one.
-- Cost of change: low
-
-## 2026-12-20 The example module is deleted here before its repository is published
-
-- Type: decision
-- Phase: phase 14
-- What: The files of the example repository are taken from commit 53923c3 and tried against the application without the module.
-- Why: So its tests prove that the application does not need the module.
 - Cost of change: low
 
 ## 2026-12-20 The tests of the example module move out with it
@@ -4915,14 +4651,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The old reason belongs to files that are gone.
 - Cost of change: low
 
-## 2026-12-20 Taking over a version that does not fit switches the module off
-
-- Type: assumption
-- Phase: phase 14
-- What: Taking over a new version that does not fit switches the running module off.
-- Why: Any new version that does not start is handled this way.
-- Cost of change: low
-
 ## 2026-12-20 A module with unreadable files shows the version as the reason
 
 - Type: assumption
@@ -4971,12 +4699,12 @@ in ARCHITECTURE.md or the plan.
 - Why: The weekly run notices when a change of the application breaks the module.
 - Cost of change: low
 
-## 2026-12-20 A release of the example module needs green tests and the stated version
+## 2026-12-20 A release of the example module needs green tests
 
 - Type: assumption
 - Phase: phase 14
-- What: The release is made only if the tests pass and the tag equals the version the module states.
-- Why: An archive whose version differs from its tag misleads the operator.
+- What: The release is made only if the tests pass.
+- Why: A release must not publish a module whose tests fail.
 - Cost of change: low
 
 ## 2026-12-20 The test mail may take up to 5 minutes before the page gives up
@@ -5231,7 +4959,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 13
-- What: It is opened from the list of mass mails, for the administrator only, counts from the end of sending, and never deletes drafts.
+- What: The period has a settings page of its own in the module, counts from the end of sending, and never deletes drafts.
 - Why: It belongs to the module, not to the mail settings of the core.
 - Cost of change: low
 
@@ -5281,14 +5009,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 12
 - What: `InstalledModule::$delivered` and its relatives are not renamed.
 - Why: Renaming adds nothing.
-- Cost of change: low
-
-## 2026-12-20 DOC-06 gets its test in phase 14
-
-- Type: decision
-- Phase: phase 12
-- What: No test row for DOC-06 in phase 12.
-- Why: What it describes is built in phase 14.
 - Cost of change: low
 
 ## 2026-12-20 The member form shows a row per membership period
@@ -5351,11 +5071,11 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 12
-- What: A yellow message on the member's page says whether the name or the address is the same, and names the other members for an address; it appears at every save while the match exists and cannot be switched off.
+- What: A yellow message on the member's page says that another member has the same name; it appears at every save while the match exists and cannot be switched off.
 - Why: The user wants a hint and no blocker.
 - Cost of change: low
 
-## 2026-12-20 What counts as an equal name or address
+## 2026-12-20 What counts as an equal name
 
 - Type: assumption
 - Phase: phase 12
@@ -5493,14 +5213,6 @@ in ARCHITECTURE.md or the plan.
 - Why: With UTC, an export shortly after midnight would carry the previous day.
 - Cost of change: low
 
-## 2026-12-20 The example repository may be created and pushed to
-
-- Type: approval
-- Phase: change
-- What: Phase 14 may create the public repository `webcodingcat/vereinshafen-example-module` (AGPL-3.0-or-later) with the login of `gh` and push the example module with its tests, CI and release workflow there; the approval covers this repository only.
-- Why: User: "Ja, du darfst es anlegen. Wir nennen es aber `vereinshafen-example-module`".
-- Cost of change: low
-
 ## 2026-12-20 The example module moves into its own repository now
 
 - Type: change
@@ -5518,14 +5230,6 @@ in ARCHITECTURE.md or the plan.
 - Why: A module in a repository of its own is no longer updated together with the application; refusing a module without a statement is the safe side while no third-party module exists.
 - Cost of change: medium
 - Replaces: 2026-12-19 A module does not state which Vereinshafen version it needs
-
-## 2026-12-20 The three bugs of the backlog are fixed before the rework
-
-- Type: decision
-- Phase: change
-- What: The backlog phase B1 fixes the second copy of a copied module, the broken replaced module that blocks switching others, and the mail times without Docker, before phase 12.
-- Why: The user chose "all three, before phase 12"; phases 12 to 14 then build on a module system without these faults.
-- Cost of change: low
 
 ## 2026-12-20 The file import is part of the finance module
 
@@ -5583,7 +5287,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: Website, password manager and inventory are modules in repositories of their own and are not delivered with the application; FinTS is an extension of finances in its own repository; login is a core module that has to be switched on in its settings, and OIDC, SAML, LDAP and SCIM are each a module in its own repository. A module may require a core module; two modules that are not core modules are connected only by an extension. The example module is to move into a repository of its own as well.
+- What: Website, password manager and inventory are modules in repositories of their own and are not delivered with the application; FinTS is an extension of finances in its own repository; login is a core module, and OIDC, SAML, LDAP and SCIM are each a module in its own repository. A module may require a core module; two modules that are not core modules are connected only by an extension. The example module lies in a repository of its own as well.
 - Why: Decided by the user in the clarification on delivered modules (`decisions/delivered-modules.md`): the application delivers the fixed base, everything else is installed on request.
 - Cost of change: medium
 
@@ -5618,7 +5322,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: A mass mail is plain text, comes from the sender in the mail settings and can carry attached files; a confirmed mail starts with the next background run, usually within a minute, and can be stopped, after which the mails not sent yet stay unsent; the mail settings limit the number of mails sent per period, for all mails of the installation. The size limit of attachments and the unit of the limit are for the phase to choose.
+- What: A mass mail comes from the sender in the mail settings and can carry attached files; a confirmed mail starts with the next background run, usually within a minute, and can be stopped, after which the mails not sent yet stay unsent; the mail settings limit the number of mails sent per period, for all mails of the installation. The size limit of attachments and the unit of the limit are for the phase to choose.
 - Why: User: "Es sollte die Möglichkeit geben Anhänge auch dort hinzuzufügen" and "Man sollte sie stoppen können und in den Mail-Einstellungen eine Drosselung konfigurierbar machen".
 - Cost of change: medium
 - Replaces: 2026-12-20 A mass mail is plain text without attachments; 2026-12-20 A confirmed mass mail cannot be stopped; 2026-12-20 Sending is not slowed down for mail providers
@@ -5665,14 +5369,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: change
 - What: IDEA.md says that the module page finds a copied module itself, and HOST-01 no longer lists "modules taken in without a command" (answer to Q9, user: "Ja - korrigiere das!").
 - Why: MOD-11 already does it in the first version.
-- Cost of change: low
-
-## 2026-12-20 The rework runs as phases 12 and 13 before the finances
-
-- Type: decision
-- Phase: change
-- What: What the answers of 2026-12-20 change in phases 03 to 06 is built in planned phases before phase 07: 12 (core modules, members), 13 (mail, mass mail) and 14 (the example module in its own repository); phase 07 builds finances as a core module. From phase 12 until phase 14 the example module lies in `example-module/` of this repository.
-- Why: They bring new requirements, which a feedback phase for bugs does not carry, and phase 07 needs the folder of the core modules.
 - Cost of change: low
 
 ## 2026-12-20 Mails to a deleted member are found by address
@@ -5815,7 +5511,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 06
-- What: `{{name}}` (first and last name), and the nickname, which falls back to the first name, work in subject and text; buttons insert them in the text, and an unknown placeholder is refused.
+- What: `{{name}}` (first and last name), and the nickname, which falls back to the first name, work in subject and text, and an unknown placeholder is refused.
 - Why: MASS-03 asks for name or nickname, and a typing error must not reach all members.
 - Cost of change: low
 
@@ -5847,7 +5543,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 06
-- What: Sending again stays with the administrator under "System > Mail"; the recipient shows "wartet" and then the new result, the mass mail stays finished and only its counts change.
+- What: Sending again stays under "System > E-Mail", with the right "E-Mail verwalten"; the recipient shows "wartet" and then the new result, the mass mail stays finished and only its counts change.
 - Why: MAIL-03 already offers it for every mail.
 - Cost of change: low
 
@@ -5881,14 +5577,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 06
 - What: A remark disappears with its member; if the example module was off at that time, its daily clean-up removes the remark once both modules are on.
 - Why: This shows the scheduled task on something useful and leaves no personal data behind.
-- Cost of change: low
-
-## 2026-12-20 The member directory has no search until the mass mail
-
-- Type: decision
-- Phase: phase 05
-- What: Phase 05 builds only `MemberDirectory::get()`; `find()` and `MemberFilter` follow in phase 06.
-- Why: Nothing calls them before.
 - Cost of change: low
 
 ## 2026-12-20 Table files have no own yes/no or euro cell
@@ -5937,14 +5625,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 05
 - What: There is no status, rank or custom field at the start, and members can be entered before any exists.
 - Why: Every club names these differently.
-- Cost of change: low
-
-## 2026-12-20 Statuses, ranks and custom fields have their own pages
-
-- Type: assumption
-- Phase: phase 05
-- What: They are reached from the member list, and the right to edit members covers them too.
-- Why: ARCHITECTURE.md names only the two rights of the module.
 - Cost of change: low
 
 ## 2026-12-20 Statuses and custom fields are ordered by a number, ranks by name
@@ -6159,7 +5839,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 04
-- What: The transports are fixed in the configuration, and `framework.lock` stays off so the login throttling is unchanged.
+- What: The transports are fixed in the configuration.
 - Why: The recipe configuration breaks the login where a variable is missing (E29).
 - Cost of change: low
 
@@ -6170,14 +5850,6 @@ in ARCHITECTURE.md or the plan.
 - What: `core__mail_template` and `core__task_run` use `key`, as ARCHITECTURE.md names it, and quote it.
 - Why: The document settles it; Q1 concerned the settings table only.
 - Cost of change: high
-
-## 2026-12-20 The example module gets mail template and task in phase 06
-
-- Type: decision
-- Phase: phase 04
-- What: They follow with MOD-07.
-- Why: The success criteria of phase 06 name them.
-- Cost of change: low
 
 ## 2026-12-20 Failed mails are sent again one by one or all at once
 
@@ -6247,7 +5919,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 04
-- What: "Mail" under "System" opens the list of all mails, newest first, with the ways to the failed mails, the settings and the templates, for the administrator only.
+- What: "E-Mail" under "System" opens the list of all mails, newest first, with the way to the failed mails.
 - Why: Keeps the menu short.
 - Cost of change: low
 
@@ -6407,7 +6079,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: A module is a folder with a `composer.json` of type `vereinshafen-module`, a manifest class and one bundle; it gets into an installation only by copying it into the modules directory and is switched on and off in the interface; the install command, Composer repositories, the reinstall at container start, the derived image and any ZIP handling are dropped, and phase 12 is dissolved into phase 03; which modules are on stays in `modules.json`, URLs stay `/<module id>/...`.
+- What: A module is a folder with a `composer.json` of type `vereinshafen-module`, a manifest class and one bundle; it gets into an installation as a folder in the modules directory and is switched on and off in the interface; the install command, Composer repositories, the reinstall at container start and the derived image are dropped, and phase 12 is dissolved into phase 03; which modules are on stays in `modules.json`, URLs stay `/<module id>/...`.
 - Why: User: "Außerdem sollten Module nicht mehr per Composer installiert werden. Nur der Modul-Ordner ist relevant. Und dort kann jeder ein Modul hochladen. Damit brauchen wir auch kein ZIP Handling mehr direkt (das könnte man maximal später wie bei Wordpress anbieten)"; one way for every operator, also on shared hosting later.
 - Cost of change: high
 - Replaces: 2026-12-19 Modules are Composer packages found by their type
@@ -6548,14 +6220,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Switching must be safe to try and to undo.
 - Cost of change: low
 
-## 2026-12-19 No command uninstalls a module or deletes its data yet
-
-- Type: assumption
-- Phase: phase 03
-- What: A module that is no longer wanted stays switched off.
-- Why: No requirement of milestone 1 asks for removal, and deleting data is destructive.
-- Cost of change: low
-
 ## 2026-12-19 Switching on runs the start check first and takes a few seconds
 
 - Type: assumption
@@ -6636,30 +6300,6 @@ in ARCHITECTURE.md or the plan.
 - Why: A test compares them with the headings of the developer handbook, which is German now.
 - Cost of change: low
 
-## 2026-12-19 Conventions are applied in two large plans
-
-- Type: decision
-- Phase: phase F1
-- What: Phase F1 reformats the whole code in one plan and moves and renames in another, above the usual plan size.
-- Why: Split further, the linter or the build would be red in between.
-- Cost of change: low
-
-## 2026-12-19 All end-to-end tests run at the close of phase F1
-
-- Type: decision
-- Phase: phase F1
-- What: The whole end-to-end suite runs once at the close.
-- Why: The moves touch every page, and the finding asks for it.
-- Cost of change: low
-
-## 2026-12-19 The project folder moves into WSL2 after phase 02
-
-- Type: decision
-- Phase: feedback
-- What: After phase 02 is closed the work continues in a checkout inside WSL2, where the user has set up `gh` and `claude`; the planned measurement of the three variants is dropped.
-- Why: The user decided it: container runs on the bind-mounted Windows folder are slow (a 2 s test run takes about 30 s).
-- Cost of change: low
-
 ## 2026-12-19 Lists sort and page with buttons inside the component
 
 - Type: decision
@@ -6720,7 +6360,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 02
-- What: After 5 failed logins per user name and address within 15 minutes (25 per address) the login is refused with a German "du" message to wait; no symfony/lock.
+- What: After 5 failed logins per e-mail address and client address within 15 minutes (25 per client address) the login is refused with a German "du" message to wait.
 - Why: The standard mechanism of the framework fits AUTH-02.
 - Cost of change: low
 
@@ -6772,14 +6412,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The simplest form that shows every right; rights of a switched-off module must not be lost by saving.
 - Cost of change: low
 
-## 2026-12-19 Roles are granted without a page until a second account kind exists
-
-- Type: decision
-- Phase: phase 02
-- What: Granting roles to accounts is RoleService::grant/revoke without a page; the page and AccountProviderInterface come with the first further account kind.
-- Why: Milestone 1 has only the administrator, who holds every right, so a grant page would list no account.
-- Cost of change: low
-
 ## 2026-12-19 Unregistered rights are refused for everyone
 
 - Type: decision
@@ -6808,7 +6440,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 02
-- What: /system/areas, /system/roles and /system/password are for the administrator only; the sidebar gets a "System" section with "Bereiche" and "Rollen", the account menu "Passwort ändern".
+- What: /system/password is for the administrator only; the sidebar gets a "System" section with "Bereiche" and "Rollen", the account menu "Passwort ändern".
 - Why: Follows the /system/... URLs and the System menu section of ARCHITECTURE and UI-SPEC.
 - Cost of change: low
 
@@ -7158,11 +6790,11 @@ in ARCHITECTURE.md or the plan.
 - Cost of change: high
 - Replaces: 2026-12-19 No stack requirements from the user
 
-## 2026-12-19 Import formats of milestone 1: camt.053 XML and PayPal CSV
+## 2026-12-19 Import formats of milestone 1: camt XML and PayPal CSV
 
 - Type: decision
 - Phase: spec
-- What: Milestone 1 reads the banks' camt.053 XML and the PayPal activity CSV; other formats come later as extensions.
+- What: Milestone 1 reads the banks' camt XML (camt.052 and camt.053) and the PayPal activity CSV; other formats come later as extensions.
 - Why: User confirmed all three bank accounts offer the XML format; only it carries a unique id per booking and the balance.
 - Cost of change: low
 
@@ -7195,7 +6827,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: spec
-- What: The application is built with PHP and the Symfony long-term-support line, server-rendered Twig pages with Symfony UX, modules as Composer packages (bundles); details in `decisions/design-draft.md` and `decisions/stack-research-php.md`.
+- What: The application is built with PHP and the Symfony long-term-support line, server-rendered Twig pages with Symfony UX, modules as bundles in a modules directory; details in `decisions/design-draft.md` and `decisions/stack-research-php.md`.
 - Why: User knows Symfony and chose it; the LTS has security fixes to November 2029; the advantages of Laravel became small once cron drives background work.
 - Cost of change: high
 
@@ -7263,14 +6895,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Only this key keeps a second upload from creating duplicates; the exact rule is in ARCHITECTURE.md. A later change would duplicate bookings already stored.
 - Cost of change: high
 
-## 2026-12-19 Repository is public from the start
-
-- Type: decision
-- Phase: spec
-- What: Claude creates `webcodingcat/vereinshafen` on GitHub as a public repository right away.
-- Why: User: "You can set it public directly. I approve that."
-- Cost of change: low
-
 ## 2026-12-19 Package versions are bounded at the major version
 
 - Type: decision
@@ -7308,7 +6932,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: spec
-- What: An uploaded ZIP is unpacked and all statement files in it are read as one import (IMP-12).
+- What: All statement files in an uploaded ZIP are read as one import (IMP-12).
 - Why: User checked with a Sparkasse account: the CAMT V8 export arrives as a ZIP.
 - Cost of change: low
 
@@ -7319,14 +6943,6 @@ in ARCHITECTURE.md or the plan.
 - What: The user approved what is built for milestone 1 ("I approve it like this"): 86 requirements in eleven phases, the stack, the components, the documentation and all decisions with high cost of change recorded above.
 - Why: Ends Elaboration; the setup and Build follow.
 - Cost of change: high
-
-## 2026-12-19 Phase 09 waits for the sample exports
-
-- Type: decision
-- Phase: spec
-- What: Phase 09 (import) is not started before a real CAMT V8 ZIP and a PayPal activity download lie in `samples/private/`; the user is reminded before it, and the build stops there until they exist.
-- Why: User: "Remind me before phase 09 (preferably blocking) about the sample data."
-- Cost of change: low
 
 ## 2026-12-19 The bank import reads camt.052 and camt.053
 

@@ -478,7 +478,7 @@ where no command line exists.
     on the system settings page, see "Core: interface frame"), `core.backup` (making and
     downloading a backup in the browser). The pages under `/system/...`
     check these rights; nothing but the administrator's own password page
-    checks for the administrator. The role form offers all of them.
+    and the update page (HOST-04) checks for the administrator. The role form offers all of them.
     A settings page of a module checks a
     right of that module.
   - `RoleGranting` (ROLE-06, ROLE-07): `grantable(PrincipalInterface
@@ -589,6 +589,9 @@ where no command line exists.
     there leaves no codes and no factor.
   - Server requirements: the PHP extensions `xmlwriter` and `openssl`
     join the ones the installer and the start check ask for.
+  - Security keys and passkeys (IAM-20 to IAM-22) are built by phase 38
+    and not built yet: until then `totp` is the only kind, and what
+    this section says about keys describes what that phase builds.
   - WebAuthn: the origin is scheme, host and port of `APP_URL`, the
     relying-party id its host; attestation "none", user verification
     "preferred", no resident key asked. The browser side uses the
@@ -1443,8 +1446,8 @@ where no command line exists.
   at the next request. A changed folder is taken over by itself as
   everywhere (MOD-20 to MOD-24): a new version needs no click; a
   migration without a new version or changed assets arrive when the
-  module page is opened or the installation restarts. Phase 32 makes sure that the many small edits
-  of a mounted folder do not start a take-over each or leave the
+  module page is opened or the installation restarts. The many small edits
+  of a mounted folder do not start a take-over each and do not leave the
   module held while one is being edited. The override files are
   `compose.module.yaml` (tools, second `-f`) and `compose.module-dev.yaml`
   (local installation, read-only mount, `docker/php-dev.ini`), both
@@ -1490,7 +1493,8 @@ where no command line exists.
     `php:8.5-apache` with the shell functions and `set_time_limit`
     disabled, the unpacked release archive
     with the web directory on the application folder, MariaDB 11.8,
-    Mailpit, no cron service. The tests reach it only through the
+    no cron service; the Mailpit mail server comes from
+    `e2e/compose.e2e.yaml`. The tests reach it only through the
     browser and through copying files into its volume, as an operator
     with file access would. The fast tests run against MariaDB 11.8 in
     the CI besides 12.3 (HOST-03).

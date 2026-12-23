@@ -95,7 +95,8 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
 - The e-mail address of a member is unique among the members.
 - Shared hosting without a command line: installation and update in the
   browser from a complete release archive, background work by calls of a
-  web address, emergencies by file access only; on MariaDB, because the
+  web address, emergencies (maintenance mode, switching off a module) by
+  file access only, never the administrator password; on MariaDB, because the
   hosters offer nothing else. It is tested in a local rebuild of such a
   web space and checked once by hand on the user's Hetzner Webhosting.
 - Typical use: about once a month
@@ -186,10 +187,13 @@ is built for now.
   core run in the browser, a module is copied into the modules directory
   or uploaded as an archive in the interface, as WordPress does, and is
   then switched on in the interface,
-  background work is triggered by a web call, and emergencies (resetting
-  the administrator password, switching off a module that crashes) have a
-  way that needs only file access. All of this is part of the first
-  version.
+  background work is triggered by a web call, and emergencies (switching
+  on the maintenance mode, switching off a module that crashes) have a
+  way that needs only file access. No file sets the administrator
+  password or removes the administrator's second factor: a lost password
+  goes through "forgotten password", and the second factor is reset by a
+  command on the server, otherwise the recovery codes are the way back.
+  All of this is part of the first version.
 
 Example roles: board (everything, everywhere); auditor (finances read-only,
 everywhere); event team (inventory and general things, own event only);

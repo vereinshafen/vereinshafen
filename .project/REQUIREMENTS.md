@@ -27,20 +27,20 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 - AUTH-01 The administrator logs in with the e-mail address and a password, like every other account, and logs out; the administrator has no user name (goal 1) [e2e]
 - AUTH-02 Repeated wrong passwords are slowed down (goal 1) [unit]
-- AUTH-03 Every page except login, setup and pages a module declares public refuses access without a login (goal 1) [unit]
+- AUTH-03 Every page except login, setup, the web address that triggers background work, the update page, the maintenance notice and pages a module declares public refuses access without a login (goal 1) [unit]
 - AUTH-04 The administrator changes the own password (goal 1) [unit]
 - AUTH-05 "Forgotten password" on the login page mails the administrator a link valid one hour to the administrator's e-mail address, with which the administrator sets a new password; the page does not reveal whether the address exists (goal 1) [unit]
 
 ### Areas, roles and rights (`ROLE`)
 
-- ROLE-01 The administrator creates, renames and archives areas (goal 1) [unit]
+- ROLE-01 The administrator, or whoever holds the right for it (ROLE-08), creates, renames and archives areas (goal 1) [unit]
 - ROLE-02 Rights registered by a module appear when a role is edited (goal 2) [unit]
-- ROLE-03 The administrator creates roles that bundle rights (goal 1) [unit]
+- ROLE-03 The administrator, or whoever holds the right for it (ROLE-08), creates roles that bundle rights (goal 1) [unit]
 - ROLE-04 A role is granted to an account everywhere or limited to one area, several roles per account (goal 1) [unit]
 - ROLE-05 An action is refused when the account lacks the right for the area concerned (goal 1) [unit]
 - ROLE-06 Roles are granted to and revoked from a member on the member's page, everywhere or for one area; an area is asked only when the role holds a right that knows areas, and the page says so when a member cannot log in for lack of an e-mail address (goal 1) [unit]
 - ROLE-07 A role with the right "grant roles" names the roles its holders may grant, or all roles; a holder grants and revokes only these, and who holds it for one area only for that area (goal 1) [unit]
-- ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, switching modules and their switches; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password and the server commands (goal 1) [unit]
+- ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, switching modules and their switches; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password, the server commands and the start of an update in the browser (HOST-04) (goal 1) [unit]
 - ROLE-09 After the setup three roles exist: "Mitglied" with the right to log in only, "Finanzprüfer", which builds on it and holds only the right to see the finances of every area, and "Vorstand" with every right there is at that moment, logging in and granting all roles included; nobody holds them except the first member of OPS-10, who holds "Mitglied" and "Vorstand"; they are changed and deleted afterwards like any other, and a right a module brings later is not added to them (goal 1) [unit]
 - ROLE-10 Whoever may maintain roles deletes a role after a confirmation that names how many members hold it; its grants end with it, it leaves the lists of roles other roles may grant, and a member left without the right to log in is treated as IAM-06 says (goal 1) [unit]
 
@@ -68,7 +68,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 ### Mail (`MAIL`)
 
-- MAIL-01 The administrator enters the SMTP settings and a test mail arrives (goal 1) [e2e]
+- MAIL-01 The administrator, or whoever holds the right for it (ROLE-08), enters the SMTP settings and a test mail arrives (goal 1) [e2e]
 - MAIL-02 Mail templates with placeholders can be edited; modules bring their own templates (goal 2) [unit]
 - MAIL-03 Mails are sent in the background; failed ones are listed with the reason and can be sent again (goal 1) [unit]
 - MAIL-04 When the mail server cannot be reached or the transport fails before the server took the mail, sending is tried up to three times before the mail counts as failed; a mail whose handing over ended unclear is not sent again by itself (goal 1) [unit]
@@ -134,7 +134,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 ### Members (`MEM`)
 
-- MEM-01 The administrator creates and edits a member with name, address, e-mail and nickname (goal 1) [unit]
+- MEM-01 The administrator, or whoever holds the right to edit members, creates and edits a member with name, address, e-mail and nickname (goal 1) [unit]
 - MEM-02 Statuses are freely definable (goal 1) [unit]
 - MEM-03 Ranks are freely definable, each with its kind of fee: reduced or normal, yearly or monthly, amount (goal 1) [unit]
 - MEM-04 Custom fields of the types text, number, date, yes/no and choice appear in the member form and list (goal 1) [unit]
@@ -184,7 +184,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - FIN-09 Receipts are only delivered to a logged-in account with the finance right (goal 1) [unit]
 - FIN-10 Lists show the bookings without a receipt and without a category (goal 1) [unit]
 - FIN-11 For every account the computed balance is shown and compared with the closing balance of an import that states one (goal 1) [unit]
-- FIN-12 The administrator closes a year; its bookings are read-only afterwards and corrections are new bookings (goal 1) [unit]
+- FIN-12 The administrator, or whoever holds the right to close a year, closes a year; its bookings are read-only afterwards and corrections are new bookings (goal 1) [unit]
 - FIN-13 Every change to a booking is logged with time, account and old and new values (goal 1) [unit]
 - FIN-14 A switch, off by default, assigns every category to one of the four tax spheres (goal 1) [unit]
 - FIN-15 In the browser an account is created and a booking is entered, split and given a receipt (goal 1) [e2e]
