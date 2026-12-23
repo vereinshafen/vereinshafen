@@ -16,6 +16,22 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 The first setup page's button reads "Weiter"
+
+- Type: decision
+- Phase: phase 36
+- What: The button of page 1 of the setup reads "Weiter" instead of "Einrichten".
+- Why: It now leads to the page "Erstes Mitglied" instead of finishing the setup.
+- Cost of change: low
+
+## 2026-12-23 The first member's address is checked in the form
+
+- Type: decision
+- Phase: phase 36
+- What: The check that the member's address differs from the administrator's is a Callback constraint in `FirstMemberType` with the option `admin_email`.
+- Why: The form knows the address of page 1 and shows the error at the field.
+- Cost of change: low
+
 ## 2026-12-23 The setup service takes the administrator's password as a hash
 
 - Type: decision

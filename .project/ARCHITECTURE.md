@@ -425,7 +425,9 @@ where no command line exists.
     be skipped (OPS-10); nothing is stored before that page is sent or
     skipped, so the setup transaction and its event run once, at the end;
     `SetupCompleted` carries these data, the password as a hash, when
-    the part was filled in (an added, optional property). One listener
+    the part was filled in (an added, optional property
+    `?FirstMember $firstMember`: first name, last name, e-mail, password
+    hash). One listener
     of the login module, run after the listeners that create the
     roles, creates the member through the members module (author: the
     administrator), stores the password hash and grants "Mitglied" and "Vorstand"
