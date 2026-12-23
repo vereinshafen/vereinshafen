@@ -16,6 +16,14 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 The dev profiler configuration is PHP
+
+- Type: decision
+- Phase: phase 32
+- What: The dev configuration and routes of the web profiler moved to `config/packages/web_profiler.php` and `config/routes/web_profiler.php`, which apply only when the class exists; `framework.profiler` stays in YAML.
+- Why: YAML cannot depend on whether a class exists, and the product image has no development packages.
+- Cost of change: low
+
 ## 2026-12-23 The login block follows the form and its link
 
 - Type: decision

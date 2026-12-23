@@ -226,6 +226,9 @@ where no command line exists.
       `ModuleHold::reason()`; `ModuleHold::queued()` reads the take-over
       queue `<data dir>/run/takeover-modules.json`, whose modules are held
       too; `Kernel::heldModules()` lists the held modules of the request.
+      In the kernel environment `dev` (MOD-28) the kernel passes
+      `live: true`: a queued module is not held and a manifest load error
+      is thrown, not turned into a hold; a changed version is still held.
     - A held module is taken over at once; nothing checks whether a
       copy has finished (the user's decision, no file list and no lock
       for an upload). The request that finds it held writes a run file in
@@ -1274,12 +1277,17 @@ where no command line exists.
   services of a local installation as `<data dir>/modules/<id>`. A
   symbolic link does not do: its target lies outside what the
   containers see. The override runs the local installation with
-  `APP_ENV=dev`, so an edited template or class of the module is used
+  `APP_ENV=dev` on the product image (the web profiler is registered only
+  when its class exists), so an edited template or class of the module is used
   at the next request. A changed folder is taken over by itself as
   everywhere (MOD-20 to MOD-24): a new version, a migration or changed
   assets need no click. Phase 32 makes sure that the many small edits
   of a mounted folder do not start a take-over each or leave the
-  module held while one is being edited.
+  module held while one is being edited. The override files are
+  `compose.module.yaml` (tools, second `-f`) and `compose.module-dev.yaml`
+  (local installation, read-only mount, `docker/php-dev.ini`), both
+  taking `VEREINSHAFEN_MODULE_DIR` and `VEREINSHAFEN_MODULE_ID`; the image
+  creates `<data dir>/modules` owned by `www-data`.
 - Depends on: core.
 
 ### Packaging, documentation and test harness
