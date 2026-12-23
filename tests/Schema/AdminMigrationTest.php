@@ -5,6 +5,7 @@ namespace Vereinshafen\Core\Tests\Schema;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Schema\MigrationRunner;
+use Vereinshafen\Core\Tests\Support\MigrationVersions;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 
 /**
@@ -34,7 +35,7 @@ final class AdminMigrationTest extends ModuleTestCase
         $connection->insert('core__admin', ['id' => 1, 'username' => 'vorstand', 'email' => self::EMAIL, 'password_hash' => self::HASH]);
 
         foreach (['first', 'second'] as $run) {
-            self::forgetUpdate();
+            MigrationVersions::forgetAfter(self::connection(), 'core', self::LAST_BEFORE);
             self::assertNotSame([], self::runner()->migrate('core'), sprintf('The %s run ran no migration.', $run));
 
             self::assertFalse(self::hasUsername(), sprintf('The user name is still there after the %s run.', $run));
@@ -54,18 +55,6 @@ final class AdminMigrationTest extends ModuleTestCase
     private static function hasUsername(): bool
     {
         return self::connection()->createSchemaManager()->introspectTable('core__admin')->hasColumn('username');
-    }
-
-    /** Removes the record of the core migrations after LAST_BEFORE, so the next run does them (again). */
-    private static function forgetUpdate(): void
-    {
-        $connection = self::connection();
-        foreach ($connection->fetchFirstColumn('SELECT version FROM core__migration_versions') as $version) {
-            $class = substr((string) $version, (int) strrpos((string) $version, '\\') + 1);
-            if (strcmp($class, self::LAST_BEFORE) > 0) {
-                $connection->delete('core__migration_versions', ['version' => $version]);
-            }
-        }
     }
 
     private static function runner(): MigrationRunner

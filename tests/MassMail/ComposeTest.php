@@ -5,9 +5,14 @@ namespace Vereinshafen\Core\Tests\MassMail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Mime\Email;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Symfony\UX\LiveComponent\Test\TestLiveComponent;
+use Vereinshafen\Core\Mail\MailFrame;
+use Vereinshafen\Core\Mail\MailFrameStore;
+use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
+use Vereinshafen\MassMail\Compose;
 use Vereinshafen\MassMail\Mailing;
 use Vereinshafen\MassMail\MailingState;
 use Vereinshafen\MassMail\RecipientSelection;
@@ -127,6 +132,60 @@ final class ComposeTest extends MassMailTestCase
         self::assertSame(MailingState::Sending, self::mailingState($sent));
     }
 
+    #[Test]
+    public function MAIL_15_PreviewFollowsTheForm(): void
+    {
+        self::service(MailFrameStore::class)->save(new MailFrame('<p>Kopf vom Segelverein</p>', ''));
+
+        $compose = $this->compose();
+        self::fill($compose, ['subject' => 'Sommerfest', 'body' => '<p><strong>Sommerfest</strong> am Steg</p>']);
+        $preview = self::preview($compose);
+        self::assertStringContainsString('<strong>Sommerfest</strong> am Steg', $preview);
+        self::assertStringContainsString('Kopf vom Segelverein', $preview);
+
+        self::fill($compose, ['body' => '<p><em>Herbstfest</em> im Hafen</p>']);
+        $preview = self::preview($compose);
+        self::assertStringContainsString('<em>Herbstfest</em> im Hafen', $preview);
+        self::assertStringNotContainsString('Sommerfest', $preview);
+        self::assertSame(0, self::countMailings());
+    }
+
+    #[Test]
+    public function MAIL_16_TestMailOfDraft(): void
+    {
+        self::saveMailSettings();
+        self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org');
+        $compose = $this->compose();
+        $compose->set('mailing.body', '<p>Wir treffen uns</p>');
+        $compose->call('upload', [], ['attachments' => [self::upload('Einladung.txt', 'Moin')]]);
+        self::assertResponseStatusCodeSame(200);
+        $draft = self::stored(Mailing::class, []);
+        $component = $compose->component();
+        self::assertInstanceOf(Compose::class, $component);
+        self::assertSame(AdminFixture::EMAIL, $component->testRecipient, 'The field is not filled with the own address.');
+
+        self::fill($compose, ['subject' => 'Sommerfest', 'body' => '<p><strong>Neu</strong> am Steg</p>']);
+        $compose->set('testRecipient', 'kasse@example.org');
+        self::assertResponseStatusCodeSame(200);
+        $compose->call('sendTest');
+        self::assertResponseStatusCodeSame(200);
+
+        self::assertSame(['kasse@example.org'], self::sentTo());
+        $mail = self::mailServer()->sent[0];
+        self::assertInstanceOf(Email::class, $mail);
+        self::assertStringContainsString('Sommerfest', (string) $mail->getSubject());
+        self::assertStringContainsString('<strong>Neu</strong> am Steg', (string) $mail->getHtmlBody());
+        self::assertSame([['Einladung.txt' => 'Moin']], self::mailServer()->files);
+        self::assertSame([true], array_map(boolval(...), self::connection()->fetchFirstColumn('SELECT test FROM core__mail_message')));
+
+        $stored = self::stored(Mailing::class, ['id' => $draft->getId()]);
+        self::assertSame(MailingState::Draft, $stored->getState());
+        self::assertSame('', $stored->getSubject());
+        self::assertStringNotContainsString('Neu', $stored->getBody());
+        self::assertSame(1, self::countMailings());
+        self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM mass_mail__recipient'));
+    }
+
     /** The compose form for a new mail. */
     private function compose(): TestLiveComponent
     {
@@ -162,6 +221,16 @@ final class ComposeTest extends MassMailTestCase
                 self::assertStringContainsString($name, $texts[$index]);
             }
         }
+    }
+
+    /** The finished mail the card "Vorschau" shows after "Vorschau aktualisieren". */
+    private static function preview(TestLiveComponent $compose): string
+    {
+        $frame = $compose->call('preview')->render()->crawler()->filter('iframe[sandbox]');
+        self::assertResponseStatusCodeSame(200);
+        self::assertCount(1, $frame, 'The page shows no preview.');
+
+        return (string) $frame->attr('srcdoc');
     }
 
     private static function countMailings(): int
