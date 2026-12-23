@@ -11,6 +11,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Throwable;
 use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Core\Mail\MailAddress;
+use Vereinshafen\Core\Mail\MailHtml;
 use Vereinshafen\Core\Mail\MailMessage;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Members\Member\Member;
@@ -26,6 +27,7 @@ final class MailingService
         private readonly RecipientFinder $finder,
         private readonly MailService $mail,
         private readonly FileStorage $files,
+        private readonly MailHtml $html,
     ) {
     }
 
@@ -44,9 +46,9 @@ final class MailingService
                 $this->entityManager->refresh($mailing, LockMode::PESSIMISTIC_WRITE);
             }
             if ($mailing !== null && $mailing->getState() === MailingState::Draft) {
-                $mailing->change($subject, $body, $selection);
+                $mailing->change($subject, $this->html->sanitize($body), $selection);
             } else {
-                $mailing = new Mailing($subject, $body, $selection, $createdBy);
+                $mailing = new Mailing($subject, $this->html->sanitize($body), $selection, $createdBy);
                 $this->entityManager->persist($mailing);
             }
             $this->entityManager->flush();
@@ -79,7 +81,7 @@ final class MailingService
             }
             $open = $mailing !== null && $mailing->getState() === MailingState::Draft;
             if ($open) {
-                $mailing->change($subject, $body, $selection);
+                $mailing->change($subject, $this->html->sanitize($body), $selection);
                 $this->entityManager->flush();
             }
             $this->entityManager->getConnection()->commit();
@@ -152,10 +154,10 @@ final class MailingService
                 if ($view->email === null) {
                     continue;
                 }
-                $recipient->setMailMessageId($this->mail->send(
+                $recipient->setMailMessageId($this->mail->sendHtml(
                     new MailAddress($view->email, $recipient->getName() ?? ''),
                     Placeholders::render($mailing->getSubject(), $view),
-                    Placeholders::render($mailing->getBody(), $view),
+                    $this->html->fill($mailing->getBody(), Placeholders::values($view)),
                     'mass_mail:' . $recipient->getId(),
                     $fileIds
                 ));
