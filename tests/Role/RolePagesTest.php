@@ -3,12 +3,16 @@
 namespace Vereinshafen\Core\Tests\Role;
 
 use Doctrine\ORM\EntityManagerInterface;
+use DOMElement;
+use DOMNode;
+use DOMText;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Form;
+use Vereinshafen\Core\Access\CoreRights;
 use Vereinshafen\Core\Access\RightRegistry;
 use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
@@ -152,6 +156,73 @@ final class RolePagesTest extends WebTestCase
         self::assertSame('Rollen und Bereiche pflegen', self::label($page, 'core.roles.manage'));
         self::assertSame('E-Mail verwalten', self::label($page, 'core.mail.manage'));
         self::assertSame('Module und Schalter verwalten', self::label($page, 'core.modules.manage'));
+    }
+
+    #[Test]
+    public function SEC_02_StrongRightsCarryAWarning(): void
+    {
+        $client = self::createClient();
+        AdminFixture::logIn($client);
+        $page = $client->request('GET', '/system/roles/new');
+        self::assertResponseStatusCodeSame(200);
+
+        $strong = [CoreRights::MODULES_MANAGE, CoreRights::ROLES_MANAGE, CoreRights::BACKUP, CoreRights::MAIL_MANAGE];
+        $texts = self::textAtRights($page);
+        foreach ($strong as $right) {
+            self::assertArrayHasKey($right, $texts, sprintf('The form has no checkbox for %s.', $right));
+        }
+
+        // The warning is what the four strong rights say alike.
+        $warning = null;
+        foreach ($strong as $right) {
+            $warning = $warning === null ? $texts[$right] : array_values(array_intersect($warning, $texts[$right]));
+        }
+        self::assertNotEmpty($warning, 'The four strong rights carry no common warning.');
+
+        foreach ($texts as $right => $sentences) {
+            if (in_array($right, $strong, true)) {
+                continue;
+            }
+            self::assertSame([], array_values(array_intersect($warning, $sentences)), sprintf('The right %s carries the warning.', $right));
+        }
+    }
+
+    /**
+     * The sentences the form shows at each right: those of the text nodes from its checkbox up to the next right's checkbox.
+     *
+     * @return array<string, list<string>> right key => sentences
+     */
+    private static function textAtRights(Crawler $page): array
+    {
+        $boxes = $page->filter('input[type="checkbox"][name="rights[]"]');
+        self::assertGreaterThan(0, $boxes->count(), 'The form has no rights.');
+        $container = $boxes->getNode(0)?->parentNode;
+        while ($container !== null && (new Crawler($container))->filter('input[type="checkbox"][name="rights[]"]')->count() < $boxes->count()) {
+            $container = $container->parentNode;
+        }
+        self::assertNotNull($container, 'The rights stand in no common element.');
+
+        $texts = [];
+        $current = null;
+        $walk = static function (DOMNode $node) use (&$walk, &$texts, &$current): void {
+            if ($node instanceof DOMElement && $node->tagName === 'input' && $node->getAttribute('name') === 'rights[]') {
+                $current = $node->getAttribute('value');
+                $texts[$current] = [];
+            } elseif ($node instanceof DOMText && $current !== null) {
+                $text = trim((string) preg_replace('/\s+/u', ' ', $node->textContent));
+                foreach (preg_split('/(?<=[.!?])\s+/u', $text) ?: [] as $sentence) {
+                    if (trim($sentence) !== '') {
+                        $texts[$current][] = trim($sentence);
+                    }
+                }
+            }
+            foreach ($node->childNodes as $child) {
+                $walk($child);
+            }
+        };
+        $walk($container);
+
+        return $texts;
     }
 
     private static function grantsAllBox(Form $form): ChoiceFormField

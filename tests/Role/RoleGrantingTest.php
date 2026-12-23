@@ -264,6 +264,25 @@ final class RoleGrantingTest extends KernelTestCase
         self::assertSame($action === 'revoke' ? [] : [[$role->getName(), $grantArea]], $after);
     }
 
+    #[Test]
+    public function SEC_02_AreaGranterIsNotOfferedMixedRoles(): void
+    {
+        $container = self::getContainer();
+        // TestRightProvider::READ knows areas, MANAGE does not.
+        $areaRole = AccessFixture::role($container, 'Festteam', [TestRightProvider::READ]);
+        $mixedRole = AccessFixture::role($container, 'Abteilungskasse', [TestRightProvider::READ, TestRightProvider::MANAGE]);
+        $actor = new TestPrincipal('member:1');
+        $granter = self::roleService()->create('Bereichsleitung', [self::GRANT], false, [self::id($areaRole), self::id($mixedRole)]);
+        AccessFixture::grant($container, $granter, $actor->key(), AccessFixture::area($container, 'Nord'));
+        self::entityManager()->clear();
+
+        self::assertSame(
+            ['Festteam'],
+            array_map(static fn(GrantOption $option): string => $option->role->getName(), self::granting()->grantable($actor)),
+            'The granter limited to one area is not offered exactly the role with area rights only.'
+        );
+    }
+
     /** @param list<GrantOption> $options */
     private static function optionFor(array $options, Role $role): GrantOption
     {

@@ -2,12 +2,17 @@
 
 namespace Vereinshafen\Core\Tests\Backup;
 
+use FilesystemIterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
+use Throwable;
 use Vereinshafen\Core\Backup\BackupReader;
 use Vereinshafen\Core\Backup\RestoreRefusedException;
 use Vereinshafen\Core\Backup\UnsafeArchiveException;
@@ -19,6 +24,15 @@ final class BackupReaderTest extends BackupFixture
 {
     /** More calls than any restore of the test needs; a run beyond it does not end. */
     private const int MAX_CALLS = 1000;
+
+    /** What one gzip member of the bomb inflates to: far beyond the 8 MiB a member of the writer holds. */
+    private const int BOMB_BYTES = 96 * 1024 * 1024;
+
+    /** A pax header beyond the 64 KiB a reader accepts. */
+    private const int PAX_BYTES = 100 * 1024;
+
+    /** What a refused oversized archive may add to the peak memory, well below the 128 MB of a shared host. */
+    private const int MEMORY_BYTES = 64 * 1024 * 1024;
 
     private string $folder = '';
 
@@ -134,6 +148,145 @@ final class BackupReaderTest extends BackupFixture
         self::assertFalse(is_link(self::dataDir() . '/files/verweis'), 'A symlink entry was written.');
     }
 
+    /** @return iterable<string, array{string}> */
+    public static function oversizedParts(): iterable
+    {
+        yield 'a gzip member that inflates far beyond the member limit' => ['member'];
+        yield 'a pax header beyond 64 KiB' => ['pax'];
+    }
+
+    #[Test]
+    #[DataProvider('oversizedParts')]
+    public function SEC_02_OversizedPartsAreRefused(string $case): void
+    {
+        $manifest = $this->manifest();
+        $path = $this->folder . '/uebergross.tar.gz';
+        $file = fopen($path, 'wb');
+        self::assertNotFalse($file);
+        fwrite($file, (string) gzencode(self::header('manifest.json', '0', strlen($manifest)) . self::padded($manifest)));
+        if ($case === 'member') {
+            // One member: a header and BOMB_BYTES of zeros, compressed in pieces so the test itself stays small.
+            $deflate = deflate_init(ZLIB_ENCODING_GZIP, ['level' => 9]);
+            self::assertNotFalse($deflate);
+            fwrite($file, (string) deflate_add($deflate, self::header('files/gross.bin', '0', self::BOMB_BYTES), ZLIB_NO_FLUSH));
+            $zeros = str_repeat("\0", 1024 * 1024);
+            for ($written = 0; $written < self::BOMB_BYTES; $written += strlen($zeros)) {
+                fwrite($file, (string) deflate_add($deflate, $zeros, ZLIB_NO_FLUSH));
+            }
+            fwrite($file, (string) deflate_add($deflate, '', ZLIB_FINISH));
+        } else {
+            $value = str_repeat('a', self::PAX_BYTES);
+            $record = ' comment=' . $value . "\n";
+            $length = strlen($record) + strlen((string) strlen($record));
+            $length = strlen($record) + strlen((string) $length);
+            $pax = $length . $record;
+            fwrite($file, (string) gzencode(self::header('PaxHeader/notiz.txt', 'x', strlen($pax)) . self::padded($pax)));
+            fwrite($file, (string) gzencode(self::header('files/notiz.txt', '0', 5) . self::padded('Notiz')));
+        }
+        fwrite($file, (string) gzencode(str_repeat("\0", 1024)));
+        fclose($file);
+        self::removeAdministrator();
+
+        gc_collect_cycles();
+        memory_reset_peak_usage();
+        $base = memory_get_usage();
+        $caught = null;
+        try {
+            $this->restore($path);
+        } catch (Throwable $exception) {
+            $caught = $exception;
+        }
+        $peak = memory_get_peak_usage() - $base;
+
+        self::assertInstanceOf(UnsafeArchiveException::class, $caught, sprintf('The archive was not refused as unsafe: %s', $caught === null ? 'no exception' : $caught::class . ': ' . $caught->getMessage()));
+        self::assertLessThan(self::MEMORY_BYTES, $peak, sprintf('Reading the archive took %d MB.', intdiv($peak, 1024 * 1024)));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function leftOutPlaces(): iterable
+    {
+        yield 'run/' => ['run/setup-restore.json'];
+        yield 'emergency/' => ['emergency/reset'];
+        yield 'installed.json' => ['installed.json'];
+    }
+
+    #[Test]
+    #[DataProvider('leftOutPlaces')]
+    public function SEC_02_LeftOutPlacesAreRefused(string $name): void
+    {
+        $manifest = $this->manifest();
+        self::removeAdministrator();
+
+        // The same archive with an ordinary file passes the check, so the place is what is refused.
+        $ordinary = self::archive($this->folder . '/gewoehnlich.tar.gz', [['manifest.json', '0', $manifest], ['files/notiz.txt', '0', '{}']]);
+        $reader = self::service(BackupReader::class)->forArchive($ordinary);
+        self::assertContains('check', $reader->steps());
+        $this->runStep($reader, 'check');
+
+        $unsafe = self::archive($this->folder . '/unsicher.tar.gz', [['manifest.json', '0', $manifest], [$name, '0', '{}']]);
+        $before = self::dataFiles();
+        $reader = self::service(BackupReader::class)->forArchive($unsafe);
+        $refusedIn = null;
+        try {
+            foreach ($reader->steps() as $step) {
+                $refusedIn = $step;
+                $this->runStep($reader, $step);
+            }
+            $refusedIn = null;
+        } catch (RestoreRefusedException|UnsafeArchiveException) {
+        }
+
+        self::assertSame('check', $refusedIn, sprintf('The archive with %s was not refused in the check step.', $name));
+        self::assertSame($before, self::dataFiles(), 'The refused restore changed the data directory.');
+    }
+
+    /** The manifest of a backup of this installation. */
+    private function manifest(): string
+    {
+        $archive = $this->folder . '/sicherung.tar.gz';
+        self::assertSame(Command::SUCCESS, self::command('vereinshafen:backup:create', ['--output' => $archive]));
+        $manifest = (string) (BackupFixture::entries($archive)['manifest.json'] ?? '');
+        self::assertNotSame('', $manifest, 'The archive has no manifest.');
+
+        return $manifest;
+    }
+
+    /** Runs every step of the restore of the archive. */
+    private function restore(string $path): void
+    {
+        $reader = self::service(BackupReader::class)->forArchive($path);
+        foreach ($reader->steps() as $step) {
+            $this->runStep($reader, $step);
+        }
+    }
+
+    /** Calls the step until it ends. */
+    private function runStep(BackupReader $reader, string $step): void
+    {
+        $data = null;
+        for ($calls = 0;; ++$calls) {
+            self::assertLessThan(self::MAX_CALLS, $calls, sprintf('The step "%s" does not end.', $step));
+            $data = $reader->work($step, $data);
+            if ($data === null) {
+                return;
+            }
+        }
+    }
+
+    /** @return array<string, string|null> the files of the data directory, path relative to it => content, null for a folder */
+    private static function dataFiles(): array
+    {
+        $files = [];
+        $root = self::dataDir();
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST) as $file) {
+            self::assertInstanceOf(SplFileInfo::class, $file);
+            $files[substr($file->getPathname(), strlen($root) + 1)] = $file->isDir() ? null : (string) file_get_contents($file->getPathname());
+        }
+        ksort($files, SORT_STRING);
+
+        return $files;
+    }
+
     /**
      * @param list<string> $rows rows of a version table as snapshot() gives them
      *
@@ -174,22 +327,34 @@ final class BackupReaderTest extends BackupFixture
         $tar = '';
         foreach ($entries as $entry) {
             [$name, $type, $content] = $entry;
-            $header = str_pad($name, 100, "\0")
-                . sprintf('%07o', 0o644) . "\0" . sprintf('%07o', 0) . "\0" . sprintf('%07o', 0) . "\0"
-                . sprintf('%011o', strlen($content)) . "\0"
-                . sprintf('%011o', time()) . "\0"
-                . str_repeat(' ', 8)
-                . $type
-                . str_pad($entry[3] ?? '', 100, "\0")
-                . "ustar\0" . '00';
-            $header = str_pad($header, 512, "\0");
-            $checksum = array_sum(array_map(ord(...), str_split($header)));
-            $header = substr_replace($header, sprintf('%06o', $checksum) . "\0 ", 148, 8);
-            $tar .= $header . $content . str_repeat("\0", (512 - strlen($content) % 512) % 512);
+            $tar .= self::header($name, $type, strlen($content), $entry[3] ?? '') . self::padded($content);
         }
         $tar .= str_repeat("\0", 1024);
         (new Filesystem())->dumpFile($path, (string) gzencode($tar));
 
         return $path;
+    }
+
+    /** The 512-byte tar header of an entry. */
+    private static function header(string $name, string $type, int $size, string $link = ''): string
+    {
+        $header = str_pad($name, 100, "\0")
+            . sprintf('%07o', 0o644) . "\0" . sprintf('%07o', 0) . "\0" . sprintf('%07o', 0) . "\0"
+            . sprintf('%011o', $size) . "\0"
+            . sprintf('%011o', time()) . "\0"
+            . str_repeat(' ', 8)
+            . $type
+            . str_pad($link, 100, "\0")
+            . "ustar\0" . '00';
+        $header = str_pad($header, 512, "\0");
+        $checksum = array_sum(array_map(ord(...), str_split($header)));
+
+        return substr_replace($header, sprintf('%06o', $checksum) . "\0 ", 148, 8);
+    }
+
+    /** The content filled up to whole blocks of 512 bytes. */
+    private static function padded(string $content): string
+    {
+        return $content . str_repeat("\0", (512 - strlen($content) % 512) % 512);
     }
 }

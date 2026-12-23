@@ -1,5 +1,19 @@
 <?php
 
+namespace Vereinshafen\Core\Security;
+
+/**
+ * Records every password the security code of the core verifies against a hash, then verifies it as PHP does.
+ * Defined before any test runs, so calls from this namespace reach it instead of the function of PHP.
+ */
+function password_verify(string $password, string $hash): bool
+{
+    \Vereinshafen\Core\Tests\Security\LoginTest::$verified[] = $password;
+    $verify = 'password_verify';
+
+    return $verify($password, $hash);
+}
+
 namespace Vereinshafen\Core\Tests\Security;
 
 use PHPUnit\Framework\Attributes\Test;
@@ -13,6 +27,9 @@ final class LoginTest extends WebTestCase
 {
     /** The user name the administrator had before the login by e-mail address. */
     private const string FORMER_USERNAME = 'vorstand';
+
+    /** @var list<string> the passwords verified against a hash since the last reset */
+    public static array $verified = [];
 
     #[Test]
     public function AUTH_01_LoginAndLogout(): void
@@ -59,6 +76,25 @@ final class LoginTest extends WebTestCase
             $client->request('GET', '/');
             self::assertResponseRedirects('/login', null, 'The ' . $kind . ' logged in.');
         }
+    }
+
+    #[Test]
+    public function SEC_02_UnknownAddressChecksAPassword(): void
+    {
+        $client = self::createClient();
+        if ($client->getContainer()->has('cache.rate_limiter')) {
+            $limits = $client->getContainer()->get('cache.rate_limiter');
+            self::assertInstanceOf(CacheItemPoolInterface::class, $limits);
+            $limits->clear();
+        }
+        AdminFixture::create($client);
+        $password = 'ein-Passwort-' . bin2hex(random_bytes(4));
+
+        self::$verified = [];
+        $error = self::refusal($client, 'niemand@example.org', $password);
+
+        self::assertNotSame('', $error, 'The login with an unknown address shows no error.');
+        self::assertContains($password, self::$verified, 'The login with an unknown address was refused without checking the password against a hash.');
     }
 
     /** Submits the login form, which must be refused; returns the error the login page shows. */

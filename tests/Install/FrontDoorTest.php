@@ -146,6 +146,45 @@ final class FrontDoorTest extends TestCase
         }
     }
 
+    /** @return iterable<string, array{string, ?string}> address of the request, the address of the redirect (null: any local one) */
+    public static function takeOverAddresses(): iterable
+    {
+        yield '//evil.example/x' => ['//evil.example/x', null];
+        yield '/\\evil.example' => ['/\\evil.example', null];
+        yield '/members?page=2' => ['/members?page=2', '/members?page=2'];
+    }
+
+    #[Test]
+    #[DataProvider('takeOverAddresses')]
+    public function SEC_02_TakeOverRedirectStaysLocal(string $requestUri, ?string $expected): void
+    {
+        $dataDir = $this->installation(Version::CURRENT);
+        mkdir($dataDir . '/run');
+        // A take-over waits for a module that is not there: the run goes on with its next step.
+        file_put_contents($dataDir . '/run/takeover-modules.json', json_encode(['sec02absent']));
+        $saved = [$_SERVER['VEREINSHAFEN_DATA_DIR'] ?? null, $_ENV['VEREINSHAFEN_DATA_DIR'] ?? null];
+        $_SERVER['VEREINSHAFEN_DATA_DIR'] = $_ENV['VEREINSHAFEN_DATA_DIR'] = $dataDir;
+        try {
+            $response = FrontDoor::takeOverStep(dirname(__DIR__, 2), array_filter($_SERVER + $_ENV, is_string(...)), $requestUri);
+        } finally {
+            unset($_SERVER['VEREINSHAFEN_DATA_DIR'], $_ENV['VEREINSHAFEN_DATA_DIR']);
+            if ($saved[0] !== null) {
+                $_SERVER['VEREINSHAFEN_DATA_DIR'] = $saved[0];
+            }
+            if ($saved[1] !== null) {
+                $_ENV['VEREINSHAFEN_DATA_DIR'] = $saved[1];
+            }
+        }
+
+        self::assertNotNull($response, 'The take-over step answered with no redirect.');
+        self::assertSame(303, $response->status);
+        $location = $response->headers['Location'] ?? '';
+        self::assertMatchesRegularExpression('~^/(?![/\\\\])~', $location, sprintf('The redirect of "%s" leaves the installation: "%s".', $requestUri, $location));
+        if ($expected !== null) {
+            self::assertSame($expected, $location);
+        }
+    }
+
     /**
      * An installed application in the temporary folder: .env.local.php and installed.json with $version.
      *

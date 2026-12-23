@@ -118,6 +118,28 @@ final class MemberRolesTest extends LoginTestCase
         }
     }
 
+    #[Test]
+    public function SEC_02_RevokeOnlyOnTheOwnersPage(): void
+    {
+        $container = self::getContainer();
+        $festteam = AccessFixture::role($container, 'Festteam', [TestRightProvider::MANAGE]);
+        $owner = $this->storeLoginMember('Svea', 'Ankerberg', 'svea@example.org', password: null, withRole: false);
+        $other = $this->storeLoginMember('Jan', 'Brandt', 'jan@example.org', password: null, withRole: false);
+        $ownGrant = AccessFixture::grant($container, $festteam, self::key($owner), null);
+        $otherGrant = AccessFixture::grant($container, $festteam, self::key($other), null);
+
+        $page = $this->client->request('GET', sprintf('/members/%d', $owner->getId()));
+        $revoke = self::rolesCard($page)->filter(sprintf('form[action$="/grants/%d/revoke"]', $ownGrant->getId()));
+        self::assertCount(1, $revoke, 'The grant has no button to revoke it.');
+        $form = $revoke->selectButton('Entziehen')->form();
+        // The owner's revoke, with its token, aimed at the grant of the other member.
+        $uri = (string) preg_replace('#/grants/\d+/revoke$#', sprintf('/grants/%d/revoke', $otherGrant->getId()), $form->getUri());
+
+        $this->client->request('POST', $uri, $form->getPhpValues());
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame([['Festteam', null]], self::grants($other), 'The grant of the other member was revoked.');
+    }
+
     /** Grants the role for the area, both chosen by their text, through the form of the card. */
     private function grant(string $path, string $role, string $area): void
     {

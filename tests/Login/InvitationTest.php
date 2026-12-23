@@ -109,6 +109,55 @@ final class InvitationTest extends LoginTestCase
         self::assertSame([], self::mailIds(), 'The direct POST queued a mail.');
     }
 
+    /** @return iterable<string, array{string}> */
+    public static function openLinks(): iterable
+    {
+        yield 'invitation' => ['invitation'];
+        yield 'reset' => ['reset'];
+    }
+
+    #[Test]
+    #[DataProvider('openLinks')]
+    public function SEC_02_AddressChangeEndsOpenLinks(string $case): void
+    {
+        self::saveMailSettings();
+        $this->switchMemberLogin(true);
+        if ($case === 'invitation') {
+            $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL, password: null);
+            $link = $this->invite($member);
+        } else {
+            $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
+            $this->requestReset(self::EMAIL);
+            $link = self::mailedLink(self::EMAIL, '/login/reset/');
+        }
+
+        // The form of the link, opened while the address was still the old one.
+        $this->client->restart();
+        $fields = self::passwordFields($this->client->request('GET', $link));
+        self::assertCount(2, $fields, 'The link does not ask for the new password before the address changes.');
+        $formNode = $fields->first()->closest('form');
+        self::assertNotNull($formNode, 'The password fields stand in no form.');
+        $form = $formNode->form();
+        $values = [];
+        foreach ($fields->extract(['name']) as $name) {
+            $values[$name] = self::NEW_PASSWORD;
+        }
+
+        $newAddress = 'svea.neu@example.org';
+        self::changeMember($member, static function (MemberInput $input) use ($newAddress): void {
+            $input->email = $newAddress;
+        });
+
+        $this->client->submit($form, $values);
+        self::assertResponseStatusCodeSame(410);
+        $this->client->restart();
+        $this->client->request('GET', $link);
+        self::assertResponseStatusCodeSame(410);
+
+        $this->logIn($newAddress, self::NEW_PASSWORD);
+        self::assertFalse(LoginForm::isLoggedIn($this->client), 'The link set the password after the address changed.');
+    }
+
     /** A member who may read the member list but may grant no role logs in. */
     private function logInActorWhoMayGrantNothing(): void
     {
