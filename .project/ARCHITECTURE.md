@@ -544,7 +544,7 @@ where no command line exists.
     quota with `test` set. `MailFrame(string $head, string $foot)` is
     an unsaved frame: `sendTest` keeps it in `core__mail_message.frame`
     (JSON, null for every other mail), which is used instead of the
-    stored settings; the logo is always the saved one. The frame page
+    stored settings; the logo is always the saved one. `MailFrameStore` reads and saves the frame and the logo (`frame()`, `save(MailFrame)`, `logo()`, `saveLogo(UploadedFile)`, which throws `InvalidLogoException`, `removeLogo()`; the logo is a stored file of owner `core`), and `MailComposer` builds a mail's HTML and text parts in the frame (`compose`, `html`, `text`) for the sender and the preview. The frame page
     previews and tests with a fixed sample text. Preview and test mail
     use the placeholder names as values. `mass_mail__mailing.body` holds HTML as well, migrated
     the same way. The form type `Vereinshafen\Core\Mail\MailHtmlType`
