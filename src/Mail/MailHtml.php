@@ -39,6 +39,18 @@ final class MailHtml
         return $this->sanitize($filled);
     }
 
+    /**
+     * The names of the placeholders in a text, each one once.
+     *
+     * @return list<string>
+     */
+    public static function placeholderNames(string $text): array
+    {
+        preg_match_all(self::PLACEHOLDER, $text, $found);
+
+        return array_values(array_unique($found[1]));
+    }
+
     /** The text part: the content with links written as "text (address)"; addresses are never escaped. */
     public function toText(string $html): string
     {

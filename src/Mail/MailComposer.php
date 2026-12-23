@@ -66,6 +66,14 @@ final readonly class MailComposer
         return implode("\n\n", array_filter($parts, static fn(string $part): bool => trim($part) !== ''));
     }
 
+    /** The saved logo as a data URL for the preview, null for none. */
+    public function logoDataUrl(): ?string
+    {
+        $logo = $this->logo();
+
+        return $logo === null ? null : 'data:' . $logo->getMediaType() . '/' . $logo->getMediaSubtype() . ';base64,' . base64_encode($logo->getBody());
+    }
+
     private function logo(): ?DataPart
     {
         $file = $this->frames->logo();

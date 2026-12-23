@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Core\Mail;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
@@ -15,7 +14,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vereinshafen\Core\Environment\TimeLimit;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Settings\SecretUnreadableException;
 use Vereinshafen\Core\Settings\Settings;
@@ -23,16 +21,11 @@ use Vereinshafen\Core\Settings\Settings;
 #[IsGranted('core.mail.manage')]
 final class MailSettingsController extends AbstractController
 {
-    /** The time limit of the request that sends the test mail. */
-    private const int TEST_LIMIT = 300;
-
     public function __construct(
         private readonly MailSettingsStore $store,
-        private readonly MailService $mails,
-        private readonly MailSender $sender,
-        private readonly MailQuota $quota,
+        private readonly MailTemplates $templates,
+        private readonly MailTester $tester,
         private readonly Settings $settings,
-        private readonly EntityManagerInterface $entityManager,
         private readonly TranslatorInterface $translator,
         private readonly FormFactoryInterface $formFactory,
     ) {
@@ -80,27 +73,9 @@ final class MailSettingsController extends AbstractController
             return $this->page(null, $form, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $limit = $this->store->limit();
-        if ($limit !== null && $this->quota->waitSeconds($limit) !== null) {
-            $this->addFlash('warning', $this->translator->trans('mail.settings.test_limit', [], 'core'));
-
-            return $this->redirectToRoute('core_mail_settings', [], Response::HTTP_SEE_OTHER);
-        }
-        // Waiting for the server counts against the limit of a web request.
-        TimeLimit::set(self::TEST_LIMIT);
-        $id = $this->mails->sendTemplate('core.test', $to, ['club_name' => $this->clubName()]);
-        $state = $this->sender->deliver($id, false);
-        if ($state === MailState::Sent) {
-            $this->addFlash('success', $this->translator->trans('mail.settings.test_sent', ['%recipient%' => $to->address], 'core'));
-        } elseif ($state === MailState::Failed) {
-            $reason = (string) $this->entityManager->find(MailMessage::class, $id)?->getError();
-            $this->addFlash('danger', $this->translator->trans('mail.settings.test_failed', ['%reason%' => $reason], 'core'));
-        } elseif ($state === MailState::Sending) {
-            $reason = (string) $this->entityManager->find(MailMessage::class, $id)?->getError();
-            $this->addFlash('warning', $this->translator->trans('mail.settings.test_unclear', ['%reason%' => $reason], 'core'));
-        } else {
-            $this->addFlash('info', $this->translator->trans('mail.settings.test_pending', [], 'core'));
-        }
+        [$subject, $body] = $this->templates->render('core.test', ['club_name' => $this->clubName()]);
+        $outcome = $this->tester->send($to, $subject, $body);
+        $this->addFlash($outcome->type, $outcome->message);
 
         return $this->redirectToRoute('core_mail_settings', [], Response::HTTP_SEE_OTHER);
     }
