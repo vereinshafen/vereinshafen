@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { STEP_TIMEOUT } from './admin';
+import { insertPlaceholder, mailEditor } from './mail';
 import type { MemberName } from './members';
 
 /** Deadline for the delivery: the service `cron` runs at every full minute. */
@@ -39,17 +40,18 @@ export async function chooseStatus(page: Page, status: string, members: MemberNa
   }
 }
 
-/** Writes subject and text; the text ends with the placeholder that the given button inserts. */
+/** Writes subject and text in the editor; the text ends with the placeholder that the menu entry named by `button` inserts. */
 export async function writeMail(
   page: Page,
   mail: { subject: string; text: string },
   placeholder: { button: string; inserts: string },
 ): Promise<void> {
   await page.locator('[name="mailing[subject]"]').fill(mail.subject, { timeout: STEP_TIMEOUT });
-  const body = page.locator('[name="mailing[body]"]');
-  await body.fill(mail.text, { timeout: STEP_TIMEOUT });
-  await page.getByRole('button', { name: placeholder.button, exact: true }).click({ timeout: STEP_TIMEOUT });
-  await expect(body).toHaveValue(mail.text + placeholder.inserts, { timeout: STEP_TIMEOUT });
+  const editor = await mailEditor(page, 'mailing[body]');
+  await editor.area.click({ timeout: STEP_TIMEOUT });
+  await page.keyboard.type(mail.text);
+  await insertPlaceholder(page, editor, placeholder.button);
+  await expect(editor.area).toHaveText(mail.text + placeholder.inserts, { timeout: STEP_TIMEOUT });
 }
 
 /** Chooses a file in the form and expects it among the attached ones. */
