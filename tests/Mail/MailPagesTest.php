@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Tests\Mail;
 
+use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -147,6 +148,7 @@ final class MailPagesTest extends ModuleTestCase
 
     #[Test]
     #[DataProvider('loginMails')]
+    #[SkipDatabaseRollback]
     public function MAIL_18_LoginMailsHideTheirText(string $template, string $recipient, bool $byMailManager): void
     {
         // The templates come with the members and login modules.

@@ -61,7 +61,8 @@ final class PlainResponseTest extends TestCase
         $address = (string) stream_socket_get_name($socket, false);
         fclose($socket);
 
-        $server = new Process([PHP_BINARY, '-S', $address, '-t', $projectDir . '/public', $projectDir . '/public/index.php'], $projectDir . '/public', $env, null, 2 * self::SECONDS);
+        // A production php.ini hides the process environment from a cli-server request; variables_order restores it.
+        $server = new Process([PHP_BINARY, '-d', 'variables_order=EGPCS', '-S', $address, '-t', $projectDir . '/public', $projectDir . '/public/index.php'], $projectDir . '/public', $env, null, 2 * self::SECONDS);
         $server->start();
         try {
             $deadline = microtime(true) + self::SECONDS;
