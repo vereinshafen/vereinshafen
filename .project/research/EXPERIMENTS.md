@@ -2977,3 +2977,76 @@ Consequence:
 - The component cannot see the page address in a live request: store it in a non-writable LiveProp `returnPath` in `#[PostMount]`; a test mount passes it in.
 - Tests (E47): `createLiveComponent('Core:DataList', ['list' => …, 'returnPath' => …], $client)->actingAs(…)`, `set('selected', [...])`, `call(...)`. `$c->component()` throws AccessDenied (rebuilt outside a request): read props from `data-live-props-value` of `render()->crawler()`. The POST route is driven with the ordinary client; the token comes from the rendered page; a wrong token is 403.
 - To repeat: double-click and late second click on the submit with a delayed POST; count handler runs.
+
+## E130 `APP_ENV=dev` fails on the product image; the dev bundles must be optional
+
+- Result: refuted as it stands (`ClassNotFoundError: "WebProfilerBundle"`, the image has no require-dev packages); `APP_DEBUG=1` with `APP_ENV=prod` runs, `app` and `cron` healthy, `vereinshafen:update` at start
+- Checked on: 2026-12-23, Docker 29.10.2, Compose v5.8.1 on WSL2, image built from the head of `wcc/milestone-1`
+- By: experiment
+- Status: valid
+
+Consequence: a dev environment on the product image needs `WebProfilerBundle` registered only when its class exists, and `config/packages/web_profiler.yaml` and `config/routes/web_profiler.yaml` for dev left without effect when it is missing. Target `base` with the checkout and a dev `vendor/` runs as root, writes root-owned `var/` into the checkout and has no entrypoint.
+To repeat: override `compose.yaml` with `APP_ENV: dev` for `app` and `cron`, `docker compose -p <name> up -d --build --wait`, read the log of `app`.
+
+## E131 A module folder bind-mounted into `<data dir>/modules/<id>` of the local installation works; edits show on reload
+
+- Result: confirmed, with two bugs found
+- Checked on: 2026-12-23, versions as E130
+- By: experiment
+- Status: valid
+
+```yaml
+services:
+  app:
+    volumes:
+      - type: bind
+        source: ../module-example          # relative to the folder of the FIRST -f file
+        target: /app/var/data/modules/example
+        read_only: true
+```
+
+Consequence:
+- www-data (uid 33) reads files of uid 1000; nothing (intake, assets, cache) writes into the mounted folder or changes its mtimes.
+- Bug: in a fresh volume Docker creates `/app/var/data/modules` owned by root, so other modules cannot be uploaded; creating the folder in the image's build stage fixes it. The short syntax creates a missing host folder as an empty root-owned one; use the long syntax.
+- A Twig edit shows on the next request; a PHP edit after up to 2 s with `revalidate_freq=2`, at once with `opcache.revalidate_freq=0` from a mounted ini; a changed constructor rebuilds the container on the next request (1 to 1.6 s). An edit in the same second as a container rebuild is not noticed (whole-second mtimes in Symfony); the next save fixes it.
+- A changed CSS file of the module shows only after a take-over or restart (`public/assets` is compiled).
+To repeat: mount a copy of `module-example`, switch it on, edit a template, a controller and a service constructor, reload.
+
+## E132 Without a change, the hold of a mounted module turns small edits into 404s and take-overs
+
+- Result: confirmed (current code); a patch was checked
+- Checked on: 2026-12-23, versions as E130
+- By: experiment
+- Status: valid
+
+Consequence (current code):
+- Template and class edits (not the manifest) start no take-over and no hold.
+- Opening the module page after any edit starts a take-over and holds the module (404 for 3 to 4 s), on every visit.
+- An editor save that briefly removes `composer.json` gave 404 on 33 of 78 requests in that moment; opening the module page then stores the module as missing until the page is opened again.
+- A syntax error in the manifest class holds the module within about 0.9 s, a take-over runs and the module ends faulty with the failure mail; each further save starts one more take-over (at most every 5 s), no further mail (once per version); a restart's update resets the mail mark when the folder changed.
+- A syntax error in an ordinary class gives 500 with the error, no take-over, no mail.
+- Patch checked: `ModuleHold::reason(..., bool $live)` skips the "being taken over" queue check and rethrows a manifest load error instead of returning a hold reason when the switch is on; `Kernel::registerLoaders` passes it. Then a broken manifest gives an error page, no take-over, no mail; the module page's take-over runs with the module at 200 throughout; a changed version is still held about 1.5 s and taken over by itself. Returning "no hold" instead of rethrowing hid the manifest error.
+- The switch must not be `kernel.debug`: it is true in the PHPUnit runs, whose MOD-20/22 tests check the hold.
+To repeat: mount a module, open its page in a loop while saving a template, the manifest with a syntax error, and `composer.json` by temp file and rename.
+
+## E133 A module folder bind-mounted into the tools container behaves like a clone in `modules/<id>`
+
+- Result: confirmed
+- Checked on: 2026-12-23, versions as E130
+- By: experiment
+- Status: valid
+
+```yaml
+# compose.module.yaml, used as second -f after compose.tools.yaml
+services:
+  php:
+    volumes:
+      - ${VEREINSHAFEN_MODULE_DIR:?set VEREINSHAFEN_MODULE_DIR}:/app/modules/${VEREINSHAFEN_MODULE_ID:?set VEREINSHAFEN_MODULE_ID}
+```
+
+Consequence:
+- `bin/phpunit modules/example/tests`, `php-cs-fixer check --diff modules/example` and `phpstan analyse modules/example` give the same results as with a copy; `ModuleTestCase::install()` and `phpstan.bootstrap.php` find the module; none writes into it, a read-only mount also passes.
+- A missing `modules/<id>` is created by Docker owned by root and stays (removable only from a container); `mkdir -p modules/<id>` first keeps it the user's.
+- `COMPOSE_FILE` in `.env` is refuted: it turns every plain `docker compose` call into a tools call, is read only from the current folder, and `-f` overrides it. Variables in `.env` are read for interpolation even with `-f`.
+- One committed file cannot hold an optional second module (an empty spec fails); mount one at a time, or a folder of checkouts at `/app/modules`.
+To repeat: as the block, with `VEREINSHAFEN_MODULE_DIR=../module-example VEREINSHAFEN_MODULE_ID=example`, run the three commands with and without the mount.
