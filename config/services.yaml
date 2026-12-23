@@ -49,6 +49,10 @@ services:
             - '@doctrine.dbal.default_connection'
             - { db_table: core__lock }
 
+    # The import-map audit sends the CI token through this client; replaced by
+    # framework.asset_mapper.github_token from Symfony 8.3 on.
+    asset_mapper.http_client: '@github_advisories.client'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
