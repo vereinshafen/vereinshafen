@@ -1,8 +1,6 @@
 module.name: Anmeldung
 module.description: Anmeldekonten der Mitglieder.
 right.login: Darf sich anmelden
-settings:
-    save: Speichern
 roles:
     title: Rollen
     everywhere: überall
