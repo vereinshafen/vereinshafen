@@ -74,6 +74,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MAIL-15 The page of a mail template, of the frame and of a mass mail shows the finished mail in its frame as it stands in the form, with example values for the placeholders (goal 1) [unit]
 - MAIL-16 From the same three pages a test mail of what stands in the form, saved or not, with example values for the placeholders and, for a mass mail, the files already attached to the draft, is sent to an address typed in, filled in with the own address; only who may edit the page may send it, it counts towards the mail limit, is marked as a test in the mail list and is no sending of the mass mail (goal 1) [unit]
 - MAIL-17 In the browser a mail template is formatted with the buttons of the editor, a placeholder is put in with its button, the view is switched to the HTML source and back, and the test mail arrives at the test mail server formatted, in the frame and with a text part (goal 1) [e2e]
+- MAIL-18 A mail that carries a login link (invitation, password reset, confirmation of an address; a module marks its own when it hands the mail over) never shows its text on the mail pages, whoever looks; the outgoing mail server stays with the right to manage mail, and the user guide says that this right equals the administrator (goal 1) [unit]
 
 ### Modules and extensions (`MOD`)
 
@@ -104,6 +105,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-26 A module shows a block of its own on the login page, below the form, without changing the core (goal 3) [unit]
 - MOD-27 A module shows a notice above every page, the login page included, without changing the core (goal 3) [unit]
 - MOD-28 A module under development is used from its own folder beside the application without copying it: its tests and checks run there, and a running local installation shows an edited template or class of the module after a reload (goal 3) [manual]
+- MOD-29 Every page tells the browser to run only scripts of the installation: a script written into a template runs only with the key of the page (`csp_nonce()`), event attributes (`on...=`) never; a module names in its `composer.json` the other servers its pages load scripts, styles, images, fonts, data or frames from, these are allowed on every page while it is switched on, the module page shows them before and after switching on, and a module with an unusable entry is faulty with that reason (goal 2) [unit]
 
 ### Interface (`UI`)
 
@@ -136,6 +138,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MEM-14 The dashboard shows a members card with the number of members who have not left, how many of them have no e-mail address and how many lack a value for a required custom field; the card leads to the member list, the hint on missing values to the list filtered to these members (goal 1) [unit]
 - MEM-15 No two members have the same e-mail address, compared without regard to case; saving a second one is refused, an empty one stays allowed (goal 1) [unit]
 - MEM-16 Every change to a member is logged with time, who made it and which fields, without values; the log is shown on the member's page to whoever may view members and is deleted with the member (goal 1) [unit]
+- MEM-17 When someone other than the member, the administrator included, changes the e-mail address of a member who has an account, an open invitation or a role, the change holds at once and the old address gets a notice that names the new one; the role form shows the full-control warning at the right to edit members, and the user guide says that this right lets its holder reach the account of every member it may edit (goal 1) [unit]
 
 ### Self-service (`SELF`)
 
@@ -425,6 +428,7 @@ until a milestone takes it in.
 | SELF-03 | 18 | x |
 | SELF-04 | 18 | x |
 | MEM-16 | 18 | x |
+| MEM-17 | 33 |  |
 | HOST-01 | 19 | x |
 | HOST-02 | 19 | x |
 | HOST-03 | 19 | x |
@@ -465,6 +469,7 @@ until a milestone takes it in.
 | MOD-26 | 32 | x |
 | MOD-27 | 32 | x |
 | MOD-28 | 32 | x |
+| MOD-29 | 33 |  |
 | SEC-01 | 33 |  |
 | SEC-02 | 33 |  |
 | SEC-03 | 33 |  |
@@ -479,6 +484,7 @@ until a milestone takes it in.
 | MAIL-15 | 34 | x |
 | MAIL-16 | 34 | x |
 | MAIL-17 | 34 | x |
+| MAIL-18 | 33 |  |
 | IAM-15 | 30 | x |
 | UI-06 | 22 | x |
 | UI-02 | 11 | x |

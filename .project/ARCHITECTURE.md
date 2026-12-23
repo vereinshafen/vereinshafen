@@ -136,6 +136,25 @@ where no command line exists.
     edits files of the application. The core registers the asset and
     controller paths of the switched-on modules; they are compiled when a
     module is switched on and by `vereinshafen:update`. The layout links the CSS of the switched-on modules.
+    Script rules (MOD-29): every page of the application is sent with a
+    content security policy whose `script-src` holds only a key (nonce)
+    made new for each main request; the layout passes it to the import
+    map and to `<meta name="csp-nonce">`. The Twig function `csp_nonce()`
+    gives the key to a template that needs a `<script>` of its own;
+    event attributes (`on...=`), `javascript:` addresses and `eval` do
+    not run. Everything else loads from the installation only, unless a
+    switched-on module names other servers in its `composer.json` under
+    `extra.vereinshafen.sources`: an object with any of the keys
+    `script`, `style`, `image`, `font`, `connect` and `frame`, each a
+    list of origins of the form `https://host` or `https://host:port`
+    (no path, no wildcard, no keyword). The origins of all switched-on
+    modules are added to the matching directive of every page. The entry
+    is read without loading code of the module (`InstalledModule`), so
+    the module page shows it before the module is switched on; another
+    key, another form of an origin or a value that is no list makes the
+    module faulty with that reason, like an unreadable
+    `requires-core`. A module without the entry loads from the
+    installation only.
   - Modules directories: `core-modules/` of the application holds the
     core modules (replaced with every update of the application),
     `<data dir>/modules/` those the operator copies in (kept across
@@ -508,6 +527,16 @@ where no command line exists.
     `core__mail_template(key, subject, body)`. Placeholders are written
     `{{name}}`; a template contains no logic and is never rendered as
     a Twig template.
+  - Mails with a login link (MAIL-18). `MailTemplateDefinition` takes a
+    further, optional last argument `confidential` (default false). A
+    mail queued from such a template gets `core__mail_message.confidential`
+    (bool, default false, set once when the mail is queued), and no page
+    shows the subject-independent content of such a row (`body`, `html`):
+    the mail pages show a note in its place, for every reader, the
+    administrator included. The templates of invitation, password reset
+    and address confirmation of the login module are confidential; a
+    module marks its own templates the same way. The SMTP settings stay
+    with the right to manage mail.
   - Formatted mails (MAIL-11 to MAIL-16). A body is HTML: a
     `bodyFile` ending in `.html` holds HTML, any other holds plain text
     that is escaped and gets its line breaks as paragraphs.

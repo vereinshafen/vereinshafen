@@ -16,6 +16,38 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 Q26: only scripts of the installation run, and a module names the servers it loads from
+
+- Type: change
+- Phase: change
+- What: Every page gets a strict script policy with a key per page (`csp_nonce()` for a module's own script in a template), and a module names the other servers it loads scripts, styles, images, fonts, data or frames from in its `composer.json`; the module page shows them.
+- Why: The user wants the protection against injected scripts and asked for an interface through which a module says what it needs, instead of forbidding other servers outright; no module of others exists yet, so the rule costs nothing now.
+- Cost of change: high
+
+## 2026-12-23 Q25: a fresh installation is protected by guidance, not by a setup code
+
+- Type: change
+- Phase: change
+- What: Installer, setup and setup restore stay as they are; the page on running an installation safely tells the operator to finish the setup right after the start and before the address is known to others.
+- Why: The user chose guidance only over a setup code asked at every new installation.
+- Cost of change: medium
+
+## 2026-12-23 Q24: the text of a mail with a login link is never shown; the mail server stays with the mail right
+
+- Type: change
+- Phase: change
+- What: Mails with a login link are marked when queued and the mail pages never show their text (MAIL-18); the SMTP settings stay with the right to manage mail, which the user guide describes as equal to the administrator.
+- Why: The user chose this over making the SMTP settings administrator-only.
+- Cost of change: medium
+
+## 2026-12-23 Q23: whoever may edit members may change every address; the old address is told
+
+- Type: change
+- Phase: change
+- What: A change of a member's e-mail address by someone else holds at once, without a confirmation link; the old address always gets a notice, and the right to edit members carries the full-control warning (MEM-17).
+- Why: The user: whoever gives the right to edit member data to someone not trustworthy is to blame themselves, but a mail to the old address there has to be in any case.
+- Cost of change: low
+
 ## 2026-12-23 The test harness clears the time limit before each test
 
 - Type: decision
