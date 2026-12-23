@@ -16,6 +16,14 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 The frame page stores a new logo only on "Speichern"
+
+- Type: decision
+- Phase: phase 34
+- What: On the frame page (`/system/mail/frame`, submenu "Rahmen" under E-Mail) an uploaded logo is stored only on "Speichern", preview and test mail use the saved logo and a fixed German sample text with the subject "Beispielmail", and "Logo löschen" opens a confirm dialog whose button "Logo entfernen" posts to its own route.
+- Why: Preview and test mail must not store anything, and deleting the logo cannot be undone.
+- Cost of change: low
+
 ## 2026-12-23 The test flag of a mail message is set only by the database default
 
 - Type: decision
