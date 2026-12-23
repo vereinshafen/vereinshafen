@@ -24,6 +24,14 @@ Format:
 - Why: Files the containers wrote belonged to root, so no phase could remove its worktree folders (34 folders, 7.9 GB). User: the worktrees should be cleared without them, and it must not be nailed to exactly their user, because other developers may join; "Ja, mach das nach Phase 37". Rejected: passing the user id from the environment (has to be set on every machine).
 - Cost of change: low
 
+## 2026-12-23 The set-up of the second factor is a centred card
+
+- Type: decision
+- Phase: phase 37
+- What: Setting up the authenticator app, on the account page and right after the password, runs on the centred card of the login pages, not in the application frame; "Entfernen" on the page is completed by plan 37-05.
+- Why: The page must hold no inline graphic except the QR code, and the frame carries icons everywhere.
+- Cost of change: low
+
 ## 2026-12-23 Existing installations do not grant the factor reset by themselves
 
 - Type: decision
@@ -52,8 +60,8 @@ Format:
 
 - Type: decision
 - Phase: phase 37
-- What: The second factor uses `/login/code`, `/login/recovery`, `/login/setup`, `/system/second-factor` and POST `/members/{id}/second-factor/reset`.
-- Why: They follow the existing login addresses and the pattern of the member's invitation address.
+- What: The second factor uses `/login/code`, `/login/recovery`, `/login/setup`, `/system/second-factor` and POST `/login/members/{id}/second-factor/reset`.
+- Why: They follow the existing login addresses and the pattern of the member's invitation address under `/login`.
 - Cost of change: low
 
 ## 2026-12-23 An optional interface gives an account's mail address
