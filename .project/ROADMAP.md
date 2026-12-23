@@ -58,30 +58,7 @@
 - [x] F6 Feedback fixes
 - [x] 36 The first member in the setup, and no switch for the login of (OPS-10, IAM-01, AUTH-05, ROLE-08)
 
-- [ ] 37 A second factor at login: authenticator app, recovery codes and
-      the rule per role. Requirements: IAM-12, IAM-16, IAM-17, IAM-18,
-      IAM-19, IAM-21.
-      Depends on: 36.
-      Success criteria:
-      1. An account sets up an authenticator app and is asked for a code
-         at every login after the password; before the code no page of
-         the application answers, Live Components included.
-      2. A recovery code lets the account in once; a member whose
-         factor was reset logs in with the password alone again.
-      3. A member holding a role that requires a second factor and
-         having none lands on the set-up after the password and
-         nowhere else.
-      4. The administrator's factor is removed by the server command;
-         no file does it, and the update page in the browser asks the
-         administrator for the code.
-      Research first: the three libraries are new (SPEC.md, "Second
-      factor"); the PHP extensions `xmlwriter` and `openssl` join the
-      checks of the installer.
-      Documentation that changes: the user guide (logging in, the page
-      for the second factor, roles and rights, a lost device), the
-      operation guide (requirements of the server, the administrator
-      and the recovery codes, the server command; no way around the
-      factor without the command line is described), `THIRD-PARTY.md`.
+- [x] 37 A second factor at login (IAM-12, IAM-16, IAM-17, IAM-18, IAM-19, IAM-21)
 
 - [ ] 38 Security keys and passkeys as a second factor. Requirements:
       IAM-20, IAM-22.

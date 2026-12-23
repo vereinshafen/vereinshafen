@@ -503,13 +503,13 @@ until a milestone takes it in.
 | MAIL-17 | 34 | x |
 | MAIL-18 | 33 | x |
 | IAM-15 | 30 | x |
-| IAM-12 | 37 |  |
-| IAM-16 | 37 |  |
-| IAM-17 | 37 |  |
-| IAM-18 | 37 |  |
-| IAM-19 | 37 |  |
+| IAM-12 | 37 | x |
+| IAM-16 | 37 | x |
+| IAM-17 | 37 | x |
+| IAM-18 | 37 | x |
+| IAM-19 | 37 | x |
 | IAM-20 | 38 |  |
-| IAM-21 | 37 |  |
+| IAM-21 | 37 | x |
 | IAM-22 | 38 |  |
 | UI-06 | 22 | x |
 | UI-02 | 11 | x |

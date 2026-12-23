@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 36 The setup now asks on a second page for the first member, who logs in right after it with the roles "Mitglied" and "Vorstand"; whether a member may log in depends only on their roles, the switch "Mitglieder-Anmeldung" is gone.
-- Next: 37 A second factor at login
+- Last done: 37 Every account can set up an authenticator app on the page "Zweiter Faktor" and is asked for its code after the password, with ten one-time recovery codes for a lost device; a role can require a second factor, the board resets a member's factor on the member's page, the server command resets the administrator's, and the update page asks for the code too.
+- Next: 38 Security keys and passkeys as a second factor
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -29,6 +29,7 @@ STATUS: IN_PROGRESS
 - Since phase F3 a new migration of `finance` runs on an existing installation and sets "Braucht keine Belege" on the income category "Mitgliedsbeiträge".
 - Since phase 21 the packages are called `vereinshafen/...`: `composer install` is needed, and an existing local installation takes the renamed core modules by itself on the next start or `vereinshafen:update`; whoever copied in the example module 1.0.0 before removes it and copies in the republished 1.0.0.
 - Since phase 36 there is no switch for the login of members: on an existing installation every member whose role holds "may log in" can log in at once.
+- Since phase 37 `composer install` is needed (spomky-labs/otphp, bacon/bacon-qr-code); a new core migration adds the tables of the second factor and the role switch and runs on an existing installation; the role "Vorstand" of an existing installation does not get the right "Zweiten Faktor zurücksetzen" by itself. Left over: the worktree folders `../vereinshafen-worktrees/37-03`, `37-06` and `37-08` with root-owned files.
 - Since phase 20 the test cache `var/cache/test*` has to be deleted once (a stale login template answers 500); the end-to-end run starts a second hosting installation (`e2e/compose.hosting-second.yaml`) and needs no other setup.
 - Since phase 22 the organisation's profile picture (`.github/branding/avatar.png`) and the link preview of both repositories (`.github/branding/social-preview.png`) wait to be uploaded by hand in GitHub's settings; `sh e2e/branding.sh` and `sh e2e/screenshots.sh` make the pictures anew.
 - Since phase 24 `compose.yaml` runs the services with `init: true`: a running local installation takes it after `docker compose up -d`; replacing a module folder is taken over by itself, there is no "Übernehmen" button any more.
