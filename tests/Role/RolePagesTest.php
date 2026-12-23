@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Tests\Role;
 
+use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use Doctrine\ORM\EntityManagerInterface;
 use DOMElement;
 use DOMNode;
@@ -190,6 +191,7 @@ final class RolePagesTest extends ModuleTestCase
     }
 
     #[Test]
+    #[SkipDatabaseRollback]
     public function MEM_17_EditingMembersCarriesTheWarning(): void
     {
         // The right to edit members comes with the members module.

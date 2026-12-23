@@ -16,6 +16,22 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 No lock against two test runs on one checkout
+
+- Type: decision
+- Phase: phase F5
+- What: The test bootstrap gets no lock that stops a second `bin/phpunit` run on the same checkout; one run at a time per checkout stays a working rule (E148).
+- Why: The red local run came from two overlapping runs, not from the cache, and a lock is new harness logic beyond the finding; CI and worktrees each have their own database.
+- Cost of change: low
+
+## 2026-12-23 Tests that break a test-setup rule are fixed in the test itself
+
+- Type: decision
+- Phase: phase F5
+- What: MAIL_18 and MEM_17 get `#[SkipDatabaseRollback]` and SEC_02's `php -S` child gets `-d variables_order=EGPCS`, with no change to the shared harness (E147, E125).
+- Why: Both rules already exist; only these three tests missed them.
+- Cost of change: low
+
 ## 2026-12-23 CodeQL for workflows and JavaScript, an own analysis for PHP
 
 - Type: change
