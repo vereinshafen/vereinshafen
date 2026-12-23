@@ -16,12 +16,18 @@ final readonly class MemberPasswords
     /** Creates the account when it is missing. */
     public function set(int $memberId, string $plainPassword): void
     {
+        $this->setHash($memberId, $this->hashers->getPasswordHasher(PasswordAuthenticatedUserInterface::class)->hash($plainPassword));
+    }
+
+    /** Stores a hash made already; creates the account when it is missing. */
+    public function setHash(int $memberId, string $hash): void
+    {
         $account = $this->entityManager->find(Account::class, $memberId);
         if ($account === null) {
             $account = new Account($memberId);
             $this->entityManager->persist($account);
         }
-        $account->setPasswordHash($this->hashers->getPasswordHasher(PasswordAuthenticatedUserInterface::class)->hash($plainPassword));
+        $account->setPasswordHash($hash);
         $this->entityManager->flush();
     }
 }
