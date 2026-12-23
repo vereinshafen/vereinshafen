@@ -208,6 +208,8 @@ final class BackupReaderTest extends BackupFixture
         yield 'run/' => ['run/setup-restore.json'];
         yield 'emergency/' => ['emergency/reset'];
         yield 'installed.json' => ['installed.json'];
+        yield './run/' => ['./run/setup-restore.json'];
+        yield './installed.json' => ['./installed.json'];
     }
 
     #[Test]

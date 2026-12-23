@@ -139,7 +139,7 @@ final class BackupReader implements StepsInterface
             }
 
             return $this->walk($data, static function (string $name): void {
-                if (in_array(explode('/', $name, 2)[0], BackupWriter::LEFT_OUT, true)) {
+                if (in_array(array_values(array_filter(explode('/', $name), static fn(string $part): bool => $part !== '' && $part !== '.'))[0] ?? '', BackupWriter::LEFT_OUT, true)) {
                     throw new UnsafeArchiveException(sprintf('The archive holds %s, a place a backup never fills.', $name));
                 }
             }, self::CHECK_BYTES);
