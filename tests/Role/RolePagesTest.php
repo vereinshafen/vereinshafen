@@ -8,18 +8,20 @@ use DOMNode;
 use DOMText;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Form;
 use Vereinshafen\Core\Access\CoreRights;
 use Vereinshafen\Core\Access\RightRegistry;
 use Vereinshafen\Core\Role\Role;
+use Vereinshafen\Core\Schema\MigrationRunner;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
+use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 use Vereinshafen\Core\Tests\Support\TestRightProvider;
+use Vereinshafen\Members\MembersModule;
 
-final class RolePagesTest extends WebTestCase
+final class RolePagesTest extends ModuleTestCase
 {
     private const string GRANT = 'core.roles.grant';
 
@@ -185,6 +187,31 @@ final class RolePagesTest extends WebTestCase
             }
             self::assertSame([], array_values(array_intersect($warning, $sentences)), sprintf('The right %s carries the warning.', $right));
         }
+    }
+
+    #[Test]
+    public function MEM_17_EditingMembersCarriesTheWarning(): void
+    {
+        // The right to edit members comes with the members module.
+        self::install(['members']);
+        $client = self::createClient();
+        $migrations = $client->getContainer()->get(MigrationRunner::class);
+        self::assertInstanceOf(MigrationRunner::class, $migrations);
+        $migrations->migrate('members');
+        AdminFixture::logIn($client);
+        $page = $client->request('GET', '/system/roles/new');
+        self::assertResponseStatusCodeSame(200);
+
+        $texts = self::textAtRights($page);
+        self::assertArrayHasKey(MembersModule::WRITE, $texts, 'The form has no checkbox for "Mitglieder bearbeiten".');
+        $warning = null;
+        foreach ([CoreRights::MODULES_MANAGE, CoreRights::ROLES_MANAGE, CoreRights::BACKUP, CoreRights::MAIL_MANAGE] as $right) {
+            self::assertArrayHasKey($right, $texts, sprintf('The form has no checkbox for %s.', $right));
+            $warning = $warning === null ? $texts[$right] : array_values(array_intersect($warning, $texts[$right]));
+        }
+        self::assertNotEmpty($warning, 'The four strong rights carry no common warning.');
+
+        self::assertSame($warning, array_values(array_intersect($warning, $texts[MembersModule::WRITE])), 'The right "Mitglieder bearbeiten" does not carry the full-control warning.');
     }
 
     /**

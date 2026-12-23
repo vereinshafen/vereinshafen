@@ -6,6 +6,70 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-23 MOD-29 is built in two plans
+
+- Type: decision
+- Phase: phase 33
+- What: The script policy (nonce, `csp_nonce()`, base template) and the module entry naming other servers (module page, faulty reason) are separate plans.
+- Why: Together they exceed the size of one plan.
+- Cost of change: low
+
+## 2026-12-23 The answers of Q23 to Q26 are documented in one closing plan
+
+- Type: decision
+- Phase: phase 33
+- What: The review page and the user guide are updated by one plan after the four fixes; module and operation guide changes go with their plans.
+- Why: Every fix touches those two files, which would otherwise force them into separate waves.
+- Cost of change: low
+
+## 2026-12-23 The fresh-installation risk is recorded as accepted
+
+- Type: decision
+- Phase: phase 33
+- What: The security review lists the takeover of a fresh installation under the knowingly accepted risks, not under the fixed findings.
+- Why: Only guidance was added for it.
+- Cost of change: low
+
+## 2026-12-23 The members module tells the old address
+
+- Type: decision
+- Phase: phase 33
+- What: `MemberService` queues the new template `members.email_changed_by_other` to the old address after an update by someone other than the member; a change confirmed through SELF-02 keeps only its own notice.
+- Why: It knows every member and, from the change log, who made the change; a new template leaves an edited SELF-02 template working.
+- Cost of change: low
+
+## 2026-12-23 Editing members is listed among the strong rights
+
+- Type: decision
+- Phase: phase 33
+- What: `members.write` joins the role form's list of rights carrying the full-control warning, without a new flag on rights.
+- Why: One list already decides the warning.
+- Cost of change: low
+
+## 2026-12-23 The address confirmation mail is confidential too
+
+- Type: decision
+- Phase: phase 33
+- What: Besides invitation and reset, `members.email_confirm` is marked confidential; the mark is written only when true.
+- Why: It carries a link that acts for the member; writing only true avoids the PostgreSQL boolean issue.
+- Cost of change: medium
+
+## 2026-12-23 An unusable sources entry makes a module unfit
+
+- Type: decision
+- Phase: phase 33
+- What: An unusable `extra.vereinshafen.sources` entry is reported after the requires-core check, so intake, update and switching mark the module faulty and an upload is refused; modules delivered with the application ignore it.
+- Why: The existing fit check already covers all paths.
+- Cost of change: medium
+
+## 2026-12-23 The page policy names each fetch kind explicitly
+
+- Type: decision
+- Phase: phase 33
+- What: `SecurityHeaders::forPage()` writes `font-src`, `connect-src` and `frame-src` as `'self'` so module origins can be appended; `forPlainPage()` stays.
+- Why: Module sources must be added per kind.
+- Cost of change: medium
+
 ## <date> <short title>
 
 - Type: decision | assumption | change | approval

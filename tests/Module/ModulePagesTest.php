@@ -73,6 +73,51 @@ final class ModulePagesTest extends ModuleTestCase
         self::assertResponseStatusCodeSame(200);
     }
 
+    /** Switching on starts the check of the module in a process of its own. */
+    #[Test]
+    #[SkipDatabaseRollback]
+    public function MOD_29_PageShowsTheSources(): void
+    {
+        // Kind on the page => the origin the fixture module "sources" names for it.
+        $sources = [
+            'Skripte' => 'https://scripts.example.org',
+            'Stile' => 'https://styles.example.org',
+            'Bilder' => 'https://images.example.org:8443',
+            'Schriften' => 'https://fonts.example.org',
+            'Daten' => 'https://data.example.org',
+            'Rahmen' => 'https://frames.example.org',
+        ];
+        self::install(on: [], off: ['sources']);
+        $client = self::createClient();
+        $admin = AdminFixture::logIn($client);
+
+        foreach ([false, true] as $on) {
+            $page = $client->request('GET', '/system/modules');
+            self::assertResponseStatusCodeSame(200);
+            $module = self::module($page, 'sources');
+            self::assertSame($on, $module->filter('input[type="checkbox"]')->attr('checked') !== null, 'The switch shows the wrong position.');
+            foreach ($sources as $kind => $origin) {
+                self::assertStringContainsString($kind, $module->text(), sprintf('The page does not name the kind %s.', $kind));
+                self::assertStringContainsString($origin, $module->text(), sprintf('The page does not show the server %s.', $origin));
+            }
+            if (!$on) {
+                self::useSwitch($client, from: false, id: 'sources');
+                $client = self::clientOf($admin);
+            }
+        }
+
+        $unusable = self::writePackage('gamma');
+        $composer = $unusable->path . '/composer.json';
+        (new Filesystem())->dumpFile($composer, str_replace('"requires-core"', '"sources":{"script":["https://cdn.example.org/lib"]},"requires-core"', (new Filesystem())->readFile($composer)));
+        $reason = InstalledModule::fromFolder($unusable->path)->sourcesProblem();
+        self::assertNotNull($reason, 'The entry of the test is usable.');
+        clearstatcache();
+
+        $faulty = self::module($client->request('GET', '/system/modules'), 'gamma')->text();
+        self::assertStringContainsString('Fehlerhaft', $faulty);
+        self::assertStringContainsString($reason, $faulty);
+    }
+
     #[Test]
     #[SkipDatabaseRollback]
     public function MOD_11_CopiedFolderIsFoundAndSwitchedOn(): void
