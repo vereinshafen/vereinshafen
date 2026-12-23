@@ -6,11 +6,6 @@ Installation. Diese Seite hält fest, was geprüft wurde, was sich als sicher
 erwies und was gefunden und behoben wurde. Wie du eine Lücke meldest, steht in
 `SECURITY.md` im Repository.
 
-## Funde warten auf eine Entscheidung
-
-Vier Sicherheitsfunde warten auf eine Entscheidung. Einzelheiten stehen hier
-erst, wenn er behoben ist.
-
 ## Was geprüft wurde
 
 - Anmeldung, Passwort vergessen, Einladungen, Sitzungen und die Anmeldung
@@ -65,7 +60,10 @@ Jede Korrektur hat einen Test, der ohne sie scheitert, außer der Härtung der P
 | Offene Einladungs- und Rücksetzlinks überlebten die Änderung der Adresse eines Mitglieds | Ein Link an eine alte Adresse blieb gültig | Mit der Adresse enden alle offenen Links des Mitglieds |
 | Eine Rolle ließ sich auf der Seite eines anderen Mitglieds entziehen | Verwirrung, versehentliches Entziehen | Entziehen geht nur auf der Seite des Mitglieds, dem die Rolle gehört |
 | Wer Rollen nur für einen Bereich vergeben darf, bekam Rollen angeboten, die auch Rechte ohne Bereich tragen | Diese Rechte wurden damit überall vergeben | Solche Rollen werden nicht mehr angeboten |
-| Die vier starken Rechte (Module, Rollen, Sicherung, E-Mail) waren nicht als solche gekennzeichnet | Eine Rolle gab unbemerkt die Kontrolle über die Installation | Die Rollenmaske und das Benutzerhandbuch warnen; Bereiche schützen vor diesen Rechten nicht |
+| Die fünf starken Rechte (Module, Rollen, Sicherung, E-Mail, Mitglieder bearbeiten) waren nicht als solche gekennzeichnet | Eine Rolle gab unbemerkt die Kontrolle über die Installation | Die Rollenmaske und das Benutzerhandbuch warnen; Bereiche schützen vor diesen Rechten nicht |
+| Wer Mitglieder bearbeiten darf, konnte die Adresse eines Mitglieds ändern, ohne dass jemand es erfuhr | Mit „Passwort vergessen“ ließ sich das Konto übernehmen | Die alte Adresse bekommt sofort eine Mail mit der neuen Adresse; die Rollenmaske warnt bei „Mitglieder bearbeiten“, das Benutzerhandbuch nennt die Folge |
+| Wer „E-Mail verwalten“ hatte, konnte in der Mailliste Anmeldelinks lesen | Einladungen und Rücksetzlinks anderer Konten ließen sich benutzen | Der Text einer Mail mit Anmeldelink erscheint nie, nur ein Hinweis; Module markieren ihre Vorlagen mit `confidential` |
+| Es gab keine Regel für Skripte | Ein eingeschleustes Skript hätte auf jeder Seite laufen können | Skripte laufen nur mit dem Schlüssel der Seite, Ereignisattribute nie; ein Modul nennt fremde Server in seiner `composer.json`, die Modulseite zeigt sie |
 | Eine Wiederherstellung entpackte jedes Archivteil ohne Obergrenze | Ein kleines manipuliertes Archiv erschöpfte den Speicher | Das Entpacken geschieht in kleinen Stücken und bricht bei einem Teil über der üblichen Größe ab |
 | Eine Wiederherstellung schrieb Dateien an Orte, die eine Sicherung nie füllt | Ein manipuliertes Archiv konnte Dateien in Ordner legen, die eine Sicherung nie enthält | Die Prüfung vor dem Schreiben weist solche Pfade ab, auch mit `./` davor |
 | Die Antworten trugen keine Schutzköpfe und nannten die PHP-Version | Seiten ließen sich in fremde Seiten einbetten; unnötige Information | Jede Seite sendet Rahmenschutz (`X-Frame-Options`, `frame-ancestors`), `nosniff` und `Referrer-Policy`, über HTTPS auch `Strict-Transport-Security`; die PHP-Version wird nicht genannt |
@@ -86,3 +84,13 @@ einem Logbuch), kann Hintergrundläufe anstoßen. Die Folge ist klein: Es läuft
 höchstens ein Lauf zugleich, er erledigt nur fällige Arbeit, und die Antwort
 verrät nichts. Die Adresse ändert sich nur, wenn sich `APP_SECRET` ändert.
 Behandle sie als Geheimnis.
+
+Solange keine Administration existiert, kann jeder, der die Adresse einer
+frischen Installation kennt, sie übernehmen: eigene Administration anlegen und
+durch das Hochladen eines Moduls Code auf dem Server ausführen. Das ist
+hingenommen, weil die Einrichtung offen sein muss, bis jemand sie abschließt.
+Der Schutz ist eine Anleitung: Richte die Installation direkt nach dem Start
+ein und gib die Adresse vorher nicht weiter (siehe
+[Direkt nach dem Start einrichten](../operation/safe-operation#direkt-nach-dem-start-einrichten)).
+Hat eine fremde Person die Administration angelegt, beginne mit einer leeren
+Installation neu.

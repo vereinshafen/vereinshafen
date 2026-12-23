@@ -724,7 +724,13 @@ Moduls: Ein Kopf gleichen Namens, den ein Modul setzt, wird überschrieben.
 Skripte laufen nur mit dem Schlüssel der Seite. Für die Vorlagen eines Moduls
 gilt:
 
-- Ein `<script>` im Text einer Vorlage trägt `nonce="{{ csp_nonce() }}"`.
+- Ein `<script>` im Text einer Vorlage trägt das Attribut `nonce` mit dem Wert
+  der Twig-Funktion `csp_nonce()`:
+
+  ```twig
+  <script nonce="{{ csp_nonce() }}">…</script>
+  ```
+
 - Kein Attribut `on...=` (`onclick` und andere) und kein `javascript:` in
   Verweisen.
 - Kein `eval` und kein `new Function`.

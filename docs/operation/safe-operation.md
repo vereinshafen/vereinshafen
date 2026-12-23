@@ -72,9 +72,14 @@ beschrieben.
 ## Rechte und Module
 
 - Die Rechte „Module und Schalter verwalten“, „Rollen und Bereiche pflegen“,
-  „Sicherung“ und „E-Mail verwalten“ geben die volle Kontrolle über die
+  „Sicherung“, „E-Mail verwalten“ und „Mitglieder bearbeiten“ geben die volle Kontrolle über die
   Installation. Vergib sie nur an Menschen, die du auch zur Administration
-  machen würdest.
+  machen würdest. „Mitglieder bearbeiten“ erreicht über „Passwort vergessen“
+  das Konto jedes Mitglieds, das der Inhaber bearbeiten darf; „E-Mail
+  verwalten“ stellt auch den Mail-Server ein.
+- Ein Modul darf Server nennen, von denen die Seiten der ganzen Anwendung
+  Skripte, Bilder und anderes laden; die Modulseite zeigt sie. Schalte ein
+  solches Modul nur ein, wenn du diesen Servern traust.
 - Ein hochgeladenes oder kopiertes Modul läuft mit allen Rechten der
   Anwendung, und schon das Hochladen führt seinen Code aus (siehe
   [Module](./modules)). Installiere nur Module, denen du traust.
