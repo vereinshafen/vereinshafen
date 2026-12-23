@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 Refused-input messages as translation keys become the practice for modules
+
+- Type: change
+- Phase: change
+- What: A module hands the messages of refused input to its forms as translation keys in its own domain instead of finished texts, and the developer handbook says so (MOD-30), built as phase 40 in milestone 1 after phase 39.
+- Why: The user wants it to be best practice and in the handbook before the first release, which would otherwise publish the opposite advice; the question came up in the example module, which follows with its UI-03.
+- Cost of change: low
+
 ## 2026-12-23 Upgrade to wcc 0.43.0
 
 - Type: approval

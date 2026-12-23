@@ -117,6 +117,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-27 A module shows a notice above every page, the login page included, without changing the core (goal 3) [unit]
 - MOD-28 A module under development is used from its own folder beside the application without copying it: its tests and checks run there, and a running local installation shows an edited template or class of the module after a reload (goal 3) [manual]
 - MOD-29 Every page tells the browser to run only scripts of the installation: a script written into a template runs only with the key of the page (`csp_nonce()`), event attributes (`on...=`) never; a module names in its `composer.json` the other servers its pages load scripts, styles, images, fonts, data or frames from, these are allowed on every page while it is switched on, the module page shows them before and after switching on, and a module with an unusable entry is faulty with that reason (goal 2) [unit]
+- MOD-30 A module hands the messages of refused input to its forms as translation keys in its own translation domain, not as finished texts: the page shows the German text of the module's translation file, and the developer handbook names this as the practice for modules (goal 3) [unit]
 
 ### Interface (`UI`)
 
@@ -516,3 +517,4 @@ until a milestone takes it in.
 | UI-04 | 11 | x |
 | HOST-11 | 11 | x |
 | UI-05 | 15 | x |
+| MOD-30 | 40 |  |
