@@ -21,14 +21,25 @@ final class AdminSetup
     ) {
     }
 
-    public function run(string $clubName, string $email, string $password): void
+    /** The administrator password arrives hashed, because the first page keeps only the hash in the session. */
+    public function run(string $clubName, string $email, string $passwordHash, ?FirstMember $firstMember = null): void
     {
-        $hash = $this->hasher->hashPassword(new Admin($email, ''), $password);
-        $this->entityManager->wrapInTransaction(function () use ($clubName, $email, $hash): void {
-            $this->entityManager->persist(new Admin($email, $hash));
+        $this->entityManager->wrapInTransaction(function () use ($clubName, $email, $passwordHash, $firstMember): void {
+            $this->entityManager->persist(new Admin($email, $passwordHash));
             $this->entityManager->flush();
             $this->settings->set('club.name', $clubName);
-            $this->events->dispatch(new SetupCompleted((int) $this->areas->create('Verein')->getId()));
+            $this->events->dispatch(new SetupCompleted((int) $this->areas->create('Verein')->getId(), $firstMember));
         });
+    }
+
+    public function hashAdminPassword(string $plainPassword): string
+    {
+        return $this->hasher->hashPassword(new Admin('', ''), $plainPassword);
+    }
+
+    /** Both kinds of account use the one hasher of PasswordAuthenticatedUserInterface. */
+    public function hashMemberPassword(string $plainPassword): string
+    {
+        return $this->hashAdminPassword($plainPassword);
     }
 }

@@ -75,6 +75,9 @@ final class SetupTest extends WebTestCase
             return;
         }
 
+        self::assertResponseRedirects('/setup', 303);
+        $second = $client->followRedirect();
+        $client->submit($second->selectButton('Überspringen')->form());
         self::assertResponseRedirects('/login', 303);
         $admin = self::entityManager($client)->getRepository(Admin::class)->findOneBy([]);
         self::assertInstanceOf(Admin::class, $admin, 'No administrator was created.');
