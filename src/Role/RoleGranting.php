@@ -68,7 +68,7 @@ final class RoleGranting
             }
             $areas = $named[$id] === null ? AreaSelection::all() : AreaSelection::only($named[$id]);
             $needsArea = $this->needsArea($role);
-            if (!$needsArea && !$areas->isAll()) {
+            if (!$areas->isAll() && (!$needsArea || $this->hasUnscopedRight($role))) {
                 continue;
             }
             $options[] = new GrantOption($role, $areas, $needsArea);
@@ -194,6 +194,17 @@ final class RoleGranting
     {
         foreach ($role->rightKeys() as $key) {
             if ($this->registry->get($key)?->areaScoped === true) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function hasUnscopedRight(Role $role): bool
+    {
+        foreach ($role->rightKeys() as $key) {
+            if ($this->registry->get($key)?->areaScoped !== true) {
                 return true;
             }
         }
