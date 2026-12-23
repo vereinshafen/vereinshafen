@@ -43,7 +43,6 @@ export default class extends Controller {
                 },
             };
         }
-        this.textarea = textarea;
         this.editor = Jodit.make(textarea, options);
 
         // Jodit writes into the textarea late: hand the current value to every form data built from the form.
