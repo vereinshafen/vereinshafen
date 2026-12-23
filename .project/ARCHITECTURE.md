@@ -499,7 +499,9 @@ where no command line exists.
     `mail.from_name`).
   - `MailTemplateDefinition(key, labelKey, subjectFile, bodyFile,
     placeholders)`; the key starts with the module id and a dot, the files
-    are absolute paths. Mail templates must not link assets of modules (E34);
+    are absolute paths; `bodyIsHtml()` says whether `bodyFile` ends in
+    `.html`, and `MailTemplates::render()` returns the body as HTML
+    either way. Mail templates must not link assets of modules (E34);
     the administrator's edited version is in
     `core__mail_template(key, subject, body)`. Placeholders are written
     `{{name}}`; a template contains no logic and is never rendered as
@@ -519,7 +521,7 @@ where no command line exists.
     text and in link targets come out unchanged) and fills placeholders
     (`fill(string $html, array $values): string`: one pass, each value
     escaped and its line breaks turned into `<br>`; then sanitized again, so a value used as a link target is
-    checked too). HTML is sanitized when saved and when sent. The frame
+    checked too); `toText`, `fromText` and `placeholderProblems` (undeclared and broken placeholders) complete it, and the Twig filter `mail_html` shows stored mail HTML sanitized. HTML is sanitized when saved and when sent. The frame
     is the stored settings `mail.frame_head` and `mail.frame_foot`
     (HTML, sanitized) and a logo in the file storage (`mail.frame_logo`,
     PNG or JPEG, at most 200 KB); the skeleton with `<html>`, `<head>`
@@ -539,13 +541,19 @@ where no command line exists.
     HTML for a sandboxed `<iframe>` of the page; `sendTest(MailAddress
     $to, string $subject, string $htmlBody, list<int> $attachments = [],
     ?MailFrame $frame = null): int` sends through the outbox and the
-    quota with `test` set. `MailFrame(string $head, string $foot)` is
+    quota with `test` set. `MailTester::send(to, subject, htmlBody, attachments, ?MailFrame): TestMailOutcome` (a type `success | danger | warning | info` and a translated message) checks the limit and sends a test mail once and at once; every test mail of the core and of the mass mail page goes through it, and the mail list marks such a row "Test". The sender builds a row with its own `frame` when it is set. `MailFrame(string $head, string $foot)` is
     an unsaved frame: `sendTest` keeps it in `core__mail_message.frame`
     (JSON, null for every other mail), which is used instead of the
-    stored settings; the logo is always the saved one. The frame page
+    stored settings; the logo is always the saved one. `MailFrameStore` reads and saves the frame and the logo (`frame()`, `save(MailFrame)`, `logo()`, `saveLogo(UploadedFile)`, which throws `InvalidLogoException`, `removeLogo()`; the logo is a stored file of owner `core`), and `MailComposer` builds a mail's HTML and text parts in the frame (`compose`, `html`, `text`) for the sender and the preview. The frame page
     previews and tests with a fixed sample text. Preview and test mail
     use the placeholder names as values. `mass_mail__mailing.body` holds HTML as well, migrated
-    the same way.
+    the same way. The form type `Vereinshafen\Core\Mail\MailHtmlType`
+    (block prefix `mail_html`, option `placeholders`: `'{{name}}' =>
+    label`, empty means no "Platzhalter" menu) is the one mail editor:
+    its wrapper `<field id>_editor` carries `data-live-ignore` and the
+    Stimulus controller `mail-editor`, which loads Jodit (import map
+    entry `jodit`) lazily and keeps the textarea current for every
+    submit and every `FormData` of the form.
   - `MailService`: `sendTemplate(string $key, MailAddress $to, array
     $values, ?string $reference): int` and `send(MailAddress $to, string
     $subject, string $textBody, ?string $reference): int`. Both write a

@@ -53,6 +53,12 @@ compose.cancel: Abbrechen
 compose.unknown_placeholder: 'Unbekannter Platzhalter: {{ names }}'
 compose.nothing_ticked: Wähle mindestens einen Status oder Rang aus.
 compose.no_recipient: Kein Mitglied der Auswahl hat eine E-Mail-Adresse. Es gibt keinen Empfänger.
+compose.mail_preview: Vorschau der Mail
+compose.mail_preview_refresh: Vorschau aktualisieren
+compose.test: Testmail
+compose.test_recipient: Empfänger
+compose.test_hint: Die Testmail enthält den Text und die Dateien dieses Entwurfs. Es wird nichts gespeichert und niemand außer dieser Adresse bekommt sie.
+compose.test_send: Testmail senden
 compose.placeholder_name: Name
 compose.placeholder_first_name: Vorname
 compose.placeholder_nickname: Spitzname

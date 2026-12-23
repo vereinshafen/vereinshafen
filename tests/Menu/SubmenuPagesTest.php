@@ -19,7 +19,7 @@ final class SubmenuPagesTest extends MembersTestCase
     /** @return iterable<string, array{string, string, list<string>}> route of the page, route of the menu entry, routes of the submenu */
     public static function submenuPages(): iterable
     {
-        yield 'E-Mail > Vorlagen' => ['core_mail_template_index', 'core_mail_index', ['core_mail_template_index', 'core_mail_settings']];
+        yield 'E-Mail > Vorlagen' => ['core_mail_template_index', 'core_mail_index', ['core_mail_template_index', 'core_mail_frame', 'core_mail_settings']];
         yield 'Mitglieder > Ränge' => ['members_rank_index', 'members_index', ['members_status_index', 'members_rank_index', 'members_field_index']];
         yield 'Finanzen > Kategorien' => ['finance_category_index', 'finance_index', ['finance_account_index', 'finance_import', 'finance_statement', 'finance_year_index', 'finance_category_index', 'finance_spheres']];
         yield 'Serienmail > Einstellungen' => ['mass_mail_settings', 'mass_mail_index', ['mass_mail_settings']];
@@ -59,7 +59,7 @@ final class SubmenuPagesTest extends MembersTestCase
         yield 'categories list' => ['finance_category_index', $finance, ['finance_category_new']];
         yield 'member list' => ['members_index', ['members_index', 'members_status_index', 'members_rank_index', 'members_field_index'], ['members_new']];
         yield 'mass mail list' => ['mass_mail_index', ['mass_mail_index', 'mass_mail_settings'], ['mass_mail_new']];
-        yield 'mail list' => ['core_mail_index', ['core_mail_index', 'core_mail_template_index', 'core_mail_settings'], []];
+        yield 'mail list' => ['core_mail_index', ['core_mail_index', 'core_mail_template_index', 'core_mail_frame', 'core_mail_settings'], []];
     }
 
     /**

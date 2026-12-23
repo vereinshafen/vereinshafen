@@ -1,0 +1,7 @@
+{# The card "Testmail": `field` is the recipient field of the form around it. #}
+<twig:Core:Card :title="'mail.test_mail.title'|trans({}, 'core')" class="mt-4">
+    <twig:Core:FormRow :field="field" :help="'mail.test_mail.help'|trans({}, 'core')" />
+    <twig:block name="footer">
+        <twig:Core:Button type="submit" variant="secondary" name="action" value="test">{{ 'mail.settings.test_submit'|trans({}, 'core') }}</twig:Core:Button>
+    </twig:block>
+</twig:Core:Card>

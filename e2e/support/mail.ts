@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { STEP_TIMEOUT } from './admin';
 
 /** The API of the test mail server, the service `mailpit` in e2e/compose.e2e.yaml. */
@@ -28,8 +28,50 @@ export interface ReceivedMail {
   From: MailpitAddress;
   To: MailpitAddress[];
   Subject: string;
+  /** The text/html part. */
+  HTML: string;
+  /** The text/plain part. */
   Text: string;
   Attachments: MailpitAttachment[];
+}
+
+/** The editor of formatted mail text that replaces the textarea with the given name. */
+export interface MailEditor {
+  /** The editor with its toolbar. */
+  container: Locator;
+  /** The hidden textarea the form sends; it holds the HTML. */
+  field: Locator;
+  /** The editing area. */
+  area: Locator;
+  /** The textarea of the HTML source view. */
+  source: Locator;
+  /** A button of the toolbar by its control name (`bold`, `source`, ...). */
+  button(control: string): Locator;
+}
+
+/** Waits until the editor of the field is ready and returns its parts. */
+export async function mailEditor(page: Page, name: string): Promise<MailEditor> {
+  const field = page.locator(`textarea[name="${name}"]`);
+  const container = page.locator(`:has(> textarea[name="${name}"]) .jodit-container`);
+  const editor: MailEditor = {
+    container,
+    field,
+    area: container.locator('.jodit-wysiwyg[contenteditable="true"]'),
+    source: container.locator('.jodit-source textarea'),
+    button: (control) => container.locator(`[data-ref="${control}"] button`).first(),
+  };
+  await expect(editor.area).toBeVisible({ timeout: STEP_TIMEOUT });
+  return editor;
+}
+
+/** Puts a placeholder in at the cursor with the menu "Platzhalter" of the editor. */
+export async function insertPlaceholder(page: Page, editor: MailEditor, placeholder: string): Promise<void> {
+  await editor.container
+    .getByRole('button', { name: /Platzhalter/ })
+    .first()
+    .click({ timeout: STEP_TIMEOUT });
+  // The menu is opened outside the editor, at the end of the page.
+  await page.locator('.jodit-popup').getByText(placeholder, { exact: true }).click({ timeout: STEP_TIMEOUT });
 }
 
 /** Enters the test mail server (no encryption, no login) on the settings page and saves. */

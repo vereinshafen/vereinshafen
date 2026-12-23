@@ -21,6 +21,8 @@ final readonly class MailService
         private Connection $connection,
         private MessageBusInterface $bus,
         private MailTemplates $templates,
+        private MailHtml $html,
+        private MailComposer $composer,
         private EventDispatcherInterface $dispatcher,
         private LoggerInterface $logger,
     ) {
@@ -36,7 +38,51 @@ final readonly class MailService
     {
         [$subject, $body] = $this->templates->render($key, $values);
 
-        return $this->send($to, $subject, $body, $reference, $attachments);
+        return $this->sendHtml($to, $subject, $body, $reference, $attachments);
+    }
+
+    /**
+     * @param list<int> $attachments ids in FileStorage
+     *
+     * @return int the id of the row
+     */
+    public function sendHtml(MailAddress $to, string $subject, string $htmlBody, ?string $reference = null, array $attachments = []): int
+    {
+        $html = $this->html->sanitize($htmlBody);
+
+        return $this->store($to, $subject, $html, $this->html->toText($html), $reference, $attachments);
+    }
+
+    /**
+     * The finished HTML of a mail for a sandboxed frame; the placeholder names stand for their values.
+     * The frame is the unsaved one when given; the logo is the saved one.
+     */
+    public function preview(string $subject, string $htmlBody, ?MailFrame $frame = null): string
+    {
+        $html = $this->html->sanitize($htmlBody);
+        $names = MailHtml::placeholderNames($html);
+        $values = array_combine($names, array_map(static fn(string $name): string => '{{' . $name . '}}', $names));
+
+        return $this->composer->html($this->html->fill($html, $values), $frame, $this->composer->logoDataUrl());
+    }
+
+    /**
+     * Queues a test mail with the placeholder names as values; it counts towards the limit.
+     * The unsaved frame is kept with the row.
+     *
+     * @param list<int> $attachments ids in FileStorage
+     *
+     * @return int the id of the row
+     */
+    public function sendTest(MailAddress $to, string $subject, string $htmlBody, array $attachments = [], ?MailFrame $frame = null): int
+    {
+        $html = $this->html->sanitize($htmlBody);
+        $names = MailHtml::placeholderNames($html);
+        $values = array_combine($names, array_map(static fn(string $name): string => '{{' . $name . '}}', $names));
+        $html = $this->html->fill($html, $values);
+        $json = $frame === null ? null : json_encode(['head' => $frame->head, 'foot' => $frame->foot], JSON_THROW_ON_ERROR);
+
+        return $this->store($to, $subject, $html, $this->html->toText($html), null, $attachments, ['test' => true, 'frame' => $json]);
     }
 
     /**
@@ -46,20 +92,30 @@ final readonly class MailService
      */
     public function send(MailAddress $to, string $subject, string $textBody, ?string $reference = null, array $attachments = []): int
     {
+        return $this->store($to, $subject, MailHtml::fromText($textBody), $textBody, $reference, $attachments);
+    }
+
+    /**
+     * @param list<int>            $attachments
+     * @param array<string, mixed> $extra       further columns of the row
+     */
+    private function store(MailAddress $to, string $subject, string $html, string $textBody, ?string $reference, array $attachments, array $extra = []): int
+    {
         $subject = trim((string) preg_replace('/\s*[\r\n]+\s*/', ' ', $subject));
         $subject = mb_substr($subject, 0, self::SUBJECT_LENGTH);
 
         // The row and the message are committed together; nothing of the caller is flushed.
-        return $this->connection->transactional(function () use ($to, $subject, $textBody, $reference, $attachments): int {
+        return $this->connection->transactional(function () use ($to, $subject, $html, $textBody, $reference, $attachments, $extra): int {
             $this->connection->insert('core__mail_message', [
                 'recipient' => $to->toString(),
                 'subject' => $subject,
+                'html' => $html,
                 'body' => $textBody,
                 'state' => MailState::Queued->value,
                 'attempts' => 0,
                 'reference' => $reference,
                 'created_at' => self::now()->format('Y-m-d H:i:s'),
-            ]);
+            ] + $extra);
             $id = (int) $this->connection->lastInsertId();
             foreach (array_unique($attachments) as $fileId) {
                 $this->connection->insert('core__mail_attachment', ['message_id' => $id, 'file_id' => $fileId]);

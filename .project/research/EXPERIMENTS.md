@@ -3050,3 +3050,111 @@ Consequence:
 - `COMPOSE_FILE` in `.env` is refuted: it turns every plain `docker compose` call into a tools call, is read only from the current folder, and `-f` overrides it. Variables in `.env` are read for interpolation even with `-f`.
 - One committed file cannot hold an optional second module (an empty spec fails); mount one at a time, or a folder of checkouts at `/app/modules`.
 To repeat: as the block, with `VEREINSHAFEN_MODULE_DIR=../module-example VEREINSHAFEN_MODULE_ID=example`, run the three commands with and without the mount.
+
+## E134 Jodit 4.22.3 loads through AssetMapper without a bundler and calls no other server
+
+- Result: confirmed
+- Checked on: 2026-12-23, Chromium in the e2e Playwright image against a static page compiled by a minimal Symfony 7.4 kernel (`asset-map:compile`, `missing_import_mode: strict`)
+- By: experiment
+- Status: valid
+
+How it was checked: `npm pack jodit@4.22.3` in the node tools container; `es2021/jodit.min.js` as `'jodit' => ['path' => './assets/jodit/jodit.min.js']` in `importmap.php`, `import './jodit/jodit.min.css'` in the JS, a Stimulus controller doing `import 'jodit'; const { Jodit } = window;`; all network requests of the page recorded.
+
+Consequence:
+- The build is UMD: `import 'jodit'` sets `window.Jodit`, there is no named export. Copy `es2021/jodit.min.js` (878 KB, German included), `es2021/jodit.min.css` and `LICENSE.txt` (MIT); the version is only in the header comment of `jodit.min.js` and in `package.json`.
+- Only the page's own server was contacted. The CDN URLs in the build (ace, js-beautify, Google Fonts) are used only with `sourceEditor: 'ace'`, `beautifyHTML: true` or a font URL, so `sourceEditor: 'area'`, `beautifyHTML: false` never calls them.
+- Imported from `app.js` it loads on every page; not tested whether the CSS still loads when imported only from a lazily loaded module.
+To repeat: as above, open the page, check the request log for other hosts.
+
+## E135 Jodit keeps placeholders and the HTML source unchanged; what its toolbar produces
+
+- Result: confirmed
+- Checked on: 2026-12-23, same setup as E134
+- By: experiment
+- Status: valid
+
+Consequence:
+- HTML with `{{name}}` and `href="{{link}}"` came back byte-identical after one and three source toggles, after typing around the placeholder, inserting it from a dropdown, setting the link through the link dialog and `getValue`. Typing next to an element produces `&nbsp;`.
+- The toolbar produces `<strong>`, `<em>`, `<h2>`, `<ul>`/`<ol>`, `<a href>`, `style="text-align: center;"`, `style="color: rgb(…)"` and `style="background-color: rgb(…)"`, never `<font>` or classes. Pasted HTML is kept as it is (`<font>`, `class`, `style`), and the link dialog offers class, target and rel: the sanitizer must strip what is not allowed.
+- Configuration that gave a restricted German toolbar with a placeholder dropdown:
+```js
+Jodit.make(textarea, {
+  language: 'de', sourceEditor: 'area', beautifyHTML: false, toolbarAdaptive: false, statusbar: false,
+  buttons: ['bold','italic','|','paragraph','ul','ol','|','link','align','brush','|','mergeField','|','source','undo','redo'],
+  controls: { mergeField: { text: 'Platzhalter', tooltip: 'Platzhalter einfügen',
+    list: { '{{name}}': 'Name', '{{link}}': 'Link' },             // key inserted, value shown
+    childExec: (editor, current, { control }) => {
+      editor.s.insertNode(editor.createInside.text(control.args[0]), true, true); editor.synchronizeValues(); } } },
+});
+```
+- Pitfalls: do not call the control `placeholder` (Jodit has a plugin and option of that name); the second argument of `insertNode` must be `true`, else typed text lands before the placeholder; without `toolbarAdaptive: false` Jodit swaps the buttons on narrow widths.
+To repeat: as E134 with this configuration, toggle `source` and compare `editor.value`.
+
+## E136 Jodit writes its value into the textarea late; a `formdata` hook and a change event fix forms and Live Components
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-23, same setup as E134, with the real `live_controller.js` 3.9.1 against a mocked component endpoint (not the PHP `MassMail:Compose`)
+- By: experiment
+- Status: valid
+
+Consequence:
+- Jodit copies its value into the textarea about 100 ms late, also from the source view; a preview request built with `new FormData(form)` right after typing sent the old text.
+- Fix: `form.addEventListener('formdata', e => e.formData.set(textarea.name, current()))`, where `current()` is `editor.getRealMode() === Jodit.constants.MODE_SOURCE ? editor.container.querySelector('.jodit-source textarea').value : editor.value` (in source mode `editor.value` lags too). It fires for every submit, Turbo's included, and every `new FormData(form)`. Remove it in `disconnect()`.
+- Live Component: the value reaches the model when the controller forwards `editor.events.on('change', () => textarea.dispatchEvent(new Event('change', {bubbles: true})))`; the form's `data-model="on(change)|*"` does the rest.
+- The editor survived re-renders with and without `data-live-ignore`; a re-render that inserts elements above it destroys and recreates it (content kept, undo and cursor lost). `data-live-ignore` and a stable `id` on the wrapper are recommended. Turbo navigation away, back and a link back each left exactly one editor with the right content when `disconnect()` calls `destruct()`.
+To repeat: type, then at once build `new FormData(form)` with and without the hook; watch the live request body.
+
+## E137 Jodit follows Tabler's dark mode only through CSS variables
+
+- Result: confirmed
+- Checked on: 2026-12-23, screenshot in the setup of E134
+- By: experiment
+- Status: valid
+
+Consequence: `theme: 'dark'` is a foreign grey and is read only at creation. Keeping `theme: 'default'` and mapping the variables follows `data-bs-theme` without JavaScript:
+```css
+.jodit { --jd-color-background-default: var(--tblr-bg-forms); --jd-color-panel: var(--tblr-bg-surface-secondary);
+  --jd-color-text: var(--tblr-body-color); --jd-color-border: var(--tblr-border-color); --jd-color-separator: var(--tblr-border-color);
+  --jd-color-icon: var(--tblr-body-color); --jd-color-default: var(--tblr-body-color); --jd-color-dark: var(--tblr-body-color);
+  --jd-color-text-icons: var(--tblr-body-color); --jd-color-background-button-hover: var(--tblr-active-bg);
+  --jd-color-button-background-hover: var(--tblr-active-bg); --jd-color-background-active: var(--tblr-active-bg);
+  --jd-color-source-area: var(--tblr-bg-forms); --jd-color-background-light-gray: var(--tblr-bg-surface); }
+.jodit .jodit-wysiwyg, .jodit .jodit-source__mirror { color: var(--tblr-body-color); background: var(--tblr-bg-forms); }
+.jodit-popup, .jodit-toolbar-button__text { color: var(--tblr-body-color); }
+```
+The hovered dropdown button stays light grey (`--jd-color-background-button-hover-opacity` not yet tried).
+To repeat: switch `data-bs-theme="dark"` with the editor open and take a screenshot.
+
+## E138 symfony/html-sanitizer 7.4.27 filters mail HTML with two custom attribute sanitizers
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-23, PHP 8.5.14 in the php tools container, `composer require 'symfony/html-sanitizer:^7.4'` in a scratch copy of `composer.json`/`composer.lock`
+- By: experiment
+- Status: valid
+
+Consequence:
+- Installs v7.4.27 without changing existing packages; adds league/uri and league/uri-interfaces 7.10.1, psr/http-factory 1.1.0, psr/http-message 2.0; uses PHP's own HTML parser on 8.4+.
+- `allowSafeElements()` keeps text, structure, list and table elements, and also img, video, audio, picture, source; it removes forms, script, iframe, object, embed, svg; `style` and `class` are not allowed, `id`, `title`, `target` are kept (`rel="noopener"` is not added). Images need `dropElement('img')` and `allowMediaSchemes([])`.
+- The default maximum input of 20000 bytes cuts silently; `withMaxInputLength(-1)` switches it off (0 cuts everything).
+- The library does no CSS filtering; a `style` sanitizer is needed. A `href="{{link}}"` is dropped; `allowRelativeLinks(true)` would also keep `//evil.example`, so a wrapper of `UrlAttributeSanitizer` accepts exactly one placeholder. Configuration that worked:
+```php
+$config = (new HtmlSanitizerConfig())->allowSafeElements()
+    ->allowLinkSchemes(['http', 'https', 'mailto'])->allowMediaSchemes([])->dropElement('img')
+    ->dropAttribute('class', '*')->allowAttribute('style', '*')
+    ->withAttributeSanitizer(new StyleAttributeSanitizer())->withMaxInputLength(-1);
+// swap: take the built-in UrlAttributeSanitizer instance from $config->getAttributeSanitizers(),
+// ->withoutAttributeSanitizer($thatInstance)->withAttributeSanitizer(new UrlOrPlaceholderSanitizer())
+// (identity comparison; with both chained the placeholder is dropped again)
+
+// StyleAttributeSanitizer::sanitizeAttribute (supported attribute 'style', all elements):
+if (preg_match('/[\\\\"\'<>{}@]|\/\*|url\s*\(|expression|image-set|var\s*\(/i', $value)) return null;
+// keep declarations whose property is one of color, background-color, text-align, font-weight,
+// font-style, text-decoration and whose value, after removing rgb()/rgba(), matches /^[a-z0-9#%.,\s-]*$/i;
+// join as "prop: value; ...;", null if none is left.
+
+// UrlOrPlaceholderSanitizer::sanitizeAttribute: for 'a'/'href' matching /^\{\{[a-z][a-z0-9_.]*\}\}$/i
+// return the trimmed value, else delegate to new UrlAttributeSanitizer().
+```
+- Placeholders `{{name}}`, `{{ name }}`, `{{a.b}}` stay byte-for-byte in text and attributes, but other characters in attribute values are encoded (`=`→`&#61;`, `@`→`&#64;`, `+`→`&#43;`, quotes): placeholder names use letters, digits, `.` and `_` only, and replacing them works on the sanitized HTML and escapes the inserted values itself. The value put in for `{{link}}` is not sanitized and must be an application URL.
+- Observed: `javascript:` (any case, with `&#x09;`), `data:`, `ftp:`, `/path`, `//evil.example`, `url(...)`, `expression()`, `} body {` and `\72 ed` in styles all removed; the editor sample of E135 comes out unchanged and a second pass changes nothing.
+To repeat: as above, run a script with this configuration over the editor sample and hostile variants.

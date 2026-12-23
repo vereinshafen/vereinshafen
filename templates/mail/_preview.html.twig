@@ -1,0 +1,11 @@
+{# The card "Vorschau": `preview` is the finished HTML or null; the button belongs to the form around it. #}
+<twig:Core:Card :title="'mail.preview.title'|trans({}, 'core')" class="mt-4">
+    {% if preview is not null %}
+        <iframe sandbox srcdoc="{{ preview }}" class="w-100 border rounded" style="height: 32rem" title="{{ 'mail.preview.title'|trans({}, 'core') }}"></iframe>
+    {% else %}
+        <p class="text-secondary mb-0">{{ 'mail.preview.hint'|trans({}, 'core') }}</p>
+    {% endif %}
+    <twig:block name="footer">
+        <twig:Core:Button type="submit" variant="secondary" name="action" value="preview">{{ 'mail.preview.submit'|trans({}, 'core') }}</twig:Core:Button>
+    </twig:block>
+</twig:Core:Card>

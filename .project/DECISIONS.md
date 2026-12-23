@@ -16,6 +16,126 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 The frame page stores a new logo only on "Speichern"
+
+- Type: decision
+- Phase: phase 34
+- What: On the frame page (`/system/mail/frame`, submenu "Rahmen" under E-Mail) an uploaded logo is stored only on "Speichern", preview and test mail use the saved logo and a fixed German sample text with the subject "Beispielmail", and "Logo löschen" opens a confirm dialog whose button "Logo entfernen" posts to its own route.
+- Why: Preview and test mail must not store anything, and deleting the logo cannot be undone.
+- Cost of change: low
+
+## 2026-12-23 The test flag of a mail message is set only by the database default
+
+- Type: decision
+- Phase: phase 34
+- What: `core__mail_message.test` has a database default of false and `MailService` writes it only for test mails.
+- Why: An explicit `false` through Doctrine DBAL reached PostgreSQL as an empty string and failed.
+- Cost of change: low
+
+## 2026-12-23 The mail editor's form theme is registered globally
+
+- Type: decision
+- Phase: phase 34
+- What: `config/packages/twig.yaml` registers `form/mail_html.html.twig` as a global form theme beside `form_div_layout`, and a fixed German help text `mail.html.help` below every mail editor says what is not allowed.
+- Why: The project had no form theme setup; one line makes the editor widget available to every form.
+- Cost of change: low
+
+## 2026-12-23 The text part of a mail is plain text made through Markdown
+
+- Type: decision
+- Phase: phase 34
+- What: league/html-to-markdown makes the text part (no tags kept, `#` headings, plain line breaks), then its backslash escapes and `**` are removed, `%2A`/`%5F` in addresses are decoded, non-breaking spaces become spaces and links read "text (address)".
+- Why: The library cannot switch off escaping, and MAIL-11 needs whole addresses and links.
+- Cost of change: low
+
+## 2026-12-23 The mail templates of core, login and members are HTML with clickable links
+
+- Type: decision
+- Phase: phase 34
+- What: These templates become `.html` files with each link as `<a href="{{link}}">{{link}}</a>`; the example module keeps its plain-text template and needs no change in its repository.
+- Why: Links should be clickable in an HTML mail, and the example module shows that the plain-text way still works.
+- Cost of change: low
+
+## 2026-12-23 Every test mail goes through one test-mail helper
+
+- Type: decision
+- Phase: phase 34
+- What: The test mail of the mail settings page uses the same helper as the other test mails, and the mail list marks it "Test".
+- Why: One way for all test mails.
+- Cost of change: low
+
+## 2026-12-23 Preview and test mail submit the form without saving
+
+- Type: decision
+- Phase: phase 34
+- What: On the template and frame pages "Vorschau aktualisieren" and "Testmail senden" submit the same form and the page is shown again unsaved; on the mass mail page they are live component actions.
+- Why: It needs no JavaScript beyond the editor (E136).
+- Cost of change: low
+
+## 2026-12-23 The preview embeds the logo as a data URL in a sandboxed frame
+
+- Type: decision
+- Phase: phase 34
+- What: The preview shows the saved logo as a data URL inside a sandboxed iframe, while the sent mail attaches it inline by `cid:`.
+- Why: The preview needs no extra route for the logo and cannot run script.
+- Cost of change: low
+
+## 2026-12-23 Without logo and texts the mail head shows the club name
+
+- Type: decision
+- Phase: phase 34
+- What: When the frame has no logo and no texts, the name shown in the mail is the club name from the settings (`club.name`).
+- Why: It is the name members know.
+- Cost of change: low
+
+## 2026-12-23 Placeholder menus per editor
+
+- Type: decision
+- Phase: phase 34
+- What: The frame editor has no "Platzhalter" menu, the template page lists the declared placeholders as written (`{{name}}`), and the mass mail page keeps its translated labels in the editor's menu, its old placeholder buttons removed.
+- Why: The frame has no placeholders, and each page keeps the labels its users already know.
+- Cost of change: low
+
+## 2026-12-23 Broken placeholders are named at the field
+
+- Type: decision
+- Phase: phase 34
+- What: An unclosed placeholder or one written with spaces counts as broken and is named at the field like an unknown one, checked by `MailHtml::placeholderProblems` for template, frame and mass mail.
+- Why: Such a placeholder would reach members unreplaced.
+- Cost of change: low
+
+## 2026-12-23 Stored plain mail texts become paragraphs once
+
+- Type: decision
+- Phase: phase 34
+- What: The data migrations turn stored plain texts into paragraphs with `MailHtml::fromText` and rely on running once by their version, without detecting texts already converted.
+- Why: Migrations run once; detection would be guesswork.
+- Cost of change: low
+
+## 2026-12-23 A sent mass mail shows its body as cleaned HTML
+
+- Type: decision
+- Phase: phase 34
+- What: The record page of a sent mass mail shows its body through a new display filter `mail_html`, while the mail detail page under System > E-Mail still shows the text part.
+- Why: The record page should look like the mail; the mail list stays a plain log.
+- Cost of change: low
+
+## 2026-12-23 Jodit loads only where an editor is
+
+- Type: decision
+- Phase: phase 34
+- What: The Jodit script is loaded by a lazily loaded Stimulus controller, not on every page.
+- Why: It is 878 KB (E134).
+- Cost of change: low
+
+## 2026-12-23 No new documentation test rows for formatted mails
+
+- Type: decision
+- Phase: phase 34
+- What: Phase 34 adds no DOC rows: no new setting variable, server command or extension point comes in, and `sendHtml` falls under the existing "Mail senden" section of the developer guide.
+- Why: The existing DOC tests and the documentation build cover the documentation plan.
+- Cost of change: low
+
 ## 2026-12-23 A module's mail transport factory takes precedence
 
 - Type: decision

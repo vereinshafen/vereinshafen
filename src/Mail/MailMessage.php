@@ -40,6 +40,12 @@ final class MailMessage
         private ?DateTimeImmutable $claimedAt,
         #[ORM\Column(nullable: true)]
         private ?DateTimeImmutable $sentAt,
+        #[ORM\Column(type: 'text', nullable: true)]
+        private ?string $html = null,
+        #[ORM\Column(options: ['default' => false])]
+        private bool $test = false,
+        #[ORM\Column(type: 'text', nullable: true)]
+        private ?string $frame = null,
     ) {
     }
 
@@ -61,6 +67,21 @@ final class MailMessage
     public function getBody(): string
     {
         return $this->body;
+    }
+
+    public function getHtml(): ?string
+    {
+        return $this->html;
+    }
+
+    public function isTest(): bool
+    {
+        return $this->test;
+    }
+
+    public function getFrame(): ?string
+    {
+        return $this->frame;
     }
 
     public function getState(): MailState

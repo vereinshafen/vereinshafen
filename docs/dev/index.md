@@ -152,8 +152,11 @@ Bisher gibt es:
   `forgetAddress`, `SendMailHandler` sendet sie über
   `MailSender` und `SmtpTransportFactory`. Die Seiten unter „System > E-Mail“
   (Liste, Einstellungen, Vorlagen) sind `MailController`,
-  `MailSettingsController` und `MailTemplateController`. Vorlagen kommen aus
-  `MailTemplates` (Kern und laufende Module); siehe [Module bauen](./modules).
+  `MailSettingsController`, `MailTemplateController` und `MailFrameController`
+  (der Rahmen aus Logo, Kopf und Fuß, `MailFrameStore`). Vorlagen kommen aus
+  `MailTemplates` (Kern und laufende Module). `MailHtml` macht Mail-HTML sicher,
+  setzt Platzhalter ein und bildet den Textteil, `MailComposer` baut die fertige
+  Mail; siehe [Module bauen](./modules).
 - **Hintergrundarbeit** (`Background\`): `vereinshafen:cron` führt fällige
   `ScheduledTaskInterface`-Aufgaben aus und arbeitet danach die
   Messenger-Warteschlange `async` ab (Tabelle `core__messenger_messages`,
@@ -194,6 +197,19 @@ Bisher gibt es:
 - **Finanzen** (`core-modules/finance`): siehe „Das Finanzmodul“.
 - **Layouts, Komponenten und Übersetzungen** (`templates/`,
   `translations/`).
+
+## Mitgelieferte Bibliotheken
+
+Diese Dateien liegen im Repository und werden nicht beim Bauen geholt:
+
+| Bibliothek | Ort | Lizenz |
+| --- | --- | --- |
+| Tabler (CSS, JavaScript) | `assets/tabler/` | MIT |
+| Tabler Icons | `assets/tabler/icons/` | MIT |
+| Jodit 4.22.3 (Editor für Mailtexte) | `assets/jodit/` | MIT |
+
+Jodit lädt der Stimulus-Controller `mail_editor_controller.js` erst auf Seiten
+mit einem Mailtext-Feld.
 
 ## Schema-Schritt
 

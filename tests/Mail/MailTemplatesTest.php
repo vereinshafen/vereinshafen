@@ -7,6 +7,7 @@ use Vereinshafen\Core\Mail\MailTemplate;
 use Vereinshafen\Core\Mail\MailTemplateNotFoundException;
 use Vereinshafen\Core\Mail\MailTemplates;
 use Vereinshafen\Core\Mail\UnknownPlaceholderException;
+use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 
 final class MailTemplatesTest extends ModuleTestCase
@@ -20,7 +21,8 @@ final class MailTemplatesTest extends ModuleTestCase
         $templates = self::templates();
 
         $name = 'Anna & <b>{{name}}</b>';
-        $original = ['Moin ' . $name, "Hallo $name,\n\nwillkommen an Bord, $name!"];
+        $shown = 'Anna &amp; &lt;b&gt;{{name}}&lt;/b&gt;';
+        $original = ['Moin ' . $name, "<p>Hallo $shown,</p><p>willkommen an Bord, $shown!</p>"];
         self::assertSame($original, $templates->render(self::KEY, ['name' => $name]));
 
         $templates->edit(self::KEY, 'Ahoi {{name}}', 'Schön, dass du da bist, {{name}}.');
@@ -63,6 +65,87 @@ final class MailTemplatesTest extends ModuleTestCase
         self::install(on: ['alpha']);
         self::assertContains(self::KEY, self::keys());
         self::assertSame(['Ahoi Anna', 'Bis bald'], self::templates()->render(self::KEY, ['name' => 'Anna']));
+    }
+
+    #[Test]
+    public function MAIL_14_TemplateFileFormats(): void
+    {
+        self::install(on: []);
+        self::writeState((new ModuleState())->with(self::entry(self::writePackage('formats', self::formatsModule()))));
+        $values = ['name' => 'Anna', 'link' => 'https://example.org/anmelden'];
+
+        [, $formatted] = self::templates()->render('formats.formatted', $values);
+        self::assertStringContainsString('<strong>Anna</strong>', $formatted, 'The .html file is not formatted text.');
+        self::assertStringContainsString('<a href="https://example.org/anmelden">Anmelden</a>', $formatted);
+
+        [, $plain] = self::templates()->render('formats.plain', $values);
+        self::assertStringNotContainsString('<b>', $plain, 'The text file is read as HTML.');
+        self::assertStringContainsString('&lt;b&gt;Ahoi&lt;/b&gt; &amp; bis bald', $plain, 'The text file is not shown escaped.');
+        self::assertMatchesRegularExpression('#<p>Hallo Anna,</p>\s*<p>#', $plain, 'The blank line does not separate paragraphs.');
+        self::assertMatchesRegularExpression('#bis bald<br\s*/?>\s*Dein Vorstand#', $plain, 'The line break is lost.');
+    }
+
+    /**
+     * The files of a module with one template file in HTML and one in plain text, for writePackage().
+     *
+     * @return array<string, string>
+     */
+    private static function formatsModule(): array
+    {
+        // Used once: a class stays loaded until the last test has run.
+        $name = 'Formats' . bin2hex(random_bytes(6));
+        $namespace = 'Vereinshafen\Fixture\\' . $name;
+
+        return [
+            'composer.json' => json_encode([
+                'name' => 'fixture/' . strtolower($name),
+                'type' => 'vereinshafen-module',
+                'version' => '1.0.0',
+                'autoload' => ['psr-4' => [$namespace . '\\' => 'src/']],
+                'extra' => ['vereinshafen' => ['module' => $namespace . '\FormatsModule']],
+            ], JSON_THROW_ON_ERROR),
+            'mail/subject.txt' => 'Moin {{name}}',
+            'mail/formatted.body.html' => "<p>Hallo <strong>{{name}}</strong>,</p>\n<p><a href=\"{{link}}\">Anmelden</a></p>\n",
+            'mail/plain.body.txt' => "Hallo {{name}},\n\n<b>Ahoi</b> & bis bald\nDein Vorstand\n",
+            'src/FormatsBundle.php' => sprintf(
+                "<?php\n\nnamespace %s;\n\nfinal class FormatsBundle extends \\Vereinshafen\\Core\\Module\\AbstractModuleBundle\n{\n}\n",
+                $namespace
+            ),
+            'src/FormatsModule.php' => sprintf(
+                <<<'PHP'
+                    <?php
+
+                    namespace %s;
+
+                    use Vereinshafen\Core\Mail\MailTemplateDefinition;
+
+                    final class FormatsModule extends \Vereinshafen\Core\Tests\Support\FixtureModule
+                    {
+                        public function id(): string
+                        {
+                            return 'formats';
+                        }
+
+                        public function bundle(): string
+                        {
+                            return FormatsBundle::class;
+                        }
+
+                        public function mailTemplates(): array
+                        {
+                            $mail = dirname(__DIR__) . '/mail/';
+
+                            return [
+                                new MailTemplateDefinition('formats.formatted', 'module.name', $mail . 'subject.txt', $mail . 'formatted.body.html', ['name', 'link']),
+                                new MailTemplateDefinition('formats.plain', 'module.name', $mail . 'subject.txt', $mail . 'plain.body.txt', ['name', 'link']),
+                            ];
+                        }
+                    }
+
+                    PHP,
+                $namespace
+            ),
+        ];
     }
 
     /** @return list<string> */

@@ -4,12 +4,14 @@ namespace Vereinshafen\Core\Mail;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Module\ModuleSet;
+use Vereinshafen\Core\Security\Admin;
 
 #[IsGranted('core.mail.manage')]
 final class MailTemplateController extends AbstractController
@@ -18,6 +20,8 @@ final class MailTemplateController extends AbstractController
         private readonly MailTemplates $templates,
         private readonly ModuleSet $modules,
         private readonly TranslatorInterface $translator,
+        private readonly MailService $mails,
+        private readonly MailTester $tester,
     ) {
     }
 
@@ -36,27 +40,79 @@ final class MailTemplateController extends AbstractController
     public function edit(Request $request, string $key): Response
     {
         $template = $this->find($key);
-        $form = $this->createForm(MailTemplateType::class, ['subject' => $template->subject, 'body' => $template->body]);
+        $user = $this->getUser();
+        $form = $this->createForm(MailTemplateType::class, ['subject' => $template->subject, 'body' => $template->body, 'recipient' => $user instanceof Admin ? $user->getEmail() : ''], [
+            'placeholders' => array_combine($texts = array_map(static fn(string $name): string => '{{' . $name . '}}', $template->placeholders), $texts),
+        ]);
         $form->handleRequest($request);
+        $preview = null;
         if ($form->isSubmitted() && $form->isValid()) {
-            /** @var array{subject: string, body: string} $data */
+            /** @var array{subject: string, body: string, recipient: string} $data */
             $data = $form->getData();
-            try {
-                $this->templates->edit($key, $data['subject'], $data['body']);
-                $this->addFlash('success', $this->translator->trans('mail.template.saved', [], 'core'));
+            $action = (string) $request->request->get('action');
+            if ($action === 'preview' || $action === 'test') {
+                if ($this->placeholdersAreFine($form, $data, $template)) {
+                    if ($action === 'preview') {
+                        $preview = $this->mails->preview($data['subject'], $data['body']);
+                    } else {
+                        $this->sendTest($form, $data);
+                    }
+                }
+            } else {
+                try {
+                    $this->templates->edit($key, $data['subject'], $data['body']);
+                    $this->addFlash('success', $this->translator->trans('mail.template.saved', [], 'core'));
 
-                return $this->redirectToRoute('core_mail_template_edit', ['key' => $key], Response::HTTP_SEE_OTHER);
-            } catch (UnknownPlaceholderException $e) {
-                foreach ($e->names as $name) {
-                    $fields = array_filter(['subject', 'body'], static fn(string $field): bool => str_contains($data[$field], '{{' . $name . '}}'));
-                    foreach ($fields === [] ? ['subject'] : $fields as $field) {
-                        $form->get($field)->addError(new FormError($this->translator->trans('mail.template.unknown_placeholder', ['%name%' => $name], 'core')));
+                    return $this->redirectToRoute('core_mail_template_edit', ['key' => $key], Response::HTTP_SEE_OTHER);
+                } catch (UnknownPlaceholderException $e) {
+                    foreach ($e->names as $name) {
+                        $fields = array_filter(['subject', 'body'], static fn(string $field): bool => str_contains($data[$field], '{{' . $name . '}}'));
+                        foreach ($fields === [] ? ['subject'] : $fields as $field) {
+                            $form->get($field)->addError(new FormError($this->translator->trans('mail.template.unknown_placeholder', ['%name%' => $name], 'core')));
+                        }
                     }
                 }
             }
         }
+        $status = $form->isSubmitted() && !$form->isValid() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK;
 
-        return $this->render('mail/template.html.twig', ['form' => $form, 'template' => $template], new Response(null, $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+        return $this->render('mail/template.html.twig', ['form' => $form, 'template' => $template, 'preview' => $preview], new Response(null, $status));
+    }
+
+    /**
+     * Names unknown and broken placeholders at the field.
+     *
+     * @param FormInterface<mixed>                                    $form
+     * @param array{subject: string, body: string, recipient: string} $data
+     */
+    private function placeholdersAreFine(FormInterface $form, array $data, MailTemplate $template): bool
+    {
+        $fine = true;
+        foreach (['subject', 'body'] as $field) {
+            foreach (MailHtml::placeholderProblems($data[$field], $template->placeholders) as $problem) {
+                $fine = false;
+                $form->get($field)->addError(new FormError($this->translator->trans('mail.template.unknown_placeholder', ['%name%' => $problem], 'core')));
+            }
+        }
+
+        return $fine;
+    }
+
+    /**
+     * @param FormInterface<mixed>                                    $form
+     * @param array{subject: string, body: string, recipient: string} $data
+     */
+    private function sendTest(FormInterface $form, array $data): void
+    {
+        try {
+            $to = new MailAddress($data['recipient']);
+        } catch (InvalidMailAddressException) {
+            $form->get('recipient')->addError(new FormError($this->translator->trans('mail.settings.recipient_invalid', [], 'core')));
+
+            return;
+        }
+        $outcome = $this->tester->send($to, $data['subject'], $data['body']);
+        $this->addFlash($outcome->type, $outcome->message);
     }
 
     #[Route('/system/mail/templates/{key}/reset', name: 'core_mail_template_reset', methods: ['POST'])]

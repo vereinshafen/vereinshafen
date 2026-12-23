@@ -1,7 +1,0 @@
-Hallo {{name}},
-
-du kannst dich jetzt anmelden. Lege dazu mit diesem Link dein Passwort fest:
-
-{{link}}
-
-Der Link gilt bis {{valid_until}} und lässt sich einmal verwenden.

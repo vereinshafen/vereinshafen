@@ -48,6 +48,15 @@ mit einem Schlüssel aus `APP_SECRET`.
 bleiben dann als fehlgeschlagen in der Liste, mit dem Grund; gib das Passwort
 unter „Mail-Einstellungen“ neu ein und sende die Mails erneut.
 
+### Rahmen der Mails
+
+Unter „System > E-Mail > Rahmen“ legt die Administration Logo (PNG oder JPEG,
+höchstens 200 KB), Kopf und Fuß fest, die um jede Mail stehen. Kopf und Fuß
+liegen in der Datenbank, das Logo im Dateispeicher; beides gehört zur
+Sicherung. Mails gehen als HTML mit dem Logo als einzigem Bild und immer
+zusätzlich als reiner Text hinaus. Eine Testmail von dieser Seite oder von
+einer Vorlage zählt zum Limit.
+
 ### Zertifikat, Limit und Aufbewahrung
 
 - **Zertifikat des Servers prüfen** ist standardmäßig an. Für einen Server

@@ -39,6 +39,7 @@ final class MailSender
         private readonly MessageBusInterface $bus,
         private readonly FileStorage $files,
         private readonly MailQuota $quota,
+        private readonly MailComposer $composer,
     ) {
     }
 
@@ -82,7 +83,7 @@ final class MailSender
         if ($claimed === 0) {
             return ['state' => null, 'give' => true];
         }
-        $row = $this->connection->fetchAssociative('SELECT recipient, subject, body, reference FROM core__mail_message WHERE id = ?', [$id]);
+        $row = $this->connection->fetchAssociative('SELECT recipient, subject, body, html, frame, reference FROM core__mail_message WHERE id = ?', [$id]);
         if ($row === false) {
             return ['state' => null, 'give' => true];
         }
@@ -106,8 +107,15 @@ final class MailSender
             $email = (new Email())
                 ->from(new Address($settings->fromAddress, $settings->fromName))
                 ->to(MailAddress::fromString((string) $row['recipient'])->toMime())
-                ->subject((string) $row['subject'])
-                ->text((string) $row['body']);
+                ->subject((string) $row['subject']);
+            $body = (string) $row['body'];
+            $frame = null;
+            if ($row['frame'] !== null) {
+                /** @var array{head: string, foot: string} $stored */
+                $stored = json_decode((string) $row['frame'], true, 512, JSON_THROW_ON_ERROR);
+                $frame = new MailFrame($stored['head'], $stored['foot']);
+            }
+            $this->composer->compose($email, $row['html'] === null ? MailHtml::fromText($body) : (string) $row['html'], $body, $frame);
             $attached = $this->connection->fetchAllAssociative(
                 'SELECT f.id, f.original_name, f.mime_type FROM core__mail_attachment a JOIN core__file f ON f.id = a.file_id WHERE a.message_id = ? ORDER BY f.id',
                 [$id]

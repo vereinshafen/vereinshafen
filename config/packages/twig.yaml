@@ -1,4 +1,5 @@
 twig:
+    form_themes: ['form_div_layout.html.twig', 'form/mail_html.html.twig']
     file_name_pattern: '*.twig'
     paths:
         '%kernel.project_dir%/templates': Core

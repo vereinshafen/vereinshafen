@@ -112,7 +112,7 @@ final class ExampleModule implements ModuleInterface
     {
         $mail = dirname(__DIR__) . '/mail';
 
-        return [new MailTemplateDefinition('example.notes', 'mail.name', $mail . '/notes.subject.txt', $mail . '/notes.body.txt', ['count', 'notes'])];
+        return [new MailTemplateDefinition('example.notes', 'mail.name', $mail . '/notes.subject.txt', $mail . '/notes.body.html', ['count', 'notes'])];
     }
 }
 ```
@@ -446,7 +446,7 @@ template: '@MassMail/compose.html.twig')]` und liegt in `src/`, sodass sie
 
 Ein Stimulus-Controller liegt in `assets/controllers/<id mit
 Bindestrichen>/` und heißt dann `<id-mit-Bindestrichen>--<name>`
-(`placeholder_controller.js` in `mass-mail/` wird `mass-mail--placeholder`).
+(`upload_controller.js` in `mass-mail/` wird `mass-mail--upload`).
 Nach dem Einschalten ändert sich die Import-Map, Turbo lädt die Seite neu, und
 der Controller läuft. Ändert er ein Feld der Komponente, löse das Ereignis
 `change` aus, nicht `input`; sonst schickt die Komponente den alten Text:
@@ -509,6 +509,14 @@ public function mailTemplates(): array
 }
 ```
 
+Die Textdatei endet auf `.body.html` (formatierter Text) oder `.body.txt`
+(reiner Text, bleibt gültig und wird als HTML mit Absätzen gespeichert). Der
+Text einer `.html`-Datei durchläuft beim Speichern und beim Senden den
+Sanitizer des Kerns; erlaubt sind Absätze, Überschriften, Listen, Links
+(`http`, `https`, `mailto`, oder genau ein Platzhalter), fett, kursiv,
+Ausrichtung und Farben, keine Bilder und keine Klassen. Ein Link auf einen
+Platzhalter schreibst du so: `<a href="{{link}}">{{link}}</a>`.
+
 Die Argumente: der Schlüssel `<Modul-Id>.<Name>` (höchstens 190 Zeichen), der
 Übersetzungsschlüssel des Namens in der Domäne des Moduls, die absoluten
 Pfade der Betreff- und der Textdatei (UTF-8) und die Platzhalter. Ein
@@ -528,7 +536,18 @@ Id der Mail:
 ```php
 $id = $this->mails->sendTemplate('events.invitation', new MailAddress('anna@example.org'), ['name' => 'Anna'], reference: 'invitation:42');
 $id = $this->mails->send(new MailAddress('anna@example.org'), 'Betreff', 'Text');
+$id = $this->mails->sendHtml(new MailAddress('anna@example.org'), 'Betreff', '<p>Text <strong>fett</strong></p>');
 ```
+
+`sendHtml` nimmt formatierten Text, macht ihn mit `Mail\MailHtml::sanitize`
+sicher und leitet den Textteil selbst ab; `send` nimmt reinen Text und
+speichert ihn auch als HTML. Beim Senden setzt `MailComposer` den Rahmen (Logo,
+Kopf, Fuß) um den Text; das Logo ist das einzige Bild einer Mail. Werte für
+Platzhalter setzt `MailHtml::fill` maskiert ein. Für ein Formularfeld mit dem
+Editor nimmst du `Mail\MailHtmlType` (Option `placeholders`: eingefügter Text
+zu Beschriftung); `MailService::preview` und `sendTest` bauen Vorschau und
+Testmail für eine Seite wie die der Vorlagen, `MailTester` prüft dabei Limit
+und Zeit.
 
 `sendTemplate` braucht für jeden deklarierten Platzhalter einen Wert; der Wert
 wird unverändert eingesetzt. Die optionale `reference` ist eine freie

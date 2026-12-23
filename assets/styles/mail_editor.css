@@ -1,0 +1,26 @@
+/* Jodit follows Tabler's light and dark mode through its colour variables. */
+.jodit {
+    --jd-color-background-default: var(--tblr-bg-forms);
+    --jd-color-panel: var(--tblr-bg-surface-secondary);
+    --jd-color-text: var(--tblr-body-color);
+    --jd-color-border: var(--tblr-border-color);
+    --jd-color-separator: var(--tblr-border-color);
+    --jd-color-icon: var(--tblr-body-color);
+    --jd-color-default: var(--tblr-body-color);
+    --jd-color-dark: var(--tblr-body-color);
+    --jd-color-text-icons: var(--tblr-body-color);
+    --jd-color-background-button-hover: var(--tblr-active-bg);
+    --jd-color-button-background-hover: var(--tblr-active-bg);
+    --jd-color-background-active: var(--tblr-active-bg);
+    --jd-color-source-area: var(--tblr-bg-forms);
+    --jd-color-background-light-gray: var(--tblr-bg-surface);
+}
+.jodit .jodit-wysiwyg,
+.jodit .jodit-source__mirror {
+    color: var(--tblr-body-color);
+    background: var(--tblr-bg-forms);
+}
+.jodit-popup,
+.jodit-toolbar-button__text {
+    color: var(--tblr-body-color);
+}

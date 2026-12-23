@@ -1,0 +1,21 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ 'mail.frame.title'|trans({}, 'core') }}{% endblock %}
+{% block content %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <twig:Core:Card>
+        <twig:Core:FormRow :field="form.head" :help="'mail.frame.head_help'|trans({}, 'core')" />
+        <twig:Core:FormRow :field="form.foot" />
+        <twig:Core:FormRow :field="form.logo" :help="'mail.frame.logo_help'|trans({}, 'core')" />
+        <twig:block name="footer">
+            <twig:Core:Button type="submit">{{ 'mail.template.submit'|trans({}, 'core') }}</twig:Core:Button>
+        </twig:block>
+    </twig:Core:Card>
+    {% include 'mail/_preview.html.twig' %}
+    {% include 'mail/_test_mail.html.twig' with {field: form.recipient} %}
+{{ form_rest(form) }}
+{{ form_end(form, {render_rest: false}) }}
+{% if hasLogo %}
+    <twig:Core:Button class="mt-4" variant="secondary" data-bs-toggle="modal" data-bs-target="#remove-logo">{{ 'mail.frame.logo_delete'|trans({}, 'core') }}</twig:Core:Button>
+    <twig:Core:ConfirmDialog id="remove-logo" :title="'mail.frame.logo_remove'|trans({}, 'core')" :text="'mail.frame.logo_remove_text'|trans({}, 'core')" :confirm="'mail.frame.logo_remove'|trans({}, 'core')" :action="path('core_mail_frame_logo_remove')" :token="csrf_token('mail-frame-logo-remove')" />
+{% endif %}
+{% endblock %}

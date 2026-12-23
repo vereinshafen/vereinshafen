@@ -1,2 +1,0 @@
-Das ist eine Testmail von {{club_name}}.
-Wenn du sie liest, funktioniert der Mailversand.

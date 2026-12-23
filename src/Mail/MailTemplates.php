@@ -18,6 +18,7 @@ final class MailTemplates
     public function __construct(
         private readonly ModuleSet $modules,
         private readonly EntityManagerInterface $entities,
+        private readonly MailHtml $html,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
     ) {
@@ -50,7 +51,11 @@ final class MailTemplates
     public function edit(string $key, string $subject, string $body): void
     {
         $template = $this->get($key);
-        $unknown = $this->definition($key)->undeclaredIn($subject . "\n" . $body);
+        $body = $this->html->sanitize($body);
+        $definition = $this->definition($key);
+        $unknown = $definition->undeclaredIn($subject . "\n" . $body);
+        // A single "{{" or "}}" is broken as well.
+        array_push($unknown, ...array_intersect(MailHtml::placeholderProblems($body, $definition->placeholders), ['{{', '}}']));
         if ($unknown !== []) {
             throw new UnknownPlaceholderException($unknown);
         }
@@ -79,7 +84,7 @@ final class MailTemplates
      *
      * @param array<string, string> $values one per declared placeholder
      *
-     * @return array{string, string} subject, body
+     * @return array{string, string} subject, body as HTML
      */
     public function render(string $key, array $values): array
     {
@@ -89,13 +94,14 @@ final class MailTemplates
                 throw new InvalidArgumentException(sprintf('The value of the placeholder "%s" is missing.', $name));
             }
         }
+        $values = array_intersect_key($values, array_flip($template->placeholders));
         $replace = static fn(string $text): string => (string) preg_replace_callback(
             self::PLACEHOLDER,
             static fn(array $match): string => in_array($match[1], $template->placeholders, true) ? $values[$match[1]] : $match[0],
             $text
         );
 
-        return [$replace($template->subject), $replace($template->body)];
+        return [$replace($template->subject), $this->html->fill($template->body, $values)];
     }
 
     private function definition(string $key): MailTemplateDefinition
@@ -123,7 +129,7 @@ final class MailTemplates
     /** @return iterable<string, MailTemplateDefinition> */
     private static function coreDefinitions(string $projectDir): iterable
     {
-        yield 'core' => new MailTemplateDefinition('core.test', 'mail.test', $projectDir . '/mail/test.subject.txt', $projectDir . '/mail/test.body.txt', ['club_name']);
+        yield 'core' => new MailTemplateDefinition('core.test', 'mail.test', $projectDir . '/mail/test.subject.txt', $projectDir . '/mail/test.body.html', ['club_name']);
     }
 
     private function build(string $domain, MailTemplateDefinition $definition): MailTemplate
@@ -133,7 +139,7 @@ final class MailTemplates
             $this->entities->refresh($row);
         }
         $subject = $row?->getSubject() ?? $this->read($definition->subjectFile);
-        $body = $row?->getBody() ?? $this->read($definition->bodyFile);
+        $body = $row?->getBody() ?? ($definition->bodyIsHtml() ? $this->read($definition->bodyFile) : MailHtml::fromText($this->read($definition->bodyFile)));
 
         return new MailTemplate($definition->key, $domain, $definition->labelKey, $subject, $body, $definition->placeholders, $row !== null);
     }
