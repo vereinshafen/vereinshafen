@@ -64,7 +64,7 @@ Passwort-Hashes; behandle sie wie die Datenbank selbst.
 
 ## Das Passwort der Administration
 
-Die Administration darf alles. Wähle ein langes Passwort, das nirgends sonst
+Die Administration ist das Konto für die Installation und für Notfälle und darf alles; arbeite im Alltag als Mitglied mit Rollen. Wähle ein langes Passwort, das nirgends sonst
 vorkommt (mindestens 12 Zeichen sind Pflicht), und gib es nicht weiter. Ein
 verlorenes Passwort setzt du zurück wie unter [Notfälle](./emergency)
 beschrieben.

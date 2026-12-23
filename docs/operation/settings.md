@@ -25,13 +25,12 @@ sonst teilen sich alle Benutzer die Adresse des Proxys. Ein Neuerstellen des
 Containers setzt die Zähler zurück.
 
 Dieselbe Sperre gilt für Mitglieder, die sich mit ihrer E-Mail-Adresse
-anmelden. Ob Mitglieder sich überhaupt anmelden dürfen, schaltet die
-Administration unter „System > Einstellungen“ mit „Mitglieder-Anmeldung“ ein
-(siehe das Benutzerhandbuch). Die Mails mit Einladung und
+anmelden. Ob ein Mitglied sich anmelden darf, hängt an seinen Rollen (siehe das
+Benutzerhandbuch); einen Schalter dafür gibt es nicht. Die Mails mit Einladung und
 Passwort-Link brauchen einen eingerichteten Mail-Server (siehe
 „Mail-Einstellungen“).
 
-Daneben steht der Schalter „Eigene Daten bearbeiten“. Ist er an, sehen
+Unter „System > Einstellungen“ steht der Schalter „Eigene Daten bearbeiten“. Ist er an, sehen
 angemeldete Mitglieder die Seite „Meine Daten“ und ändern dort einen Teil
 ihrer Angaben selbst (siehe das Benutzerhandbuch). Die Mails dazu, auch der
 Hinweis an die Administration, brauchen ebenfalls den Mail-Server.

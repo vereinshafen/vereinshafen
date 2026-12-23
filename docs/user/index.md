@@ -4,9 +4,17 @@ Für Vorstand und Kassenwart.
 
 ## Einrichtung
 
-Beim ersten Aufruf zeigt Vereinshafen die Einrichtung. Hast du eine Sicherung des Vereins, kannst du sie dort wiederherstellen (siehe das Betriebshandbuch). Trage den Namen des
+Beim ersten Aufruf zeigt Vereinshafen die Einrichtung. Hast du eine Sicherung des Vereins, kannst du sie dort wiederherstellen (siehe das Betriebshandbuch). Trage auf der ersten Seite den Namen des
 Vereins sowie E-Mail-Adresse und Passwort (mindestens 12 Zeichen) der
-Administration ein und klicke auf „Einrichten“. Danach ist die Einrichtung
+Administration ein und klicke auf „Weiter“. Die zweite Seite heißt „Erstes
+Mitglied“: Gib Vorname, Nachname, E-Mail-Adresse und Passwort (mindestens 12
+Zeichen, zweimal) einer Person ein, meist deine eigene, und klicke auf
+„Einrichtung abschließen“. Diese Person bekommt die Rollen „Mitglied“ und
+„Vorstand“ für alle Bereiche und meldet sich mit dieser Adresse und diesem
+Passwort an. Die E-Mail-Adresse muss eine andere sein als die der
+Administration; die Administration bleibt ein eigenes Konto für die
+Installation und für Notfälle; die Arbeit im Alltag machst du als Mitglied, also als erstes Mitglied oder als ein anderes Mitglied mit Rollen. Mit „Überspringen“ legst du kein Mitglied an,
+„Zurück“ führt zur ersten Seite. Danach ist die Einrichtung
 geschlossen. Es gibt dann schon den Bereich „Verein“ und das Bankkonto
 „Bankkonto“ (Stand 0,00 €); du kannst beide umbenennen oder ändern. Dazu
 kommen die Rollen „Mitglied“, „Finanzprüfer“ und „Vorstand“ (siehe
@@ -15,7 +23,7 @@ kommen die Rollen „Mitglied“, „Finanzprüfer“ und „Vorstand“ (siehe
 ## Anmelden
 
 Auf der Anmeldeseite gibst du deine E-Mail-Adresse und das
-Passwort ein. Du landest auf der Übersicht mit dem Namen deines Vereins.
+Passwort ein; im Alltag meldest du dich als Mitglied an, nicht als Administration. Du landest auf der Übersicht mit dem Namen deines Vereins.
 Mitglieder melden sich mit der E-Mail-Adresse an, die in ihrem Datensatz
 steht (siehe [Anmeldung der Mitglieder](#anmeldung-der-mitglieder)).
 
@@ -152,7 +160,8 @@ Rollen:
   Anmelden und das Vergeben aller Rollen. Rechte, die ein Modul später
   mitbringt, bekommt „Vorstand“ nicht von selbst; hake sie in der Rolle an.
 
-Kein Mitglied hat diese Rollen, bis du sie vergibst. Du änderst und löschst die Rollen wie jede
+Das erste Mitglied der Einrichtung hat „Mitglied“ und „Vorstand“; sonst hat
+kein Mitglied diese Rollen, bis du sie vergibst. Du änderst und löschst die Rollen wie jede
 andere. Eine bestehende Installation, die vor dieser Neuerung eingerichtet
 wurde, bekommt sie nicht.
 
@@ -173,7 +182,7 @@ Menüpunkte erscheinen nur mit dem Recht:
 
 - „Rollen und Bereiche pflegen“: „Bereiche“ und „Rollen“.
 - „Module und Schalter verwalten“: „Module“ und die Schalter unter „System >
-  Einstellungen“, etwa „Mitglieder-Anmeldung“.
+  Einstellungen“, etwa „Eigene Daten bearbeiten“.
 - „Sicherung“: „Sicherung“ (Sicherungen erstellen und herunterladen, siehe
   das Betriebshandbuch).
 - „E-Mail verwalten“: „E-Mail“ mit der Mailliste und den Untermenüpunkten
@@ -224,24 +233,18 @@ So richtest du es ein:
 
 1. Lege unter „System > Rollen“ eine Rolle an, die „Darf sich anmelden“ hat,
    und dazu die Rechte, die das Mitglied bekommen soll.
-2. Schalte unter „System > Einstellungen“ den Schalter „Mitglieder-Anmeldung“
-   ein und klicke auf „Speichern“. Solange er aus ist, kann sich nur die
-   Administration anmelden. Den Schalter bedienen die Administration und
-   Mitglieder mit dem Recht „Module und Schalter verwalten“. Passwörter und Rollen bleiben beim Ausschalten
-   erhalten.
-3. Öffne das Mitglied. In der Karte „Rollen“ wählst du die Rolle (bei Rechten
+2. Öffne das Mitglied. In der Karte „Rollen“ wählst du die Rolle (bei Rechten
    für einen Bereich auch den Bereich, sonst „überall“) und klickst auf
    „Vergeben“. „Entziehen“ nimmt eine Rolle zurück. Die Karte sagt, wenn
-   das Mitglied keine E-Mail-Adresse hat (dann kann es sich nicht anmelden)
-   oder die Mitglieder-Anmeldung ausgeschaltet ist. Die Administration und
+   das Mitglied keine E-Mail-Adresse hat (dann kann es sich nicht anmelden).
+   Die Administration und
    Mitglieder mit dem Recht „Rollen vergeben“ sehen die Karte und vergeben
    Rollen (siehe „Rollen“).
-4. Klicke auf „Einladung senden“. Das Mitglied bekommt eine Mail mit einem
+3. Klicke auf „Einladung senden“. Das Mitglied bekommt eine Mail mit einem
    Link, legt dort sein Passwort fest (mindestens 12 Zeichen) und meldet sich
    danach mit seiner E-Mail-Adresse an. Der Link gilt 7 Tage und lässt sich
    einmal verwenden; eine neue Einladung macht den älteren Link ungültig. Die
-   Schaltfläche steht nur bei Mitgliedern, die sich anmelden dürfen: Schalter
-   an, nicht ausgetreten, E-Mail-Adresse vorhanden, Recht über eine Rolle.
+   Schaltfläche steht nur bei Mitgliedern, die sich anmelden dürfen: nicht ausgetreten, E-Mail-Adresse vorhanden, Recht über eine Rolle.
 
 **Passwort vergessen.** Auf der
 Anmeldeseite steht „Passwort vergessen?“. Das Mitglied gibt seine E-Mail-Adresse
@@ -249,7 +252,7 @@ ein und bekommt, wenn es sich anmelden darf, einen Link für ein neues
 Passwort; er gilt eine Stunde und lässt sich einmal verwenden. Die Seite
 antwortet immer gleich, auch bei unbekannter Adresse, damit niemand erfährt,
 wer Mitglied ist. Pro Adresse geht höchstens alle 15 Minuten eine Mail
-hinaus. Auch die Administration nutzt „Passwort vergessen?“: Gibt sie ihre E-Mail-Adresse ein, bekommt sie denselben Link, mit dem sie ihr Passwort neu setzt. Der Link steht auch bei ausgeschalteter Mitglieder-Anmeldung auf der Anmeldeseite. Eine Adresse, die weder der Administration noch einem anmeldeberechtigten Mitglied gehört, bekommt keine Mail; die Seite antwortet trotzdem gleich.
+hinaus. Auch die Administration nutzt „Passwort vergessen?“: Gibt sie ihre E-Mail-Adresse ein, bekommt sie denselben Link, mit dem sie ihr Passwort neu setzt. Eine Adresse, die weder der Administration noch einem anmeldeberechtigten Mitglied gehört, bekommt keine Mail; die Seite antwortet trotzdem gleich.
 
 **Ende der Anmeldung.** Mit dem Tag nach dem Austrittsdatum, oder sobald
 die Rolle mit „Darf sich anmelden“ entzogen wird, endet auch eine laufende
@@ -266,7 +269,7 @@ Anmeldung“ und „Neues Passwort“ und lassen sich anpassen; Platzhalter sind
 
 Mit dem Schalter „Eigene Daten bearbeiten“ erlaubst du angemeldeten
 Mitgliedern, einen Teil ihrer Angaben selbst zu pflegen. Du findest ihn unter
-„System > Einstellungen“ neben „Mitglieder-Anmeldung“; ihn bedienen die
+„System > Einstellungen“; ihn bedienen die
 Administration und Mitglieder mit dem Recht „Module und Schalter verwalten“.
 Solange er aus ist, gibt es die Seite nicht. Das Mitglied muss sich anmelden
 können (siehe [Anmeldung der Mitglieder](#anmeldung-der-mitglieder)).

@@ -27,7 +27,6 @@ final class MemberPasswordTest extends LoginTestCase
     #[DataProvider('changes')]
     public function IAM_10_ChangesOwnPassword(string $current, string $new, string $repeated, ?int $refusedField): void
     {
-        $this->switchMemberLogin(true);
         $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
         $this->logIn(self::EMAIL);
         self::assertTrue(LoginForm::isLoggedIn($this->client), 'The member cannot log in.');

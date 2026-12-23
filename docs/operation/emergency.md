@@ -20,6 +20,11 @@ Anwendung. Danach steht das Modul als „Ausgeschaltet“ auf der Modulseite.
 
 ## Ein verlorenes Passwort der Administration
 
+Die Administration ist das Konto für die Installation und für Notfälle; die
+Arbeit im Alltag machen Mitglieder mit Rollen. Das Passwort eines Mitglieds
+setzt dieses selbst über „Passwort vergessen?“ zurück. Die Schritte unten
+gelten für die Administration.
+
 1. **Mit Mail.** Öffne `/login` und klicke auf „Passwort vergessen?“. Gib die
    E-Mail-Adresse der Administration ein. Du bekommst einen Link, der eine
    Stunde gilt und sich einmal verwenden lässt. Das setzt voraus, dass die

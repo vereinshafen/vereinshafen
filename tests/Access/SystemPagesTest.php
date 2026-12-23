@@ -5,7 +5,6 @@ namespace Vereinshafen\Core\Tests\Access;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Access\RightRegistry;
 use Vereinshafen\Core\Mail\MailEncryption;
@@ -14,9 +13,11 @@ use Vereinshafen\Core\Mail\MailSettingsStore;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
+use Vereinshafen\Core\Tests\Support\MembersTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
 
-final class SystemPagesTest extends WebTestCase
+/** The system pages; the members module runs, so the settings page has a card. */
+final class SystemPagesTest extends MembersTestCase
 {
     /**
      * @return iterable<string, array{list<string>, string|null, bool}>
@@ -26,6 +27,7 @@ final class SystemPagesTest extends WebTestCase
         // the pages, the right they take (null: the administrator alone), whether they have a menu entry
         yield 'areas and roles' => [['/system/areas', '/system/roles'], 'core.roles.manage', true];
         yield 'modules' => [['/system/modules'], 'core.modules.manage', true];
+        yield 'settings' => [['/system/settings'], 'core.modules.manage', true];
         yield 'mail list' => [['/system/mail'], 'core.mail.manage', true];
         yield 'mail settings' => [['/system/mail/settings'], 'core.mail.manage', false];
         yield 'mail templates' => [['/system/mail/templates'], 'core.mail.manage', false];
@@ -38,8 +40,8 @@ final class SystemPagesTest extends WebTestCase
     #[DataProvider('pages')]
     public function ROLE_08_PagesFollowTheirRights(array $paths, ?string $right, bool $inMenu): void
     {
-        $client = self::createClient();
-        $admin = AdminFixture::logIn($client);
+        $client = $this->client;
+        $admin = self::stored(Admin::class, ['email' => AdminFixture::EMAIL]);
         $container = $client->getContainer();
         // Stored settings make the mail settings page render its test mail form too.
         $mailStore = $container->get(MailSettingsStore::class);

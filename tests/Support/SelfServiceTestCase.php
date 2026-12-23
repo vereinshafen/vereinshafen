@@ -11,8 +11,8 @@ use Vereinshafen\Members\Rank\Rank;
 use Vereinshafen\Members\Status\Status;
 
 /**
- * Base of the tests of "Meine Daten": the switches "Mitglieder-Anmeldung" and
- * "Eigene Daten bearbeiten" are on once storeOwner() has run, and the client is
+ * Base of the tests of "Meine Daten": the switch
+ * "Eigene Daten bearbeiten" is on once storeOwner() has run, and the client is
  * logged in as the administrator until the test logs the member in.
  *
  * The member of these tests is Svea Ankerberg with the address OWNER_EMAIL, who
@@ -26,13 +26,12 @@ abstract class SelfServiceTestCase extends LoginTestCase
     public const string OWNER_STREET = 'Am Alten Hafen 7';
 
     /**
-     * Turns "Mitglieder-Anmeldung" and, unless $selfService is false, "Eigene Daten bearbeiten" on and stores the member.
+     * Turns, unless $selfService is false, "Eigene Daten bearbeiten" on and stores the member.
      *
      * @param array<int, string> $values field id => stored text of custom fields
      */
     protected function storeOwner(?Status $status = null, ?Rank $rank = null, array $values = [], bool $selfService = true): Member
     {
-        $this->switchMemberLogin(true);
         if ($selfService) {
             $this->switchSelfService(true);
         }

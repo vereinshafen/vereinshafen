@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Core\Tests\Login;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -23,7 +22,6 @@ final class AdminPasswordResetTest extends LoginTestCase
     {
         self::saveMailSettings();
         self::mockTime();
-        // Member login stays off, as LoginTestCase leaves it.
 
         $this->requestReset(strtoupper(AdminFixture::EMAIL));
         $link = self::mailedLink(AdminFixture::EMAIL, self::LINK_PREFIX);
@@ -50,19 +48,10 @@ final class AdminPasswordResetTest extends LoginTestCase
         self::assertSame(0, self::passwordFields($this->client->request('GET', $second))->count(), 'The link still works after one hour.');
     }
 
-    /** @return iterable<string, array{bool}> */
-    public static function memberLogin(): iterable
-    {
-        yield 'member login on' => [true];
-        yield 'member login off' => [false];
-    }
-
     #[Test]
-    #[DataProvider('memberLogin')]
-    public function AUTH_05_DoesNotRevealAddress(bool $memberLogin): void
+    public function AUTH_05_DoesNotRevealAddress(): void
     {
         self::saveMailSettings();
-        $this->switchMemberLogin($memberLogin);
         $unknown = 'niemand@example.org';
 
         $expected = self::answer($this->requestReset($unknown), $unknown);

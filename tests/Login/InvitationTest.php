@@ -26,7 +26,6 @@ final class InvitationTest extends LoginTestCase
     {
         self::saveMailSettings();
         self::mockTime();
-        $this->switchMemberLogin(true);
         $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL, password: null);
 
         $link = $this->invite($member);
@@ -72,7 +71,6 @@ final class InvitationTest extends LoginTestCase
     public function IAM_04_OfferedOnlyWhenPossible(string $case): void
     {
         self::saveMailSettings();
-        $this->switchMemberLogin(true);
         $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL, password: null);
         $path = sprintf('/members/%d', $member->getId());
 
@@ -123,7 +121,6 @@ final class InvitationTest extends LoginTestCase
     public function SEC_02_AddressChangeEndsOpenLinks(string $case): void
     {
         self::saveMailSettings();
-        $this->switchMemberLogin(true);
         if ($case === 'invitation') {
             $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL, password: null);
             $link = $this->invite($member);

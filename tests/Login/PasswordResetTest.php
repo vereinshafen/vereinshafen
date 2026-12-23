@@ -26,7 +26,6 @@ final class PasswordResetTest extends LoginTestCase
     {
         self::saveMailSettings();
         self::mockTime();
-        $this->switchMemberLogin(true);
         $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
         $this->storeLoginMember('Jan', 'Brandt', self::OTHER_EMAIL);
 
@@ -63,7 +62,6 @@ final class PasswordResetTest extends LoginTestCase
     public function IAM_05_DoesNotRevealAddress(string $case): void
     {
         self::saveMailSettings();
-        $this->switchMemberLogin(true);
         $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
         $address = 'niemand@example.org';
         if ($case === 'no right') {
@@ -86,7 +84,6 @@ final class PasswordResetTest extends LoginTestCase
     public function SEC_02_ResetsCountPerAccount(): void
     {
         self::saveMailSettings();
-        $this->switchMemberLogin(true);
         $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
         // A second form of the address that the database finds as the same member.
         $variant = self::connection()->getDatabasePlatform() instanceof AbstractMySQLPlatform ? 'svéa@example.org' : 'Svea@Example.org';
@@ -101,7 +98,6 @@ final class PasswordResetTest extends LoginTestCase
     public function SEC_02_ResetsCountPerClientAddress(): void
     {
         self::saveMailSettings();
-        $this->switchMemberLogin(true);
         $addresses = [];
         for ($number = 1; $number <= self::MANY_ADDRESSES; ++$number) {
             $address = sprintf('mitglied%d@example.org', $number);

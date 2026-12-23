@@ -17,7 +17,6 @@ final class RolesCard implements SlotContributorInterface
         private readonly Security $security,
         private readonly RoleGranting $granting,
         private readonly AreaRepository $areas,
-        private readonly LoginAccess $access,
         private readonly Environment $twig,
     ) {
     }
@@ -60,7 +59,6 @@ final class RolesCard implements SlotContributorInterface
             'all_areas' => $all,
             'revocable' => $revocable,
             'no_email' => trim((string) $member->email) === '',
-            'switch_off' => !$this->access->enabled(),
         ]);
     }
 }

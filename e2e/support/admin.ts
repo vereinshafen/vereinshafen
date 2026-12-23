@@ -33,7 +33,7 @@ export async function expectSetupPage(page: Page): Promise<void> {
   await expect(formField(page, 'club_name')).toBeVisible({ timeout: STEP_TIMEOUT });
 }
 
-/** Fills and sends the setup form; expects to land on the login page. */
+/** Fills and sends the first page of the setup, skips the second page; expects to land on the login page. */
 export async function runSetup(page: Page): Promise<void> {
   const { email, password } = adminCredentials();
   await page.goto('/setup', { timeout: STEP_TIMEOUT });
@@ -42,6 +42,7 @@ export async function runSetup(page: Page): Promise<void> {
   await formField(page, 'password[first]').fill(password, { timeout: STEP_TIMEOUT });
   await formField(page, 'password[second]').fill(password, { timeout: STEP_TIMEOUT });
   await page.locator('form button[type="submit"]').first().click({ timeout: STEP_TIMEOUT });
+  await page.getByRole('button', { name: 'Überspringen' }).click({ timeout: STEP_TIMEOUT });
   await expect(page).toHaveURL(/\/login$/, { timeout: STEP_TIMEOUT });
 }
 
