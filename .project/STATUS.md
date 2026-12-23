@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 33 Security review before the release: ten plans built on the unmerged branch `wcc/phase-33`; Q23 to Q26 are answered (DECISIONS.md, 2026-12-23), the four plans that waited are built next
+- Phase: -
 - Base branch: wcc/milestone-1
 - Last done: 34 Every mail goes out as a formatted HTML mail in the club's frame (logo, head, foot) with a plain text part; templates, the frame and mass mails are written in an editor with a Platzhalter menu, show a preview of the finished mail and send a test mail marked Test.
 - Next: 33 Security review before the release

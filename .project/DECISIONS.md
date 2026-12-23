@@ -104,6 +104,14 @@ Format:
 - Why: Who runs an installation need not be a member, no mail server is configured at the setup, and a setup left half way must not leave an installation with an administrator only half set up.
 - Cost of change: low
 
+## 2026-12-23 The test run has a memory limit of 1 GB
+
+- Type: decision
+- Phase: phase 33
+- What: `phpunit.dist.xml` sets the memory limit of the test process to 1G instead of 512M.
+- Why: A full run loads the classes of about 70 compiled containers, one per module set, which PHP cannot unload, and peaked at 488 to 518 MB without any leak.
+- Cost of change: low
+
 ## 2026-12-23 MOD-29 is built in two plans
 
 - Type: decision
