@@ -61,7 +61,7 @@ final class SecondFactorResetTest extends LoginTestCase
         self::assertCount(0, self::resetForm($page), 'The member\'s page offers the reset without the right.');
         self::assertStringNotContainsString(self::RESET_LABEL, $page->filter('body')->text(), 'The member\'s page shows the reset without the right.');
 
-        $this->client->request('POST', sprintf('/members/%d/second-factor/reset', $member->getId()));
+        $this->client->request('POST', sprintf('/login/members/%d/second-factor/reset', $member->getId()));
         self::assertResponseStatusCodeSame(403);
         self::assertSame(1, SecondFactorFixture::factorCount(self::getContainer(), self::key($member)), 'The factor was removed without the right.');
     }
