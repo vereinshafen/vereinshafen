@@ -1,0 +1,16 @@
+{
+    "name": "fixture/notice",
+    "type": "vereinshafen-module",
+    "version": "1.0.0",
+    "autoload": {
+        "psr-4": {
+            "Vereinshafen\\Fixture\\Notice\\": "src/"
+        }
+    },
+    "extra": {
+        "vereinshafen": {
+            "module": "Vereinshafen\\Fixture\\Notice\\NoticeModule",
+            "requires-core": "*"
+        }
+    }
+}
