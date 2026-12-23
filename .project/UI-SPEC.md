@@ -111,8 +111,9 @@ reused everywhere.
   The role form has the checkbox "Zweiter Faktor ist Pflicht"; the
   member's page has "Zweiten Faktor zurücksetzen" (ConfirmDialog).
   The forced set-up is the centred card without the menu, with
-  "Abmelden"; "Hinzufügen" of a key shows only once the authenticator
-  app is set up.
+  "Abmelden". Setting up the first factor starts with the recovery
+  codes and the checkbox "Ich habe die Codes gesichert" before the
+  factor itself.
 - Slots for modules outside the content (phase 32): the login card
   renders the slot `core.login` below its form, separated by a line;
   the frame and the login card render the slot `core.notice` above the

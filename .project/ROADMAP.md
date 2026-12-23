@@ -136,15 +136,17 @@
       3. A member holding a role that requires a second factor and
          having none lands on the set-up after the password and
          nowhere else.
-      4. The administrator's factor is removed by the server command
-         and by the file, and the operation guide says how.
+      4. The administrator's factor is removed by the server command;
+         no file does it, and the update page in the browser asks the
+         administrator for the code.
       Research first: the three libraries are new (SPEC.md, "Second
       factor"); the PHP extensions `xmlwriter` and `openssl` join the
       checks of the installer.
       Documentation that changes: the user guide (logging in, the page
       for the second factor, roles and rights, a lost device), the
-      operation guide (requirements of the server, emergencies, the
-      administrator), `THIRD-PARTY.md`.
+      operation guide (requirements of the server, the administrator
+      and the recovery codes, the server command; no way around the
+      factor without the command line is described), `THIRD-PARTY.md`.
 
 - [ ] 38 Security keys and passkeys as a second factor. Requirements:
       IAM-20, IAM-22.
@@ -155,7 +157,8 @@
          offered and the authenticator app still works.
       2. A passkey synced between devices (signature counter 0) logs
          in.
-      3. A key cannot be added before the authenticator app is set up.
+      3. An account with a key and no authenticator app logs in, and
+         the update page in the browser accepts the administrator's key.
       Research first: an experiment shows that the Playwright version
       in use offers a virtual authenticator whose keys work with the
       browser's own WebAuthn functions; if not in every browser, the

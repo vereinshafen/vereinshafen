@@ -560,10 +560,8 @@ where no command line exists.
     not area-scoped). `SecondFactor::resetFor(string $principal)`
     removes factors and recovery codes; the members page offers it
     through a slot contribution of the core module `login`. Command
-    `vereinshafen:admin:reset-second-factor`; emergency file
-    `reset-admin-second-factor` in the data folder, handled and deleted
-    like the other emergency files and listed with them (HOST-08): it
-    is applied and deleted at the next request, after a pending update.
+    `vereinshafen:admin:reset-second-factor`; there is no emergency
+    file for it and none is added (HOST-08).
     `SecondFactor::forget(string $principal)` removes the same without
     a mail; the core module `login` calls it when a member is deleted
     (IAM-14).
@@ -573,11 +571,14 @@ where no command line exists.
     work.
   - The update page (HOST-04) logs the administrator in by itself: when
     the administrator has a factor it also asks for a code of the
-    authenticator app or a recovery code, never for a key; while the
+    authenticator app, a key or a recovery code (the page then carries
+    the one script of the key step, with the nonce of the page); while the
     tables of the second factor do not exist yet, the password alone
     is enough.
-  - A key is added only while a TOTP factor exists, and the TOTP
-    factor cannot be removed while keys exist (IAM-20).
+  - TOTP and keys are equal: either alone is a complete second factor.
+    The recovery codes are created when the set-up of the first factor
+    starts and shown before its first step (IAM-17); a set-up left
+    there leaves no codes and no factor.
   - Server requirements: the PHP extensions `xmlwriter` and `openssl`
     join the ones the installer and the start check ask for.
   - WebAuthn: the origin is scheme, host and port of `APP_URL`, the

@@ -16,6 +16,22 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 No way around the administrator's second factor without the command line
+
+- Type: change
+- Phase: change
+- What: No emergency file removes the administrator's second factor and the guides describe no way through the database; the recovery codes are the way back, and the server command stays for servers with a command line.
+- Why: The user: for that there are the recovery codes; anything more only opens security holes.
+- Cost of change: low
+
+## 2026-12-23 A key alone is a second factor; recovery codes come first
+
+- Type: change
+- Phase: change
+- What: A security key or passkey is enough without the authenticator app; the recovery codes are made when the set-up of the first factor starts and shown before it; the update page in the browser accepts codes and keys.
+- Why: The user wants key-only accounts, codes that exist only once a factor is really being set up, and an administrator who does not burn a recovery code at every update.
+- Cost of change: low
+
 ## 2026-12-23 The second factor is built into the application, in milestone 1
 
 - Type: change
@@ -28,7 +44,7 @@ Format:
 
 - Type: decision
 - Phase: change
-- What: Ten recovery codes; a right of its own to reset a member's factors; for the administrator a server command and an emergency file; changing factors asks for the password and mails the account; a reset password never replaces the factor; the mechanism is in the core because the administrator logs in there.
+- What: Ten recovery codes; a right of its own to reset a member's factors; for the administrator a server command only; changing factors asks for the password and mails the account; a reset password never replaces the factor; the mechanism is in the core because the administrator logs in there.
 - Why: A lost device must not need a developer, and resetting a factor must not be possible for whoever can merely change a member's e-mail address.
 - Cost of change: medium
 
