@@ -9,6 +9,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
@@ -17,6 +18,12 @@ use Symfony\UX\LiveComponent\ComponentToolsTrait;
 use Symfony\UX\LiveComponent\ComponentWithFormTrait;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Vereinshafen\Core\File\StoredFile;
+use Vereinshafen\Core\Mail\InvalidMailAddressException;
+use Vereinshafen\Core\Mail\MailAddress;
+use Vereinshafen\Core\Mail\MailService;
+use Vereinshafen\Core\Mail\MailTester;
+use Vereinshafen\Core\Mail\TestMailOutcome;
+use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Members\Member\MemberDirectory;
 use Vereinshafen\Members\Member\MemberView;
 
@@ -38,6 +45,17 @@ final class Compose
     #[LiveProp]
     public bool $shownAll = false;
 
+    /** The finished mail of the last "Vorschau aktualisieren". */
+    #[LiveProp]
+    public ?string $previewHtml = null;
+
+    /** Where the test mail goes; the own address at first. */
+    #[LiveProp(writable: true)]
+    public string $testRecipient = '';
+
+    /** What the last test mail came to; shown with the response of that request only. */
+    public ?TestMailOutcome $testOutcome = null;
+
     /**
      * What the last upload refused; shown with the response of that request only.
      *
@@ -53,13 +71,40 @@ final class Compose
         private readonly EntityManagerInterface $entities,
         private readonly MailingAttachments $attachments,
         private readonly Security $security,
+        private readonly MailService $mail,
+        private readonly MailTester $tester,
+        private readonly TranslatorInterface $translator,
     ) {
+        $user = $security->getUser();
+        $this->testRecipient = $user instanceof Admin ? $user->getEmail() : '';
     }
 
     #[LiveAction]
     public function showAll(): void
     {
         $this->shownAll = true;
+    }
+
+    /** Builds the preview of the unsaved form. */
+    #[LiveAction]
+    public function preview(): void
+    {
+        $this->previewHtml = $this->mail->preview((string) ($this->formValues['subject'] ?? ''), (string) ($this->formValues['body'] ?? ''));
+    }
+
+    /** Sends the unsaved text with the files of the draft to the address typed in; nothing is saved. */
+    #[LiveAction]
+    public function sendTest(): void
+    {
+        try {
+            $to = new MailAddress($this->testRecipient);
+        } catch (InvalidMailAddressException) {
+            $this->testOutcome = new TestMailOutcome('danger', $this->translator->trans('mail.settings.recipient_invalid', [], 'core'));
+
+            return;
+        }
+        $files = array_map(static fn(StoredFile $file): int => (int) $file->getId(), $this->getAttached());
+        $this->testOutcome = $this->tester->send($to, (string) ($this->formValues['subject'] ?? ''), (string) ($this->formValues['body'] ?? ''), $files);
     }
 
     /** Saves the draft and asks the page for the confirmation; an invalid form answers 422. */
