@@ -49,7 +49,7 @@ export function totpCode(secret: string, step: number): string {
 /** The visible text input of the form on the centred card or the page (code, recovery code). */
 function codeField(page: Page): Locator {
   return page
-    .locator('form input:not([type="hidden"]):not([type="checkbox"]):not([type="password"])')
+    .locator('input:not([type="hidden"]):not([type="checkbox"]):not([type="password"])')
     .filter({ visible: true })
     .first();
 }

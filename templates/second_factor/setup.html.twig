@@ -6,7 +6,7 @@
 <h1 class="h2 text-center mb-4">{{ 'second_factor.setup_title'|trans({}, 'core') }}</h1>
 {% if forced and stage != 'app' %}<p class="text-secondary">{{ 'second_factor.forced_intro'|trans({}, 'core') }}</p>{% endif %}
 {% if error %}<div class="alert alert-danger" role="alert">{{ ('second_factor.' ~ error)|trans({}, 'core') }}</div>{% endif %}
-<form action="{{ path(forced ? 'core_second_step_setup' : 'core_second_factor_setup') }}" method="post" novalidate>
+<form action="{{ path(forced ? 'core_second_step_setup' : 'core_second_factor_setup') }}" method="post" novalidate data-turbo="false">
     <input type="hidden" name="_csrf_token" value="{{ token }}">
     {% if stage == 'password' %}
         <p class="text-secondary">{{ 'second_factor.password_intro'|trans({}, 'core') }}</p>
