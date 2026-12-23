@@ -65,6 +65,7 @@
             </div>
             <div class="page-body">
                 <div class="container-xl">
+                    {% block notice %}{{ slot('core.notice', {}) }}{% endblock %}
                     {% for type, messages in app.flashes %}
                         {% for message in messages %}
                             <twig:Core:Alert type="{{ type }}">{{ message }}</twig:Core:Alert>

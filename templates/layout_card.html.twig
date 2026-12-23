@@ -1,4 +1,4 @@
-{# Centred card without the frame: login, setup, error pages. Blocks: title, stylesheets, content. #}
+{# Centred card without the frame: login, setup, error pages. Blocks: title, stylesheets, notice (slot core.notice, empty on setup and restore), content. #}
 {% extends 'base.html.twig' %}
 {% block body %}
 <div class="position-absolute top-0 end-0 p-3">{{ include('_theme_toggle.html.twig', {class: 'btn btn-icon'}) }}</div>
@@ -9,6 +9,7 @@
             <div class="text-secondary mt-1">{{ club_name|default('layout.tagline'|trans({}, 'core')) }}</div>
         </div>
         <div class="card card-md"><div class="card-body">
+            {% block notice %}{{ slot('core.notice', {}) }}{% endblock %}
             {% for type, messages in app.flashes %}
                 {% for message in messages %}
                     <twig:Core:Alert type="{{ type }}">{{ message }}</twig:Core:Alert>
