@@ -35,7 +35,7 @@ final class BackupWriter implements StepsInterface
     private const int PART_BYTES = 8 * 1024 * 1024;
 
     /** In the data directory but not in a backup. */
-    private const array LEFT_OUT = ['backups', 'restore', 'run', 'emergency', 'locks', 'installed.json'];
+    public const array LEFT_OUT = ['backups', 'restore', 'run', 'emergency', 'locks', 'installed.json'];
 
     private string $archive = '';
 
