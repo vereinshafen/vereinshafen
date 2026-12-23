@@ -167,6 +167,36 @@ final class RolePagesTest extends ModuleTestCase
     }
 
     #[Test]
+    public function IAM_18_RoleFormStoresRequirement(): void
+    {
+        $client = self::createClient();
+        AdminFixture::logIn($client);
+
+        $page = $client->request('GET', '/system/roles/new');
+        self::assertResponseStatusCodeSame(200);
+        $form = $page->selectButton('Speichern')->form();
+        $form['name'] = 'Kassenwart';
+        self::chooseRights($form, [TestRightProvider::READ]);
+        self::requirementBox($page, $form)->tick();
+        $client->submit($form);
+        self::assertResponseRedirects('/system/roles');
+        $role = self::roleNamed($client, 'Kassenwart');
+        self::assertTrue($role->isSecondFactorRequired(), 'The ticked switch was not stored.');
+
+        $page = $client->request('GET', sprintf('/system/roles/%d', $role->getId()));
+        self::assertResponseStatusCodeSame(200);
+        $form = $page->selectButton('Speichern')->form();
+        self::assertTrue(self::requirementBox($page, $form)->hasValue(), 'The edit page does not show the stored switch.');
+        self::requirementBox($page, $form)->untick();
+        $client->submit($form);
+        self::assertResponseRedirects('/system/roles');
+        self::assertFalse(self::roleNamed($client, 'Kassenwart')->isSecondFactorRequired(), 'The unticked switch was not stored.');
+
+        $page = $client->request('GET', sprintf('/system/roles/%d', $role->getId()));
+        self::assertFalse(self::requirementBox($page, $page->selectButton('Speichern')->form())->hasValue(), 'The edit page shows the switch on after it was turned off.');
+    }
+
+    #[Test]
     public function SEC_02_StrongRightsCarryAWarning(): void
     {
         $client = self::createClient();
@@ -379,6 +409,19 @@ final class RolePagesTest extends ModuleTestCase
     {
         self::assertTrue($form->has('grants_all'), 'The form has no field "Alle Rollen".');
         $field = $form->get('grants_all');
+        self::assertInstanceOf(ChoiceFormField::class, $field);
+
+        return $field;
+    }
+
+    /** The checkbox labelled "Zweiter Faktor ist Pflicht" in the form. */
+    private static function requirementBox(Crawler $page, Form $form): ChoiceFormField
+    {
+        $labels = $page->filter('label')->reduce(static fn(Crawler $label): bool => str_contains($label->text(), 'Zweiter Faktor ist Pflicht'));
+        self::assertCount(1, $labels, 'The role form has no field "Zweiter Faktor ist Pflicht".');
+        $box = $page->filter(sprintf('input[type="checkbox"][id="%s"]', (string) $labels->attr('for')));
+        self::assertCount(1, $box, 'The label "Zweiter Faktor ist Pflicht" belongs to no checkbox.');
+        $field = $form->get((string) $box->attr('name'));
         self::assertInstanceOf(ChoiceFormField::class, $field);
 
         return $field;
