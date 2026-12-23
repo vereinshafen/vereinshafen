@@ -40,7 +40,8 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - ROLE-06 Roles are granted to and revoked from a member on the member's page, everywhere or for one area; an area is asked only when the role holds a right that knows areas, and the page says so when a member cannot log in for lack of an e-mail address (goal 1) [unit]
 - ROLE-07 A role with the right "grant roles" names the roles its holders may grant, or all roles; a holder grants and revokes only these, and who holds it for one area only for that area (goal 1) [unit]
 - ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, switching modules and the switch "member login"; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password and the server commands (goal 1) [unit]
-- ROLE-09 After the setup three roles exist: "Vorstand" with every right there is at that moment, granting all roles included, "Finanzprüfer" with the right to log in and to see the finances of every area, and "Mitglied" with the right to log in only; nobody holds them yet, they are changed afterwards like any other, and a right a module brings later is not added to them (goal 1) [unit]
+- ROLE-09 After the setup three roles exist: "Vorstand" with every right there is at that moment, granting all roles included, "Finanzprüfer" with the right to log in and to see the finances of every area, and "Mitglied" with the right to log in only; nobody holds them yet, they are changed and deleted afterwards like any other, and a right a module brings later is not added to them (goal 1) [unit]
+- ROLE-10 Whoever may maintain roles deletes a role after a confirmation that names how many members hold it; its grants end with it, it leaves the lists of roles other roles may grant, and a member left without the right to log in is treated as IAM-06 says (goal 1) [unit]
 
 ### Member login (`IAM`)
 
@@ -425,6 +426,7 @@ until a milestone takes it in.
 | ROLE-07 | 17 | x |
 | ROLE-08 | 17 | x |
 | ROLE-09 | 35 |  |
+| ROLE-10 | 35 |  |
 | SELF-01 | 18 | x |
 | SELF-02 | 18 | x |
 | SELF-03 | 18 | x |

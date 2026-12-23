@@ -80,6 +80,14 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 Roles can be deleted
+
+- Type: change
+- Phase: change
+- What: A role is deleted after a confirmation that names its holders; its grants end with it (ROLE-10, phase 35).
+- Why: The user wants roles to be deletable, also the three the setup creates.
+- Cost of change: low
+
 ## 2026-12-23 Three roles ready after the setup
 
 - Type: change
@@ -6255,12 +6263,12 @@ in ARCHITECTURE.md or the plan.
 - Why: Avoids an irreversible action and a confirm dialog.
 - Cost of change: low
 
-## 2026-12-19 Roles are not deleted in milestone 1 so far
+## 2026-12-19 A role is edited as one flat checkbox list
 
 - Type: decision
 - Phase: phase 02
 - What: Roles are created, renamed and given rights as one flat checkbox list; saving keeps stored rights that are not registered now, so they return with their module.
-- Why: No requirement asks for deletion, and it would need a confirm dialog.
+- Why: The simplest form that shows every right; rights of a switched-off module must not be lost by saving.
 - Cost of change: low
 
 ## 2026-12-19 Roles are granted without a page until a second account kind exists

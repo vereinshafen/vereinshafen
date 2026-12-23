@@ -83,7 +83,7 @@
       list, the module page), `SECURITY.md` and `THIRD-PARTY.md` in the
       repository.
 
-- [ ] 35 Roles ready after the setup. Requirements: ROLE-09.
+- [ ] 35 Roles ready after the setup, and deleting roles. Requirements: ROLE-09, ROLE-10.
       Depends on: 33.
       Success criteria:
       1. A fresh installation shows the roles "Vorstand", "Finanzprüfer"
@@ -94,6 +94,9 @@
          every area and changes nothing.
       3. An installation set up before, or restored from a backup, gets
          no role added.
+      4. A role is deleted on the roles page after a confirmation that
+         names how many members hold it; afterwards nobody holds it and
+         no other role offers it for granting.
       Documentation that changes: the user guide (first steps after the
       setup, roles and rights), the operation guide where it describes
       what the setup creates.
