@@ -138,7 +138,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MEM-14 The dashboard shows a members card with the number of members who have not left, how many of them have no e-mail address and how many lack a value for a required custom field; the card leads to the member list, the hint on missing values to the list filtered to these members (goal 1) [unit]
 - MEM-15 No two members have the same e-mail address, compared without regard to case; saving a second one is refused, an empty one stays allowed (goal 1) [unit]
 - MEM-16 Every change to a member is logged with time, who made it and which fields, without values; the log is shown on the member's page to whoever may view members and is deleted with the member (goal 1) [unit]
-- MEM-17 When someone other than the member, the administrator included, changes the e-mail address of a member who has an account, an open invitation or a role, the change holds at once and the old address gets a notice that names the new one; the role form shows the full-control warning at the right to edit members, and the user guide says that this right lets its holder reach the account of every member it may edit (goal 1) [unit]
+- MEM-17 When someone other than the member, the administrator included, changes the e-mail address of a member, with or without an account, the change holds at once and the old address gets a notice that names the new one; the role form shows the full-control warning at the right to edit members, and the user guide says that this right lets its holder reach the account of every member it may edit (goal 1) [unit]
 
 ### Self-service (`SELF`)
 

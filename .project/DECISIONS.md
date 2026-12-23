@@ -44,7 +44,7 @@ Format:
 
 - Type: change
 - Phase: change
-- What: A change of a member's e-mail address by someone else holds at once, without a confirmation link; the old address always gets a notice, and the right to edit members carries the full-control warning (MEM-17).
+- What: A change of a member's e-mail address by someone else holds at once, without a confirmation link; the old address of every member, also one without an account, invitation or role, always gets a notice, and the right to edit members carries the full-control warning (MEM-17).
 - Why: The user: whoever gives the right to edit member data to someone not trustworthy is to blame themselves, but a mail to the old address there has to be in any case.
 - Cost of change: low
 
