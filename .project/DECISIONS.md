@@ -1137,7 +1137,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: The test bootstrap gives every git worktree its own test database; the parallel full run with ParaTest stays on the branch `tooling/parallel-tests` and is not taken.
+- What: The test bootstrap gives every git worktree its own test database; the parallel full run with ParaTest is not taken, and its branch `tooling/parallel-tests` was deleted unmerged on 2026-12-23 at the user's wish.
 - Why: The user wanted plans built in parallel to stop disturbing each other and, after seeing the numbers of both parts, took only this one.
 - Cost of change: low
 
