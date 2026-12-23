@@ -16,6 +16,14 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 The tools containers work as the owner of the project folder; one-time cleanup as root approved
+
+- Type: approval
+- Phase: change
+- What: After phase 37 and before phase 38: (1) the tools containers of `compose.tools.yaml` no longer write as root but as whoever owns the mounted project folder, found at the start of the container, with no user id or name in the repository or in `.env`; (2) once, through a container as root, the root-owned files in the main checkout are handed to the owner of the folder; (3) once, the same way, the leftover folders under `../vereinshafen-worktrees/` and the leftovers of the parallel test experiment in `var/` are deleted. The approval covers only these two one-time actions.
+- Why: Files the containers wrote belonged to root, so no phase could remove its worktree folders (34 folders, 7.9 GB). User: the worktrees should be cleared without them, and it must not be nailed to exactly their user, because other developers may join; "Ja, mach das nach Phase 37". Rejected: passing the user id from the environment (has to be set on every machine).
+- Cost of change: low
+
 ## 2026-12-23 Existing installations do not grant the factor reset by themselves
 
 - Type: decision
