@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 34 Every mail goes out as a formatted HTML mail in the club's frame (logo, head, foot) with a plain text part; templates, the frame and mass mails are written in an editor with a Platzhalter menu, show a preview of the finished mail and send a test mail marked Test.
-- Next: 33 Security review before the release
+- Last done: 33 The application went through a security review: every page carries security headers and a strict script policy, logins and password resets are limited and do not reveal accounts, restores refuse crafted archives, mails with a login link hide their text, the old address hears of an address change by someone else, and modules name the other servers they load from. Build and release stop on libraries with known vulnerabilities, THIRD-PARTY.md lists every shipped library with its licence, and SECURITY.md and the page "Sicher betreiben" tell how to report a vulnerability and run an installation safely.
+- Next: 35 Roles ready after the setup, and deleting roles
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.

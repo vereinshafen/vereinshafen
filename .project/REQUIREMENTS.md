@@ -441,7 +441,7 @@ until a milestone takes it in.
 | SELF-03 | 18 | x |
 | SELF-04 | 18 | x |
 | MEM-16 | 18 | x |
-| MEM-17 | 33 |  |
+| MEM-17 | 33 | x |
 | HOST-01 | 19 | x |
 | HOST-02 | 19 | x |
 | HOST-03 | 19 | x |
@@ -483,15 +483,15 @@ until a milestone takes it in.
 | MOD-26 | 32 | x |
 | MOD-27 | 32 | x |
 | MOD-28 | 32 | x |
-| MOD-29 | 33 |  |
-| SEC-01 | 33 |  |
-| SEC-02 | 33 |  |
-| SEC-03 | 33 |  |
-| SEC-04 | 33 |  |
+| MOD-29 | 33 | x |
+| SEC-01 | 33 | x |
+| SEC-02 | 33 | x |
+| SEC-03 | 33 | x |
+| SEC-04 | 33 | x |
 | SEC-05 | 39 |  |
 | MAIL-09 | 30 | x |
 | MAIL-10 | 30 | x |
-| REL-12 | 33 |  |
+| REL-12 | 33 | x |
 | MAIL-11 | 34 | x |
 | MAIL-12 | 34 | x |
 | MAIL-13 | 34 | x |
@@ -499,7 +499,7 @@ until a milestone takes it in.
 | MAIL-15 | 34 | x |
 | MAIL-16 | 34 | x |
 | MAIL-17 | 34 | x |
-| MAIL-18 | 33 |  |
+| MAIL-18 | 33 | x |
 | IAM-15 | 30 | x |
 | IAM-12 | 37 |  |
 | IAM-16 | 37 |  |

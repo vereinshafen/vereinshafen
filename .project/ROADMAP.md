@@ -50,38 +50,7 @@
 
 - [x] 34 Formatted mails with a frame, a preview and test mails (MAIL-11, MAIL-12, MAIL-13, MAIL-14, MAIL-15, MAIL-16, MAIL-17)
 
-- [ ] 33 Security review before the release. Requirements: SEC-01,
-      SEC-02, SEC-03, SEC-04, REL-12, MEM-17, MAIL-18, MOD-29.
-      Depends on: 30, 31, 32, 34.
-      Success criteria:
-      1. The developer guide holds the review: what was looked at and
-         every fixed finding with its consequence; each finding is fixed
-         with a test, or is an open decision for the user that names no
-         details in a committed file until it is fixed.
-      2. The build and the release stop on a library with a known
-         vulnerability, the check also runs weekly, and the repository
-         has GitHub's update proposals configured.
-      3. `SECURITY.md` names GitHub's private vulnerability reporting as
-         the way to report and the versions that get fixes; the
-         operation guide has the page on running an installation safely.
-      4. `THIRD-PARTY.md` lists every shipped library of others with
-         version and licence, the build fails when it is out of date,
-         and a release package holds it and the licence texts.
-      5. The user's answers to the four findings that waited are built:
-         the old address is told when someone else changes a member's
-         address, the text of a mail with a login link is never shown,
-         every page runs only scripts of the installation and a module
-         names the other servers it loads from, and the page on running
-         an installation safely says to finish the setup before the
-         address is known to others.
-      Documentation that changes: the operation guide (the new page),
-      the developer guide (the review, the security checks of the build,
-      the list of copied libraries, the command that makes
-      `THIRD-PARTY.md`; the script rules for module templates and the
-      entry for other servers), the user guide (changing a member's
-      address, the rights to edit members and to manage mail, the mail
-      list, the module page), `SECURITY.md` and `THIRD-PARTY.md` in the
-      repository.
+- [x] 33 Security review before the release (SEC-01, SEC-02, SEC-03, SEC-04, REL-12, MEM-17, MAIL-18, MOD-29)
 
 - [ ] 35 Roles ready after the setup, and deleting roles. Requirements: ROLE-09, ROLE-10.
       Depends on: 33.
