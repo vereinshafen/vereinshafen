@@ -435,8 +435,8 @@ until a milestone takes it in.
 | ROLE-06 | 16 | x |
 | ROLE-07 | 17 | x |
 | ROLE-08 | 36 |  |
-| ROLE-09 | 35 |  |
-| ROLE-10 | 35 |  |
+| ROLE-09 | 35 | x |
+| ROLE-10 | 35 | x |
 | SELF-01 | 18 | x |
 | SELF-02 | 18 | x |
 | SELF-03 | 18 | x |

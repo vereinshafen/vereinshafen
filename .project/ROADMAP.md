@@ -53,25 +53,7 @@
 - [x] 33 Security review before the release (SEC-01, SEC-02, SEC-03, SEC-04, REL-12, MEM-17, MAIL-18, MOD-29)
 
 - [x] F5 Feedback fixes
-- [ ] 35 Roles ready after the setup, and deleting roles. Requirements: ROLE-09, ROLE-10.
-      Depends on: 33.
-      Success criteria:
-      1. A fresh installation shows the roles "Vorstand", "Finanzprüfer"
-         and "Mitglied" on the roles page right after the setup, with the
-         rights ROLE-09 names, and no member holds one.
-      2. With the switch "member login" on, a member given "Mitglied"
-         can log in and sees the own data and nothing else; given
-         "Finanzprüfer" as well, the member sees the finances of every
-         area and changes nothing; "Finanzprüfer" alone does not let
-         anyone log in, "Vorstand" alone does.
-      3. An installation set up before, or restored from a backup, gets
-         no role added.
-      4. A role is deleted on the roles page after a confirmation that
-         names how many members hold it; afterwards nobody holds it and
-         no other role offers it for granting.
-      Documentation that changes: the user guide (first steps after the
-      setup, roles and rights), the operation guide where it describes
-      what the setup creates.
+- [x] 35 Roles ready after the setup, and deleting roles (ROLE-09, ROLE-10)
 
 - [ ] F6 Feedback fixes
 - [ ] 36 The first member in the setup, and no switch for the login of

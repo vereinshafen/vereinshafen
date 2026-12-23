@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: F5 The full test run is green again on GitHub, on PostgreSQL and on MariaDB: two tests that change the database schema no longer end the rollback of later tests on MariaDB, and the security-header test of the maintenance page also passes under the production PHP settings.
-- Next: 35 Roles ready after the setup, and deleting roles
+- Last done: 35 A fresh installation now has the roles "Mitglied", "Finanzprüfer" and "Vorstand" right after the setup, held by nobody; existing and restored installations get none. A role can be deleted on its page after a confirmation that names how many members hold it.
+- Next: F6 Feedback fixes
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
