@@ -102,11 +102,13 @@ final class InvitationTest extends LoginTestCase
         self::assertResponseStatusCodeSame(200);
         self::assertCount(0, $this->client->getCrawler()->selectButton(self::BUTTON), 'The invitation is offered.');
 
+        // Removing the address queues the notice to the old one (MEM-17); only the POST must queue nothing.
+        $queued = self::mailIds();
         $this->client->submit($form);
         $status = $this->client->getResponse()->getStatusCode();
         $page = LoginForm::followRedirects($this->client);
         self::assertTrue($status >= 400 || $page->filter('.alert-success')->count() === 0, 'The direct POST reports success.');
-        self::assertSame([], self::mailIds(), 'The direct POST queued a mail.');
+        self::assertSame($queued, self::mailIds(), 'The direct POST queued a mail.');
     }
 
     /** @return iterable<string, array{string}> */
