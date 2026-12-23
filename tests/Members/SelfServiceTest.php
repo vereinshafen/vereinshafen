@@ -23,7 +23,6 @@ final class SelfServiceTest extends SelfServiceTestCase
         [$box] = self::settingsSwitch($this->client->request('GET', '/system/settings'), self::SELF_SERVICE_LABEL);
         self::assertFalse($box->hasValue(), 'The switch "' . self::SELF_SERVICE_LABEL . '" is on by default.');
 
-        $this->switchMemberLogin(true);
         $technician = $this->storeLoginMember('Svea', 'Ankerberg', 'svea@example.org');
         AccessFixture::grant($container, AccessFixture::role($container, 'Technik', ['core.modules.manage']), self::key($technician), null);
         $this->storeLoginMember('Jan', 'Brandt', 'jan@example.org');

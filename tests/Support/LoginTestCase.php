@@ -26,16 +26,14 @@ use Vereinshafen\Members\Member\MemberService;
  *
  * A member of these tests joined in 2019, holds the role LOGIN_ROLE with the
  * right "Darf sich anmelden" and has the password MEMBER_PASSWORD unless the
- * test says otherwise. The switch "Mitglieder-Anmeldung" is off until the test
- * turns it on with switchMemberLogin(), the switch "Eigene Daten bearbeiten"
- * until it turns that on with switchSelfService().
+ * test says otherwise. The switch "Eigene Daten bearbeiten" is off until the test
+ * turns it on with switchSelfService().
  */
 abstract class LoginTestCase extends MembersTestCase
 {
     public const string LOGIN_RIGHT = 'login.login';
     public const string LOGIN_ROLE = 'Mitglied';
     public const string MEMBER_PASSWORD = 'mein-Passwort-an-Bord';
-    public const string SWITCH_LABEL = 'Mitglieder-Anmeldung';
     public const string SELF_SERVICE_LABEL = 'Eigene Daten bearbeiten';
 
     private ?Role $loginRole = null;
@@ -141,13 +139,6 @@ abstract class LoginTestCase extends MembersTestCase
         $input = MemberInput::of($stored);
         $change($input);
         self::service(MemberService::class)->update($stored, $input);
-    }
-
-    /** Turns the switch "Mitglieder-Anmeldung" on or off in its card on /system/settings, as the administrator; the client stays logged in as the administrator. */
-    protected function switchMemberLogin(bool $on): void
-    {
-        $this->logInAdmin();
-        $this->switchSetting(self::SWITCH_LABEL, $on);
     }
 
     /** Turns the switch "Eigene Daten bearbeiten" on or off in its card on /system/settings, as the administrator; the client stays logged in as the administrator. */

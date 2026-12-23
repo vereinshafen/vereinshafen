@@ -1,7 +1,6 @@
 {% set token = csrf_token('login-grants-' ~ member.id) %}
 <twig:Core:Card title="{{ 'roles.title'|trans({}, 'login') }}">
     {% if no_email %}<p class="text-warning">{{ 'roles.no_email'|trans({}, 'login') }}</p>{% endif %}
-    {% if switch_off %}<p class="text-secondary">{{ 'roles.switch_off'|trans({}, 'login') }}</p>{% endif %}
     {% if grants %}
     <ul class="list-unstyled">
         {% for grant in grants %}

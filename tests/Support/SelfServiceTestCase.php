@@ -32,7 +32,6 @@ abstract class SelfServiceTestCase extends LoginTestCase
      */
     protected function storeOwner(?Status $status = null, ?Rank $rank = null, array $values = [], bool $selfService = true): Member
     {
-        $this->switchMemberLogin(true);
         if ($selfService) {
             $this->switchSelfService(true);
         }

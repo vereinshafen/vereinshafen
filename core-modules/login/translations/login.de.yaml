@@ -2,8 +2,6 @@ module.name: Anmeldung
 module.description: Anmeldekonten der Mitglieder.
 right.login: Darf sich anmelden
 settings:
-    member_login: Mitglieder-Anmeldung
-    member_login_help: Solange die Anmeldung ausgeschaltet ist, kann sich nur die Administratorin oder der Administrator anmelden.
     save: Speichern
 roles:
     title: Rollen
@@ -14,7 +12,6 @@ roles:
     area: Bereich
     grant: Vergeben
     no_email: Ohne E-Mail-Adresse kann sich dieses Mitglied nicht anmelden.
-    switch_off: Die Mitglieder-Anmeldung ist ausgeschaltet.
 invitation:
     button: Einladung senden
     sent: Die Einladung ist unterwegs.

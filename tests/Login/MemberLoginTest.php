@@ -89,7 +89,6 @@ final class MemberLoginTest extends LoginTestCase
     #[DataProvider('loginCases')]
     public function IAM_03_LogsInWithEmailAndPassword(string $case, bool $logsIn): void
     {
-        $this->switchMemberLogin(true);
         $refused = $this->unknownAccountError();
         $member = $this->storeLoginMember(
             'Svea',
@@ -120,7 +119,6 @@ final class MemberLoginTest extends LoginTestCase
     #[Test]
     public function IAM_03_WrongPasswordsAreSlowedDown(): void
     {
-        $this->switchMemberLogin(true);
         $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
 
         // The throttling window runs on a mocked clock that stands still until the test moves it.
@@ -154,7 +152,6 @@ final class MemberLoginTest extends LoginTestCase
     #[DataProvider('blockings')]
     public function IAM_06_OpenSessionEnds(string $blocking): void
     {
-        $this->switchMemberLogin(true);
         $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
         $this->logIn(self::EMAIL);
         self::assertTrue(LoginForm::isLoggedIn($this->client), 'The member cannot log in.');
@@ -173,7 +170,6 @@ final class MemberLoginTest extends LoginTestCase
     #[Test]
     public function IAM_06_AccountWorksAgain(): void
     {
-        $this->switchMemberLogin(true);
         $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL, leftOn: 'today');
 
         $this->logIn(self::EMAIL);
@@ -203,7 +199,6 @@ final class MemberLoginTest extends LoginTestCase
     #[Test]
     public function IAM_07_AdministratorAddressLeadsToAdministrator(): void
     {
-        $this->switchMemberLogin(true);
         $this->storeLoginMember('Vera', 'Kielholt', AdminFixture::EMAIL);
 
         $this->logIn(AdminFixture::EMAIL, self::MEMBER_PASSWORD);
@@ -251,7 +246,6 @@ final class MemberLoginTest extends LoginTestCase
     #[Test]
     public function IAM_08_MemberWithoutFurtherRights(): void
     {
-        $this->switchMemberLogin(true);
         $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
         self::changeMember($member, static function (MemberInput $input): void {
             $input->nickname = 'Svenni';
@@ -273,7 +267,6 @@ final class MemberLoginTest extends LoginTestCase
     public function IAM_08_RoleBringsItsEntries(): void
     {
         $container = self::getContainer();
-        $this->switchMemberLogin(true);
         $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL);
         AccessFixture::grant($container, AccessFixture::role($container, 'Kasse', ['finance.read']), self::key($member), null);
 
