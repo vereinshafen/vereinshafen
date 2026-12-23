@@ -26,6 +26,7 @@ final class ExtensionPoints
             'messages' => 'Nachrichten im Hintergrund',
             'scheduled-tasks' => 'Geplante Aufgaben',
             'import-formats' => 'Importformate',
+            'script-sources' => 'Skripte und fremde Server',
         ];
     }
 }

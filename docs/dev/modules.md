@@ -705,10 +705,53 @@ final class LinesFormat implements FileFormatInterface
 ## Antwortköpfe
 
 Der Kern setzt auf jede Antwort, auch auf die Seiten eines Moduls,
-`X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy: frame-ancestors 'self'`,
-`Referrer-Policy: same-origin` und `X-Content-Type-Options: nosniff`, über
-HTTPS außerdem `Strict-Transport-Security`. Er setzt sie nach der Antwort des
+`X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: same-origin` und
+`X-Content-Type-Options: nosniff`, über HTTPS außerdem
+`Strict-Transport-Security`. Dazu kommt die `Content-Security-Policy`:
+
+```
+default-src 'self'; script-src 'nonce-<Schlüssel der Seite>'; style-src 'self' 'unsafe-inline';
+img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none';
+base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+```
+
+Der Schlüssel der Seite ist neu bei jeder Anfrage. Er setzt sich als
+`csp_nonce()` in Vorlagen ein. Der Kern setzt die Köpfe nach der Antwort des
 Moduls: Ein Kopf gleichen Namens, den ein Modul setzt, wird überschrieben.
+
+## Skripte und fremde Server
+
+Skripte laufen nur mit dem Schlüssel der Seite. Für die Vorlagen eines Moduls
+gilt:
+
+- Ein `<script>` im Text einer Vorlage trägt `nonce="{{ csp_nonce() }}"`.
+- Kein Attribut `on...=` (`onclick` und andere) und kein `javascript:` in
+  Verweisen.
+- Kein `eval` und kein `new Function`.
+- Verhalten gehört in Stimulus-Controller (siehe „Live-Komponenten und
+  Stimulus-Controller“).
+
+Lädt ein Modul von einem anderen Server, nennt es ihn in seiner
+`composer.json` unter `extra.vereinshafen.sources`:
+
+```json
+"extra": {
+    "vereinshafen": {
+        "sources": {
+            "script": ["https://cdn.example.org"],
+            "image": ["https://tiles.example.org:8443"]
+        }
+    }
+}
+```
+
+Erlaubte Arten sind `script`, `style`, `image`, `font`, `connect` und `frame`;
+jede ist eine Liste von Servern der Form `https://host` oder
+`https://host:port`. Kein Pfad, kein Platzhalter, kein `'self'` und kein
+`http://`. Solange das Modul eingeschaltet ist, gelten die Server auf jeder
+Seite der Anwendung. Die Modulseite zeigt sie auch bei einem ausgeschalteten
+Modul. Ein Eintrag, den die Anwendung nicht nutzen kann, macht das Modul
+fehlerhaft; die Modulseite nennt den Grund, und ein Upload wird abgewiesen.
 
 ## Worauf sich ein Modul verlassen kann
 
