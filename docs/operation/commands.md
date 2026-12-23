@@ -149,6 +149,11 @@ Passwort allein an:
 docker compose exec app php bin/console vereinshafen:admin:reset-second-factor
 ```
 
+Es ist der einzige Weg zurück ohne Wiederherstellungscode; siehe
+[Notfälle](./emergency#ein-verlorener-zweiter-faktor-der-administration). Hatte
+die Administration keinen zweiten Faktor, meldet der Befehl, dass nichts zu
+entfernen war.
+
 ## vereinshafen:backup:create
 
 Schreibt die Datenbank und die Dateien des Datenverzeichnisses in ein

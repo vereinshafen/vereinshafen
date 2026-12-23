@@ -18,6 +18,26 @@ Beispiel: Ein Modul `example` bringt die Anwendung zum Absturz. Lege
 `var/data/emergency/disable-module` mit dem Inhalt `example` an und öffne die
 Anwendung. Danach steht das Modul als „Ausgeschaltet“ auf der Modulseite.
 
+## Ein verlorener zweiter Faktor der Administration
+
+Hat die Administration einen zweiten Faktor eingerichtet, braucht die
+Anmeldung neben dem Passwort einen Code aus der Authenticator-App. Ist die App
+verloren, meldest du dich mit einem der zehn Wiederherstellungscodes an; jeder
+gilt einmal. Danach kannst du auf der Seite „Zweiter Faktor“ neue Codes
+erzeugen.
+
+Sind App und Codes verloren, hilft nur die Kommandozeile des Servers:
+
+```sh
+docker compose exec app php bin/console vereinshafen:admin:reset-second-factor
+```
+
+Der Befehl entfernt den Faktor und die Codes; danach meldet das Passwort allein
+an (siehe [Befehle](./commands#vereinshafen-admin-reset-second-factor)). Ohne
+Kommandozeile, etwa auf Webspace, gibt es keinen Weg an dem zweiten Faktor
+vorbei: Auch ein neuer Passwort-Hash in der Datenbank ersetzt ihn nicht. Bewahre
+die Wiederherstellungscodes deshalb sicher auf.
+
 ## Ein verlorenes Passwort der Administration
 
 Die Administration ist das Konto für die Installation und für Notfälle; die

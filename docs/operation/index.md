@@ -86,7 +86,7 @@ Unterordner.
 
 Voraussetzungen des Webspace: Apache mit `.htaccess` (`AllowOverride All`),
 PHP 8.4 oder neuer mit den Erweiterungen `ctype`, `dom`, `fileinfo`, `iconv`,
-`libxml`, `sodium`, `zip`, `bcmath`, `intl`, `mbstring`, `gd` und `pdo_mysql`
+`libxml`, `sodium`, `zip`, `bcmath`, `intl`, `mbstring`, `gd`, `openssl`, `xmlwriter` und `pdo_mysql`
 (MariaDB) oder `pdo_pgsql` (PostgreSQL), und eine leere Datenbank mit
 Benutzer. Die Datenbank muss MariaDB ab Version 11.8 oder PostgreSQL sein;
 MySQL und ältere MariaDB-Versionen lehnt die Installation ab.
@@ -153,7 +153,9 @@ ruht, bis das Update fertig ist.
    E-Mail-Adresse und Passwort der Administration an und
    klicke auf „Aktualisierung starten“. Alle anderen sehen nur den Hinweis.
    Nach fünf fehlgeschlagenen Anmeldungen von einer Adresse innerhalb von 15
-   Minuten lehnt die Seite weitere ab.
+   Minuten lehnt die Seite weitere ab. Hat die Administration einen zweiten
+   Faktor eingerichtet, fragt die Seite danach den Code der Authenticator-App
+   oder einen Wiederherstellungscode ab.
 2. Die Seite führt Migrationen des Kerns und der Module in Schritten aus,
    zeigt „Schritt n von m“ und lädt sich selbst neu. Schließe sie nicht; nach
    einer Unterbrechung meldest du dich einfach wieder an. Schlägt ein Schritt
