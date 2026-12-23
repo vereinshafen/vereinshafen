@@ -52,7 +52,7 @@
 
 - [x] 33 Security review before the release (SEC-01, SEC-02, SEC-03, SEC-04, REL-12, MEM-17, MAIL-18, MOD-29)
 
-- [ ] F5 Feedback fixes
+- [x] F5 Feedback fixes
 - [ ] 35 Roles ready after the setup, and deleting roles. Requirements: ROLE-09, ROLE-10.
       Depends on: 33.
       Success criteria:

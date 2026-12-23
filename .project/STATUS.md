@@ -9,7 +9,7 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 33 The application went through a security review: every page carries security headers and a strict script policy, logins and password resets are limited and do not reveal accounts, restores refuse crafted archives, mails with a login link hide their text, the old address hears of an address change by someone else, and modules name the other servers they load from. Build and release stop on libraries with known vulnerabilities, THIRD-PARTY.md lists every shipped library with its licence, and SECURITY.md and the page "Sicher betreiben" tell how to report a vulnerability and run an installation safely.
+- Last done: F5 The full test run is green again on GitHub, on PostgreSQL and on MariaDB: two tests that change the database schema no longer end the rollback of later tests on MariaDB, and the security-header test of the maintenance page also passes under the production PHP settings.
 - Next: 35 Roles ready after the setup, and deleting roles
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
