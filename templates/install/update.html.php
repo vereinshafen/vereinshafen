@@ -6,8 +6,8 @@
  * @var array<string, string>                    $texts
  * @var string|null                              $stylesheet
  * @var string|null                              $error
- * @var bool                                      $codeStep
- * @var bool                                      $recovery
+ * @var bool                                     $codeStep
+ * @var bool                                     $recovery
  * @var Vereinshafen\Core\Step\StepProgress|null $progress
  * @var string                                   $position
  * @var bool                                     $failed
