@@ -117,7 +117,7 @@ final class MemberService
         } catch (UniqueConstraintViolationException) {
             throw new MemberEmailTakenException((string) $member->getEmail());
         }
-        $this->dispatcher->dispatch(new MemberSaved((int) $member->getId()));
+        $this->dispatcher->dispatch(new MemberSaved((int) $member->getId(), $changed));
 
         return $changed;
     }

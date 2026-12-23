@@ -18,6 +18,11 @@ framework:
             limit: 1
             interval: '15 minutes'
             lock_factory: vereinshafen.limiter_lock_factory
+        login_reset_client:
+            policy: fixed_window
+            limit: 10
+            interval: '15 minutes'
+            lock_factory: vereinshafen.limiter_lock_factory
 
     #esi: true
     #fragments: true

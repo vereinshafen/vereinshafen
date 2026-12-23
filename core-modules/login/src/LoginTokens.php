@@ -33,6 +33,16 @@ final readonly class LoginTokens
         return $plain;
     }
 
+    /** Ends every open token of the member, whatever its purpose. */
+    public function endAllOf(int $memberId): void
+    {
+        $now = $this->now();
+        foreach ($this->entityManager->getRepository(Token::class)->findBy(['memberId' => $memberId, 'usedAt' => null]) as $open) {
+            $open->markUsed($now);
+        }
+        $this->entityManager->flush();
+    }
+
     /** The member of a valid, unused, unexpired token; null otherwise. */
     public function memberOf(string $token, TokenPurpose $purpose): ?int
     {
