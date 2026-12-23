@@ -16,6 +16,14 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 The key dialog opens by itself where a key was used last
+
+- Type: change
+- Phase: change
+- What: After the password the key dialog opens without a click when the last second step in this browser was a key; otherwise the code field waits and the button starts the key (phase 38).
+- Why: The user wants no extra click on a computer with a passkey; a page cannot ask whether a device holds a key, so the browser remembers what was used last.
+- Cost of change: low
+
 ## 2026-12-23 No way around the administrator's second factor without the command line
 
 - Type: change

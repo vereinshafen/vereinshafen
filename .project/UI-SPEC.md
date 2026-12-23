@@ -103,7 +103,13 @@ reused everywhere.
 - Second factor (phases 37 and 38): the step after the password is the
   same centred card, with the field "Code", the link "Wiederherstellungscode
   verwenden" and, where keys are registered and usable, the button
-  "Sicherheitsschlüssel verwenden". The page "Zweiter Faktor" in the
+  "Sicherheitsschlüssel verwenden". When the last second step passed
+  in this browser was a key (a cookie that holds only that word) and
+  the account still has keys, the browser's key dialog opens by itself
+  when the page is shown; the code field stays usable behind it, and
+  after a cancelled dialog nothing opens again by itself. Where the
+  browser refuses a dialog without a click, the button is the way. The
+  page "Zweiter Faktor" in the
   account menu lists "Authenticator-App" and "Sicherheitsschlüssel und
   Passkeys" with "Einrichten", "Hinzufügen", "Entfernen" (ConfirmDialog)
   and the number of recovery codes left with "Neue Codes erzeugen"; the
