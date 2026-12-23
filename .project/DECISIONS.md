@@ -52,7 +52,7 @@ Format:
 
 - Type: decision
 - Phase: phase 36
-- What: The login-module listener for the first member runs at priority -100, finds "Mitglied" and "Vorstand" by name and skips a missing one.
+- What: The login-module listener for the first member runs at priority -10, finds "Mitglied" and "Vorstand" by name and skips a missing one.
 - Why: The role listeners at priority 0 must have created both roles first.
 - Cost of change: low
 
