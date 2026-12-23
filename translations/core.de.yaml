@@ -190,6 +190,13 @@ module:
         module: Modul
         extension: Erweiterung
     version: Version %version%
+    sources:
+        script: Skripte
+        style: Stile
+        image: Bilder
+        font: Schriften
+        connect: Daten
+        frame: Rahmen
     needs: 'Braucht: %names%'
     needed_by: 'Wird gebraucht von: %names%'
     switch_first: 'Schalte zuerst ein: %names%'
@@ -251,6 +258,7 @@ module:
             misfit: 'Das Modul passt zu Vereinshafen %range%, dies ist Version %version%.'
             misfit_unstated: Das Modul nennt nicht, zu welchen Versionen von Vereinshafen es passt (extra.vereinshafen.requires-core in seiner composer.json).
             misfit_invalid: Die Versionen von Vereinshafen, die das Modul nennt, sind keine gültige Versionsangabe.
+            sources: 'Das Modul nennt fremde Server, die nicht zulässig sind: %reason%'
             too_large: Das Archiv ist entpackt größer als 200 MB.
             too_many_files: Das Archiv enthält mehr als 20.000 Dateien.
     missing_hint: Der Ordner des Moduls fehlt. Lege ihn wieder in das Modulverzeichnis.

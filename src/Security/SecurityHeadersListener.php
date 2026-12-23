@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Security;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 
@@ -9,7 +10,8 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 #[AsEventListener(event: 'kernel.response')]
 final class SecurityHeadersListener
 {
-    public function __construct(private readonly CspNonce $nonce)
+    /** @param array<string, list<string>> $sources */
+    public function __construct(private readonly CspNonce $nonce, #[Autowire('%vereinshafen.modules.sources%')] private readonly array $sources = [])
     {
     }
 
@@ -18,7 +20,7 @@ final class SecurityHeadersListener
         if (!$event->isMainRequest()) {
             return;
         }
-        foreach (SecurityHeaders::forPage($event->getRequest()->isSecure(), $this->nonce->get()) as $name => $value) {
+        foreach (SecurityHeaders::forPage($event->getRequest()->isSecure(), $this->nonce->get(), $this->sources) as $name => $value) {
             $event->getResponse()->headers->set($name, $value);
         }
         header_remove('X-Powered-By');

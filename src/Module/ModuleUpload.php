@@ -192,6 +192,10 @@ final class ModuleUpload
         if ($package->misfit() === null) {
             return;
         }
+        $problem = $package->sourcesProblem();
+        if ($problem !== null) {
+            throw new ModuleUploadRefusedException('module.upload.refused.sources', ['%reason%' => $problem]);
+        }
         $range = $package->requiresCore;
         if ($range === null) {
             throw new ModuleUploadRefusedException('module.upload.refused.misfit_unstated');

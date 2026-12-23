@@ -9,12 +9,15 @@ use Vereinshafen\Core\Version;
 
 final readonly class InstalledModule
 {
+    private const array SOURCE_KINDS = ['script', 'style', 'image', 'font', 'connect', 'frame'];
+
     /**
      * @param string                      $path         real path of the folder
      * @param string                      $manifest     class name from extra.vereinshafen.module
      * @param string                      $version      from composer.json, '' without one
      * @param array<string, list<string>> $autoload     autoload.psr-4: prefix => absolute folders
      * @param mixed                       $requiresCore extra.vereinshafen.requires-core as it stands in composer.json, null without one
+     * @param mixed                       $sources      extra.vereinshafen.sources as it stands in composer.json, null without one
      * @param string                      $folder       name of the folder in the modules directory (a link keeps its own name), valid UTF-8; '' for a delivered module
      */
     public function __construct(
@@ -26,6 +29,7 @@ final readonly class InstalledModule
         public bool $delivered = false,
         public string $folder = '',
         public mixed $requiresCore = null,
+        public mixed $sources = null,
     ) {
     }
 
@@ -65,7 +69,7 @@ final readonly class InstalledModule
             }
         }
 
-        return new self($package, $path, $manifest, is_string($composer['version'] ?? null) ? $composer['version'] : '', $autoload, $delivered, $delivered ? '' : mb_scrub(basename($folder), 'UTF-8'), $vereinshafen['requires-core'] ?? null);
+        return new self($package, $path, $manifest, is_string($composer['version'] ?? null) ? $composer['version'] : '', $autoload, $delivered, $delivered ? '' : mb_scrub(basename($folder), 'UTF-8'), $vereinshafen['requires-core'] ?? null, $vereinshafen['sources'] ?? null);
     }
 
     /** Why the module does not fit this version of the application; null when it fits. A delivered module always fits. */
@@ -74,6 +78,12 @@ final readonly class InstalledModule
         if ($this->delivered) {
             return null;
         }
+
+        return $this->versionMisfit($version) ?? $this->sourcesProblem();
+    }
+
+    private function versionMisfit(string $version): ?string
+    {
         $constraint = $this->requiresCore;
         if ($constraint === null) {
             return 'The module does not state which versions of Vereinshafen it fits (extra.vereinshafen.requires-core in its composer.json).';
@@ -87,6 +97,46 @@ final readonly class InstalledModule
         } catch (UnexpectedValueException) {
             return $invalid;
         }
+    }
+
+    /** Why extra.vereinshafen.sources cannot be used; null when it is absent or usable. */
+    public function sourcesProblem(): ?string
+    {
+        $entry = $this->sources;
+        if ($entry === null) {
+            return null;
+        }
+        $shown = static fn(mixed $value): string => (string) json_encode($value, JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if (!is_array($entry) || ($entry !== [] && array_is_list($entry))) {
+            return sprintf('The entry extra.vereinshafen.sources (%s) is not an object of kinds and their servers.', $shown($entry));
+        }
+        foreach ($entry as $key => $origins) {
+            if (!in_array($key, self::SOURCE_KINDS, true)) {
+                return sprintf('The entry extra.vereinshafen.sources names the unknown key "%s" (allowed: %s).', $key, implode(', ', self::SOURCE_KINDS));
+            }
+            if (!is_array($origins) || !array_is_list($origins)) {
+                return sprintf('The entry extra.vereinshafen.sources has for "%s" %s, which is not a list of servers.', $key, $shown($origins));
+            }
+            foreach ($origins as $origin) {
+                if (!is_string($origin) || preg_match('~^https://[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$~', $origin) !== 1) {
+                    return sprintf('The entry extra.vereinshafen.sources has for "%s" the server %s, which is not of the form https://host or https://host:port.', $key, $shown($origin));
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** @return array<string, list<string>> the usable entry, [] when absent or unusable */
+    public function sources(): array
+    {
+        if ($this->sources === null || $this->sourcesProblem() !== null || !is_array($this->sources)) {
+            return [];
+        }
+        /** @var array<string, list<string>> $sources */
+        $sources = $this->sources;
+
+        return $sources;
     }
 
     /** <version>@<xxh128 over the sorted relative paths and contents>; only when a folder is taken in or switched on. */

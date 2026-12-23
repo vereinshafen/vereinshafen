@@ -50,6 +50,9 @@
                 {% if module.id is not null %}
                     <div class="text-secondary small mt-1">{{ (module.extension ? 'module.kind.extension' : 'module.kind.module')|trans({}, 'core') }} · {{ 'module.version'|trans({'%version%': module.version}, 'core') }}</div>
                 {% endif %}
+                {% for kind, origins in module.sources %}
+                    <div class="text-secondary small mt-1">{{ ('module.sources.' ~ kind)|trans({}, 'core') }}: {{ origins|join(', ') }}</div>
+                {% endfor %}
                 {% if module.requires is not empty %}<div class="text-secondary small mt-1">{{ 'module.needs'|trans({'%names%': module.requires|join(', ')}, 'core') }}</div>{% endif %}
                 {% if module.neededBy is not empty %}<div class="text-secondary small mt-1">{{ 'module.needed_by'|trans({'%names%': module.neededBy|join(', ')}, 'core') }}</div>{% endif %}
                 {% if module.blockedBy is not empty and condition != 'on' %}

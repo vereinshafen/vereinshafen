@@ -5,12 +5,15 @@ namespace Vereinshafen\Core\Tests\Module;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 
 /** The other servers a module names in extra.vereinshafen.sources, in the policy of the pages. */
 final class ModuleSourcesTest extends ModuleTestCase
 {
+    private static ?Admin $admin = null;
+
     /** @return iterable<string, array{string, string}> directive of the policy, the origin the fixture module "sources" names for it */
     public static function kinds(): iterable
     {
@@ -26,6 +29,7 @@ final class ModuleSourcesTest extends ModuleTestCase
     #[DataProvider('kinds')]
     public function MOD_29_SourcesOfSwitchedOnModulesAreAllowed(string $directive, string $origin): void
     {
+        self::$admin = null;
         self::install(on: ['sources']);
         foreach (self::policies(self::createClient()) as $page => $policy) {
             self::assertContains($origin, $policy[$directive] ?? [], sprintf('The page %s does not allow the origin in %s.', $page, $directive));
@@ -49,7 +53,9 @@ final class ModuleSourcesTest extends ModuleTestCase
         $policies = [];
         foreach (['/login', '/system/modules'] as $page) {
             if ($page === '/system/modules') {
-                AdminFixture::logIn($client);
+                // The administrator is made once; the database keeps it for the second pass.
+                self::$admin ??= AdminFixture::create($client);
+                $client->loginUser(self::$admin, AdminFixture::FIREWALL);
             }
             $client->request('GET', $page);
             self::assertResponseStatusCodeSame(200);
