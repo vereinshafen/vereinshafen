@@ -1422,11 +1422,14 @@ where no command line exists.
 
 ### Example module (`example`)
 
-- Purpose: proves and documents the module interface; uses every extension
-  point (MOD-07): a table, a right, a menu entry, a page with a list, a
-  mail template, a server command, a scheduled task, a translation, a
-  slot contribution and a form extension on the members module (active
-  only when `members` is on, declared as optional).
+- Purpose: proves and documents the module interface; it is to use
+  every extension point of `ExtensionPoints::all()` (MOD-07). Today it
+  uses 11 of the 16, among them a right, a menu entry, a page with a
+  list, a mail template, a scheduled task and a form extension on the
+  members module (active only when `members` is on, declared as
+  optional); slots, a settings card, file storage, an import format and
+  other servers follow in its own project (phases 02 and 03 there, not
+  built yet).
 - Interface: none others build on. It lives in the repository
   `vereinshafen/module-example` and shows the way of every
   module outside the application: its CI checks this repository out,

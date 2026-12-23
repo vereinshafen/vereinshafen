@@ -184,7 +184,11 @@
       the practice with its own example and does not point to files of
       the example module for it.
       Documentation that changes: the developer handbook
-      (`docs/dev/modules.md`).
+      (`docs/dev/modules.md`; there also the table "Wo im Beispielmodul",
+      which gets a row for every example the example module has added
+      by then, and in `docs/dev/index.md` the list under
+      "Modul-Schnittstelle", which leaves out settings cards, file
+      storage, import formats and other servers).
 
 Before the release of milestone 1, not a phase of this roadmap: the demo
 club. It is a module of its own (public repository

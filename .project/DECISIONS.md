@@ -65,7 +65,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: MOD-07 is not reworded; the example module does not use every extension point today (the review names the settings card, a file format, an account provider, a mail transport and the slots `core.login` and `core.notice`), and it is extended in its own project `module-example`, where the wish is planned. Nothing changes in this repository.
+- What: MOD-07 is not reworded and is measured by the application's own list of 16 extension points (`ExtensionPoints::all()`); the example module uses 11 of them today and lacks slots, a settings card, file storage, an import format and other servers, which its own project `module-example` adds in its phases 02 and 03. Account providers and replacing the mail transport are documented for modules but are not on that list and not part of MOD-07. Nothing changes in this repository.
 - Why: The user chose extending the example module over rewording the requirement.
 - Cost of change: low
 
