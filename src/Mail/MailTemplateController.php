@@ -42,7 +42,7 @@ final class MailTemplateController extends AbstractController
         $template = $this->find($key);
         $user = $this->getUser();
         $form = $this->createForm(MailTemplateType::class, ['subject' => $template->subject, 'body' => $template->body, 'recipient' => $user instanceof Admin ? $user->getEmail() : ''], [
-            'placeholders' => array_combine(array_map(static fn(string $name): string => '{{' . $name . '}}', $template->placeholders), $template->placeholders),
+            'placeholders' => array_combine($texts = array_map(static fn(string $name): string => '{{' . $name . '}}', $template->placeholders), $texts),
         ]);
         $form->handleRequest($request);
         $preview = null;
