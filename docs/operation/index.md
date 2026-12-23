@@ -42,6 +42,14 @@ an. Die Einrichtung legt außerdem den Bereich „Verein“ und das Bankkonto
 „Bankkonto“ (Stand 0,00 € zum 1. Januar des Jahres) an; beide kannst du
 umbenennen oder ändern wie alle anderen.
 
+Die Administration ist das Konto für die Installation und für Notfälle. Die
+Arbeit im Alltag machst du als Mitglied: Auf der zweiten Seite der Einrichtung
+(„Erstes Mitglied“) legst du ein Mitglied mit den Rollen „Mitglied“ und
+„Vorstand“ an; mit dessen E-Mail-Adresse und Passwort meldest du dich an. Das
+Mitglied braucht eine andere E-Mail-Adresse als die Administration. Überspringst
+du die Seite, legst du später ein Mitglied an und gibst ihm Rollen (siehe
+Benutzerhandbuch).
+
 Die Einrichtung legt auch drei Rollen an: „Mitglied“, „Finanzprüfer“ und
 „Vorstand“. Kein Mitglied hat sie, bis du sie vergibst. Eine
 Wiederherstellung und eine bestehende Installation, die schon eingerichtet
