@@ -24,6 +24,7 @@ final class Totp
     /** otpauth URI; colons in $issuer and $account are replaced by spaces (otphp refuses them). */
     public static function uri(string $secret, string $issuer, string $account): string
     {
+        assert($secret !== '');
         $totp = OtpTotp::createFromSecret($secret, new MockClock());
         $totp->setIssuer(self::clean($issuer));
         $totp->setLabel(self::clean($account));
@@ -43,6 +44,9 @@ final class Totp
     /** The time step (unix time div 30) of the code among current-1, current, current+1; null when none matches. */
     public static function matchStep(string $secret, string $code, int $now): ?int
     {
+        if ($secret === '') {
+            return null;
+        }
         $totp = OtpTotp::createFromSecret($secret, new MockClock());
         $current = intdiv($now, self::PERIOD);
         $found = null;
@@ -55,6 +59,7 @@ final class Totp
         return $found;
     }
 
+    /** @return non-empty-string */
     private static function clean(string $text): string
     {
         $text = trim(str_replace(':', ' ', $text));

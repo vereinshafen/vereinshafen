@@ -29,7 +29,8 @@ final class Factor
         private DateTimeImmutable $createdAt,
         #[ORM\Column(nullable: true)]
         private ?DateTimeImmutable $lastUsedAt = null,
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {

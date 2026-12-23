@@ -22,7 +22,8 @@ final class FactorCheck
         private readonly Connection $connection,
         private readonly SecretBox $secretBox,
         private readonly ClockInterface $clock,
-    ) {}
+    ) {
+    }
 
     /** False also while the tables do not exist yet (update page before the migration). */
     public function hasFactor(string $principal): bool

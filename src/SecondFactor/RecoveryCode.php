@@ -23,7 +23,8 @@ final class RecoveryCode
         private string $codeHash,
         #[ORM\Column(nullable: true)]
         private ?DateTimeImmutable $usedAt = null,
-    ) {}
+    ) {
+    }
 
     public function getId(): ?int
     {
