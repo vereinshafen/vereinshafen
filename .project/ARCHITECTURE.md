@@ -154,7 +154,8 @@ where no command line exists.
     key, another form of an origin or a value that is no list makes the
     module faulty with that reason, like an unreadable
     `requires-core`. A module without the entry loads from the
-    installation only.
+    installation only. Modules delivered with the application are never
+    made faulty by the entry; an unusable entry of theirs is ignored.
   - Modules directories: `core-modules/` of the application holds the
     core modules (replaced with every update of the application),
     `<data dir>/modules/` those the operator copies in (kept across
@@ -544,8 +545,10 @@ where no command line exists.
     (bool, default false, set once when the mail is queued), and no page
     shows the subject-independent content of such a row (`body`, `html`):
     the mail pages show a note in its place, for every reader, the
-    administrator included. The templates of invitation, password reset
-    and address confirmation of the login module are confidential; a
+    administrator included. The templates of invitation and password reset
+    of the login module (`login.invitation`, `login.reset`) and of the
+    address confirmation of the members module (`members.email_confirm`)
+    are confidential; a
     module marks its own templates the same way. The SMTP settings stay
     with the right to manage mail.
   - Formatted mails (MAIL-11 to MAIL-16). A body is HTML: a
@@ -870,7 +873,7 @@ where no command line exists.
   - Response headers: `SecurityHeadersListener` (on `kernel.response`,
     main requests) sets on every page, module pages included and
     overwriting a header a module set, `X-Frame-Options: SAMEORIGIN`,
-    `Content-Security-Policy: frame-ancestors 'self'`, `Referrer-Policy`,
+    `Content-Security-Policy` (the script policy of MOD-29, including `frame-ancestors 'self'`), `Referrer-Policy`,
     `X-Content-Type-Options: nosniff` and, over HTTPS, HSTS, from
     `SecurityHeaders::forPage(bool $secure, string $nonce, array $sources = [])` (the script policy of MOD-29, with the key of `CspNonce::get()`, one per main request, also given to templates as `csp_nonce()`); `PlainResponse` sends
     `SecurityHeaders::forPlainPage(bool $secure)`. `X-Powered-By` is not
@@ -1068,7 +1071,12 @@ where no command line exists.
     public, 24 hours), the old address gets a notice, and every change a
     member makes is mailed to `AdministratorContact`. Mail templates
     `members.email_confirm`, `members.email_changed`,
-    `members.self_change`. The menu entry "my data" and a dashboard card
+    `members.self_change`, `members.email_changed_by_other`. When someone
+    other than the member changes a member's address (the administrator
+    or an editor), the change holds at once and the old address, if
+    there was one, gets `members.email_changed_by_other` naming the new
+    address (MEM-17); a change the member confirms keeps only its own
+    notice. The menu entry "my data" and a dashboard card
     show only while the switch is on.
   - Events: `MemberSaved(id, changed)` (`changed`: the names of the changed fields, empty when unknown), `MemberDeleted(id)`. Deleting removes the
     row, its values, its periods, its change log, a waiting e-mail change and, through

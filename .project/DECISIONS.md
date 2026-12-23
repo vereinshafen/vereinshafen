@@ -6,6 +6,16 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## <date> <short title>
+
+- Type: decision | assumption | change | approval
+- Phase: idea | spec | phase <id> | change | feedback | upgrade
+- What: <one sentence>
+- Why: <one sentence>
+- Cost of change: low | medium | high
+- Replaces: <date> <title of the earlier entry>   (only if it replaces one)
+```
+
 ## 2026-12-23 MOD-29 is built in two plans
 
 - Type: decision
@@ -69,16 +79,6 @@ Format:
 - What: `SecurityHeaders::forPage()` writes `font-src`, `connect-src` and `frame-src` as `'self'` so module origins can be appended; `forPlainPage()` stays.
 - Why: Module sources must be added per kind.
 - Cost of change: medium
-
-## <date> <short title>
-
-- Type: decision | assumption | change | approval
-- Phase: idea | spec | phase <id> | change | feedback | upgrade
-- What: <one sentence>
-- Why: <one sentence>
-- Cost of change: low | medium | high
-- Replaces: <date> <title of the earlier entry>   (only if it replaces one)
-```
 
 ## 2026-12-23 Roles can be deleted
 
