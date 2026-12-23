@@ -421,7 +421,7 @@ until a milestone takes it in.
 | EUR-06 | 10 | x |
 | EUR-07 | 10 | x |
 | EUR-08 | 10 | x |
-| IAM-01 | 36 |  |
+| IAM-01 | 36 | x |
 | IAM-03 | 16 | x |
 | IAM-04 | 16 | x |
 | IAM-05 | 16 | x |
@@ -434,7 +434,7 @@ until a milestone takes it in.
 | MEM-15 | 16 | x |
 | ROLE-06 | 16 | x |
 | ROLE-07 | 17 | x |
-| ROLE-08 | 36 |  |
+| ROLE-08 | 36 | x |
 | ROLE-09 | 35 | x |
 | ROLE-10 | 35 | x |
 | SELF-01 | 18 | x |
@@ -448,7 +448,7 @@ until a milestone takes it in.
 | HOST-03 | 19 | x |
 | HOST-10 | 19 | x |
 | HOST-04 | 20 | x |
-| AUTH-05 | 36 |  |
+| AUTH-05 | 36 | x |
 | HOST-05 | 20 | x |
 | HOST-06 | 20 | x |
 | HOST-07 | 20 | x |
@@ -471,7 +471,7 @@ until a milestone takes it in.
 | REL-10 | 23 | x |
 | REL-11 | 26 | x |
 | OPS-09 | 27 | x |
-| OPS-10 | 36 |  |
+| OPS-10 | 36 | x |
 | UI-07 | 28 | x |
 | UI-08 | 28 | x |
 | UI-09 | 29 | x |

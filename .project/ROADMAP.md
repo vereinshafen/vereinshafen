@@ -56,25 +56,7 @@
 - [x] 35 Roles ready after the setup, and deleting roles (ROLE-09, ROLE-10)
 
 - [x] F6 Feedback fixes
-- [ ] 36 The first member in the setup, and no switch for the login of
-      members. Requirements: OPS-10, IAM-01, AUTH-05, ROLE-08.
-      Depends on: 35.
-      Success criteria:
-      1. The setup has a second page "Erstes Mitglied"; filled in, that
-         member logs in right after the setup with the password typed
-         there and holds the roles "Mitglied" and "Vorstand"; skipped,
-         the setup ends as before; leaving after the first page stores
-         nothing.
-      2. The switch "member login" is gone from the settings page; a
-         member with a role that holds "may log in" logs in, one without
-         does not, and nothing else decides it.
-      3. The guides describe the administrator as the account for the
-         installation and for emergencies, and say that the daily work
-         is done as a member.
-      Documentation that changes: the user guide (first steps, logging
-      in, roles and rights, the settings page), the operation guide (the
-      setup, the administrator as the emergency account), the developer
-      guide where it names the switch.
+- [x] 36 The first member in the setup, and no switch for the login of (OPS-10, IAM-01, AUTH-05, ROLE-08)
 
 - [ ] 37 A second factor at login: authenticator app, recovery codes and
       the rule per role. Requirements: IAM-12, IAM-16, IAM-17, IAM-18,
