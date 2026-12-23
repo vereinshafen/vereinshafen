@@ -418,7 +418,13 @@ where no command line exists.
     the roles through `RoleService` of the core, which phase 35 extends
     without breaking it where creating a role by name and right keys
     from a listener is missing. A role whose name exists already is left
-    alone.
+    alone. The setup form also asks for the first member (OPS-10);
+    `SetupCompleted` carries these data, the password as a hash, when
+    the part was filled in (an added, optional property). One listener
+    of the login module, run after the listeners that create the
+    roles, creates the member through the members module (author: the
+    administrator), stores the password hash and grants "Vorstand"
+    everywhere to `member:<id>`, all inside the setup transaction.
     Nothing is created in an installation that was set up before or is
     restored from a backup. The administrator has every right everywhere, is no
     member and alone keeps the own password page, `/setup` and the server
@@ -923,7 +929,9 @@ where no command line exists.
     until one returns true; a card shows and saves only for a principal that holds its
     right, and the menu entry shows when at least one card does. The
     switches `login.member_login` and `members.self_service` are such
-    cards with the right `core.modules.manage`. A module with a
+    cards with the right `core.modules.manage`; phase 36 removes the
+    card and the setting `login.member_login` (IAM-01), and a stored
+    value is ignored. A module with a
     settings page of its own (mass mail) keeps it.
   - Slots: a template marks a place with `{{ slot('<name>', context) }}`;
     services implementing `SlotContributorInterface` (`slots():
@@ -1112,11 +1120,11 @@ where no command line exists.
     password_set_at NULL, created_at)`, `login__token(id, member_id,
     purpose invitation | reset, token_hash, expires_at, used_at NULL)`.
     Tokens are random, stored as a hash and used once.
-  - Stored setting `login.member_login` (the switch "member login",
-    default off, on the system settings page). Right `login.login`
+  - No switch for the login of members: a stored `login.member_login`
+    is ignored (IAM-01). Right `login.login`
     ("may log in", not area-scoped).
   - Its `AccountProviderInterface` makes a member the principal
-    `member:<id>` only while the switch is on, the member has not left
+    `member:<id>` only while the member has not left
     (`MemberView::hasLeft`), holds `login.login` through a role and, for
     a login, has a password; the login name is the e-mail address of the
     member (`MemberDirectory::byEmail`). Wrong passwords run into the
@@ -1132,8 +1140,8 @@ where no command line exists.
     (1 hour) (IAM-05); reset mails are limited per account
     (`member:<id>` / `administrator`) and per client address
     (`login_reset_client`); the same two routes serve the administrator,
-    whose address is looked up first, and the link on `/login` shows
-    also while member login is off (AUTH-05); `/login/password` for a
+    whose address is looked up first, and the link on `/login` always
+    shows (AUTH-05); `/login/password` for a
     logged-in member (IAM-10). The password rule is the administrator's. `/login` itself
     stays the form of the core. Mail templates `login.invitation`,
     `login.reset`.

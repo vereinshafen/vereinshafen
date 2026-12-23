@@ -26,11 +26,11 @@
 - [x] 09 Import of account exports (IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-12)
 - [x] 10 Income surplus statement (EUR-01, EUR-02, EUR-03, EUR-04, EUR-05, EUR-06, EUR-07, EUR-08)
 - [x] F3 Feedback fixes (FIN-18)
-- [x] 16 Member login (IAM-01, IAM-03, IAM-04, IAM-05, IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, IAM-14, MEM-15, ROLE-06)
-- [x] 17 Administration through roles (ROLE-07, ROLE-08)
+- [x] 16 Member login (IAM-03, IAM-04, IAM-05, IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, IAM-14, MEM-15, ROLE-06)
+- [x] 17 Administration through roles (ROLE-07)
 - [x] 18 Self-service (SELF-01, SELF-02, SELF-03, SELF-04, MEM-16)
 - [x] 19 Shared hosting (HOST-01, HOST-02, HOST-03, HOST-10)
-- [x] 20 Shared hosting (HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09, HOST-13, HOST-14, OPS-05, OPS-06, AUTH-05)
+- [x] 20 Shared hosting (HOST-04, HOST-05, HOST-06, HOST-07, HOST-08, HOST-09, HOST-13, HOST-14, OPS-05, OPS-06)
 - [x] 21 Organisation and homepage (REL-03, REL-04, REL-05)
 - [x] 22 Logo, banner and READMEs (REL-06, REL-07, REL-08, UI-06)
 - [x] 23 Homepage in light and dark (REL-10)
@@ -100,6 +100,25 @@
       Documentation that changes: the user guide (first steps after the
       setup, roles and rights), the operation guide where it describes
       what the setup creates.
+
+- [ ] 36 The first member in the setup, and no switch for the login of
+      members. Requirements: OPS-10, IAM-01, AUTH-05, ROLE-08.
+      Depends on: 35.
+      Success criteria:
+      1. The setup page has a part "Erstes Mitglied"; filled in, that
+         member logs in right after the setup with the password typed
+         there and holds the role "Vorstand"; left empty, the setup
+         works as before.
+      2. The switch "member login" is gone from the settings page; a
+         member with a role that holds "may log in" logs in, one without
+         does not, and nothing else decides it.
+      3. The guides describe the administrator as the account for the
+         installation and for emergencies, and say that the daily work
+         is done as a member.
+      Documentation that changes: the user guide (first steps, logging
+      in, roles and rights, the settings page), the operation guide (the
+      setup, the administrator as the emergency account), the developer
+      guide where it names the switch.
 
 Before the release of milestone 1, not a phase of this roadmap: the demo
 club. It is a module of its own (public repository

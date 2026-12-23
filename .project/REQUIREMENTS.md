@@ -21,6 +21,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - OPS-07 Work that takes long (sending mail) runs in a background worker and is not lost by a restart (goal 1) [unit]
 - OPS-08 The installation works with MariaDB in place of PostgreSQL (goal 4) [e2e]
 - OPS-09 After the setup one area "Verein" and one bank account "Bankkonto" in it exist, the account with an opening balance of 0 € on 1 January of the current year; both are changed afterwards like any other (goal 1) [unit]
+- OPS-10 The setup also asks for the first member: first name, last name, an e-mail address that is not the administrator's, and a password under the administrator's rule; the part may be left empty as a whole. Filled in, that member exists after the setup, holds the role "Vorstand" everywhere and logs in at once, without a mail being sent (goal 1) [unit]
 
 ### Login (`AUTH`)
 
@@ -28,7 +29,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - AUTH-02 Repeated wrong passwords are slowed down (goal 1) [unit]
 - AUTH-03 Every page except login, setup and pages a module declares public refuses access without a login (goal 1) [unit]
 - AUTH-04 The administrator changes the own password (goal 1) [unit]
-- AUTH-05 "Forgotten password" on the login page, offered also while the switch "member login" is off, mails the administrator a link valid one hour to the administrator's e-mail address, with which the administrator sets a new password; the page does not reveal whether the address exists (goal 1) [unit]
+- AUTH-05 "Forgotten password" on the login page mails the administrator a link valid one hour to the administrator's e-mail address, with which the administrator sets a new password; the page does not reveal whether the address exists (goal 1) [unit]
 
 ### Areas, roles and rights (`ROLE`)
 
@@ -39,13 +40,13 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - ROLE-05 An action is refused when the account lacks the right for the area concerned (goal 1) [unit]
 - ROLE-06 Roles are granted to and revoked from a member on the member's page, everywhere or for one area; an area is asked only when the role holds a right that knows areas, and the page says so when a member cannot log in for lack of an e-mail address (goal 1) [unit]
 - ROLE-07 A role with the right "grant roles" names the roles its holders may grant, or all roles; a holder grants and revokes only these, and who holds it for one area only for that area (goal 1) [unit]
-- ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, switching modules and the switch "member login"; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password and the server commands (goal 1) [unit]
-- ROLE-09 After the setup three roles exist: "Vorstand" with every right there is at that moment, granting all roles included, "Finanzprüfer" with the right to log in and to see the finances of every area, and "Mitglied" with the right to log in only; nobody holds them yet, they are changed and deleted afterwards like any other, and a right a module brings later is not added to them (goal 1) [unit]
+- ROLE-08 Every system task has a right a role can carry: maintaining roles and areas, managing mail, switching modules and their switches; a page only the administrator reached so far takes the right of the task or module it belongs to; the administrator holds every right and alone keeps the own password and the server commands (goal 1) [unit]
+- ROLE-09 After the setup three roles exist: "Vorstand" with every right there is at that moment, granting all roles included, "Finanzprüfer" with the right to log in and to see the finances of every area, and "Mitglied" with the right to log in only; nobody holds them except the first member of OPS-10, who holds "Vorstand"; they are changed and deleted afterwards like any other, and a right a module brings later is not added to them (goal 1) [unit]
 - ROLE-10 Whoever may maintain roles deletes a role after a confirmation that names how many members hold it; its grants end with it, it leaves the lists of roles other roles may grant, and a member left without the right to log in is treated as IAM-06 says (goal 1) [unit]
 
 ### Member login (`IAM`)
 
-- IAM-01 The login core module is always present; members can log in only while the switch "member login" is on, and with it off only the administrator logs in (goal 2) [unit]
+- IAM-01 The login core module is always present; whether a member can log in depends only on a role with the right "may log in" (IAM-03); there is no switch "member login", and one stored by an earlier version is ignored (goal 2) [unit]
 - IAM-03 A member logs in with the e-mail address of the member record and a password, only while holding a role with the right "may log in" and not having left; wrong passwords are slowed down as for the administrator (goal 1) [unit]
 - IAM-04 "Send invitation" on the member's page mails a link, valid 7 days, with which the member sets the password; it is offered to whoever may grant at least one role, only for a member who may log in and has an e-mail address (goal 1) [unit]
 - IAM-05 "Forgotten password" on the login page mails a member who may log in a link valid one hour and does not reveal whether the address exists (goal 1) [unit]
@@ -411,7 +412,7 @@ until a milestone takes it in.
 | EUR-06 | 10 | x |
 | EUR-07 | 10 | x |
 | EUR-08 | 10 | x |
-| IAM-01 | 16 | x |
+| IAM-01 | 36 |  |
 | IAM-03 | 16 | x |
 | IAM-04 | 16 | x |
 | IAM-05 | 16 | x |
@@ -424,7 +425,7 @@ until a milestone takes it in.
 | MEM-15 | 16 | x |
 | ROLE-06 | 16 | x |
 | ROLE-07 | 17 | x |
-| ROLE-08 | 17 | x |
+| ROLE-08 | 36 |  |
 | ROLE-09 | 35 |  |
 | ROLE-10 | 35 |  |
 | SELF-01 | 18 | x |
@@ -438,7 +439,7 @@ until a milestone takes it in.
 | HOST-03 | 19 | x |
 | HOST-10 | 19 | x |
 | HOST-04 | 20 | x |
-| AUTH-05 | 20 | x |
+| AUTH-05 | 36 |  |
 | HOST-05 | 20 | x |
 | HOST-06 | 20 | x |
 | HOST-07 | 20 | x |
@@ -461,6 +462,7 @@ until a milestone takes it in.
 | REL-10 | 23 | x |
 | REL-11 | 26 | x |
 | OPS-09 | 27 | x |
+| OPS-10 | 36 |  |
 | UI-07 | 28 | x |
 | UI-08 | 28 | x |
 | UI-09 | 29 | x |

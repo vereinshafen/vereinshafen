@@ -94,6 +94,11 @@ reused everywhere.
   the confirmation of a new e-mail address, the installation in the
   browser with its steps, the update page and the maintenance page; a
   run in steps shows a progress bar and the current step in that card.
+  The setup card has, below the administrator, a part "Erstes Mitglied"
+  with a help text saying that the administrator is the account for
+  emergencies, that the daily work is done as a member and that the
+  part may stay empty: "Vorname", "Nachname", "E-Mail-Adresse",
+  "Passwort" (OPS-10).
 - Slots for modules outside the content (phase 32): the login card
   renders the slot `core.login` below its form, separated by a line;
   the frame and the login card render the slot `core.notice` above the

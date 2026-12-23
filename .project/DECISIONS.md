@@ -16,6 +16,30 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 The administrator stays a separate emergency account; the setup asks for the first member
+
+- Type: change
+- Phase: change
+- What: The administrator stays a separate account and no member, described in the guides as the account for the installation and for emergencies; the setup asks for the first member with the basic data for a login and gives it the role "Vorstand" (OPS-10, phase 36).
+- Why: The user: the separation makes sense technically and is an emergency login when something went wrong, but the first steps after an installation should not need creating oneself by hand.
+- Cost of change: medium
+
+## 2026-12-23 No switch for the login of members
+
+- Type: change
+- Phase: change
+- What: The switch "member login" is removed; whether a member logs in depends only on a role with the right "may log in" (IAM-01, AUTH-05, ROLE-08, phase 36).
+- Why: The user: the switch is practically always on, because auditors and board members need access; the role already decides who logs in.
+- Cost of change: medium
+
+## 2026-12-23 The first member of the setup is optional and gets a password there
+
+- Type: decision
+- Phase: change
+- What: The part "Erstes Mitglied" of the setup may be left empty, and the password of that member is typed in the setup instead of being sent by invitation.
+- Why: Who runs an installation need not be a member of the club, and no mail server is configured at the setup.
+- Cost of change: low
+
 ## 2026-12-23 MOD-29 is built in two plans
 
 - Type: decision
@@ -3154,16 +3178,8 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 16
-- What: The core login page reads the switch `login.member_login` through `Settings` and links to `/login/forgotten` while it is on.
+- What: The core login page always links to `/login/forgotten`.
 - Why: `login` is a core module that is always loaded, so the route always exists; a login-page slot would be a later extension.
-- Cost of change: low
-
-## 2026-12-21 The member login switch is a stored boolean
-
-- Type: decision
-- Phase: phase 16
-- What: The switch "Mitglieder-Anmeldung" is stored as the boolean setting `login.member_login`; its card recognises its form by a hidden field and its own CSRF token; the member account provider is asked after the administrator's (priority 50 against 100).
-- Why: Simplest form that fits the settings cards.
 - Cost of change: low
 
 ## 2026-12-21 Each settings card recognises its own form
@@ -3298,7 +3314,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 16
-- What: "Einladung senden" shows only while member login is on and the member holds the login right, has not left and has an e-mail address; a new link makes earlier unused links of the same kind invalid.
+- What: "Einladung senden" shows only while the member holds the login right, has not left and has an e-mail address; a new link makes earlier unused links of the same kind invalid.
 - Why: Only such a member could use the link.
 - Cost of change: low
 
@@ -3916,7 +3932,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: change
-- What: The member accounts, the invitation, the password pages and the switch "member login" belong to the core module `login`, which requires `members`; the data page and the switch "edit own data" are a topic of the core module `members`, not a module of their own.
+- What: The member accounts, the invitation, and the password pages belong to the core module `login`, which requires `members`; the data page and the switch "edit own data" are a topic of the core module `members`, not a module of their own.
 - Why: The self-service changes only member data and needs nothing but the key of the logged-in principal; a further always-on module would add a package without adding a boundary, as with the file import inside finances.
 - Cost of change: low
 - Replaces: 2026-12-20 The login core module owns the member accounts
