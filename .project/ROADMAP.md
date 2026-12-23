@@ -55,7 +55,7 @@
 - [x] F5 Feedback fixes
 - [x] 35 Roles ready after the setup, and deleting roles (ROLE-09, ROLE-10)
 
-- [ ] F6 Feedback fixes
+- [x] F6 Feedback fixes
 - [ ] 36 The first member in the setup, and no switch for the login of
       members. Requirements: OPS-10, IAM-01, AUTH-05, ROLE-08.
       Depends on: 35.

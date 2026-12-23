@@ -16,6 +16,30 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 Only the audit step sees the workflow token
+
+- Type: decision
+- Phase: phase F6
+- What: `GITHUB_TOKEN` is set on the `importmap:audit` step of the CI and release workflows, not on the job, and the developer guide names the local limit of 60 requests per hour and a personal token as the way around it.
+- Why: No other step needs the token, and a developer hitting the limit locally should know why.
+- Cost of change: low
+
+## 2026-12-23 The import-map audit authenticates with the workflow token
+
+- Type: assumption
+- Phase: phase F6
+- What: The audit step in the CI and release workflows sends the workflow's own `GITHUB_TOKEN` to GitHub's advisory API through a client scoped to `api.github.com`; without the variable it runs unauthenticated as before and still fails when GitHub gives no answer.
+- Why: The unauthenticated limit is shared by all runners on one address and failed the build without any vulnerability; a retry cannot help with an hourly limit.
+- Cost of change: low
+
+## 2026-12-23 The audit token settings give way to Symfony 8.3
+
+- Type: assumption
+- Phase: phase F6
+- What: The scoped client `github_advisories.client` and the alias `asset_mapper.http_client` are replaced by `framework.asset_mapper.github_token` when the project moves to Symfony 8.3 or later.
+- Why: Symfony 8.3 brings this option itself (pull request symfony/symfony#68178), and the two settings then only duplicate it.
+- Cost of change: low
+
 ## 2026-12-23 Role deletion answers like rank deletion
 
 - Type: decision

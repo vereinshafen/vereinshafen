@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 35 A fresh installation now has the roles "Mitglied", "Finanzprüfer" and "Vorstand" right after the setup, held by nobody; existing and restored installations get none. A role can be deleted on its page after a confirmation that names how many members hold it.
-- Next: F6 Feedback fixes
+- Last done: F6 The import-map vulnerability check in CI and the release now asks GitHub with the workflow's own token, so GitHub's shared limit no longer fails the build; a real vulnerability still fails it.
+- Next: 36 The first member in the setup, and no switch for the login of members.
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
