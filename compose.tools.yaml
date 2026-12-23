@@ -1,5 +1,7 @@
 # Development tools in containers: nothing but Docker is needed on the
 # machine. Usage: docker compose -f compose.tools.yaml run --rm php <command>
+# The tools run as the owner of the checkout (docker/tools-entrypoint.sh), so
+# what they write there belongs to that user and not to root.
 name: vereinshafen-tools
 
 services:
@@ -9,10 +11,10 @@ services:
       target: base
     volumes:
       - .:/app
-      - composer-cache:/root/.composer/cache
+      - composer-cache:/cache/composer
     environment:
-      COMPOSER_CACHE_DIR: /root/.composer/cache
-    entrypoint: []
+      COMPOSER_CACHE_DIR: /cache/composer
+    entrypoint: ["sh", "/app/docker/tools-entrypoint.sh"]
     command: ["php", "-v"]
     depends_on:
       db:
@@ -38,7 +40,10 @@ services:
     working_dir: /app/docs
     volumes:
       - .:/app
-      - npm-cache:/root/.npm
+      - npm-cache:/cache/npm
+    environment:
+      npm_config_cache: /cache/npm
+    entrypoint: ["sh", "/app/docker/tools-entrypoint.sh"]
     command: ["node", "-v"]
 
 volumes:

@@ -22,6 +22,9 @@ services:
     working_dir: /work
     volumes:
       - ./e2e:/work
+      - ./docker/tools-entrypoint.sh:/tools-entrypoint.sh:ro
+    # Runs as the owner of the checkout, so the reports and node_modules do not belong to root.
+    entrypoint: ["sh", "/tools-entrypoint.sh"]
     environment:
       BASE_URL: http://vereinshafen.test:8080
     env_file:
