@@ -73,6 +73,16 @@
       `THIRD-PARTY.md`), `SECURITY.md` and `THIRD-PARTY.md` in the
       repository.
 
+Before the release of milestone 1, not a phase of this roadmap: the demo
+club. It is a module of its own (public repository
+`vereinshafen/module-demo`) with planning documents and a roadmap of its
+own in its repository: it fills an installation with example data, has
+fixed logins, blocks harmful actions, sends no mail and is reset every
+night. It is created and built after phase 33, once the repositories sit
+side by side in the local folder `vereinshafen-dev`. Phase 32 built what
+the application itself needed for it; what the module still finds missing
+in the module interface comes back here as a change.
+
 ## Later
 
 - Fee reminder
