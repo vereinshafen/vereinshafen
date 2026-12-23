@@ -134,6 +134,10 @@ path starting with `/` into a container (and not in front of `wcc`).
 - Build: `T php sh -c "composer validate --strict && bin/console lint:container"`
 - Fast tests: `T php bin/phpunit`; one directory or file:
   `T php bin/phpunit tests/<dir>`; by test name: append `--filter <regexp>`
+  The full run takes about 11 minutes: start it in the background or
+  with a time limit of at least 25 minutes. Every git worktree has a
+  test database of its own, so runs in several worktrees do not disturb
+  each other.
 - Linter: `T php sh -c "vendor/bin/php-cs-fixer check --diff && vendor/bin/phpstan analyse --no-progress --memory-limit=1G"`;
   one directory: append the path to each of the two commands
   (`vendor/bin/php-cs-fixer check --diff src/<dir>`,

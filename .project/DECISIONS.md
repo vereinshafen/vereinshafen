@@ -16,6 +16,14 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 A test database per worktree, no parallel run for now
+
+- Type: change
+- Phase: change
+- What: The test bootstrap gives every git worktree its own test database; the parallel full run with ParaTest stays on the branch `tooling/parallel-tests` and is not taken.
+- Why: The user wanted plans built in parallel to stop disturbing each other and, after seeing the numbers of both parts, took only this one.
+- Cost of change: low
+
 ## 2026-12-22 An invalid bulk input becomes the error message
 
 - Type: decision
