@@ -56,7 +56,7 @@ compose.no_recipient: Kein Mitglied der Auswahl hat eine E-Mail-Adresse. Es gibt
 compose.mail_preview: Vorschau der Mail
 compose.mail_preview_refresh: Vorschau aktualisieren
 compose.test: Testmail
-compose.test_recipient: Testmail senden an
+compose.test_recipient: Empfänger
 compose.test_hint: Die Testmail enthält den Text und die Dateien dieses Entwurfs. Es wird nichts gespeichert und niemand außer dieser Adresse bekommt sie.
 compose.test_send: Testmail senden
 compose.placeholder_name: Name
