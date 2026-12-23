@@ -24,6 +24,11 @@ reset:
     email: E-Mail-Adresse
     submit: Link senden
     sent: Wenn du dich anmelden darfst, ist ein Link zu dir unterwegs. Er gilt eine Stunde.
+second_factor_reset:
+    button: Zweiten Faktor zurücksetzen
+    title: Zweiten Faktor zurücksetzen?
+    text: Das Mitglied meldet sich danach nur noch mit dem Passwort an und erhält eine Mail darüber.
+    done: Der zweite Faktor wurde zurückgesetzt.
 mail:
     invitation: Einladung zur Anmeldung
     reset: Neues Passwort
