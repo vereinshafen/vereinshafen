@@ -16,6 +16,14 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 A module's mail transport factory takes precedence
+
+- Type: decision
+- Phase: phase 32
+- What: `SmtpTransportFactory` is registered outside the resource scan, and the compiler pass `DefaultMailTransportPass` aliases `MailTransportFactoryInterface` to it only when no module has set the alias.
+- Why: The alias of the core's scan was merged over a module's alias, so the documented way to replace the mail delivery did not work.
+- Cost of change: low
+
 ## 2026-12-23 The dev profiler configuration is PHP
 
 - Type: decision
