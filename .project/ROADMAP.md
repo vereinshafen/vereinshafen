@@ -83,6 +83,21 @@
       list, the module page), `SECURITY.md` and `THIRD-PARTY.md` in the
       repository.
 
+- [ ] 35 Roles ready after the setup. Requirements: ROLE-09.
+      Depends on: 33.
+      Success criteria:
+      1. A fresh installation shows the roles "Vorstand", "Finanzprüfer"
+         and "Mitglied" on the roles page right after the setup, with the
+         rights ROLE-09 names, and no member holds one.
+      2. With the switch "member login" on, a member given "Mitglied" can log in and sees the own data and
+         nothing else; one given "Finanzprüfer" sees the finances of
+         every area and changes nothing.
+      3. An installation set up before, or restored from a backup, gets
+         no role added.
+      Documentation that changes: the user guide (first steps after the
+      setup, roles and rights), the operation guide where it describes
+      what the setup creates.
+
 Before the release of milestone 1, not a phase of this roadmap: the demo
 club. It is a module of its own (public repository
 `vereinshafen/module-demo`) with planning documents and a roadmap of its

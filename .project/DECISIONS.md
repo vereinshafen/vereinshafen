@@ -80,6 +80,22 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 Three roles ready after the setup
+
+- Type: change
+- Phase: change
+- What: The setup creates the roles "Vorstand" (every right), "Finanzprüfer" (log in, see finances) and "Mitglied" (log in), built as phase 35 before the release (ROLE-09).
+- Why: The user: as the setup already creates an area and a bank account, it should create the usual roles too.
+- Cost of change: low
+
+## 2026-12-23 What the three roles hold
+
+- Type: decision
+- Phase: change
+- What: "Mitglied" holds only the right to log in, because the own data, the password and the start page need no further right; "Finanzprüfer" holds the right to log in too, so one role is enough for an auditor; "Vorstand" is a fixed bundle and does not grow when a module brings a right later.
+- Why: The simplest reading of the user's wish with the rights that exist; a role is a list of rights and nothing follows new rights by itself.
+- Cost of change: low
+
 ## 2026-12-23 Q26: only scripts of the installation run, and a module names the servers it loads from
 
 - Type: change
