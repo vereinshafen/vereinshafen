@@ -439,7 +439,10 @@ where no command line exists.
     hasher. `AdministratorContact::address(): MailAddress` gives modules
     the address (without a name) for notices to the administrator.
   - `PrincipalInterface`: `key(): string` (`admin`, `member:<id>`),
-    `displayName(): string`, `isAdministrator(): bool`. Further account
+    `displayName(): string`, `isAdministrator(): bool`. A principal
+    that has a mail address also implements the optional
+    `MailRecipientInterface` (`mailAddress(): ?string`); the
+    administrator and the member principal do. Further account
     kinds come from services implementing `AccountProviderInterface`
     (`loadByLogin(string)` and `loadByKey(string)`, each returning a principal that is also a Symfony user with a password, or null);
     the core ships the administrator provider, the core module `login`
