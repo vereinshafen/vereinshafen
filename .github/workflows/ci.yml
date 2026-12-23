@@ -44,6 +44,7 @@ jobs:
       - run: bin/console lint:container
       - run: composer audit --locked
       - run: bin/console importmap:audit
+      - run: php bin/third-party --check
 
   tests:
     name: Tests (PHP ${{ matrix.php }}, ${{ matrix.database }} ${{ matrix.mariadb }})
