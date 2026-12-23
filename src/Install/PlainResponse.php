@@ -25,11 +25,11 @@ final readonly class PlainResponse
     private static function isSecure(): bool
     {
         $https = $_SERVER['HTTPS'] ?? '';
-        if ('' !== $https && 'off' !== strtolower((string) $https)) {
+        if ($https !== '' && strtolower((string) $https) !== 'off') {
             return true;
         }
         $url = $_SERVER['APP_URL'] ?? $_ENV['APP_URL'] ?? getenv('APP_URL');
 
-        return \is_string($url) && str_starts_with(strtolower($url), 'https://');
+        return is_string($url) && str_starts_with(strtolower($url), 'https://');
     }
 }
