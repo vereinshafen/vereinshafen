@@ -163,8 +163,8 @@
       in use offers a virtual authenticator whose keys work with the
       browser's own WebAuthn functions; if not in every browser, the
       test runs in Chromium only. The same experiment shows in which
-      browsers the key dialog may open without a click; where it may
-      not, the button stays the only way.
+      browsers the key dialog may open without a click for an account
+      with keys only; where it may not, the button is the way.
       Documentation that changes: the user guide (security keys and
       passkeys, which browsers and devices), the operation guide (HTTPS
       and the address of the installation: a changed host name ends

@@ -16,12 +16,12 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
-## 2026-12-23 The key dialog opens by itself where a key was used last
+## 2026-12-23 The key dialog opens on a click
 
 - Type: change
 - Phase: change
-- What: After the password the key dialog opens without a click when the last second step in this browser was a key; otherwise the code field waits and the button starts the key (phase 38).
-- Why: The user wants no extra click on a computer with a passkey; a page cannot ask whether a device holds a key, so the browser remembers what was used last.
+- What: With an authenticator app and keys set up, the code field waits and the button starts the key; no cookie remembers a choice; only an account with keys alone gets the dialog by itself (phase 38).
+- Why: The user doubted a cookie for it and chose the button over a preference in the account or a dialog on every device.
 - Cost of change: low
 
 ## 2026-12-23 No way around the administrator's second factor without the command line
