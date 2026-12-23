@@ -17,6 +17,7 @@ layout:
         modules: Module
         mail: E-Mail
         mail_templates: Vorlagen
+        mail_frame: Rahmen
         mail_settings: Einstellungen
         background: Hintergrundarbeit
         backup: Sicherung
@@ -353,6 +354,21 @@ mail:
         reset: Zurücksetzen
         reset_text: Der angepasste Text wird gelöscht. Die Vorlage hat danach wieder den mitgelieferten Text.
         reset_done: Die Vorlage ist zurückgesetzt.
+    frame:
+        title: Rahmen der Mails
+        head: Kopf
+        foot: Fuß
+        head_help: 'Kopf und Fuß stehen in jeder Mail um den Text. Platzhalter gibt es hier nicht.'
+        logo: Logo
+        logo_help: 'PNG oder JPEG, höchstens 200 KB. Das Logo wird mit Speichern übernommen.'
+        logo_invalid: Das Logo muss eine PNG- oder JPEG-Datei von höchstens 200 KB sein.
+        logo_delete: Logo löschen
+        logo_remove: Logo entfernen
+        logo_remove_text: Das Logo wird gelöscht. Die Mails haben danach kein Logo mehr.
+        logo_removed: Das Logo ist entfernt.
+        saved: Der Rahmen ist gespeichert.
+        sample_subject: Beispielmail
+        sample: '<p>Hallo,</p><p>das ist ein Beispieltext, damit du siehst, wie der Rahmen um eine Mail aussieht.</p>'
     preview:
         title: Vorschau
         hint: 'Die Vorschau zeigt die Mail mit dem Rahmen. Platzhalter bleiben als Namen stehen.'

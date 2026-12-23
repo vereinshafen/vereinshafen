@@ -25,6 +25,7 @@ final class CoreMenu implements MenuContributorInterface
         yield new MenuItem('layout.menu.modules', 'core', 'core_module_index', 'puzzle', MenuItem::SYSTEM, 30, 'core.modules.manage');
         yield new MenuItem('layout.menu.mail', 'core', 'core_mail_index', 'mail', MenuItem::SYSTEM, 40, 'core.mail.manage', [
             new MenuItem('layout.menu.mail_templates', 'core', 'core_mail_template_index', 'mail', right: 'core.mail.manage', activeRoutes: ['core_mail_template_edit']),
+            new MenuItem('layout.menu.mail_frame', 'core', 'core_mail_frame', 'mail', right: 'core.mail.manage'),
             new MenuItem('layout.menu.mail_settings', 'core', 'core_mail_settings', 'mail', right: 'core.mail.manage'),
         ]);
         yield new MenuItem('layout.menu.background', 'core', 'core_background', 'send', MenuItem::SYSTEM, 45, 'ROLE_ADMIN');
