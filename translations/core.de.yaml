@@ -353,6 +353,13 @@ mail:
         reset: Zurücksetzen
         reset_text: Der angepasste Text wird gelöscht. Die Vorlage hat danach wieder den mitgelieferten Text.
         reset_done: Die Vorlage ist zurückgesetzt.
+    preview:
+        title: Vorschau
+        hint: 'Die Vorschau zeigt die Mail mit dem Rahmen. Platzhalter bleiben als Namen stehen.'
+        submit: Vorschau aktualisieren
+    test_mail:
+        title: Testmail
+        help: 'Die Testmail zeigt, was im Formular steht, ohne es zu speichern. Platzhalter bleiben als Namen stehen.'
     test_badge: Test
     states:
         queued: wartet
