@@ -1,9 +1,9 @@
 {
   "permissions": {
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.local)",
-      "Read(./.env.test.local)"
+      "Read(//**/.env)",
+      "Read(//**/.env.local)",
+      "Read(//**/.env.test.local)"
     ]
   }
 }

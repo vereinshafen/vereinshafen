@@ -16,6 +16,35 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+The cost is high when a later change needs a migration or breaks something
+others already use: data schema, file and save formats, public URLs and
+interfaces, authentication. Claude never takes such decisions alone. They are
+taken with the approval of the spec or by an answer from the user.
+
+An entry that revokes or changes an earlier one states in full what holds
+now, names the earlier entry under `Replaces:`, and the earlier entry is
+deleted, so this file holds only what is valid.
+
+Keep entries short and their titles telling: phases find the entries
+they need by their titles and do not read this file in full. Details belong
+in ARCHITECTURE.md or the plan.
+
+## 2026-12-23 Upgrade to wcc 0.43.0
+
+- Type: approval
+- Phase: upgrade
+- What: project files brought from wcc 0.40.3 to 0.43.0: new rules in the project CLAUDE.md (worktrees in `.claude/worktrees/`, nothing with elevated rights, what another project must provide stops a plan), a section "Checkout setup" there, `.claude/worktrees/` in `.gitignore`, the rules that forbid reading `.env` files now hold in every folder, "Current state" in STATUS.md shortened, header texts of ROADMAP.md and DECISIONS.md from the templates.
+- Why: the skills of the installed version search for these keys and rules
+- Cost of change: low
+
+## 2026-12-23 How the milestone is coordinated
+
+- Type: decision
+- Phase: change
+- What: After every phase the CI run of `wcc/milestone-1` on GitHub is read before the next step; no full local test run starts while a phase runs in this checkout; while a phase runs, planning commits go onto its branch and STATUS.md is not edited.
+- Why: Phases reported green while the CI was red, and a full run or an edit of STATUS.md beside a running phase disturbed it. Moved here from "Current state" in STATUS.md, which holds only where the project stands.
+- Cost of change: low
+
 ## 2026-12-23 The tools containers work as the owner of the project folder; one-time cleanup as root approved
 
 - Type: approval

@@ -12,6 +12,7 @@
 /.project/research/experiments/
 /.project/HANDOVER.md
 /.project/FEEDBACK.md
+.claude/worktrees/
 
 # Dependencies and generated files
 /vendor/

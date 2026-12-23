@@ -1,6 +1,6 @@
 # Project rules (wcc)
 
-wcc version: 0.40.3
+wcc version: 0.43.0
 
 These rules come from the wcc plugin; `/wcc:project` brings them up to date
 when the plugin is newer.
@@ -60,7 +60,8 @@ conversation, ask when something is unclear.
 - A plan stops, and is never forced, when it would need something
   destructive, an unsettled decision with high consequences, a forbidden
   change, a missing credential or elevated rights (never fake or obtain
-  them), a package that cannot be installed (never try a similar name), or
+  them), something another project would have to provide (its repository
+  and its installed copy are never changed from here), a package that cannot be installed (never try a similar name), or
   when its checks still fail after three repair attempts. The run finishes
   everything else first, then sets `STATUS: BLOCKED`.
 - Only the main session writes the planning documents; subagents report.
@@ -70,7 +71,11 @@ conversation, ask when something is unclear.
 - Stage files by name; never `git add -A` or `git add .`.
 - Never `git stash`, `git reset --hard`, `git clean`, a forced push or a
   checkout that discards changes.
-- A subagent commits only on the branch of its own plan.
+- A subagent commits only on the branch of its own plan, in the worktree
+  it was given. `wcc worktree add` and `wcc worktree remove` make and
+  remove worktrees; they live in `.claude/worktrees/`. What a worktree
+  needs to run comes from "Checkout setup" below, never from another
+  checkout.
 - `.project/phases/` is in `.gitignore` and never committed. A worktree
   does not contain it; an agent reads the phase folder at the path it was
   given. Nothing that is committed (planning documents, documentation,
@@ -83,7 +88,11 @@ conversation, ask when something is unclear.
   Credentials from a tool's own login stay with that tool; let the tool
   make the call. Read one out of the tool only where SPEC.md says so, for
   a program that cannot use the tool, inside that one command. Never
-  print or write a secret anywhere.
+  print or write a secret anywhere. The `wcc` tool copies `.env` into a
+  worktree; nobody else reads, copies or moves it.
+- Nothing is deleted or changed with elevated rights, also not through a
+  container that runs as administrator: what only an administrator can
+  remove is named for the user.
 
 ## Tests
 
@@ -121,6 +130,18 @@ conversation, ask when something is unclear.
   including code that provably cannot be needed. What needs a change to
   REQUIREMENTS.md, SPEC.md or ARCHITECTURE.md goes to "Open decisions" in STATUS.md. A
   backlog item needs a real consequence; most reviews have none.
+
+## Checkout setup
+
+```sh
+docker compose -f compose.tools.yaml build
+docker compose -f compose.tools.yaml run --rm php composer install
+docker compose -f compose.tools.yaml run --rm node npm ci
+```
+
+`composer install` also installs the JavaScript libraries of the import
+map. A page test that fails with a 500 or a container error after pulling
+comes from an old `var/cache/test*`; delete that folder.
 
 ## Build and test commands
 

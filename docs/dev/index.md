@@ -23,6 +23,11 @@ docker compose -f compose.tools.yaml run --rm node npm ci
 In Git Bash unter Windows setzt du `MSYS_NO_PATHCONV=1` vor jeden Befehl,
 der einen Pfad mit `/` am Anfang in einen Container übergibt.
 
+Nach einem `git pull` wiederholst du `composer install` und `npm ci`.
+Schlägt danach ein Seitentest mit einem Fehler 500 oder einem
+Container-Fehler fehl, stammt das aus einem alten Cache: Lösche
+`var/cache/test*`.
+
 Die Werkzeug-Container arbeiten als der Benutzer, dem dein Checkout gehört
 (`docker/tools-entrypoint.sh`): Was sie dort anlegen (`vendor`, `var`,
 Caches, Berichte), gehört dir und nicht `root`, und du kannst es ohne
