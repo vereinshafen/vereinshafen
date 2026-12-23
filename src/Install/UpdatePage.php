@@ -2,7 +2,9 @@
 
 namespace Vereinshafen\Core\Install;
 
+use Symfony\Component\HttpFoundation\Request;
 use Vereinshafen\Core\Environment\DataDirectory;
+use Vereinshafen\Core\Security\DummyPassword;
 use Vereinshafen\Core\Step\StepProgress;
 use Vereinshafen\Core\Step\StepStatus;
 use Vereinshafen\Core\Version;
@@ -61,18 +63,37 @@ final class UpdatePage
         if (!is_string($login) || !is_string($password) || $login === '' || $password === '') {
             return $this->notice('update_login_refused');
         }
-        $address = self::key($login, is_string($server['REMOTE_ADDR'] ?? null) ? $server['REMOTE_ADDR'] : '');
-        if (!$this->mayTry($address)) {
+        $address = self::key($this->clientAddress($server));
+        $run = $this->dataDir . '/run';
+        if (!is_dir($run) && !@mkdir($run, 0775, true) && !is_dir($run)) {
             return $this->notice('update_login_refused');
         }
-        $hash = $this->adminHash($login);
-        if ($hash === null || !password_verify($password, $hash)) {
-            $this->recordFailure($address);
+        // One lock from the count to the record, so simultaneous logins cannot all pass the limit.
+        $lock = fopen($run . '/update-login.lock', 'c');
+        if ($lock === false || !flock($lock, LOCK_EX)) {
+            return $this->notice('update_login_refused');
+        }
+        try {
+            if (!$this->mayTry($address)) {
+                return $this->notice('update_login_refused');
+            }
+            $hash = $this->adminHash($login);
+            if ($hash === null) {
+                // An unknown login costs the same time as a known one.
+                DummyPassword::verify($password);
+            }
+            if ($hash === null || !password_verify($password, $hash)) {
+                $this->recordFailure($address);
 
-            return $this->notice('update_login_refused');
+                return $this->notice('update_login_refused');
+            }
+            $this->clearFailures($address);
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
         }
-        $this->clearFailures($address);
-        $secure = ($server['HTTPS'] ?? '') !== '' && $server['HTTPS'] !== 'off';
+        $url = $this->config['APP_URL'] ?? $_SERVER['APP_URL'] ?? '';
+        $secure = (($server['HTTPS'] ?? '') !== '' && $server['HTTPS'] !== 'off') || (is_string($url) && str_starts_with(strtolower($url), 'https://'));
 
         return new PlainResponse(303, [
             'Location' => $path,
@@ -129,10 +150,29 @@ final class UpdatePage
         return is_string($hash) ? $hash : null;
     }
 
-    /** The throttle counts per normalised login name and client address. */
-    private static function key(string $login, string $address): string
+    /** The throttle counts per client address and the administrator, whatever login was typed (there is one administrator). */
+    private static function key(string $address): string
     {
-        return hash('sha256', mb_strtolower(trim($login)) . '|' . $address);
+        return hash('sha256', 'admin|' . $address);
+    }
+
+    /**
+     * The client address as Request::getClientIp gives it: the forwarded address only from a trusted proxy.
+     *
+     * @param array<string, mixed> $server
+     */
+    private function clientAddress(array $server): string
+    {
+        $proxies = $this->config['TRUSTED_PROXIES'] ?? $_SERVER['TRUSTED_PROXIES'] ?? '';
+        $before = [Request::getTrustedProxies(), Request::getTrustedHeaderSet()];
+        try {
+            Request::setTrustedProxies(is_string($proxies) && $proxies !== '' ? array_map(trim(...), explode(',', $proxies)) : [], Request::HEADER_X_FORWARDED_FOR);
+            $request = new Request([], [], [], [], [], $server);
+
+            return $request->getClientIp() ?? '';
+        } finally {
+            Request::setTrustedProxies($before[0], $before[1] & 63);
+        }
     }
 
     private function cookieValue(string $hash): string
