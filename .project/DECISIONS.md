@@ -16,6 +16,78 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 Role deletion answers like rank deletion
+
+- Type: decision
+- Phase: phase 35
+- What: A wrong security token on deleting a role answers 403 and an unknown role 404, and the confirmation text uses one plural translation for 0, 1 and many members.
+- Why: It follows the existing rank delete and reads correctly for every count.
+- Cost of change: low
+
+## 2026-12-23 Setup roles are created by one listener per component
+
+- Type: decision
+- Phase: phase 35
+- What: The core, the login module and the finance module each create their setup role in a listener on the setup-finished event (`SetupRolesListener` in the core, `SetupRoleListener` in the modules).
+- Why: Each component owns its rights, as ARCHITECTURE.md says for the setup roles.
+- Cost of change: low
+
+## 2026-12-23 Vorstand holds every right registered at the setup
+
+- Type: assumption
+- Phase: phase 35
+- What: "Vorstand" is created with every right registered when the setup runs plus "may grant all roles", tied to no area.
+- Why: ROLE-09 asks for a board role that can do everything; a later module's rights are given by hand.
+- Cost of change: low
+
+## 2026-12-23 Finanzprüfer sees every area only when granted everywhere
+
+- Type: assumption
+- Phase: phase 35
+- What: "Finanzprüfer" holds only "see finances" and sees every area only when granted "everywhere", like any role; the user guide says so.
+- Why: Areas apply to every role the same way, so the role needs no special case.
+- Cost of change: low
+
+## 2026-12-23 Finanzprüfer and Mitglied are not linked
+
+- Type: assumption
+- Phase: phase 35
+- What: "Builds on Mitglied" has no technical link between the roles; the guide says to give both together.
+- Why: Roles have no inheritance, and adding it is a new concept beyond ROLE-09.
+- Cost of change: medium
+
+## 2026-12-23 Member login switch stays until phase 36
+
+- Type: assumption
+- Phase: phase 35
+- What: The "member login" switch stays on the settings page in phase 35, and the login of a "Mitglied" is tested with it on.
+- Why: Phase 36 removes the switch.
+- Cost of change: low
+
+## 2026-12-23 Deleting a role from its edit page
+
+- Type: assumption
+- Phase: phase 35
+- What: The delete button sits below the form of a role's edit page and asks in a confirmation dialog that names how many distinct members hold the role.
+- Why: Ranks and members are deleted the same way.
+- Cost of change: low
+
+## 2026-12-23 A role one holds oneself may be deleted
+
+- Type: assumption
+- Phase: phase 35
+- What: Deleting a role is not refused when the acting account holds it, even the one that manages roles.
+- Why: The administrator can always restore access.
+- Cost of change: low
+
+## 2026-12-23 No role added on existing or restored installations
+
+- Type: assumption
+- Phase: phase 35
+- What: The three roles are created only inside the setup; no migration or update step adds them.
+- Why: Success criterion 3 of phase 35 forbids changing existing installations.
+- Cost of change: low
+
 ## 2026-12-23 No lock against two test runs on one checkout
 
 - Type: decision
