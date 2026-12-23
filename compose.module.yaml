@@ -1,0 +1,9 @@
+# Mounts the folder of one module into the tools container as modules/<id>, for its tests and checks:
+#   docker compose -f compose.tools.yaml -f compose.module.yaml run --rm php bin/phpunit modules/<id>/tests
+# Run `mkdir -p modules/<id>` first, so that the folder belongs to you. Set both variables in .env.
+services:
+  php:
+    volumes:
+      - type: bind
+        source: ${VEREINSHAFEN_MODULE_DIR:?set VEREINSHAFEN_MODULE_DIR}
+        target: /app/modules/${VEREINSHAFEN_MODULE_ID:?set VEREINSHAFEN_MODULE_ID}

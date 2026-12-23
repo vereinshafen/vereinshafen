@@ -95,7 +95,7 @@ class Kernel extends BaseKernel
         $heldPackages = [];
         foreach ($this->candidate !== null ? [] : $state->modules as $entry) {
             $package = $packages[$entry->package] ?? null;
-            if ($entry->enabled && $entry->faulty === null && !$entry->missing && $package?->delivered !== true && ModuleHold::reason($entry, $package, $this->dataDir()) !== null) {
+            if ($entry->enabled && $entry->faulty === null && !$entry->missing && $package?->delivered !== true && ModuleHold::reason($entry, $package, $this->dataDir(), $this->environment === 'dev') !== null) {
                 $this->held[] = $entry->id;
                 $heldPackages[] = $entry->package;
             }

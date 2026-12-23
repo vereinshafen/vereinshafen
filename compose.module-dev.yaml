@@ -1,0 +1,18 @@
+# Local installation with one module folder mounted read-only, in the environment dev:
+#   docker compose -f compose.yaml -f compose.module-dev.yaml up -d
+# Set VEREINSHAFEN_MODULE_DIR and VEREINSHAFEN_MODULE_ID in .env.
+x-module-dev: &module-dev
+  environment:
+    APP_ENV: dev
+    APP_DEBUG: "1"
+  volumes:
+    - app-data:/app/var/data
+    - type: bind
+      source: ${VEREINSHAFEN_MODULE_DIR:?set VEREINSHAFEN_MODULE_DIR}
+      target: /app/var/data/modules/${VEREINSHAFEN_MODULE_ID:?set VEREINSHAFEN_MODULE_ID}
+      read_only: true
+    - ./docker/php-dev.ini:/usr/local/etc/php/conf.d/zz-vereinshafen-dev.ini:ro
+
+services:
+  app: *module-dev
+  cron: *module-dev
