@@ -37,6 +37,18 @@ services:
     Vereinshafen\Core\Module\ModuleStateFile:
         factory: ['@kernel', 'moduleStateFile']
 
+    # The lock of the login limiters: simultaneous requests wait for each other, so none is counted past the limit.
+    vereinshafen.limiter_lock_factory:
+        class: Symfony\Component\Lock\LockFactory
+        arguments:
+            - '@vereinshafen.limiter_lock_store'
+
+    vereinshafen.limiter_lock_store:
+        class: Symfony\Component\Lock\Store\DoctrineDbalStore
+        arguments:
+            - '@doctrine.dbal.default_connection'
+            - { db_table: core__lock }
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
@@ -65,4 +77,8 @@ when@test:
             alias: Vereinshafen\Core\Tests\Support\RecordingTransportFactory
             public: true
         Vereinshafen\Core\Tests\Support\RecordingTransportFactory:
+            public: true
+        # Keeps the reset limiter from being inlined, so the lock test finds it in the container.
+        test.limiter.login_reset:
+            alias: limiter.login_reset
             public: true
