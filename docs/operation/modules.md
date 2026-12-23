@@ -64,6 +64,12 @@ Ordner wie oben. Der Upload braucht dasselbe Recht wie die Schalter („Module
 und Schalter verwalten“) und geht auch im abgesicherten Modus. Einen Befehl
 dafür gibt es nicht.
 
+Schon das Hochladen führt Code des Moduls auf dem Server aus: Vereinshafen
+liest die Angaben des Moduls (Name, Version, Voraussetzungen), indem es dessen
+Hauptklasse lädt, auch bei einem Archiv, das danach abgewiesen wird. Lade nur
+Module hoch, denen du traust, und vergib das Recht „Module und Schalter
+verwalten“ nur an Menschen, denen du die Administration anvertraust.
+
 Das Archiv enthält genau ein Modul: entweder einen Ordner mit der Datei
 `composer.json` darin (so baut das Release es) oder die Dateien des Moduls
 direkt im Archiv. Vereinshafen entpackt das Archiv zuerst in einen

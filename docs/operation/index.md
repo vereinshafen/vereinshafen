@@ -181,3 +181,4 @@ Passwort der Administration: siehe [Notfälle](./emergency).
 - [Module](./modules): Module hinzufügen, hochladen, schalten, ersetzen, deinstallieren; abgesicherter Modus
 - [Sicherung](./backup): sichern und wiederherstellen
 - [Notfälle](./emergency): Dateien für den Notfall, verlorenes Passwort
+- [Sicher betreiben](./safe-operation): Updates, HTTPS, Sicherungen, Passwort der Administration
