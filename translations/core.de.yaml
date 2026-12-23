@@ -122,6 +122,7 @@ area:
     restored: Der Bereich ist wiederhergestellt.
 role:
     title: Rollen
+    strong_warning: Dieses Recht gibt die volle Kontrolle über den Verein; vergib es nur Menschen, denen du die Administration anvertraust.
     name: Name
     rights: Rechte
     grants_all: Alle Rollen
@@ -227,6 +228,7 @@ module:
         backups: Sicherungen bleiben unverändert; mit ihnen lässt sich das Modul samt Daten zurückholen.
     upload:
         title: Modul hochladen
+        warning: Schon das Hochladen führt den Code des Moduls auf dem Server aus. Lade nur Module aus Quellen hoch, denen du vertraust.
         label: ZIP-Archiv des Moduls
         submit: Hochladen
         limit: 'Höchstens %size% MB.'

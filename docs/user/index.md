@@ -154,6 +154,12 @@ Menüpunkte erscheinen nur mit dem Recht:
   „Vorlagen“ und „Einstellungen“.
 - „Serienmails senden“: auch die Einstellungen der Serienmail.
 
+Achtung: „Module und Schalter verwalten“, „Rollen und Bereiche pflegen“,
+„Sicherung“ und „E-Mail verwalten“ geben die volle Kontrolle über den Verein
+(auch das Hochladen eines Moduls führt dessen Code auf dem Server aus). Vergib
+sie nur Menschen, denen du die Administration anvertraust; die Rollenmaske
+warnt bei diesen vier Rechten.
+
 Die Administration darf all das auch ohne Rolle. Das eigene Passwort der
 Administration und die Serverbefehle bleiben allein bei ihr; eine Rolle gibt
 sie nicht weiter.

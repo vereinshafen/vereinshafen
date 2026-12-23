@@ -17,6 +17,7 @@
 {% endif %}
 {{ form_start(upload_form, {attr: {novalidate: 'novalidate'}, action: path('core_module_upload')}) }}
     <twig:Core:Card class="mb-3" :title="'module.upload.title'|trans({}, 'core')">
+        <twig:Core:Alert type="warning">{{ 'module.upload.warning'|trans({}, 'core') }}</twig:Core:Alert>
         {% for error in upload_form.vars.errors %}<div class="invalid-feedback d-block mb-3">{{ error.message }}</div>{% endfor %}
         <twig:Core:FormRow :field="upload_form.module" :help="upload_form.module.vars.help" />
         {{ form_rest(upload_form) }}
