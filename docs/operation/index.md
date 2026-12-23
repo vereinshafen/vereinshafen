@@ -42,6 +42,11 @@ an. Die Einrichtung legt außerdem den Bereich „Verein“ und das Bankkonto
 „Bankkonto“ (Stand 0,00 € zum 1. Januar des Jahres) an; beide kannst du
 umbenennen oder ändern wie alle anderen.
 
+Die Einrichtung legt auch drei Rollen an: „Mitglied“, „Finanzprüfer“ und
+„Vorstand“. Kein Mitglied hat sie, bis du sie vergibst. Eine
+Wiederherstellung und eine bestehende Installation, die schon eingerichtet
+war, bekommen diese Rollen nicht.
+
 Eine bestehende Installation hatte früher einen Benutzernamen. Die
 Aktualisierung entfernt ihn: Die Administration bleibt angemeldet, meldet sich
 künftig aber nur noch mit der E-Mail-Adresse an.
