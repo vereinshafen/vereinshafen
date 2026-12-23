@@ -46,6 +46,8 @@ final class MailMessage
         private bool $test = false,
         #[ORM\Column(type: 'text', nullable: true)]
         private ?string $frame = null,
+        #[ORM\Column(options: ['default' => false])]
+        private bool $confidential = false,
     ) {
     }
 
@@ -77,6 +79,11 @@ final class MailMessage
     public function isTest(): bool
     {
         return $this->test;
+    }
+
+    public function isConfidential(): bool
+    {
+        return $this->confidential;
     }
 
     public function getFrame(): ?string

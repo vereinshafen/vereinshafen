@@ -38,7 +38,9 @@ final readonly class MailService
     {
         [$subject, $body] = $this->templates->render($key, $values);
 
-        return $this->sendHtml($to, $subject, $body, $reference, $attachments);
+        $html = $this->html->sanitize($body);
+
+        return $this->store($to, $subject, $html, $this->html->toText($html), $reference, $attachments, $this->templates->isConfidential($key) ? ['confidential' => true] : []);
     }
 
     /**
