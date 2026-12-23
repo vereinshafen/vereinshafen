@@ -3,6 +3,8 @@
 namespace Vereinshafen\Core\Install;
 
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Vereinshafen\Core\Environment\DataDirectory;
 use Vereinshafen\Core\Security\DummyPassword;
 use Vereinshafen\Core\Step\StepProgress;
@@ -68,10 +70,18 @@ final class UpdatePage
         if (!is_dir($run) && !@mkdir($run, 0775, true) && !is_dir($run)) {
             return $this->notice('update_login_refused');
         }
-        // One lock from the count to the record, so simultaneous logins cannot all pass the limit.
-        $lock = fopen($run . '/update-login.lock', 'c');
-        if ($lock === false || !flock($lock, LOCK_EX)) {
-            return $this->notice('update_login_refused');
+        // One lock from the count to the record, so simultaneous logins cannot all pass the limit (in core__lock, as every lock).
+        $url = $this->config['DATABASE_URL'] ?? '';
+        $connection = DatabaseAccess::connect(is_string($url) ? $url : '');
+        $lock = (new LockFactory(new DoctrineDbalStore($connection, ['db_table' => 'core__lock'])))->createLock('vereinshafen-update-login', 30, false);
+        $deadline = microtime(true) + 10;
+        while (!$lock->acquire(false)) {
+            if (microtime(true) > $deadline) {
+                $connection->close();
+
+                return $this->notice('update_login_refused');
+            }
+            usleep(20000);
         }
         try {
             if (!$this->mayTry($address)) {
@@ -89,8 +99,8 @@ final class UpdatePage
             }
             $this->clearFailures($address);
         } finally {
-            flock($lock, LOCK_UN);
-            fclose($lock);
+            $lock->release();
+            $connection->close();
         }
         $url = $this->config['APP_URL'] ?? $_SERVER['APP_URL'] ?? '';
         $secure = (($server['HTTPS'] ?? '') !== '' && $server['HTTPS'] !== 'off') || (is_string($url) && str_starts_with(strtolower($url), 'https://'));
