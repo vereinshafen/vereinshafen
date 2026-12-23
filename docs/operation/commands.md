@@ -139,6 +139,21 @@ die beiden Eingaben nicht übereinstimmen oder wenn die Einrichtung die
 Administration noch nicht angelegt hat. Danach meldet nur noch das neue
 Passwort an; die Anmeldung erfolgt mit der E-Mail-Adresse der Administration.
 
+## vereinshafen:admin:reset-second-factor
+
+Entfernt den zweiten Faktor und die Wiederherstellungscodes der
+Administration, falls die App und die Codes verloren sind. Danach meldet das
+Passwort allein an:
+
+```sh
+docker compose exec app php bin/console vereinshafen:admin:reset-second-factor
+```
+
+Es ist der einzige Weg zurück ohne Wiederherstellungscode; siehe
+[Notfälle](./emergency#ein-verlorener-zweiter-faktor-der-administration). Hatte
+die Administration keinen zweiten Faktor, meldet der Befehl, dass nichts zu
+entfernen war.
+
 ## vereinshafen:backup:create
 
 Schreibt die Datenbank und die Dateien des Datenverzeichnisses in ein

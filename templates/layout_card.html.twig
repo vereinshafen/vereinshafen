@@ -1,7 +1,7 @@
-{# Centred card without the frame: login, setup, error pages. Blocks: title, stylesheets, notice (slot core.notice, empty on setup and restore), content. #}
+{# Centred card without the frame: login, setup, error pages. Blocks: title, theme_toggle, stylesheets, notice (slot core.notice, empty on setup and restore), content. #}
 {% extends 'base.html.twig' %}
 {% block body %}
-<div class="position-absolute top-0 end-0 p-3">{{ include('_theme_toggle.html.twig', {class: 'btn btn-icon'}) }}</div>
+{% block theme_toggle %}<div class="position-absolute top-0 end-0 p-3">{{ include('_theme_toggle.html.twig', {class: 'btn btn-icon'}) }}</div>{% endblock %}
 <main class="page page-center" id="content">
     <div class="container container-tight py-4">
         <div class="text-center mb-4">

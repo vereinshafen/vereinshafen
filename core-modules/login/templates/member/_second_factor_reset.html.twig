@@ -1,0 +1,2 @@
+<twig:Core:Button variant="secondary" data-bs-toggle="modal" data-bs-target="#second-factor-reset">{{ 'second_factor_reset.button'|trans({}, 'login') }}</twig:Core:Button>
+<twig:Core:ConfirmDialog id="second-factor-reset" :title="'second_factor_reset.title'|trans({}, 'login')" :text="'second_factor_reset.text'|trans({}, 'login')" :confirm="'second_factor_reset.button'|trans({}, 'login')" :action="path('login_second_factor_reset', {id: member.id})" :token="csrf_token(csrf_id)" />

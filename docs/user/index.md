@@ -124,6 +124,42 @@ jeweilige Recht hast, und zeigen auch bei null ihre Zahl.
   offene Einladung steht dort „Keine offenen Einladungen“. Recht: „Rollen
   vergeben“ für mindestens eine Rolle.
 
+### Zweiter Schritt mit Code
+
+Hat dein Konto einen zweiten Faktor (siehe [Zweiter Faktor](#zweiter-faktor)),
+fragt Vereinshafen nach dem Passwort den „Zweiten Schritt der Anmeldung“ ab:
+Gib den sechsstelligen Code aus deiner Authenticator-App ein. Hast du die App
+nicht zur Hand, wähle „Wiederherstellungscode verwenden“ und gib einen deiner
+Wiederherstellungscodes ein; jeder gilt nur einmal. Ein falscher Code zeigt eine
+Meldung. Nach fünf falschen Codes innerhalb von 15 Minuten sperrt die Seite
+zeitweise und nennt die Minuten bis zum nächsten Versuch.
+
+## Zweiter Faktor
+
+Der zweite Faktor schützt dein Konto mit einem Code aus einer
+Authenticator-App auf deinem Telefon. Das gilt für die Administration und für
+Mitglieder. Öffne das Kontomenü und wähle „Zweiter Faktor“:
+
+1. Wähle „Einrichten“ und gib dein Passwort ein.
+2. Die Seite zeigt zehn Wiederherstellungscodes. Sie erscheinen nur jetzt;
+   kopiere sie in einen Passwortmanager, hake „Ich habe die Codes gesichert“
+   an und fahre fort.
+3. Scanne den QR-Code mit der App (oder gib den Schlüssel von Hand ein) und
+   gib den Code ein, den die App anzeigt.
+
+Danach brauchst du bei jeder Anmeldung neben dem Passwort einen Code. Du
+bekommst eine Mail, dass ein zweiter Faktor hinzugefügt wurde; sie erscheint
+auch, wenn er entfernt wird. Die Seite zeigt, wie viele Wiederherstellungscodes
+übrig sind. „Neue Codes erzeugen“ macht die bisherigen ungültig, „Entfernen“
+schaltet den zweiten Faktor ab; beides verlangt dein Passwort. Verlangt eine
+deiner Rollen den zweiten Faktor, lässt er sich nicht entfernen.
+
+**Verlorenes Gerät.** Melde dich mit einem Wiederherstellungscode an und richte
+den zweiten Faktor mit einer neuen App wieder ein. Hast du auch die Codes
+verloren, bittet du jemanden mit dem Recht „Zweiten Faktor zurücksetzen“, das
+Mitglied zurückzusetzen (siehe [Rollen](#rollen)); die Administration hat
+dafür einen Serverbefehl (siehe Betriebshandbuch, „Notfälle“).
+
 ## Passwort ändern
 
 Öffne das Kontomenü und wähle „Passwort ändern“. Gib das aktuelle Passwort
@@ -188,6 +224,16 @@ Menüpunkte erscheinen nur mit dem Recht:
 - „E-Mail verwalten“: „E-Mail“ mit der Mailliste und den Untermenüpunkten
   „Vorlagen“ und „Einstellungen“.
 - „Serienmails senden“: auch die Einstellungen der Serienmail.
+- „Zweiten Faktor zurücksetzen“: setzt auf der Seite eines Mitglieds dessen
+  zweiten Faktor zurück, etwa nach einem verlorenen Gerät. Klicke dort auf
+  „Zweiten Faktor zurücksetzen“ und bestätige die Rückfrage; das Mitglied
+  meldet sich danach nur noch mit dem Passwort an und bekommt eine Mail
+  darüber.
+
+In der Rollenmaske macht der Schalter „Zweiter Faktor ist Pflicht“ den zweiten
+Faktor für alle Inhaber der Rolle zur Pflicht: Wer ihn noch nicht eingerichtet
+hat, wird nach der Anmeldung zur Einrichtung geführt, bevor er etwas anderes
+sieht.
 
 Achtung: „Module und Schalter verwalten“, „Rollen und Bereiche pflegen“,
 „Sicherung“, „E-Mail verwalten“ und „Mitglieder bearbeiten“ geben die volle

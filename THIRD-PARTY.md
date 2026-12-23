@@ -9,7 +9,9 @@ the others from `importmap.php` and `licenses/libraries.php`. The texts sit in t
 | @hotwired/stimulus | 3.2.2 | MIT | `licenses/hotwired-stimulus.txt` |
 | @hotwired/turbo | 8.0.23 | MIT | `licenses/hotwired-turbo.txt` |
 | air-datepicker | 3.6.0 | MIT | `licenses/air-datepicker.txt` |
+| bacon/bacon-qr-code | 3.1.1 | BSD-2-Clause | `vendor/bacon/bacon-qr-code/` |
 | composer/semver | 3.6.2 | MIT | `vendor/composer/semver/` |
+| dasprid/enum | 1.0.7 | BSD-2-Clause | `vendor/dasprid/enum/` |
 | DejaVu fonts (in dompdf/dompdf) | 2.37 | Bitstream-Vera | `licenses/dejavu-fonts.txt` |
 | doctrine/collections | 3.1.1 | MIT | `vendor/doctrine/collections/` |
 | doctrine/dbal | 4.6.0 | MIT | `vendor/doctrine/dbal/` |
@@ -37,6 +39,7 @@ the others from `importmap.php` and `licenses/libraries.php`. The texts sit in t
 | masterminds/html5 | 2.13.0 | MIT | `vendor/masterminds/html5/` |
 | moneyphp/money | 4.10.1 | MIT | `vendor/moneyphp/money/` |
 | openspout/openspout | 5.16.2 | MIT | `vendor/openspout/openspout/` |
+| paragonie/constant_time_encoding | 3.1.5 | MIT | `vendor/paragonie/constant_time_encoding/` |
 | psr/cache | 3.0.0 | MIT | `vendor/psr/cache/` |
 | psr/clock | 1.0.0 | MIT | `vendor/psr/clock/` |
 | psr/container | 2.0.2 | MIT | `vendor/psr/container/` |
@@ -46,6 +49,7 @@ the others from `importmap.php` and `licenses/libraries.php`. The texts sit in t
 | psr/log | 3.0.2 | MIT | `vendor/psr/log/` |
 | public.htaccess (from symfony/apache-pack) | 1.0 | MIT | `licenses/symfony-apache-pack.txt` |
 | sabberworm/php-css-parser | 9.5.0 | MIT | `vendor/sabberworm/php-css-parser/` |
+| spomky-labs/otphp | 11.6.0 | MIT | `vendor/spomky-labs/otphp/` |
 | symfony/asset-mapper | 7.4.26 | MIT | `vendor/symfony/asset-mapper/` |
 | symfony/cache | 7.4.27 | MIT | `vendor/symfony/cache/` |
 | symfony/cache-contracts | 3.8.1 | MIT | `vendor/symfony/cache-contracts/` |

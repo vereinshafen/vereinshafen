@@ -26,6 +26,7 @@ use Vereinshafen\Core\Install\PlainResponse;
 use Vereinshafen\Core\Install\UpdatePage;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
+use Vereinshafen\Core\Tests\Support\SecondFactorFixture;
 
 /**
  * The update page while installed.json holds an older version: the administrator (from LoginTestCase) logs in on it,
@@ -259,6 +260,189 @@ final class UpdatePageTest extends LoginTestCase
 
         self::assertNotNull(self::cookie($response), 'The administrator\'s login sets no cookie.');
         self::assertMatchesRegularExpression('/;\s*secure(;|$)/i', (string) self::header($response, 'Set-Cookie'), 'The cookie of the update lacks Secure.');
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function codeCases(): iterable
+    {
+        yield 'right code' => ['right code'];
+        yield 'recovery code' => ['recovery code'];
+        yield 'wrong code' => ['wrong code'];
+        yield 'without the tables' => ['without the tables'];
+    }
+
+    #[Test]
+    #[DataProvider('codeCases')]
+    public function IAM_16_UpdatePageAsksCode(string $case): void
+    {
+        $now = time();
+        $page = $this->page($now);
+        $before = $this->runState();
+
+        if ($case === 'without the tables') {
+            $connection = self::connection();
+            $tables = ['core__second_factor', 'core__recovery_code'];
+            foreach ($tables as $table) {
+                $connection->executeStatement(sprintf('ALTER TABLE %s RENAME TO %s_away', $table, $table));
+            }
+            try {
+                $response = $this->logInOn($page, AdminFixture::EMAIL, AdminFixture::PASSWORD);
+            } finally {
+                foreach ($tables as $table) {
+                    $connection->executeStatement(sprintf('ALTER TABLE %s_away RENAME TO %s', $table, $table));
+                }
+            }
+            self::assertNotNull(self::cookie($response), 'Without the tables of the second factor the password alone does not start the update.');
+
+            return;
+        }
+
+        $container = self::getContainer();
+        $secret = SecondFactorFixture::totp($container, 'admin', appSecret: (string) $this->config['APP_SECRET']);
+        $recoveryCodes = SecondFactorFixture::recoveryCodes($container, 'admin');
+
+        if ($case === 'wrong code') {
+            for ($i = 1; $i < self::FAILED_ATTEMPTS; ++$i) {
+                self::assertNull(self::cookie($this->logInOn($page, AdminFixture::EMAIL, 'ein-falsches-Passwort')));
+            }
+            $cookies = [];
+            $response = $this->logInOn($page, AdminFixture::EMAIL, AdminFixture::PASSWORD);
+            self::assertNull(self::cookie($response), 'The password alone sets the cookie of the update for an administrator with a factor.');
+            $codePage = $this->codePage($page, $response, $cookies);
+            self::assertNotNull($codePage, 'The update page asks no code after the password.');
+            $response = $this->submitCode($page, $codePage, self::wrongCode($secret, $now), $cookies);
+            self::assertNull(self::cookie($response), 'A wrong code sets the cookie of the update.');
+            $this->assertNothingRan($before);
+
+            // The wrong code was the fifth failure: now even the right password and code are refused.
+            $cookies = [];
+            $response = $this->logInOn($page, AdminFixture::EMAIL, AdminFixture::PASSWORD);
+            $codePage = $this->codePage($page, $response, $cookies);
+            if ($codePage !== null) {
+                $response = $this->submitCode($page, $codePage, SecondFactorFixture::code($secret, SecondFactorFixture::step($now)), $cookies);
+            }
+            self::assertNull(self::cookie($response), 'The wrong code did not count as a failed login.');
+            $this->assertNothingRan($before);
+
+            return;
+        }
+
+        $cookies = [];
+        $response = $this->logInOn($page, AdminFixture::EMAIL, AdminFixture::PASSWORD);
+        self::assertNull(self::cookie($response), 'The password alone sets the cookie of the update for an administrator with a factor.');
+        $this->assertNothingRan($before);
+        $codePage = $this->codePage($page, $response, $cookies);
+        self::assertNotNull($codePage, 'The update page asks no code after the password.');
+
+        if ($case === 'recovery code') {
+            $links = $codePage->filter('a')->reduce(static fn(Crawler $link): bool => str_contains($link->text(), 'Wiederherstellungscode'));
+            if ($links->count() > 0) {
+                $codePage = $this->codePage($page, $this->getPath($page, (string) $links->first()->attr('href'), $cookies), $cookies);
+                self::assertNotNull($codePage, 'The link to a recovery code leads to no form.');
+            }
+            $code = $recoveryCodes[0];
+        } else {
+            $code = SecondFactorFixture::code($secret, SecondFactorFixture::step($now));
+        }
+
+        $response = $this->submitCode($page, $codePage, $code, $cookies);
+        $cookie = self::cookie($response);
+        self::assertNotNull($cookie, sprintf('The %s sets no cookie of the update.', $case));
+        $started = $this->runState();
+        $this->get($page, $cookie);
+        self::assertNotSame($started, $this->runState(), 'The request with the cookie ran no step.');
+    }
+
+    /** A six-digit code the authenticator app does not show around the time. */
+    private static function wrongCode(string $secret, int $now): string
+    {
+        $step = SecondFactorFixture::step($now);
+        $valid = [SecondFactorFixture::code($secret, $step - 1), SecondFactorFixture::code($secret, $step), SecondFactorFixture::code($secret, $step + 1)];
+        $code = $valid[1];
+        while (in_array($code, $valid, true)) {
+            $code = str_pad((string) (((int) $code + 1) % 1_000_000), 6, '0', STR_PAD_LEFT);
+        }
+
+        return $code;
+    }
+
+    /**
+     * The page asking for the code after the answer (a redirect is followed); null when it asks none.
+     *
+     * @param array<string, string> $cookies the cookies the browser holds, updated with those the answers set
+     */
+    private function codePage(UpdatePage $page, PlainResponse $response, array &$cookies): ?Crawler
+    {
+        $cookies = self::cookies($response) + $cookies;
+        $location = self::header($response, 'Location');
+        if ($location !== null) {
+            $response = $this->getPath($page, $location, $cookies);
+            $cookies = self::cookies($response) + $cookies;
+        }
+        $crawler = new Crawler($response->body, 'http://localhost/');
+
+        return self::codeField($crawler)->count() === 1 ? $crawler : null;
+    }
+
+    /** The one text field of a form without a password field. */
+    private static function codeField(Crawler $crawler): Crawler
+    {
+        $fields = $crawler->filter('form')
+            ->reduce(static fn(Crawler $form): bool => $form->filter('input[type="password"]')->count() === 0)
+            ->filter('input:not([type]), input[type="text"], input[type="number"], input[type="tel"]');
+
+        return $fields->count() === 1 ? $fields : new Crawler();
+    }
+
+    /**
+     * Fills the code into the form of the page and sends it with the cookies.
+     *
+     * @param array<string, string> $cookies
+     */
+    private function submitCode(UpdatePage $page, Crawler $codePage, string $code, array &$cookies): PlainResponse
+    {
+        $field = self::codeField($codePage);
+        $formNode = $field->closest('form');
+        self::assertNotNull($formNode);
+        $form = $formNode->form();
+        $values = $form->getPhpValues();
+        $values[(string) $field->attr('name')] = $code;
+        $path = (string) (parse_url($form->getUri(), PHP_URL_PATH) ?: '/');
+        $response = $page->handle('POST', $path, self::server('POST', $path), $values, $cookies);
+        $cookies = self::cookies($response) + $cookies;
+
+        return $response;
+    }
+
+    /** @param array<string, string> $cookies */
+    private function getPath(UpdatePage $page, string $uri, array $cookies): PlainResponse
+    {
+        $path = (string) (parse_url($uri, PHP_URL_PATH) ?: '/');
+        $query = (string) parse_url($uri, PHP_URL_QUERY);
+        $server = ['REQUEST_URI' => $path . ($query === '' ? '' : '?' . $query), 'QUERY_STRING' => $query] + self::server('GET', $path);
+
+        return $page->handle('GET', $path, $server, [], $cookies);
+    }
+
+    /**
+     * Every cookie the answer sets, by name.
+     *
+     * @return array<string, string>
+     */
+    private static function cookies(PlainResponse $response): array
+    {
+        $header = self::header($response, 'Set-Cookie');
+        if ($header === null || preg_match_all('/(?:^|[,;])\s*([A-Za-z0-9_\-]+)=([^;,\s]*)/', $header, $matches, PREG_SET_ORDER) === 0) {
+            return [];
+        }
+        $cookies = [];
+        foreach ($matches as [, $name, $value]) {
+            if (!in_array(strtolower($name), ['path', 'expires', 'max-age', 'domain', 'samesite'], true)) {
+                $cookies[$name] = urldecode($value);
+            }
+        }
+
+        return $cookies;
     }
 
     /**

@@ -33,7 +33,7 @@ final class RoleController extends AbstractController
     {
         $form = $this->createForm(RoleType::class);
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(string $name, array $rights, bool $all, array $ids) => $this->roles->create($name, $rights, $all, $ids))) {
+        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(string $name, array $rights, bool $all, array $ids, bool $required) => $this->roles->create($name, $rights, $all, $ids, $required))) {
             return $this->saved();
         }
 
@@ -48,10 +48,11 @@ final class RoleController extends AbstractController
             'name' => $role->getName(),
             'rights' => $role->rightKeys(),
             'grants_all' => $role->grantsAll(),
+            'second_factor_required' => $role->isSecondFactorRequired(),
             'grantable' => array_map(static fn(Role $grantable): ?int => $grantable->getId(), $role->grantableRoles()),
         ]);
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(string $name, array $rights, bool $all, array $ids) => $this->roles->update($role, $name, $rights, $all, $ids))) {
+        if ($form->isSubmitted() && $form->isValid() && $this->save($form, fn(string $name, array $rights, bool $all, array $ids, bool $required) => $this->roles->update($role, $name, $rights, $all, $ids, $required))) {
             return $this->saved();
         }
 
@@ -74,15 +75,15 @@ final class RoleController extends AbstractController
     /**
      * Runs the change with the submitted data; a refused name stands at the field.
      *
-     * @param FormInterface<mixed>                                   $form
-     * @param callable(string, list<string>, bool, list<int>): mixed $change
+     * @param FormInterface<mixed>                                         $form
+     * @param callable(string, list<string>, bool, list<int>, bool): mixed $change
      */
     private function save(FormInterface $form, callable $change): bool
     {
-        /** @var array{name: string, rights: list<string>, grants_all: bool, grantable: list<int>} $data */
+        /** @var array{name: string, rights: list<string>, grants_all: bool, second_factor_required: bool, grantable: list<int>} $data */
         $data = $form->getData();
         try {
-            $change($data['name'], $data['rights'], (bool) $data['grants_all'], $data['grantable']);
+            $change($data['name'], $data['rights'], (bool) $data['grants_all'], $data['grantable'], (bool) $data['second_factor_required']);
         } catch (InvalidNameException $e) {
             $form->get('name')->addError(new FormError($this->translator->trans($e->translationKey(), [], 'core')));
 

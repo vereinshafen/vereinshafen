@@ -439,7 +439,10 @@ where no command line exists.
     hasher. `AdministratorContact::address(): MailAddress` gives modules
     the address (without a name) for notices to the administrator.
   - `PrincipalInterface`: `key(): string` (`admin`, `member:<id>`),
-    `displayName(): string`, `isAdministrator(): bool`. Further account
+    `displayName(): string`, `isAdministrator(): bool`. A principal
+    that has a mail address also implements the optional
+    `MailRecipientInterface` (`mailAddress(): ?string`); the
+    administrator and the member principal do. Further account
     kinds come from services implementing `AccountProviderInterface`
     (`loadByLogin(string)` and `loadByKey(string)`, each returning a principal that is also a Symfony user with a password, or null);
     the core ships the administrator provider, the core module `login`
@@ -961,7 +964,7 @@ where no command line exists.
     `Core:FormRow`
     (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
     block content), `Core:Badge` (color, block content), `Core:FileUpload` (id, label, hint), `Core:ConfirmDialog` (id, title,
-    text, confirm, action, token) `Core:Date` (value, a time in UTC;
+    text, confirm, action, token, optional password: the label of a password field sent with the form) `Core:Date` (value, a time in UTC;
     with `calendar` a calendar date without time zone conversion) and
     `Core:Money` (cents) and `Core:DashboardCard` (icon, headline, text,
     href, link, color, hint, hintHref), which brings its own grid column; icons are read with

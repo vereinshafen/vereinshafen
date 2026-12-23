@@ -42,6 +42,8 @@ final class RoleType extends AbstractType
         ]);
         $builder->add('grants_all', CheckboxType::class, ['label' => 'role.grants_all', 'required' => false]);
 
+        $builder->add('second_factor_required', CheckboxType::class, ['label' => 'role.second_factor_required', 'required' => false]);
+
         $roleChoices = [];
         foreach ($this->roles->findBy([], ['name' => 'ASC']) as $role) {
             $roleChoices[$role->getName()] = $role->getId();

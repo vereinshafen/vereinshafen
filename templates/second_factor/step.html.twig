@@ -1,0 +1,27 @@
+{# The second step of the login: the code of the app or a recovery code, in the centred card. #}
+{% extends 'layout_card.html.twig' %}
+{% block title %}{{ 'second_step.title'|trans({}, 'core') }}{% endblock %}
+{% block content %}
+<h1 class="h2 text-center mb-4">{{ 'second_step.title'|trans({}, 'core') }}</h1>
+<p class="text-secondary">{{ (recovery ? 'second_step.recovery_intro' : 'second_step.intro')|trans({}, 'core') }}</p>
+{% if error == 'throttled' %}<twig:Core:Alert type="danger">{{ 'second_step.throttled'|trans({'%minutes%': minutes}, 'core') }}</twig:Core:Alert>
+{% elseif error == 'csrf' %}<twig:Core:Alert type="danger">{{ 'second_step.csrf'|trans({}, 'core') }}</twig:Core:Alert>
+{% elseif error == 'wrong' %}<twig:Core:Alert type="danger">{{ (recovery ? 'second_step.wrong_recovery' : 'second_step.wrong')|trans({}, 'core') }}</twig:Core:Alert>{% endif %}
+<form action="{{ path(recovery ? 'core_second_step_recovery' : 'core_second_step') }}" method="post" novalidate>
+    <input type="hidden" name="_csrf_token" value="{{ token }}">
+    <div class="mb-3">
+        <label class="form-label" for="second-step-code">{{ (recovery ? 'second_step.recovery_label' : 'second_step.code')|trans({}, 'core') }}</label>
+        {% if recovery %}
+        <input type="text" class="form-control" id="second-step-code" name="code" autocomplete="off" autocapitalize="none" autofocus required>
+        {% else %}
+        <input type="text" class="form-control" id="second-step-code" name="code" inputmode="numeric" autocomplete="one-time-code" autofocus required>
+        {% endif %}
+    </div>
+    <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'second_step.submit'|trans({}, 'core') }}</twig:Core:Button></div>
+</form>
+<p class="text-center mt-3"><a href="{{ path(recovery ? 'core_second_step' : 'core_second_step_recovery') }}">{{ (recovery ? 'second_step.use_code' : 'second_step.use_recovery')|trans({}, 'core') }}</a></p>
+<form action="{{ path('core_logout') }}" method="post" class="text-center">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+    <button type="submit" class="btn btn-link">{{ 'layout.account.logout'|trans({}, 'core') }}</button>
+</form>
+{% endblock %}

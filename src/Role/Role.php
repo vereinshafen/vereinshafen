@@ -22,6 +22,9 @@ final class Role
     #[ORM\Column(name: 'grants_all', type: 'boolean', options: ['default' => false])]
     private bool $grantsAll = false;
 
+    #[ORM\Column(name: 'second_factor_required', type: 'boolean', options: ['default' => false])]
+    private bool $secondFactorRequired = false;
+
     /** @var Collection<int, Role> */
     #[ORM\ManyToMany(targetEntity: Role::class)]
     #[ORM\JoinTable(name: 'core__role_grantable')]
@@ -80,6 +83,16 @@ final class Role
     public function grantsAll(): bool
     {
         return $this->grantsAll;
+    }
+
+    public function isSecondFactorRequired(): bool
+    {
+        return $this->secondFactorRequired;
+    }
+
+    public function setSecondFactorRequired(bool $required): void
+    {
+        $this->secondFactorRequired = $required;
     }
 
     /** @return list<Role> the roles named for granting, by name */

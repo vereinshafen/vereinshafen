@@ -6,12 +6,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Vereinshafen\Core\Dashboard\DashboardLayout;
 use Vereinshafen\Core\Role\RoleGranting;
+use Vereinshafen\Core\SecondFactor\SecondFactor;
 use Vereinshafen\Members\Member\MemberDeleted;
 use Vereinshafen\Members\Member\MemberSaved;
 
 final readonly class LoginListener
 {
-    public function __construct(private EntityManagerInterface $entityManager, private RoleGranting $granting, private DashboardLayout $dashboardLayout, private LoginTokens $tokens)
+    public function __construct(private EntityManagerInterface $entityManager, private RoleGranting $granting, private DashboardLayout $dashboardLayout, private LoginTokens $tokens, private SecondFactor $secondFactor)
     {
     }
 
@@ -35,5 +36,6 @@ final readonly class LoginListener
         }
         $this->granting->forget('member:' . $event->id);
         $this->dashboardLayout->forget('member:' . $event->id);
+        $this->secondFactor->forget('member:' . $event->id);
     }
 }

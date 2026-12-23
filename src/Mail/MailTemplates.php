@@ -135,6 +135,8 @@ final class MailTemplates
     private static function coreDefinitions(string $projectDir): iterable
     {
         yield 'core' => new MailTemplateDefinition('core.test', 'mail.test', $projectDir . '/mail/test.subject.txt', $projectDir . '/mail/test.body.html', ['club_name']);
+        yield 'core' => new MailTemplateDefinition('core.second_factor_added', 'mail.second_factor_added', $projectDir . '/mail/second_factor_added.subject.txt', $projectDir . '/mail/second_factor_added.body.html', ['name']);
+        yield 'core' => new MailTemplateDefinition('core.second_factor_removed', 'mail.second_factor_removed', $projectDir . '/mail/second_factor_removed.subject.txt', $projectDir . '/mail/second_factor_removed.body.html', ['name']);
     }
 
     private function build(string $domain, MailTemplateDefinition $definition): MailTemplate

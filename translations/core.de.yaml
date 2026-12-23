@@ -27,6 +27,7 @@ layout:
         role: Administrator
         logout: Abmelden
         password: Passwort ändern
+        second_factor: Zweiter Faktor
 error:
     back: Zur Übersicht
     not_found:
@@ -62,6 +63,53 @@ login:
     throttled_later: Zu viele fehlgeschlagene Anmeldeversuche. Versuche es gleich noch einmal.
     logged_out: Du bist abgemeldet.
     forgotten: Passwort vergessen?
+second_step:
+    title: Zweiter Schritt der Anmeldung
+    intro: Gib den Code aus deiner Authenticator-App ein.
+    recovery_intro: Gib einen deiner Wiederherstellungscodes ein. Jeder Code gilt nur einmal.
+    code: Code
+    recovery_label: Wiederherstellungscode
+    submit: Weiter
+    use_recovery: Wiederherstellungscode verwenden
+    use_code: Code aus der App verwenden
+    wrong: Der Code stimmt nicht. Prüfe ihn und versuche es noch einmal.
+    wrong_recovery: Der Wiederherstellungscode stimmt nicht oder wurde schon benutzt.
+    throttled: Zu viele falsche Codes. Versuche es in %minutes% Minuten noch einmal.
+    csrf: Die Eingabe ist abgelaufen. Versuche es noch einmal.
+second_factor:
+    title: Zweiter Faktor
+    subtitle: Schütze dein Konto mit einem Code aus einer App auf deinem Telefon.
+    totp: Authenticator-App
+    totp_off: Nicht eingerichtet.
+    totp_on: Eingerichtet.
+    setup: Einrichten
+    remove: Entfernen
+    remove_title: Authenticator-App entfernen
+    remove_text: Danach meldest du dich nur noch mit dem Passwort an. Deine Wiederherstellungscodes werden ungültig. Gib dein Passwort ein, um das zu bestätigen.
+    removed: Die Authenticator-App ist entfernt.
+    remove_required: Eine deiner Rollen verlangt einen zweiten Faktor. Die App kann nicht entfernt werden.
+    new_codes: Neue Codes erzeugen
+    new_codes_text: Die bisherigen Wiederherstellungscodes werden ungültig. Gib dein Passwort ein, um das zu bestätigen.
+    codes_left: 'Wiederherstellungscodes übrig: %count%'
+    setup_title: Authenticator-App einrichten
+    password_intro: Gib zur Sicherheit dein Passwort ein.
+    password: Passwort
+    password_wrong: Das Passwort stimmt nicht.
+    continue: Weiter
+    codes_title: Wiederherstellungscodes
+    codes_intro: Bewahre diese Codes sicher auf, zum Beispiel in einem Passwortmanager. Mit jedem Code kannst du dich einmal anmelden, wenn du die App nicht hast. Sie werden nur jetzt angezeigt.
+    copy: Kopieren
+    copied: Kopiert
+    saved: Ich habe die Codes gesichert
+    saved_missing: Bestätige, dass du die Codes gesichert hast.
+    app_intro: Scanne den QR-Code mit deiner App oder gib den Schlüssel von Hand ein. Gib danach den Code ein, den die App anzeigt.
+    secret: Schlüssel
+    code: Code
+    code_wrong: Der Code stimmt nicht. Prüfe ihn und versuche es noch einmal.
+    csrf: Die Eingabe ist abgelaufen. Versuche es noch einmal.
+    done: Die Authenticator-App ist eingerichtet.
+    cancel: Abbrechen
+    forced_intro: Für deine Rolle ist ein zweiter Faktor Pflicht. Richte ihn jetzt ein.
 setup:
     title: Einrichtung
     heading: Willkommen bei Vereinshafen
@@ -135,6 +183,7 @@ role:
     name: Name
     rights: Rechte
     grants_all: Alle Rollen
+    second_factor_required: Zweiter Faktor ist Pflicht
     grantable: Diese Rollen
     grant_help: Gilt nur mit dem Recht „Rollen vergeben“. Das Recht gilt für alle Rollen oder für die angekreuzten.
     no_rights: Es sind noch keine Rechte vorhanden.
@@ -160,6 +209,7 @@ right:
     mail_manage: E-Mail verwalten
     modules_manage: Module und Schalter verwalten
     backup: Sicherung
+    second_factor_reset: Zweiten Faktor zurücksetzen
 restore:
     title: Sicherung wiederherstellen
     intro: Hast du eine Sicherung dieses Vereins, stelle sie hier wieder her, statt ihn neu einzurichten. Lege das Archiv in den Ordner restore des Datenverzeichnisses oder lade es hier hoch.
@@ -294,6 +344,8 @@ confirm:
     cancel: Abbrechen
 mail:
     test: Testmail
+    second_factor_added: Zweiter Faktor hinzugefügt
+    second_factor_removed: Zweiter Faktor entfernt
     html:
         help: 'Erlaubt sind Absätze, Überschriften, Listen, Links (http, https, mailto), Fett, Kursiv, Ausrichtung und Farben. Anderes wird beim Speichern entfernt.'
     error:
@@ -457,6 +509,11 @@ install:
     update_notice: Neue Dateien wurden eingespielt. Die Aktualisierung muss vom Administrator gestartet werden; bis sie fertig ist, ist die Anwendung nicht erreichbar. Melde dich mit dem Konto des Administrators an.
     update_login: E-Mail-Adresse
     update_submit: Aktualisierung starten
+    update_code_notice: Gib den Code deiner Authenticator-App ein.
+    update_code: Code
+    update_recovery_label: Wiederherstellungscode
+    update_use_recovery: Wiederherstellungscode verwenden
+    update_code_refused: Der Code stimmt nicht.
     update_login_refused: Die Anmeldung ist fehlgeschlagen oder im Moment nicht möglich. Versuche es später noch einmal.
     update_refused_title: Die Dateien sind älter als die Installation
     update_refused_text: 'Die Installation hat die Version %installed%, die hochgeladenen Dateien sind die Version %files%. Ein Zurückgehen auf eine ältere Version wird nicht unterstützt. Spiele die Dateien der neueren Version wieder ein.'

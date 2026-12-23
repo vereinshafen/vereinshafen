@@ -7,7 +7,7 @@ use Vereinshafen\Core\Environment\DataDirectory;
 final class WebInstaller
 {
     private const string MINIMUM_PHP = '8.4';
-    private const array EXTENSIONS = ['ctype', 'dom', 'fileinfo', 'iconv', 'libxml', 'sodium', 'zip', 'bcmath', 'intl', 'mbstring', 'gd'];
+    private const array EXTENSIONS = ['ctype', 'dom', 'fileinfo', 'iconv', 'libxml', 'sodium', 'zip', 'bcmath', 'intl', 'mbstring', 'gd', 'openssl', 'xmlwriter'];
 
     /** @var list<string> */
     private readonly array $extensions;
