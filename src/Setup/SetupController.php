@@ -64,6 +64,10 @@ final class SetupController extends AbstractController
         $member = null;
         $skipButton = $form->get('skip');
         $skip = $form->isSubmitted() && $skipButton instanceof SubmitButton && $skipButton->isClicked();
+        if ($skip && $form->getErrors()->count() > 0) {
+            // The form's own errors (the CSRF token): skipping is refused like any other send.
+            return $this->render('setup/first_member.html.twig', ['form' => $form], new Response(null, Response::HTTP_UNPROCESSABLE_ENTITY));
+        }
         if (!$skip) {
             if (!$form->isSubmitted() || !$form->isValid()) {
                 return $this->render('setup/first_member.html.twig', ['form' => $form], new Response(null, Response::HTTP_UNPROCESSABLE_ENTITY));
