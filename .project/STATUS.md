@@ -9,8 +9,8 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 31 In the bookings list several bookings, or all that match the search and filter (such as those without a category), can be ticked and given a category, an area or both in one step; bookings that cannot be changed are left out and the message says how many and why.
-- Next: 32 Places for a module on the login page and above every page, and developing a module from its own folder
+- Last done: 32 A module can put a block below the login form and a notice above every page, the login page included; a module is developed from its own folder beside the application, its tests run from there and a local installation shows an edited template or class after a reload.
+- Next: 34 Formatted mails with a frame, a preview and test mails
 - Local setup: the developer `.env` needs `APP_URL` (it replaced `DEFAULT_URI`, see `.env.example`), otherwise the build command fails at the environment check.
 - Since phase 03 the tables are called `core__...`: a local development installation from before starts empty and has to be set up again; the old tables stay unused in its database.
 - Since phase 04 the tools image needs a rebuild (`docker compose -f compose.tools.yaml build`, extension `pcntl`) and `composer install`; page tests failing with "Too few arguments" come from an old `var/cache/test*`, which has to be deleted.
@@ -37,6 +37,7 @@ STATUS: IN_PROGRESS
 - Since phase 31 the fast tests of plans running in parallel worktrees share the tools database and collide; give each worktree its own `DATABASE_URL` (a fresh `<name>_test` database) and run `bin/console importmap:install` there first.
 - Since phase 28 the example module's mail page is a submenu entry; the change is pushed to `main` of `vereinshafen/module-example` after the core reached `wcc/milestone-1`.
 - Since phase 29 a new core migration adds the table of the dashboard arrangements and runs on an existing installation; every account first sees the default widgets; if the dashboard answers 500 after pulling, delete the test cache `var/cache/test*`. The example module's notes card is a dashboard widget (pushed to `main` of `vereinshafen/module-example`).
+- Since phase 32 the image creates `<data dir>/modules` (rebuild with `docker compose up -d --build`); the dev web profiler config moved to PHP files, so delete the test cache `var/cache/test*` once if the container fails to build. A module is developed from its folder with `compose.module.yaml` / `compose.module-dev.yaml` and `VEREINSHAFEN_MODULE_DIR` / `VEREINSHAFEN_MODULE_ID` in `.env` (see `docs/dev/module-repository.md`). Left over: the worktree folders `../vereinshafen-worktrees/32-01` and `32-02` with root-owned files.
 - Since phase 25 the test cache `var/cache/test*` has to be deleted once (an old container fails the module page with 500); the module page has an upload card and "Deinstallieren", no migration and no new setting.
 - Since phase 11 the homepage links to guides and download are committed in `../vereinshafen.github.io` but not pushed: push them only after `gh release view v0.1.0` lists the archive. After the first tag an organisation owner may have to set the container package `vereinshafen` to public once in GitHub's settings (release.yml fails its anonymous pull check until then).
 - Since phase 19 a new core migration adds the lock table `core__lock` and runs on an existing installation; `vereinshafen:update` now also writes `<data dir>/installed.json`. The end-to-end run starts a third installation (`compose.hosting.yaml`, Apache with MariaDB 11.8 from the release archive).
@@ -59,6 +60,7 @@ STATUS: IN_PROGRESS
 - UI-04 (11): The interface looks modern and consistent and reacts without reloading whole pages
 - HOST-11 (11): On the user's Hetzner Webhosting the installation, a mail and an update work
 - REL-11 (26): The README speaks to clubs, shows how to get started and leads developers to the developer guide
+- MOD-28 (32): A module under development is used from its own folder beside the application: its tests run there and a local installation shows an edited template or class after a reload
 
 ## Open decisions
 

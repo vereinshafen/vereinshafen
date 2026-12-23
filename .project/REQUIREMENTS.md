@@ -462,9 +462,9 @@ until a milestone takes it in.
 | FIN-21 | 31 | x |
 | FIN-22 | 31 | x |
 | FIN-23 | 31 | x |
-| MOD-26 | 32 |  |
-| MOD-27 | 32 |  |
-| MOD-28 | 32 |  |
+| MOD-26 | 32 | x |
+| MOD-27 | 32 | x |
+| MOD-28 | 32 | x |
 | SEC-01 | 33 |  |
 | SEC-02 | 33 |  |
 | SEC-03 | 33 |  |
