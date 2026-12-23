@@ -541,7 +541,7 @@ where no command line exists.
     HTML for a sandboxed `<iframe>` of the page; `sendTest(MailAddress
     $to, string $subject, string $htmlBody, list<int> $attachments = [],
     ?MailFrame $frame = null): int` sends through the outbox and the
-    quota with `test` set. `MailFrame(string $head, string $foot)` is
+    quota with `test` set. `MailTester::send(to, subject, htmlBody, attachments, ?MailFrame): TestMailOutcome` (a type `success | danger | warning | info` and a translated message) checks the limit and sends a test mail once and at once; every test mail of the core and of the mass mail page goes through it, and the mail list marks such a row "Test". The sender builds a row with its own `frame` when it is set. `MailFrame(string $head, string $foot)` is
     an unsaved frame: `sendTest` keeps it in `core__mail_message.frame`
     (JSON, null for every other mail), which is used instead of the
     stored settings; the logo is always the saved one. `MailFrameStore` reads and saves the frame and the logo (`frame()`, `save(MailFrame)`, `logo()`, `saveLogo(UploadedFile)`, which throws `InvalidLogoException`, `removeLogo()`; the logo is a stored file of owner `core`), and `MailComposer` builds a mail's HTML and text parts in the frame (`compose`, `html`, `text`) for the sender and the preview. The frame page
