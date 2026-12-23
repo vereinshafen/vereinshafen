@@ -16,6 +16,102 @@ Format:
 - Replaces: <date> <title of the earlier entry>   (only if it replaces one)
 ```
 
+## 2026-12-23 Existing installations do not grant the factor reset by themselves
+
+- Type: decision
+- Phase: phase 37
+- What: On an existing installation the role "Vorstand" does not get the new right "Zweiten Faktor zurücksetzen"; only roles the setup creates from now on hold it.
+- Why: Changing the rights of an existing role without the club's word would surprise it.
+- Cost of change: low
+
+## 2026-12-23 The confirmation dialog can ask for the password
+
+- Type: decision
+- Phase: phase 37
+- What: The ConfirmDialog component gets an optional password field, used for removing the authenticator app; its other uses do not change.
+- Why: Removing a factor must ask for the password, and the dialog already exists.
+- Cost of change: low
+
+## 2026-12-23 The update page asks for the code in a second form
+
+- Type: decision
+- Phase: phase 37
+- What: After the password the update page asks for the code in a second form; the password step is carried by a five-minute signed cookie that covers the password hash.
+- Why: The update page has no normal session, and phase 38 can add the key step at the same place.
+- Cost of change: medium
+
+## 2026-12-23 New addresses of the second factor
+
+- Type: decision
+- Phase: phase 37
+- What: The second factor uses `/login/code`, `/login/recovery`, `/login/setup`, `/system/second-factor` and POST `/members/{id}/second-factor/reset`.
+- Why: They follow the existing login addresses and the pattern of the member's invitation address.
+- Cost of change: low
+
+## 2026-12-23 An optional interface gives an account's mail address
+
+- Type: decision
+- Phase: phase 37
+- What: Admin and MemberPrincipal implement a new optional `MailRecipientInterface`; `PrincipalInterface` and `AccountProviderInterface` stay unchanged.
+- Why: The factor mails need an address without changing an interface modules build on.
+- Cost of change: low
+
+## 2026-12-23 Two mails for the second factor
+
+- Type: decision
+- Phase: phase 37
+- What: A mail goes out when a factor is added and when one is removed; a reset and the server command send the "removed" mail, and the command also mails the administrator.
+- Why: An account learns of every change of its factor, which is the warning sign of a takeover.
+- Cost of change: low
+
+## 2026-12-23 The password is asked again on the account page, not in the forced set-up
+
+- Type: decision
+- Phase: phase 37
+- What: Setting up, removing and making new recovery codes on the page "Zweiter Faktor" ask for the password; the forced set-up right after the password does not.
+- Why: The forced set-up follows a password given seconds before.
+- Cost of change: low
+
+## 2026-12-23 The rule per role is checked at login
+
+- Type: decision
+- Phase: phase 37
+- What: Whether an account has to set up a second factor is checked only at login, an open session runs on, and there is no "trust this device".
+- Why: The simplest form that fits IAM-19; sessions end within hours anyway.
+- Cost of change: low
+
+## 2026-12-23 The authenticator app shows the club name and the e-mail address
+
+- Type: decision
+- Phase: phase 37
+- What: The entry in the authenticator app shows the club name as issuer and the account's e-mail address as label, with colons replaced.
+- Why: The format of the otpauth link refuses colons, and the two names tell accounts of several clubs apart.
+- Cost of change: low
+
+## 2026-12-23 Five wrong codes lock the code step for 15 minutes
+
+- Type: decision
+- Phase: phase 37
+- What: Five wrong codes in 15 minutes per account lock the code step for the rest of that time, even for the right code; on the update page wrong codes count together with wrong passwords.
+- Why: A right password resets the login throttling, so the code step needs its own limit.
+- Cost of change: low
+
+## 2026-12-23 Recovery codes are 16 characters and stored as hashes
+
+- Type: decision
+- Phase: phase 37
+- What: A recovery code has 16 characters of a-z and 2-9, is shown in groups of four, stored as sha256 independent of APP_SECRET, and removing the last factor removes the codes.
+- Why: Long enough that a hash without a secret is safe, and still valid after a restore on another server.
+- Cost of change: medium
+
+## 2026-12-23 Codes of the authenticator app
+
+- Type: decision
+- Phase: phase 37
+- What: The code has 6 digits and changes every 30 seconds (SHA1, 160-bit secret); it is accepted one step before or after the current one and only for a step later than the last accepted one, which is kept in the factor's data.
+- Why: These defaults work with every common app, and the step check makes each code usable once.
+- Cost of change: medium
+
 ## 2026-12-23 The first setup page's button reads "Weiter"
 
 - Type: decision

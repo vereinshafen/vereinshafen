@@ -3268,3 +3268,32 @@ Observed:
 
 Consequence:
 - Only one test run at a time per checkout; a worktree has its own database and is not affected.
+
+## E149 The second-factor libraries resolve on PHP 8.4.1 to 8.6 with licences the third-party list allows
+
+- Result: confirmed
+- Checked on: 2026-12-23, tools container PHP 8.5.14, Composer 2, on copies of `composer.json` and `composer.lock`
+- Status: valid
+- By: experiment: per PHP version `composer config platform.php <v>` (8.4.1, 8.5.0, 8.6.0), then `composer require --no-install --no-scripts --no-plugins --no-interaction spomky-labs/otphp:^11.6 bacon/bacon-qr-code:^3.1`.
+
+Observed:
+- Identical for all three versions: 4 installs, 0 updates, nothing already locked changes: spomky-labs/otphp 11.6.0 (MIT), bacon/bacon-qr-code 3.1.1 (BSD-2-Clause), dasprid/enum 1.0.7 (BSD-2-Clause), paragonie/constant_time_encoding 3.1.5 (MIT); psr/clock 1.0.0 and symfony/deprecation-contracts are already locked.
+- All four licences are on the allowed list of `bin/third-party`.
+- platform.php 8.4.0 fails because of the existing lock (phpunit 13.5.4 needs 8.4.1), not because of the new packages.
+
+Consequence:
+- Use otphp 11.6.0 or later (11.5.2 fixed GHSA-69fx-fc4h-wm83); regenerate `THIRD-PARTY.md` after the require.
+
+## E150 xmlwriter, openssl and iconv are loaded in every PHP image of the project
+
+- Result: confirmed
+- Checked on: 2026-12-23
+- Status: valid
+- By: experiment: `docker run --rm --entrypoint php <image> -m | grep -x -E "xmlwriter|openssl|iconv"` for the tools image (`vereinshafen-tools-php`, PHP 8.5.14), the product image (`ghcr.io/vereinshafen/vereinshafen:latest`, FrankenPHP), the Apache hosting build (`vereinshafen-e2e-app`) and plain `php:8.5-apache`.
+
+Observed:
+- All three extensions are listed in every image; they are built into the official PHP images. The hosting `php.ini` disables only process and exec functions, which the libraries do not use.
+- bacon-qr-code's SVG back end needs `XMLWriter` and throws without it, but its `composer.json` requires only `ext-iconv`, so Composer does not warn.
+
+Consequence:
+- No `install-php-extensions` change; the installer's check of `xmlwriter` is the only guard on foreign hosts.
