@@ -444,7 +444,9 @@ where no command line exists.
     account). An actor may grant and revoke the roles named by
     `core__role_grantable` of the roles through which the actor holds
     `core.roles.grant`, or every role where such a role has `grants_all`;
-    holding that role for one area limits the grant to that area. A role
+    holding that role for one area limits the grant to that area, and
+    such a granter is not offered a role that also carries a right
+    without areas (it would hold everywhere). A role
     without an area-scoped right is granted without an area
     (`needsArea` false). The administrator may grant everything. The
     core has no page for it: the module that owns an account kind shows
@@ -627,7 +629,10 @@ where no command line exists.
     migration of the core), not through a file lock: a web space may
     keep its files on network storage where a file lock does not
     exclude, and a step run's step is exclusive across requests (E89).
-    Phase 20 moves the lock of `vereinshafen:cron` there.
+    Phase 20 moves the lock of `vereinshafen:cron` there. The login and
+    reset rate limiters lock through the same table
+    (`vereinshafen.limiter_lock_factory`), and so does the login of the
+    update page.
   - `vereinshafen:cron`: takes the lock of background work
     (a second call ends at once),
     runs the due tasks, then processes queued messages until the queue is
@@ -691,7 +696,11 @@ where no command line exists.
     it saves where it is, and a continued step first cuts the archive
     back to that length. The reader continues at member boundaries and
     accepts only archives the writer wrote; it refuses absolute paths,
-    `..` and entries that are neither file, folder nor pax header (E88).
+    `..` and entries that are neither file, folder nor pax header (E88),
+    a gzip member that inflates beyond `TarWriter::MEMBER_BYTES` plus
+    1 MiB, a pax header over 64 KiB, and, in the check step before
+    anything is written, an entry whose first path segment (after `.`
+    and empty segments) is one of `BackupWriter::LEFT_OUT`.
   - `vereinshafen:admin:reset-password` (OPS-04).
 - Depends on: kernel, module manager (order of tables).
 
@@ -818,6 +827,15 @@ where no command line exists.
 
 - Purpose: the common look and the places modules plug into.
 - Interface:
+  - Response headers: `SecurityHeadersListener` (on `kernel.response`,
+    main requests) sets on every page, module pages included and
+    overwriting a header a module set, `X-Frame-Options: SAMEORIGIN`,
+    `Content-Security-Policy: frame-ancestors 'self'`, `Referrer-Policy`,
+    `X-Content-Type-Options: nosniff` and, over HTTPS, HSTS, from
+    `SecurityHeaders::forPage(bool $secure)`; `PlainResponse` sends
+    `SecurityHeaders::forPlainPage(bool $secure)`. `X-Powered-By` is not
+    sent; the import map polyfill of AssetMapper is off, so no page loads
+    a script from another server.
   - Base layout `@Core/layout.html.twig` with the blocks `title`,
     `subtitle` (optional line under the title), `back` (optional back link
     above the title, UI-10), `stylesheets`, `actions`, `content`; modules extend it and use the building blocks of
@@ -1054,7 +1072,8 @@ where no command line exists.
     (`MemberView::hasLeft`), holds `login.login` through a role and, for
     a login, has a password; the login name is the e-mail address of the
     member (`MemberDirectory::byEmail`). Wrong passwords run into the
-    rate limit of the core (IAM-03).
+    rate limit of the core (IAM-03); a login with an unknown address is
+    checked against a fixed dummy hash, so it takes as long as a known one.
   - Pages: on the member's page (slots `members.member.detail` and
     `members.member.actions`) the roles of the member with granting and
     revoking through `RoleGranting`, and "send invitation", offered when
@@ -1062,12 +1081,18 @@ where no command line exists.
     grant at least one role (IAM-04, ROLE-06). Public routes
     `/login/invitation/{token}` (7 days), `/login/forgotten` (answers
     the same whether the address exists) and `/login/reset/{token}`
-    (1 hour) (IAM-05); the same two routes serve the administrator,
+    (1 hour) (IAM-05); reset mails are limited per account
+    (`member:<id>` / `administrator`) and per client address
+    (`login_reset_client`); the same two routes serve the administrator,
     whose address is looked up first, and the link on `/login` shows
     also while member login is off (AUTH-05); `/login/password` for a
     logged-in member (IAM-10). The password rule is the administrator's. `/login` itself
     stays the form of the core. Mail templates `login.invitation`,
     `login.reset`.
+  - Revoking answers 404 unless the grant belongs to the member whose
+    page sent it. `LoginTokens::endAllOf(int $memberId)` ends a member's
+    open invitation and reset links; it runs on `MemberSaved` when
+    `email` is among the changed fields.
   - On `MemberDeleted` the account, its tokens and, through
     `RoleGranting::forget`, the role grants of `member:<id>` are deleted.
     A member who has left or lost the right keeps account and password.
