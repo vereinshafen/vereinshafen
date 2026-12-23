@@ -861,7 +861,7 @@ where no command line exists.
     overwriting a header a module set, `X-Frame-Options: SAMEORIGIN`,
     `Content-Security-Policy: frame-ancestors 'self'`, `Referrer-Policy`,
     `X-Content-Type-Options: nosniff` and, over HTTPS, HSTS, from
-    `SecurityHeaders::forPage(bool $secure)`; `PlainResponse` sends
+    `SecurityHeaders::forPage(bool $secure, string $nonce, array $sources = [])` (the script policy of MOD-29, with the key of `CspNonce::get()`, one per main request, also given to templates as `csp_nonce()`); `PlainResponse` sends
     `SecurityHeaders::forPlainPage(bool $secure)`. `X-Powered-By` is not
     sent; the import map polyfill of AssetMapper is off, so no page loads
     a script from another server.
