@@ -9,12 +9,16 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 #[AsEventListener(event: 'kernel.response')]
 final class SecurityHeadersListener
 {
+    public function __construct(private readonly CspNonce $nonce)
+    {
+    }
+
     public function __invoke(ResponseEvent $event): void
     {
         if (!$event->isMainRequest()) {
             return;
         }
-        foreach (SecurityHeaders::forPage($event->getRequest()->isSecure()) as $name => $value) {
+        foreach (SecurityHeaders::forPage($event->getRequest()->isSecure(), $this->nonce->get()) as $name => $value) {
             $event->getResponse()->headers->set($name, $value);
         }
         header_remove('X-Powered-By');

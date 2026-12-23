@@ -3,6 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="csp-nonce" content="{{ csp_nonce() }}">
         <title>{% block title %}Vereinshafen{% endblock %}</title>
         <link rel="icon" href="/favicon.ico" sizes="32x32">
         <link rel="icon" href="{{ mapped_asset('images/logo.svg') }}" type="image/svg+xml">
@@ -14,7 +15,7 @@
         {% endblock %}
 
         {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
+            {% block importmap %}{{ importmap('app', {nonce: csp_nonce()}) }}{% endblock %}
         {% endblock %}
     </head>
     <body>
