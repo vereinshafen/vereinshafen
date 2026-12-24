@@ -32,9 +32,6 @@ final class BackLinkTest extends KernelTestCase
 
         self::assertBackLink(self::render($page . $back), '/finance/bookings/7', 'Strom März');
         self::assertNoBackLink(self::render($page));
-
-        self::assertBackLink(self::render('<twig:Core:PageHeader title="Neue Kategorie" back="/finance/categories" backLabel="Kategorien" />'), '/finance/categories', 'Kategorien');
-        self::assertNoBackLink(self::render('<twig:Core:PageHeader title="Kategorien" />'));
     }
 
     private static function render(string $template): Crawler

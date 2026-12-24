@@ -65,29 +65,6 @@ final class AccessControl
         return AreaSelection::only($ids);
     }
 
-    /** @return list<Role> distinct, by name */
-    public function rolesOf(PrincipalInterface $principal): array
-    {
-        $grants = $this->entityManager->createQueryBuilder()
-            ->select('g')
-            ->from(RoleGrant::class, 'g')
-            ->where('g.principalKey = :principal')
-            ->setParameter('principal', $principal->key())
-            ->getQuery()
-            ->getResult();
-
-        $roles = [];
-        foreach ($grants as $grant) {
-            if ($grant instanceof RoleGrant) {
-                $roles[$grant->getRole()->getId()] = $grant->getRole();
-            }
-        }
-        $roles = array_values($roles);
-        usort($roles, static fn(Role $a, Role $b): int => strcmp($a->getName(), $b->getName()));
-
-        return $roles;
-    }
-
     private function grantQuery(PrincipalInterface $principal, string $right): \Doctrine\ORM\QueryBuilder
     {
         return $this->entityManager->createQueryBuilder()

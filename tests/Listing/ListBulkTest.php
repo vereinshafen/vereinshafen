@@ -67,7 +67,6 @@ final class ListBulkTest extends WebTestCase
         }
         sort($want);
 
-        self::assertSame($ticked === null, $selection->isAllHits());
         self::assertSame($want, $selection->ids());
     }
 

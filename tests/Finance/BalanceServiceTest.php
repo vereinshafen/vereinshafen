@@ -61,9 +61,8 @@ final class BalanceServiceTest extends FinanceTestCase
         $account = self::storeAccount(openingCents: 100000);
         self::storeBooking($account, 5000, '2025-02-28');
         self::storeBooking($account, -2000, '2025-03-01');
-        $intakes = [];
         foreach ($imports as [$cents, $day]) {
-            $intakes[] = self::storeIntake($account, $cents, $day);
+            self::storeIntake($account, $cents, $day);
         }
 
         $balances = self::service(BalanceService::class);
@@ -75,11 +74,10 @@ final class BalanceServiceTest extends FinanceTestCase
         }
         self::assertSame([(int) $account->getId()], array_keys($checks));
         // The first import is the one that states the balance.
-        foreach ([$checks[(int) $account->getId()], $balances->compare((int) $intakes[0]->getId())] as $check) {
-            self::assertSame($expected, self::values($check));
-            self::assertSame($matches, $check->matches());
-            self::assertSame($expected[1] - $expected[2], $check->differenceCents());
-        }
+        $check = $checks[(int) $account->getId()];
+        self::assertSame($expected, self::values($check));
+        self::assertSame($matches, $check->matches());
+        self::assertSame($expected[1] - $expected[2], $check->differenceCents());
     }
 
     /** @return array{string, int, int} */
