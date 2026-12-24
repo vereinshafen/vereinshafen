@@ -42,7 +42,21 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q28 (B3, plan B3-10): Should the installer's own check for a PHP version below 8.4 go, since it can only be reached through a setting only the tests use?
+  - Context: Under PHP 8.3 the start page `public/index.php` already shows "PHP 8.4 oder neuer ist nötig" and Composer stops before the installer runs (E177); no outside way lets a test reach the installer's check.
+  - Options: 1. Remove the check and its test case; the start page and Composer keep guarding the version. 2. As 1, and a slow extra check runs the start page under PHP 8.3 and expects that message. 3. Keep the test-only setting.
+  - Recommendation: 1, because the check can never take effect for a club and the start page already says what is wrong.
+  - Affects: HOST-01, the items of phase B3
+- Q29 (B3, plan B3-12): May the application keep one replaceable place, the folder of the modules delivered with it, so the module tests can plant a broken or a missing core module?
+  - Context: Today a test kernel replaces the folder `core-modules`, and the module take-over gets two settings only the test script passes (`Kernel::deliveredDir()`, `ModuleTakeOver`).
+  - Options: 1. Keep that one place; the take-over's two settings become required and the product passes the real kernel and folder itself. 2. Drop the test cases with a broken or missing core module and the tests of pages and uninstalling with a delivered module. 3. Run those tests against a copy of the whole application folder (slow: a copy and a cache per test class).
+  - Recommendation: 1, because the checks stay and only one small, named place remains.
+  - Affects: MOD requirements on core modules, ARCHITECTURE.md "Modules"
+- Q30 (B3, plans B3-14 and B3-15): Should every setting read before the application starts (the data folder, the safe mode) go through one list in the product, so the documentation test can see them?
+  - Context: These two environment variables cannot be recorded while the product runs (E170); the documentation test of the settings (DOC-02) would otherwise need a list kept by hand.
+  - Options: 1. One list (a PHP enum) the product reads through; a new read past it would go unnoticed. 2. The same, and phase 43 adds a build rule that reports a read past the list. 3. No list; the documentation test checks only the variables of the container, and these two stay unchecked.
+  - Recommendation: 2, because then nothing new slips past the documentation.
+  - Affects: DOC-02, phase 43, ARCHITECTURE.md "Environment"
 
 ## If BLOCKED
 

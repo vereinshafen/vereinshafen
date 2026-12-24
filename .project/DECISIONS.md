@@ -29,6 +29,38 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 The product image in development mode has no profiler and no error-page preview
+
+- Type: decision
+- Phase: phase B3
+- What: With `config/packages/web_profiler.*`, `config/routes/web_profiler.php` and the test and dev settings left out of image and archive, `APP_ENV=dev` on the product image (MOD-28) runs without Symfony's profiler and without `/_error`.
+- Why: Follows from the user's decision of 2026-12-24 that these developer files leave image and archive (E165).
+- Cost of change: low
+
+## 2026-12-24 The test database name is set by the test bootstrap
+
+- Type: decision
+- Phase: phase B3
+- What: `tests/bootstrap.php` writes the full name of the test database (with `_test` and the worktree token) into `DATABASE_URL`, and FrontDoor and doctrine.yaml no longer append it.
+- Why: The product must not ask for the test environment; if child processes do not inherit it, the plan B3-09 stops.
+- Cost of change: low
+
+## 2026-12-24 The update page and its checks of codes share one clock
+
+- Type: decision
+- Phase: phase B3
+- What: UpdatePage takes the time from `Clock::get()` and hands the same clock to FactorCheck and SecurityKeys instead of the parameter `?int $now`.
+- Why: Tests set the mock clock once, and codes and page then see the same time.
+- Cost of change: low
+
+## 2026-12-24 The rights of the core are tagged in services.yaml
+
+- Type: decision
+- Phase: phase B3
+- What: `RightProviderInterface` loses its autoconfigured tag, and `CoreRights` and `ModuleRights` get the tag in `config/services.yaml`.
+- Why: A tag attribute on the classes would put them into the enumeration of extension points the DOC-03 test reads; that is untried.
+- Cost of change: low
+
 ## 2026-12-24 Upgrade to wcc 0.46.1
 
 - Type: approval
