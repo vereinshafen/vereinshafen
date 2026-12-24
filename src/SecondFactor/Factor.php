@@ -5,7 +5,7 @@ namespace Vereinshafen\Core\SecondFactor;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 
-/** One second factor of an account (kind "totp"; "webauthn" follows). Written with SQL by FactorCheck and SecondFactor. */
+/** One second factor of an account (kind "totp" or "webauthn", a security key or passkey). Written with SQL by FactorCheck and SecondFactor. */
 #[ORM\Entity(readOnly: true)]
 #[ORM\Table(name: 'core__second_factor')]
 #[ORM\Index(name: 'idx_core__second_factor_principal', columns: ['principal'])]

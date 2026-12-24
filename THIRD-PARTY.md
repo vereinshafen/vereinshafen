@@ -10,6 +10,7 @@ the others from `importmap.php` and `licenses/libraries.php`. The texts sit in t
 | @hotwired/turbo | 8.0.23 | MIT | `licenses/hotwired-turbo.txt` |
 | air-datepicker | 3.6.0 | MIT | `licenses/air-datepicker.txt` |
 | bacon/bacon-qr-code | 3.1.1 | BSD-2-Clause | `vendor/bacon/bacon-qr-code/` |
+| brick/math | 1.0.0 | MIT | `vendor/brick/math/` |
 | composer/semver | 3.6.2 | MIT | `vendor/composer/semver/` |
 | dasprid/enum | 1.0.7 | BSD-2-Clause | `vendor/dasprid/enum/` |
 | DejaVu fonts (in dompdf/dompdf) | 2.37 | Bitstream-Vera | `licenses/dejavu-fonts.txt` |
@@ -40,6 +41,10 @@ the others from `importmap.php` and `licenses/libraries.php`. The texts sit in t
 | moneyphp/money | 4.10.1 | MIT | `vendor/moneyphp/money/` |
 | openspout/openspout | 5.16.2 | MIT | `vendor/openspout/openspout/` |
 | paragonie/constant_time_encoding | 3.1.5 | MIT | `vendor/paragonie/constant_time_encoding/` |
+| phpdocumentor/reflection-common | 2.2.1 | MIT | `vendor/phpdocumentor/reflection-common/` |
+| phpdocumentor/reflection-docblock | 6.0.3 | MIT | `vendor/phpdocumentor/reflection-docblock/` |
+| phpdocumentor/type-resolver | 2.1.0 | MIT | `vendor/phpdocumentor/type-resolver/` |
+| phpstan/phpdoc-parser | 2.6.1 | MIT | `vendor/phpstan/phpdoc-parser/` |
 | psr/cache | 3.0.0 | MIT | `vendor/psr/cache/` |
 | psr/clock | 1.0.0 | MIT | `vendor/psr/clock/` |
 | psr/container | 2.0.2 | MIT | `vendor/psr/container/` |
@@ -49,7 +54,10 @@ the others from `importmap.php` and `licenses/libraries.php`. The texts sit in t
 | psr/log | 3.0.2 | MIT | `vendor/psr/log/` |
 | public.htaccess (from symfony/apache-pack) | 1.0 | MIT | `licenses/symfony-apache-pack.txt` |
 | sabberworm/php-css-parser | 9.5.0 | MIT | `vendor/sabberworm/php-css-parser/` |
+| spomky-labs/aes-key-wrap | 7.0.1 | MIT | `vendor/spomky-labs/aes-key-wrap/` |
+| spomky-labs/cbor-php | 3.5.0 | MIT | `vendor/spomky-labs/cbor-php/` |
 | spomky-labs/otphp | 11.6.0 | MIT | `vendor/spomky-labs/otphp/` |
+| spomky-labs/pki-framework | 1.6.5 | MIT | `vendor/spomky-labs/pki-framework/` |
 | symfony/asset-mapper | 7.4.26 | MIT | `vendor/symfony/asset-mapper/` |
 | symfony/cache | 7.4.27 | MIT | `vendor/symfony/cache/` |
 | symfony/cache-contracts | 3.8.1 | MIT | `vendor/symfony/cache-contracts/` |
@@ -87,8 +95,10 @@ the others from `importmap.php` and `licenses/libraries.php`. The texts sit in t
 | symfony/polyfill-intl-normalizer | 1.43.0 | MIT | `vendor/symfony/polyfill-intl-normalizer/` |
 | symfony/polyfill-mbstring | 1.44.1 | MIT | `vendor/symfony/polyfill-mbstring/` |
 | symfony/polyfill-php83 | 1.44.1 | MIT | `vendor/symfony/polyfill-php83/` |
+| symfony/polyfill-php84 | 1.43.0 | MIT | `vendor/symfony/polyfill-php84/` |
 | symfony/polyfill-php85 | 1.44.0 | MIT | `vendor/symfony/polyfill-php85/` |
 | symfony/polyfill-php86 | 1.44.1 | MIT | `vendor/symfony/polyfill-php86/` |
+| symfony/polyfill-uuid | 1.43.0 | MIT | `vendor/symfony/polyfill-uuid/` |
 | symfony/process | 7.4.27 | MIT | `vendor/symfony/process/` |
 | symfony/property-access | 7.4.27 | MIT | `vendor/symfony/property-access/` |
 | symfony/property-info | 7.4.27 | MIT | `vendor/symfony/property-info/` |
@@ -99,6 +109,7 @@ the others from `importmap.php` and `licenses/libraries.php`. The texts sit in t
 | symfony/security-core | 7.4.27 | MIT | `vendor/symfony/security-core/` |
 | symfony/security-csrf | 7.4.25 | MIT | `vendor/symfony/security-csrf/` |
 | symfony/security-http | 7.4.27 | MIT | `vendor/symfony/security-http/` |
+| symfony/serializer | 7.4.27 | MIT | `vendor/symfony/serializer/` |
 | symfony/service-contracts | 3.8.1 | MIT | `vendor/symfony/service-contracts/` |
 | symfony/stimulus-bundle | 3.9.0 | MIT | `vendor/symfony/stimulus-bundle/` |
 | symfony/stopwatch | 7.4.25 | MIT | `vendor/symfony/stopwatch/` |
@@ -108,6 +119,7 @@ the others from `importmap.php` and `licenses/libraries.php`. The texts sit in t
 | symfony/twig-bridge | 7.4.26 | MIT | `vendor/symfony/twig-bridge/` |
 | symfony/twig-bundle | 7.4.26 | MIT | `vendor/symfony/twig-bundle/` |
 | symfony/type-info | 7.4.26 | MIT | `vendor/symfony/type-info/` |
+| symfony/uid | 7.4.26 | MIT | `vendor/symfony/uid/` |
 | symfony/ux-live-component | 3.9.1 | MIT | `vendor/symfony/ux-live-component/` |
 | symfony/ux-turbo | 3.9.1 | MIT | `vendor/symfony/ux-turbo/` |
 | symfony/ux-twig-component | 3.9.1 | MIT | `vendor/symfony/ux-twig-component/` |
@@ -119,3 +131,6 @@ the others from `importmap.php` and `licenses/libraries.php`. The texts sit in t
 | Tabler Icons | 3.61.0 | MIT | `licenses/tabler-icons.txt` |
 | twig/html-extra | 3.31.1 | MIT | `vendor/twig/html-extra/` |
 | twig/twig | 3.32.1 | BSD-3-Clause | `vendor/twig/twig/` |
+| web-auth/cose-lib | 4.9.0 | MIT | `vendor/web-auth/cose-lib/` |
+| web-auth/webauthn-lib | 5.3.19 | MIT | `vendor/web-auth/webauthn-lib/` |
+| webmozart/assert | 2.6.0 | MIT | `vendor/webmozart/assert/` |

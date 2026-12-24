@@ -37,6 +37,11 @@ services:
     Vereinshafen\Core\Module\ModuleStateFile:
         factory: ['@kernel', 'moduleStateFile']
 
+    # The relying party of the security keys: id and origin of APP_URL.
+    Vereinshafen\Core\SecondFactor\RelyingParty:
+        factory: ['Vereinshafen\Core\SecondFactor\RelyingParty', 'fromAppUrl']
+        arguments: ['%env(APP_URL)%']
+
     # The lock of the login limiters: simultaneous requests wait for each other, so none is counted past the limit.
     vereinshafen.limiter_lock_factory:
         class: Symfony\Component\Lock\LockFactory
