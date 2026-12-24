@@ -25,7 +25,7 @@ final class ModuleTakeOverStart
         private readonly Kernel $kernel,
         private readonly ModuleStateFile $stateFile,
         private readonly ModuleSourceInterface $source,
-        #[Autowire(param: 'vereinshafen.module_takeover_script')]
+        #[Autowire('%kernel.project_dir%/bin/module-takeover')]
         private readonly string $script,
     ) {
     }

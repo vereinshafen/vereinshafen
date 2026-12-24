@@ -1,0 +1,29 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Core\Tests\Support\TestRightProvider: ~
+
+    Vereinshafen\Core\Tests\Support\BulkTestList:
+        public: true
+
+    Vereinshafen\Core\Module\ModuleProcess:
+        arguments:
+            $script: '%kernel.project_dir%/tests/Support/module-process.php'
+
+    Vereinshafen\Core\Module\ModuleTakeOverStart:
+        arguments:
+            $script: '%kernel.project_dir%/tests/Support/module-takeover.php'
+
+    Vereinshafen\Core\Mail\MailTransportFactoryInterface:
+        alias: Vereinshafen\Core\Tests\Support\RecordingTransportFactory
+        public: true
+
+    Vereinshafen\Core\Tests\Support\RecordingTransportFactory:
+        public: true
+
+    # Keeps the reset limiter from being inlined, so the lock test finds it in the container.
+    test.limiter.login_reset:
+        alias: limiter.login_reset
+        public: true
