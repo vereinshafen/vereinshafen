@@ -53,6 +53,16 @@ verschlüsselt ist. Ohne die Einstellung zählt die Anmeldesperre alle Besucher
 als einen und blockiert sie gemeinsam. Trage nur Proxys ein, die du selbst
 betreibst.
 
+### Sicherheitsschlüssel und Passkeys
+
+Sicherheitsschlüssel und Passkeys der Mitglieder und der Administration gibt
+es nur, wenn `APP_URL` mit `https://` beginnt; sonst bietet Vereinshafen sie
+nicht an. Jeder Schlüssel ist an den Rechnernamen von `APP_URL` gebunden. Ändert
+sich der Rechnername (andere Domain), gelten alle eingerichteten Schlüssel
+nicht mehr, und die Betroffenen melden sich mit einem Wiederherstellungscode an
+und richten neue Schlüssel ein (siehe [Notfälle](./emergency)). Hinter einem Proxy braucht die Installation
+dazu `TRUSTED_PROXIES`, damit sie die HTTPS-Verbindung erkennt.
+
 ## Sicherungen
 
 Erstelle regelmäßig eine Sicherung, lade sie herunter und bewahre sie nicht

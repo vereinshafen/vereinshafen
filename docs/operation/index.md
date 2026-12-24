@@ -136,6 +136,13 @@ gibt, erscheint die Installation.
 4. Danach folgt die Einrichtung wie [oben](#mit-docker-installieren)
    beschrieben: Name des Vereins und die Administration eintragen.
 
+Prüfe danach, dass `APP_URL` in `.env.local.php` mit `https://` beginnt, wenn
+dein Webspace HTTPS bietet. Meldet dem Server nur der HTTPS-Vorsatz des Hosters
+(der Header `X-Forwarded-Proto`), dass die Verbindung verschlüsselt ist, schreibt
+die Installation `http://`, und Sicherheitsschlüssel werden nicht angeboten.
+Ändere dann in `.env.local.php` per Dateizugriff (FTP oder Dateimanager) die
+Adresse bei `APP_URL` auf `https://...`; die Änderung gilt sofort.
+
 Sichere `.env.local.php`: Sie enthält `APP_SECRET`, mit dem das Passwort des
 Mail-Servers verschlüsselt ist. Eine vorhandene `.env.local.php` schützt vor
 dem Überschreiben; die Installation lehnt sie dann ab.
@@ -155,7 +162,9 @@ ruht, bis das Update fertig ist.
    Nach fünf fehlgeschlagenen Anmeldungen von einer Adresse innerhalb von 15
    Minuten lehnt die Seite weitere ab. Hat die Administration einen zweiten
    Faktor eingerichtet, fragt die Seite danach den Code der Authenticator-App
-   oder einen Wiederherstellungscode ab.
+   oder einen Wiederherstellungscode ab. Hat sie einen Sicherheitsschlüssel,
+bietet die Seite auch den Schlüssel an (nur über HTTPS, siehe
+[Sicher betreiben](./safe-operation#sicherheitsschlussel-und-passkeys)).
 2. Die Seite führt Migrationen des Kerns und der Module in Schritten aus,
    zeigt „Schritt n von m“ und lädt sich selbst neu. Schließe sie nicht; nach
    einer Unterbrechung meldest du dich einfach wieder an. Schlägt ein Schritt

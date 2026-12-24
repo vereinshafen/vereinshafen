@@ -134,6 +134,13 @@ Wiederherstellungscodes ein; jeder gilt nur einmal. Ein falscher Code zeigt eine
 Meldung. Nach fünf falschen Codes innerhalb von 15 Minuten sperrt die Seite
 zeitweise und nennt die Minuten bis zum nächsten Versuch.
 
+Hat dein Konto einen Sicherheitsschlüssel (siehe
+[Sicherheitsschlüssel und Passkeys](#sicherheitsschlussel-und-passkeys)),
+zeigt die Seite zusätzlich die Schaltfläche „Sicherheitsschlüssel verwenden“;
+sie öffnet den Dialog deines Browsers. Hat dein Konto nur Schlüssel und keine
+App, öffnet sich dieser Dialog von selbst. Klappt er nicht, startest du ihn mit
+der Schaltfläche neu oder wählst „Wiederherstellungscode verwenden“.
+
 ## Zweiter Faktor
 
 Der zweite Faktor schützt dein Konto mit einem Code aus einer
@@ -153,6 +160,32 @@ auch, wenn er entfernt wird. Die Seite zeigt, wie viele Wiederherstellungscodes
 übrig sind. „Neue Codes erzeugen“ macht die bisherigen ungültig, „Entfernen“
 schaltet den zweiten Faktor ab; beides verlangt dein Passwort. Verlangt eine
 deiner Rollen den zweiten Faktor, lässt er sich nicht entfernen.
+
+### Sicherheitsschlüssel und Passkeys
+
+Auf der Seite „Zweiter Faktor“ steht neben der Authenticator-App die Karte
+„Sicherheitsschlüssel und Passkeys“. Ein Schlüssel allein genügt als zweiter
+Faktor; die App brauchst du dafür nicht.
+
+1. Wähle „Hinzufügen“. Hast du noch keinen zweiten Faktor, zeigt Vereinshafen
+   zuerst die zehn Wiederherstellungscodes. Sichere sie, wie oben beschrieben.
+2. Gib dem Schlüssel einen Namen, an dem du ihn erkennst (höchstens 100
+   Zeichen, zum Beispiel „Handy“), und klicke auf „Schlüssel erstellen“.
+3. Dein Browser fragt nach dem Sicherheitsschlüssel oder dem Passkey. Folge
+   seinem Dialog. Danach steht der Schlüssel mit Name, Datum und letzter
+   Benutzung in der Liste.
+
+„Entfernen“ löscht einen Schlüssel nach Eingabe deines Passworts; er kann sich
+dann nicht mehr anmelden. Verlangt eine deiner Rollen einen zweiten Faktor,
+lässt sich der letzte Schlüssel nicht entfernen.
+
+Schlüssel gibt es nur, wenn Vereinshafen über HTTPS erreichbar ist; sonst steht
+auf der Karte ein Hinweis statt „Hinzufügen“. Dein Browser muss sie
+unterstützen: Chrome und Edge ab Version 129, Firefox ab 119, Safari ab 18.4.
+Auf iPhone und iPad gilt jeder Browser erst ab iOS 18.4, weil alle Safari
+nutzen. Ein Schlüssel gehört zur Adresse der Installation; ändert sich der
+Rechnername, melden die Schlüssel sich nicht mehr an und du brauchst einen
+Wiederherstellungscode.
 
 **Verlorenes Gerät.** Melde dich mit einem Wiederherstellungscode an und richte
 den zweiten Faktor mit einer neuen App wieder ein. Hast du auch die Codes

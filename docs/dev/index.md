@@ -508,6 +508,15 @@ sh e2e/run.sh                      # alle Tests
 sh e2e/run.sh --grep "OPS_01"      # Tests, deren Name passt
 ```
 
+Die Tests der Sicherheitsschlüssel (`IAM_22`, `IAM_23`) brauchen HTTPS. Das
+Skript setzt dafür einen Caddy mit einem Wegwerf-Zertifikat vor die
+Installation (`e2e/compose.https.yaml`, Adresse
+`https://sicher.vereinshafen.test:8443`) und einen virtuellen Authenticator im
+Browser. Für den Webspace-Lauf meldet `e2e/compose.https-hosting.yaml` dem
+Apache das Schema der Vorschaltung, sodass der Installer eine `https://`-Adresse
+schreibt. Gestartet werden sie wie die anderen:
+`sh e2e/run.sh --grep "IAM_22|IAM_23"`.
+
 Jeder Test hat höchstens 60 Sekunden; `UI_02` (Handybreite 360 px: keine
 Seite des Kerns und der Kernmodule läuft waagerecht über) hat 150 Sekunden,
 weil er auf den Hintergrundlauf wartet, der die Einladung verschickt.
