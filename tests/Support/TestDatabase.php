@@ -8,9 +8,11 @@ use Doctrine\DBAL\Exception\DatabaseObjectExistsException;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 
 /**
- * Which database a test run uses. The test environment appends "_test" and TEST_TOKEN to the name in DATABASE_URL
- * (config/packages/doctrine.yaml); here TEST_TOKEN gets a part for the git worktree the run is in and a part for
- * the process of a parallel run, so that neither two worktrees nor two processes share a database:
+ * Which database a test run uses. The bootstrap writes the full name, the one in DATABASE_URL plus "_test" and
+ * TEST_TOKEN, into DATABASE_URL of the environment, so the kernel and the processes a test starts (the take-over and
+ * module scripts, FrontDoor) read the same name without a rule of their own. TEST_TOKEN gets a part for the git
+ * worktree the run is in and a part for the process of a parallel run, so that neither two worktrees nor two
+ * processes share a database:
  * <name>_test (main checkout), <name>_test_wt_<worktree>, <name>_test_p<n>, <name>_test_wt_<worktree>_p<n>.
  */
 final class TestDatabase
@@ -32,6 +34,31 @@ final class TestDatabase
         if ($token !== '') {
             $_SERVER['TEST_TOKEN'] = $_ENV['TEST_TOKEN'] = $token;
             putenv('TEST_TOKEN=' . $token);
+        }
+    }
+
+    /**
+     * Writes the full name of the test database into DATABASE_URL of this process and the processes it starts.
+     * Call it once, after the .env files are read.
+     */
+    public static function useTestDatabase(): void
+    {
+        $url = $_SERVER['DATABASE_URL'] ?? null;
+        if (!is_string($url)) {
+            return;
+        }
+
+        $url = (string) preg_replace('~(://[^/]*/)([^?]*)~', '${1}${2}_test' . ($_SERVER['TEST_TOKEN'] ?? ''), $url, 1);
+        $_SERVER['DATABASE_URL'] = $_ENV['DATABASE_URL'] = $url;
+        putenv('DATABASE_URL=' . $url);
+
+        // A variable listed in SYMFONY_DOTENV_VARS counts as read from .env, and bootEnv of a child process would
+        // read it again. Without the entry the value stays a real environment variable.
+        $vars = $_SERVER['SYMFONY_DOTENV_VARS'] ?? null;
+        if (is_string($vars)) {
+            $vars = implode(',', array_diff(explode(',', $vars), ['DATABASE_URL']));
+            $_SERVER['SYMFONY_DOTENV_VARS'] = $_ENV['SYMFONY_DOTENV_VARS'] = $vars;
+            putenv('SYMFONY_DOTENV_VARS=' . $vars);
         }
     }
 

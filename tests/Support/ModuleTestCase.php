@@ -66,6 +66,9 @@ abstract class ModuleTestCase extends WebTestCase
                 if ($env !== null) {
                     $_ENV[$name] = $env;
                 }
+                if ($name === 'SYMFONY_DOTENV_VARS' && $server !== null) {
+                    putenv($name . '=' . $server);
+                }
             }
             self::$environment = [];
             if (self::$cacheDirs !== null) {
@@ -104,6 +107,7 @@ abstract class ModuleTestCase extends WebTestCase
         $_SERVER[$name] = $_ENV[$name] = $value;
         if ($dotenv !== null) {
             $_SERVER['SYMFONY_DOTENV_VARS'] = $_ENV['SYMFONY_DOTENV_VARS'] = implode(',', array_diff(explode(',', $dotenv), [$name]));
+            putenv('SYMFONY_DOTENV_VARS=' . $_SERVER['SYMFONY_DOTENV_VARS']);
         }
     }
 
