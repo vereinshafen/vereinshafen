@@ -26,6 +26,7 @@ use Vereinshafen\Core\Module\ModuleSet;
 use Vereinshafen\Core\Module\ModuleSourceInterface;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleStateFile;
+use Vereinshafen\Core\Validation\QuietValidatorTranslatorPass;
 
 class Kernel extends BaseKernel
 {
@@ -263,6 +264,7 @@ class Kernel extends BaseKernel
         $container->addCompilerPass(new ModuleRoutingPass($namespaces), PassConfig::TYPE_BEFORE_OPTIMIZATION, 10);
 
         $container->addCompilerPass(new DefaultMailTransportPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 10);
+        $container->addCompilerPass(new QuietValidatorTranslatorPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 10);
 
         $assets = [];
         $controllers = [];
