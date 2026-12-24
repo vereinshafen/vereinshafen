@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 Upgrade to wcc 0.46.1
+
+- Type: approval
+- Phase: upgrade
+- What: project files brought from wcc 0.46.0 to 0.46.1: the project CLAUDE.md takes the rules that a line shown to the user stands on its own and that no more than about seven decisions are asked at once
+- Why: the skills of the installed version search for these keys and rules
+- Cost of change: low
+
 ## 2026-12-24 Security is built in two phases; two rules of the build against injected code
 
 - Type: change
@@ -97,7 +105,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: Phase B3 removes `ExtensionPoints`, `EnvironmentCheck::variables()`, the parameters and hooks that exist only for tests, methods nothing calls and the developer files in image and archive. DOC-03 and MOD-07 are measured by what the core really collects from modules, taken from the running application: the tags by which it gathers their services, the delivering methods of the manifest, and what it reads or records per module (public pages, sources on other servers, style sheets, stored files by their owner). Form extensions, sending mail and background messages are calls or Symfony's own and stay in the handbook unmeasured; replacing the mail transport is documented and not part of MOD-07; account providers are no point for modules (see the entry on accounts). The example module lacks slots, a settings card, file storage, an import format and other servers, which its own project `module-example` adds in its phases 02 and 03.
+- What: Phase B3 removes `ExtensionPoints`, `EnvironmentCheck::variables()`, the parameters and hooks that exist only for tests, methods nothing calls and the developer files in image and archive. DOC-03 and MOD-07 are measured by what the core really collects from modules, taken from the running application: the tags by which it gathers their services, the delivering methods of the manifest, and what it reads or records per module (public pages, sources on other servers, style sheets, script controllers in `assets/controllers`, stored files by their owner). Form extensions, sending mail and background messages are calls or Symfony's own and stay in the handbook unmeasured; replacing the mail transport is documented and not part of MOD-07; account providers are no point for modules (see the entry on accounts). The example module lacks slots, a settings card, file storage, an import format and other servers, which its own project `module-example` adds in its phases 02 and 03.
 - Why: The user wants nothing in the product that only a test reads, and a list kept by hand had already missed the account providers.
 - Cost of change: medium
 - Replaces: 2026-12-24 MOD-07 stays: the example module is to use every extension point

@@ -1,6 +1,6 @@
 # Project rules (wcc)
 
-wcc version: 0.46.0
+wcc version: 0.46.1
 
 These rules come from the wcc plugin; `/wcc:project` brings them up to date
 when the plugin is newer.
@@ -28,6 +28,13 @@ when the plugin is newer.
   happens or what is chosen and what the user will notice. Explain a
   technical term the first time; use code names, file paths and commands
   only where the user acts on them.
+- A line stands on its own. A number or code from a report, a list or an
+  earlier message (`B7`, `H2`, `C10`) may follow as a handle for the
+  answer and never replaces saying what is meant; several things share a
+  line only when one sentence says what they have in common.
+- More than about seven decisions are not put in one message: what the
+  recommendation settles and nobody would decide otherwise is done and
+  reported in one line, and the rest is asked in groups by subject.
 - Choices only a developer would weigh (internal structure, interfaces
   between components, storage layout) are left out of the list and
   recorded where the list is recorded. They follow only when the user asks
