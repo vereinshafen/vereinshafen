@@ -110,6 +110,29 @@ second_factor:
     done: Die Authenticator-App ist eingerichtet.
     cancel: Abbrechen
     forced_intro: Für deine Rolle ist ein zweiter Faktor Pflicht. Richte ihn jetzt ein.
+    forced_key: Stattdessen Sicherheitsschlüssel einrichten
+    keys: Sicherheitsschlüssel und Passkeys
+    keys_none: Noch kein Sicherheitsschlüssel eingerichtet.
+    keys_https: Sicherheitsschlüssel und Passkeys gibt es nur, wenn Vereinshafen über HTTPS erreichbar ist.
+    key_add: Hinzufügen
+    key_name: Name
+    key_name_help: Ein Name, an dem du den Schlüssel erkennst, zum Beispiel „Schlüsselbund“ oder „Handy“.
+    key_added: Hinzugefügt am
+    key_last_used: Zuletzt benutzt
+    key_never: Noch nie
+    key_remove_title: Sicherheitsschlüssel entfernen
+    key_remove_text: 'Der Schlüssel „%name%“ kann sich danach nicht mehr anmelden. Gib dein Passwort ein, um das zu bestätigen.'
+    key_removed: Der Sicherheitsschlüssel ist entfernt.
+    key_remove_required: Eine deiner Rollen verlangt einen zweiten Faktor. Der letzte Sicherheitsschlüssel kann nicht entfernt werden.
+    key_setup_title: Sicherheitsschlüssel einrichten
+    key_intro: Gib dem Schlüssel einen Namen und klicke auf die Schaltfläche. Dein Browser fragt dann nach dem Schlüssel oder dem Passkey.
+    key_create: Schlüssel erstellen
+    key_cancelled: Der Browser hat keinen Schlüssel geliefert. Versuche es noch einmal.
+    key_unsupported: Dieser Browser kann keine Sicherheitsschlüssel einrichten.
+    key_name_invalid: Gib dem Schlüssel einen Namen mit höchstens 100 Zeichen.
+    key_missing: Der Browser hat keinen Schlüssel geliefert. Versuche es noch einmal.
+    key_refused: Der Schlüssel wurde nicht angenommen. Versuche es noch einmal.
+    key_done: Der Sicherheitsschlüssel ist eingerichtet.
 setup:
     title: Einrichtung
     heading: Willkommen bei Vereinshafen

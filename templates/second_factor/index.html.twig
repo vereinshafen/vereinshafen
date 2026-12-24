@@ -1,30 +1,63 @@
-{# The page "Zweiter Faktor": the authenticator app and the recovery codes left. #}
+{# The page "Zweiter Faktor": the authenticator app, the security keys and the recovery codes left. #}
 {% extends 'layout.html.twig' %}
 {% block title %}{{ 'second_factor.title'|trans({}, 'core') }}{% endblock %}
 {% block subtitle %}{{ 'second_factor.subtitle'|trans({}, 'core') }}{% endblock %}
 {% block content %}
-<twig:Core:Card title="{{ 'second_factor.totp'|trans({}, 'core') }}">
-    {% if has %}
+<twig:Core:Card title="{{ 'second_factor.totp'|trans({}, 'core') }}" class="mb-3">
+    {% if totp %}
         <p>{{ 'second_factor.totp_on'|trans({}, 'core') }}</p>
-        <p class="text-secondary"><span>{{ 'second_factor.codes_left'|trans({'%count%': left}, 'core') }}</span></p>
-        {% if newCodes %}
-        <div data-controller="codes-copy" class="mb-3">
-            <p class="text-secondary">{{ 'second_factor.codes_intro'|trans({}, 'core') }}</p>
-            <ul class="list-unstyled font-monospace" data-codes-copy-target="codes">
-                {% for code in newCodes %}
-                <li>{{ code }}</li>
-                {% endfor %}
-            </ul>
-            <button type="button" class="btn btn-secondary" data-action="codes-copy#copy" data-codes-copy-target="button" data-copied="{{ 'second_factor.copied'|trans({}, 'core') }}">{{ 'second_factor.copy'|trans({}, 'core') }}</button>
-        </div>
-        {% endif %}
-        <twig:Core:Button variant="secondary" data-bs-toggle="modal" data-bs-target="#second-factor-codes">{{ 'second_factor.new_codes'|trans({}, 'core') }}</twig:Core:Button>
         <twig:Core:Button variant="danger" data-bs-toggle="modal" data-bs-target="#second-factor-remove">{{ 'second_factor.remove'|trans({}, 'core') }}</twig:Core:Button>
-        <twig:Core:ConfirmDialog id="second-factor-codes" :title="'second_factor.new_codes'|trans({}, 'core')" :text="'second_factor.new_codes_text'|trans({}, 'core')" :confirm="'second_factor.new_codes'|trans({}, 'core')" :action="path('core_second_factor_codes')" :token="csrf_token('second_factor_manage')" :password="'second_factor.password'|trans({}, 'core')" />
         <twig:Core:ConfirmDialog id="second-factor-remove" :title="'second_factor.remove_title'|trans({}, 'core')" :text="'second_factor.remove_text'|trans({}, 'core')" :confirm="'second_factor.remove'|trans({}, 'core')" :action="path('core_second_factor_remove')" :token="csrf_token('second_factor_manage')" :password="'second_factor.password'|trans({}, 'core')" />
     {% else %}
         <p>{{ 'second_factor.totp_off'|trans({}, 'core') }}</p>
         <a href="{{ path('core_second_factor_setup') }}" class="btn btn-primary">{{ 'second_factor.setup'|trans({}, 'core') }}</a>
     {% endif %}
 </twig:Core:Card>
+<twig:Core:Card title="{{ 'second_factor.keys'|trans({}, 'core') }}" class="mb-3">
+    {% if keys %}
+        <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>{{ 'second_factor.key_name'|trans({}, 'core') }}</th><th>{{ 'second_factor.key_added'|trans({}, 'core') }}</th><th>{{ 'second_factor.key_last_used'|trans({}, 'core') }}</th><th></th></tr></thead>
+            <tbody>
+            {% for key in keys %}
+            <tr>
+                <td>{{ key.label }}</td>
+                <td><twig:Core:Date :value="key.createdAt" /></td>
+                <td>{% if key.lastUsedAt %}<twig:Core:Date :value="key.lastUsedAt" />{% else %}{{ 'second_factor.key_never'|trans({}, 'core') }}{% endif %}</td>
+                <td class="text-end"><twig:Core:Button variant="danger" data-bs-toggle="modal" data-bs-target="#second-factor-key-{{ key.id }}">{{ 'second_factor.remove'|trans({}, 'core') }}</twig:Core:Button></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% for key in keys %}
+        <twig:Core:ConfirmDialog id="second-factor-key-{{ key.id }}" :title="'second_factor.key_remove_title'|trans({}, 'core')" :text="'second_factor.key_remove_text'|trans({'%name%': key.label}, 'core')" :confirm="'second_factor.remove'|trans({}, 'core')" :action="path('core_second_factor_key_remove', {id: key.id})" :token="csrf_token('second_factor_manage')" :password="'second_factor.password'|trans({}, 'core')" />
+        {% endfor %}
+    {% else %}
+        <p>{{ 'second_factor.keys_none'|trans({}, 'core') }}</p>
+    {% endif %}
+    {% if keysAvailable %}
+        <a href="{{ path('core_second_factor_key_add') }}" class="btn btn-primary">{{ 'second_factor.key_add'|trans({}, 'core') }}</a>
+    {% else %}
+        <p class="text-secondary mb-0">{{ 'second_factor.keys_https'|trans({}, 'core') }}</p>
+    {% endif %}
+</twig:Core:Card>
+{% if has %}
+<twig:Core:Card title="{{ 'second_factor.codes_title'|trans({}, 'core') }}">
+    <p class="text-secondary"><span>{{ 'second_factor.codes_left'|trans({'%count%': left}, 'core') }}</span></p>
+    {% if newCodes %}
+    <div data-controller="codes-copy" class="mb-3">
+        <p class="text-secondary">{{ 'second_factor.codes_intro'|trans({}, 'core') }}</p>
+        <ul class="list-unstyled font-monospace" data-codes-copy-target="codes">
+            {% for code in newCodes %}
+            <li>{{ code }}</li>
+            {% endfor %}
+        </ul>
+        <button type="button" class="btn btn-secondary" data-action="codes-copy#copy" data-codes-copy-target="button" data-copied="{{ 'second_factor.copied'|trans({}, 'core') }}">{{ 'second_factor.copy'|trans({}, 'core') }}</button>
+    </div>
+    {% endif %}
+    <twig:Core:Button variant="secondary" data-bs-toggle="modal" data-bs-target="#second-factor-codes">{{ 'second_factor.new_codes'|trans({}, 'core') }}</twig:Core:Button>
+    <twig:Core:ConfirmDialog id="second-factor-codes" :title="'second_factor.new_codes'|trans({}, 'core')" :text="'second_factor.new_codes_text'|trans({}, 'core')" :confirm="'second_factor.new_codes'|trans({}, 'core')" :action="path('core_second_factor_codes')" :token="csrf_token('second_factor_manage')" :password="'second_factor.password'|trans({}, 'core')" />
+</twig:Core:Card>
+{% endif %}
 {% endblock %}
