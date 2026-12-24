@@ -348,6 +348,14 @@ statement.transfers_text: Weder Einnahme noch Ausgabe; sie stehen hier getrennt 
 statement.transfer: Umbuchung
 statement.transfers_sum: Summe Umbuchungen
 statement.no_transfers: In diesem Zeitraum gibt es keine Umbuchungen.
+statement.accounts: Konten
+statement.accounts_text: Die Zeilen können von den Summen der Kategorien abweichen, weil Umbuchungen zwischen Konten und Buchungen anderer Bereiche hier anders zählen.
+statement.account: Konto
+statement.opening: Anfangsbestand
+statement.account_income: Einnahmen
+statement.account_expenses: Ausgaben
+statement.account_transfers: Umbuchungen
+statement.closing: Endbestand
 statement.bookings_empty: Keine Buchungen.
 statement.party: Gegenpartei / Zweck
 statement.counted: Gezählter Betrag
