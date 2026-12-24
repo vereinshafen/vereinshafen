@@ -42,7 +42,11 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q27 (phase 38): Should the web installer store an https:// address when the host's HTTPS front only says so in a header?
+  - Context: On a web space whose HTTPS is handled by a front that only sends the header X-Forwarded-Proto, the browser installer writes an http:// address (APP_URL); security keys are then not offered there, and the address has to be corrected by hand in `.env.local.php` (found by the experiment E156 of phase 38).
+  - Options: 1. Keep the documented correction by file access 2. The installer trusts X-Forwarded-Proto: https at install time 3. The installer asks which address to store
+  - Recommendation: 3, because it needs no trust in an unchecked header and makes the address visible to the administrator; until decided, phase 38 documents option 1.
+  - Affects: OPS installer requirements, IAM-20, ARCHITECTURE.md "Install"
 
 ## If BLOCKED
 

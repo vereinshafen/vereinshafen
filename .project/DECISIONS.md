@@ -29,6 +29,78 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 Keys are refused when APP_URL is not HTTPS
+
+- Type: decision
+- Phase: phase 38
+- What: The server refuses every key ceremony unless APP_URL begins with https://, sets the allowed origin to scheme, host and port of APP_URL, uses the host as relying-party id and the account key ("admin", "member:<id>") as user id.
+- Why: webauthn-lib accepts a listed http:// origin and without an allowed origin ignores the port (E153).
+- Cost of change: medium
+
+## 2026-12-24 A key is stored as its serialized CredentialRecord
+
+- Type: decision
+- Phase: phase 38
+- What: The `data` column of a key holds webauthn-lib's serialized CredentialRecord, rewritten after every login with the same compare-and-swap as the app codes, with no counter check of our own.
+- Why: The library checks the counter and accepts 0 after 0 for synced passkeys (E154).
+- Cost of change: medium
+
+## 2026-12-24 Key names are required and need not be unique
+
+- Type: decision
+- Phase: phase 38
+- What: A key name is trimmed and must have 1 to 100 characters, the length of the existing column; two keys may share a name.
+- Why: The simplest rule that fits the label column and IAM-20.
+- Cost of change: low
+
+## 2026-12-24 Addresses of the security keys
+
+- Type: decision
+- Phase: phase 38
+- What: Keys use `/system/second-factor/keys/add`, POST `/system/second-factor/keys/{id}/remove`, `/login/setup/key` and POST `/login/key`; the update page takes a field `credential` at its own address.
+- Why: Follows the addresses of phase 37.
+- Cost of change: low
+
+## 2026-12-24 The forced set-up offers a key instead of the app
+
+- Type: decision
+- Phase: phase 38
+- What: Where keys are available the forced set-up offers "Stattdessen Sicherheitsschlüssel einrichten", shows the same recovery codes first and asks no password.
+- Why: A key alone is a second factor (IAM-18 with IAM-20).
+- Cost of change: low
+
+## 2026-12-24 Wrong key answers count towards the code lock
+
+- Type: decision
+- Phase: phase 38
+- What: A refused key answer counts towards the existing lock of the code step (five in 15 minutes), on the update page in the same failure file as wrong codes.
+- Why: One lock per login step is simpler and closes the same guessing path.
+- Cost of change: low
+
+## 2026-12-24 The update page carries the key options in a signed cookie and an inline script
+
+- Type: decision
+- Phase: phase 38
+- What: On the update page the request options travel in a signed five-minute cookie beside the step cookie, and a small inline script with the page's nonce does what the Stimulus controller does.
+- Why: The update page runs without the kernel and cannot load the controller; it gets a nonce for this (E156).
+- Cost of change: low
+
+## 2026-12-24 Recovery codes get a card of their own on the page "Zweiter Faktor"
+
+- Type: decision
+- Phase: phase 38
+- What: The recovery codes and "Neue Codes erzeugen" move into a card of their own, shown while any factor exists.
+- Why: The codes belong to the account, not to the app, once keys exist.
+- Cost of change: low
+
+## 2026-12-24 Key tests run in Chromium; counter 0 is proven by a unit test
+
+- Type: decision
+- Phase: phase 38
+- What: The end-to-end key tests run over a Caddy HTTPS service in Chromium with the CDP virtual authenticator, the IAM-23 key passes between runs as a saved credential in the git-ignored `e2e/.state/admin-key.json`, `run.sh` skips the HTTPS starts when `--grep` selects none of their tests, and the counter-0 passkey of IAM-22 is a unit row.
+- Why: The browser's authenticator cannot keep the counter at 0 and only Chromium runs native WebAuthn with the throwaway certificate (E155, E157).
+- Cost of change: low
+
 ## 2026-12-24 The settings of mass mails get a right of their own
 
 - Type: change
