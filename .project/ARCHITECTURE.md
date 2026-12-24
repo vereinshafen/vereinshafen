@@ -1438,7 +1438,8 @@ where no command line exists.
 ### Example module (`example`)
 
 - Purpose: proves and documents the module interface; it is to use
-  every extension point of `ExtensionPoints::all()` (MOD-07). Today it
+  every extension point the core really collects from modules, by the
+  measure of DOC-03 (MOD-07; no list is kept by hand). Today it
   uses 11 of the 16, among them a right, a menu entry, a page with a
   list, a mail template, a scheduled task and a form extension on the
   members module (active only when `members` is on, declared as

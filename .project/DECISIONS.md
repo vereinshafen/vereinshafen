@@ -7207,3 +7207,19 @@ in ARCHITECTURE.md or the plan.
 - What: project files brought from wcc 0.45.0 to 0.46.0: the project CLAUDE.md takes the rule that product code holds only what the product uses
 - Why: the skills of the installed version search for these keys and rules
 - Cost of change: low
+
+## 2026-12-24 Product code holds only what the product uses; the hand-kept list of extension points goes
+
+- Type: change
+- Phase: change
+- What: Phase B3 removes `ExtensionPoints`, `EnvironmentCheck::variables()`, the parameters and hooks that exist only for tests, methods nothing calls and the developer files in image and archive; DOC-03 and MOD-07 are measured by what the core really collects from modules (tags and delivering manifest methods), taken from the running application.
+- Why: The user wants nothing in the product that only a test reads, and a list kept by hand had already missed the account providers.
+- Cost of change: medium
+
+## 2026-12-24 Whom the security of the data is measured against
+
+- Type: decision
+- Phase: change
+- What: The data is to stay protected against strangers without a login and against logged-in members with few rights or rights in the wrong area, on three levels (core and core modules, the module interface against a well-meaning but careless module, external modules themselves, which cannot be checked); the administrator and installed modules count as trusted, and no scanner runs against a running installation.
+- Why: The user set this as the goal before the release; requirements follow once the checks are agreed.
+- Cost of change: medium

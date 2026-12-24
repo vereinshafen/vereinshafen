@@ -65,6 +65,7 @@
 - [x] 41 Balances per account on the statement, a right of its own for (EUR-09, MASS-10, IMP-14)
 
 - [x] 40 Messages of refused input as translation keys, the practice (MOD-30)
+- [ ] B3 Backlog: product code holds only what the product uses
 
 ## Later
 

@@ -96,7 +96,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - MOD-04 A module brings menu entries, pages, rights, mail templates, server commands, translations and its own data (goal 3) [none]
 - MOD-05 A module that fails the start check when switched on is shown as faulty and the rest keeps working; a module that crashes the application is switched off by a server command (goal 3) [unit]
 - MOD-06 An extension adds fields, actions or sections to the pages of a module (goal 3) [unit]
-- MOD-07 An example module in a repository of its own uses every extension point (goal 3) [none]
+- MOD-07 An example module in a repository of its own uses every extension point the core really collects from modules, by the measure of DOC-03; a test in its repository fails for one it does not use (goal 3) [none]
 - MOD-08 A module creates and changes only its own tables; a change to tables of the core or of another module is refused (goal 3) [unit]
 - MOD-09 Installing or updating a module runs its pending migrations; each checks what already exists, so an interrupted run can be repeated (goal 3) [unit]
 - MOD-10 In Docker a module copied into the modules directory is there again, switched on as before, when a fresh container of the unchanged image starts, without any installation step (goal 4) [e2e]
@@ -276,7 +276,7 @@ far, and belong to no single phase.
 
 - DOC-01 Every server command is described in the operation guide (goal 4) [unit]
 - DOC-02 Every setting is described in the operation guide (goal 4) [unit]
-- DOC-03 Every extension point of the module interface is described in the developer handbook (goal 3) [unit]
+- DOC-03 Every extension point the core and the core modules really collect from modules (every tag by which they gather services of modules, and every method of the module manifest that delivers something) is named in the developer handbook; the test takes them from the running application, not from a list kept by hand (goal 3) [unit]
 - DOC-04 The documentation builds without warnings and every link in it resolves (goal 3) [unit]
 - DOC-05 The guides can be followed without asking: installation, backup and restore, and the way from the exports to the statement (goal 1) [manual]
 - DOC-06 The developer handbook describes how a module in a repository of its own is tested, released and installed and how it states the versions it fits, from phase 24 on how a replaced module is taken over, and from phase 25 on how a module is uploaded and uninstalled (goal 3) [unit]
