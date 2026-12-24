@@ -4,7 +4,6 @@ namespace Vereinshafen\Core\Access;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
-use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Role\RoleGrant;
 use Vereinshafen\Core\Security\PrincipalInterface;
 

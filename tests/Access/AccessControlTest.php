@@ -7,7 +7,6 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Vereinshafen\Core\Access\AccessControl;
 use Vereinshafen\Core\Area\Area;
-use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Role\RoleService;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
