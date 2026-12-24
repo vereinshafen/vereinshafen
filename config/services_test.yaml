@@ -3,7 +3,8 @@ services:
         autowire: true
         autoconfigure: true
 
-    Vereinshafen\Core\Tests\Support\TestRightProvider: ~
+    Vereinshafen\Core\Tests\Support\TestRightProvider:
+        tags: ['vereinshafen.right_provider']
 
     Vereinshafen\Core\Tests\Support\BulkTestList:
         public: true
