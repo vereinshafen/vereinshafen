@@ -75,7 +75,11 @@
       members), the module interface (a page without a right is refused,
       `FileDownload` takes the owner), docs/dev/modules.md (what the core
       secures and what stays with the author, per extension point, DOC-09;
+      a settings card returns its fields without a form of its own;
       how a module runs the walk over its own pages),
+      docs/operation/safe-operation.md (the cookie over HTTPS behind a
+      front), docs/user/index.md (who may send an invitation and sees "Offene
+      Einladungen"),
       docs/dev/security-review.md (accepted risk: a stranger can advance
       a restore that is running, as the open setup can be taken by
       whoever comes first; the places the measurement of 2026-12-24 did
@@ -86,9 +90,9 @@
          a right, a Live Component without a right, a settings card that
          checks no token, a download that passes on a number from the
          request) is refused by the core at each of these places.
-      2. A test that goes over every page of the router fails when a
-         page is added without a right or declared public without being
-         named, in the core, a core module or a module.
+      2. A page added without a right, or made public without being
+         named, in the core, a core module or a module, turns the test
+         run red and is named there.
       3. An account with the finance right for one area is refused every
          booking, receipt and import of another area.
       4. A session ends after two idle hours, an old invitation or reset

@@ -91,16 +91,28 @@ where no command line exists.
   controllers and Live Components only read input, call a service and
   render. Parsers are functions from file content to value objects.
 
-- Closed by default (SEC-05, SEC-06; built in phase 42): a route that is
-  not `public` must name a right with `#[IsGranted]` on its controller
-  class or method, or carry the route option `login_only: true` (the
-  page shows only the account's own data, or checks the right of what it
-  shows itself, as the settings page and the list export do). A route
-  with neither is answered with 403 for every account, also the
-  administrator, so the mistake shows at once. A Live Component needs
-  `#[IsGranted]` on its class. The test of SEC-07 goes over the router
-  of the test kernel with all fixture modules and is offered in
-  `tests/Support/` to modules in repositories of their own.
+- Closed by default (SEC-05, SEC-06; built in phase 42, tried in E163):
+  a route that is not `public` must name a right with `#[IsGranted]`
+  on its controller class or method, covering the method of the
+  request (`ROLE_ADMIN` counts as a right; `IS_AUTHENTICATED_FULLY`, the
+  other `IS_*` values, `ROLE_USER` and `PUBLIC_ACCESS` do not; an
+  attribute on a parent class does not count, as Symfony ignores it
+  too), or carry the route option `login_only: true` (the page shows
+  only the account's own data, or checks the right of what it shows
+  itself, as the settings page and the list export do). A route with
+  neither is answered with 403 for every account, also the
+  administrator, so the mistake shows at once; a listener on
+  `kernel.controller` (priority 20, main requests) decides it from a
+  cache file of the `login_only` route names, built like the one of the
+  public routes. A Live Component needs `#[IsGranted]` on its class, or
+  the class attribute `Vereinshafen\Core\Access\LoginOnly` where it
+  checks the right of what it shows itself (`Core:DataList`); the core
+  checks this, and the right of the attribute, for requests to
+  `/_components/...` and when the component is first rendered inside a
+  page, where the library does not evaluate `#[IsGranted]`. The test of
+  SEC-07 goes over the router of the test kernel with every fixture
+  module that can run, and over the registered Live Components, and is
+  offered in `tests/Support/` to modules in repositories of their own.
 - `FileDownload::response(int $id, string $owner)` (SEC-10): `$owner` is
   the module id the file was stored with; a file of another owner is
   answered like a missing one.
@@ -521,7 +533,9 @@ where no command line exists.
   - `AccessControl`: `allows(PrincipalInterface, string $right, ?int $areaId): bool`
     (with `null`: the right is held in at least one area or everywhere),
     `areasFor(PrincipalInterface, string $right): AreaSelection` (`all` or a list
-    of ids), `rolesOf(PrincipalInterface): list<Role>`. In controllers and
+    of ids). (The roles of an account, `rolesOf`, are not offered: no
+    part of the product uses them; they are built again with the first
+    login module that passes roles on as groups.) In controllers and
     templates the same check is `is_granted('<right>', $areaOrNull)`
     through one voter. A right of a module that is switched off does not
     exist.
@@ -987,7 +1001,6 @@ where no command line exists.
     above the title, UI-10), `stylesheets`, `actions`, `content`; modules extend it and use the building blocks of
     UI-SPEC.md as Twig components: `Core:Button` (variant, icon, loading,
     disabled, type, href), `Core:Card` (title, block footer),
-    `Core:PageHeader` (title, subtitle, back, backLabel, block actions),
     `Core:BackLink` (href, label: arrow and page name as `page-pretitle`),
     `Core:FormRow`
     (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
@@ -1022,8 +1035,13 @@ where no command line exists.
     place for the switches of modules. A tagged service implementing
     `SettingsContributorInterface` (`key(): string`, `right(): string`,
     `render(): string`, `handle(Request): bool`, tag `vereinshafen.settings`)
-    adds a card with its own form; a POST is offered to each granted card
-    until one returns true; a card shows and saves only for a principal that holds its
+    adds a card. From phase 42 on the core renders the `<form>` of each
+    card (multipart) with the hidden fields `_card` (the `key()`) and
+    `_token` (token id `settings-<key>`), `render()` returns the fields
+    without a form element, and the core checks the token and calls
+    `handle()` of that card only (SEC-09); until then a card brings its
+    own form and a POST is offered to each granted card until one
+    returns true. A card shows and saves only for a principal that holds its
     right, and the menu entry shows when at least one card does. The
     switch `members.self_service` is such a card with the right
     `core.modules.manage`; there is no switch for the login of members
@@ -1230,7 +1248,8 @@ where no command line exists.
     `members.member.actions`) the roles of the member with granting and
     revoking through `RoleGranting`, and "send invitation", offered when
     the member may log in and has an e-mail address, to whoever may
-    grant at least one role (IAM-04, ROLE-06). Public routes
+    grant at least one role and holds `members.read`; the route checks
+    both (IAM-04, ROLE-06). Public routes
     `/login/invitation/{token}` (7 days), `/login/forgotten` (answers
     the same whether the address exists) and `/login/reset/{token}`
     (1 hour) (IAM-05); reset mails are limited per account
@@ -1374,8 +1393,7 @@ where no command line exists.
     when the account already has its `externalId` or the same upload
     names it earlier (IMP-03).
   - `BalanceService::balance(int $accountId, DateTimeImmutable $on): int`
-    (opening balance plus all bookings of the account up to that day) and
-    `compare(int $intakeId): BalanceCheck` (FIN-11); for lists
+    (opening balance plus all bookings of the account up to that day); for lists
     `balances(list<int>, $on)` and `latestChecks(list<int>)`; `today()` is
     the calendar day in Germany.
   - `StatementCalculator::compute(StatementQuery(from, to, AreaSelection)):
@@ -1454,7 +1472,7 @@ where no command line exists.
 - Purpose: proves and documents the module interface; it is to use
   every extension point the core really collects from modules, by the
   measure of DOC-03 (MOD-07; no list is kept by hand). Today it
-  uses 11 of the 16, among them a right, a menu entry, a page with a
+  uses, among others, a right, a menu entry, a page with a
   list, a mail template, a scheduled task and a form extension on the
   members module (active only when `members` is on, declared as
   optional); slots, a settings card, file storage, an import format and
@@ -1573,7 +1591,8 @@ where no command line exists.
   share; each provider is a module of its own repository that requires
   it. OIDC: endpoints under its own
   routes on league/oauth2-server, reading principals through the account
-  providers and groups through `AccessControl::rolesOf`. LDAP is served
+  providers and groups through the roles of an account, a function of
+  `AccessControl` that is built with the first of these modules. LDAP is served
   by GLAuth (a ready-made server, run as one more container or service)
   reading database views the module creates in its own prefix; that
   needs bcrypt hashes, which the configurable hasher of the login core

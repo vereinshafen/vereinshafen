@@ -33,9 +33,17 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: Phase 42 makes every page and Live Component closed by default (a right by `#[IsGranted]`, or the route option `login_only: true`), proves it by a walk over all pages with a careless fixture module, an area walk for finance, a token check of the core for settings cards, an owner for `FileDownload`, and tests for idle sessions, link expiry and the session cookie; the firewall exception for developer tools holds only in the development environment, and sending an invitation also needs the right to see members.
+- What: Phase 42 makes every page and Live Component closed by default (a right by `#[IsGranted]`, or the route option `login_only: true`), proves it by a walk over all pages with a careless fixture module, an area walk for finance, a token check of the core for settings cards, an owner for `FileDownload`, and tests for idle sessions, link expiry and the session cookie; the firewall exception for developer tools holds only in the development environment, and sending an invitation also needs the right to see members. Tried in E163: the core renders the form of a settings card and checks its token, so `render()` returns fields without a form; a Live Component that checks the right of what it shows carries `#[LoginOnly]`.
 - Why: The user wants the protection to last when a page is added, also by a careless module, and chose the central rule over a test with a list of exceptions while no external module exists yet.
 - Cost of change: medium
+
+## 2026-12-24 The session cookie follows the address of the installation
+
+- Type: decision
+- Phase: change
+- What: The session cookie is marked for HTTPS only whenever `APP_URL` is an HTTPS address, as the update page already does, not only when the request is recognised as HTTPS (SEC-14); the operation guide is corrected.
+- Why: E163 showed that behind an HTTPS front without `TRUSTED_PROXIES` the cookie lacks the mark although the guide says `APP_URL` is enough; the stricter way matches the guide and needs nothing from the operator.
+- Cost of change: low
 
 ## 2026-12-24 A stranger can advance a running restore: accepted
 
@@ -73,9 +81,13 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: Phase B3 removes `ExtensionPoints`, `EnvironmentCheck::variables()`, the parameters and hooks that exist only for tests, methods nothing calls and the developer files in image and archive; DOC-03 and MOD-07 are measured by what the core really collects from modules (tags and delivering manifest methods), taken from the running application.
+- What: Phase B3 removes `ExtensionPoints`, `EnvironmentCheck::variables()`, the parameters and hooks that exist only for tests, methods nothing calls and the developer files in image and archive; DOC-03 and MOD-07 are measured by what the core really collects from modules (tags and delivering manifest methods), taken from the running application; the example module lacks slots, a settings card, file storage, an import format and other servers, which its own project `module-example` adds in its phases 02 and 03; replacing the mail transport is documented for modules and not part of MOD-07; whether account providers stay a point for modules is open with the user.
 - Why: The user wants nothing in the product that only a test reads, and a list kept by hand had already missed the account providers.
 - Cost of change: medium
+- Replaces: 2026-12-24 MOD-07 stays: the example module is to use every extension point
+- Replaces: 2026-12-22 Dashboard widgets are a listed extension point
+- Replaces: 2026-12-19 Extension point headings are German
+- Replaces: 2026-12-19 Extension points are listed in one registry
 
 ## 2026-12-24 Upgrade to wcc 0.46.0
 
@@ -307,14 +319,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: change
 - What: Phase 38 gets success criteria for IAM-12, IAM-17 and IAM-18 with keys; the key on the update page is a requirement of its own with a browser test (IAM-23, taken out of IAM-20); the end-to-end tests of the keys reach the installation over HTTPS through a service with a throwaway certificate in the end-to-end Compose project, every other test keeps its address.
 - Why: The criteria checked none of these rules, and the address of the tests (`http://vereinshafen.test:8080`) is not secure for any browser. The user chose real HTTPS in the test environment over a browser switch that treats the address as secure, which would soften "only over HTTPS".
-- Cost of change: low
-
-## 2026-12-24 MOD-07 stays: the example module is to use every extension point
-
-- Type: change
-- Phase: change
-- What: MOD-07 is not reworded and is measured by the application's own list of 16 extension points (`ExtensionPoints::all()`); the example module uses 11 of them today and lacks slots, a settings card, file storage, an import format and other servers, which its own project `module-example` adds in its phases 02 and 03. Account providers and replacing the mail transport are documented for modules but are not on that list and not part of MOD-07. Nothing changes in this repository.
-- Why: The user chose extending the example module over rewording the requirement.
 - Cost of change: low
 
 ## 2026-12-24 BookingSaved and the finance slots are planned, not built
@@ -1612,7 +1616,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: assumption
 - Phase: phase 30
-- What: "Offene Einladungen" is a lower-row box listing members with an unused, unexpired invitation and no password set since, with name (linking to the member) and expiry day, soonest first, offered to every account that may grant a role.
+- What: "Offene Einladungen" is a lower-row box listing members with an unused, unexpired invitation and no password set since, with name (linking to the member) and expiry day, soonest first, offered to every account that may send invitations (may grant a role and see members, IAM-04).
 - Why: Planner's assumption for phase 30, not confirmed by the user.
 - Cost of change: low
 
@@ -1686,14 +1690,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 29
 - What: The bookings list shows the last import with its "Importieren" link as a line at the top of the page body, above the list.
 - Why: UI-07 allows only actions in the page header, and the link leads to another page of the module.
-- Cost of change: low
-
-## 2026-12-22 Dashboard widgets are a listed extension point
-
-- Type: decision
-- Phase: phase 29
-- What: ExtensionPoints lists 'dashboard-widgets' => 'Widgets der Übersicht' and keeps 'slots'.
-- Why: DOC_03 then checks the new section of the developer guide; other slots remain.
 - Cost of change: low
 
 ## 2026-12-22 Dashboard arranged in an editing view
@@ -6596,14 +6592,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Existing links keep working, and the interface and the user guide already use "du".
 - Cost of change: low
 
-## 2026-12-19 Extension point headings are German
-
-- Type: decision
-- Phase: phase F1
-- What: The headings in `ExtensionPoints` become "Öffentliche Routen", "Rechte und Zugriffsprüfungen" and "Listen".
-- Why: A test compares them with the headings of the developer handbook, which is German now.
-- Cost of change: low
-
 ## 2026-12-19 Lists sort and page with buttons inside the component
 
 - Type: decision
@@ -6898,14 +6886,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 01
 - What: Core migrations live in migrations/ (namespace Vereinshafen\Core\Migrations, table core__migration_versions), the table-prefix guard (`OwnerGuard`, from experiment E3) is in place while its MOD-08 tests follow in phase 03, and core__setting has its `secret` column now while encryption follows in phase 04.
 - Why: Phase 01 needs only the core tables.
-- Cost of change: low
-
-## 2026-12-19 Extension points are listed in one registry
-
-- Type: decision
-- Phase: phase 01
-- What: DOC-03 is checked against `Vereinshafen\Core\Module\ExtensionPoints::all()`, where phase 01 registers the route option `public`.
-- Why: A test can compare the documentation with one list.
 - Cost of change: low
 
 ## 2026-12-19 Fast tests use a PostgreSQL service in compose.tools.yaml
