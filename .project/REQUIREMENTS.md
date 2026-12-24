@@ -516,16 +516,16 @@ until a milestone takes it in.
 | IAM-17 | 37 | x |
 | IAM-18 | 37 | x |
 | IAM-19 | 37 | x |
-| IAM-20 | 38 |  |
+| IAM-20 | 38 | x |
 | IAM-21 | 37 | x |
-| IAM-22 | 38 |  |
+| IAM-22 | 38 | x |
 | UI-06 | 22 | x |
 | UI-02 | 11 | x |
 | UI-04 | 11 | x |
 | HOST-11 | 11 | x |
 | UI-05 | 15 | x |
 | MOD-30 | 40 |  |
-| IAM-23 | 38 |  |
+| IAM-23 | 38 | x |
 | EUR-09 | 41 |  |
 | MASS-10 | 41 |  |
 | IMP-14 | 41 |  |

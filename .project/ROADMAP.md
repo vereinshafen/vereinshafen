@@ -60,41 +60,7 @@
 
 - [x] 37 A second factor at login (IAM-12, IAM-16, IAM-17, IAM-18, IAM-19, IAM-21)
 
-- [ ] 38 Security keys and passkeys as a second factor. Requirements:
-      IAM-20, IAM-22, IAM-23.
-      Depends on: 37.
-      Success criteria:
-      1. Over HTTPS an account registers two keys with names, logs in
-         with either and removes one; over plain HTTP the keys are not
-         offered and the authenticator app still works.
-      2. A passkey synced between devices (signature counter 0) logs
-         in.
-      3. An account with a key and no authenticator app logs in, and
-         the update page in the browser accepts the administrator's key.
-      4. The rules of the authenticator app hold for keys: adding and
-         removing a key asks for the password again and sends the mail
-         (IAM-12); an account whose first factor is a key sees its ten
-         recovery codes before the key is registered, and one of them
-         logs it in (IAM-17); the last factor, a key, cannot be removed
-         while a role requires one (IAM-18).
-      Research first: the end-to-end tests reach the installation as
-      `http://vereinshafen.test:8080`, which no browser treats as
-      secure. The tests of the keys reach it over HTTPS, through a
-      service with a throwaway certificate in the Compose projects of
-      the key tests, the web space of the update page included, against
-      an installation whose `APP_URL` is the HTTPS address; every other
-      test stays on the address it has. The researcher names that
-      service, and an experiment shows that the browser of the tests
-      accepts its certificate. Then: an experiment shows that the Playwright version
-      in use offers a virtual authenticator whose keys work with the
-      browser's own WebAuthn functions; if not in every browser, the
-      test runs in Chromium only. The same experiment shows in which
-      browsers the key dialog may open without a click for an account
-      with keys only; where it may not, the button is the way.
-      Documentation that changes: the user guide (security keys and
-      passkeys, which browsers and devices), the operation guide (HTTPS
-      and the address of the installation: a changed host name ends
-      registered keys).
+- [x] 38 Security keys and passkeys as a second factor (IAM-20, IAM-22, IAM-23)
 
 - [ ] 41 Balances per account on the statement, a right of its own for
       the mass mail settings, no import into a cash box. Requirements:
