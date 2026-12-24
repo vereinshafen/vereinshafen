@@ -59,12 +59,12 @@ final class SecurityHeaders
     }
 
     /**
-     * Headers of the pages answered before the kernel (no scripts).
+     * Headers of the pages answered before the kernel (no scripts, but the one the nonce names).
      *
      * @return array<string, string>
      */
-    public static function forPlainPage(bool $secure): array
+    public static function forPlainPage(bool $secure, ?string $nonce = null): array
     {
-        return self::headers($secure, "frame-ancestors 'self'; script-src 'none'");
+        return self::headers($secure, "frame-ancestors 'self'; script-src " . ($nonce === null ? "'none'" : "'nonce-" . $nonce . "'"));
     }
 }

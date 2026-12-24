@@ -542,6 +542,9 @@ install:
     update_recovery_label: Wiederherstellungscode
     update_use_recovery: Wiederherstellungscode verwenden
     update_code_refused: Der Code stimmt nicht.
+    update_key_use: Sicherheitsschlüssel verwenden
+    update_key_refused: Der Sicherheitsschlüssel wurde nicht akzeptiert.
+    update_key_cancelled: Der Sicherheitsschlüssel konnte nicht verwendet werden. Versuche es noch einmal.
     update_login_refused: Die Anmeldung ist fehlgeschlagen oder im Moment nicht möglich. Versuche es später noch einmal.
     update_refused_title: Die Dateien sind älter als die Installation
     update_refused_text: 'Die Installation hat die Version %installed%, die hochgeladenen Dateien sind die Version %files%. Ein Zurückgehen auf eine ältere Version wird nicht unterstützt. Spiele die Dateien der neueren Version wieder ein.'

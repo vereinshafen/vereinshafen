@@ -409,8 +409,10 @@ final class UpdatePageTest extends LoginTestCase
         $cookies = [];
         [, $keyPage] = $this->keyPage($later, $this->logInOn($later, AdminFixture::EMAIL, AdminFixture::PASSWORD, self::https()), $cookies);
         self::assertNotNull($keyPage, 'After the interval the update page asks for no key.');
+        $again = $cookies;
         $cookie = self::cookie($this->submitKey($later, $keyPage, $securityKey, true, $cookies));
         self::assertNotNull($cookie, 'The right key sets no cookie of the update.');
+        self::assertNull(self::cookie($this->submitKey($later, $keyPage, $securityKey, true, $again)), 'The same options served twice.');
         $started = $this->runState();
         $this->get($later, $cookie);
         self::assertNotSame($started, $this->runState(), 'The request with the cookie ran no step.');

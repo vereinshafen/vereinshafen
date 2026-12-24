@@ -7,9 +7,16 @@ use Vereinshafen\Core\Security\SecurityHeaders;
 /** An answer written without Symfony: status, headers, HTML. */
 final readonly class PlainResponse
 {
-    /** @param array<string, string> $headers */
-    public function __construct(public int $status, public array $headers, public string $body)
+    /** @var array<string, string> */
+    public array $headers;
+
+    /**
+     * @param array<string, string> $headers
+     * @param string|null           $nonce   the script the page may run; without it no script runs
+     */
+    public function __construct(public int $status, array $headers, public string $body, ?string $nonce = null)
     {
+        $this->headers = $nonce === null ? $headers : $headers + SecurityHeaders::forPlainPage(self::isSecure(), $nonce);
     }
 
     public function send(): void
