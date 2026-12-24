@@ -8,6 +8,9 @@
  * @var string|null                              $error
  * @var bool                                     $codeStep
  * @var bool                                     $recovery
+ * @var string|null                              $keyOptions the request options of the administrator's key, null without a key
+ * @var string|null                              $nonce
+ * @var bool                                     $showCode
  * @var Vereinshafen\Core\Step\StepProgress|null $progress
  * @var string                                   $position
  * @var bool                                     $failed
@@ -38,6 +41,36 @@ $e = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES);
                 <div class="alert alert-danger" role="alert"><?php echo $e($texts[$error]); ?></div>
 <?php } ?>
 <?php if ($codeStep) { ?>
+<?php if ($keyOptions !== null) { ?>
+                <form method="post" class="mb-3">
+                    <input type="hidden" name="credential" value="">
+                    <div id="update-key-error" class="alert alert-danger d-none" role="alert"><?php echo $e($texts['update_key_cancelled']); ?></div>
+                    <button type="button" id="update-key" class="btn btn-primary w-100 d-none" data-options="<?php echo $e($keyOptions); ?>"><?php echo $e($texts['update_key_use']); ?></button>
+                </form>
+                <script nonce="<?php echo $e((string) $nonce); ?>">
+                    (function () {
+                        var button = document.getElementById('update-key');
+                        var credential = window.PublicKeyCredential;
+                        if (!window.isSecureContext || !credential || !credential.prototype || typeof credential.prototype.toJSON !== 'function' || typeof credential.parseRequestOptionsFromJSON !== 'function' || !navigator.credentials) {
+                            return;
+                        }
+                        button.classList.remove('d-none');
+                        button.addEventListener('click', function () {
+                            document.getElementById('update-key-error').classList.add('d-none');
+                            navigator.credentials.get({ publicKey: credential.parseRequestOptionsFromJSON(JSON.parse(button.dataset.options)) }).then(function (answer) {
+                                if (!answer) {
+                                    throw new Error('empty');
+                                }
+                                button.form.elements.credential.value = JSON.stringify(answer.toJSON());
+                                button.form.submit();
+                            }).catch(function () {
+                                document.getElementById('update-key-error').classList.remove('d-none');
+                            });
+                        });
+                    }());
+                </script>
+<?php } ?>
+<?php if ($showCode) { ?>
                 <form method="post">
                     <div class="mb-3">
                         <label class="form-label" for="update-code"><?php echo $e($recovery ? $texts['update_recovery_label'] : $texts['update_code']); ?></label>
@@ -45,6 +78,7 @@ $e = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES);
                     </div>
                     <button type="submit" class="btn btn-primary w-100"><?php echo $e($texts['update_submit']); ?></button>
                 </form>
+<?php } ?>
 <?php if (!$recovery) { ?>
                 <p class="mt-3 mb-0"><a href="?recovery=1"><?php echo $e($texts['update_use_recovery']); ?></a></p>
 <?php } ?>
