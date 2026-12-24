@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 The refused-input form extension gets the translator explicitly
+
+- Type: decision
+- Phase: phase 40
+- What: `RefusedInputTranslationExtension` gets `arguments: ['@translator']` in `config/services.yaml`.
+- Why: Symfony cannot autowire the intersection type the extension needs.
+- Cost of change: low
+
 ## 2026-12-24 Refused-input keys are translated by a quiet validator translator and a form type extension
 
 - Type: decision
