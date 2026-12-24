@@ -28,7 +28,7 @@ ENV COMPOSER_ALLOW_SUPERUSER=1
 FROM base AS build
 
 ARG VERSION=""
-COPY . /app
+COPY --exclude=docker . /app
 # Symfony needs a .env file to exist; the settings come from the environment.
 RUN touch /app/.env && composer install --no-dev --no-interaction --no-progress --optimize-autoloader --no-scripts
 # Writes the release version into src/Version.php; without VERSION the file stays as it is.
