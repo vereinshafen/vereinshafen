@@ -13,7 +13,7 @@ STATUS: MANUAL_CHECK
 - Phase: -
 - Base branch: wcc/milestone-1
 - Last done: 40 A module can pass the messages of refused input as keys of its own translation domain and the form shows the German text of its file; the developer handbook describes this practice with an example, and the statement page no longer scrolls sideways on phones.
-- Next: all phases of milestone 1 are built
+- Next: phase B3 (cleanup of unused product code) is planned and starts only when the user says so; a security phase is being agreed with the user (which checks, the suspected places H1 to H5) and has no requirements yet
 - Fast tests: 16:07 (unit suite, phase 40)
 - Before the release, in this order (DECISIONS.md, 2026-12-22): with the user the move into the local folder `vereinshafen-dev` and the example module's planning documents; the demo module `vereinshafen/module-demo`; the manual checks; the full end-to-end run; the release.
 - Waiting for the release: the homepage commit in `../vereinshafen.github.io` is pushed only after `gh release view v0.1.0` lists the archive; an organisation owner may have to set the container package `vereinshafen` to public once; the profile picture and link preview (`.github/branding/`) are uploaded by hand in GitHub's settings, and the rest of REL-08 can only be checked then.

@@ -6,6 +6,30 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-24 Whom the security of the data is measured against
+
+- Type: decision
+- Phase: change
+- What: The data is to stay protected against strangers without a login and against logged-in members with few rights or rights in the wrong area, on three levels (core and core modules, the module interface against a well-meaning but careless module, external modules themselves, which cannot be checked); the administrator and installed modules count as trusted, and no scanner runs against a running installation.
+- Why: The user set this as the goal before the release; requirements follow once the checks are agreed.
+- Cost of change: medium
+
+## 2026-12-24 Product code holds only what the product uses; the hand-kept list of extension points goes
+
+- Type: change
+- Phase: change
+- What: Phase B3 removes `ExtensionPoints`, `EnvironmentCheck::variables()`, the parameters and hooks that exist only for tests, methods nothing calls and the developer files in image and archive; DOC-03 and MOD-07 are measured by what the core really collects from modules (tags and delivering manifest methods), taken from the running application.
+- Why: The user wants nothing in the product that only a test reads, and a list kept by hand had already missed the account providers.
+- Cost of change: medium
+
+## 2026-12-24 Upgrade to wcc 0.46.0
+
+- Type: approval
+- Phase: upgrade
+- What: project files brought from wcc 0.45.0 to 0.46.0: the project CLAUDE.md takes the rule that product code holds only what the product uses
+- Why: the skills of the installed version search for these keys and rules
+- Cost of change: low
+
 ## <date> <short title>
 
 - Type: decision | assumption | change | approval
@@ -7199,27 +7223,3 @@ in ARCHITECTURE.md or the plan.
 - What: IMP-01 reads the bank's XML export as a statement (camt.053) or as an account report (camt.052); the balance is compared only when the file states a closing balance (answer to Q6, user: "both formats").
 - Why: The exports the user's bank delivers as "CAMT V8" are camt.052, so the club's own bank would not have worked with camt.053 alone. Rejected: camt.052 only (other banks deliver statements), camt.053 only (the user would need banking software to get such a file). That genkgo/camt reads camt.052.001.08 is an assumption phase 09 tries first.
 - Cost of change: low
-
-## 2026-12-24 Upgrade to wcc 0.46.0
-
-- Type: approval
-- Phase: upgrade
-- What: project files brought from wcc 0.45.0 to 0.46.0: the project CLAUDE.md takes the rule that product code holds only what the product uses
-- Why: the skills of the installed version search for these keys and rules
-- Cost of change: low
-
-## 2026-12-24 Product code holds only what the product uses; the hand-kept list of extension points goes
-
-- Type: change
-- Phase: change
-- What: Phase B3 removes `ExtensionPoints`, `EnvironmentCheck::variables()`, the parameters and hooks that exist only for tests, methods nothing calls and the developer files in image and archive; DOC-03 and MOD-07 are measured by what the core really collects from modules (tags and delivering manifest methods), taken from the running application.
-- Why: The user wants nothing in the product that only a test reads, and a list kept by hand had already missed the account providers.
-- Cost of change: medium
-
-## 2026-12-24 Whom the security of the data is measured against
-
-- Type: decision
-- Phase: change
-- What: The data is to stay protected against strangers without a login and against logged-in members with few rights or rights in the wrong area, on three levels (core and core modules, the module interface against a well-meaning but careless module, external modules themselves, which cannot be checked); the administrator and installed modules count as trusted, and no scanner runs against a running installation.
-- Why: The user set this as the goal before the release; requirements follow once the checks are agreed.
-- Cost of change: medium
