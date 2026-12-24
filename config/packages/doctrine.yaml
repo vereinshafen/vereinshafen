@@ -24,13 +24,6 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src'
                 prefix: 'Vereinshafen\Core'
-
-when@test:
-    doctrine:
-        dbal:
-            # "TEST_TOKEN" is typically set by ParaTest
-            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
-
 when@prod:
     doctrine:
         orm:
