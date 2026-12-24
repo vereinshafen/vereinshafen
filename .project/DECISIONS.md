@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 The HTTPS test installations trust the proxy on app only
+
+- Type: decision
+- Phase: phase 38
+- What: `e2e/compose.https.yaml` sets `TRUSTED_PROXIES: PRIVATE_SUBNETS` on `app` only, and `run.sh` starts the project `keys` only when the selection holds IAM_22 and the two hosting key projects only when it holds IAM_23, with the HTTPS `APP_URL` exported for that start alone.
+- Why: The file also fronts the hosting installation, which has no `cron`, and `cron` serves no requests.
+- Cost of change: low
+
 ## 2026-12-24 The login step offers keys on the code page only, with options made per render
 
 - Type: decision
