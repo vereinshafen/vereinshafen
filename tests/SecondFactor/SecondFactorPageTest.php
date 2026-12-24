@@ -16,10 +16,12 @@ use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
 use Vereinshafen\Core\Tests\Support\SecondFactorFixture;
+use Vereinshafen\Core\Tests\Support\SecurityKeyFixture;
 
 /**
  * The page "Zweiter Faktor" (/system/second-factor) with the set-up of the
- * authenticator app, and the forced set-up after the password (/login/setup).
+ * authenticator app and of security keys, and the forced set-up after the
+ * password (/login/setup).
  */
 final class SecondFactorPageTest extends LoginTestCase
 {
@@ -32,6 +34,16 @@ final class SecondFactorPageTest extends LoginTestCase
     private const string RECOVERY_CODE_PATTERN = '/(?<![a-z0-9])[a-z2-9]{4}(?:[- ][a-z2-9]{4}){3}(?![a-z0-9])/';
     /** The secret as text: upper-case Base32 in groups of four, at least eight groups. */
     private const string SECRET_PATTERN = '/(?<![A-Z2-7])[A-Z2-7]{4}(?: [A-Z2-7]{4}){7,}(?![A-Z2-7])/';
+    private const string KEYS_CARD = 'Sicherheitsschlüssel und Passkeys';
+    private const string ADD = 'Hinzufügen';
+    private const string FORCED_KEY = 'Stattdessen Sicherheitsschlüssel einrichten';
+    private const string KEY_NAME = 'Schlüssel am Bund';
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+        SecurityKeyFixture::restoreAppUrl();
+    }
 
     /** @return iterable<string, array{bool}> whether the account is the administrator */
     public static function accounts(): iterable
@@ -180,6 +192,199 @@ final class SecondFactorPageTest extends LoginTestCase
         self::assertTrue($check->useRecoveryCode('admin', $codes[0]), 'A recovery code does not work.');
 
         self::assertSame(9, $this->codesLeftOnPage(), 'The page does not show one code fewer after one was used.');
+    }
+
+    #[Test]
+    public function IAM_20_KeysOfferedOnlyOverHttps(): void
+    {
+        // Over plain HTTP (APP_URL of the test environment): no key, the app is still set up.
+        $this->logInAdmin();
+        $page = $this->client->request('GET', self::PAGE);
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame(0, self::offers($page, self::ADD)->count(), 'Over plain HTTP the page offers to add a key.');
+        $page = $this->passCodes($this->startSetUp(AdminFixture::PASSWORD));
+        $this->submitCode($page, SecondFactorFixture::currentCode(self::secret($page)));
+        self::assertSame(1, SecondFactorFixture::factorCount(self::getContainer(), 'admin'), 'Over plain HTTP the app is not set up.');
+
+        // Over HTTPS the card of the keys offers "Hinzufügen", and a key is added with its name.
+        $this->useHttps();
+        $this->logInAdmin();
+        $page = $this->client->request('GET', self::PAGE);
+        self::assertResponseStatusCodeSame(200);
+        self::assertStringContainsString(self::KEYS_CARD, self::text($page), 'The page has no card "' . self::KEYS_CARD . '".');
+        $page = $this->startKeySetUp(AdminFixture::PASSWORD);
+        $this->submitKey($page, self::KEY_NAME, SecurityKeyFixture::create());
+
+        self::assertSame([self::KEY_NAME], self::keyLabels('admin'), 'The key was not stored with its name.');
+        $page = $this->client->request('GET', self::PAGE);
+        self::assertStringContainsString(self::KEY_NAME, self::text($page), 'The page does not list the key with its name.');
+    }
+
+    #[Test]
+    public function IAM_12_KeyAsksPasswordAgain(): void
+    {
+        $this->useHttps();
+        $this->logInAdmin();
+
+        $page = $this->startKeySetUp(self::WRONG_PASSWORD);
+        self::assertSame([], self::recoveryCodesOn($page), 'A wrong password led to the recovery codes.');
+        self::assertFalse(self::hasKeyStage($page), 'A wrong password led to the key step.');
+        self::assertSame([], self::keyLabels('admin'), 'A wrong password stored a key.');
+
+        // With the app beside it the key is not the last factor.
+        SecondFactorFixture::totp(self::getContainer(), 'admin');
+        $id = SecurityKeyFixture::create()->store(self::getContainer(), 'admin', self::KEY_NAME);
+        $this->removeKeyWith($id, self::WRONG_PASSWORD);
+        self::assertSame([self::KEY_NAME], self::keyLabels('admin'), 'A wrong password removed the key.');
+
+        // Shows as well that the refused removal was a valid request.
+        $this->removeKeyWith($id, AdminFixture::PASSWORD);
+        self::assertSame([], self::keyLabels('admin'), 'The right password does not remove the key.');
+    }
+
+    #[Test]
+    public function IAM_17_CodesBeforeFirstKey(): void
+    {
+        $this->useHttps();
+        $this->logInAdmin();
+
+        $page = $this->startKeySetUp(AdminFixture::PASSWORD);
+        $codes = self::recoveryCodesOn($page);
+        self::assertCount(10, $codes, 'The key set-up does not start with ten recovery codes.');
+        self::assertCount(10, array_unique($codes), 'The recovery codes are not all different.');
+        self::assertFalse(self::hasKeyStage($page), 'The key step is shown with the recovery codes.');
+
+        // Without "Ich habe die Codes gesichert" the set-up does not go on.
+        [, $form] = self::savedCheckbox($page);
+        $page = $this->submit($form);
+        self::assertFalse(self::hasKeyStage($page), 'The key step came without "' . self::SAVED_LABEL . '".');
+
+        $this->client->request('GET', '/');
+        self::assertSame(0, SecondFactorFixture::recoveryCodeCount(self::getContainer(), 'admin'), 'A key set-up left at the codes left codes.');
+        self::assertSame([], self::keyLabels('admin'), 'A key set-up left at the codes left a key.');
+
+        $page = $this->passCodes($this->startKeySetUp(AdminFixture::PASSWORD));
+        self::assertTrue(self::hasKeyStage($page), 'The confirmed codes do not lead to the key step.');
+        $this->client->request('GET', '/');
+        self::assertSame(0, SecondFactorFixture::recoveryCodeCount(self::getContainer(), 'admin'), 'A key set-up left at the key step left codes.');
+        self::assertSame([], self::keyLabels('admin'), 'A key set-up left at the key step left a key.');
+    }
+
+    #[Test]
+    public function IAM_18_ForcedSetUpWithKey(): void
+    {
+        $this->useHttps();
+        $key = self::key($this->storeLoginMember('Anna', 'Berg', self::MEMBER_ADDRESS));
+        $role = AccessFixture::role(self::getContainer(), 'Bootswart', []);
+        $role->setSecondFactorRequired(true);
+        AccessFixture::grant(self::getContainer(), self::store($role), $key, null);
+
+        $page = $this->logIn(self::MEMBER_ADDRESS);
+        self::assertSame(self::SETUP_PATH, $this->path(), 'The password does not lead to the set-up.');
+        $page = $this->follow($page, self::FORCED_KEY);
+        self::assertSame(0, $page->filter('input[type="password"]')->count(), 'The forced set-up of a key asks for the password.');
+
+        $page = $this->passCodes($page);
+        $this->submitKey($page, self::KEY_NAME, SecurityKeyFixture::create());
+        self::assertSame([self::KEY_NAME], self::keyLabels($key), 'The forced set-up stored no key.');
+        self::assertSame('/', $this->path(), 'The set-up with a key does not lead to the dashboard.');
+        self::assertResponseStatusCodeSame(200);
+        self::assertTrue(LoginForm::isLoggedIn($this->client), 'The session is not logged in after the set-up with a key.');
+    }
+
+    /** Switches to an installation with an https APP_URL: a new kernel and client sending requests over HTTPS. */
+    private function useHttps(): void
+    {
+        SecurityKeyFixture::useAppUrl();
+        self::ensureKernelShutdown();
+        $this->client = self::createClient();
+        $this->client->setServerParameters(SecurityKeyFixture::HTTPS);
+    }
+
+    /** Opens the page, follows "Hinzufügen" of the keys and sends the password; returns the page it leads to. */
+    private function startKeySetUp(string $password): Crawler
+    {
+        $page = $this->client->request('GET', self::PAGE);
+        self::assertResponseStatusCodeSame(200);
+        $page = $this->follow($page, self::ADD);
+
+        $fields = $page->filter('input[type="password"]');
+        self::assertCount(1, $fields, 'The key set-up does not ask for the password.');
+        $form = $fields->closest('form');
+        self::assertNotNull($form, 'The password field stands in no form.');
+
+        return $this->submit($form->form(), [(string) $fields->attr('name') => $password]);
+    }
+
+    /** Follows the link or sends the form of the button with the label; returns the page it leads to. */
+    private function follow(Crawler $page, string $label): Crawler
+    {
+        $links = $page->filter('a')->reduce(static fn(Crawler $link): bool => trim($link->text()) === $label);
+        if ($links->count() > 0) {
+            $this->client->click($links->first()->link());
+
+            return LoginForm::followRedirects($this->client);
+        }
+        $buttons = self::buttons($page, $label);
+        self::assertGreaterThan(0, $buttons->count(), 'The page offers no "' . $label . '".');
+        $form = $buttons->first()->closest('form');
+        self::assertNotNull($form, 'The button "' . $label . '" stands in no form.');
+
+        return $this->submit($form->form());
+    }
+
+    /** Links and buttons with exactly the label. */
+    private static function offers(Crawler $page, string $label): Crawler
+    {
+        return $page->filter('a, button, input[type="submit"]')->reduce(static fn(Crawler $node): bool => trim($node->text() ?: (string) $node->attr('value')) === $label);
+    }
+
+    /** Whether the page is the key step: the button that opens the browser's dialog to create a key. */
+    private static function hasKeyStage(Crawler $page): bool
+    {
+        return $page->filter('[data-security-key-mode-value="create"][data-security-key-options-value]')->count() > 0;
+    }
+
+    /** On the key step: enters the name, answers the page's creation options with the key as the browser would and sends the form. */
+    private function submitKey(Crawler $page, string $name, SecurityKeyFixture $key): Crawler
+    {
+        self::assertTrue(self::hasKeyStage($page), 'The set-up shows no key step.');
+        $options = (string) $page->filter('[data-security-key-options-value]')->attr('data-security-key-options-value');
+
+        $labels = $page->filter('label')->reduce(static fn(Crawler $label): bool => trim($label->text()) === 'Name');
+        self::assertCount(1, $labels, 'The key step has no field "Name".');
+        $field = $page->filter('#' . $labels->attr('for'));
+        self::assertCount(1, $field, 'The label "Name" belongs to no field.');
+        $form = $field->closest('form');
+        self::assertNotNull($form, 'The field "Name" stands in no form.');
+        $answer = $form->filter('[data-security-key-target="response"]');
+        self::assertCount(1, $answer, 'The form of the key has no field for the browser\'s answer.');
+
+        return $this->submit($form->form(), [
+            (string) $field->attr('name') => $name,
+            (string) $answer->attr('name') => $key->registrationFor($options),
+        ]);
+    }
+
+    /** Sends the removal of the key with the id with the password in its dialog on the page "Zweiter Faktor". */
+    private function removeKeyWith(int $id, string $password): void
+    {
+        $page = $this->client->request('GET', self::PAGE);
+        self::assertResponseStatusCodeSame(200);
+        $forms = $page->filter(sprintf('form[action$="/system/second-factor/keys/%d/remove"]', $id));
+        self::assertCount(1, $forms, 'The page offers no removal of the key.');
+        $field = $forms->filter('input[type="password"]');
+        self::assertCount(1, $field, 'The removal of the key does not ask for the password.');
+        $this->submit($forms->form(), [(string) $field->attr('name') => $password]);
+    }
+
+    /** @return list<string> the names of the principal's stored keys, oldest first */
+    private static function keyLabels(string $principal): array
+    {
+        return array_map(strval(...), self::connection()->fetchFirstColumn(
+            'SELECT label FROM core__second_factor WHERE principal = ? AND kind = ? ORDER BY id',
+            [$principal, SecurityKeyFixture::KIND],
+        ));
     }
 
     /**

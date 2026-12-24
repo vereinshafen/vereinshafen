@@ -13,6 +13,7 @@ use Vereinshafen\Core\Role\RoleGranting;
 use Vereinshafen\Core\SecondFactor\FactorCheck;
 use Vereinshafen\Core\SecondFactor\FactorRequiredException;
 use Vereinshafen\Core\SecondFactor\SecondFactor;
+use Vereinshafen\Core\SecondFactor\SecurityKeys;
 use Vereinshafen\Core\Security\PrincipalInterface;
 use Vereinshafen\Core\Security\PrincipalNames;
 use Vereinshafen\Core\Settings\SecretBox;
@@ -21,6 +22,7 @@ use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
 use Vereinshafen\Core\Tests\Support\SecondFactorFixture;
+use Vereinshafen\Core\Tests\Support\SecurityKeyFixture;
 use Vereinshafen\Login\MemberAccountProvider;
 
 final class SecondFactorTest extends LoginTestCase
@@ -29,6 +31,19 @@ final class SecondFactorTest extends LoginTestCase
     private const string REMOVED = 'core.second_factor_removed';
     private const string REQUIRING_ROLE = 'Bootswart';
     private const string MEMBER_ADDRESS = 'anna.berg@example.org';
+
+    protected function setUp(): void
+    {
+        // Keys exist only with an https APP_URL; the kernel of the test boots in parent::setUp().
+        SecurityKeyFixture::useAppUrl();
+        parent::setUp();
+    }
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+        SecurityKeyFixture::restoreAppUrl();
+    }
 
     #[Test]
     public function IAM_12_MailOnAddAndRemove(): void
@@ -159,6 +174,88 @@ final class SecondFactorTest extends LoginTestCase
         self::assertSame(10, SecondFactorFixture::recoveryCodeCount($container, $otherKey), 'The reset removed recovery codes of another account.');
     }
 
+    #[Test]
+    public function IAM_20_SeveralNamedKeys(): void
+    {
+        $key = self::key($this->storeLoginMember('Anna', 'Berg', self::MEMBER_ADDRESS));
+        $principal = self::principal($key);
+
+        self::assertTrue(self::addKey($principal, 'Schlüssel am Bund', SecurityKeyFixture::create(), self::plainCodes()), 'The first key was refused.');
+        self::assertTrue(self::addKey($principal, 'Passkey im Telefon', SecurityKeyFixture::create(), self::plainCodes()), 'The second key was refused.');
+
+        $keys = self::secondFactor()->keys($key);
+        self::assertSame(['Schlüssel am Bund', 'Passkey im Telefon'], array_column($keys, 'label'), 'The keys are not listed with their names.');
+        self::assertTrue(self::secondFactor()->has($key), 'Keys alone do not count as a second factor.');
+        self::assertFalse(self::secondFactor()->hasTotp($key), 'The account has an app it never set up.');
+
+        self::secondFactor()->removeKey($principal, $keys[0]['id']);
+
+        self::assertSame(['Passkey im Telefon'], array_column(self::secondFactor()->keys($key), 'label'), 'Removing one key did not leave the other.');
+        self::assertTrue(self::secondFactor()->has($key), 'The key left alone does not count as a second factor.');
+    }
+
+    #[Test]
+    public function IAM_12_MailOnKeyAddAndRemove(): void
+    {
+        $key = self::key($this->storeLoginMember('Anna', 'Berg', self::MEMBER_ADDRESS));
+        $principal = self::principal($key);
+
+        self::assertTrue(self::addKey($principal, 'Schlüssel am Bund', SecurityKeyFixture::create(), self::plainCodes()), 'The key was refused.');
+        self::assertSame([self::subject(self::ADDED, $key)], self::subjectsTo(self::MEMBER_ADDRESS), 'Adding the key did not mail the account once.');
+
+        [$added] = self::secondFactor()->keys($key);
+        self::secondFactor()->removeKey($principal, $added['id']);
+        self::assertSame(
+            [self::subject(self::ADDED, $key), self::subject(self::REMOVED, $key)],
+            self::subjectsTo(self::MEMBER_ADDRESS),
+            'Removing the key did not mail the account once.'
+        );
+    }
+
+    #[Test]
+    public function IAM_17_CodesWithFirstKey(): void
+    {
+        $key = self::key($this->storeLoginMember('Anna', 'Berg', self::MEMBER_ADDRESS));
+        $principal = self::principal($key);
+        $container = self::getContainer();
+        $first = self::plainCodes();
+        $second = self::plainCodes();
+
+        self::assertTrue(self::addKey($principal, 'Schlüssel am Bund', SecurityKeyFixture::create(), $first), 'The first key was refused.');
+        self::assertSame(10, SecondFactorFixture::recoveryCodeCount($container, $key), 'The first key did not store the ten codes.');
+        self::assertTrue(self::addKey($principal, 'Passkey im Telefon', SecurityKeyFixture::create(), $second), 'The second key was refused.');
+        self::assertSame(10, SecondFactorFixture::recoveryCodeCount($container, $key), 'The second key changed the number of codes.');
+        self::assertFalse(self::factorCheck()->useRecoveryCode($key, $second[0]), 'A code given with the second key works.');
+        self::assertTrue(self::factorCheck()->useRecoveryCode($key, $first[0]), 'A code shown before the first key does not work.');
+
+        [$one, $two] = self::secondFactor()->keys($key);
+        self::secondFactor()->removeKey($principal, $one['id']);
+        self::assertSame(10, SecondFactorFixture::recoveryCodeCount($container, $key), 'Removing a key that was not the last removed the codes.');
+        self::secondFactor()->removeKey($principal, $two['id']);
+        self::assertSame(0, SecondFactorFixture::recoveryCodeCount($container, $key), 'Removing the last key left the codes.');
+    }
+
+    #[Test]
+    public function IAM_18_LastKeyKeptWhileRequired(): void
+    {
+        $key = self::key($this->storeLoginMember('Anna', 'Berg', self::MEMBER_ADDRESS));
+        $container = self::getContainer();
+        AccessFixture::grant($container, self::requiringRole(true), $key, null);
+        $id = SecurityKeyFixture::create()->store($container, $key);
+
+        try {
+            self::secondFactor()->removeKey(self::principal($key), $id);
+            self::fail('The last factor, a key, was removed while a role requires one.');
+        } catch (FactorRequiredException) {
+        }
+        self::assertSame(1, SecondFactorFixture::factorCount($container, $key), 'The refused removal removed the key.');
+
+        SecondFactorFixture::totp($container, $key);
+        self::secondFactor()->removeKey(self::principal($key), $id);
+        self::assertSame([], self::secondFactor()->keys($key), 'The key was not removed with the app beside it.');
+        self::assertSame(1, SecondFactorFixture::factorCount($container, $key), 'Removing the key did not leave the app.');
+    }
+
     private static function secondFactor(): SecondFactor
     {
         return self::service(SecondFactor::class);
@@ -180,6 +277,19 @@ final class SecondFactorTest extends LoginTestCase
         self::assertNotNull($principal, sprintf('There is no account %s.', $key));
 
         return $principal;
+    }
+
+    /**
+     * Adds the key under the name through the creation options of the principal.
+     *
+     * @param list<string> $recoveryCodes
+     */
+    private static function addKey(PrincipalInterface $principal, string $label, SecurityKeyFixture $key, array $recoveryCodes): bool
+    {
+        $challenge = SecurityKeys::newChallenge();
+        $options = self::secondFactor()->keyCreationOptions($principal, $challenge);
+
+        return self::secondFactor()->addKey($principal, $label, $challenge, $key->registrationFor($options), $recoveryCodes);
     }
 
     /** A role whose switch "Zweiter Faktor ist Pflicht" is as given. */
