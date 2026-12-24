@@ -3669,7 +3669,7 @@ Consequence:
 - By: experiment (the scoped client and the alias moved in the copy, the HTTP client of the command inspected per environment, the audit run once) and reading of `.github/workflows/*.yml`
 - Status: valid
 
-Which environment the CI audit runs in today: `prod`. Every job copies `.env.example` to `.env` (`APP_ENV=prod`) and runs `bin/console importmap:audit` with `GITHUB_TOKEN: ${{ github.token }}`: `.github/workflows/ci.yml:46` (job `checks`), `ci.yml:227` (job `audit`), `.github/workflows/release.yml:43`. All three install with `composer install` (development packages included).
+Which environment the CI audit runs in today: `prod`. Every job copies `.env.example` to `.env` (`APP_ENV=prod`) and runs `bin/console importmap:audit` with `GITHUB_TOKEN: ${{ github.token }}`: `.github/workflows/ci.yml:46` (job `checks`) and `.github/workflows/release.yml:43` (corrected in phase B3: there is no third step). Both install with `composer install` (development packages included).
 
 How it was checked: in the copy, the block `http_client: scoped_clients: github_advisories.client` (with its comment) was removed from `config/packages/framework.yaml`, the alias `asset_mapper.http_client: '@github_advisories.client'` from `config/services.yaml`, and both put in one new file `config/packages/dev/importmap_audit.yaml` (tried; a `services:` key works in a file of `config/packages/`):
 
