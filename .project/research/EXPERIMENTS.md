@@ -3404,3 +3404,84 @@ Observed:
 
 Consequence:
 - Key tests run in Chromium only with the CDP authenticator, one authenticator attached per key, no exact counters asserted; the counter-0 passkey (IAM-22) is proven by a unit test; the button stays for Safari and after a cancelled dialog.
+
+## E158 A translation key passed as a constraint message or `invalid_message` is looked up only in the domain `validators` and reaches the page raw
+
+- Result: confirmed
+- Checked on: 2026-12-24, symfony/form, validator, framework-bundle and translation 7.4.27, PHP 8.5.14, PHPUnit 13.5.4 in the tools container
+- Status: valid
+- By: experiment: a `ModuleTestCase` test logged in with `AdminFixture::logIn`, `$client->enableProfiler()`, posted the module upload form without a file (`POST /system/modules/upload`, `NotNull(message: 'module.upload.missing')`), and a throwaway module `probe` (written with `writePackage('probe')`, domain `probe`, form with `translation_domain: 'probe'`, fields rendered with `<twig:Core:FormRow>`) with `NotBlank(message: 'refused.empty')`, `IntegerType` with `invalid_message: 'refused.number'`, a Callback with `buildViolation('refused.callback')->setTranslationDomain('probe')`, a finished text `NotBlank(message: $translator->trans('refused.finished', ['%limit%' => '10 %'], 'probe'))` and `Length(max: 2)`; then `$profile->getCollector('translation')->getMessages()` as `tests/Support/GermanTexts.php` reads it.
+
+Observed:
+- Upload form: status 422, `.invalid-feedback` shows `module.upload.missing`; collector `module.upload.missing | validators | missing | de`; the key has its German text in `translations/core.de.yaml` (domain `core`), which the validator never asks.
+- Module key and `invalid_message` key: shown raw, recorded `validators | missing`. Callback with `setTranslationDomain('probe')`: German text, `probe | defined`. Symfony's own Length message: German, `validators | defined`.
+- A finished text translated beforehand (as finance ImportType and BookingType do): shown right, but recorded a second time as `<the German text> | validators | missing`, so `GermanTexts` fails on any page that shows such an error; the texts tests do not catch it because they only GET.
+- Collector state constants: `MESSAGE_DEFINED=0`, `MESSAGE_MISSING=1`, `MESSAGE_EQUALS_FALLBACK=2`.
+
+Consequence:
+- Keys work today only through `buildViolation()->setTranslationDomain()`; constraint messages, `invalid_message` and finished texts need an addition in the core.
+
+## E159 Symfony 7.4 has no translation domain per constraint, form or form type for violation messages; the validator goes through the collecting translator
+
+- Result: confirmed
+- Checked on: 2026-12-24, source of 7.4.27
+- Status: valid
+- By: documentation (source code): `framework-bundle/Resources/config/validator.php` (`validator.builder` calls `setTranslator(service('translator'))` and `setTranslationDomain(param('validator.translation_domain'))`, default `validators`, FrameworkExtension.php line 1891); with the profiler on `translator.data_collector` decorates `translator` (line 1075); `ExecutionContext::addViolation()` and `ConstraintViolationBuilder::addViolation()` call `trans($message, $params, $domain)`; `ViolationMapper` builds `new FormError($violation->getMessage(), $messageTemplate, $parameters, $plural, $violation)` and uses the form's `translation_domain` only for `{{ label }}`; the validator and form CHANGELOGs of 7.x.
+
+Observed:
+- `Constraint` has no domain option; a `TranslatableMessage` as message is cast to its id; form `TranslatableInterface` support covers only help, labels and choice labels.
+- The only per-message domain is `buildViolation()->setTranslationDomain()` in a Callback or custom validator; `disableTranslation()` makes it `strtr` only.
+- `FormError` keeps `messageTemplate`, `messageParameters` and `messagePluralization`, enough to translate later.
+
+Consequence:
+- A domain for refused input has to be added by the application itself, after validation.
+
+## E160 A quiet validator translator plus a form type extension shows keys of the form's domain in German and leaves the collector without missing entries
+
+- Result: confirmed (in a module bundle; proposed, not tried in the core)
+- Checked on: 2026-12-24, same setup as E158
+- Status: valid
+- By: experiment with the probe module of E158, candidates as compiler-pass or service variants in its bundle:
+  - quiet translator (TranslatorInterface + LocaleAwareInterface) replacing the `setTranslator` argument of `validator.builder`: forwards to `translator` when `getCatalogue($locale)->has($id, $domain)`, else to `translator.default` (not recording);
+  - form type extension on `FormType`: POST_SUBMIT listener, priority -10, on the root (after ValidationListener), walks the tree; an error whose `messageTemplate` `validators` lacks but the field's domain (or nearest parent's) defines is rebuilt as `new FormError($translator->trans($template, $params, $domain), $template, $params, $error->getMessagePluralization(), $error->getCause())`, after `$form->clearErrors()` the errors are added back.
+
+Observed:
+- Quiet alone: no missing entries, keys still raw. Extension alone: German texts, but the validator's `validators | missing` entries remain.
+- Both: key, Callback, `invalid_message`, finished text and Symfony message all right; collector only `defined` entries (`refused.empty | probe`, `refused.number | probe`, `refused.finished | probe`, `refused.callback | probe`, Length `| validators`).
+- Because it changes `FormError::message`, it also covers templates that print `error.message` directly (`templates/module/index.html.twig` line 21, finance `booking/split.html.twig`, mass_mail `compose.html.twig`).
+- Registered from a bundle compiler pass the extension was silently ignored (FormPass had already collected the tags); it worked with `addCompilerPass($this, PassConfig::TYPE_BEFORE_OPTIMIZATION, 100)`. An autoconfigured service in the core needs no priority (proposed, not tried).
+- Not checked: a mistyped key that is in neither domain shows raw and is recorded nowhere; passing `messagePluralization` as `%count%` (proposed, not tried).
+
+Consequence:
+- The core adds both pieces; modules then write `NotBlank(message: 'key')`, `invalid_message: 'key'` or `buildViolation('key')->setTranslationDomain('<module>')`, and finished texts keep working.
+
+## E161 Other ways to translate keys of refused input fail a condition
+
+- Result: refuted
+- Checked on: 2026-12-24, same setup as E158
+- Status: valid
+- By: experiment with the probe module of E158.
+
+Observed:
+- A validator translator that searches every catalogue domain for the id: German texts and no missing entries, but keys are not unique across domains (`name`, `save` in alpha and core), so the first domain wins and another module's text can appear.
+- FormRow translating `messageTemplate` when `error.message == error.messageTemplate|replace(error.messageParameters)`: covers only FormRow (not `form_rest`/`form_errors`, which alpha uses, nor the templates of E160), the validator's missing entries remain, and the finished text is recorded `probe | missing`.
+- A module's own `translations/validators.de.yaml`: German texts, but recorded in `validators`, keys collide between modules, and the finished text stays `validators | missing`.
+- `disableTranslation()` on `validator.builder` with the extension translating in `validators` then the form's domain: proposed, not tried; it changes every other use of the validator.
+
+Consequence:
+- E160 is the way.
+
+## E162 Translating an already translated German text a second time replaces placeholders left in it and splits it at `|` when `%count%` is given
+
+- Result: confirmed (partly safe)
+- Checked on: 2026-12-24, same setup as E158, Translator without ICU (the modules' yaml files)
+- Status: valid
+- By: experiment: `translator->trans($text, $params, 'alpha')` on texts not in the catalogue.
+
+Observed:
+- `Höchstens 10 % erlaubt, 100% sicher.` with `{{ value }}`: unchanged (a lone `%` is safe).
+- `Der Wert "{{ limit }}" ist zu lang.` with `{{ limit }}=2`: `Der Wert "2" ist zu lang.`; `Mindestens %count% Zeichen.` with `%count%=2`: replaced; `Rabatt %percent% bleibt` with `%percent%=5`: replaced.
+- `Wahl A|Wahl B` with `%count%=2`: `Wahl B`; without parameters unchanged. ICU domains not tried.
+
+Consequence:
+- Only a template the form's domain defines is translated again, never `error.message`.
