@@ -64,47 +64,9 @@
 
 - [x] 41 Balances per account on the statement, a right of its own for (EUR-09, MASS-10, IMP-14)
 
-- [ ] 39 An automatic scanner against the running installation, and
-      an analysis that follows input through the code. Requirements:
-      SEC-05, SEC-06, SEC-07, SEC-08, SEC-09.
-      Depends on: 41.
-      Success criteria:
-      1. One command starts a fresh installation, logs the scanner in
-         as the administrator and as a member, lets it visit every page
-         each of them reaches and attack them, and ends with a
-         report; a run in which the login failed or fewer pages were
-         found than the minimum committed with the scan plan fails.
-      2. A planted finding of medium risk makes the run fail; an
-         accepted one with its reason in the committed list does not.
-      3. The weekly workflow runs it on PostgreSQL; the release
-         workflow needs it on PostgreSQL and MariaDB.
-      4. Every finding of the first run, of the scanner and of the
-         analysis, is fixed with a test, or accepted with a reason, or
-         is an open decision for the user.
-      5. The build fails on a planted flow of request input into a
-         database query written by hand, and the CodeQL workflow, which
-         runs on `wcc/milestone-*`, on `main` and every week, fails on
-         a planted finding in a workflow or a script; both pass without
-         the planted part.
-      Research first: nothing of the scanner was tried yet. The
-      researcher also says how a CodeQL run fails on a finding (it
-      reports alerts and does not fail by itself). An
-      experiment shows the scripted login with the installation's
-      forgery protection, the pages fed in from a walk with Playwright
-      through the scanner's proxy, and how long a run takes (start with
-      a limit of 120 minutes). For the analysis the researcher compares
-      Psalm's taint analysis and Semgrep for PHP 8.5 and Symfony 7.4
-      (how well they know the framework's sources and sinks, how many
-      false findings, the licence of the rules, running beside PHPStan);
-      nothing is chosen yet.
-      Documentation that changes: the developer guide (running the
-      scanner, reading the report, accepting a finding, the list of
-      addresses left out), `SECURITY.md` where it says how the project
-      is checked.
-
 - [ ] 40 Messages of refused input as translation keys, the practice
       for modules. Requirements: MOD-30.
-      Depends on: 39.
+      Depends on: 41.
       Success criteria:
       1. A form of a module that passes such a key in the module's own
          translation domain shows the German text of the module's

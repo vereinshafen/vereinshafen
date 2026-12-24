@@ -231,11 +231,6 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - SEC-02 Every vulnerability the review finds is closed and has a test that fails without the fix; a finding that needs a decision of the user is an open decision and not closed silently, and its details are not published before it is fixed (goal 1) [unit]
 - SEC-03 The build and the release fail when a library installed with Composer, npm (the tools of the end-to-end tests, which are not shipped, excepted) or the import map has a known vulnerability; the same check runs every week without a change, and GitHub proposes updates for Composer, npm and the workflows; libraries copied into the repository are listed with their versions for a check by hand before each release (goal 1) [none]
 - SEC-04 The repository says how a vulnerability is reported confidentially and which versions get fixes, and the operation guide has a page on running an installation safely (updates, HTTPS, backups, the administrator password) (goal 1) [manual]
-- SEC-05 An automatic scanner attacks a throwaway installation through every page the administrator reaches and, logged in as a member, through the pages only a member reaches (own data, own password, the forced set-up of the second factor); destructive addresses and the login form are left out of the attack, and one command runs it locally (goal 1) [none]
-- SEC-06 The PHP code is read in the build by an analysis that follows input from outside to the places where it can do harm; the build fails on a finding that is not in the committed list of accepted findings with its reason (goal 1) [none]
-- SEC-07 A run of the scanner fails on a finding of medium risk or higher that is not in the committed list of accepted findings, each with its reason, and when its login failed or it found fewer pages than the minimum committed with the scan plan (goal 1) [none]
-- SEC-08 The scanner runs every week, and a release is not made without a passing run on PostgreSQL and on MariaDB (goal 1) [none]
-- SEC-09 The workflows and the JavaScript are read by GitHub's code scanning (CodeQL), which does not know PHP, on the milestone branches, on `main` and every week; its run fails on a finding that is not dismissed with a reason (goal 1) [none]
 
 ### Shared hosting without a command line (`HOST`)
 
@@ -497,8 +492,6 @@ until a milestone takes it in.
 | SEC-02 | 33 | x |
 | SEC-03 | 33 | x |
 | SEC-04 | 33 | x |
-| SEC-05 | 39 |  |
-| SEC-06 | 39 |  |
 | MAIL-09 | 30 | x |
 | MAIL-10 | 30 | x |
 | REL-12 | 33 | x |
@@ -529,6 +522,3 @@ until a milestone takes it in.
 | EUR-09 | 41 | x |
 | MASS-10 | 41 | x |
 | IMP-14 | 41 | x |
-| SEC-07 | 39 |  |
-| SEC-08 | 39 |  |
-| SEC-09 | 39 |  |

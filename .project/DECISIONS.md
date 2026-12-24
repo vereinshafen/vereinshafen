@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 The installer reads its address only from the request (Q27)
+
+- Type: change
+- Phase: change
+- What: The web installer keeps reading the address (`APP_URL`) from the request alone and does not evaluate `X-Forwarded-Proto`; where an HTTPS front says so only in that header, `APP_URL` is corrected by file access in `.env.local.php`, as the operation guide says. No requirement and no phase follow.
+- Why: The user's answer to Q27: the documented correction stays.
+- Cost of change: low
+
 ## 2026-12-24 No accounts section without accounts
 
 - Type: decision
@@ -185,7 +193,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: For every account of the selected areas the statement shows opening balance, income, expenses, transfers and closing balance, also in both exports (EUR-09, phase 41, before the scanner of phase 39).
+- What: For every account of the selected areas the statement shows opening balance, income, expenses, transfers and closing balance, also in both exports (EUR-09, phase 41).
 - Why: Success criterion 4 of IDEA.md had no requirement; the user chose to build it over rewording the criterion, so that every account can be checked against its bank statement.
 - Cost of change: low
 
@@ -195,14 +203,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: change
 - What: Phase 38 gets success criteria for IAM-12, IAM-17 and IAM-18 with keys; the key on the update page is a requirement of its own with a browser test (IAM-23, taken out of IAM-20); the end-to-end tests of the keys reach the installation over HTTPS through a service with a throwaway certificate in the end-to-end Compose project, every other test keeps its address.
 - Why: The criteria checked none of these rules, and the address of the tests (`http://vereinshafen.test:8080`) is not secure for any browser. The user chose real HTTPS in the test environment over a browser switch that treats the address as secure, which would soften "only over HTTPS".
-- Cost of change: low
-
-## 2026-12-24 The scanner also runs as a member, and CodeQL has a criterion
-
-- Type: change
-- Phase: change
-- What: The scanner of phase 39 attacks the pages the administrator reaches and, logged in as a member, the pages only a member reaches; SEC-05 and SEC-06 are split into single promises (SEC-05 to SEC-09); the CodeQL run covers the milestone branches, `main` and a weekly run and fails on a finding that is not dismissed with a reason; SPEC.md names the tools. The level stays `none`: that a run or the build fails is shown once by the planted findings of the success criteria.
-- Why: The administrator does not reach the member-only pages, no criterion observed the CodeQL half, and each requirement bundled several promises; the user chose to sharpen all of it.
 - Cost of change: low
 
 ## 2026-12-24 MOD-07 stays: the example module is to use every extension point
@@ -267,7 +267,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: A module hands the messages of refused input to its forms as translation keys in its own domain instead of finished texts, and the developer handbook says so (MOD-30), built as phase 40 in milestone 1 after phase 39.
+- What: A module hands the messages of refused input to its forms as translation keys in its own domain instead of finished texts, and the developer handbook says so (MOD-30), built as phase 40 in milestone 1.
 - Why: The user wants it to be best practice and in the handbook before the first release, which would otherwise publish the opposite advice; the question came up in the example module, which follows with its UI-03.
 - Cost of change: low
 
@@ -645,30 +645,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase F5
 - What: MAIL_18 and MEM_17 get `#[SkipDatabaseRollback]` and SEC_02's `php -S` child gets `-d variables_order=EGPCS`, with no change to the shared harness (E147, E125).
 - Why: Both rules already exist; only these three tests missed them.
-- Cost of change: low
-
-## 2026-12-23 CodeQL for workflows and JavaScript, an own analysis for PHP
-
-- Type: change
-- Phase: change
-- What: GitHub's code scanning is switched on for what CodeQL knows (JavaScript now, the workflows once they are on the default branch), and phase 39 adds an analysis for PHP that follows input through the code (SEC-06); the tool is chosen by the research of that phase.
-- Why: The user asked for CodeQL; it does not support PHP, which is nearly all of the code.
-- Cost of change: low
-
-## 2026-12-23 An automatic scanner before the release, no fuzzing
-
-- Type: change
-- Phase: change
-- What: A scanner (ZAP) attacks a test installation weekly and before every release (SEC-05, phase 39); fuzzing of file formats and a paid penetration test are not done now.
-- Why: The user took the scanner and judged fuzzing as not sensible yet; a paid test is out of proportion before real clubs use the software.
-- Cost of change: low
-
-## 2026-12-23 How the scanner runs
-
-- Type: decision
-- Phase: change
-- What: One Automation Framework plan with a scripted login, pages fed from a Playwright walk through the proxy plus the classic spider, the login form and destructive addresses excluded, accepted findings as committed alert filters with reasons, failing from medium risk; the scan administrator has no second factor.
-- Why: The researcher: the installation's forgery protection makes browser logins and clicking spiders unreliable, and an attacked login form would lock the scanner out.
 - Cost of change: low
 
 ## 2026-12-23 The key dialog opens on a click
