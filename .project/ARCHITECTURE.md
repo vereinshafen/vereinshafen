@@ -592,9 +592,10 @@ where no command line exists.
     there leaves no codes and no factor.
   - Server requirements: the PHP extensions `xmlwriter` and `openssl`
     join the ones the installer and the start check ask for.
-  - Security keys and passkeys (IAM-20 to IAM-22) are built by phase 38
-    and not built yet: until then `totp` is the only kind, and what
-    this section says about keys describes what that phase builds.
+  - Security keys and passkeys (IAM-20 to IAM-22) are the kind
+    `webauthn` (`SecurityKeys`, with `RelyingParty` from `APP_URL`); a
+    key's `data` is web-auth/webauthn-lib's serialized
+    `CredentialRecord`, rewritten after every login.
   - WebAuthn: the origin is scheme, host and port of `APP_URL`, the
     relying-party id its host; attestation "none", user verification
     "preferred", no resident key asked. The browser side uses the
@@ -1518,8 +1519,12 @@ where no command line exists.
     supported database for OPS-08. The tests of the security keys reach
     it over HTTPS through a service with a throwaway certificate, against
     an installation whose `APP_URL` is the HTTPS address, the web space
-    of the update page included (IAM-22, IAM-23; phase 38, not built
-    yet).
+    of the update page included (IAM-22, IAM-23): the Caddy service
+    `tls` of `e2e/compose.https.yaml` at
+    `https://sicher.vereinshafen.test:8443`, the Playwright projects
+    `keys`, `hosting_keys` and `hosting_keys_update` in Chromium with
+    its virtual authenticator, started by `run.sh` only when the
+    selection holds their tests.
 - Depends on: everything.
 
 ## Extension to the target vision
