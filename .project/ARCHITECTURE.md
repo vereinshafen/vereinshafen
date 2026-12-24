@@ -91,6 +91,20 @@ where no command line exists.
   controllers and Live Components only read input, call a service and
   render. Parsers are functions from file content to value objects.
 
+- Closed by default (SEC-05, SEC-06; built in phase 42): a route that is
+  not `public` must name a right with `#[IsGranted]` on its controller
+  class or method, or carry the route option `login_only: true` (the
+  page shows only the account's own data, or checks the right of what it
+  shows itself, as the settings page and the list export do). A route
+  with neither is answered with 403 for every account, also the
+  administrator, so the mistake shows at once. A Live Component needs
+  `#[IsGranted]` on its class. The test of SEC-07 goes over the router
+  of the test kernel with all fixture modules and is offered in
+  `tests/Support/` to modules in repositories of their own.
+- `FileDownload::response(int $id, string $owner)` (SEC-10): `$owner` is
+  the module id the file was stored with; a file of another owner is
+  answered like a missing one.
+
 ## Components
 
 ### Core: kernel and module manager

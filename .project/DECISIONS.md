@@ -29,6 +29,38 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 A page without a named right is refused by the core
+
+- Type: change
+- Phase: change
+- What: Phase 42 makes every page and Live Component closed by default (a right by `#[IsGranted]`, or the route option `login_only: true`), proves it by a walk over all pages with a careless fixture module, an area walk for finance, a token check of the core for settings cards, an owner for `FileDownload`, and tests for idle sessions, link expiry and the session cookie; the firewall exception for developer tools holds only in the development environment, and sending an invitation also needs the right to see members.
+- Why: The user wants the protection to last when a page is added, also by a careless module, and chose the central rule over a test with a list of exceptions while no external module exists yet.
+- Cost of change: medium
+
+## 2026-12-24 A stranger can advance a running restore: accepted
+
+- Type: decision
+- Phase: change
+- What: While a restore runs, `core_setup_restore_advance` answers without an administrator; a stranger can make the run go on as it would anyway. It stays and is written into docs/dev/security-review.md as an accepted risk.
+- Why: The user accepts it; it is the same risk as the open setup, and binding the run to one session could leave a restore stuck.
+- Cost of change: low
+
+## 2026-12-24 The roles of an account come back with the first login module
+
+- Type: decision
+- Phase: change
+- What: `AccessControl::rolesOf()` is removed in phase B3 with the other module functions nobody uses (`ListSelection::isAllHits()`, `Core:PageHeader`, `BalanceService::compare()`); the planned login modules (OIDC, SAML, LDAP) will need the roles of an account, and it is built again with the first of them.
+- Why: The user wants nothing in the product that the product does not use, and wants this need remembered.
+- Cost of change: low
+
+## 2026-12-24 What stays although only a module could use it
+
+- Type: decision
+- Phase: change
+- What: The blocks `stylesheets`, `javascripts` and `importmap` of the base template stay.
+- Why: The user keeps them because an external module could use them.
+- Cost of change: low
+
 ## 2026-12-24 Whom the security of the data is measured against
 
 - Type: decision

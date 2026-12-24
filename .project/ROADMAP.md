@@ -66,6 +66,34 @@
 
 - [x] 40 Messages of refused input as translation keys, the practice (MOD-30)
 - [ ] B3 Backlog: product code holds only what the product uses
+- [ ] 42 Security that holds by itself.
+      Requirements: SEC-05, SEC-06, SEC-07, SEC-08, SEC-09, SEC-10,
+      SEC-11, SEC-12, SEC-13, SEC-14.
+      Depends on: B3 (the test kernel and the fixture modules change
+      there; DOC-09 uses its enumeration of what the core collects).
+      Affects: IAM-04 (sending an invitation also needs the right to see
+      members), the module interface (a page without a right is refused,
+      `FileDownload` takes the owner), docs/dev/modules.md (what the core
+      secures and what stays with the author, per extension point, DOC-09;
+      how a module runs the walk over its own pages),
+      docs/dev/security-review.md (accepted risk: a stranger can advance
+      a restore that is running, as the open setup can be taken by
+      whoever comes first; the places the measurement of 2026-12-24 did
+      not read to the end are read: the pages before the kernel, the
+      token check of Live Component requests, the XML and tar readers).
+      Success criteria:
+      1. A fixture module written carelessly on purpose (a page without
+         a right, a Live Component without a right, a settings card that
+         checks no token, a download that passes on a number from the
+         request) is refused by the core at each of these places.
+      2. A test that goes over every page of the router fails when a
+         page is added without a right or declared public without being
+         named, in the core, a core module or a module.
+      3. An account with the finance right for one area is refused every
+         booking, receipt and import of another area.
+      4. A session ends after two idle hours, an old invitation or reset
+         link is refused, and the session cookie carries its protections.
+      5. A module with the id `build` gets pages that need the login.
 
 ## Later
 

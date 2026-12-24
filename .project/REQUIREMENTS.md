@@ -48,7 +48,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 - IAM-01 The login core module is always present; whether a member can log in depends only on a role with the right "may log in" (IAM-03); there is no switch "member login", and one stored by an earlier version is ignored (goal 2) [unit]
 - IAM-03 A member logs in with the e-mail address of the member record and a password, only while holding a role with the right "may log in" and not having left; wrong passwords are slowed down as for the administrator (goal 1) [unit]
-- IAM-04 "Send invitation" on the member's page mails a link, valid 7 days, with which the member sets the password; it is offered to whoever may grant at least one role, only for a member who may log in and has an e-mail address (goal 1) [unit]
+- IAM-04 "Send invitation" on the member's page mails a link, valid 7 days, with which the member sets the password; it is offered to and accepted from whoever may grant at least one role and may see members, only for a member who may log in and has an e-mail address (goal 1) [unit]
 - IAM-05 "Forgotten password" on the login page mails a member who may log in a link valid one hour and does not reveal whether the address exists (goal 1) [unit]
 - IAM-06 From the day after leaving, or without the login right, a member cannot log in and open sessions end; joining again or getting the right back makes the account work again with the old password (goal 1) [unit]
 - IAM-07 The administrator is no member and not in the member list; an e-mail address that is the administrator's leads to the administrator account, and a member with that address gets no account (goal 1) [unit]
@@ -231,6 +231,16 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - SEC-02 Every vulnerability the review finds is closed and has a test that fails without the fix; a finding that needs a decision of the user is an open decision and not closed silently, and its details are not published before it is fixed (goal 1) [unit]
 - SEC-03 The build and the release fail when a library installed with Composer, npm (the tools of the end-to-end tests, which are not shipped, excepted) or the import map has a known vulnerability; the same check runs every week without a change, and GitHub proposes updates for Composer, npm and the workflows; libraries copied into the repository are listed with their versions for a check by hand before each release (goal 1) [none]
 - SEC-04 The repository says how a vulnerability is reported confidentially and which versions get fixes, and the operation guide has a page on running an installation safely (updates, HTTPS, backups, the administrator password) (goal 1) [manual]
+- SEC-05 A page that names no right answers no logged-in account, whether it belongs to the core, a core module or an installed module; a page that needs only the login (the account's own data, or a page that checks the right of what it shows) says so at the page itself (goal 1) [unit]
+- SEC-06 A Live Component that names no right answers no logged-in account (goal 1) [unit]
+- SEC-07 Of all pages the running application knows, a visitor without login reaches only those declared public, and the public pages of the core and the core modules are exactly the ones named with their reason at one place; an account without any right reaches only the pages marked as needing the login alone (goal 1) [unit]
+- SEC-08 An account that holds a finance right in one area gets no record of another area through any page that takes a record, and a page of an area-scoped right that takes a record and is not known to that check is reported (goal 1) [unit]
+- SEC-09 A settings card saves only with the valid token of its form; the core checks it before the card receives the input (goal 1) [unit]
+- SEC-10 A stored file is delivered only to the module that names itself as its owner; the file of another owner is refused (goal 1) [unit]
+- SEC-11 No address of the application or of a module skips the login because of how it begins: the exception for the developer toolbar exists only in the development environment (goal 1) [unit]
+- SEC-12 A session that was not used for two hours has ended (goal 1) [unit]
+- SEC-13 The link of an invitation and of a password reset stops working when its time has passed (goal 1) [unit]
+- SEC-14 The session cookie is not readable by scripts, is not sent with requests from other sites that change something, and is sent only over HTTPS when the installation runs over HTTPS (goal 1) [unit]
 
 ### Shared hosting without a command line (`HOST`)
 
@@ -282,6 +292,7 @@ far, and belong to no single phase.
 - DOC-06 The developer handbook describes how a module in a repository of its own is tested, released and installed and how it states the versions it fits, from phase 24 on how a replaced module is taken over, and from phase 25 on how a module is uploaded and uninstalled (goal 3) [unit]
 - DOC-07 Every way of operating without a command line that is built (installation, update, background work, backup and restore, emergencies) is described in the operation guide (goal 4) [unit]
 - DOC-08 Roles and their granting, the login of members and the own data of a member are described in the user guide as far as they are built (goal 1) [unit]
+- DOC-09 For every extension point measured by DOC-03 the developer handbook says what the core secures by itself and what is left to the author of the module (goal 3) [unit]
 
 ## Later
 
@@ -522,3 +533,13 @@ until a milestone takes it in.
 | EUR-09 | 41 | x |
 | MASS-10 | 41 | x |
 | IMP-14 | 41 | x |
+| SEC-05 | 42 | |
+| SEC-06 | 42 | |
+| SEC-07 | 42 | |
+| SEC-08 | 42 | |
+| SEC-09 | 42 | |
+| SEC-10 | 42 | |
+| SEC-11 | 42 | |
+| SEC-12 | 42 | |
+| SEC-13 | 42 | |
+| SEC-14 | 42 | |
