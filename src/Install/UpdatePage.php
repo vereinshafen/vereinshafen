@@ -3,7 +3,7 @@
 namespace Vereinshafen\Core\Install;
 
 use Doctrine\DBAL\Connection;
-use Symfony\Component\Clock\NativeClock;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\DoctrineDbalStore;
@@ -30,20 +30,18 @@ final class UpdatePage
     private const int STEP_SECONDS = 300;
     public const string KEY_COOKIE = 'vereinshafen_update_key';
     private const int ATTEMPTS = 5;
+    /** The interval of the limit of five failed logins from one address (as AUTH-02). */
+    private const int THROTTLE_SECONDS = 15 * 60;
 
     private readonly string $dataDir;
-    private readonly int $now;
 
     /**
-     * @param array<string, mixed> $config          the values of .env.local.php
-     * @param int|null             $now             the time, null for the clock
-     * @param int                  $throttleSeconds the interval of the limit of five failed logins from one address (as AUTH-02)
+     * @param array<string, mixed> $config the values of .env.local.php
      */
-    public function __construct(private readonly string $projectDir, private readonly array $config, ?int $now = null, private readonly int $throttleSeconds = 15 * 60)
+    public function __construct(private readonly string $projectDir, private readonly array $config)
     {
         $configured = $_SERVER['VEREINSHAFEN_DATA_DIR'] ?? $this->config['VEREINSHAFEN_DATA_DIR'] ?? '';
         $this->dataDir = DataDirectory::resolve(is_string($configured) ? $configured : '', $projectDir);
-        $this->now = $now ?? time();
     }
 
     /**
@@ -111,7 +109,7 @@ final class UpdatePage
 
                 return $this->notice('update_login_refused');
             }
-            if ((new FactorCheck($connection, new SecretBox($this->secret()), new NativeClock()))->hasFactor('admin')) {
+            if ((new FactorCheck($connection, new SecretBox($this->secret()), Clock::get()))->hasFactor('admin')) {
                 // The failures stay until the code is right too.
                 return $this->redirect($path, self::STEP_COOKIE, $this->cookieValue($hash, 'step', self::STEP_SECONDS), self::STEP_SECONDS, $server);
             }
@@ -131,7 +129,7 @@ final class UpdatePage
         if (!$passed || $hash === null || !$this->mayTry($address)) {
             return $this->notice('update_login_refused');
         }
-        $check = new FactorCheck($connection, new SecretBox($this->secret()), new NativeClock());
+        $check = new FactorCheck($connection, new SecretBox($this->secret()), Clock::get());
         $code = trim($code);
         if ($code === '' || !($check->checkCode('admin', $code) || $check->useRecoveryCode('admin', $code))) {
             $this->recordFailure($address);
@@ -171,7 +169,7 @@ final class UpdatePage
         $data = $json === false ? [] : json_decode($json, true);
         $used = [];
         foreach (is_array($data) ? $data : [] as $id => $expires) {
-            if (is_int($expires) && $expires > $this->now) {
+            if (is_int($expires) && $expires > Clock::get()->now()->getTimestamp()) {
                 $used[(string) $id] = $expires;
             }
         }
@@ -179,7 +177,7 @@ final class UpdatePage
         if (isset($used[$id])) {
             return false;
         }
-        $used[$id] = $this->now + self::STEP_SECONDS;
+        $used[$id] = Clock::get()->now()->getTimestamp() + self::STEP_SECONDS;
         file_put_contents($file, json_encode($used), LOCK_EX);
 
         return true;
@@ -189,13 +187,13 @@ final class UpdatePage
     {
         $url = $this->config['APP_URL'] ?? $_SERVER['APP_URL'] ?? '';
 
-        return new SecurityKeys($connection, RelyingParty::fromAppUrl(is_string($url) ? $url : ''), new NativeClock());
+        return new SecurityKeys($connection, RelyingParty::fromAppUrl(is_string($url) ? $url : ''), Clock::get());
     }
 
     private function keyOptionsFrom(string $value, string $hash): ?string
     {
         [$payload, $expires, $signature] = explode('.', $value, 3) + [1 => '', 2 => ''];
-        if (!ctype_digit($expires) || (int) $expires <= $this->now || !hash_equals($this->signature($expires, $hash, 'key:' . $payload), $signature)) {
+        if (!ctype_digit($expires) || (int) $expires <= Clock::get()->now()->getTimestamp() || !hash_equals($this->signature($expires, $hash, 'key:' . $payload), $signature)) {
             return null;
         }
         $json = base64_decode(strtr($payload, '-_', '+/'), true);
@@ -244,7 +242,7 @@ final class UpdatePage
                 $nonce = rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '=');
                 $variables += ['keyOptions' => $options, 'nonce' => $nonce, 'showCode' => $recovery || $totp];
                 $payload = rtrim(strtr(base64_encode($options), '+/', '-_'), '=');
-                $expires = (string) ($this->now + self::STEP_SECONDS);
+                $expires = (string) (Clock::get()->now()->getTimestamp() + self::STEP_SECONDS);
                 $headers['Set-Cookie'] = sprintf(
                     '%s=%s.%s.%s; Path=/; Max-Age=%d; HttpOnly; SameSite=Lax%s',
                     self::KEY_COOKIE,
@@ -345,7 +343,7 @@ final class UpdatePage
 
     private function cookieValue(string $hash, string $kind = 'update', int $seconds = self::COOKIE_SECONDS): string
     {
-        $expires = (string) ($this->now + $seconds);
+        $expires = (string) (Clock::get()->now()->getTimestamp() + $seconds);
 
         return $expires . '.' . $this->signature($expires, $hash, $kind);
     }
@@ -354,7 +352,7 @@ final class UpdatePage
     {
         [$expires, $signature] = explode('.', $value, 2) + [1 => ''];
 
-        return $hash !== null && ctype_digit($expires) && (int) $expires > $this->now && hash_equals($this->signature($expires, $hash, $kind), $signature);
+        return $hash !== null && ctype_digit($expires) && (int) $expires > Clock::get()->now()->getTimestamp() && hash_equals($this->signature($expires, $hash, $kind), $signature);
     }
 
     /** Covers the password hash, so a new password ends every cookie. */
@@ -370,7 +368,7 @@ final class UpdatePage
 
     private function recordFailure(string $address): void
     {
-        $this->storeFailures($address, [...$this->failures($address), $this->now]);
+        $this->storeFailures($address, [...$this->failures($address), Clock::get()->now()->getTimestamp()]);
     }
 
     private function clearFailures(string $address): void
@@ -383,7 +381,7 @@ final class UpdatePage
     {
         $all = $this->readFailures();
 
-        return array_values(array_filter($all[$address] ?? [], fn(int $time): bool => $time > $this->now - $this->throttleSeconds));
+        return array_values(array_filter($all[$address] ?? [], fn(int $time): bool => $time > Clock::get()->now()->getTimestamp() - self::THROTTLE_SECONDS));
     }
 
     /** @param list<int> $times */
@@ -391,7 +389,7 @@ final class UpdatePage
     {
         $all = $this->readFailures();
         $all[$address] = $times;
-        $all = array_filter(array_map(fn(array $list): array => array_values(array_filter($list, fn(int $time): bool => $time > $this->now - $this->throttleSeconds)), $all));
+        $all = array_filter(array_map(fn(array $list): array => array_values(array_filter($list, fn(int $time): bool => $time > Clock::get()->now()->getTimestamp() - self::THROTTLE_SECONDS)), $all));
         $file = $this->dataDir . '/run/update-login.json';
         if (!is_dir($this->dataDir . '/run') && !@mkdir($this->dataDir . '/run', 0775, true) && !is_dir($this->dataDir . '/run')) {
             return;

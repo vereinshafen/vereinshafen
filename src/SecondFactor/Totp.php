@@ -8,7 +8,7 @@ use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use OTPHP\TOTP as OtpTotp;
-use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\NativeClock;
 
 /** Pure functions around otphp and bacon-qr-code: 30 s, SHA1, 6 digits, 20-byte secret. */
 final class Totp
@@ -18,14 +18,14 @@ final class Totp
     /** A new Base32 secret. */
     public static function newSecret(): string
     {
-        return OtpTotp::create(null, self::PERIOD, 'sha1', 6, 0, new MockClock(), 20)->getSecret();
+        return OtpTotp::create(null, self::PERIOD, 'sha1', 6, 0, new NativeClock(), 20)->getSecret();
     }
 
     /** otpauth URI; colons in $issuer and $account are replaced by spaces (otphp refuses them). */
     public static function uri(string $secret, string $issuer, string $account): string
     {
         assert($secret !== '');
-        $totp = OtpTotp::createFromSecret($secret, new MockClock());
+        $totp = OtpTotp::createFromSecret($secret, new NativeClock());
         $totp->setIssuer(self::clean($issuer));
         $totp->setLabel(self::clean($account));
 
@@ -47,7 +47,7 @@ final class Totp
         if ($secret === '') {
             return null;
         }
-        $totp = OtpTotp::createFromSecret($secret, new MockClock());
+        $totp = OtpTotp::createFromSecret($secret, new NativeClock());
         $current = intdiv($now, self::PERIOD);
         $found = null;
         foreach ([$current - 1, $current, $current + 1] as $step) {
