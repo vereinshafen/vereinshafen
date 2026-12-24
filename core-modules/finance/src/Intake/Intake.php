@@ -60,11 +60,6 @@ final class Intake
         return $this->createdAt;
     }
 
-    public function getSource(): string
-    {
-        return $this->source;
-    }
-
     public function getFileName(): string
     {
         return $this->fileName;

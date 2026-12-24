@@ -35,11 +35,6 @@ final class EmailChange
         return $this->newEmail;
     }
 
-    public function getTokenHash(): string
-    {
-        return $this->tokenHash;
-    }
-
     public function getExpiresAt(): DateTimeImmutable
     {
         return $this->expiresAt;
