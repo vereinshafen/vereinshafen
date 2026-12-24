@@ -14,14 +14,12 @@ final class WebInstaller
     private readonly string $phpVersion;
 
     /**
-     * $phpVersion and $extensions default to PHP_VERSION and get_loaded_extensions() (added for the tests).
-     *
-     * @param list<string>|null $extensions
+     * $phpVersion defaults to PHP_VERSION.
      */
-    public function __construct(private readonly string $projectDir, ?string $phpVersion = null, ?array $extensions = null)
+    public function __construct(private readonly string $projectDir, ?string $phpVersion = null)
     {
         $this->phpVersion = $phpVersion ?? PHP_VERSION;
-        $this->extensions = array_map(strtolower(...), $extensions ?? get_loaded_extensions());
+        $this->extensions = array_map(strtolower(...), get_loaded_extensions());
     }
 
     /**
