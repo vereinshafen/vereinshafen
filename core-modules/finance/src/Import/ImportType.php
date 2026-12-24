@@ -37,6 +37,7 @@ final class ImportType extends AbstractType
                 'translation_domain' => 'finance',
                 'choices' => $options['accounts'],
                 'placeholder' => 'import.account_placeholder',
+                'invalid_message' => $this->translator->trans('import.refused.not_importable', [], 'finance'),
                 'constraints' => [new Assert\NotBlank(message: $this->translator->trans('import.account_missing', [], 'finance'))],
             ])
             ->add('file', FileType::class, [

@@ -9,6 +9,7 @@ use Vereinshafen\Core\Module\ModuleInterface;
 final class MassMailModule implements ModuleInterface
 {
     public const string SEND = 'mass_mail.send';
+    public const string CONFIGURE = 'mass_mail.configure';
 
     public function id(): string
     {
@@ -47,7 +48,7 @@ final class MassMailModule implements ModuleInterface
 
     public function rights(): array
     {
-        return [new Right(self::SEND, 'right.send', false)];
+        return [new Right(self::SEND, 'right.send', false), new Right(self::CONFIGURE, 'right.configure', false)];
     }
 
     public function mailTemplates(): array

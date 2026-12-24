@@ -4,12 +4,14 @@ namespace Vereinshafen\Core\Tests\Finance;
 
 use DateTimeInterface;
 use OpenSpout\Common\Entity\Row;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Money\Euro;
 use Vereinshafen\Core\Settings\Settings;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Core\Tests\Support\PdfText;
 use Vereinshafen\Core\Tests\Support\SpreadsheetFile;
+use Vereinshafen\Finance\Account\AccountKind;
 use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Category\CategoryKind;
 
@@ -30,6 +32,12 @@ final class StatementExportTest extends FinanceTestCase
     private const int SURPLUS = 6580;
     private const string TRANSFER = 'Umlage Jugend';
     private const int TRANSFER_CENTS = -5000;
+
+    /** The account rows of the fixture with the account opened within the period: name, opening, income, expenses, transfers, closing. */
+    private const array ACCOUNTS = [
+        ['Festkasse', 300, 0, -100, 0, 200],
+        ['Girokonto', 99900, 8700, -2120, 0, 106480],
+    ];
 
     #[Test]
     public function EUR_05_Pdf(): void
@@ -97,6 +105,88 @@ final class StatementExportTest extends FinanceTestCase
             self::assertContains($cents, $sums, sprintf('The file lacks the %s.', $name));
         }
         self::assertContains([self::TRANSFER, self::TRANSFER_CENTS, '2025-05-01'], $transfers, 'The file lacks the transfer with its date.');
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function exports(): iterable
+    {
+        yield 'pdf' => ['pdf'];
+        yield 'xlsx' => ['xlsx'];
+    }
+
+    #[Test]
+    #[DataProvider('exports')]
+    public function EUR_09_AccountsInExports(string $format): void
+    {
+        $query = $this->fixture();
+        self::storeBooking(self::storeAccount('Festkasse', self::area('Sommerfest'), AccountKind::Cash, 300, '2025-03-15'), -100, '2025-04-01');
+
+        $this->client->request('GET', sprintf('/finance/statement/%s?%s', $format === 'pdf' ? 'pdf' : 'table', $query));
+        self::assertResponseStatusCodeSame(200);
+        $content = (string) $this->client->getInternalResponse()->getContent();
+        $rows = $format === 'pdf' ? self::pdfAccountRows($content) : self::tableAccountRows($content);
+        self::assertSame(self::ACCOUNTS, $rows);
+    }
+
+    /**
+     * The rows after the heading "Anfangsbestand" that start with the name of an account of the fixture, each with the next five amounts.
+     *
+     * @return list<list<int|string>>
+     */
+    private static function pdfAccountRows(string $pdf): array
+    {
+        $text = str_replace(["\u{A0}", "\u{202F}", "\u{2212}"], [' ', ' ', '-'], PdfText::of($pdf));
+        $start = strpos($text, 'Anfangsbestand');
+        self::assertNotFalse($start, 'The PDF has no column "Anfangsbestand": ' . $text);
+        $lines = array_values(array_filter(array_map(trim(...), explode("\n", substr($text, $start))), static fn(string $line): bool => $line !== ''));
+        $names = array_column(self::ACCOUNTS, 0);
+        $rows = [];
+        foreach ($lines as $index => $line) {
+            $name = array_values(array_filter($names, static fn(string $name): bool => str_starts_with($line, $name)))[0] ?? null;
+            if ($name === null) {
+                continue;
+            }
+            $amounts = [];
+            foreach (array_slice($lines, $index + 1) as $next) {
+                if (count($amounts) === 5) {
+                    break;
+                }
+                if (preg_match('/^-?[\d.]+,\d{2} ?€$/u', $next) === 1) {
+                    $amounts[] = Euro::parse($next)->cents;
+                }
+            }
+            self::assertCount(5, $amounts, sprintf('The PDF row "%s" has not five amounts: %s', $name, $text));
+            $rows[] = [$name, ...$amounts];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The rows of the file that start with the name of an account of the fixture, each with its five numbers as cents.
+     *
+     * @return list<list<int|string>>
+     */
+    private static function tableAccountRows(string $content): array
+    {
+        $path = self::dataDir() . '/statement.xlsx';
+        file_put_contents($path, $content);
+        $names = array_column(self::ACCOUNTS, 0);
+        $rows = [];
+        foreach (SpreadsheetFile::rows($path) as $row) {
+            $values = array_values(array_filter($row->toArray(), static fn(mixed $value): bool => $value !== '' && $value !== null));
+            if ($values === [] || !is_string($values[0])) {
+                continue;
+            }
+            $name = array_values(array_filter($names, static fn(string $name): bool => str_starts_with((string) $values[0], $name)))[0] ?? null;
+            $numbers = array_values(array_filter($values, static fn(mixed $value): bool => is_int($value) || is_float($value)));
+            if ($name === null || count($numbers) !== 5) {
+                continue;
+            }
+            $rows[] = [$name, ...array_map(static fn(int|float $number): int => (int) round($number * 100), $numbers)];
+        }
+
+        return $rows;
     }
 
     /** Stores the bookings of the statement and returns the query of 2025 for "Verein" and "Sommerfest". */

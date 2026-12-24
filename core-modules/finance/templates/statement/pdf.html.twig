@@ -67,5 +67,17 @@
     </table>
     {% endfor %}
 {% endif %}
+{% if statement.accounts %}
+<h2>{{ 'statement.accounts'|trans({}, 'finance') }}</h2>
+<p>{{ 'statement.accounts_text'|trans({}, 'finance') }}</p>
+<table>
+    <thead><tr><th>{{ 'statement.account'|trans({}, 'finance') }}</th>{% for key in ['opening', 'account_income', 'account_expenses', 'account_transfers', 'closing'] %}<th class="r">{{ ('statement.' ~ key)|trans({}, 'finance') }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for account in statement.accounts %}
+        <tr><td>{{ account.name }}</td>{% for cents in [account.openingCents, account.incomeCents, account.expenseCents, account.transferCents, account.closingCents] %}<td class="r">{{ cents|euro }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
 </body>
 </html>

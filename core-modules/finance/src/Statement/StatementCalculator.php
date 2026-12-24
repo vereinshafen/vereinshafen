@@ -2,10 +2,15 @@
 
 namespace Vereinshafen\Finance\Statement;
 
+use DateInterval;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Vereinshafen\Finance\Account\AccountRepository;
+use Vereinshafen\Finance\Account\BalanceService;
 use Vereinshafen\Finance\Booking\Booking;
+use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Category\CategoryKind;
 use Vereinshafen\Finance\Category\TaxSphere;
 use Vereinshafen\Finance\Category\TaxSpheres;
@@ -13,8 +18,12 @@ use Vereinshafen\Finance\Category\TaxSpheres;
 #[Autoconfigure(public: true)]
 final class StatementCalculator
 {
-    public function __construct(private readonly EntityManagerInterface $entityManager, private readonly TaxSpheres $spheres)
-    {
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly TaxSpheres $spheres,
+        private readonly AccountRepository $accounts,
+        private readonly BalanceService $balances,
+    ) {
     }
 
     public function compute(StatementQuery $query): Statement
@@ -67,7 +76,7 @@ final class StatementCalculator
             $transfers[] = new StatementLine('t' . $id, $line['label'], $line['cents'], count($line['ids']), $line['date']);
         }
 
-        return new Statement($query, $bySphere, $result, $transfers, $this->uncategorisedBookings($query));
+        return new Statement($query, $bySphere, $result, $transfers, $this->uncategorisedBookings($query), $this->accounts($query));
     }
 
     /**
@@ -99,5 +108,52 @@ final class StatementCalculator
         LineAssignment::restrict($builder, $query, false);
 
         return (int) $builder->getQuery()->getSingleScalarResult();
+    }
+
+    /** @return list<StatementAccount> */
+    private function accounts(StatementQuery $query): array
+    {
+        $accounts = array_values(array_filter(
+            $this->accounts->inAreas($query->areas),
+            static fn($account): bool => $account->getOpeningDate() <= $query->to,
+        ));
+        if ($accounts === []) {
+            return [];
+        }
+        $ids = array_map(static fn($account): int => (int) $account->getId(), $accounts);
+        $opening = $this->balances->balances($ids, $query->from->sub(new DateInterval('P1D')));
+        $closing = $this->balances->balances($ids, $query->to);
+
+        /** @var list<array{id: int|string, income: int|string|null, expense: int|string|null, transfer: int|string|null}> $rows */
+        $rows = $this->entityManager->createQueryBuilder()
+            ->select('IDENTITY(b.account) AS id')
+            ->addSelect('SUM(CASE WHEN b.kind = :regular AND b.amountCents > 0 THEN b.amountCents ELSE 0 END) AS income')
+            ->addSelect('SUM(CASE WHEN b.kind = :regular AND b.amountCents < 0 THEN b.amountCents ELSE 0 END) AS expense')
+            ->addSelect('SUM(CASE WHEN b.kind = :transfer THEN b.amountCents ELSE 0 END) AS transfer')
+            ->from(Booking::class, 'b')
+            ->where('IDENTITY(b.account) IN (:ids)')
+            ->andWhere('b.bookedOn >= :from')
+            ->andWhere('b.bookedOn <= :to')
+            ->groupBy('b.account')
+            ->setParameter('regular', BookingKind::Regular)
+            ->setParameter('transfer', BookingKind::Transfer)
+            ->setParameter('ids', $ids)
+            ->setParameter('from', $query->from, Types::DATE_IMMUTABLE)
+            ->setParameter('to', $query->to, Types::DATE_IMMUTABLE)
+            ->getQuery()
+            ->getArrayResult();
+        $sums = [];
+        foreach ($rows as $row) {
+            $sums[(int) $row['id']] = [(int) $row['income'], (int) $row['expense'], (int) $row['transfer']];
+        }
+
+        $result = [];
+        foreach ($accounts as $account) {
+            $id = (int) $account->getId();
+            [$income, $expense, $transfer] = $sums[$id] ?? [0, 0, 0];
+            $result[] = new StatementAccount($id, $account->getName(), $account->getKind(), $opening[$id] ?? 0, $income, $expense, $transfer, $closing[$id] ?? 0);
+        }
+
+        return $result;
     }
 }

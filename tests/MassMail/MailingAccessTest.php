@@ -17,6 +17,7 @@ use Vereinshafen\MassMail\MailingTracker;
 final class MailingAccessTest extends MassMailTestCase
 {
     private const string COMPONENT = '/_components/MassMail:Compose';
+    private const string SETTINGS = '/mass-mail/settings';
 
     /** @param int $allowed the answer with the right */
     #[Test]
@@ -69,8 +70,10 @@ final class MailingAccessTest extends MassMailTestCase
 
         $this->getAs(new TestPrincipal('member:1'), '/mass-mail/settings');
         self::assertResponseStatusCodeSame(403, 'The settings page opens without a right.');
-        $this->getAs($writer, '/mass-mail/settings');
-        self::assertResponseStatusCodeSame(200, 'The settings page does not open with "mass_mail.send".');
+        $configurer = new TestPrincipal('member:4');
+        AccessFixture::grant($container, AccessFixture::role($container, 'Einsteller', ['mass_mail.configure']), $configurer->key(), null);
+        $this->getAs($configurer, '/mass-mail/settings');
+        self::assertResponseStatusCodeSame(200, 'The settings page does not open with "mass_mail.configure".');
 
         $failedLink = sprintf('a[href="%s"]', '/system/mail/failed');
         $page = $this->getAs($writer, '/mass-mail/' . $mailing->getId());
@@ -79,6 +82,38 @@ final class MailingAccessTest extends MassMailTestCase
         $page = $this->getAs($mailManager, '/mass-mail/' . $mailing->getId());
         self::assertResponseStatusCodeSame(200);
         self::assertCount(1, $page->filter($failedLink), 'The link to the failed mails does not show with "E-Mail verwalten".');
+    }
+
+    #[Test]
+    public function MASS_10_SettingsNeedTheirRight(): void
+    {
+        $container = self::getContainer();
+        $settingsLink = sprintf('#sidebar-menu a[href="%s"]', self::SETTINGS);
+        $writer = new TestPrincipal('member:2');
+        AccessFixture::grant($container, AccessFixture::role($container, 'Schriftwart', ['mass_mail.send']), $writer->key(), null);
+        $configurer = new TestPrincipal('member:3');
+        AccessFixture::grant($container, AccessFixture::role($container, 'Einsteller', ['mass_mail.configure']), $configurer->key(), null);
+
+        $this->getAs($writer, self::SETTINGS);
+        self::assertResponseStatusCodeSame(403, 'The settings page opens with "mass_mail.send" alone.');
+        $page = $this->getAs($writer, '/mass-mail');
+        self::assertResponseStatusCodeSame(200);
+        self::assertGreaterThan(0, $page->filter('#sidebar-menu')->count(), 'The page shows no menu.');
+        self::assertCount(0, $page->filter($settingsLink), 'The menu links to the settings with "mass_mail.send" alone.');
+
+        $page = $this->getAs($configurer, self::SETTINGS);
+        self::assertResponseStatusCodeSame(200, 'The settings page does not open with "mass_mail.configure" alone.');
+        $links = $page->filter($settingsLink);
+        self::assertCount(1, $links, 'The menu does not link to the settings once with "mass_mail.configure" alone.');
+        self::assertSame('Einstellungen', trim($links->text()));
+
+        $form = $page->selectButton('Speichern')->form(['keep_days' => '30']);
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
+        $configurer->during($this->client, fn() => $this->client->submit($form));
+        self::assertResponseRedirects();
+        $page = $this->getAs($configurer, self::SETTINGS);
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame('30', $page->filter('[name="keep_days"]')->attr('value'), 'Saving does not change the period.');
     }
 
     /** Opens the address with this account and returns the page. */

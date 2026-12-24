@@ -29,6 +29,62 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 No accounts section without accounts
+
+- Type: decision
+- Phase: phase 41
+- What: The statement page, the PDF and the table file leave the section "Konten" out when the selected areas have no account.
+- Why: An empty table says nothing; the other sections stay as they are.
+- Cost of change: low
+
+## 2026-12-24 The statement's account rows carry no archive mark
+
+- Type: decision
+- Phase: phase 41
+- What: The account rows of the statement have no archive mark and `StatementAccount` no `archived` field.
+- Why: Accounts have no archive state yet; the phase that adds archiving of accounts adds the mark.
+- Cost of change: low
+
+## 2026-12-24 Phase 41 adjusts the test of the mass mail settings right
+
+- Type: decision
+- Phase: phase 41
+- What: The existing test ROLE_08_SettingsFollowModuleRight is adjusted so that the right "Massenmail einstellen", not the send right, opens the settings page.
+- Why: MASS-10 contradicts what the test expected.
+- Cost of change: low
+
+## 2026-12-24 IMP-14 is proven on the service and on the upload page
+
+- Type: decision
+- Phase: phase 41
+- What: The refusal of an import into a cash box gets one service test and one page test, because the upload form refuses a forced cash box before the service is reached; the page shows "In dieses Konto kann nichts importiert werden."
+- Why: The refusal is already built; only its proof was missing.
+- Cost of change: low
+
+## 2026-12-24 Statement accounts section: rows, balances and order
+
+- Type: assumption
+- Phase: phase 41
+- What: The statement gets a section "Konten" after the transfers with one row per account of the selected areas (ones opened after the period left out, ordered by name, no total line): opening balance at the end of the day before the period, income and expenses as the account's own bookings in the period by sign (expenses negative), transfers as one signed number, and the closing balance of the period's last day; PDF and table file carry the same rows.
+- Why: Simplest form of EUR-09 that adds up per row and matches the balance the account shows; nobody was asked.
+- Cost of change: low
+
+## 2026-12-24 The right "Massenmail einstellen" and its default holders
+
+- Type: assumption
+- Phase: phase 41
+- What: The right `mass_mail.configure`, labelled "Massenmail einstellen", applies everywhere, hides and refuses the mass mail settings without it, is given to "Vorstand" on a fresh installation, and existing roles are not changed.
+- Why: Follows MASS-10 and the setup rule that "Vorstand" holds every right registered at the setup; changing roles on existing installations was not asked for.
+- Cost of change: low
+
+## 2026-12-24 A forced import into a cash box uses the existing refusal
+
+- Type: assumption
+- Phase: phase 41
+- What: Cash boxes stay out of the import choices and a forced upload is refused with "In dieses Konto kann nichts importiert werden." without saving anything.
+- Why: The refusal exists already; IMP-14 only needs it proven.
+- Cost of change: low
+
 ## 2026-12-24 The HTTPS test installations trust the proxy on app only
 
 - Type: decision

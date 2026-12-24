@@ -5,6 +5,7 @@ namespace Vereinshafen\Core\Tests\Finance;
 use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Account\Account;
+use Vereinshafen\Finance\Account\AccountKind;
 use Vereinshafen\Finance\Import\ImportRefusal;
 use Vereinshafen\Finance\Import\ImportService;
 use Vereinshafen\Finance\Intake\Intake;
@@ -50,5 +51,18 @@ final class ImportServiceTest extends FinanceTestCase
         $foreign = self::importFile(self::importFixtureContent('camt053-v08-synthetic.xml', [self::OWN_IBAN => self::OTHER_IBAN]));
         self::actAs();
         self::assertSame(ImportRefusal::OtherAccount, self::importRefusalOf(static fn() => self::service(ImportService::class)->upload((int) $account->getId(), $foreign, 'umsaetze-2.xml')));
+    }
+
+    #[Test]
+    public function IMP_14_CashBoxRefused(): void
+    {
+        $cash = self::storeAccount('Barkasse', kind: AccountKind::Cash, identifier: self::OWN_IBAN);
+        self::actAs();
+        $file = self::importFile(self::importFixtureContent('camt052-v08-synthetic.xml'));
+
+        self::assertSame(ImportRefusal::NotImportable, self::importRefusalOf(static fn() => self::service(ImportService::class)->upload((int) $cash->getId(), $file, 'umsaetze.xml')));
+        self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__intake'));
+        self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__booking'));
+        self::assertStorageHolds();
     }
 }

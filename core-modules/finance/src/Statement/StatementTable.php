@@ -67,7 +67,17 @@ final readonly class StatementTable
             $rows[] = new SheetRow([$this->t('statement.transfers_sum'), new Euro($statement->transferCents())], true);
         }
 
-        return $this->writer->writeRows('EÜR', $rows, [1 => 40.0, 2 => 18.0, 3 => 12.0]);
+        if ($statement->accounts !== []) {
+            $rows[] = new SheetRow([]);
+            $rows[] = new SheetRow([$this->t('statement.accounts')], true);
+            $rows[] = new SheetRow([$this->t('statement.accounts_text')]);
+            $rows[] = new SheetRow(array_map($this->t(...), ['statement.account', 'statement.opening', 'statement.account_income', 'statement.account_expenses', 'statement.account_transfers', 'statement.closing']), true);
+            foreach ($statement->accounts as $account) {
+                $rows[] = new SheetRow([$account->name, new Euro($account->openingCents), new Euro($account->incomeCents), new Euro($account->expenseCents), new Euro($account->transferCents), new Euro($account->closingCents)]);
+            }
+        }
+
+        return $this->writer->writeRows('EÜR', $rows, [1 => 40.0, 2 => 18.0, 3 => 12.0, 4 => 18.0, 5 => 18.0, 6 => 18.0]);
     }
 
     /** @param array<string, scalar> $parameters */

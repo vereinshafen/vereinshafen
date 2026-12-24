@@ -11,6 +11,7 @@ use Vereinshafen\Core\Access\AreaSelection;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\BalanceService;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Booking\BookingService;
@@ -19,6 +20,7 @@ use Vereinshafen\Finance\Category\CategoryKind;
 use Vereinshafen\Finance\Category\TaxSphere;
 use Vereinshafen\Finance\Category\TaxSpheres;
 use Vereinshafen\Finance\Statement\Statement;
+use Vereinshafen\Finance\Statement\StatementAccount;
 use Vereinshafen\Finance\Statement\StatementCalculator;
 use Vereinshafen\Finance\Statement\StatementLine;
 use Vereinshafen\Finance\Statement\StatementQuery;
@@ -244,6 +246,87 @@ final class StatementCalculatorTest extends FinanceTestCase
         self::assertSame(4, $statement->uncategorisedBookings);
         self::assertSame(16000, $statement->incomeCents());
         self::assertSame(-2500, $statement->expenseCents());
+    }
+
+    #[Test]
+    public function EUR_09_BalancesPerAccount(): void
+    {
+        [$club, $festival, $youth] = [self::area(), self::area('Sommerfest'), self::area('Jugend')];
+        $giro = self::storeAccount(openingCents: 10000, openedOn: '2024-01-01');
+        $cash = self::storeAccount('Barkasse', $festival, AccountKind::Cash, 500, '2024-01-01');
+        $fees = self::storeCategory('Beiträge Test', CategoryKind::Income, 50);
+        $tickets = self::storeCategory('Eintritt Test', CategoryKind::Income, 51);
+        $stage = self::storeCategory('Bühne Test', CategoryKind::Expense, 52);
+
+        // Before and after the period: only in the opening and not in the closing balance.
+        self::storeBooking($giro, 1500, '2024-06-01', parts: [[$club, $fees, 1500]]);
+        self::storeBooking($giro, 700, '2026-01-01', parts: [[$club, $fees, 700]]);
+        self::storeBooking($giro, 5000, '2025-01-01', parts: [[$club, $fees, 5000]]);
+        // A split booking counts in full on its account, also with a part outside the selection.
+        self::storeBooking($giro, 9000, '2025-03-01', parts: [[$club, $tickets, 6000], [$youth, $tickets, 3000]]);
+        // A refund in an income category is an expense of the account.
+        self::storeBooking($giro, -1000, '2025-04-01', parts: [[$club, $fees, -1000]]);
+        self::storeBooking($giro, -2500, '2025-05-01', parts: [[$festival, $stage, -2500]]);
+        self::storeBooking($giro, -300, '2025-12-31');
+        self::storeBooking($cash, -400, '2025-08-01', parts: [[$festival, $stage, -400]]);
+        // Transfers: a pair between the two accounts and one without its other side.
+        self::pair(self::storeBooking($giro, -2000, '2025-07-01'), self::storeBooking($cash, 2000, '2025-07-01'));
+        self::storeBooking($giro, 3000, '2025-09-01', kind: BookingKind::Transfer);
+        // A move between areas has no account and does not appear.
+        self::storeBooking(null, 0, '2025-06-01', 'Umlage Sommerfest', parts: [[$club, null, -5000], [$festival, null, 5000]], kind: BookingKind::AreaTransfer);
+
+        $statement = self::compute('2025-01-01', '2025-12-31', $club, $festival);
+        self::assertSame([
+            [(int) $cash->getId(), 'Barkasse', AccountKind::Cash, 500, 0, -400, 2000, 2100],
+            [(int) $giro->getId(), 'Girokonto', AccountKind::Bank, 11500, 14000, -3800, 1000, 22700],
+        ], array_map(static fn(StatementAccount $account): array => [
+            $account->accountId, $account->name, $account->kind,
+            $account->openingCents, $account->incomeCents, $account->expenseCents, $account->transferCents, $account->closingCents,
+        ], $statement->accounts));
+        $balances = self::service(BalanceService::class);
+        foreach ($statement->accounts as $account) {
+            self::assertSame($account->closingCents, $account->openingCents + $account->incomeCents + $account->expenseCents + $account->transferCents, $account->name . ' does not add up.');
+            self::assertSame($balances->balance($account->accountId, new DateTimeImmutable('2025-12-31')), $account->closingCents, $account->name . ' does not close with its balance.');
+        }
+    }
+
+    /**
+     * Every case selects the area "Verein" for 2025; "Jugend" exists as well.
+     *
+     * @return iterable<string, array{Closure(Area, Area): void, list<array{string, int, int}>}>
+     *                                                                                           builds the accounts; the expected rows: name, opening and closing cents
+     */
+    public static function accountsOfTheSelection(): iterable
+    {
+        yield 'an account opened within the period starts with its opening balance' => [static function (Area $club, Area $youth): void {
+            self::storeBooking(self::storeAccount('Neukonto', $club, openingCents: 2500, openedOn: '2025-03-01'), 100, '2025-04-01');
+        }, [['Neukonto', 2500, 2600]]];
+        yield 'an account opened after the end is left out' => [static function (Area $club, Area $youth): void {
+            self::storeAccount('Spätkonto', $club, openingCents: 2500, openedOn: '2026-01-01');
+        }, []];
+        yield 'an account of an area outside the selection is left out' => [static function (Area $club, Area $youth): void {
+            self::storeBooking(self::storeAccount('Jugendkasse', $youth, AccountKind::Cash, 800, '2024-01-01'), 100, '2025-04-01');
+        }, []];
+        yield 'the accounts are ordered by name' => [static function (Area $club, Area $youth): void {
+            self::storeAccount('Zahlkonto', $club, openingCents: 300, openedOn: '2024-01-01');
+            self::storeAccount('Ankerkasse', $club, AccountKind::Cash, 100, '2024-01-01');
+            self::storeAccount('Mittelkonto', $club, AccountKind::Paypal, 200, '2024-01-01');
+        }, [['Ankerkasse', 100, 100], ['Mittelkonto', 200, 200], ['Zahlkonto', 300, 300]]];
+    }
+
+    /**
+     * @param Closure(Area, Area): void     $case
+     * @param list<array{string, int, int}> $expected
+     */
+    #[Test]
+    #[DataProvider('accountsOfTheSelection')]
+    public function EUR_09_AccountsOfTheSelection(Closure $case, array $expected): void
+    {
+        [$club, $youth] = [self::area(), self::area('Jugend')];
+        $case($club, $youth);
+
+        $statement = self::compute('2025-01-01', '2025-12-31', $club);
+        self::assertSame($expected, array_map(static fn(StatementAccount $account): array => [$account->name, $account->openingCents, $account->closingCents], $statement->accounts));
     }
 
     private static function compute(string $from, string $to, Area ...$areas): Statement

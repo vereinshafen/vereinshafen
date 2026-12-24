@@ -8,6 +8,8 @@ use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Money\Euro;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
+use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Booking\BookingService;
 use Vereinshafen\Finance\Category\Category;
 use Vereinshafen\Finance\Category\CategoryKind;
 use Vereinshafen\Finance\FinanceModule;
@@ -159,6 +161,42 @@ final class StatementPagesTest extends FinanceTestCase
             self::assertGreaterThan(0, $page->filter('main tbody tr')->count(), $href . ' lists no booking.');
             self::assertCount(0, $page->filter('input[name="ids[]"], [data-list-select-target="head"], form[data-bulk-bar]'), $href . ' offers a selection.');
         }
+    }
+
+    #[Test]
+    public function EUR_09_AccountsOnThePage(): void
+    {
+        $club = self::area();
+        $giro = self::storeAccount(openingCents: 10000, openedOn: '2024-01-01');
+        $cash = self::storeAccount('Barkasse', $club, AccountKind::Cash, 500, '2024-01-01');
+        $fees = self::storeCategory('Beiträge Test', CategoryKind::Income, 50);
+        $stage = self::storeCategory('Bühne Test', CategoryKind::Expense, 51);
+        self::storeBooking($giro, 1000, '2024-06-01', parts: [[$club, $fees, 1000]]);
+        self::storeBooking($giro, 5000, '2025-03-01', parts: [[$club, $fees, 5000]]);
+        self::storeBooking($giro, -2000, '2025-04-01', parts: [[$club, $stage, -2000]]);
+        self::storeBooking($cash, -200, '2025-05-01', parts: [[$club, $stage, -200]]);
+        $from = self::storeBooking($giro, -3000, '2025-06-01');
+        $to = self::storeBooking($cash, 3000, '2025-06-01');
+        self::actAs();
+        self::service(BookingService::class)->markTransfer((int) $from->getId(), (int) $to->getId());
+        $reader = self::principal('member:1', [FinanceModule::READ], $club);
+
+        $page = $this->statement($reader, ['year' => '2025'], $club);
+        self::assertResponseStatusCodeSame(200);
+        $tables = $page->filter('main table')->reduce(static fn(Crawler $table): bool => str_contains($table->filter('thead')->text(''), 'Anfangsbestand'));
+        self::assertCount(1, $tables, 'The page has not exactly one table of the accounts.');
+        $columns = $tables->filter('thead th')->each(static fn(Crawler $cell): string => trim($cell->text()));
+        self::assertSame(['Konto', 'Anfangsbestand', 'Einnahmen', 'Ausgaben', 'Umbuchungen', 'Endbestand'], $columns);
+        $rows = $tables->filter('tbody tr')->each(static function (Crawler $row): array {
+            $cells = $row->filter('td, th')->each(static fn(Crawler $cell): string => trim(str_replace("\u{2212}", '-', $cell->text())));
+            self::assertCount(6, $cells, 'An account row has not six cells.');
+
+            return [$cells[0], ...array_map(static fn(string $cell): int => Euro::parse($cell)->cents, array_slice($cells, 1))];
+        });
+        self::assertSame([
+            ['Barkasse', 500, 0, -200, 3000, 3300],
+            ['Girokonto', 11000, 5000, -2000, -3000, 11000],
+        ], $rows);
     }
 
     /** @param array<string, string> $period */
