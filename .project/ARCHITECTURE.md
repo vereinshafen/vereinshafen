@@ -580,7 +580,10 @@ where no command line exists.
   - The update page (HOST-04) logs the administrator in by itself: when
     the administrator has a factor it also asks for a code of the
     authenticator app, a key or a recovery code (the page then carries
-    the one script of the key step, with the nonce of the page); while the
+    the one script of the key step, with the nonce of the page; its key
+    options travel in a signed five-minute cookie, and each one is
+    recorded as used in `<data dir>/run/update-key-used.json` until it
+    expires, so an answer works once); while the
     tables of the second factor do not exist yet, the password alone
     is enough.
   - TOTP and keys are equal: either alone is a complete second factor.
@@ -954,7 +957,9 @@ where no command line exists.
     `Content-Security-Policy` (the script policy of MOD-29, including `frame-ancestors 'self'`), `Referrer-Policy`,
     `X-Content-Type-Options: nosniff` and, over HTTPS, HSTS, from
     `SecurityHeaders::forPage(bool $secure, string $nonce, array $sources = [])` (the script policy of MOD-29, with the key of `CspNonce::get()`, one per main request, also given to templates as `csp_nonce()`); `PlainResponse` sends
-    `SecurityHeaders::forPlainPage(bool $secure)`. `X-Powered-By` is not
+    `SecurityHeaders::forPlainPage(bool $secure, ?string $nonce = null)`
+    (`script-src 'none'`, or only that nonce when a plain page carries a
+    script, as the update page's key step does). `X-Powered-By` is not
     sent; the import map polyfill of AssetMapper is off, so no page loads
     a script from another server.
   - Base layout `@Core/layout.html.twig` with the blocks `title`,

@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 The login step offers keys on the code page only, with options made per render
+
+- Type: decision
+- Phase: phase 38
+- What: The button "Sicherheitsschlüssel verwenden" appears on /login/code, not on the recovery page; each render makes new request options kept in the session for one use; an account with keys that cannot be used (APP_URL not https) and no app keeps the code field so the recovery link still works.
+- Why: The recovery page needs no key, and a single-use challenge per render closes replays.
+- Cost of change: low
+
 ## 2026-12-24 Keys are refused when APP_URL is not HTTPS
 
 - Type: decision
