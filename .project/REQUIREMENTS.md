@@ -241,6 +241,9 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - SEC-12 A session that was not used for two hours has ended (goal 1) [unit]
 - SEC-13 The link of an invitation and of a password reset stops working when its time has passed (goal 1) [unit]
 - SEC-14 The session cookie is not readable by scripts, is not sent with requests from other sites that change something, and is sent only over HTTPS whenever the address of the installation (`APP_URL`) is an HTTPS address, also behind a front that is not named as a trusted proxy (goal 1) [unit]
+- SEC-15 In the core and the core modules the text of a database query consists only of text that is fixed in the code, and values reach it as parameters; a place that needs a name from the schema is named with its reason at that place, and a query with a variable glued in, planted for the proof, is reported by the checks of the build (goal 1) [unit]
+- SEC-16 The templates of the core and the core modules put out unescaped HTML only at the places of one short list that gives the reason for each; an unescaped output, a function that declares its output safe and a block with escaping switched off, each planted for the proof outside the list, are reported by the checks of the build (goal 1) [unit]
+- SEC-17 Accounts come only from the core and the core modules: the administrator's account is always asked first and cannot be answered by anyone else, and a module from outside that brings accounts of its own is refused when it is switched on, with a message that says why (goal 1) [unit]
 
 ### Shared hosting without a command line (`HOST`)
 
@@ -286,7 +289,7 @@ far, and belong to no single phase.
 
 - DOC-01 Every server command is described in the operation guide (goal 4) [unit]
 - DOC-02 Every setting is described in the operation guide (goal 4) [unit]
-- DOC-03 Every extension point the core and the core modules really collect from modules (every tag by which they gather services of modules, and every method of the module manifest that delivers something) is named in the developer handbook; the test takes them from the running application, not from a list kept by hand (goal 3) [unit]
+- DOC-03 Every extension point the core and the core modules really collect from modules is named in the developer handbook: every tag by which they gather services of modules, every method of the module manifest that delivers something, and what the core reads or records per module (public pages, sources on other servers, style sheets, stored files by their owner); the test takes them from the running application, not from a list kept by hand (goal 3) [unit]
 - DOC-04 The documentation builds without warnings and every link in it resolves (goal 3) [unit]
 - DOC-05 The guides can be followed without asking: installation, backup and restore, and the way from the exports to the statement (goal 1) [manual]
 - DOC-06 The developer handbook describes how a module in a repository of its own is tested, released and installed and how it states the versions it fits, from phase 24 on how a replaced module is taken over, and from phase 25 on how a module is uploaded and uninstalled (goal 3) [unit]
@@ -536,10 +539,13 @@ until a milestone takes it in.
 | SEC-05 | 42 | |
 | SEC-06 | 42 | |
 | SEC-07 | 42 | |
-| SEC-08 | 42 | |
+| SEC-08 | 43 | |
 | SEC-09 | 42 | |
 | SEC-10 | 42 | |
 | SEC-11 | 42 | |
-| SEC-12 | 42 | |
-| SEC-13 | 42 | |
-| SEC-14 | 42 | |
+| SEC-12 | 43 | |
+| SEC-13 | 43 | |
+| SEC-14 | 43 | |
+| SEC-15 | 43 | |
+| SEC-16 | 43 | |
+| SEC-17 | 42 | |

@@ -66,25 +66,21 @@
 
 - [x] 40 Messages of refused input as translation keys, the practice (MOD-30)
 - [ ] B3 Backlog: product code holds only what the product uses
-- [ ] 42 Security that holds by itself.
-      Requirements: SEC-05, SEC-06, SEC-07, SEC-08, SEC-09, SEC-10,
-      SEC-11, SEC-12, SEC-13, SEC-14.
+- [ ] 42 Security the core enforces, also for a careless module.
+      Requirements: SEC-05, SEC-06, SEC-07, SEC-09, SEC-10, SEC-11,
+      SEC-17.
       Depends on: B3 (the test kernel and the fixture modules change
       there; DOC-09 uses its enumeration of what the core collects).
       Affects: IAM-04 (sending an invitation also needs the right to see
-      members), the module interface (a page without a right is refused,
-      `FileDownload` takes the owner), docs/dev/modules.md (what the core
-      secures and what stays with the author, per extension point, DOC-09;
-      a settings card returns its fields without a form of its own;
-      how a module runs the walk over its own pages),
-      docs/operation/safe-operation.md (the cookie over HTTPS behind a
-      front), docs/user/index.md (who may send an invitation and sees "Offene
-      Einladungen"),
-      docs/dev/security-review.md (accepted risk: a stranger can advance
-      a restore that is running, as the open setup can be taken by
-      whoever comes first; the places the measurement of 2026-12-24 did
-      not read to the end are read: the pages before the kernel, the
-      token check of Live Component requests, the XML and tar readers).
+      members), the module interface (a page or Live Component without
+      a right is refused, a settings card returns its fields without a
+      form of its own, `FileDownload` takes the owner, account providers
+      of modules from outside are refused), docs/dev/modules.md and
+      docs/dev/index.md (these changes; what the core secures and what
+      stays with the author, per extension point, DOC-09; how a module
+      runs the walk over its own pages; the section on login accounts
+      no longer offers them to modules), docs/user/index.md (who may
+      send an invitation and sees "Offene Einladungen").
       Success criteria:
       1. A fixture module written carelessly on purpose (a page without
          a right, a Live Component without a right, a settings card that
@@ -93,11 +89,37 @@
       2. A page added without a right, or made public without being
          named, in the core, a core module or a module, turns the test
          run red and is named there.
-      3. An account with the finance right for one area is refused every
-         booking, receipt and import of another area.
-      4. A session ends after two idle hours, an old invitation or reset
-         link is refused, and the session cookie carries its protections.
-      5. A module with the id `build` gets pages that need the login.
+      3. A list page still works, and a Live Component with a right
+         stays hidden inside a page from an account without it.
+      4. A module with the id `build` gets pages that need the login.
+      5. A module from outside that brings a login account, also one
+         ranked before the administrator, cannot be switched on, and
+         the administrator still logs in.
+- [ ] 43 Areas, sessions and the checks of the build against injected code.
+      Requirements: SEC-08, SEC-12, SEC-13, SEC-14, SEC-15, SEC-16.
+      Depends on: 42 (the careless fixture module and the marks of the
+      pages).
+      Affects: CLAUDE.md "Build and test commands" (the linter gains the
+      check of the templates), docs/dev/index.md (the two rules and how
+      a place is excepted with its reason),
+      docs/operation/safe-operation.md (the cookie over HTTPS behind a
+      front), docs/dev/security-review.md (accepted risk: a stranger can
+      advance a restore that is running, as the open setup can be taken
+      by whoever comes first; the places the measurement of 2026-12-24
+      did not read to the end are read: the pages before the kernel, the
+      token check of Live Component requests, the XML and tar readers).
+      Success criteria:
+      1. An account with the finance right for one area is refused every
+         booking, receipt, import, transfer partner and list action of
+         another area.
+      2. A session ends after two idle hours, an old invitation or reset
+         link is refused, and the session cookie carries its protections
+         also behind an HTTPS front.
+      3. A database query with a variable glued into its text makes the
+         linter fail and is named; the places with a name from the
+         schema carry their reason.
+      4. An unescaped output in a template outside the list makes the
+         linter fail and is named.
 
 ## Later
 

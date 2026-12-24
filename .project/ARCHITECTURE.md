@@ -474,7 +474,12 @@ where no command line exists.
     that has a mail address also implements the optional
     `MailRecipientInterface` (`mailAddress(): ?string`); the
     administrator and the member principal do. Further account
-    kinds come from services implementing `AccountProviderInterface`
+    kinds come from services implementing `AccountProviderInterface`, which
+    only the core and the core modules may bring (SEC-17, from phase 42:
+    the administrator's provider is a fixed first argument, the interface
+    carries no autoconfigured tag, a core module tags its provider itself,
+    and a module from outside whose service carries the tag is refused at
+    the start check with a message)
     (`loadByLogin(string)` and `loadByKey(string)`, each returning a principal that is also a Symfony user with a password, or null);
     the core ships the administrator provider, the core module `login`
     the one for members. Security has one user provider,

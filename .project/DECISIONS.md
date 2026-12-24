@@ -29,6 +29,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 Security is built in two phases; two rules of the build against injected code
+
+- Type: change
+- Phase: change
+- What: Phase 42 holds what the core enforces and what changes the module interface (SEC-05, SEC-06, SEC-07, SEC-09, SEC-10, SEC-11, SEC-17), phase 43 the area walk, the session tests and two checks of the linter: phpstan-doctrine's `literalString` so that query text is fixed text only (SEC-15; tried on 2026-12-24: 16 findings in 9 files, none with a value from a request), and a check that parses every template and reports unescaped output outside one list with reasons (SEC-16); each check has a test that plants the fault.
+- Why: The user wants injected code checked where the build reads code, proven by planted faults, and the large phase split so the interface change comes first.
+- Cost of change: low
+
+## 2026-12-24 Accounts come only from the core and the core modules
+
+- Type: change
+- Phase: change
+- What: Account providers are no extension point for modules from outside any more (SEC-17): the administrator is always asked first, a core module may bring a provider, a module from outside that brings one is refused; the handbook and the example module drop the point.
+- Why: Today a module can rank its provider before the administrator's and answer for that account; the planned OIDC, SAML and LDAP modules make Vereinshafen the login service for others and need no provider, and the user plans none besides administrator and members.
+- Cost of change: medium
+
 ## 2026-12-24 A page without a named right is refused by the core
 
 - Type: change
@@ -81,7 +97,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: Phase B3 removes `ExtensionPoints`, `EnvironmentCheck::variables()`, the parameters and hooks that exist only for tests, methods nothing calls and the developer files in image and archive; DOC-03 and MOD-07 are measured by what the core really collects from modules (tags and delivering manifest methods), taken from the running application; the example module lacks slots, a settings card, file storage, an import format and other servers, which its own project `module-example` adds in its phases 02 and 03; replacing the mail transport is documented for modules and not part of MOD-07; whether account providers stay a point for modules is open with the user.
+- What: Phase B3 removes `ExtensionPoints`, `EnvironmentCheck::variables()`, the parameters and hooks that exist only for tests, methods nothing calls and the developer files in image and archive. DOC-03 and MOD-07 are measured by what the core really collects from modules, taken from the running application: the tags by which it gathers their services, the delivering methods of the manifest, and what it reads or records per module (public pages, sources on other servers, style sheets, stored files by their owner). Form extensions, sending mail and background messages are calls or Symfony's own and stay in the handbook unmeasured; replacing the mail transport is documented and not part of MOD-07; account providers are no point for modules (see the entry on accounts). The example module lacks slots, a settings card, file storage, an import format and other servers, which its own project `module-example` adds in its phases 02 and 03.
 - Why: The user wants nothing in the product that only a test reads, and a list kept by hand had already missed the account providers.
 - Cost of change: medium
 - Replaces: 2026-12-24 MOD-07 stays: the example module is to use every extension point
