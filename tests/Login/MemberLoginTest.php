@@ -25,7 +25,7 @@ final class MemberLoginTest extends LoginTestCase
     private const string EMAIL = 'svea@example.org';
     private const string SWITCH = 'Mitglieder-Anmeldung';
     private const int MAX_ATTEMPTS = 5;
-    // The throttling interval of the test environment (config/packages/security.yaml, when@test).
+    // The throttling interval of the test environment (config/packages/test/security.yaml).
     private const int INTERVAL_SECONDS = 2;
 
     protected static function modules(): array
