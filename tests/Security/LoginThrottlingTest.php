@@ -19,7 +19,7 @@ use Vereinshafen\Core\Tests\Support\LoginForm;
 final class LoginThrottlingTest extends WebTestCase
 {
     private const int MAX_ATTEMPTS = 5;
-    // The throttling interval of the test environment (config/packages/security.yaml, when@test).
+    // The throttling interval of the test environment (config/packages/test/security.yaml).
     private const int INTERVAL_SECONDS = 2;
 
     /** The limiters of the login and of the reset mails, by service id. */

@@ -27,7 +27,7 @@ final class SecondStepTest extends LoginTestCase
     private const string RECOVERY_PATH = '/login/recovery';
     private const string RECOVERY_LINK = 'Wiederherstellungscode verwenden';
     private const int MAX_WRONG_CODES = 5;
-    // The interval of the limiter second_step_code in the test environment (when@test).
+    // The interval of the limiter second_step_code in the test environment (config/packages/test/framework.yaml).
     private const int INTERVAL_SECONDS = 2;
     private const string NEW_PASSWORD = 'ein-neues-langes-Passwort';
     private const string KEY_BUTTON = 'Sicherheitsschlüssel verwenden';
