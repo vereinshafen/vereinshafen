@@ -62,25 +62,7 @@
 
 - [x] 38 Security keys and passkeys as a second factor (IAM-20, IAM-22, IAM-23)
 
-- [ ] 41 Balances per account on the statement, a right of its own for
-      the mass mail settings, no import into a cash box. Requirements:
-      EUR-09, MASS-10, IMP-14.
-      Depends on: 38.
-      Success criteria:
-      1. For a period the statement lists every account of the selected
-         areas with opening balance, income, expenses, transfers and
-         closing balance; opening balance plus income minus expenses
-         plus and minus transfers gives the closing balance, which is
-         the balance the account shows for that day; the PDF and the
-         table file carry the same lines.
-      2. An account whose role carries only the right to send mass
-         mails does not see the settings of the period and is refused
-         on their page; with the right "Massenmail einstellen", which
-         the role form offers, it changes the period.
-      3. An import into a cash box is refused with a message and saves
-         nothing.
-      Documentation that changes: the user guide (the statement, the
-      list of rights, the settings of mass mails).
+- [x] 41 Balances per account on the statement, a right of its own for (EUR-09, MASS-10, IMP-14)
 
 - [ ] 39 An automatic scanner against the running installation, and
       an analysis that follows input through the code. Requirements:

@@ -526,9 +526,9 @@ until a milestone takes it in.
 | UI-05 | 15 | x |
 | MOD-30 | 40 |  |
 | IAM-23 | 38 | x |
-| EUR-09 | 41 |  |
-| MASS-10 | 41 |  |
-| IMP-14 | 41 |  |
+| EUR-09 | 41 | x |
+| MASS-10 | 41 | x |
+| IMP-14 | 41 | x |
 | SEC-07 | 39 |  |
 | SEC-08 | 39 |  |
 | SEC-09 | 39 |  |
