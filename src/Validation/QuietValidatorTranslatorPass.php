@@ -12,9 +12,6 @@ final class QuietValidatorTranslatorPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void
     {
-        if (!$container->hasDefinition('validator.builder')) {
-            return;
-        }
         $container->setDefinition(QuietValidatorTranslator::class, new Definition(QuietValidatorTranslator::class, [new Reference('translator'), new Reference('translator.default')]));
         $builder = $container->getDefinition('validator.builder');
         $calls = $builder->getMethodCalls();
