@@ -60,7 +60,12 @@ where no command line exists.
   PHP's default time zone to UTC, whatever php.ini says.
 - **Texts.** Every text of the interface is a translation key in the
   domain of its owner (`core`, or the module id), with a German file
-  `translations/<domain>.de.yaml`. The default locale is `de`.
+  `translations/<domain>.de.yaml`. The default locale is `de`. A
+  message of refused input (constraint `message`, `invalid_message`,
+  `buildViolation()`) may be a key of the form's `translation_domain`:
+  the core translates it there after validation when `validators`
+  lacks it (`Vereinshafen\Core\Validation`, MOD-30); finished texts
+  keep working.
 - **URLs.** `/setup`, `/login`, `/logout`, `/` (dashboard),
   `/cron/{token}` and `/system/...` belong to the core, and every
   address answers with the update page while an update is pending (only the administrator starts the update there); a module owns `/<module id with

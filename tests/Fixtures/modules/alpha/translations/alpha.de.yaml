@@ -11,3 +11,9 @@ mail.greeting: Begrüßung
 widget.card: Alpha-Karte
 widget.box: Alpha-Kasten
 widget.extra: Alpha-Zusatzkarte
+code: Code
+count: Anzahl
+note: Notiz
+refused.code: Dieser Code ist nicht erlaubt.
+refused.count: Gib eine ganze Zahl ein.
+refused.note: Diese Notiz ist nicht erlaubt.

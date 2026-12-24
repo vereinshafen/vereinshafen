@@ -583,7 +583,8 @@ Die Modul-Schnittstelle ist vorläufig und wird sich ändern. Wie du ein Modul
 baust, steht in [Module bauen](./modules). Heute gibt es diese
 Erweiterungspunkte: öffentliche Routen, Rechte, Listen, das Menü, Slots, Widgets
 der Übersicht, Formularerweiterungen und Stylesheets von Modulen; dazu kommen Mail-Vorlagen,
-Mails, Nachrichten im Hintergrund und geplante Aufgaben, die in
+Mails, Nachrichten im Hintergrund, geplante Aufgaben, Einstellungskarten,
+Dateiablage, Importformate und andere Server (Skripte und ihre Quellen), die in
 [Module bauen](./modules) stehen. Auch Menü, Slots, Formularerweiterungen und
 Stylesheets sind dort beschrieben, ab [Menü](./modules#menu).
 

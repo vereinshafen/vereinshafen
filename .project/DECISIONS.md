@@ -29,6 +29,46 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 The refused-input form extension gets the translator explicitly
+
+- Type: decision
+- Phase: phase 40
+- What: `RefusedInputTranslationExtension` gets `arguments: ['@translator']` in `config/services.yaml`.
+- Why: Symfony cannot autowire the intersection type the extension needs.
+- Cost of change: low
+
+## 2026-12-24 Refused-input keys are translated by a quiet validator translator and a form type extension
+
+- Type: decision
+- Phase: phase 40
+- What: The core gives the validator a translator that records only ids the catalogue has, and a form type extension on FormType translates, after validation, an error whose template `validators` lacks but the field's domain defines.
+- Why: Symfony 7.4 has no domain per constraint or form (E159), the other ways fail a condition (E161), and nothing existing changes, finished texts included (E160).
+- Cost of change: low
+
+## 2026-12-24 The form type extension is an autoconfigured core service, tried first
+
+- Type: decision
+- Phase: phase 40
+- What: The extension is registered as a plain autoconfigured core service; if the form component ignores it, it is registered with a compiler pass of higher priority as in E160.
+- Why: Simplest registration; E160 tried only the bundle variant.
+- Cost of change: low
+
+## 2026-12-24 No new row in "Wo im Beispielmodul"
+
+- Type: decision
+- Phase: phase 40
+- What: The table in the developer handbook gets no row in phase 40, because the example module has added no example since it was written.
+- Why: Its `main` ends with the dashboard widget, which the table lists.
+- Cost of change: low
+
+## 2026-12-24 New fields of the test module alpha are optional
+
+- Type: decision
+- Phase: phase 40
+- What: The fields phase 40 adds to alpha's ItemType for refused-input tests are optional, so existing tests that save only `name` stay unchanged.
+- Why: No existing test needs adjusting.
+- Cost of change: low
+
 ## 2026-12-24 Upgrade to wcc 0.45.0
 
 - Type: approval

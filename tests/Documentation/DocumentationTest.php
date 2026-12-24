@@ -232,6 +232,30 @@ final class DocumentationTest extends KernelTestCase
         }
     }
 
+    #[Test]
+    public function MOD_30_HandbookNamesKeysForRefusedInput(): void
+    {
+        $heading = 'Befehle, Übersetzungen, Texte';
+        $pattern = '/^##[ \t]+' . preg_quote($heading, '/') . '[ \t]*(\{[^}\n]*\})?[ \t]*\n(.*?)(?=^##[ \t]|\z)/msu';
+        $guide = self::readGuide('dev');
+
+        self::assertSame(1, preg_match($pattern, $guide, $section), sprintf('The developer handbook has no section "%s".', $heading));
+        $section = $section[2] ?? '';
+        // The ways a module passes a refused-input message: constraint message, invalid_message, buildViolation().
+        foreach (['invalid_message', 'buildViolation', 'setTranslationDomain', 'translation_domain'] as $name) {
+            self::assertStringContainsString($name, $section, sprintf('The section "%s" does not name %s.', $heading, $name));
+        }
+        self::assertMatchesRegularExpression("/message:\\s*'[a-z0-9_]+(\\.[a-z0-9_]+)+'/", $section, sprintf('The section "%s" has no example of a constraint message given as a key.', $heading));
+
+        // No paragraph about the messages of refused input still asks for a text translated beforehand.
+        foreach (preg_split('/\n\s*\n/', $guide) ?: [] as $paragraph) {
+            if (preg_match('/Constraint|invalid_message|buildViolation|Meldung/u', $paragraph) === 1) {
+                self::assertDoesNotMatchRegularExpression('/(schon|bereits|fertig)\s+übersetzt/iu', $paragraph, sprintf('docs/dev/ still recommends finished texts: %s', $paragraph));
+            }
+        }
+        self::assertDoesNotMatchRegularExpression('/(message:|\'invalid_message\'\s*=>)\s*\$[^,\n]*->trans\(/', $guide, 'An example in docs/dev/ still passes a finished text as a message.');
+    }
+
     /** All Markdown files of one guide below docs/, concatenated. */
     private static function readGuide(string $guide): string
     {
