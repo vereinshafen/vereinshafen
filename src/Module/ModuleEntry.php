@@ -102,7 +102,6 @@ final readonly class ModuleEntry
         ?string $name = null,
         ?string $description = null,
         ?string $folder = null,
-        ?string $reference = null,
         ?string $notified = null,
     ): self {
         return new self(
@@ -111,7 +110,7 @@ final readonly class ModuleEntry
             $this->manifest,
             $bundle ?? $this->bundle,
             $installedVersion ?? $this->installedVersion,
-            $reference ?? $this->reference,
+            $this->reference,
             $enabled ?? $this->enabled,
             // Only switched() and asFaulty() pass a fault; the others keep it.
             $enabled === null ? $this->faulty : $faulty,
