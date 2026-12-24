@@ -152,7 +152,8 @@ final class UpdatePage
             return $this->notice('update_login_refused');
         }
         $options = is_string($optionsCookie) ? $this->keyOptionsFrom($optionsCookie, $hash) : null;
-        if ($options === null || !$this->securityKeys($connection)->checkAssertion('admin', $options, $credential)) {
+        // The options serve once, also for a wrong answer (under the lock of the caller).
+        if ($options === null || !$this->useOnce((string) $optionsCookie) || !$this->securityKeys($connection)->checkAssertion('admin', $options, $credential)) {
             $this->recordFailure($address);
 
             return $this->codeForm('update_key_refused', false, $server);
@@ -160,6 +161,28 @@ final class UpdatePage
         $this->clearFailures($address);
 
         return $this->redirect($path, self::COOKIE, $this->cookieValue($hash), self::COOKIE_SECONDS, $server);
+    }
+
+    /** Records the options cookie as used until it expires; false when it was used before. */
+    private function useOnce(string $cookie): bool
+    {
+        $file = $this->dataDir . '/run/update-key-used.json';
+        $json = @file_get_contents($file);
+        $data = $json === false ? [] : json_decode($json, true);
+        $used = [];
+        foreach (is_array($data) ? $data : [] as $id => $expires) {
+            if (is_int($expires) && $expires > $this->now) {
+                $used[(string) $id] = $expires;
+            }
+        }
+        $id = hash('sha256', $cookie);
+        if (isset($used[$id])) {
+            return false;
+        }
+        $used[$id] = $this->now + self::STEP_SECONDS;
+        file_put_contents($file, json_encode($used), LOCK_EX);
+
+        return true;
     }
 
     private function securityKeys(Connection $connection): SecurityKeys
