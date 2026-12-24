@@ -62,9 +62,4 @@ final class StoredFile
     {
         return (int) $this->size;
     }
-
-    public function getSha256(): string
-    {
-        return $this->sha256;
-    }
 }

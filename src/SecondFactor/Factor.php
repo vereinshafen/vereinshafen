@@ -37,11 +37,6 @@ final class Factor
         return $this->id;
     }
 
-    public function getPrincipal(): string
-    {
-        return $this->principal;
-    }
-
     public function getKind(): string
     {
         return $this->kind;

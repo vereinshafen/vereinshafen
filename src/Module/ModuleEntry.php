@@ -47,11 +47,6 @@ final readonly class ModuleEntry
         return $this->copy(folder: $folder);
     }
 
-    public function withReference(string $reference): self
-    {
-        return $this->copy(reference: $reference);
-    }
-
     /** Clears faulty. */
     public function switched(bool $enabled): self
     {
