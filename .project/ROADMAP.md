@@ -99,8 +99,11 @@
       Requirements: SEC-08, SEC-12, SEC-13, SEC-14, SEC-15, SEC-16.
       Depends on: 42 (the careless fixture module and the marks of the
       pages).
-      Affects: CLAUDE.md "Build and test commands" (the linter gains the
-      check of the templates), docs/dev/index.md (the two rules and how
+      Affects: the icons in templates (one function `icon()` replaces
+      17 uses of `source(...)|raw`, so the list of SEC-16 stays short),
+      CLAUDE.md "Build and test commands" and
+      `.github/workflows/ci.yml` (the linter gains the check of the
+      templates, in both), docs/dev/index.md (the two rules and how
       a place is excepted with its reason),
       docs/operation/safe-operation.md (the cookie over HTTPS behind a
       front), docs/dev/security-review.md (accepted risk: a stranger can
@@ -116,8 +119,7 @@
          link is refused, and the session cookie carries its protections
          also behind an HTTPS front.
       3. A database query with a variable glued into its text makes the
-         linter fail and is named; the places with a name from the
-         schema carry their reason.
+         linter fail and is named.
       4. An unescaped output in a template outside the list makes the
          linter fail and is named.
 

@@ -33,7 +33,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: Phase 42 holds what the core enforces and what changes the module interface (SEC-05, SEC-06, SEC-07, SEC-09, SEC-10, SEC-11, SEC-17), phase 43 the area walk, the session tests and two checks of the linter: phpstan-doctrine's `literalString` so that query text is fixed text only (SEC-15; tried on 2026-12-24: 16 findings in 9 files, none with a value from a request), and a check that parses every template and reports unescaped output outside one list with reasons (SEC-16); each check has a test that plants the fault.
+- What: Phase 42 holds what the core enforces and what changes the module interface (SEC-05, SEC-06, SEC-07, SEC-09, SEC-10, SEC-11, SEC-17), phase 43 the area walk, the session tests and two checks of the linter, each with a test that plants the fault: a PHPStan rule of the project (`vereinshafen.queryText`) so that query text is fixed text only (SEC-15; E164: phpstan-doctrine's `literalString` alone missed 9 of 14 planted faults, among them sorting and `fetch*`; the rule finds 26 places in 12 files today, none with a value from a request, each rewritten or excepted at its place with a reason), and a check under `tests/` that parses every template, embedded ones included, and reports unescaped output outside one list with reasons (SEC-16). Neither sees text inside expression objects of the query builder that a false annotation declares fixed, HTML built in PHP, the PHP templates of the installer, or a module from outside that does not run them.
 - Why: The user wants injected code checked where the build reads code, proven by planted faults, and the large phase split so the interface change comes first.
 - Cost of change: low
 
@@ -49,7 +49,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: change
-- What: Phase 42 makes every page and Live Component closed by default (a right by `#[IsGranted]`, or the route option `login_only: true`), proves it by a walk over all pages with a careless fixture module, an area walk for finance, a token check of the core for settings cards, an owner for `FileDownload`, and tests for idle sessions, link expiry and the session cookie; the firewall exception for developer tools holds only in the development environment, and sending an invitation also needs the right to see members. Tried in E163: the core renders the form of a settings card and checks its token, so `render()` returns fields without a form; a Live Component that checks the right of what it shows carries `#[LoginOnly]`.
+- What: Phases 42 and 43 (split as the entry on the two phases says) make every page and Live Component closed by default (a right by `#[IsGranted]`, or the route option `login_only: true`), proves it by a walk over all pages with a careless fixture module, an area walk for finance, a token check of the core for settings cards, an owner for `FileDownload`, and tests for idle sessions, link expiry and the session cookie; the firewall exception for developer tools holds only in the development environment, and sending an invitation also needs the right to see members. Tried in E163: the core renders the form of a settings card and checks its token, so `render()` returns fields without a form; a Live Component that checks the right of what it shows carries `#[LoginOnly]`.
 - Why: The user wants the protection to last when a page is added, also by a careless module, and chose the central rule over a test with a list of exceptions while no external module exists yet.
 - Cost of change: medium
 

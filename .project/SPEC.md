@@ -149,6 +149,7 @@ appear here, only names.
   release packages hold it with the licence texts (REL-12).
 - CI: `.github/workflows/ci.yml`, on pushes to `main` and
   `wcc/milestone-*` and on pull requests: PHP-CS-Fixer (check), PHPStan,
+  from phase 43 on the check of the templates for unescaped output (SEC-16),
   the PHPUnit tests against PostgreSQL, MariaDB 12.3 and MariaDB 11.8
   (service containers) on PHP 8.5, the PHPUnit tests once on PHP 8.6, and the build
   of the documentation; end-to-end tests stay local

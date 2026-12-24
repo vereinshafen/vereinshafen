@@ -3507,3 +3507,34 @@ Observed:
 
 Consequence:
 - The convention "Closed by default" in ARCHITECTURE.md and SEC-06, SEC-07, SEC-08, SEC-09, SEC-14 are worded by these results; the plan of phase 42 lists the two generated test controllers under what it adjusts.
+
+## E164 What the checks against injected code, the refusal of foreign account providers and the measure of DOC-03 need
+
+- Result: confirmed (with required design points); refuted for phpstan-doctrine's `literalString` alone
+- Checked on: 2026-12-24, PHP 8.5.14, PHPStan 2.4.0, phpstan-doctrine 2.1.9, PHPUnit 13.5.4, Twig 3.32.1, ux-twig-component 3.9.1, DBAL 4.6.0, ORM 3.8.0, in the tools container
+- By: experiment (a rule, a template walk, a compiler pass and a measuring test, each on fixtures and on the real code)
+- Status: valid
+
+Observed, SEC-15:
+- `parameters: doctrine: literalString: true` reported 5 of 14 planted faults (`andWhere('..' . $v)`, `executeStatement` glued, through `sprintf`, with `mixed`); missed `createQuery`, ORM `orderBy($v)` and its direction, `orWhere`, `select($v)`, `andWhere($mixed)`, `fetchOne('..' . $v)`, `iterateAssociative`, the DBAL query builder. A project stub for `EntityManagerInterface::createQuery` works but gives "declared multiple times", because phpstan-doctrine ships a stub for that class.
+- A rule of about 80 lines (`PHPStan\Rules\Rule` on `PhpParser\Node\Expr\CallLike`, receiver by `(new ObjectType($class))->isSuperTypeOf($type)->yes()`, an argument passes if `isLiteralString()->yes()`, null, bool, int, an object or an array of those; for `Connection::insert/update/delete` the array keys, `getIterableKeyType()`) over all `Connection` query methods incl. `fetch*`/`iterate*`, `createQuery`, `createNativeQuery`, `setDQL`, `setSQL`, both query builders, `AbstractMigration::addSql`, `PDO::query/exec/prepare` reported all 14 and none of 3 correct queries. Leave `literalString` off (else one place needs two ignores). Findings: 26 in 12 files of `src` and `core-modules`, 14 in `tests`; whole analysis 6.5 s.
+- Rewritable: BookingHints 1, FinanceAccess 1, MemberRepository 2, MailingTracker 1, MailService 1. To except: BackupReader 5, BackupWriter 1, BackupManifest 1 (names from the schema), ModuleUninstall 2, ScheduledTasks 3 (constants through `quoteSingleIdentifier`), MemberList 2 (field number), ListQuery 6 (columns of the list definition). `sprintf()` with a fixed-text variable and a glued integer do not count as fixed; concatenation, `"$alias.id"`, `implode()` and `@param literal-string` do. Exception form: `// @phpstan-ignore vereinshafen.queryText (reason)`; `reportIgnoresWithoutComments: true` makes a missing reason an error; a stale ignore is reported.
+- Planted fault in a test: PHPStan as a child process with the project's `phpstan.dist.neon` on a fixture copied to the system temp folder, `--error-format=json`, exit code 1, 2.2 s cold (shows the rule is switched on); `RuleTestCase` 2.5 s, needs `memory_limit=1G`. The fixture must not lie where the linter reads it; the rule excludes `tests/` and `e2e/` rather than requiring a path under `src/`. Not run in a worktree, in the CI or on PHP 8.6.
+- Unseen: text inside expression objects (`Orx::add(sprintf(...))`, `expr()->eq('a.n', $v)`), a false `literal-string` annotation, modules from outside.
+
+Observed, SEC-16:
+- `$twig->parse($twig->tokenize(new Source($code, $name, $path)))` on all 132 templates and a walk over the tree: boot 1.6 s, parsing twice 0.6 s, no query. Finds `raw` as `RawFilter` (25 uses, also in conditions, `set`, `apply`, macros, includes, component attributes), `AutoEscapeNode` other than `html`, project functions and filters declared safe through the attribute `twig_callable` and `getSafe()` (`slot` 7 uses, `mail_html` 1). The walk must also go through `$module->getAttribute('embedded_templates')` (`embed`, `<twig:...>` content, `{% component %}`), or the `mail_html` of `mass_mail/show.html.twig:19` is missed. A template named `*.txt.twig` is not escaped; there is none.
+- 17 of the 25 `raw` uses are `source('@Icons/...')|raw`; the other 8: dashboard 2, mail frame 3, settings card, login page, QR code. Key the list by template and expression, not by line.
+- Out of reach: `templates/install/*.php`, HTML built in PHP (`SelfServiceLink.php:31`, `PasswordLink.php:32`, the output of slots, widgets and cards), Symfony's own safe functions, modules from outside.
+- Place: a class and a script under `tests/` (left out by `.dockerignore` and `docker/release-archive.php`), one more linter command and one more step of the job `checks` in `ci.yml`, with `VEREINSHAFEN_DATA_DIR` set to an empty folder.
+
+Observed, SEC-17:
+- Autowiring a fixed first provider and `#[AutowireIterator]` for the others gave "admin, login" (stand-in classes); `AdminAccountProvider` builds without a database. A compiler pass (`TYPE_BEFORE_OPTIMIZATION`, priority -1000) over every definition with the tag or whose class implements `AccountProviderInterface`, comparing the `realpath` of the class file with `src/` and the delivered folders from `moduleSource()->packages(...)`: 15 to 102 ms per build. Through `ModuleManager::enable()` the module became faulty with a `[boot]` message and stayed off; at an update `ModuleUpdater` switched off only that module. Throw only in a trial (`$candidate !== null`); in a normal start remove the tag. Pitfall: a container already built for that set in a normal start is reused by the update, which then reports nothing. A module registering the core's own `AdminAccountProvider` under another name is not refused.
+
+Observed, DOC-03:
+- Tags: a fresh `ContainerBuilder` from the test kernel (`initializeBundles()`, `buildContainer()`, `getCompilerPassConfig()->setRemovingPasses([])`, `compile()`, 0.3 s); `getAutoconfiguredInstanceof()` filtered to `Vereinshafen\` gives all 9 tags with their interfaces; tagged iterators alone miss `vereinshafen.list` (a locator). All 9 interface names are in `docs/dev/`, four tag names are not in `modules.md`: compare by interface name. `vereinshafen.right_provider` is for the core only (`docs/dev/index.md:606`).
+- Per module: sources by `$kernel->moduleSource()->packages($kernel->registeredModules())[$package]->sources()`; style sheets by the Twig function `module_styles` (`/assets/<id>/`); stored files by `SELECT DISTINCT f.owner` on `StoredFile` after storing one; public pages by the route option `public`, attributed by the route name `<id>_`, longest id first (by path `core_login` would go to the module `login`). These four and the manifest methods `rights()` and `mailTemplates()` are named in the test.
+- Not in the measure: Stimulus controllers (`assets/controllers`, collected in `Kernel::build()`), migrations, Live Components, pages that are not public, the events of the core, form extensions, messages.
+
+Consequence:
+- SEC-15, SEC-16 and DOC-03 are worded by these results; SEC-17 stays as worded.
