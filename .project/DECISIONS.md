@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 No accounts section without accounts
+
+- Type: decision
+- Phase: phase 41
+- What: The statement page, the PDF and the table file leave the section "Konten" out when the selected areas have no account.
+- Why: An empty table says nothing; the other sections stay as they are.
+- Cost of change: low
+
 ## 2026-12-24 The statement's account rows carry no archive mark
 
 - Type: decision
