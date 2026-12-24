@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Tests\Documentation;
 
+use Closure;
 use DOMElement;
 use FilesystemIterator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -9,6 +10,7 @@ use PHPUnit\Framework\Attributes\Test;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionMethod;
+use ReflectionParameter;
 use SplFileInfo;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -16,6 +18,9 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Access\CoreRights;
+use Vereinshafen\Core\Access\RightProviderInterface;
+use Vereinshafen\Core\Access\RightRegistry;
 use Vereinshafen\Core\Background\CronToken;
 use Vereinshafen\Core\Backup\BackupWriter;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
@@ -23,11 +28,14 @@ use Vereinshafen\Core\Install\Emergency;
 use Vereinshafen\Core\Install\UpdateRun;
 use Vereinshafen\Core\Install\WebInstaller;
 use Vereinshafen\Core\Kernel;
-use Vereinshafen\Core\Module\ExtensionPoints;
 use Vereinshafen\Core\Module\ModuleInterface;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleUpload;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
+use Vereinshafen\Core\Tests\Support\ExtensionPointCensus;
+use Vereinshafen\Core\Tests\Support\ModulePlaces;
+use Vereinshafen\Core\Tests\Support\ModuleTestCase;
+use Vereinshafen\Core\Tests\Support\TestKernel;
 
 final class DocumentationTest extends KernelTestCase
 {
@@ -64,19 +72,104 @@ final class DocumentationTest extends KernelTestCase
     }
 
     #[Test]
-    public function DOC_03_ExtensionPointsAreDescribed(): void
+    public function DOC_03_TaggedInterfacesAreDescribed(): void
     {
-        $points = ExtensionPoints::all();
-        self::assertNotEmpty($points, 'The module interface has no extension point.');
+        // Not the kernel of the tests, which has no core modules of its own.
+        $interfaces = (new ExtensionPointCensus(new Kernel('test', false)))->taggedInterfaces();
+        self::assertNotEmpty($interfaces, 'The application tags the services of no interface.');
 
         $handbook = self::readGuide('dev');
-        foreach ($points as $name => $heading) {
+        foreach ($interfaces as $interface => $tags) {
+            $name = substr($interface, (int) strrpos($interface, '\\') + 1);
             self::assertMatchesRegularExpression(
-                '/^#{1,6}[ \t]+' . preg_quote($heading, '/') . '[ \t]*(\{[^}\n]*\})?[ \t]*$/m',
+                '/(?<![A-Za-z0-9_])' . preg_quote($name, '/') . '(?![A-Za-z0-9_])/',
                 $handbook,
-                sprintf('The extension point %s has no heading "%s" in docs/dev/.', $name, $heading)
+                sprintf('The interface %s (tag %s) is not named in docs/dev/.', $interface, implode(', ', $tags))
             );
         }
+    }
+
+    #[Test]
+    public function DOC_03_ModulePlacesAreDescribed(): void
+    {
+        // What docs/dev/ says for each place the census asks per module.
+        $terms = [
+            'publicRoutes' => 'public: true',
+            'sources' => 'extra.vereinshafen.sources',
+            'styles' => 'assets/styles.css',
+            'controllers' => 'assets/controllers/',
+        ];
+        $places = array_map(
+            static fn(ReflectionParameter $parameter): string => $parameter->getName(),
+            (new ReflectionMethod(ModulePlaces::class, '__construct'))->getParameters()
+        );
+        self::assertNotEmpty($places, 'The census asks no place per module.');
+
+        $handbook = self::readGuide('dev');
+        foreach ($places as $place) {
+            self::assertArrayHasKey($place, $terms, sprintf('The census asks the place %s per module, which this test does not look for in docs/dev/.', $place));
+            self::assertStringContainsString($terms[$place], $handbook, sprintf('The place %s ("%s") is not named in docs/dev/.', $place, $terms[$place]));
+        }
+        // Stored files exist only after a module stored one; their owner is the module.
+        self::assertStringContainsString('File\\FileStorage', $handbook, 'The stored files by their owner are not named in docs/dev/.');
+
+        self::assertNotEmpty(ExtensionPointCensus::MANIFEST_METHODS);
+        foreach (ExtensionPointCensus::MANIFEST_METHODS as $method) {
+            self::assertTrue(method_exists(ModuleInterface::class, $method), sprintf('The manifest has no method %s().', $method));
+            self::assertStringContainsString($method . '()', $handbook, sprintf('The manifest method %s() is not named in docs/dev/.', $method));
+        }
+    }
+
+    /** @return iterable<string, array{Closure(ExtensionPointCensus): void}> */
+    public static function whatTheCensusModuleBrings(): iterable
+    {
+        yield 'an interface with an autoconfigured tag' => [static function (ExtensionPointCensus $census): void {
+            $interfaces = $census->taggedInterfaces();
+            self::assertArrayHasKey('Vereinshafen\\Fixture\\Census\\CensusPointInterface', $interfaces);
+            self::assertSame(['census.point'], $interfaces['Vereinshafen\\Fixture\\Census\\CensusPointInterface']);
+        }];
+        yield 'a public page' => [static function (ExtensionPointCensus $census): void {
+            self::assertSame(['census_hello'], $census->modulePlaces('census')->publicRoutes);
+        }];
+        yield 'a source on another server' => [static function (ExtensionPointCensus $census): void {
+            self::assertSame(['script' => ['https://scripts.example.net']], $census->modulePlaces('census')->sources);
+        }];
+        yield 'a style sheet' => [static function (ExtensionPointCensus $census): void {
+            $styles = $census->modulePlaces('census')->styles;
+            self::assertCount(1, $styles);
+            self::assertStringStartsWith('/assets/census/styles', $styles[0]);
+        }];
+        yield 'a script controller' => [static function (ExtensionPointCensus $census): void {
+            self::assertSame(['census--hello'], $census->modulePlaces('census')->controllers);
+        }];
+    }
+
+    /** @param Closure(ExtensionPointCensus): void $check */
+    #[Test]
+    #[DataProvider('whatTheCensusModuleBrings')]
+    public function DOC_03_CensusFindsWhatAModuleBrings(Closure $check): void
+    {
+        self::withModule('census', static function (Kernel $kernel) use ($check): void {
+            $check(new ExtensionPointCensus($kernel));
+        });
+    }
+
+    #[Test]
+    public function DOC_03_RightProvidersAreNoExtensionPoint(): void
+    {
+        $interfaces = (new ExtensionPointCensus(new Kernel('test', false)))->taggedInterfaces();
+        self::assertNotEmpty($interfaces, 'The application tags the services of no interface.');
+        self::assertArrayNotHasKey(RightProviderInterface::class, $interfaces);
+
+        self::withModule('census', static function (Kernel $kernel): void {
+            $kernel->boot();
+            $container = $kernel->getContainer()->get('test.service_container');
+            self::assertInstanceOf(ContainerInterface::class, $container);
+            $rights = $container->get(RightRegistry::class);
+            self::assertInstanceOf(RightRegistry::class, $rights);
+            self::assertTrue($rights->has(CoreRights::ROLES_GRANT), 'The rights of the core are not registered.');
+            self::assertTrue($rights->has('census.see'), 'The rights of a module are not registered.');
+        });
     }
 
     #[Test]
@@ -254,6 +347,39 @@ final class DocumentationTest extends KernelTestCase
             }
         }
         self::assertDoesNotMatchRegularExpression('/(message:|\'invalid_message\'\s*=>)\s*\$[^,\n]*->trans\(/', $guide, 'An example in docs/dev/ still passes a finished text as a message.');
+    }
+
+    /**
+     * Runs $test with the kernel of the tests holding only the fixture module $id, in a data directory of its own,
+     * set up and removed by the base of the module tests.
+     *
+     * @param Closure(Kernel): void $test
+     */
+    private static function withModule(string $id, Closure $test): void
+    {
+        $modules = new class('module') extends ModuleTestCase {
+            public function open(string $id): void
+            {
+                $this->setUp();
+                self::install([$id]);
+            }
+
+            public function close(): void
+            {
+                $this->tearDown();
+            }
+        };
+        $modules->open($id);
+        try {
+            $kernel = new TestKernel('test', false);
+            try {
+                $test($kernel);
+            } finally {
+                $kernel->shutdown();
+            }
+        } finally {
+            $modules->close();
+        }
     }
 
     /** All Markdown files of one guide below docs/, concatenated. */

@@ -1,0 +1,8 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Fixture\Census\:
+        resource: '../src/'
+        exclude: '../src/{CensusBundle,CensusModule}.php'

@@ -25,7 +25,7 @@ final class MailingStopTest extends MassMailTestCase
             'Cora Carstens' => self::storeRecipient($mailing, self::storeAddressee('Cora', 'Carstens', 'cora@example.org')),
             'Dora Dahl' => self::storeRecipient($mailing, self::storeAddressee('Dora', 'Dahl', 'dora@example.org')),
         ];
-        $kept = [$sent->getMailMessageId(), $onItsWay->getMailMessageId()];
+        $kept = [self::mailMessageIdOf($sent), self::mailMessageIdOf($onItsWay)];
         self::setMail($sent, MailState::Sent);
         self::setMail($onItsWay, MailState::Sending);
         self::service(MailingTracker::class)->align();

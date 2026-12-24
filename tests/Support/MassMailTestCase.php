@@ -97,7 +97,18 @@ abstract class MassMailTestCase extends MembersTestCase
      */
     protected static function setMail(Recipient $recipient, MailState $state, string $claimed = 'now'): void
     {
-        self::setMailState((int) $recipient->getMailMessageId(), $state, $claimed);
+        self::setMailState((int) self::mailMessageIdOf($recipient), $state, $claimed);
+    }
+
+    /** The id of the mail in the outbox the recipient waits for, read by a query on the field as the module reads it; null without one. */
+    protected static function mailMessageIdOf(Recipient $recipient): ?int
+    {
+        $id = self::service(EntityManagerInterface::class)
+            ->createQuery('SELECT r.mailMessageId FROM ' . Recipient::class . ' r WHERE r.id = :id')
+            ->setParameter('id', $recipient->getId())
+            ->getSingleScalarResult();
+
+        return $id === null ? null : (int) $id;
     }
 
     protected static function mailingState(Mailing $mailing): MailingState

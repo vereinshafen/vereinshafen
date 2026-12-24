@@ -36,7 +36,7 @@ final class FileStorageTest extends ModuleTestCase
         self::assertSame($storedAs, $file->getOriginalName());
         self::assertSame($type, $file->getMimeType());
         self::assertSame(strlen($content), $file->getSize());
-        self::assertSame(hash('sha256', $content), $file->getSha256());
+        self::assertSame(hash('sha256', $content), self::connection()->fetchOne('SELECT sha256 FROM core__file WHERE id = ?', [$id]));
         $stream = $storage->open($id);
         try {
             self::assertSame($content, stream_get_contents($stream));

@@ -22,6 +22,7 @@ namespace Vereinshafen\Core\Tests\Install;
 use DOMElement;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Install\PlainResponse;
 use Vereinshafen\Core\Install\UpdatePage;
@@ -36,11 +37,14 @@ use Vereinshafen\Core\Tests\Support\SecurityKeyFixture;
  */
 final class UpdatePageTest extends LoginTestCase
 {
+    use ClockSensitiveTrait;
+
     private const string COOKIE = 'vereinshafen_update';
     private const string CLIENT = '203.0.113.7';
     private const string MEMBER_EMAIL = 'svea@example.org';
     private const string OLD_VERSION = '0.0.1';
-    private const int THROTTLE_SECONDS = 60;
+    /** The interval of the login limit of the update page. */
+    private const int THROTTLE_SECONDS = 15 * 60;
     private const int FAILED_ATTEMPTS = 5;
     private const int COOKIE_SECONDS = 2 * 3600;
     private const string PROXY = '10.0.0.1';
@@ -91,8 +95,8 @@ final class UpdatePageTest extends LoginTestCase
     #[DataProvider('cases')]
     public function HOST_04_OnlyTheAdministratorStarts(string $case): void
     {
-        $now = time();
-        $page = $this->page($now);
+        $clock = self::mockTime();
+        $page = $this->page();
         $before = $this->runState();
 
         if ($case === 'no login') {
@@ -131,8 +135,8 @@ final class UpdatePageTest extends LoginTestCase
             self::assertNull(self::cookie($response), 'The sixth attempt within the interval is not refused.');
             $this->assertNothingRan($before);
 
-            $later = $this->page($now + self::THROTTLE_SECONDS + 1);
-            self::assertNotNull(self::cookie($this->logInOn($later, AdminFixture::EMAIL, AdminFixture::PASSWORD)), 'The login is still refused after the interval.');
+            $clock->sleep(self::THROTTLE_SECONDS + 1);
+            self::assertNotNull(self::cookie($this->logInOn($page, AdminFixture::EMAIL, AdminFixture::PASSWORD)), 'The login is still refused after the interval.');
 
             return;
         }
@@ -148,7 +152,8 @@ final class UpdatePageTest extends LoginTestCase
                 $forged = substr($cookie, 0, -1) . ($last === 'a' ? 'b' : 'a');
                 $response = $this->get($page, $forged);
             } else {
-                $response = $this->get($this->page($now + self::COOKIE_SECONDS + 60), $cookie);
+                $clock->sleep(self::COOKIE_SECONDS + 60);
+                $response = $this->get($page, $cookie);
             }
             self::assertSame(503, $response->status, 'A request with the ' . $case . ' is not answered with the notice.');
             $this->assertNothingRan($started);
@@ -167,7 +172,7 @@ final class UpdatePageTest extends LoginTestCase
     #[Test]
     public function SEC_02_FailuresCountPerClientAndAdministrator(): void
     {
-        $page = $this->page(time());
+        $page = $this->page();
         $before = $this->runState();
         $variants = [
             strtoupper(AdminFixture::EMAIL),
@@ -190,7 +195,7 @@ final class UpdatePageTest extends LoginTestCase
     #[Test]
     public function SEC_02_SimultaneousFailuresAreCounted(): void
     {
-        $page = $this->page(time());
+        $page = $this->page();
         $scratch = sys_get_temp_dir() . '/vereinshafen-update-burst-' . bin2hex(random_bytes(6));
         $checks = self::$checks = $scratch . '-checks';
         $go = $scratch . '-go';
@@ -237,7 +242,7 @@ final class UpdatePageTest extends LoginTestCase
     #[Test]
     public function SEC_02_ClientAddressFollowsTrustedProxies(): void
     {
-        $trusted = $this->page(time(), ['TRUSTED_PROXIES' => self::PROXY]);
+        $trusted = $this->page(['TRUSTED_PROXIES' => self::PROXY]);
         for ($i = 0; $i < self::FAILED_ATTEMPTS; ++$i) {
             $this->logInOn($trusted, AdminFixture::EMAIL, 'ein-falsches-Passwort', self::forwardedFor('198.51.100.1'));
         }
@@ -245,7 +250,7 @@ final class UpdatePageTest extends LoginTestCase
         self::assertNotNull(self::cookie($other), 'Failures of one client behind the trusted proxy block another client.');
 
         // Without trusted proxies the forwarded address is the client's own word: the client is the proxy itself.
-        $untrusted = $this->page(time());
+        $untrusted = $this->page();
         for ($i = 0; $i < self::FAILED_ATTEMPTS; ++$i) {
             $this->logInOn($untrusted, AdminFixture::EMAIL, 'ein-falsches-Passwort', self::forwardedFor('198.51.100.' . (10 + $i)));
         }
@@ -256,7 +261,7 @@ final class UpdatePageTest extends LoginTestCase
     #[Test]
     public function SEC_02_CookieIsSecureWithHttpsAddress(): void
     {
-        $page = $this->page(time(), ['APP_URL' => 'https://verein.example']);
+        $page = $this->page(['APP_URL' => 'https://verein.example']);
 
         $response = $this->logInOn($page, AdminFixture::EMAIL, AdminFixture::PASSWORD);
 
@@ -277,8 +282,8 @@ final class UpdatePageTest extends LoginTestCase
     #[DataProvider('codeCases')]
     public function IAM_16_UpdatePageAsksCode(string $case): void
     {
-        $now = time();
-        $page = $this->page($now);
+        $now = self::mockTime()->now()->getTimestamp();
+        $page = $this->page();
         $before = $this->runState();
 
         if ($case === 'without the tables') {
@@ -366,9 +371,9 @@ final class UpdatePageTest extends LoginTestCase
     #[DataProvider('keyCases')]
     public function IAM_23_UpdatePageAcceptsKey(bool $withApp): void
     {
-        $now = time();
+        $clock = self::mockTime();
         $config = ['APP_URL' => SecurityKeyFixture::APP_URL];
-        $page = $this->page($now, $config);
+        $page = $this->page($config);
         $before = $this->runState();
         $securityKey = SecurityKeyFixture::create();
         $securityKey->store(self::getContainer(), 'admin');
@@ -405,7 +410,8 @@ final class UpdatePageTest extends LoginTestCase
         $this->assertNothingRan($before);
 
         // After the interval the right key opens the update.
-        $later = $this->page($now + self::THROTTLE_SECONDS + 1, $config);
+        $clock->sleep(self::THROTTLE_SECONDS + 1);
+        $later = $this->page($config);
         $cookies = [];
         [, $keyPage] = $this->keyPage($later, $this->logInOn($later, AdminFixture::EMAIL, AdminFixture::PASSWORD, self::https()), $cookies);
         self::assertNotNull($keyPage, 'After the interval the update page asks for no key.');
@@ -644,9 +650,9 @@ final class UpdatePageTest extends LoginTestCase
     }
 
     /** @param array<string, mixed> $config added to the configuration of the test */
-    private function page(int $now, array $config = []): UpdatePage
+    private function page(array $config = []): UpdatePage
     {
-        return new UpdatePage(dirname(__DIR__, 2), $config + $this->config, $now, self::THROTTLE_SECONDS);
+        return new UpdatePage(dirname(__DIR__, 2), $config + $this->config);
     }
 
     private function get(UpdatePage $page, ?string $cookie = null): PlainResponse

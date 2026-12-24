@@ -10,6 +10,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Process\Process;
 use Vereinshafen\Core\Install\DatabaseAccess;
 use Vereinshafen\Core\Install\DatabaseAccessException;
 use Vereinshafen\Core\Install\WebInstaller;
@@ -18,6 +19,9 @@ final class WebInstallerTest extends KernelTestCase
 {
     /** What an unpacked archive brings besides the code; the installer may read these. */
     private const array SHIPPED = ['templates', 'translations', 'public'];
+
+    /** Deadline for the PHP child that shows the page without an extension. */
+    private const int CHILD_SECONDS = 30;
 
     /** @var list<string> */
     private array $projectDirs = [];
@@ -31,20 +35,18 @@ final class WebInstallerTest extends KernelTestCase
     }
 
     /**
-     * @return iterable<string, array{string, list<string>|null, bool, string}> case => PHP version, loaded extensions, var/ a regular file, what the page names
+     * @return iterable<string, array{string, bool, bool, string}> case => PHP version, shown by a PHP without intl, var/ a regular file, what the page names
      */
     public static function missing(): iterable
     {
-        $extensions = array_values(array_filter(get_loaded_extensions(), static fn(string $name): bool => strtolower($name) !== 'intl'));
-        yield 'extension' => [PHP_VERSION, $extensions, false, 'intl'];
-        yield 'version' => ['8.3.12', null, false, '8.4'];
-        yield 'folder' => [PHP_VERSION, null, true, 'var'];
+        yield 'extension' => [PHP_VERSION, true, false, 'intl'];
+        yield 'version' => ['8.3.12', false, false, '8.4'];
+        yield 'folder' => [PHP_VERSION, false, true, 'var'];
     }
 
-    /** @param list<string>|null $extensions null for the loaded ones */
     #[Test]
     #[DataProvider('missing')]
-    public function HOST_01_RequirementsMissing(string $phpVersion, ?array $extensions, bool $varIsFile, string $named): void
+    public function HOST_01_RequirementsMissing(string $phpVersion, bool $withoutIntl, bool $varIsFile, string $named): void
     {
         $projectDir = $this->projectDir();
         if ($varIsFile) {
@@ -53,11 +55,14 @@ final class WebInstallerTest extends KernelTestCase
             file_put_contents($projectDir . '/var', '');
         }
 
-        $installer = new WebInstaller($projectDir, phpVersion: $phpVersion, extensions: $extensions ?? get_loaded_extensions());
-        $response = $installer->handle('GET', self::server(), []);
+        if ($withoutIntl) {
+            $body = $this->pageWithoutIntl($projectDir);
+        } else {
+            $body = (new WebInstaller($projectDir, phpVersion: $phpVersion))->handle('GET', self::server(), [])->body;
+        }
 
-        self::assertStringContainsString($named, $response->body);
-        self::assertStringNotContainsString('<form', $response->body, 'A form is shown although a requirement is missing.');
+        self::assertStringContainsString($named, $body);
+        self::assertStringNotContainsString('<form', $body, 'A form is shown although a requirement is missing.');
     }
 
     #[Test]
@@ -96,6 +101,46 @@ final class WebInstallerTest extends KernelTestCase
         self::assertSame($before, self::files($projectDir), 'A failing connection wrote a file.');
         self::assertStringContainsString('<form', $response->body);
         self::assertStringContainsString(htmlspecialchars(self::failure($form), ENT_QUOTES), $response->body);
+    }
+
+    /**
+     * The page of the installer as a PHP child shows it that has every extension of this PHP except intl: started
+     * without any ini file (-n), with each shared extension of this PHP loaded again but intl.
+     */
+    private function pageWithoutIntl(string $projectDir): string
+    {
+        $compiledIn = new Process([PHP_BINARY, '-n', '-r', 'echo implode("\n", get_loaded_extensions());']);
+        $compiledIn->setTimeout(self::CHILD_SECONDS);
+        $compiledIn->mustRun();
+        $compiledIn = array_map(strtolower(...), explode("\n", trim($compiledIn->getOutput())));
+        $command = [PHP_BINARY, '-n'];
+        foreach (get_loaded_extensions() as $name) {
+            $name = strtolower($name);
+            if ($name !== 'intl' && !in_array($name, $compiledIn, true)) {
+                array_push($command, '-d', 'extension=' . $name);
+            }
+        }
+
+        $script = sys_get_temp_dir() . '/vereinshafen-install-page-' . bin2hex(random_bytes(6)) . '.php';
+        $this->projectDirs[] = $script;
+        file_put_contents($script, sprintf(<<<'PHP'
+            <?php
+            require %s;
+            $response = (new Vereinshafen\Core\Install\WebInstaller($argv[1]))->handle('GET', %s, []);
+            echo json_encode(['extensions' => array_map(strtolower(...), get_loaded_extensions()), 'body' => $response->body], JSON_THROW_ON_ERROR);
+            PHP, var_export(dirname(__DIR__, 2) . '/vendor/autoload.php', true), var_export(self::server(), true)));
+
+        $child = new Process([...$command, $script, $projectDir]);
+        $child->setTimeout(self::CHILD_SECONDS);
+        $child->run();
+        self::assertTrue($child->isSuccessful(), 'The PHP child failed: ' . $child->getErrorOutput() . $child->getOutput());
+        $result = json_decode($child->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($result);
+        self::assertIsArray($result['extensions'] ?? null);
+        self::assertNotContains('intl', $result['extensions'], 'intl is compiled into this PHP, so no child can run without it.');
+        self::assertIsString($result['body'] ?? null);
+
+        return $result['body'];
     }
 
     /** An empty application folder as the archive leaves it, with var/ and its data directory. */

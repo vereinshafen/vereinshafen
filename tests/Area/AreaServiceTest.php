@@ -35,7 +35,7 @@ final class AreaServiceTest extends KernelTestCase
         self::entityManager()->clear();
         $area = $repository->get($id);
         self::assertTrue($area->isArchived());
-        self::assertNotNull($area->getArchivedAt());
+        self::assertNotNull(self::archivedAt($id));
         self::assertNotContains($id, self::activeIds());
         self::assertSame('Jugendabteilung', $area->getName());
 
@@ -43,7 +43,7 @@ final class AreaServiceTest extends KernelTestCase
         self::entityManager()->clear();
         $area = $repository->get($id);
         self::assertFalse($area->isArchived());
-        self::assertNull($area->getArchivedAt());
+        self::assertNull(self::archivedAt($id));
         self::assertContains($id, self::activeIds());
     }
 
@@ -92,6 +92,15 @@ final class AreaServiceTest extends KernelTestCase
     private static function activeIds(): array
     {
         return array_map(static fn(Area $area): ?int => $area->getId(), self::repository()->active());
+    }
+
+    /** When the area was archived, read by a query on the field as the list of areas reads it. */
+    private static function archivedAt(int $id): mixed
+    {
+        return self::entityManager()
+            ->createQuery('SELECT a.archivedAt FROM ' . Area::class . ' a WHERE a.id = :id')
+            ->setParameter('id', $id)
+            ->getSingleScalarResult();
     }
 
     /** @return list<string> the names of all stored areas, archived included, sorted */
