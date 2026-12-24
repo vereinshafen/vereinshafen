@@ -61,21 +61,6 @@ final class BalanceService
     }
 
     /**
-     * Computed for the closing date of the intake.
-     *
-     * @throws InvalidArgumentException when it states no closing balance
-     */
-    public function compare(int $intakeId): BalanceCheck
-    {
-        $intake = $this->entityManager->find(Intake::class, $intakeId);
-        if ($intake === null) {
-            throw new InvalidArgumentException('No intake with id ' . $intakeId);
-        }
-
-        return $this->check($intake);
-    }
-
-    /**
      * Of the latest intake with a closing balance (closing date, then id).
      *
      * @param list<int> $accountIds

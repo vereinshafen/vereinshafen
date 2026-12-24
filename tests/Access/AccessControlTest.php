@@ -7,7 +7,6 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Vereinshafen\Core\Access\AccessControl;
 use Vereinshafen\Core\Area\Area;
-use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Role\RoleService;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
@@ -56,12 +55,10 @@ final class AccessControlTest extends KernelTestCase
         $expected = [self::id($a), self::id($b)];
         sort($expected);
         self::assertSame($expected, $ids);
-        self::assertSame(['Leser', 'Verwalter'], self::names($access->rolesOf($member)));
 
         // The same grant again returns the first one.
         $again = AccessFixture::grant($container, $reader, $member->key(), $a);
         self::assertSame($grantA->getId(), $again->getId());
-        self::assertSame(['Leser', 'Verwalter'], self::names($access->rolesOf($member)));
 
         // After revoking the grant for A the right is gone there.
         $roleService = $container->get(RoleService::class);
@@ -69,7 +66,6 @@ final class AccessControlTest extends KernelTestCase
         $roleService->revoke($grantA);
         self::assertFalse($access->allows($member, TestRightProvider::READ, self::id($a)));
         self::assertTrue($access->allows($member, TestRightProvider::READ, self::id($b)));
-        self::assertSame(['Verwalter'], self::names($access->rolesOf($member)));
     }
 
     /**
@@ -126,15 +122,5 @@ final class AccessControlTest extends KernelTestCase
         self::assertNotNull($id);
 
         return $id;
-    }
-
-    /**
-     * @param list<Role> $roles
-     *
-     * @return list<string>
-     */
-    private static function names(array $roles): array
-    {
-        return array_map(static fn(Role $role): string => $role->getName(), $roles);
     }
 }

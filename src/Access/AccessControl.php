@@ -4,7 +4,6 @@ namespace Vereinshafen\Core\Access;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
-use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Role\RoleGrant;
 use Vereinshafen\Core\Security\PrincipalInterface;
 
@@ -63,29 +62,6 @@ final class AccessControl
         }
 
         return AreaSelection::only($ids);
-    }
-
-    /** @return list<Role> distinct, by name */
-    public function rolesOf(PrincipalInterface $principal): array
-    {
-        $grants = $this->entityManager->createQueryBuilder()
-            ->select('g')
-            ->from(RoleGrant::class, 'g')
-            ->where('g.principalKey = :principal')
-            ->setParameter('principal', $principal->key())
-            ->getQuery()
-            ->getResult();
-
-        $roles = [];
-        foreach ($grants as $grant) {
-            if ($grant instanceof RoleGrant) {
-                $roles[$grant->getRole()->getId()] = $grant->getRole();
-            }
-        }
-        $roles = array_values($roles);
-        usort($roles, static fn(Role $a, Role $b): int => strcmp($a->getName(), $b->getName()));
-
-        return $roles;
     }
 
     private function grantQuery(PrincipalInterface $principal, string $right): \Doctrine\ORM\QueryBuilder

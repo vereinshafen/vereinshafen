@@ -17,11 +17,6 @@ final class ListSelection
     ) {
     }
 
-    public function isAllHits(): bool
-    {
-        return $this->ticked === null;
-    }
-
     /** @return list<int> ticked ids that the list's own query still yields, or every hit of search and filters; ascending */
     public function ids(): array
     {
