@@ -38,11 +38,6 @@ final class Area
         $this->name = $name;
     }
 
-    public function getArchivedAt(): ?DateTimeImmutable
-    {
-        return $this->archivedAt;
-    }
-
     public function isArchived(): bool
     {
         return $this->archivedAt !== null;

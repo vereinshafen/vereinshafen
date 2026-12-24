@@ -71,11 +71,6 @@ final class MailMessage
         return $this->body;
     }
 
-    public function getHtml(): ?string
-    {
-        return $this->html;
-    }
-
     public function isTest(): bool
     {
         return $this->test;
@@ -84,11 +79,6 @@ final class MailMessage
     public function isConfidential(): bool
     {
         return $this->confidential;
-    }
-
-    public function getFrame(): ?string
-    {
-        return $this->frame;
     }
 
     public function getState(): MailState
@@ -114,11 +104,6 @@ final class MailMessage
     public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
-    }
-
-    public function getClaimedAt(): ?DateTimeImmutable
-    {
-        return $this->claimedAt;
     }
 
     public function getSentAt(): ?DateTimeImmutable
