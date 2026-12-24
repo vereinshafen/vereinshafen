@@ -1,12 +1,13 @@
-{# The set-up of the authenticator app in the centred card, without the menu: password (account page only), recovery codes, QR code and first code. #}
+{# The set-up of the authenticator app or of a security key in the centred card, without the menu: password (account page only), recovery codes, then QR code and first code or the name and the browser's dialog of the key. #}
 {% extends 'layout_card.html.twig' %}
-{% block title %}{{ 'second_factor.setup_title'|trans({}, 'core') }}{% endblock %}
+{% block title %}{{ (kind == 'webauthn' ? 'second_factor.key_setup_title' : 'second_factor.setup_title')|trans({}, 'core') }}{% endblock %}
 {% block theme_toggle %}{% endblock %}
 {% block content %}
-<h1 class="h2 text-center mb-4">{{ 'second_factor.setup_title'|trans({}, 'core') }}</h1>
-{% if forced and stage != 'app' %}<p class="text-secondary">{{ 'second_factor.forced_intro'|trans({}, 'core') }}</p>{% endif %}
+{% set key = kind == 'webauthn' %}
+<h1 class="h2 text-center mb-4">{{ (key ? 'second_factor.key_setup_title' : 'second_factor.setup_title')|trans({}, 'core') }}</h1>
+{% if forced and stage != 'app' and stage != 'key' %}<p class="text-secondary">{{ 'second_factor.forced_intro'|trans({}, 'core') }}</p>{% endif %}
 {% if error %}<div class="alert alert-danger" role="alert">{{ ('second_factor.' ~ error)|trans({}, 'core') }}</div>{% endif %}
-<form action="{{ path(forced ? 'core_second_step_setup' : 'core_second_factor_setup') }}" method="post" novalidate data-turbo="false">
+<form action="{{ path(forced ? (key ? 'core_second_step_setup_key' : 'core_second_step_setup') : (key ? 'core_second_factor_key_add' : 'core_second_factor_setup')) }}" method="post" novalidate data-turbo="false"{% if stage == 'key' %} data-controller="security-key" data-security-key-mode-value="create" data-security-key-options-value="{{ options }}"{% endif %}>
     <input type="hidden" name="_csrf_token" value="{{ token }}">
     {% if stage == 'password' %}
         <p class="text-secondary">{{ 'second_factor.password_intro'|trans({}, 'core') }}</p>
@@ -28,6 +29,16 @@
         <div class="mb-3">
             <label class="form-check" for="second-factor-saved"><input type="checkbox" class="form-check-input" id="second-factor-saved" name="saved" value="1"><span class="form-check-label">{{ 'second_factor.saved'|trans({}, 'core') }}</span></label>
         </div>
+    {% elseif stage == 'key' %}
+        <p class="text-secondary">{{ 'second_factor.key_intro'|trans({}, 'core') }}</p>
+        <div class="mb-3">
+            <label class="form-label" for="second-factor-key-name">{{ 'second_factor.key_name'|trans({}, 'core') }}</label>
+            <input type="text" class="form-control" id="second-factor-key-name" name="name" maxlength="100" autocomplete="off" autofocus required>
+            <div class="form-text">{{ 'second_factor.key_name_help'|trans({}, 'core') }}</div>
+        </div>
+        <input type="hidden" name="credential" value="" data-security-key-target="response">
+        <div class="alert alert-warning d-none" role="alert" data-security-key-target="error">{{ 'second_factor.key_cancelled'|trans({}, 'core') }}</div>
+        <div class="alert alert-warning" data-security-key-target="unsupported">{{ 'second_factor.key_unsupported'|trans({}, 'core') }}</div>
     {% else %}
         <p class="text-secondary">{{ 'second_factor.app_intro'|trans({}, 'core') }}</p>
         <div class="text-center mb-3">{{ qr|raw }}</div>
@@ -37,8 +48,17 @@
             <input type="text" class="form-control" id="second-factor-code" name="code" inputmode="numeric" autocomplete="one-time-code" autofocus required>
         </div>
     {% endif %}
-    <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'second_factor.continue'|trans({}, 'core') }}</twig:Core:Button></div>
+    <div class="form-footer">
+    {% if stage == 'key' %}
+        <twig:Core:Button type="button" class="w-100 d-none" data-security-key-target="offer" data-action="security-key#run">{{ 'second_factor.key_create'|trans({}, 'core') }}</twig:Core:Button>
+    {% else %}
+        <twig:Core:Button type="submit" class="w-100">{{ 'second_factor.continue'|trans({}, 'core') }}</twig:Core:Button>
+    {% endif %}
+    </div>
 </form>
+{% if forced and keysAvailable and not key and stage != 'password' %}
+<p class="text-center mt-3"><a href="{{ path('core_second_step_setup_key') }}">{{ 'second_factor.forced_key'|trans({}, 'core') }}</a></p>
+{% endif %}
 {% if forced %}
 <form action="{{ path('core_logout') }}" method="post" class="text-center mt-3">
     <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
