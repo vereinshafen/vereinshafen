@@ -6,6 +6,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Account\Account;
+use Vereinshafen\Finance\Account\AccountKind;
 
 final class ImportPageTest extends FinanceTestCase
 {
@@ -68,12 +69,28 @@ final class ImportPageTest extends FinanceTestCase
         self::assertStorageHolds();
     }
 
+    #[Test]
+    public function IMP_14_CashBoxRefusedMessage(): void
+    {
+        $bank = self::storeAccount(identifier: self::OWN_IBAN);
+        $cash = self::storeAccount('Barkasse', kind: AccountKind::Cash);
+
+        [$page] = $this->send($bank, 'umsaetze.xml', self::importFixtureContent('camt052-v08-synthetic.xml'), $cash);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('In dieses Konto kann nichts importiert werden.', $page->filter('main')->text());
+        self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__booking'));
+        self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__intake'));
+        self::assertStorageHolds();
+    }
+
     /**
      * Sends the upload form, preselected with the account, with this file.
+     * With $forced every value of the form that names the account names this one instead, as a forged request would.
      *
      * @return array{Crawler, string} the answer and the name of the file field
      */
-    private function send(Account $account, string $name, string $content): array
+    private function send(Account $account, string $name, string $content, ?Account $forced = null): array
     {
         $page = $this->client->request('GET', '/finance/import?account=' . $account->getId());
         self::assertResponseStatusCodeSame(200);
@@ -81,6 +98,17 @@ final class ImportPageTest extends FinanceTestCase
         self::assertCount(1, $form, 'The page has not exactly one form with a file field.');
         $field = (string) $form->filter('input[type="file"]')->attr('name');
         $form = $form->form();
+        $values = $form->getPhpValues();
+        if ($forced !== null) {
+            $replaced = 0;
+            array_walk_recursive($values, static function (mixed &$value) use ($account, $forced, &$replaced): void {
+                if ($value === (string) $account->getId()) {
+                    $value = (string) $forced->getId();
+                    ++$replaced;
+                }
+            });
+            self::assertGreaterThan(0, $replaced, 'The form names the account nowhere.');
+        }
 
         $upload = self::upload($name, $content);
         parse_str(rawurlencode($field) . '=0', $files);
@@ -88,7 +116,7 @@ final class ImportPageTest extends FinanceTestCase
             $value = $upload;
         });
 
-        return [$this->client->request($form->getMethod(), $form->getUri(), $form->getPhpValues(), $files), $field];
+        return [$this->client->request($form->getMethod(), $form->getUri(), $values, $files), $field];
     }
 
     /** Uploads the file and follows to the preview. */
