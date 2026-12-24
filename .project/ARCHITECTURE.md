@@ -1264,8 +1264,8 @@ where no command line exists.
     deleted the same way after a confirmation (MASS-08); the attachments
     leave only together with their mailing.
   - Rights: `mass_mail.send`, and `mass_mail.configure` ("Massenmail
-    einstellen", MASS-10) for the settings page of the period; phase 41
-    builds that right, until then the page checks `mass_mail.send`.
+    einstellen", MASS-10, `MassMailModule::CONFIGURE`, not area-scoped)
+    for the settings page of the period and its menu entry.
   - Inside a transaction the conditional or locking statement on the
     mailing comes first and ids are read before it: on MariaDB a plain
     select opens a snapshot, and changing a row the background work
@@ -1367,9 +1367,13 @@ where no command line exists.
     of `transfer` and `area_transfer` bookings in the selected areas; it
     is zero when both sides lie inside the selection (EUR-02). Every line
     carries the filter that lists its bookings (EUR-07).
-  - Per account (EUR-09, phase 41, not built yet) the statement also
-    carries opening balance, income, expenses, transfers and closing
-    balance of every account of the selected areas.
+  - Per account (EUR-09) `Statement::$accounts` is a list of
+    `StatementAccount(accountId, name, kind, openingCents, incomeCents,
+    expenseCents, transferCents, closingCents)` for every account of the
+    selected areas opened by the end of the period, by name: opening is the
+    balance of the day before the period, income and expenses the signed
+    sums of the account's regular bookings, transfers the sum of its
+    `transfer` bookings, closing the balance of the last day.
   - Events: `BookingsImported(intakeId)`; `BookingSaved(id)` is planned
     and not built yet.
   - Slots: none is built yet. Planned, and built when a module needs
