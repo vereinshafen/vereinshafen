@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-24 Upgrade to wcc 0.45.0
+
+- Type: approval
+- Phase: upgrade
+- What: project files brought from wcc 0.43.0 to 0.45.0: three rules of the template added to CLAUDE.md (a long failed run counts as one repair attempt, only the base branch is pushed and no agent pushes, a check is green only for what it ran).
+- Why: the skills of the installed version search for these keys and rules
+- Cost of change: low
+
 ## 2026-12-24 The installer reads its address only from the request (Q27)
 
 - Type: change
