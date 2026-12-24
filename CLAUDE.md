@@ -1,6 +1,6 @@
 # Project rules (wcc)
 
-wcc version: 0.45.0
+wcc version: 0.46.0
 
 These rules come from the wcc plugin; `/wcc:project` brings them up to date
 when the plugin is newer.
@@ -110,6 +110,11 @@ conversation, ask when something is unclear.
   it is implemented; across the resources only one case each, to show it
   is wired in.
   Shared helpers are used, not copied.
+- Product code holds only what the product uses: nothing that only a
+  test reads, calls or sets, and no branch that asks for the test
+  environment. A test about every one of a kind (every page, every
+  right) goes over what the product collects when it runs, never over a
+  list kept by hand.
 - End-to-end tests share the environment, expensive steps (a restart) and
   booted machines; one subtest per row of the map, named with its requirement
   ID only, so a filter can select it and still gets the shared setup.
