@@ -1,0 +1,35 @@
+# HTTPS in front of the application for the key tests: Caddy with a throwaway certificate (Chromium accepts it with
+# ignoreHTTPSErrors). Added to compose.yaml or compose.hosting.yaml by e2e/run.sh; paths are relative to the
+# folder of the first file.
+services:
+  # The application trusts the front's forwarded scheme (secure cookie, HSTS); only `app` serves requests.
+  app:
+    environment:
+      TRUSTED_PROXIES: PRIVATE_SUBNETS
+
+  tls:
+    image: caddy:2.11
+    volumes:
+      - ./e2e/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    networks:
+      default:
+        aliases: [sicher.vereinshafen.test]
+    healthcheck:
+      test: ["CMD", "wget", "--no-check-certificate", "-q", "-O", "/dev/null", "https://sicher.vereinshafen.test:8443/assets/manifest.json"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      app:
+        condition: service_healthy
+
+  playwright:
+    environment:
+      BASE_URL: https://sicher.vereinshafen.test:8443
+    depends_on:
+      tls:
+        condition: service_healthy
+
+volumes:
+  caddy-data:

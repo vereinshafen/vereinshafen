@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
+const HTTPS = { baseURL: 'https://sicher.vereinshafen.test:8443', ignoreHTTPSErrors: true };
+
 // The specs of one project share one installation, so they run one after the other.
 // Every test takes about 5 s when the installation is up; the limit is well above that
 // and every waiting step has its own, shorter deadline (see support/). MASS_05, IAM_09, SELF_04 and UI_02 wait for the
@@ -35,5 +37,12 @@ export default defineConfig({
     { name: 'hosting', testMatch: 'hosting.spec.ts' },
     // The same installation after e2e/run.sh has written an older version into its installed.json.
     { name: 'hosting_update', testMatch: 'hosting_update.spec.ts' },
+    // HTTPS in front of the installation (e2e/compose.https.yaml): keys work only there. Chromium accepts the
+    // throwaway certificate with ignoreHTTPSErrors.
+    { name: 'keys', testMatch: 'keys.spec.ts', use: HTTPS },
+    // The release archive installed through the HTTPS front (e2e/compose.https-hosting.yaml).
+    { name: 'hosting_keys', testMatch: 'hosting_keys.spec.ts', use: HTTPS },
+    // The same installation after e2e/run.sh has written an older version into its installed.json.
+    { name: 'hosting_keys_update', testMatch: 'hosting_keys_update.spec.ts', use: HTTPS },
   ],
 });

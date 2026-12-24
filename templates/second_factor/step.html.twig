@@ -3,10 +3,12 @@
 {% block title %}{{ 'second_step.title'|trans({}, 'core') }}{% endblock %}
 {% block content %}
 <h1 class="h2 text-center mb-4">{{ 'second_step.title'|trans({}, 'core') }}</h1>
-<p class="text-secondary">{{ (recovery ? 'second_step.recovery_intro' : 'second_step.intro')|trans({}, 'core') }}</p>
+<p class="text-secondary">{{ (recovery ? 'second_step.recovery_intro' : (showCode ? 'second_step.intro' : 'second_step.key_intro'))|trans({}, 'core') }}</p>
 {% if error == 'throttled' %}<twig:Core:Alert type="danger">{{ 'second_step.throttled'|trans({'%minutes%': minutes}, 'core') }}</twig:Core:Alert>
+{% elseif error == 'wrong_key' %}<twig:Core:Alert type="danger">{{ 'second_step.wrong_key'|trans({}, 'core') }}</twig:Core:Alert>
 {% elseif error == 'csrf' %}<twig:Core:Alert type="danger">{{ 'second_step.csrf'|trans({}, 'core') }}</twig:Core:Alert>
 {% elseif error == 'wrong' %}<twig:Core:Alert type="danger">{{ (recovery ? 'second_step.wrong_recovery' : 'second_step.wrong')|trans({}, 'core') }}</twig:Core:Alert>{% endif %}
+{% if showCode %}
 <form action="{{ path(recovery ? 'core_second_step_recovery' : 'core_second_step') }}" method="post" novalidate>
     <input type="hidden" name="_csrf_token" value="{{ token }}">
     <div class="mb-3">
@@ -19,6 +21,16 @@
     </div>
     <div class="form-footer"><twig:Core:Button type="submit" class="w-100">{{ 'second_step.submit'|trans({}, 'core') }}</twig:Core:Button></div>
 </form>
+{% endif %}
+{% if keyOptions is not null and not recovery %}
+<form action="{{ path('core_second_step_key') }}" method="post" novalidate data-turbo="false" data-controller="security-key" data-security-key-mode-value="get" data-security-key-options-value="{{ keyOptions }}"{% if not showCode %} data-security-key-auto-value="true"{% endif %}>
+    <input type="hidden" name="_csrf_token" value="{{ token }}">
+    <input type="hidden" name="credential" value="" data-security-key-target="response">
+    <div class="alert alert-warning d-none" role="alert" data-security-key-target="error">{{ 'second_step.key_cancelled'|trans({}, 'core') }}</div>
+    <div class="alert alert-warning" data-security-key-target="unsupported">{{ 'second_step.key_unsupported'|trans({}, 'core') }}</div>
+    <div class="form-footer"><twig:Core:Button type="button" class="w-100 d-none" data-security-key-target="offer" data-action="security-key#run">{{ 'second_step.key_use'|trans({}, 'core') }}</twig:Core:Button></div>
+</form>
+{% endif %}
 <p class="text-center mt-3"><a href="{{ path(recovery ? 'core_second_step' : 'core_second_step_recovery') }}">{{ (recovery ? 'second_step.use_code' : 'second_step.use_recovery')|trans({}, 'core') }}</a></p>
 <form action="{{ path('core_logout') }}" method="post" class="text-center">
     <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">

@@ -1,0 +1,6 @@
+# The hosting installation behind the HTTPS front: Apache learns the scheme from the front (E156), so the
+# installer writes an https APP_URL. Used with compose.hosting.yaml and compose.https.yaml.
+services:
+  app:
+    volumes:
+      - ./e2e/https-hosting.conf:/etc/apache2/conf-enabled/https-hosting.conf:ro

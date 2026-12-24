@@ -34,6 +34,7 @@ final class SecondFactor
         private readonly SecretBox $secretBox,
         private readonly ClockInterface $clock,
         private readonly MailService $mail,
+        private readonly SecurityKeys $securityKeys,
         #[AutowireIterator('vereinshafen.account_provider')]
         private readonly iterable $providers,
     ) {
@@ -115,6 +116,102 @@ final class SecondFactor
             $this->connection->executeStatement('DELETE FROM core__recovery_code WHERE principal = ?', [$key]);
         }
         $this->notify($key, self::REMOVED);
+    }
+
+    public function hasTotp(string $principal): bool
+    {
+        return (int) $this->connection->fetchOne('SELECT COUNT(*) FROM core__second_factor WHERE principal = ? AND kind = ?', [$principal, 'totp']) > 0;
+    }
+
+    /** @return list<array{id: int, label: string, createdAt: DateTimeImmutable, lastUsedAt: ?DateTimeImmutable}> oldest first */
+    public function keys(string $principal): array
+    {
+        $keys = [];
+        foreach ($this->connection->fetchAllAssociative('SELECT id, label, created_at, last_used_at FROM core__second_factor WHERE principal = ? AND kind = ? ORDER BY id', [$principal, SecurityKeys::KIND]) as $row) {
+            $keys[] = [
+                'id' => (int) $row['id'],
+                'label' => (string) $row['label'],
+                'createdAt' => self::utc((string) $row['created_at']),
+                'lastUsedAt' => $row['last_used_at'] === null ? null : self::utc((string) $row['last_used_at']),
+            ];
+        }
+
+        return $keys;
+    }
+
+    /** Creation options for the principal (user name = its mail address, else its display name). */
+    public function keyCreationOptions(PrincipalInterface $principal, string $challenge): string
+    {
+        return $this->securityKeys->creationOptions($principal->key(), $this->userName($principal), $principal->displayName(), $challenge);
+    }
+
+    /**
+     * Stores the key under $label when the registration is right; with no factor yet it also stores
+     * $recoveryCodes. Mails the account.
+     *
+     * @param list<string> $recoveryCodes
+     *
+     * @return bool false: refused, nothing stored
+     */
+    public function addKey(PrincipalInterface $principal, string $label, string $challenge, string $responseJson, array $recoveryCodes): bool
+    {
+        $key = $principal->key();
+        $record = $this->securityKeys->verifyRegistration($key, $this->userName($principal), $principal->displayName(), $challenge, $responseJson);
+        if ($record === null) {
+            return false;
+        }
+        $time = DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new DateTimeZone('UTC'));
+        $this->connection->transactional(function () use ($key, $label, $record, $time, $recoveryCodes): void {
+            if (!$this->has($key)) {
+                $this->storeCodes($key, $recoveryCodes);
+            }
+            $this->connection->insert('core__second_factor', [
+                'principal' => $key,
+                'kind' => SecurityKeys::KIND,
+                'label' => $label,
+                'data' => $record,
+                'created_at' => $time,
+                'last_used_at' => null,
+            ], ['created_at' => Types::DATETIME_IMMUTABLE, 'last_used_at' => Types::DATETIME_IMMUTABLE]);
+        });
+        $this->notify($key, self::ADDED);
+
+        return true;
+    }
+
+    /**
+     * Removes one key of the principal (nothing for another's id) and mails the account; the recovery codes go with the last factor.
+     *
+     * @throws FactorRequiredException when it is the last factor and a role requires one
+     */
+    public function removeKey(PrincipalInterface $principal, int $id): void
+    {
+        $key = $principal->key();
+        $exists = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM core__second_factor WHERE id = ? AND principal = ? AND kind = ?', [$id, $key, SecurityKeys::KIND]);
+        if ($exists === 0) {
+            return;
+        }
+        $others = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM core__second_factor WHERE principal = ? AND id <> ?', [$key, $id]);
+        if ($others === 0 && $this->requiredFor($principal)) {
+            throw new FactorRequiredException();
+        }
+        $this->connection->executeStatement('DELETE FROM core__second_factor WHERE id = ? AND principal = ?', [$id, $key]);
+        if ($others === 0) {
+            $this->connection->executeStatement('DELETE FROM core__recovery_code WHERE principal = ?', [$key]);
+        }
+        $this->notify($key, self::REMOVED);
+    }
+
+    private function userName(PrincipalInterface $principal): string
+    {
+        $address = $principal instanceof MailRecipientInterface ? $principal->mailAddress() : null;
+
+        return $address !== null && trim($address) !== '' ? $address : $principal->displayName();
+    }
+
+    private static function utc(string $value): DateTimeImmutable
+    {
+        return new DateTimeImmutable($value, new DateTimeZone('UTC'));
     }
 
     /**

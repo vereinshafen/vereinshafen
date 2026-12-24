@@ -12,12 +12,13 @@ use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
 use Vereinshafen\Core\Tests\Support\SecondFactorFixture;
+use Vereinshafen\Core\Tests\Support\SecurityKeyFixture;
 use Vereinshafen\Members\Member\Member;
 
 /**
  * The second step of the login: after the right password an account with a
- * factor is asked for a code on /login/code (or a recovery code on
- * /login/recovery) and reaches nothing else before.
+ * factor is asked for a code or its security key on /login/code (or a
+ * recovery code on /login/recovery) and reaches nothing else before.
  */
 final class SecondStepTest extends LoginTestCase
 {
@@ -29,6 +30,13 @@ final class SecondStepTest extends LoginTestCase
     // The interval of the limiter second_step_code in the test environment (when@test).
     private const int INTERVAL_SECONDS = 2;
     private const string NEW_PASSWORD = 'ein-neues-langes-Passwort';
+    private const string KEY_BUTTON = 'Sicherheitsschlüssel verwenden';
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+        SecurityKeyFixture::restoreAppUrl();
+    }
 
     /** @return iterable<string, array{bool}> whether the account is the administrator */
     public static function accounts(): iterable
@@ -199,6 +207,116 @@ final class SecondStepTest extends LoginTestCase
         $this->client->request('GET', '/');
         self::assertResponseRedirects(null, null, 'A used recovery code logged in a second time.');
         self::assertMatchesRegularExpression('#(/login/code|/login/recovery)$#', (string) $this->client->getResponse()->headers->get('Location'), 'The refused recovery code ended the second step.');
+    }
+
+    #[Test]
+    public function IAM_20_KeyAloneAtLogin(): void
+    {
+        $this->useHttps();
+        $key = self::key($this->storeLoginMember('Anna', 'Berg', self::MEMBER_ADDRESS));
+        $securityKey = SecurityKeyFixture::create();
+        $securityKey->store(self::getContainer(), $key);
+
+        $page = $this->logIn(self::MEMBER_ADDRESS);
+        self::assertCount(0, self::codeField($page), 'The step of an account with a key and no app shows the field "Code".');
+        self::assertCount(1, self::keyButtons($page), 'The step offers no "' . self::KEY_BUTTON . '".');
+        self::assertTrue(self::opensByItself($page), 'The dialog of the key is not set to open by itself without an app.');
+        $waiting = $this->sessionCookie();
+
+        $this->submitKey($page, $securityKey);
+        $this->assertDashboard();
+        self::assertNotSame($waiting->getValue(), $this->sessionCookie()->getValue(), 'The session id stayed the same after the key.');
+
+        // With the app as well, the step shows the field "Code" beside the button and waits for a click.
+        SecondFactorFixture::totp(self::getContainer(), $key);
+        $page = $this->logIn(self::MEMBER_ADDRESS);
+        $this->assertCodePage($page);
+        self::assertCount(1, self::keyButtons($page), 'With the app as well the step offers no "' . self::KEY_BUTTON . '".');
+        self::assertFalse(self::opensByItself($page), 'With the app as well the dialog of the key opens by itself.');
+    }
+
+    #[Test]
+    public function IAM_16_WrongKeysSlowedDown(): void
+    {
+        // The limiter runs on a mocked clock that stands still until the test moves it.
+        ClockMock::withClockMock(true);
+        try {
+            $this->useHttps();
+            $key = self::key($this->storeLoginMember('Anna', 'Berg', self::MEMBER_ADDRESS));
+            $securityKey = SecurityKeyFixture::create();
+            $securityKey->store(self::getContainer(), $key);
+            $page = $this->logIn(self::MEMBER_ADDRESS);
+
+            for ($attempt = 1; $attempt <= self::MAX_WRONG_CODES; ++$attempt) {
+                $page = $this->submitKey($page, $securityKey, rightSignature: false);
+                self::assertGreaterThan(0, $page->filter('.alert-danger, .invalid-feedback')->count(), sprintf('The wrong key answer %d shows no error.', $attempt));
+            }
+
+            $page = $this->submitKey($page, $securityKey);
+            self::assertGreaterThan(0, $page->filter('.alert-danger, .invalid-feedback')->count(), 'The refused key shows no error.');
+            self::assertFalse(LoginForm::isLoggedIn($this->client), 'The right key logged in after five wrong answers.');
+        } finally {
+            ClockMock::withClockMock(false);
+        }
+    }
+
+    #[Test]
+    public function IAM_17_RecoveryCodeForKeyOnlyAccount(): void
+    {
+        $this->useHttps();
+        $key = self::key($this->storeLoginMember('Anna', 'Berg', self::MEMBER_ADDRESS));
+        SecurityKeyFixture::create()->store(self::getContainer(), $key);
+        $codes = SecondFactorFixture::recoveryCodes(self::getContainer(), $key);
+
+        $page = $this->logIn(self::MEMBER_ADDRESS);
+        self::assertCount(1, self::keyButtons($page), 'The step offers no "' . self::KEY_BUTTON . '".');
+        $this->submitRecoveryCode($page, $codes[0]);
+        $this->assertDashboard();
+    }
+
+    /** Switches to an installation with an https APP_URL: a new kernel and client sending requests over HTTPS. */
+    private function useHttps(): void
+    {
+        SecurityKeyFixture::useAppUrl();
+        self::ensureKernelShutdown();
+        $this->client = self::createClient();
+        $this->client->setServerParameters(SecurityKeyFixture::HTTPS);
+    }
+
+    /** The buttons "Sicherheitsschlüssel verwenden". */
+    private static function keyButtons(Crawler $page): Crawler
+    {
+        return $page->filter('button, input[type="submit"]')->reduce(static fn(Crawler $button): bool => trim($button->text() ?: (string) $button->attr('value')) === self::KEY_BUTTON);
+    }
+
+    /** The element that asks the browser for the key, with the request options. */
+    private static function keyRequest(Crawler $page): Crawler
+    {
+        $requests = $page->filter('[data-security-key-mode-value="get"][data-security-key-options-value]');
+        self::assertCount(1, $requests, 'The step does not ask the browser for a key.');
+
+        return $requests;
+    }
+
+    /** Whether the dialog of the key is set to open by itself (Stimulus reads a missing value, "false" and "0" as off). */
+    private static function opensByItself(Crawler $page): bool
+    {
+        $auto = self::keyRequest($page)->attr('data-security-key-auto-value');
+
+        return $auto !== null && !in_array($auto, ['false', '0'], true);
+    }
+
+    /** Answers the request options of the step with the key as the browser would and sends its form; returns the page it leads to. */
+    private function submitKey(Crawler $page, SecurityKeyFixture $key, bool $rightSignature = true): Crawler
+    {
+        $options = (string) self::keyRequest($page)->attr('data-security-key-options-value');
+        $answer = $page->filter('[data-security-key-target="response"]');
+        self::assertCount(1, $answer, 'The step has no field for the browser\'s answer.');
+        $form = $answer->closest('form');
+        self::assertNotNull($form, 'The field for the browser\'s answer stands in no form.');
+        $this->client->submit($form->form(), [(string) $answer->attr('name') => $key->assertionFor($options, rightSignature: $rightSignature)]);
+
+        return LoginForm::followRedirects($this->client);
     }
 
     /**

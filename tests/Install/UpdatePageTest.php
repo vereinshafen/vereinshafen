@@ -19,6 +19,7 @@ function password_verify(string $password, string $hash): bool
 
 namespace Vereinshafen\Core\Tests\Install;
 
+use DOMElement;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
@@ -27,6 +28,7 @@ use Vereinshafen\Core\Install\UpdatePage;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
 use Vereinshafen\Core\Tests\Support\SecondFactorFixture;
+use Vereinshafen\Core\Tests\Support\SecurityKeyFixture;
 
 /**
  * The update page while installed.json holds an older version: the administrator (from LoginTestCase) logs in on it,
@@ -351,6 +353,175 @@ final class UpdatePageTest extends LoginTestCase
         $started = $this->runState();
         $this->get($page, $cookie);
         self::assertNotSame($started, $this->runState(), 'The request with the cookie ran no step.');
+    }
+
+    /** @return iterable<string, array{bool}> whether the administrator has the app beside the key */
+    public static function keyCases(): iterable
+    {
+        yield 'key only' => [false];
+        yield 'key and app' => [true];
+    }
+
+    #[Test]
+    #[DataProvider('keyCases')]
+    public function IAM_23_UpdatePageAcceptsKey(bool $withApp): void
+    {
+        $now = time();
+        $config = ['APP_URL' => SecurityKeyFixture::APP_URL];
+        $page = $this->page($now, $config);
+        $before = $this->runState();
+        $securityKey = SecurityKeyFixture::create();
+        $securityKey->store(self::getContainer(), 'admin');
+        if ($withApp) {
+            SecondFactorFixture::totp(self::getContainer(), 'admin', appSecret: (string) $this->config['APP_SECRET']);
+        }
+
+        // Four wrong passwords, then a wrong key: the fifth failure, after which even the right password and key are refused.
+        for ($i = 1; $i < self::FAILED_ATTEMPTS; ++$i) {
+            self::assertNull(self::cookie($this->logInOn($page, AdminFixture::EMAIL, 'ein-falsches-Passwort', self::https())));
+        }
+        $cookies = [];
+        $response = $this->logInOn($page, AdminFixture::EMAIL, AdminFixture::PASSWORD, self::https());
+        self::assertNull(self::cookie($response), 'The password alone sets the cookie of the update for an administrator with a key.');
+        [$keyResponse, $keyPage] = $this->keyPage($page, $response, $cookies);
+        self::assertNotNull($keyPage, 'The update page asks for no key after the password.');
+        self::assertCount($withApp ? 1 : 0, self::codeField($keyPage), $withApp ? 'With the app as well the update page asks no code.' : 'Without an app the update page asks a code.');
+
+        $policy = (string) self::header($keyResponse, 'Content-Security-Policy');
+        self::assertSame(1, preg_match("/script-src\\s+'nonce-([^']+)'/", $policy, $nonce), 'The policy of the page allows no script by nonce: ' . $policy);
+        self::assertGreaterThan(0, $keyPage->filter(sprintf('script[nonce="%s"]', $nonce[1] ?? ''))->count(), 'The page has no script with the nonce of its policy.');
+
+        $response = $this->submitKey($page, $keyPage, $securityKey, false, $cookies);
+        self::assertNull(self::cookie($response), 'A wrong key sets the cookie of the update.');
+        $this->assertNothingRan($before);
+
+        $cookies = [];
+        $response = $this->logInOn($page, AdminFixture::EMAIL, AdminFixture::PASSWORD, self::https());
+        [, $keyPage] = $this->keyPage($page, $response, $cookies);
+        if ($keyPage !== null) {
+            $response = $this->submitKey($page, $keyPage, $securityKey, true, $cookies);
+        }
+        self::assertNull(self::cookie($response), 'The wrong key did not count as a failed login.');
+        $this->assertNothingRan($before);
+
+        // After the interval the right key opens the update.
+        $later = $this->page($now + self::THROTTLE_SECONDS + 1, $config);
+        $cookies = [];
+        [, $keyPage] = $this->keyPage($later, $this->logInOn($later, AdminFixture::EMAIL, AdminFixture::PASSWORD, self::https()), $cookies);
+        self::assertNotNull($keyPage, 'After the interval the update page asks for no key.');
+        $again = $cookies;
+        $cookie = self::cookie($this->submitKey($later, $keyPage, $securityKey, true, $cookies));
+        self::assertNotNull($cookie, 'The right key sets no cookie of the update.');
+        self::assertNull(self::cookie($this->submitKey($later, $keyPage, $securityKey, true, $again)), 'The same options served twice.');
+        $started = $this->runState();
+        $this->get($later, $cookie);
+        self::assertNotSame($started, $this->runState(), 'The request with the cookie ran no step.');
+    }
+
+    /**
+     * Server variables of a request over HTTPS to the APP_URL of the keys, added to those of server().
+     *
+     * @return array<string, string>
+     */
+    private static function https(): array
+    {
+        return SecurityKeyFixture::HTTPS + ['SERVER_NAME' => SecurityKeyFixture::HOST, 'SERVER_PORT' => '443'];
+    }
+
+    /**
+     * The page offering "Sicherheitsschlüssel verwenden" after the answer (a redirect is followed over HTTPS) and the
+     * answer showing it; the page is null when it offers no key.
+     *
+     * @param array<string, string> $cookies the cookies the browser holds, updated with those the answers set
+     *
+     * @return array{PlainResponse, ?Crawler}
+     */
+    private function keyPage(UpdatePage $page, PlainResponse $response, array &$cookies): array
+    {
+        $cookies = self::cookies($response) + $cookies;
+        $location = self::header($response, 'Location');
+        if ($location !== null) {
+            $path = (string) (parse_url($location, PHP_URL_PATH) ?: '/');
+            $query = (string) parse_url($location, PHP_URL_QUERY);
+            $server = ['REQUEST_URI' => $path . ($query === '' ? '' : '?' . $query), 'QUERY_STRING' => $query] + self::https() + self::server('GET', $path);
+            $response = $page->handle('GET', $path, $server, [], $cookies);
+            $cookies = self::cookies($response) + $cookies;
+        }
+        $crawler = new Crawler($response->body, SecurityKeyFixture::APP_URL . '/');
+        $buttons = $crawler->filter('button, input[type="submit"]')->reduce(static fn(Crawler $button): bool => trim($button->text() ?: (string) $button->attr('value')) === 'Sicherheitsschlüssel verwenden');
+
+        return [$response, $buttons->count() > 0 ? $crawler : null];
+    }
+
+    /**
+     * Answers the request options of the page with the key as the browser would and sends the field "credential" of
+     * its form with the cookies over HTTPS.
+     *
+     * @param array<string, string> $cookies
+     */
+    private function submitKey(UpdatePage $page, Crawler $keyPage, SecurityKeyFixture $key, bool $rightSignature, array &$cookies): PlainResponse
+    {
+        $field = $keyPage->filter('form input[name="credential"]');
+        self::assertCount(1, $field, 'The page has no form with the field "credential".');
+        $formNode = $field->closest('form');
+        self::assertNotNull($formNode);
+        $form = $formNode->form();
+        $values = $form->getPhpValues();
+        $values['credential'] = $key->assertionFor(self::requestOptionsIn($keyPage), rightSignature: $rightSignature);
+        $path = (string) (parse_url($form->getUri(), PHP_URL_PATH) ?: '/');
+        $response = $page->handle('POST', $path, self::https() + self::server('POST', $path), $values, $cookies);
+        $cookies = self::cookies($response) + $cookies;
+
+        return $response;
+    }
+
+    /** The request options JSON the page hands its script, wherever in an attribute or a script it stands. */
+    private static function requestOptionsIn(Crawler $page): string
+    {
+        $sources = $page->filter('script')->each(static fn(Crawler $script): string => $script->text(null, false));
+        foreach ($page->filter('*') as $element) {
+            if ($element instanceof DOMElement) {
+                foreach ($element->attributes as $attribute) {
+                    $sources[] = $attribute->value;
+                }
+            }
+        }
+        foreach ($sources as $source) {
+            foreach (self::jsonObjects($source) as $json) {
+                $value = json_decode($json, true);
+                if (is_array($value) && isset($value['challenge'], $value['rpId'])) {
+                    return $json;
+                }
+            }
+        }
+        self::fail('The page holds no request options for the key.');
+    }
+
+    /** @return iterable<string> every balanced {...} in the text, outer ones first */
+    private static function jsonObjects(string $text): iterable
+    {
+        $length = strlen($text);
+        for ($start = strpos($text, '{'); $start !== false; $start = strpos($text, '{', $start + 1)) {
+            $depth = 0;
+            $inString = false;
+            for ($i = $start; $i < $length; ++$i) {
+                $char = $text[$i];
+                if ($inString) {
+                    if ($char === '\\') {
+                        ++$i;
+                    } elseif ($char === '"') {
+                        $inString = false;
+                    }
+                } elseif ($char === '"') {
+                    $inString = true;
+                } elseif ($char === '{') {
+                    ++$depth;
+                } elseif ($char === '}' && --$depth === 0) {
+                    yield substr($text, $start, $i - $start + 1);
+                    break;
+                }
+            }
+        }
     }
 
     /** A six-digit code the authenticator app does not show around the time. */
