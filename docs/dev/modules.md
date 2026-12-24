@@ -112,7 +112,7 @@ final class ExampleModule implements ModuleInterface
     {
         $mail = dirname(__DIR__) . '/mail';
 
-        return [new MailTemplateDefinition('example.notes', 'mail.name', $mail . '/notes.subject.txt', $mail . '/notes.body.html', ['count', 'notes'])];
+        return [new MailTemplateDefinition('example.notes', 'mail.name', $mail . '/notes.subject.txt', $mail . '/notes.body.txt', ['count', 'notes'])];
     }
 }
 ```
@@ -697,10 +697,32 @@ final class LinesFormat implements FileFormatInterface
 - Ein Konsolenbefehl ist ein normaler Symfony-Befehl mit `#[AsCommand]`,
   Namen `vereinshafen:<id>:...` (Beispiel `vereinshafen:example:notes`).
 - Alle Texte stehen in `translations/<id>.de.yaml`; die Domäne heißt wie die
-  Id. Constraint-Meldungen übergibst du schon übersetzt in der eigenen
-  Domäne. Zeitstempel gibst du mit `<twig:Core:Date :value="...">` aus (ein
+  Id. Meldungen zu abgewiesener Eingabe gibst du als Schlüssel dieser Domäne
+  an, nicht als fertigen Text (Beispiel unten). Zeitstempel gibst du mit `<twig:Core:Date :value="...">` aus (ein
   `DateTimeImmutable` in UTC).
 - Eine Liste und ihre Zellen: siehe „Listen“.
+
+Meldungen abgewiesener Eingabe stehen als Schlüssel in `translations/<id>.de.yaml`.
+Das Formular setzt `translation_domain` auf die Id des Moduls; der Kern übersetzt
+die Meldung nach der Prüfung in dieser Domäne:
+
+```php
+$builder->add('code', TextType::class, [
+    'constraints' => [new Assert\NotEqualTo(value: 'falsch', message: 'refused.code')],
+]);
+$builder->add('count', IntegerType::class, ['invalid_message' => 'refused.count']);
+
+// in einer eigenen Prüfung (Callback-Constraint)
+$context->buildViolation('refused.code')->setTranslationDomain('alpha')->addViolation();
+
+public function configureOptions(OptionsResolver $resolver): void
+{
+    $resolver->setDefaults(['translation_domain' => 'alpha']);
+}
+```
+
+Das gilt für die Constraint-Meldung, für `invalid_message` und für
+`buildViolation()` mit `setTranslationDomain()`.
 
 ## Antwortköpfe
 
