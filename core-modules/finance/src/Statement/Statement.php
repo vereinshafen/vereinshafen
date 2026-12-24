@@ -5,9 +5,10 @@ namespace Vereinshafen\Finance\Statement;
 final readonly class Statement
 {
     /**
-     * @param list<StatementGroup> $groups    one group when not by sphere; else one per sphere with lines, then a
-     *                                        group without sphere holding the parts without category
-     * @param list<StatementLine>  $transfers by date, lines that come to 0 in the selection left out
+     * @param list<StatementGroup>   $groups    one group when not by sphere; else one per sphere with lines, then a
+     *                                          group without sphere holding the parts without category
+     * @param list<StatementLine>    $transfers by date, lines that come to 0 in the selection left out
+     * @param list<StatementAccount> $accounts  by name; the accounts of the selected areas opened until the end
      */
     public function __construct(
         public StatementQuery $query,
@@ -15,6 +16,7 @@ final readonly class Statement
         public array $groups,
         public array $transfers,
         public int $uncategorisedBookings,
+        public array $accounts,
     ) {
     }
 
