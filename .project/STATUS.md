@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: IN_PROGRESS
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -10,7 +10,7 @@ STATUS: READY
      in DECISIONS.md. -->
 
 - Milestone: 1
-- Phase: -
+- Phase: B3
 - Base branch: wcc/milestone-1
 - Last done: 40 A module can pass the messages of refused input as keys of its own translation domain and the form shows the German text of its file; the developer handbook describes this practice with an example, and the statement page no longer scrolls sideways on phones.
 - Next: phases B3 (cleanup of unused product code), 42 (security the core enforces) and 43 (areas, sessions, checks of the build) are planned and start only when the user says so
