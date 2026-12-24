@@ -27,6 +27,10 @@ services:
     # DefaultMailTransportPass aliases it when no module did.
     Vereinshafen\Core\Mail\SmtpTransportFactory: ~
 
+    # An intersection type cannot be autowired.
+    Vereinshafen\Core\Validation\RefusedInputTranslationExtension:
+        arguments: ['@translator']
+
     # Made by the kernel when they are used, so nothing of the data directory is compiled into the container.
     Vereinshafen\Core\Module\ModuleSet:
         factory: ['@kernel', 'modules']
