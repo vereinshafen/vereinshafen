@@ -54,5 +54,12 @@ services:
             - '@doctrine.dbal.default_connection'
             - { db_table: core__lock }
 
+    # The providers of rights are tagged here, not by their interface: they are no extension point of modules.
+    Vereinshafen\Core\Access\CoreRights:
+        tags: ['vereinshafen.right_provider']
+
+    Vereinshafen\Core\Module\ModuleRights:
+        tags: ['vereinshafen.right_provider']
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
