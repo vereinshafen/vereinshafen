@@ -29,6 +29,15 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 No preloading of the container
+
+- Type: decision
+- Phase: phase B3
+- What: `config/preload.php` goes; no `opcache.preload` setting ever pointed to it, so the product preloads nothing.
+- Why: User's decision of 2026-12-24 on what the product does not use; containers of two module sets could not be preloaded together anyway.
+- Cost of change: low
+- Replaces: 2026-12-20 Preloading uses only the newest container
+
 ## 2026-12-24 The product image in development mode has no profiler and no error-page preview
 
 - Type: decision
@@ -6494,14 +6503,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 03
 - What: Cache and build directory are `var/cache/<env>-<hash>` over the application version and the modules and packages of `modules.json`.
 - Why: A switch takes effect with the next request, and the start check can prepare the directory beforehand.
-- Cost of change: low
-
-## 2026-12-20 Preloading uses only the newest container
-
-- Type: decision
-- Phase: phase 03
-- What: `config/preload.php` loads the newest `var/cache/prod-*/*.preload.php`.
-- Why: Containers of two module sets have the same class name and cannot be preloaded together.
 - Cost of change: low
 
 ## 2026-12-20 Two underscores separate the owner from the table name
