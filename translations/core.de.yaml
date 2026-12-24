@@ -76,6 +76,11 @@ second_step:
     wrong_recovery: Der Wiederherstellungscode stimmt nicht oder wurde schon benutzt.
     throttled: Zu viele falsche Codes. Versuche es in %minutes% Minuten noch einmal.
     csrf: Die Eingabe ist abgelaufen. Versuche es noch einmal.
+    key_intro: Bestätige die Anmeldung mit deinem Sicherheitsschlüssel oder Passkey.
+    key_use: Sicherheitsschlüssel verwenden
+    key_cancelled: Der Browser hat keinen Schlüssel geliefert. Versuche es noch einmal.
+    key_unsupported: Dieser Browser kann keine Sicherheitsschlüssel verwenden. Nimm einen Wiederherstellungscode.
+    wrong_key: Der Schlüssel wurde nicht angenommen. Versuche es noch einmal.
 second_factor:
     title: Zweiter Faktor
     subtitle: Schütze dein Konto mit einem Code aus einer App auf deinem Telefon.
