@@ -3297,3 +3297,110 @@ Observed:
 
 Consequence:
 - No `install-php-extensions` change; the installer's check of `xmlwriter` is the only guard on foreign hosts.
+
+## E151 webauthn-lib 5.3 resolves on PHP 8.4.1 to 8.6 without changing the lock, with allowed licences
+
+- Result: confirmed
+- Checked on: 2026-12-24, tools container PHP 8.5.14, Composer 2, on copies of `composer.json`, `composer.lock` and `symfony.lock`
+- Status: valid
+- By: experiment: per PHP version `composer config platform.php <v>` (8.4.1, 8.5.0, 8.6.0), then `composer require --no-install --no-scripts --no-interaction web-auth/webauthn-lib:^5.3` with the Flex plugin active (a copy of `vendor/` next to the copied files); then `composer install --no-scripts` and `php bin/third-party --check` in the copy; advisories from Composer's audit and Packagist's security-advisories API.
+
+Observed:
+- Identical for all three versions: 14 installs, 0 updates, 0 removals; symfony/polyfill-php84 1.43.0 moves from dev to runtime packages at the same version.
+- New packages, all MIT: web-auth/webauthn-lib 5.3.19, web-auth/cose-lib 4.9.0, spomky-labs/cbor-php 3.5.0, spomky-labs/pki-framework 1.6.5, spomky-labs/aes-key-wrap 7.0.1, brick/math 1.0.0, phpdocumentor/reflection-common 2.2.1, phpdocumentor/reflection-docblock 6.0.3, phpdocumentor/type-resolver 2.1.0, phpstan/phpdoc-parser 2.6.1, symfony/serializer 7.4.27, symfony/uid 7.4.26, symfony/polyfill-uuid 1.43.0, webmozart/assert 2.6.0.
+- `bin/third-party --check` passes; no advisory hits a locked version (webauthn-lib's latest ends below 5.3.18).
+- Pitfall: with `--no-plugins` Flex's `extra.symfony.require: 7.4.*` is skipped and symfony/uid 8.1.14 is locked.
+
+Consequence:
+- Require `web-auth/webauthn-lib:^5.3.18` with Flex active, then regenerate `THIRD-PARTY.md`.
+
+## E152 webauthn-lib options and responses round-trip through the browser's own WebAuthn JSON functions
+
+- Result: confirmed (Chromium, Firefox); refuted for Playwright's WebKit
+- Checked on: 2026-12-24, webauthn-lib 5.3.19, Playwright 1.66.1 image (Chromium 161.0.8219.4, Firefox 162.0.1, WebKit 27.2)
+- Status: valid
+- By: experiment: `php -S 0.0.0.0:8000 server.php` in the tools image, the Playwright container with `--network container:<php>` on `http://localhost:8000` (a secure context); Chromium CDP `WebAuthn.addVirtualAuthenticator` (ctap2, usb, `hasResidentKey:false`, user verification, `automaticPresenceSimulation`); page flow fetch options, `parseCreationOptionsFromJSON`/`parseRequestOptionsFromJSON`, `create`/`get`, POST `cred.toJSON()`. Options: `PublicKeyCredentialCreationOptions::create(PublicKeyCredentialRpEntity::create('', $rpId), PublicKeyCredentialUserEntity::create(...), random_bytes(32), pubKeyCredParams: [-7, -257], authenticatorSelection: AuthenticatorSelectionCriteria::create(userVerification: 'preferred', residentKey: 'discouraged'), attestation: 'none', excludeCredentials: ...)` and `PublicKeyCredentialRequestOptions::create(random_bytes(32), $rpId, allowCredentials: [...], userVerification: 'preferred')`; serializer `(new WebauthnSerializerFactory(AttestationStatementSupportManager::create([NoneAttestationStatementSupport::create()])))->create()` with `SKIP_NULL_VALUES`.
+
+Observed:
+- Chromium registered two keys (the second excluding the first) and logged in twice; a tampered signature was refused. Firefox parses the same JSON. Playwright's WebKit has neither parse function nor `toJSON`.
+- Pitfalls: a non-empty rp name triggers a 5.3 deprecation (PHPUnit fails on deprecations): use `''`. Deserializing creation options triggers the same: keep only the challenge in the session and rebuild the options at the check. Pass the account's own user handle to the assertion `check()`: non-resident keys send `userHandle: null`, which fails with "Invalid user handle".
+
+Consequence:
+- Keys are not offered where the functions are missing (WebKit in the tests); the key tests run in Chromium.
+
+## E153 webauthn-lib origin rules: setAllowedOrigins is needed and does not require HTTPS
+
+- Result: confirmed
+- Checked on: 2026-12-24, webauthn-lib 5.3.19, PHP 8.5.14
+- Status: valid
+- By: experiment: a hand-built "none" registration per case, checked by `AuthenticatorAttestationResponseValidator::create($factory->creationCeremony())->check($response, $options, $rpId)`, with `CeremonyStepManagerFactory::setAllowedOrigins(...)`, `setSecuredRelyingPartyId(...)` or neither.
+
+Observed:
+- With `setAllowedOrigins(['https://vereinshafen.test:8443'])` and rp id `vereinshafen.test`: port 8443 accepted, 9443 refused, a subdomain refused, `:443` equals no port, and a listed `http://` origin is accepted (no HTTPS check).
+- Without it: the port is ignored, any subdomain accepted, `http://` refused (also `localhost`) unless `setSecuredRelyingPartyId(['localhost'])`.
+- The rp id hash in authenticatorData is always checked.
+
+Consequence:
+- rp id = host of `APP_URL`; allowed origins always scheme://host:port of `APP_URL`; the server itself refuses keys when `APP_URL` is not HTTPS.
+
+## E154 A CredentialRecord is stored as JSON without the kernel; counter 0 passes; hand-built test data passes the validators
+
+- Result: confirmed
+- Checked on: 2026-12-24, webauthn-lib 5.3.19, PHP 8.5.14, plain `php script.php` with Composer's autoloader only
+- Status: valid
+- By: experiment: EC key `openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1'])`; COSE key in hand-written CBOR `A5 01 02 03 26 20 01 21 58 20 <x> 22 58 20 <y>`; registration authData `sha256(rpId) . chr(0x40|flags) . pack('N', counter) . 16×"\0" . pack('n', len) . credId . cose` (flags UP 0x01, UV 0x04, BE 0x08, BS 0x10); attestationObject CBOR `{"fmt":"none","attStmt":{},"authData":...}`; clientDataJSON `{"type":"webauthn.create|get","challenge":b64url,"origin":...,"crossOrigin":false}`; signature `openssl_sign($authData . hash('sha256', $clientDataJSON, true), $sig, $key, OPENSSL_ALGO_SHA256)`; wrapped in the `toJSON()` shape and deserialized to `PublicKeyCredential`; record stored with `serialize($record, 'json', [SKIP_NULL_VALUES => true])` and loaded with `deserialize($json, CredentialRecord::class, 'json')`.
+
+Observed:
+- `check()` returns and updates a `Webauthn\CredentialRecord` (counter, backupStatus, uvInitialized); passing `PublicKeyCredentialSource` is deprecated in 5.3. The stored JSON is about 430 bytes and reloads to an equal record.
+- Three logins with counter 0 pass; 5→6 passes; 6→6 and 6→0 are refused with `CounterException`.
+- Refused: wrong key, wrong challenge, another port, a credential id not allowed, another account's user handle. User id at most 64 bytes.
+
+Consequence:
+- The `data` column holds the serialized `CredentialRecord`, rewritten from the returned record after every login; no counter check of our own. Works on the update page with DBAL only. PHPUnit tests can prove login with a key, counter 0 and a refused wrong signature without a browser.
+
+## E155 A Caddy service with a throwaway certificate gives the end-to-end tests HTTPS, and Playwright's Chromium accepts it with ignoreHTTPSErrors alone
+
+- Result: confirmed
+- Checked on: 2026-12-24, Docker 29.10.2, Compose v5.8.1, `caddy:2.11` (v2.11.9), `mcr.microsoft.com/playwright:v1.66.1-noble` (Chromium 161.0.8219.4, Firefox 162.0.1, WebKit 27.2), product and hosting images built from 9c74baf
+- Status: valid
+- By: experiment: a Caddyfile with `{ local_certs; skip_install_trust }` and `sicher.vereinshafen.test:8443 { tls internal; reverse_proxy app:8080 }`; service `tls` with the network alias `sicher.vereinshafen.test`, no published port, healthcheck `wget --no-check-certificate -q -O /dev/null https://sicher.vereinshafen.test:8443/assets/manifest.json`. In the Playwright container `page.goto` with and without `ignoreHTTPSErrors`, then the CDP authenticator (`WebAuthn.enable`, `WebAuthn.addVirtualAuthenticator {protocol: 'ctap2', transport: 'internal', hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true}`) registers and logs in through the browser's JSON functions against webauthn-lib 5.3.19.
+
+Observed:
+- Chromium: without the option `ERR_CERT_AUTHORITY_INVALID`; with `ignoreHTTPSErrors: true` the page is a secure context and registration and login pass.
+- Firefox with `ignoreHTTPSErrors`: WebAuthn rejects with `SecurityError`; with `PLAYWRIGHT_FIREFOX_POLICIES_JSON` pointing to `{"policies":{"Certificates":{"Install":["/work/ca.crt"]}}}` it runs.
+- A fresh `up -d --wait db app tls` takes 38 s; the CA is new after every `down -v` (`docker compose cp tls:/data/caddy/pki/authorities/local/root.crt`).
+- HSTS from `sicher.vereinshafen.test` was not applied by Chromium afterwards.
+
+Consequence:
+- Key tests run in Chromium with `ignoreHTTPSErrors: true`; host name `sicher.vereinshafen.test` (needs a dot, differs from the alias of `app`), port 8443, no host port.
+
+## E156 Behind the HTTPS service the application is secure with TRUSTED_PROXIES; the hosting installer needs HTTPS=on from Apache
+
+- Result: confirmed (with a required change to the hosting stand-in)
+- Checked on: 2026-12-24, same setup as E155, FrankenPHP installation with `APP_URL=https://sicher.vereinshafen.test:8443`, hosting image with MariaDB 11.8
+- Status: valid
+- By: experiment: `curl --cacert ca.crt -D - https://sicher.vereinshafen.test:8443/setup` with `TRUSTED_PROXIES` set to `PRIVATE_SUBNETS`, `REMOTE_ADDR` and empty (in Compose `${TRUSTED_PROXIES-default}`, because `:-` replaces an empty value); the hosting installer filled in Chromium through `https://hosting.vereinshafen.test:8443/`, then `grep -o "'APP_URL' => '[^']*'" /var/www/html/.env.local.php`; then `installed.json` set to 0.0.1 and the update page fetched; once as built, once with `SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on` mounted into `/etc/apache2/conf-enabled/`.
+
+Observed:
+- `PRIVATE_SUBNETS` or `REMOTE_ADDR`: session cookie `secure`, HSTS sent, form actions `https://…:8443`. Empty: neither.
+- Hosting as built: `APP_URL` is `http://hosting.vereinshafen.test:8443`, no HSTS; with the `SetEnvIf` line `https://…` and HSTS on both pages.
+- Plain pages (the update page) send `script-src 'none'`.
+- Application pages: `<link rel="modulepreload">` tags carry no nonce and are blocked (one console error per module), but the modules still load because imports inherit the nonce.
+
+Consequence:
+- The key tests' FrankenPHP installation sets `TRUSTED_PROXIES: PRIVATE_SUBNETS`; the hosting key installation mounts the `SetEnvIf` line and is installed through the service; the update page needs a script source for the administrator's key.
+
+## E157 Playwright 1.66.1 brings its own virtual authenticator, a JavaScript stand-in; Chromium's CDP authenticator is native; neither keeps a signature counter of 0
+
+- Result: confirmed (Chromium only for native keys; counter 0 only provable by a unit test)
+- Checked on: 2026-12-24, same setup as E155, relying party with webauthn-lib 5.3.19
+- Status: valid
+- By: experiment in all three browsers: `context.credentials.install()` with two registrations and a login with each; counter 0 through `create(rpId, {...key, signCount: 4294967295})` before each login; CDP with two authenticators attached one at a time (`getCredentials`, `removeVirtualAuthenticator`, `addCredential`), `defaultBackupEligibility`/`defaultBackupState: true`, `addCredential` with `signCount: 0`; a page that calls `get()` right after loading, with and without a click.
+
+Observed:
+- `context.credentials` replaces `navigator.credentials.create/get` with injected script, sets only UP|UV, checks no user activation; works in Chromium and Firefox; WebKit has no JSON functions and no `navigator.credentials`. Over plain HTTP `PublicKeyCredential` is not defined.
+- CDP: both keys work; with both attached the last added answers; counter 1 at registration, then +2 per login; `addCredential` with signCount 0 makes the next login report 1, which webauthn-lib refuses. Backup flags appear true.
+- Without a click Chromium answers; Firefox starts the call and waits for a device; WebKit not testable (documented gesture limits in Safari).
+
+Consequence:
+- Key tests run in Chromium only with the CDP authenticator, one authenticator attached per key, no exact counters asserted; the counter-0 passkey (IAM-22) is proven by a unit test; the button stays for Safari and after a cancelled dialog.
