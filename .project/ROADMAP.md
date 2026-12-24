@@ -64,51 +64,7 @@
 
 - [x] 41 Balances per account on the statement, a right of its own for (EUR-09, MASS-10, IMP-14)
 
-- [ ] 40 Messages of refused input as translation keys, the practice
-      for modules. Requirements: MOD-30.
-      Depends on: 41.
-      Success criteria:
-      1. A form of a module that passes such a key in the module's own
-         translation domain shows the German text of the module's
-         translation file on the page, and the application's check for
-         missing German texts passes for that page without an
-         exception.
-      2. The developer handbook says under "Befehle, Übersetzungen,
-         Texte" that a module hands the messages of refused input to
-         the forms this way, with a short example of its own; the
-         sentence that recommends finished texts is gone, and no other
-         place of the handbook says otherwise.
-      Research first: nothing shows yet that a key passed as the
-      message of a refused input is translated at all: no domain is set
-      for the validation, there is no translation file for its default
-      domain, and the form row prints the message as it is. Find out
-      what the page shows for a key of the core (the upload form of the
-      module page passes `module.upload.missing`) and for a key in the
-      domain of a module of the tests. What is missing for both is
-      added in this phase (an addition, nothing existing changes), and
-      a key of the core that reaches the page untranslated is fixed
-      with a test; if it is not possible without changing what modules
-      already use, it is an open decision.
-      Other project: the example module follows in its own repository
-      (UI-03 there, not scheduled yet); until then the handbook shows
-      the practice with its own example and does not point to files of
-      the example module for it.
-      Documentation that changes: the developer handbook
-      (`docs/dev/modules.md`; there also the table "Wo im Beispielmodul",
-      which gets a row for every example the example module has added
-      by then, and in `docs/dev/index.md` the list under
-      "Modul-Schnittstelle", which leaves out settings cards, file
-      storage, import formats and other servers).
-
-Before the release of milestone 1, not a phase of this roadmap: the demo
-club. It is a module of its own (public repository
-`vereinshafen/module-demo`) with planning documents and a roadmap of its
-own in its repository: it fills an installation with example data, has
-fixed logins, blocks harmful actions, sends no mail and is reset every
-night. It is created and built after phase 33, once the repositories sit
-side by side in the local folder `vereinshafen-dev`. Phase 32 built what
-the application itself needed for it; what the module still finds missing
-in the module interface comes back here as a change.
+- [x] 40 Messages of refused input as translation keys, the practice (MOD-30)
 
 ## Later
 

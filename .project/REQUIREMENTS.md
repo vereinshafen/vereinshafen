@@ -517,7 +517,7 @@ until a milestone takes it in.
 | UI-04 | 11 | x |
 | HOST-11 | 11 | x |
 | UI-05 | 15 | x |
-| MOD-30 | 40 |  |
+| MOD-30 | 40 | x |
 | IAM-23 | 38 | x |
 | EUR-09 | 41 | x |
 | MASS-10 | 41 | x |
