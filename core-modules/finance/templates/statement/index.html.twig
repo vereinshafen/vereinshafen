@@ -93,6 +93,7 @@
     {% if statement.accounts %}
     <twig:Core:Card title="{{ 'statement.accounts'|trans({}, 'finance') }}">
         <p class="text-secondary">{{ 'statement.accounts_text'|trans({}, 'finance') }}</p>
+        <div class="table-responsive">
         <table class="table table-vcenter card-table">
             <thead><tr><th>{{ 'statement.account'|trans({}, 'finance') }}</th>{% for key in ['opening', 'account_income', 'account_expenses', 'account_transfers', 'closing'] %}<th class="text-end">{{ ('statement.' ~ key)|trans({}, 'finance') }}</th>{% endfor %}</tr></thead>
             <tbody>
@@ -101,6 +102,7 @@
             {% endfor %}
             </tbody>
         </table>
+        </div>
     </twig:Core:Card>
     {% endif %}
 {% endif %}
