@@ -24,7 +24,7 @@ final class ModuleProcess
         private readonly Kernel $kernel,
         private readonly ModuleCache $cache,
         private readonly ModuleRunReplay $replay,
-        #[Autowire(param: 'vereinshafen.module_process_script')]
+        #[Autowire('%kernel.project_dir%/bin/module-process')]
         private readonly string $script,
     ) {
     }
