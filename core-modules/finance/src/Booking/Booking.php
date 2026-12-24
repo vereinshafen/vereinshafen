@@ -102,26 +102,6 @@ final class Booking
         $this->noReceipt = $noReceipt;
     }
 
-    public function getValueOn(): ?DateTimeImmutable
-    {
-        return $this->valueOn;
-    }
-
-    public function getCounterpartyAccount(): string
-    {
-        return $this->counterpartyAccount;
-    }
-
-    public function getExternalId(): ?string
-    {
-        return $this->externalId;
-    }
-
-    public function getIntake(): ?Intake
-    {
-        return $this->intake;
-    }
-
     /** @return list<Receipt> in the order of their ids */
     public function getReceipts(): array
     {

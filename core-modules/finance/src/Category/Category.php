@@ -41,11 +41,6 @@ final class Category
         return $this->noReceipts;
     }
 
-    public function setNoReceipts(bool $noReceipts): void
-    {
-        $this->noReceipts = $noReceipts;
-    }
-
     public function update(string $name, int $position, ?TaxSphere $sphere, ?bool $noReceipts = null): void
     {
         $this->noReceipts = $noReceipts ?? $this->noReceipts;
