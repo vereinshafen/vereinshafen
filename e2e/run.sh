@@ -148,4 +148,33 @@ if start_installation compose.hosting.yaml e2e/compose.hosting-second.yaml; then
 fi
 remove_installation
 
+# Keys work over HTTPS only: Caddy in front of the installation (e2e/compose.https.yaml), reached as
+# sicher.vereinshafen.test:8443. APP_URL is exported for these starts only. The hosting installation is installed
+# through the front (e2e/compose.https-hosting.yaml), so the installer writes the https address; its key goes
+# through e2e/.state/ to the update run.
+KEYS_URL=https://sicher.vereinshafen.test:8443
+IAM_22="keys keys.spec.ts IAM_22"
+IAM_23="hosting_keys hosting_keys.spec.ts IAM_23 hosting_keys_update hosting_keys_update.spec.ts"
+if selected "$IAM_22" || selected "$IAM_23"; then
+  if selected "$IAM_22"; then
+    export APP_URL=$KEYS_URL
+    start_installation compose.yaml e2e/compose.https.yaml && run_specs keys "$GREP"
+    unset APP_URL
+    remove_installation
+  fi
+  if selected "$IAM_23"; then
+    if start_installation compose.hosting.yaml e2e/compose.https.yaml e2e/compose.https-hosting.yaml; then
+      run_specs hosting_keys "$GREP"
+      if $base exec -T app sh -c 'printf "{\"version\": \"0.0.1\"}" > /var/www/html/var/data/installed.json'; then
+        run_specs hosting_keys_update "$GREP"
+      else
+        echo "The older version could not be written into installed.json." >&2
+        FAILED=1
+      fi
+    fi
+    remove_installation
+  fi
+fi
+rm -rf e2e/.state
+
 exit "$FAILED"

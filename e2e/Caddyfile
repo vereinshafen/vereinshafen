@@ -1,0 +1,9 @@
+{
+	local_certs
+	skip_install_trust
+}
+
+sicher.vereinshafen.test:8443 {
+	tls internal
+	reverse_proxy app:8080
+}
