@@ -66,6 +66,9 @@ abstract class ModuleTestCase extends WebTestCase
                 if ($env !== null) {
                     $_ENV[$name] = $env;
                 }
+                if ($name === 'SYMFONY_DOTENV_VARS' && $server !== null) {
+                    putenv($name . '=' . $server);
+                }
             }
             self::$environment = [];
             if (self::$cacheDirs !== null) {
@@ -104,6 +107,7 @@ abstract class ModuleTestCase extends WebTestCase
         $_SERVER[$name] = $_ENV[$name] = $value;
         if ($dotenv !== null) {
             $_SERVER['SYMFONY_DOTENV_VARS'] = $_ENV['SYMFONY_DOTENV_VARS'] = implode(',', array_diff(explode(',', $dotenv), [$name]));
+            putenv('SYMFONY_DOTENV_VARS=' . $_SERVER['SYMFONY_DOTENV_VARS']);
         }
     }
 
@@ -483,17 +487,13 @@ abstract class ModuleTestCase extends WebTestCase
         return $connection;
     }
 
-    /** DATABASE_URL of the database the tests use (with the suffix of the test environment); boots a kernel without modules if none runs. */
+    /** DATABASE_URL of the database the tests use; the bootstrap has written its full name (tests/Support/TestDatabase.php). */
     protected static function databaseUrl(): string
     {
-        if (!static::$booted) {
-            self::bootKernel(['withoutModules' => true]);
-        }
-        $name = self::connection()->getDatabase();
         $url = $_SERVER['DATABASE_URL'] ?? '';
         self::assertIsString($url);
 
-        return (string) preg_replace('~(://[^/]*)/[^?]*~', '$1/' . $name, $url, 1);
+        return $url;
     }
 
     private static function stateFile(): ModuleStateFile

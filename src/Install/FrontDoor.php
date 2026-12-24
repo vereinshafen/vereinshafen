@@ -53,8 +53,8 @@ final class FrontDoor
     }
 
     /**
-     * The values the take-over needs: the environment, then .env.local.php. In the test environment DATABASE_URL names the
-     * database as config/packages/doctrine.yaml does (with its suffix), because the take-over connects itself.
+     * The values the take-over needs: the environment, then .env.local.php. In the test environment the bootstrap of
+     * the tests has written the full name of the test database into DATABASE_URL (tests/Support/TestDatabase.php).
      *
      * @param array<string, mixed> $env
      *
@@ -63,10 +63,6 @@ final class FrontDoor
     public static function takeOverConfig(string $projectDir, array $env): array
     {
         $config = array_filter($env, is_string(...)) + self::localConfig($projectDir);
-        $url = $config['DATABASE_URL'] ?? '';
-        if (($config['APP_ENV'] ?? '') === 'test' && is_string($url)) {
-            $config['DATABASE_URL'] = (string) preg_replace('~(://[^/]*/)([^?]*)~', '${1}${2}_test' . (is_string($env['TEST_TOKEN'] ?? null) ? $env['TEST_TOKEN'] : ''), $url, 1);
-        }
 
         return $config;
     }

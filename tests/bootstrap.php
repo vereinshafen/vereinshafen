@@ -9,6 +9,7 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 Vereinshafen\Core\Tests\Support\TestDatabase::scope(dirname(__DIR__));
 
 (new Dotenv())->bootEnv(dirname(__DIR__) . '/.env');
+Vereinshafen\Core\Tests\Support\TestDatabase::useTestDatabase();
 
 // The login throttling and its cache storage read the time through these namespaces.
 // A test switches the mocked clock on with ClockMock::withClockMock(); otherwise the real time is used.
