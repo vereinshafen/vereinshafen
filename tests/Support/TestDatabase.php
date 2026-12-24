@@ -39,14 +39,17 @@ final class TestDatabase
 
     /**
      * Writes the full name of the test database into DATABASE_URL of this process and the processes it starts.
-     * Call it once, after the .env files are read.
+     * Applies once: a PHPUnit run started by a test inherits the name and the marker TEST_DATABASE_SCOPED, and keeps
+     * the name as it is. Call it after the .env files are read.
      */
     public static function useTestDatabase(): void
     {
         $url = $_SERVER['DATABASE_URL'] ?? null;
-        if (!is_string($url)) {
+        if (!is_string($url) || self::scoped()) {
             return;
         }
+        $_SERVER['TEST_DATABASE_SCOPED'] = $_ENV['TEST_DATABASE_SCOPED'] = '1';
+        putenv('TEST_DATABASE_SCOPED=1');
 
         $url = (string) preg_replace('~(://[^/]*/)([^?]*)~', '${1}${2}_test' . ($_SERVER['TEST_TOKEN'] ?? ''), $url, 1);
         $_SERVER['DATABASE_URL'] = $_ENV['DATABASE_URL'] = $url;
@@ -60,6 +63,11 @@ final class TestDatabase
             $_SERVER['SYMFONY_DOTENV_VARS'] = $_ENV['SYMFONY_DOTENV_VARS'] = $vars;
             putenv('SYMFONY_DOTENV_VARS=' . $vars);
         }
+    }
+
+    private static function scoped(): bool
+    {
+        return isset($_SERVER['TEST_DATABASE_SCOPED']) || getenv('TEST_DATABASE_SCOPED') !== false;
     }
 
     /**
