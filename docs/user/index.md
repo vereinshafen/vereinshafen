@@ -256,7 +256,8 @@ Menüpunkte erscheinen nur mit dem Recht:
   das Betriebshandbuch).
 - „E-Mail verwalten“: „E-Mail“ mit der Mailliste und den Untermenüpunkten
   „Vorlagen“ und „Einstellungen“.
-- „Serienmails senden“: auch die Einstellungen der Serienmail.
+- „Massenmail einstellen“: „Einstellungen“ der Serienmail, also wie lange
+  versendete Serienmails aufbewahrt werden.
 - „Zweiten Faktor zurücksetzen“: setzt auf der Seite eines Mitglieds dessen
   zweiten Faktor zurück, etwa nach einem verlorenen Gerät. Klicke dort auf
   „Zweiten Faktor zurücksetzen“ und bestätige die Rückfrage; das Mitglied
@@ -296,7 +297,7 @@ eine Rolle vergeben darf.
 
 Welches Recht was erlaubt, steht beim Modul, das es mitbringt: die Rechte
 „Mitglieder ansehen“ und „Mitglieder bearbeiten“ unter [Mitglieder](#mitglieder),
-„Serienmails senden“ unter [Serienmail](#serienmail), „Finanzen ansehen“,
+„Serienmails senden“ und „Massenmail einstellen“ unter [Serienmail](#serienmail), „Finanzen ansehen“,
 „Buchungen erfassen“, „Konten und Kategorien einrichten“ und „Jahre
 abschließen“ unter [Finanzen](#finanzen).
 
@@ -699,7 +700,9 @@ eingeschaltet. „Serienmail“ steht im Menü und
 („Entwurf“, „Wird versendet“, „Versendet“) und Zeitpunkt. Das Recht
 „Serienmails senden“ vergibst du in einer Rolle. Es gilt für Schreiben,
 Senden und für alle früheren Serienmails mit Namen und Adressen ihrer
-Empfänger, auch ohne das Recht, Mitglieder anzusehen.
+Empfänger, auch ohne das Recht, Mitglieder anzusehen. Die Einstellungen der
+Serienmail braucht ein eigenes Recht, „Massenmail einstellen“ (siehe
+[Aufbewahrung](#aufbewahrung)).
 
 ### Schreiben und Empfänger wählen
 
@@ -777,7 +780,8 @@ und Löschen braucht das Recht „Serienmails senden“.
 
 ### Aufbewahrung
 
-Wer Serienmails senden darf (Recht „Serienmails senden“), öffnet unter „Serienmail“ im Menü „Einstellungen“ und
+Wer das Recht „Massenmail einstellen“ hat (es genügt nicht, Serienmails senden
+zu dürfen), öffnet unter „Serienmail“ im Menü „Einstellungen“ und
 trägt bei „Serienmails aufbewahren (Tage)“ ein, wie lange versendete und
 gestoppte Serienmails nach dem Ende des Versands bleiben. Danach löscht sie der
 nächste tägliche Lauf. Entwürfe löscht er nie; ein leeres Feld oder 0 löscht
@@ -984,7 +988,9 @@ Das Protokoll beginnt mit dem Tag, an dem es eingeführt wurde; frühere
 
 Mit „Import“ unter „Finanzen“ im Menü übernimmst du die Umsätze eines Bankkontos
 oder eines PayPal-Kontos aus einer Datei. Du brauchst dafür „Buchungen erfassen“
-für den Bereich des Kontos. Eine Barkasse lässt sich nicht importieren.
+für den Bereich des Kontos. In eine Barkasse lässt sich nichts importieren;
+sie nimmt nur Buchungen von Hand auf. Erzwingst du die Wahl trotzdem, lehnt
+das Formular sie mit „In dieses Konto kann nichts importiert werden.“ ab.
 
 Die Dateien holst du dort, wo du sonst deine Umsätze ansiehst:
 
@@ -1087,6 +1093,16 @@ Eine Umbuchung, die ganz innerhalb der Auswahl bleibt, hebt sich auf null auf
 und erscheint deshalb nicht. Wählst du nur einen Bereich, siehst du, was er
 an andere abgegeben oder von ihnen bekommen hat.
 
+**Konten.** Der Abschnitt „Konten“ nennt für jedes Konto der gewählten Bereiche
+Anfangsbestand am Beginn des Zeitraums, Einnahmen, Ausgaben, Umbuchungen und
+Endbestand an seinem Ende. Ein Konto, das im Zeitraum eröffnet wurde, beginnt
+mit seinem Anfangsstand am Eröffnungstag. Anfangsbestand plus Einnahmen, Ausgaben
+und Umbuchungen ergibt den Endbestand, und der entspricht dem Stand, den das Konto
+für diesen Tag zeigt. Die Zeilen können von den Summen der Kategorien abweichen,
+weil Umbuchungen zwischen Konten und Buchungen anderer Bereiche hier anders
+zählen. Die Konten stehen nach Namen sortiert, ohne Links und ohne Summenzeile.
+Hat keiner der gewählten Bereiche ein Konto, fehlt der Abschnitt.
+
 **Von der Zahl zur Buchung.** Jeder Betrag ist ein Link. Er öffnet die Buchungen
 hinter der Zahl: Datum, Gegenpartei oder Zweck, Konto, gezählter Betrag und
 ggf. die Marke „ohne Beleg“ (nicht bei Buchungen, die keinen Beleg brauchen). Ein Klick auf eine Zeile öffnet die Buchung mit
@@ -1096,7 +1112,7 @@ ihren Belegen; „Auswertung“ oben auf der Seite führt zurück zur gleichen A
 Auswahl als `Einnahmen-Überschuss-Rechnung-JJJJ-MM-TT-JJJJ-MM-TT.pdf` bzw.
 `.xlsx` herunter (Anfang und Ende des Zeitraums im Namen). Beide nennen
 Vereinsname (Einstellung „Name des Vereins“), Zeitraum, Bereiche und
-Erstellungstag, dazu die Zeilen, Summen, den Überschuss und die Umbuchungen. Das
+Erstellungstag, dazu die Zeilen, Summen, den Überschuss, die Umbuchungen und die Konten. Das
 PDF trägt auf jeder Seite „Seite X von Y“ und die Warnung, falls Buchungen
 keine Kategorie haben. In der Tabelle sind Beträge und Daten echte Zahlen
 und Datumswerte. Das ist eine einfache Rechnung, nicht das amtliche Formular
