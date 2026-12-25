@@ -19,6 +19,7 @@ use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\BackupFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\WithoutProcesses;
+use Vereinshafen\Core\Tests\Support\WritesPublicAssets;
 use Vereinshafen\Members\Member\Member;
 
 /**
@@ -32,6 +33,7 @@ use Vereinshafen\Members\Member\Member;
  * data-module-run-url-value names the run request, its form (with the hidden
  * field "ended") advances the restore, as on the module page.
  */
+#[WritesPublicAssets]
 final class SetupRestoreTest extends BackupFixture
 {
     use WithoutProcesses;

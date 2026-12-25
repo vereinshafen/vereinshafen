@@ -11,9 +11,11 @@ use Vereinshafen\Core\Module\ModuleRunRequest;
 use Vereinshafen\Core\Module\ModuleRunToken;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
+use Vereinshafen\Core\Tests\Support\WritesPublicAssets;
 
 /** The request /system/modules/run/{token}, which does the work of a module process where no process can be started. */
 #[SkipDatabaseRollback]
+#[WritesPublicAssets]
 final class ModuleRunTest extends ModuleTestCase
 {
     /** @return iterable<string, array{string}> */

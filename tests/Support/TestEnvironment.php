@@ -11,6 +11,12 @@ final class TestEnvironment
         putenv($name . '=' . $value);
     }
 
+    public static function unset(string $name): void
+    {
+        unset($_SERVER[$name], $_ENV[$name]);
+        putenv($name);
+    }
+
     /**
      * A variable listed in SYMFONY_DOTENV_VARS counts as read from .env, and bootEnv of a child process would read
      * it again. Without the entry the value stays a real environment variable.
