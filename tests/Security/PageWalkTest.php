@@ -27,6 +27,7 @@ final class PageWalkTest extends MembersTestCase
         'login_invitation' => 'sets the first password, guarded by the token of the invitation',
         'members_me_email' => 'confirms a new e-mail address, guarded by the token of the mail',
         'census_hello' => 'the public page of the fixture module census, which plants one of each extension point',
+        'acting_book' => 'the public page of the fixture module acting, which leaves the refusal of a visitor to the booking service',
     ];
 
     /** Fixture modules the walk over all modules leaves out, with the reason. */

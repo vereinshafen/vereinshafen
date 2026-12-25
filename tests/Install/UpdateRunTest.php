@@ -10,15 +10,12 @@ use RecursiveIteratorIterator;
 use RuntimeException;
 use SplFileInfo;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Throwable;
 use Vereinshafen\Core\Install\InstalledVersion;
 use Vereinshafen\Core\Install\UpdateRun;
 use Vereinshafen\Core\Module\InstalledModule;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Step\StepProgress;
-use Vereinshafen\Core\Step\StepRun;
 use Vereinshafen\Core\Step\StepsInterface;
 use Vereinshafen\Core\Step\StepStatus;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
@@ -146,8 +143,7 @@ final class UpdateRunTest extends ModuleTestCase
                 return $this->run->work($step, $data);
             }
         };
-        $locks = new LockFactory(new DoctrineDbalStore(self::connection(), ['db_table' => 'core__lock']));
-        $progress = (new StepRun('update', self::dataDir() . '/run', $locks))->advance($recorder);
+        $progress = self::updateStep($recorder);
 
         return [$progress, $recorder->calls];
     }

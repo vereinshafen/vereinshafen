@@ -12,12 +12,19 @@ use SplFileInfo;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Vereinshafen\Core\Module\InstalledModule;
 use Vereinshafen\Core\Module\ModuleAutoloader;
 use Vereinshafen\Core\Module\ModuleEntry;
 use Vereinshafen\Core\Module\ModuleInterface;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleStateFile;
+use Vereinshafen\Core\Module\ModuleTakeOver;
+use Vereinshafen\Core\Step\StepProgress;
+use Vereinshafen\Core\Step\StepRun;
+use Vereinshafen\Core\Step\StepsInterface;
+use Vereinshafen\Core\Step\StepStatus;
 use ZipArchive;
 
 /**
@@ -32,6 +39,9 @@ use ZipArchive;
  */
 abstract class ModuleTestCase extends WebTestCase
 {
+    /** At most this many steps for one take-over; a run that needs more does not end. */
+    private const int MAX_TAKE_OVER_STEPS = 50;
+
     private static string $dataDir = '';
 
     /** @var array<string, array{mixed, mixed}> variable => its value in and before the test */
@@ -457,6 +467,33 @@ abstract class ModuleTestCase extends WebTestCase
             }
             usleep(100_000);
         }
+    }
+
+    /** Queues the module for its take-over and advances the run until it ends, one call per request. */
+    protected static function takeOver(string $id): void
+    {
+        self::ensureKernelShutdown();
+        (new Filesystem())->dumpFile(self::takeOverQueue(), json_encode([$id], JSON_THROW_ON_ERROR));
+        $config = ['DATABASE_URL' => self::databaseUrl()];
+        self::ensureKernelShutdown();
+        for ($steps = 0; $steps < self::MAX_TAKE_OVER_STEPS; ++$steps) {
+            clearstatcache();
+            $progress = ModuleTakeOver::ofApplication(dirname(__DIR__, 2), $config)->advance();
+            self::assertNotSame(StepStatus::Failed, $progress->status, (string) $progress->error);
+            if ($progress->status === StepStatus::Done) {
+                return;
+            }
+        }
+
+        self::fail(sprintf('The take-over did not end after %d steps.', self::MAX_TAKE_OVER_STEPS));
+    }
+
+    /** One request of the run "update" as the update page makes it: takes the lease, does one step of the steps and saves the state. */
+    protected static function updateStep(StepsInterface $steps): StepProgress
+    {
+        $locks = new LockFactory(new DoctrineDbalStore(self::connection(), ['db_table' => 'core__lock']));
+
+        return (new StepRun('update', self::$dataDir . '/run', $locks))->advance($steps);
     }
 
     /** Waits until no take-over is queued any more, so that no run outlives the test. */

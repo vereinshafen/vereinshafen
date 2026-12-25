@@ -1,0 +1,3 @@
+book:
+    resource: ../src/BookController.php
+    type: attribute

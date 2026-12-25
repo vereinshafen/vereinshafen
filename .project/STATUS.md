@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: IN_PROGRESS
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -10,7 +10,7 @@ STATUS: READY
      in DECISIONS.md. -->
 
 - Milestone: 1
-- Phase: -
+- Phase: 46
 - Base branch: wcc/milestone-1
 - Last done: T1 The full run of the fast tests runs in eight processes side by side and takes about 3.5 minutes instead of about 15.5; it stays green in two worktrees at the same time and on MariaDB, and the CI runs it with four processes.
 - Next: phases 46 to 49 (every writing service checks rights and input itself; who acts is an account or the system), then phase 45 (the services for modules in the developer handbook), then the steps before the release; the manual checks wait for these phases

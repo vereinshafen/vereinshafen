@@ -35,6 +35,8 @@ abstract class LoginTestCase extends MembersTestCase
     public const string LOGIN_ROLE = 'Mitglied';
     public const string MEMBER_PASSWORD = 'mein-Passwort-an-Bord';
     public const string SELF_SERVICE_LABEL = 'Eigene Daten bearbeiten';
+    public const string RECOVERY_PATH = '/login/recovery';
+    public const string RECOVERY_LINK = 'Wiederherstellungscode verwenden';
 
     private ?Role $loginRole = null;
 
@@ -291,5 +293,22 @@ abstract class LoginTestCase extends MembersTestCase
     protected static function answer(Crawler $page, string $address): string
     {
         return trim((string) preg_replace('/\s+/u', ' ', str_ireplace($address, '', $page->filter('body')->text())));
+    }
+
+    /** Follows "Wiederherstellungscode verwenden" from the code page of the second step and sends the code in the one text field there; returns the page it leads to. */
+    protected function submitRecoveryCode(Crawler $codePage, string $code): Crawler
+    {
+        $links = $codePage->filter('a')->reduce(static fn(Crawler $link): bool => trim($link->text()) === self::RECOVERY_LINK);
+        self::assertCount(1, $links, 'The code page has no link "' . self::RECOVERY_LINK . '".');
+        $page = $this->client->click($links->link());
+        self::assertSame(self::RECOVERY_PATH, $this->client->getRequest()->getPathInfo(), 'The link does not lead to the recovery page.');
+
+        $fields = $page->filter('form input:not([type="hidden"]):not([type="checkbox"]):not([type="password"]):not([type="submit"])');
+        self::assertCount(1, $fields, 'The recovery page has not exactly one text field.');
+        $form = $fields->closest('form');
+        self::assertNotNull($form);
+        $this->client->submit($form->form(), [(string) $fields->attr('name') => $code]);
+
+        return LoginForm::followRedirects($this->client);
     }
 }

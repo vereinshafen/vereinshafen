@@ -7,6 +7,8 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Assert;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Clock\MockClock;
@@ -20,6 +22,7 @@ use Vereinshafen\Core\Mail\MailSettingsStore;
 use Vereinshafen\Core\Mail\MailState;
 use Vereinshafen\Core\Mail\MailTransportFactoryInterface;
 use Vereinshafen\Core\Schema\MigrationRunner;
+use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Members\Field\Field;
 use Vereinshafen\Members\Field\FieldType;
 use Vereinshafen\Members\Member\Member;
@@ -59,6 +62,47 @@ abstract class MembersTestCase extends ModuleTestCase
     protected static function modules(): array
     {
         return ['members'];
+    }
+
+    /**
+     * Brings the installation into the state before the setup, fills the
+     * first page of the setup (club and administrator) and follows it to the
+     * second page "Erstes Mitglied", which it returns.
+     */
+    protected function sendFirstPage(): Crawler
+    {
+        self::removeAdministrator();
+        $this->client->restart();
+        $page = $this->client->request('GET', '/setup');
+        self::assertResponseStatusCodeSame(200);
+        $form = $page->filter('input[type="password"]')->closest('form');
+        self::assertNotNull($form, 'The page has no setup form.');
+        $this->client->submit($form->form(), [
+            'club_name' => 'TSV Hafenstadt 1898 e. V.',
+            'email' => AdminFixture::EMAIL,
+            'password[first]' => AdminFixture::PASSWORD,
+            'password[second]' => AdminFixture::PASSWORD,
+        ]);
+        self::assertResponseRedirects('/setup', 303, 'The first page of the setup does not lead to the second.');
+        $page = $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(200);
+        self::assertCount(1, $page->selectButton('Überspringen'), 'The second page of the setup has no button "Überspringen".');
+
+        return $page;
+    }
+
+    /** Removes the administrator, also from what the application remembers in its cache (see AdminFixture::withoutAdmin()). */
+    protected static function removeAdministrator(): void
+    {
+        $entityManager = self::service(EntityManagerInterface::class);
+        foreach ($entityManager->getRepository(Admin::class)->findAll() as $admin) {
+            $entityManager->remove($admin);
+        }
+        $entityManager->flush();
+        $entityManager->clear();
+        $cache = self::getContainer()->get('cache.app');
+        Assert::assertInstanceOf(CacheItemPoolInterface::class, $cache);
+        $cache->clear();
     }
 
     /**

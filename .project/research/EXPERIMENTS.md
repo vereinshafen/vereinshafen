@@ -4745,3 +4745,56 @@ Consequence:
 - 46: all scope openings, and a test that records who acts in the setup, redeeming and confirming.
 - 47: the callers in the login module and the rule of E206 for the core. 48: MemberWriter. 49: the rule covers the last modules and SEC-29 is met.
 
+
+## E209 A fixture module can record who acts at every write through a Doctrine listener
+
+- Result: confirmed
+- Checked on: 2026-12-25, PHP 8.5.14, Symfony 7.4.27, doctrine-bundle 3.4.2, ORM 3.8.0, PostgreSQL 19
+- Status: valid
+- By: experiment (tried)
+
+How it was checked: a module `tests/Fixtures/modules/probe` with the usual `_defaults` (autowire, autoconfigure) and `resource: '../src/'`, one class with `#[AsDoctrineListener(event: Events::onFlush)]` and `#[AsDoctrineListener(event: Events::postFlush)]` that appends the changed tables and the token storage's user to a static list; page tests of the setup, redeeming an invitation, asking for and redeeming a reset, and confirming an e-mail address, run with `bin/phpunit` against a test database of its own (`-e TEST_TOKEN=_exp46`).
+
+Observed:
+- `ModuleProcess::check` passes, the event manager lists the listener for both events, and it fires for every one of these writes.
+- With a fresh browser the token storage holds nobody; with the administrator logged in, redeeming an invitation in the same browser runs as `admin` (the case SEC-20 changes).
+- `PageWalkTest` stays green with the probe present.
+
+Pitfalls: empty the static list right before the step under test (the test's own setup writes are recorded too); an instance property does not survive the kernel reboot between requests of the test client.
+
+## E210 A module service asking by type for a core class registered only under a string id is refused
+
+- Result: confirmed
+- Checked on: 2026-12-25, same versions as E209
+- Status: valid
+- By: experiment (tried)
+
+How it was checked: a core class registered only as `vereinshafen.system_door`, excluded from the `resource:` import of `config/services.yaml`, no alias; a fixture module command asking for it by type.
+
+Observed:
+- A used service (public, a command; a listener or controller by the same mechanism) makes the start check refuse the module with `[boot] Cannot autowire service ...: argument "$door" ... has been excluded in "config/services.yaml"`; without the check the kernel fails at boot with the same `RuntimeException`.
+- A private service nothing uses raises no error, so a test of the refusal must make the service used.
+
+## E211 A string service id does not keep a module from the service
+
+- Result: refuted
+- Checked on: 2026-12-25, same versions as E209
+- Status: valid
+- By: experiment (tried); the remedy proposed, not tried
+
+Observed: a module command with `#[Autowire(service: 'vereinshafen.system_door')]` passed the start check, booted and used the service.
+
+Consequence (proposed, not tried): a compiler pass like `ForeignAccountProviderPass` refuses any reference to the system service from a definition whose class file lies outside `src/` and the delivered modules (in the trial the module is refused). It does not cover a module handed the container or a public core service that passes the service on, so the service stays private.
+
+## E212 The core's own wiring of a string-id service works in the kernels of the step runners
+
+- Result: confirmed
+- Checked on: 2026-12-25, same versions as E209
+- Status: valid
+- By: experiment (tried)
+
+How it was checked: `ModuleIntake` received the service through `#[Autowire(service: 'vereinshafen.system_door')]`; ModuleRunTest, ModuleTakeOverRunTest, ModuleTakeOverTest and UpdateRunTest run, with marker files written at each use; `bin/console lint:container`.
+
+Observed:
+- All four tests green, `lint:container` OK; the service was used in the take-over, the update without a command line and the module work.
+- A step runner fetching the private id from the container fails with `ServiceNotFoundException`; fetching a public core service that has it injected works and keeps the id private.

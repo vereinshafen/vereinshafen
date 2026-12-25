@@ -7,9 +7,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Filesystem\Filesystem;
 use Vereinshafen\Core\Module\InstalledModule;
-use Vereinshafen\Core\Module\ModuleTakeOver;
 use Vereinshafen\Core\Security\Admin;
-use Vereinshafen\Core\Step\StepStatus;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 
@@ -17,9 +15,6 @@ use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 #[SkipDatabaseRollback]
 final class ModuleTakeOverRunTest extends ModuleTestCase
 {
-    /** At most this many steps for one run; a run that needs more does not end. */
-    private const int MAX_STEPS = 50;
-
     private const string BROKEN_SERVICES = <<<'YAML'
         services:
             shaky.service:
@@ -123,25 +118,6 @@ final class ModuleTakeOverRunTest extends ModuleTestCase
         clearstatcache();
 
         return InstalledModule::fromFolder($module->path);
-    }
-
-    /** Queues the module for its take-over and advances the run until it ends, one call per request. */
-    private static function takeOver(string $id): void
-    {
-        self::ensureKernelShutdown();
-        (new Filesystem())->dumpFile(self::takeOverQueue(), json_encode([$id], JSON_THROW_ON_ERROR));
-        $config = ['DATABASE_URL' => self::databaseUrl()];
-        self::ensureKernelShutdown();
-        for ($steps = 0; $steps < self::MAX_STEPS; ++$steps) {
-            clearstatcache();
-            $progress = ModuleTakeOver::ofApplication(dirname(__DIR__, 2), $config)->advance();
-            self::assertNotSame(StepStatus::Failed, $progress->status, (string) $progress->error);
-            if ($progress->status === StepStatus::Done) {
-                return;
-            }
-        }
-
-        self::fail(sprintf('The take-over did not end after %d steps.', self::MAX_STEPS));
     }
 
     private static function administrator(): Admin
