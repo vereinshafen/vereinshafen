@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Icon;
 
+use InvalidArgumentException;
 use Twig\Environment;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -24,7 +25,7 @@ final class IconTwigExtension extends AbstractExtension
     public function icon(string $name, ?string $class = null): string
     {
         if (!str_contains($name, '@') && preg_match('/^[a-z0-9-]+$/', $name) !== 1) {
-            throw new \InvalidArgumentException(sprintf('"%s" is no icon name.', $name));
+            throw new InvalidArgumentException(sprintf('"%s" is no icon name.', $name));
         }
         $path = str_contains($name, '@') ? $name : '@Icons/' . $name . '.svg';
         $svg = $this->twig->getLoader()->getSourceContext($path)->getCode();
