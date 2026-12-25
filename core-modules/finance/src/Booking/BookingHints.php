@@ -19,30 +19,18 @@ final class BookingHints
     ) {
     }
 
-    /** Adds the condition (EXISTS, E84); $alias is the booking. */
+    /**
+     * Adds the condition (EXISTS, E84); $alias is the booking.
+     *
+     * @param literal-string $alias
+     */
     public static function restrict(QueryBuilder $query, string $alias, BookingHint $hint): void
     {
         $sub = $alias . '_hint';
         $query->andWhere(match ($hint) {
-            BookingHint::NoCategory => sprintf("%s.kind = 'regular' AND EXISTS (SELECT 1 FROM %s %s WHERE %s.booking = %s AND %s.category IS NULL)", $alias, BookingPart::class, $sub, $sub, $alias, $sub),
-            BookingHint::NoReceipt => sprintf(
-                "%s.kind = 'regular' AND %s.noReceipt = false AND NOT EXISTS (SELECT 1 FROM %s %s WHERE %s.booking = %s)"
-                . ' AND EXISTS (SELECT 1 FROM %s %s_p LEFT JOIN %s_p.category %s_c WHERE %s_p.booking = %s AND (%s_c.id IS NULL OR %s_c.noReceipts = false))',
-                $alias,
-                $alias,
-                Receipt::class,
-                $sub,
-                $sub,
-                $alias,
-                BookingPart::class,
-                $sub,
-                $sub,
-                $sub,
-                $sub,
-                $alias,
-                $sub,
-                $sub,
-            ),
+            BookingHint::NoCategory => $alias . ".kind = 'regular' AND EXISTS (SELECT 1 FROM " . BookingPart::class . ' ' . $sub . ' WHERE ' . $sub . '.booking = ' . $alias . ' AND ' . $sub . '.category IS NULL)',
+            BookingHint::NoReceipt => $alias . ".kind = 'regular' AND " . $alias . '.noReceipt = false AND NOT EXISTS (SELECT 1 FROM ' . Receipt::class . ' ' . $sub . ' WHERE ' . $sub . '.booking = ' . $alias . ')'
+                . ' AND EXISTS (SELECT 1 FROM ' . BookingPart::class . ' ' . $sub . '_p LEFT JOIN ' . $sub . '_p.category ' . $sub . '_c WHERE ' . $sub . '_p.booking = ' . $alias . ' AND (' . $sub . '_c.id IS NULL OR ' . $sub . '_c.noReceipts = false))',
         });
     }
 

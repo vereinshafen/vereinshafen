@@ -4,7 +4,9 @@ namespace Vereinshafen\Core\Mail;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -136,10 +138,7 @@ final readonly class MailService
     public function forget(array $ids): void
     {
         foreach (array_chunk($ids, 500) as $chunk) {
-            $this->connection->executeStatement(
-                'DELETE FROM core__mail_message WHERE id IN (' . implode(',', array_fill(0, count($chunk), '?')) . ')',
-                $chunk
-            );
+            $this->connection->executeStatement('DELETE FROM core__mail_message WHERE id IN (?)', [$chunk], [ArrayParameterType::INTEGER]);
         }
     }
 
@@ -154,11 +153,11 @@ final readonly class MailService
     {
         $deleted = 0;
         foreach (array_chunk($ids, 500) as $chunk) {
-            $in = implode(',', array_fill(0, count($chunk), '?'));
-            $deleted += (int) $this->connection->executeStatement('DELETE FROM core__mail_message WHERE state = ? AND id IN (' . $in . ')', [MailState::Queued->value, ...$chunk]);
+            $deleted += (int) $this->connection->executeStatement('DELETE FROM core__mail_message WHERE state = ? AND id IN (?)', [MailState::Queued->value, $chunk], [ParameterType::STRING, ArrayParameterType::INTEGER]);
             $this->connection->executeStatement(
-                'UPDATE core__mail_message SET attempts = ? WHERE state = ? AND id IN (' . $in . ')',
-                [MailSender::MAX_ATTEMPTS, MailState::Sending->value, ...$chunk]
+                'UPDATE core__mail_message SET attempts = ? WHERE state = ? AND id IN (?)',
+                [MailSender::MAX_ATTEMPTS, MailState::Sending->value, $chunk],
+                [ParameterType::INTEGER, ParameterType::STRING, ArrayParameterType::INTEGER]
             );
         }
 

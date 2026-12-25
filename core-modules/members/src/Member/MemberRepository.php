@@ -19,14 +19,14 @@ final class MemberRepository
         return $this->entityManager->find(Member::class, $id);
     }
 
-    /** LEFT JOIN of the latest period of m (NOT EXISTS a later one, ties by id): at most one row per member. Not selected. */
+    /**
+     * LEFT JOIN of the latest period of m (NOT EXISTS a later one, ties by id): at most one row per member. Not selected.
+     *
+     * @param literal-string $alias
+     */
     public static function joinLatestPeriod(QueryBuilder $query, string $alias = 'p'): void
     {
-        $query->leftJoin(Period::class, $alias, 'WITH', sprintf(
-            '%1$s.member = m AND NOT EXISTS (SELECT later.id FROM %2$s later WHERE later.member = m AND (later.joinedOn > %1$s.joinedOn OR (later.joinedOn = %1$s.joinedOn AND later.id > %1$s.id)))',
-            $alias,
-            Period::class
-        ));
+        $query->leftJoin(Period::class, $alias, 'WITH', $alias . '.member = m AND NOT EXISTS (SELECT later.id FROM ' . Period::class . ' later WHERE later.member = m AND (later.joinedOn > ' . $alias . '.joinedOn OR (later.joinedOn = ' . $alias . '.joinedOn AND later.id > ' . $alias . '.id)))');
     }
 
     /** @return list<string> "first last" of the members with this address, without case */
@@ -129,12 +129,7 @@ final class MemberRepository
     public static function restrictToMissingRequired(QueryBuilder $query): void
     {
         $query->andWhere('p.leftOn IS NULL OR p.leftOn >= :missing_today')->setParameter('missing_today', Member::today(), 'date_immutable');
-        $query->andWhere(sprintf(
-            "EXISTS (SELECT lf.id FROM %s lf WHERE lf.required = true AND lf.type <> '%s' AND NOT EXISTS (SELECT lv.value FROM %s lv WHERE lv.member = m AND lv.field = lf))",
-            Field::class,
-            FieldType::Boolean->value,
-            FieldValue::class
-        ));
+        $query->andWhere("EXISTS (SELECT lf.id FROM " . Field::class . " lf WHERE lf.required = true AND lf.type <> '" . FieldType::Boolean->value . "' AND NOT EXISTS (SELECT lv.value FROM " . FieldValue::class . ' lv WHERE lv.member = m AND lv.field = lf))');
     }
 
     /** Members who have left (MEM-09). */
