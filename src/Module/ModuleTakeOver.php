@@ -39,7 +39,9 @@ final class ModuleTakeOver implements StepsInterface
         foreach ($config as $name => $value) {
             if (is_string($value)) {
                 // Where only one of the two holds the environment (variables_order), the other gets it too.
+                // @phpstan-ignore vereinshafen.environmentRead (copies .env.local.php into the environment; reads only to keep a value already set), vereinshafen.environmentRead (same line, the second variable)
                 $_SERVER[$name] ??= $_ENV[$name] ?? $value;
+                // @phpstan-ignore vereinshafen.environmentRead (copies .env.local.php into the environment; reads only to keep a value already set), vereinshafen.environmentRead (same line, the second variable)
                 $_ENV[$name] ??= $_SERVER[$name];
             }
         }
