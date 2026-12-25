@@ -69,7 +69,7 @@
 - [x] 42 Security the core enforces, also for a careless module (SEC-05, SEC-06, SEC-07, SEC-09, SEC-10, SEC-11, SEC-17)
 - [x] 43 Areas, sessions and the checks of the build against injected code (SEC-08, SEC-12, SEC-13, SEC-14, SEC-15, SEC-16, SEC-18)
 - [x] 44 A cut backup is refused whole, and the preview of an upload follows the booking right (OPS-11, SEC-19)
-- [ ] T1 Tooling: the full run of the fast tests gets faster
+- [x] T1 Tooling
 
 ## Later
 
