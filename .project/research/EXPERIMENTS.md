@@ -4041,3 +4041,503 @@ Consequence (for the user to decide, since it removes a row of the test map of H
 - Proposal A (proposed, not tried as a change): drop the version check, `MINIMUM_PHP`, the `$phpVersion` parameter and the text use of `php_version` from `WebInstaller`, and the `version` row of HOST_01_RequirementsMissing; the version is guarded by `public/index.php` and Composer's platform check. Unchecked with it: the version page of `public/index.php` in any automated test.
 - Proposal B (proposed, not tried as a test): as A, and an end-to-end or CI step runs `public/index.php` under `php:8.3-cli` as in the `docker run` line above (`tried` by hand) and asserts the text "PHP 8.4 oder neuer ist nötig".
 - Keeping the parameter contradicts the rule "nothing that only a test sets" and is not proposed.
+
+## E178 `framework.session.cookie_secure` follows `APP_URL` through a custom env processor, also behind a front without `TRUSTED_PROXIES`
+
+- Result: confirmed (a plain `%env(APP_URL)%` is refused; a typed env processor works)
+- Checked on: 2026-12-25, PHP 8.5.14 (tools container), Symfony 7.4.27, in a full copy of the source (own `.env` with dummy values, own database `vh_sc43`, dropped afterwards)
+- By: experiment (config variants compiled in prod, a request through `Kernel::handle()` read for `Set-Cookie`) and reading of vendor code
+- Status: valid
+
+How it was checked (all tried, exactly as written):
+
+```php
+// src/Session/HttpsUrlEnvVarProcessor.php (autoconfigured by the src/ scan, tag container.env_var_processor)
+final class HttpsUrlEnvVarProcessor implements \Symfony\Component\DependencyInjection\EnvVarProcessorInterface
+{
+    public function getEnv(string $prefix, string $name, \Closure $getEnv): bool
+    {
+        return str_starts_with(strtolower((string) $getEnv($name)), 'https://');
+    }
+
+    public static function getProvidedTypes(): array
+    {
+        return ['https_url' => 'bool'];
+    }
+}
+```
+
+```yaml
+# config/packages/framework.yaml
+framework:
+    session:
+        cookie_secure: '%env(https_url:APP_URL)%'
+        cookie_lifetime: 0
+        gc_maxlifetime: 7200
+```
+
+Probe (`php probe.php prod <APP_URL> <request URL> [X-Forwarded-Proto]`): sets `$_SERVER/$_ENV['APP_URL']` and `APP_ENV`, `(new Dotenv())->bootEnv('.env')`, `new Kernel('prod', false)`, `boot()`, prints `getParameter('session.storage.options')['cookie_secure']`, handles `Request::create($url, 'GET', [], [], [], ['HTTP_X_FORWARDED_PROTO' => 'https', 'REMOTE_ADDR' => '172.18.0.5'])` for `/setup` (the first page that starts a session in an installation without an administrator; `/login` answers 302 to `/setup` there) and prints the response's `Set-Cookie`. The whole script runs inside `ob_start()`.
+
+Observed:
+
+| Config | APP_URL | Request | `Set-Cookie` |
+|---|---|---|---|
+| unchanged (`auto`) | `http://localhost` | http | `path=/; httponly; samesite=lax` |
+| unchanged (`auto`) | `https://club.example` | https | `path=/; secure; httponly; samesite=lax` |
+| unchanged (`auto`) | `https://club.example` | http + `X-Forwarded-Proto: https`, no `TRUSTED_PROXIES` | no `secure` |
+| `%env(https_url:APP_URL)%` | `http://localhost` | http | no `secure` |
+| `%env(https_url:APP_URL)%` | `https://club.example` | https | `secure` |
+| `%env(https_url:APP_URL)%` | `https://club.example` | http + `X-Forwarded-Proto: https`, no `TRUSTED_PROXIES` | `secure; httponly; samesite=lax` |
+| `%env(https_url:APP_URL)%` | `http://localhost` | https | no `secure` (only `APP_URL` decides) |
+
+- `cookie_secure: '%env(APP_URL)%'` fails at compile time: `InvalidConfigurationException: The value "" is not allowed for path "framework.session.cookie_secure". Permissible values: true, false, "auto".` The enum node checks the placeholder's typed sample value: a string env gives `""`, a bool env gives `false`, which is allowed.
+- `cookie_secure: '%env(bool:SESSION_SECURE)%'` also compiles and works (`SESSION_SECURE=1` gave `secure` on http, `0` none on https); it needs a second variable, so it does not meet "follows `APP_URL`".
+- The value is read at runtime: the four rows with the processor ran against one prod cache compiled in the first run with `APP_URL=http://localhost`.
+- The response cookie and the PHP setting agree: `session_get_cookie_params()['secure']` was the same as the `secure` flag of the header in every row (`AbstractSessionListener` takes the bool from the options, since it is no longer `'auto'`).
+- `APP_ENV=prod bin/console lint:container` is green with the processor.
+- With a value other than `'auto'`, `FrameworkExtension` no longer sets the `secure` argument of `session.storage.factory.native`, so `Request::isSecure()` plays no part any more (the last row of the table).
+
+Pitfalls:
+- The container caches a resolved env value per container instance: a kernel test must set `APP_URL` before `bootKernel()`, and boot again for another value (see E180).
+- In the copy, a changed `config/packages/*.yaml` is not picked up by a prod kernel with `debug=false`; the cache folder `var/cache/` was deleted from the host between variants.
+- Without `ob_start()`, the probe's own output stops `SecurityHeadersListener` from sending its headers (`headers already sent`).
+- Not tried: decorating `session.storage.factory` or a service that sets `session.storage.options`; they were not needed.
+
+Consequence:
+- `cookie_secure: '%env(https_url:APP_URL)%'` plus the processor class above (tried) gives `Secure` exactly when `APP_URL` starts with `https://`, independent of `TRUSTED_PROXIES` and of the forwarded scheme. Cost: one small class in `src/` and one config line. The processor name `https_url` is the experiment's; any other prefix that does not clash with a built-in one works the same (proposed, not tried).
+
+## E179 Symfony 7.4 sets `HttpOnly` and `SameSite=Lax` by default, and Lax keeps the session cookie off a cross-site POST
+
+- Result: confirmed
+- Checked on: 2026-12-25, Symfony 7.4.27; browsers Chromium 161.0.8219.4 and Firefox 162.0.1 in `mcr.microsoft.com/playwright:v1.66.1-noble` (already present), with the `playwright` package of `e2e/node_modules` (1.66.1)
+- By: reading of vendor code, the probe of E178, and a browser experiment
+- Status: valid
+
+Observed, defaults:
+- `vendor/symfony/framework-bundle/DependencyInjection/Configuration.php:793-794`: `cookie_httponly` default `true`, `cookie_samesite` default `'lax'`; `cookie_secure` default `'auto'` (line 792). `config/packages/framework.yaml` sets none of them.
+- Every `Set-Cookie` of E178 in prod had `httponly; samesite=lax`.
+
+How the browser check was done (tried): one Node HTTP server on port 9000 inside the Playwright container, reached as `localhost:9000` (the product's site) and `127.0.0.1:9000` (a foreign site; a different host is a different site). `GET localhost:9000/set` answers `Set-Cookie: PHPSESSID=abc123; path=/; httponly; samesite=lax`, the exact form the product sends. Then: a page on `127.0.0.1:9000` with `<form method="post" action="http://localhost:9000/echo">` and a clicked button; a link from `127.0.0.1:9000` to `http://localhost:9000/echo`; a form on `localhost:9000` posting to `/echo`. `/echo` logs the `Cookie` header.
+
+```sh
+docker run --rm -v <exp>/samesite:/exp:ro -v "$PWD/e2e/node_modules:/exp-modules:ro" -e NODE_PATH=/exp-modules \
+  -w /exp --user pwuser mcr.microsoft.com/playwright:v1.66.1-noble node run.cjs
+```
+
+Observed, both browsers alike:
+- cross-site POST: `POST localhost:9000/echo cookie=(none)`
+- cross-site link (top-level GET): `GET localhost:9000/echo cookie=PHPSESSID=abc123`
+- same-site POST: `POST localhost:9000/echo cookie=PHPSESSID=abc123`
+
+Pitfalls:
+- Answers without `Content-Type: text/html` were not rendered as HTML by Chromium: the form could not be clicked and the wait timed out. Every answer must set the type.
+- A first try with the names `target.test` and `evil.test` through `--add-host` failed for the reason above, before the type was fixed; whether those names work was not tried again.
+- Chromium's two-minute "Lax+POST" exception applies only to cookies without a `SameSite` attribute; with the explicit `samesite=lax` the cross-site POST had no cookie at once.
+- Not covered: the `Secure` flag in the browser (the check ran over http), and cross-site requests made by `fetch()` or a subresource (Lax keeps the cookie off them too, by the standard; not tried).
+
+Consequence:
+- The defaults are enough for `HttpOnly` and `SameSite=Lax`; nothing needs to be added for them to `framework.yaml`. A kernel test can show them (E180).
+
+## E180 A kernel test sees `Secure` for an https and not for an http `APP_URL`
+
+- Result: confirmed
+- Checked on: 2026-12-25, PHP 8.5.14, PHPUnit 13.5.4, Symfony 7.4.27, in the copy of E178 with the processor, own test database (`-e TEST_TOKEN=_sc43`, dropped afterwards)
+- By: experiment
+- Status: valid
+
+How it was checked (tried, exactly as written, `tests/SessionExp/SessionCookieTest.php` of the copy):
+
+```php
+final class SessionCookieTest extends KernelTestCase
+{
+    public static function urls(): iterable
+    {
+        yield 'https' => ['https://club.example', true];
+        yield 'http' => ['http://localhost', false];
+        yield 'https again' => ['https://club.example:8443', true];
+    }
+
+    #[DataProvider('urls')]
+    public function testSecureFollowsAppUrl(string $appUrl, bool $secure): void
+    {
+        $before = [$_SERVER['APP_URL'] ?? null, $_ENV['APP_URL'] ?? null];
+        $_SERVER['APP_URL'] = $_ENV['APP_URL'] = $appUrl;
+        try {
+            self::bootKernel();
+            $options = self::getContainer()->getParameter('session.storage.options');
+            self::assertIsArray($options);
+            // The request arrives over http, as behind a front without TRUSTED_PROXIES.
+            (new NativeSessionStorageFactory($options, null, null, true))->createStorage(Request::create('http://club.example/'));
+            $params = session_get_cookie_params();
+            self::assertSame($secure, $params['secure']);
+            self::assertTrue($params['httponly']);
+            self::assertSame('lax', $params['samesite']);
+        } finally {
+            [$_SERVER['APP_URL'], $_ENV['APP_URL']] = $before;
+        }
+    }
+}
+```
+
+```sh
+docker compose -f compose.tools.yaml run --rm -T -e TEST_TOKEN=_sc43 -w /app/<copy> php php bin/phpunit tests/SessionExp
+```
+
+Observed:
+- With the processor: `OK (3 tests, 12 assertions)`, 1.0 s.
+- With the unchanged `framework.yaml` (`auto`): `https` and `https again` fail with `Failed asserting that false is identical to true.`; `http` passes. So the test tells the two configurations apart.
+- The test environment's `storage_factory_id: session.storage.factory.mock_file` does not matter: the test builds the native factory itself from the compiled options.
+- PHPUnit's output before the test did not stop `ini_set()` of the session settings in the CLI (no warning, values changed).
+
+Pitfalls:
+- `APP_URL` must be set in `$_SERVER` and `$_ENV` before `bootKernel()`; `KernelTestCase` shuts the kernel down between data sets, so each boot reads it again. Restore the old value, or later tests see the wrong address.
+- The fourth argument `true` of `NativeSessionStorageFactory` and an http request are deliberate: with an https request and `true`, the factory sets `secure` on its own and the test would pass without the processor.
+- The test reads PHP's session settings of the process; they stay changed after the test (each data set sets them anew).
+
+Consequence:
+- The way of E163 works as a kernel test of the requirement (tried as above). The cross-site POST of E179 is browser behaviour and is not shown by a kernel test; only the `samesite=lax` value is.
+
+## E181 On the hosting stand-in, `APP_URL` from `.env.local.php` drives `Secure` the same way
+
+- Result: confirmed
+- Checked on: 2026-12-25, Docker 29.10.2, image target `hosting` (php:8.5-apache) built from the copy of E178 with the processor and with the workaround of E182, `mariadb:11.8`, on a network of its own; all removed afterwards
+- By: experiment
+- Status: valid
+
+How it was checked (tried):
+
+```sh
+docker build --target hosting -t vh-sc43-hosting <copy>
+docker network create vh-sc43
+docker run -d --name vh-sc43-db --network vh-sc43 --network-alias db -e MARIADB_USER=vereinshafen -e MARIADB_PASSWORD=vereinshafen \
+  -e MARIADB_ROOT_PASSWORD=vereinshafen -e MARIADB_DATABASE=vereinshafen --health-cmd "healthcheck.sh --connect --innodb_initialized" mariadb:11.8
+docker run -d --name vh-sc43-app --network vh-sc43 vh-sc43-hosting
+```
+
+A PHP script inside the app container (`file_get_contents('http://localhost:8080/...')`, `Host: localhost:8080`, no redirects followed) ran the web installer: GET `/`, POST `/` with `driver=mariadb, host=db, port=, name/user/password=vereinshafen` (303), GETs of `/` until 303 to `/setup`. Then GET `/setup` with and without `X-Forwarded-Proto: https`. After that, `.env.local.php` was rewritten as `www-data` with `APP_URL => 'https://club.example'` (the rest kept) and the two GETs repeated.
+
+Observed:
+- The installer wrote `APP_URL=http://localhost:8080`, `APP_ENV=prod`, no `TRUSTED_PROXIES`. `/setup`: `httponly; samesite=lax`, no `secure`, with and without the header.
+- After the rewrite to `https://club.example` (and more than 2 s): `secure; httponly; samesite=lax` with and without `X-Forwarded-Proto: https`.
+- The prod cache is compiled at runtime there; a changed `APP_URL` needs no cache clear.
+
+Pitfalls:
+- Requests at once after rewriting `.env.local.php` still saw the old value: the stand-in has `opcache.validate_timestamps=1`, `opcache.revalidate_freq=2`, so Apache's OPcache keeps the old file for up to 2 s. A test that changes the file must wait for the new value with a deadline, not right away.
+- `$http_response_header` is deprecated in PHP 8.5; `http_get_last_response_headers()` works.
+- The https route of the end-to-end run (`e2e/compose.https-hosting.yaml`, Apache gets `HTTPS=on` from `X-Forwarded-Proto`) makes `Request::isSecure()` true, so there the unchanged `auto` would already give `Secure`. It does not show the gap; the stand-in above without that file does. Not tried through Caddy.
+
+Consequence:
+- No extra work for the hosting variant: the processor reads `APP_URL` wherever Dotenv put it (`.env.local.php` included).
+
+## E182 The image and the release archive of HEAD do not build: `ForeignAccountProviderPass` loads a class whose interface the `--no-dev` install lacks
+
+- Result: refuted (that HEAD builds; `archive`, `hosting` and `app` targets fail); found while building the hosting stand-in for E181
+- Checked on: 2026-12-25, commit 9268e3f (branch `wcc/phase-43`, unchanged repository), Docker 29.10.2
+- By: experiment
+- Status: valid
+
+How it was checked (tried):
+
+```sh
+docker build --progress=plain --target archive -t vh-sc43-archive-head .    # in the repository root; exit 1
+```
+
+Observed:
+- The step `bin/console importmap:install && bin/console asset-map:compile` of the `archive` stage stops with `Uncaught Error: Interface "PhpParser\NodeVisitor" not found` in `vendor/symfony/translation/Extractor/Visitor/TransMethodVisitor.php:20`, called from `src/Security/ForeignAccountProviderPass.php:30` (`!class_exists($class)` on the definition of `TransMethodVisitor`). `nikic/php-parser` is not installed with `composer install --no-dev` (Dockerfile lines 33 and 53), so `class_exists()` throws an `Error` instead of returning false. The `build` stage of the image runs the same `--no-dev` install and compiles the container, and `docker build --target app .` fails the same way (exit 1, same `NodeVisitor` error).
+- The fast tests and the tools container do not see it, because they have the dev packages.
+- Workaround in the copy only (tried; with it the archive and hosting targets built in 37 s): wrap the check in `try { if ($class === null || !class_exists($class)) { continue; } } catch (\Error) { continue; }`.
+
+Consequence (for the main session; this is a fault of phase 42, outside this group):
+- The pass must not fail on a class that cannot be loaded, for example the `try`/`catch (\Error)` above (tried as a workaround, not as the fix), or skip abstract and excluded definitions first (proposed, not tried). Unchecked with the `catch`: a class that cannot load is never checked as a provider, which is harmless, since the container could not build it anyway.
+- A build of the archive or the image belongs in the checks of a phase that adds a compiler pass; the end-to-end run builds both and would have failed.
+
+## E185 A PHPStan rule on `Expr` catches every keyed read of `$_SERVER`, `$_ENV` and `getenv('X')` and leaves out writes and whole-array uses
+
+- Result: confirmed (with one extra case for `??=` and known blind spots)
+- Checked on: 2026-12-25, PHP 8.5.14, PHPStan 2.4.0, nikic/php-parser 5.10.0, in the tools container
+- By: experiment (a rule of about 50 lines on a planted fixture)
+- Status: valid
+
+How it was checked (tried):
+
+```php
+/** @implements Rule<Node\Expr> */
+final class EnvironmentReadRule implements Rule
+{
+    public function getNodeType(): string { return Node\Expr::class; }
+
+    public function processNode(Node $node, Scope $scope): array
+    {
+        if ($scope->isInClass() && $scope->getClassReflection()->getName() === Setting::class) { return []; }
+        $readByAssign = false;
+        if ($node instanceof Node\Expr\AssignOp) {   // `??=`, `.=`: written and read
+            $node = $node->var;
+            $readByAssign = true;
+        }
+        if ($node instanceof ArrayDimFetch && $node->var instanceof Variable && in_array($node->var->name, ['_SERVER', '_ENV'], true)) {
+            if ($node->dim === null || (!$readByAssign && $scope->isInExpressionAssign($node))) { return []; }
+            $names = array_map(static fn($s) => $s->getValue(), $scope->getType($node->dim)->getConstantStrings());
+            // report with identifier 'vereinshafen.environmentRead', message names $names or "a computed name"
+        }
+        if ($node instanceof FuncCall && $node->name instanceof Name && $node->name->toLowerString() === 'getenv' && $node->getArgs() !== []) {
+            // report, name from the constant strings of the first argument
+        }
+        return [];
+    }
+}
+```
+
+```sh
+# config: includes the project's phpstan.dist.neon, adds `rules: - <class>`
+T php vendor/bin/phpstan analyse -c <exp>/rule.neon -a <exp>/rule/EnvironmentReadRule.php --no-progress --error-format=raw --memory-limit=1G <exp>/fixture
+```
+
+Observed on the fixture:
+- Reported: `$_SERVER['A']`, `$_ENV['B']`, `isset($_SERVER['C'])`, `$_ENV['D'] ?? 'x'`, `empty($_ENV['H'])`, `getenv('E')`, `\getenv('F', true)`, `$_SERVER[$name] ?? null` (as "a computed name"), the inner fetch of `$_SERVER['M']['x']`, `$_SERVER['K'] ??= 'v'` (only through the `AssignOp` branch), and `unset($_ENV['L'])`.
+- Not reported: `$_SERVER['I'] = '1'` and the chain `$_SERVER['J1'] = $_ENV['J2'] = '1'` (PHPStan does call the rule for the assigned `ArrayDimFetch`, `$scope->isInExpressionAssign($node)` is true there; without that check all three are reported); `$_SERVER + $_ENV + getenv()` and `[...getenv(), 'APP_ENV' => 'x']` (a bare `Variable` and a `getenv()` without arguments are no keyed read).
+- `Setting` itself needs no exception today: its read is `$env[$this->value]` on its parameter, not a superglobal; the class check above found nothing to leave out (proposed to keep it, not tried with a planted read in `Setting`).
+
+Pitfalls:
+- Without the `AssignOp` branch, `$_SERVER[$name] ??= …` is a write only and its read is missed.
+- `unset($_ENV['L'])` is reported as a read; PHPStan gives no parent node and `isUndefinedExpressionAllowed()` is also true in `isset`/`??`. No `unset` of a superglobal exists in the product.
+- A rule class in `rules:` must be loadable when the container is built: `bootstrapFiles` is too late ("Class … not found"); the experiment used `-a`. The real rule needs a Composer autoload entry (the `tests/` autoload-dev namespace serves, proposed, not tried).
+- Unseen: `$GLOBALS['_SERVER']['N']`, a copy (`$copy = $_SERVER; $copy['O']`), `filter_input(INPUT_SERVER|INPUT_ENV, …)`, `apache_getenv()`, Symfony's `Request::$server` and `%env()%` (inside the container, outside SEC-18).
+
+## E186 Today's findings of the environment-read rule in the product, and `bin/module-process`
+
+- Result: confirmed (findings as expected plus `PlainResponse`, the fill-in loops with a computed name and `argv`); `bin/module-process` is not read today
+- Checked on: 2026-12-25, PHP 8.5.14, PHPStan 2.4.0, tools container
+- By: experiment (the rule of E185 over the real code)
+- Status: valid
+
+How it was checked (tried):
+
+```sh
+T php vendor/bin/phpstan analyse -c <exp>/rule.neon -a <rule> --no-progress --error-format=raw --memory-limit=1G src core-modules public bin/console config   # 7.1 s incl. container start, 36 findings
+T php vendor/bin/phpstan analyse -c <exp>/rule.neon -a <rule> ... bin/module-process bin/module-takeover bin/third-party
+T php vendor/bin/phpstan analyse -c <exp>/rule.neon -a <rule> ... bin            # [ERROR] No files found to analyse.
+```
+
+Observed, 36 findings on 20 lines in 7 files (a line with `is_string($_SERVER['X'] ?? null) ? $_SERVER['X'] : …` gives two):
+- Symfony's own variables, 15: `Kernel.php:242` `APP_BUILD_DIR`; `SchemaRun.php:44,45`, `UpdateRun.php:52,53`, `ModuleRunRequest.php:59,60` `APP_ENV`/`APP_DEBUG`; `ModuleTakeOver.php:47,60` `APP_ENV`/`APP_DEBUG`.
+- Server variables of the request, 11: `public/index.php:29,35` `REQUEST_URI`, `:31,60,62` `REQUEST_METHOD`; `src/Install/PlainResponse.php:35` `HTTPS` (not in the expected list).
+- Computed names, 10: the loops that copy `.env.local.php` into the environment, `SchemaRun.php:39`, `UpdateRun.php:47`, `ModuleRunRequest.php:25` (`isset($_SERVER[$name]) && !isset($_ENV[$name])`), `ModuleTakeOver.php:42,43` (`??=` and `??`) (not in the expected list).
+- Not reported, as intended: `public/index.php:47` (write of `VEREINSHAFEN_SAFE_MODE`), every `$_SERVER + $_ENV (+ getenv())` passed to `Setting::…->in()`, `EnvironmentCheck`, `FrontDoor` (`Kernel.php:141,183,188`, `WebInstaller.php:130`, `PlainResponse.php:40`, `ModuleTakeOverStart.php:136,203`, `ModuleTakeOverMain.php:35`), `UpdatePage` (`$_SERVER` whole), and `ModuleTakeOverStart.php:162` `[...getenv(), 'APP_ENV' => …]`: a `getenv()` without argument forwards the whole environment to the child process and is no read. `core-modules` and `config` have none.
+- `bin/module-process` and `bin/module-takeover`: PHPStan analyses a file without `.php` when it is named in `paths` (as `bin/console` is), but skips it in a directory scan (`fileExtensions` is `php`). Named explicitly they gave `bin/module-process:15` `APP_ENV`/`APP_DEBUG`, `:18` `argv`, `bin/module-takeover:13` `argv`, and no other level-8 error; `bin/third-party` (a developer tool left out by `.dockerignore`) has one (`$argv might not be defined`).
+- `tests/` and `e2e/fixtures/modules` give 41 findings in 12 files (`TestDatabase` 9, `ModuleTestCase` 9, `EnvironmentCheckTest` 4, `FrontDoorTest` 4, …).
+
+Variant B (tried, switched by an environment variable in the experiment rule): leave out the names `APP_ENV`, `APP_DEBUG`, `APP_BUILD_DIR` (ARCHITECTURE.md: "Symfony's own … stay outside it") and files under `/tests/` or `/e2e/` (`preg_match('~/(tests|e2e)/~', $scope->getFile())`): over `src core-modules public bin/console bin/module-process bin/module-takeover config tests e2e/fixtures/modules` 23 findings remain: `index.php` 10, `PlainResponse` 1, the four fill-in loops 10, `argv` 2.
+
+Consequence (proposed, not tried as a change):
+- Add `bin/module-process` and `bin/module-takeover` to `paths` of `phpstan.dist.neon`; without that neither the rule nor level 8 sees them.
+- The rule leaves out `tests/` and `e2e/` by path, as `vereinshafen.queryText` does (E164), and the three Symfony names by name, following ARCHITECTURE.md. Unchecked with the name list: a read of `APP_ENV`/`APP_DEBUG`/`APP_BUILD_DIR` anywhere.
+- The rest is excepted at its place with a reason: request variables (`REQUEST_URI`, `REQUEST_METHOD`, `HTTPS`, `argv`) are not settings, and the fill-in loops write `.env.local.php` into the environment and read only to keep a value already set. A name list for the request variables in the rule instead (proposed, not tried) would leave their reads unchecked as settings, which they are not.
+- Rewriting `is_string($_SERVER['X'] ?? null) ? $_SERVER['X'] : …` into one read (`$x = $_SERVER['X'] ?? null; is_string($x) ? $x : …`) halves the ignores per line (proposed, not tried).
+
+## E187 The environment-read rule beside `vereinshafen.queryText`: identifiers, ignores and the planted-fault run as a child process
+
+- Result: confirmed
+- Checked on: 2026-12-25, PHP 8.5.14, PHPStan 2.4.0, symfony/process from `vendor`, tools container
+- By: experiment
+- Status: valid
+
+How it was checked (tried):
+
+```neon
+# rule-ignore.neon
+includes:
+    - rule.neon            # phpstan.dist.neon + rules: - <EnvironmentReadRule>
+parameters:
+    reportIgnoresWithoutComments: true
+```
+
+```php
+// child process, fixture written to sys_get_temp_dir(), namespace Vereinshafen\CoreModules\Members
+$p = new Process(['php', 'vendor/bin/phpstan', 'analyse', '-c', $config, '-a', $rule, '--no-progress', '--error-format=json', '--memory-limit=1G', $dir], '/app');
+$p->run();   // exit 1, both planted reads (getenv('PLANTED'), $_SERVER['DATABASE_URL'] ?? null) with identifier vereinshafen.environmentRead
+```
+
+Observed:
+- One `// @phpstan-ignore vereinshafen.environmentRead (reason)` removes only one error of that identifier on the line; a line with two reads keeps the second.
+- `// @phpstan-ignore vereinshafen.environmentRead (first), vereinshafen.environmentRead (second)` removes both.
+- `vereinshafen.environmentRead, vereinshafen.environmentRead (reason)` removes none: the first entry has no comment, gives `ignore.noComment`, and both errors stay. An ignore without a reason likewise gives `ignore.noComment` and does not ignore.
+- A stale ignore gives `ignore.unmatchedIdentifier` ("No error with identifier … is reported on line 22.").
+- Child-process run on the planted fixture: 2.49 s cold, 1.32 s warm (result cache in the system temp folder), exit code 1; a namespace of a core module does not matter to the rule, so one fixture covers "core" and "core module" only if the test plants one file of each namespace (proposed, not tried with two files).
+- The whole analysis of the product paths with the rule took 7.1 s including the container start (E164: 6.5 s for the whole analysis with `queryText`).
+
+Pitfalls:
+- The two rules go side by side under `rules:` with their own identifiers (`vereinshafen.queryText`, `vereinshafen.environmentRead`); `reportIgnoresWithoutComments: true` is one parameter for both (proposed, not tried together, `queryText` is not built yet). An ignore naming both on one line uses the same comma form with a reason each (proposed, not tried).
+- The fixture must lie outside the paths of `phpstan.dist.neon` (system temp folder), as in E164, or the normal linter run reports it.
+- Not run in a worktree, in the CI or on PHP 8.6.
+
+## E192 `CamtFormat` and genkgo/camt load no external entity, no external DTD and nothing over the network; a DOCTYPE with internal entities is accepted and its entities are substituted
+
+- Result: confirmed (no external content, no network); a DOCTYPE is accepted silently
+- Checked on: 2026-12-25, PHP 8.5.14, libxml 2.9.14 (`LIBXML_DOTTED_VERSION`), genkgo/camt 2.11.0, in the tools container
+- By: experiment (planted camt.052.001.08 documents through `CamtFormat::parse()` and through genkgo's own `Reader::readString()`)
+- Status: valid
+
+How it was checked (tried):
+
+```sh
+docker compose -f compose.tools.yaml run --rm --no-deps php sh -c \
+  'php -S 127.0.0.1:8765 router.php >/dev/null 2>&1 & sleep 1; php camt.php; cat /tmp/e3-hits.log'
+```
+
+- `router.php` logs every request URI to `/tmp/e3-hits.log` and answers an entity text; a final `file_get_contents("http://127.0.0.1:8765/probe")` proves the listener worked (one hit `/probe`, nothing else).
+- `camt.php` writes the minimal fixture `tests/Fixtures/import/camt052-v08-minimal.xml` with `<AddtlNtryInf>` (which `CamtFormat` turns into purpose and name) after `<BkTxCd/>`, and a DOCTYPE in front of `<Document>`; it calls `(new CamtFormat())->parse($path)` and prints `bookings[0]->purpose`.
+
+Observed (purpose for `<AddtlNtryInf>X&e;Y</AddtlNtryInf>` etc.):
+
+| DOCTYPE | `CamtFormat::parse()` | `Reader::readString()` |
+|---|---|---|
+| none | `PLAIN` | same |
+| `<!DOCTYPE Document>` | read normally | same |
+| `[<!ENTITY i "INTERNAL-VALUE">]` | `XINTERNAL-VALUEY` (substituted) | same |
+| `[<!ENTITY e SYSTEM "file:///…/secret.txt">]` | `XY` (file not read) | same |
+| `[<!ENTITY h SYSTEM "http://127.0.0.1:8765/entity">]` | `XY`, no HTTP hit | same |
+| `SYSTEM "http://127.0.0.1:8765/dtd"` (external DTD) | read, no HTTP hit | same |
+| `SYSTEM "file:///…/ext.dtd"` defining `dtdent` | `XY`, DTD not loaded | same, warning "Entity 'dtdent' not defined" |
+| `[<!ENTITY % p SYSTEM "file:///…/param.ent"> %p;]` | `UnreadableFileException` broken_file (load fails: "Entity 'paraminner' not defined") | `ReaderException: Empty document` |
+| `[<!ENTITY % p SYSTEM "http://…/param"> %p;]` | read, no HTTP hit | same |
+
+Pitfalls:
+- The protection comes from libxml 2.9+ defaults (no `LIBXML_NOENT`, no `LIBXML_DTDLOAD`), not from `LIBXML_NONET` alone; `readString()` without any option behaves the same. Adding `LIBXML_NOENT` or `LIBXML_DTDLOAD` to `loadXML` would open external entities (proposed, not tried).
+- genkgo's `Decoder::validate()` runs `schemaValidate()` only against its own XSD under `vendor/genkgo/camt/assets/`; `xsi:schemaLocation` of the document is not followed (code reading, not tried).
+- genkgo's `readString()` prints PHP warnings for libxml errors (it does not call `libxml_use_internal_errors`); `CamtFormat` does, so the product shows none.
+
+Consequence: none for external entities. The internal entities lead to E193.
+
+## E193 An internal entity "quadratic blowup" in a camt file is not bounded: a 52 KB file gives a 50 MB purpose, a 110 KB file runs for minutes at 1 GB outside PHP's memory limit; "billion laughs" is refused by libxml
+
+- Result: refuted (internal entity expansion is not bounded; weakness found); nested expansion ("billion laughs") is refused
+- Checked on: 2026-12-25, PHP 8.5.14, libxml 2.9.14, genkgo/camt 2.11.0, in the tools container
+- By: experiment
+- Status: valid
+
+How it was checked (tried):
+
+```sh
+docker compose -f compose.tools.yaml run --rm --no-deps --name e3-quad php sh -c \
+  'for r in 250 500 1000 2000; do timeout 40 php -d memory_limit=512M quad.php $r 50000; done'
+```
+
+`quad.php <refs> <bytes>` builds a camt.052.001.08 document with `<!DOCTYPE Document [<!ENTITY q "xxx…(bytes)">]>` and `<AddtlNtryInf>` holding `&q;` `<refs>` times, then times `DOMDocument::loadXML($xml, LIBXML_NONET)`, `schemaValidate()`, genkgo `readDom()` and `CamtFormat::parse()`, and prints `getrusage()['ru_maxrss']`.
+
+Observed:
+
+```
+refs=250  file=50KB load=0.00s validate=0.00s(false) readDom=0.06s CamtFormat::parse=0.28s purpose=12500000B maxrss 125 MB
+refs=500  file=50KB load=0.00s readDom=0.16s parse=0.60s purpose=25000000B maxrss 211 MB
+refs=1000 file=52KB load=0.00s readDom=0.61s parse=1.50s purpose=50000000B maxrss 334 MB (PHP itself 99 MB)
+refs=2000 PHP Fatal error: Allowed memory size of 536870912 bytes exhausted ... ExternalId.php line 20 implode('|', ...)
+refs=20000 (110 KB file, first run of camt.php): >4 minutes at 100 % CPU, ~1 GB resident, stopped by hand
+billion laughs (10 levels of 10 references): loadXML fails, "Detected an entity reference loop"; CamtFormat throws UnreadableFileException broken_file in 0.00 s
+```
+
+- `loadXML` stays fast (entities are kept as references); the expansion happens when genkgo's SimpleXML reads the text, and again in `ExternalId` / the purpose string.
+- `schemaValidate()` fails (the expanded `AddtlNtryInf` exceeds the XSD length), so `CamtFormat` falls back to reading without the XSD and accepts the document.
+- The memory libxml uses is outside PHP's `memory_limit` (334 MB resident against 99 MB of PHP).
+- `StatementReader` limits a ZIP entry to 5 MB (`MAX_ENTRY_BYTES`); a 5 MB file can declare a far larger blowup than the 110 KB one above.
+
+Pitfalls:
+- `timeout` around `docker compose run` ends only the client; the container went on at 100 % CPU and had to be removed with `docker rm -f`. Put `timeout` inside the container, as above.
+- With XSD validation the expanded value fails validation, but the fallback without XSD in `CamtFormat::read()` takes it anyway; XSD validation is no guard.
+
+Consequence (proposal): `CamtFormat::read()` refuses a document with a DOCTYPE right after `loadXML`, before genkgo touches it, e.g. `if ($document->doctype !== null) { throw new UnreadableFileException('import.unreadable.broken_file'); }` (proposed, not tried as a change in `CamtFormat`). Tried in isolation (`doctype.php`): `loadXML` of the 20000-reference document with `LIBXML_NONET` returns true in 0.004 s with `$document->doctype !== null` true, and the fixture `camt052-v08-minimal.xml` has `doctype === null`. camt messages of ISO 20022 are defined by XSD and carry no DOCTYPE (domain knowledge, not checked against bank files); unchecked with it: any bank file that does carry a DOCTYPE would be refused as broken.
+
+## E194 `TarReader` refuses `..`, absolute names, NUL bytes and every entry type except file and folder, also through pax and the ustar prefix
+
+- Result: confirmed
+- Checked on: 2026-12-25, PHP 8.5.14, in the tools container, against `src/Backup/TarReader.php` of commit 9268e3f
+- By: experiment (hand-built ustar headers with a correct checksum, each archive one `gzencode()` member, read with `(new TarReader($path))->read($callback, PHP_INT_MAX)`)
+- Status: valid
+
+How it was checked (tried):
+
+```sh
+docker compose -f compose.tools.yaml run --rm --no-deps php php -d memory_limit=1G tar.php
+```
+
+`tar.php` builds a 512-byte header (name 0..99, mode, uid, gid, size at 124 as `%011o\0`, mtime, checksum at 148 computed with the field as spaces and written `%06o\0 `, type flag at 156, linkname, `ustar\0` `00`, prefix at 345), puts `manifest.json` first and two zero blocks last.
+
+Observed:
+- `UnsafeArchiveException: The archive holds an unsafe name.` for `../evil`, `files/../../evil`, prefix `..` + name `evil`, `/etc/evil`, prefix `/etc` + name `evil`, pax `path=../evil`, pax `path=/etc/evil`, pax `path` with a NUL byte.
+- `…neither a file nor a folder.` for type `2` (symbolic link), `1` (hard link), `L` (GNU long name), `3` (character device), `6` (FIFO), `7` (contiguous), `g` (global pax).
+- `A tar header has a wrong checksum.` for a wrong and for an all-space checksum.
+- `A pax header of the archive is too large.` for a pax header over 64 KB; `A pax header is malformed.` for a record without a length.
+- `A gzip member of the archive inflates beyond the size of a member.` for 20 MB of zeros in one member (after two chunks of about 4 MB were delivered).
+- Accepted and harmless on Linux: `files//a`, a folder `.` (from `./`), `..\evil` (a literal file name with a backslash), type NUL (old v7 file), pax `linkpath` (ignored), pax `size=5` on a 2-byte entry (ignored: the ustar size is used, GNU tar would use the pax size).
+- Accepted and odd: a pax record whose length exceeds the header (`999999 path=x\n`) gives the name `"x\n"` (with the newline), which passes the name check.
+- `BackupReader`'s step "check" additionally refuses a first path part out of `BackupWriter::LEFT_OUT` (`run`, `restore`, …), also after `./` (code reading of `BackupReader::work()`, not tried).
+
+Pitfalls:
+- Links cannot come from an archive, but `BackupReader::files()` writes with `Filesystem::mkdir()` and `fopen()` below the data directory, which follow a symbolic link already present there (code reading, not tried).
+
+Consequence: none required. Optional (proposed, not tried): refuse a pax record whose length runs past the header, and names with control characters, in `TarReader::finishEntry()` / `checkName()`.
+
+## E195 `TarReader` takes an archive cut at a gzip member boundary, or an entry whose size exceeds the archive, as complete; a restore then reports success with data missing
+
+- Result: refuted (truncation is detected only inside a gzip member; weakness found)
+- Checked on: 2026-12-25, PHP 8.5.14, zlib of the image, in the tools container
+- By: experiment
+- Status: valid
+
+How it was checked (tried):
+
+```sh
+docker compose -f compose.tools.yaml run --rm --no-deps --name e3-trunc php sh -c 'timeout 120 php -d memory_limit=1G trunc.php'
+```
+
+`trunc.php` writes a real archive with `TarWriter`: `addString('manifest.json', '{}')`, `endMember()`, `addFile('files/rand.bin', <12 MB random>)`, `addString('db/core__x.jsonl', "{}\n")`, `endMember()`; finds the member ends by inflating member by member (`inflate_get_read_len`); cuts copies of it and reads each with `TarReader::read(…, PHP_INT_MAX)`.
+
+Observed:
+
+```
+size 12587131 member ends [96,8390887,12587131]
+full               returned -1, all three entries complete
+minus-4-bytes      EXC The archive ends inside a gzip member.
+middle             EXC The archive ends inside a gzip member.
+member-boundary-0  returned -1, open entry=null           only manifest.json (rand.bin and db entry missing)
+member-boundary-1  returned -1, open entry="files/rand.bin" rand.bin 8388096 of 12582912 bytes, last chunk had $last=false; db entry missing
+```
+
+From the hand-built archives of E194 (same run):
+- A header with size `77777777777` (8 GB) or `777777777777` on a 1-byte entry: `returned -1`, state `remaining` 8589933055 / 68719475199; the following zero blocks were delivered as file content.
+- A header claiming 100000 bytes followed by 5: `returned -1`, `remaining` 99995.
+- 300 bytes of a header at the end: `returned -1`, the partial header silently ignored.
+- No end-of-archive zero blocks: accepted (`TarWriter` writes none, so the reader cannot require them).
+- A size with non-octal characters (`00000000x01`, `-0000000001`): `octdec()` raises E_DEPRECATED "Invalid characters passed for attempted conversion, these have been ignored" and reads 1; a base-256 size (`\x80…\x01`) reads as 0 and the data block then fails the checksum.
+
+Why it matters: `read()` returns -1 when the file ends, whatever the parser state; `BackupReader::walk()` then returns null, the step "check" passes, the step "files" closes the open handle in `finally` and the restore goes on to "database", which empties the tables and loads only the spooled ones (code reading of `BackupReader`, not tried end to end). `BackupWriter` writes into `<archive>.part` and renames at the end, so an interrupted backup does not produce such a file; a copy or upload cut exactly at a member boundary, or a crafted archive, does.
+
+Pitfalls:
+- A cut at an arbitrary byte almost always falls inside a member and is refused; only boundaries (one per 8 MB of tar data) pass.
+- `gzencode()` output of compressible test data is small: a "cut" at byte 200 may not cut anything. Use random data, as above.
+
+Consequence (proposal):
+- A (proposed, not tried): at the end of the file `TarReader::read()` throws `UnsafeArchiveException('The archive ends inside an entry.')` when `$this->entry !== null` or `strlen($this->buffer) - $this->position > 0` with non-zero bytes. Catches member-boundary-1, the oversized sizes and the partial header; not the cut between entries (member-boundary-0).
+- B (proposed, not tried; changes the archive format, so the user's decision): the manifest, or a last entry, records the number of entries or the tar length, and the step "check" compares. Catches every cut; archives written before it lack the record.
+- Size field (proposed, not tried): refuse a size that is not 11 octal digits (`preg_match('/^[0-7]{1,11}[\0 ]*$/', …)`) instead of passing it to `octdec()`.
+
+## E196 `RestoreFolder::archives()` lists only regular `*.tar.gz` files without a leading dot, but follows a symbolic link
+
+- Result: confirmed (with one note)
+- Checked on: 2026-12-25, PHP 8.5.14, in the tools container
+- By: experiment (`RestoreFolder` with an anonymous subclass of `Kernel` whose `dataDir()` returns a temp folder)
+- Status: valid
+
+How it was checked (tried):
+
+```php
+$k = new class ($data) extends \Vereinshafen\Core\Kernel { public function __construct(private string $d) {} public function dataDir(): string { return $this->d; } };
+// restore/ holds: good.tar.gz, .hidden.tar.gz, link-to-passwd.tar.gz -> /etc/passwd, dangling.tar.gz -> /nonexistent, folder dir.tar.gz, "a b;$(id).tar.gz"
+var_dump((new RestoreFolder($k))->archives());
+```
+
+Observed: `["a b;$(id).tar.gz", "good.tar.gz", "link-to-passwd.tar.gz"]`; the hidden file, the dangling link and the folder are left out.
+
+- `archives()` returns base names only, and `RestoreController::start()` accepts only a name out of that list, so a name with `/` or `..` cannot be chosen. An upload is renamed to `[A-Za-z0-9._-]`, must end in `.tar.gz` and not start with a dot (code reading of `RestoreController::upload()`, not tried).
+- A symbolic link in the folder is listed and its target restored; only someone with file access to the data directory can place it, and the content still passes `TarReader` (E194). Names with spaces or shell characters placed by file access are listed as they are; they are never passed to a shell (code reading, not tried).
+
+Consequence: none required. Optional (proposed, not tried): `is_file($path) && !is_link($path)` in `archives()`.
