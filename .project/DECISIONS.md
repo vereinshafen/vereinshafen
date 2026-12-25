@@ -6,6 +6,14 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-25 Steps without a login and module updates stay outside the write rule, with a reason
+
+- Type: decision
+- Phase: 47
+- What: `SchemaRun::work`, `UpdateRun::work`, `ModuleTakeOver::work`, `EmergencyModules::apply`, `ModuleIntake::look` and `ModuleUpdater::update` carry an ignore of `vereinshafen.unaskedWrite` with their reason instead of a check; the rule does not see whether they are called by someone without the right.
+- Why: The first four are built outside the container or run in step kernels where nobody acts, `ModuleIntake::look` serves the administrator's page, the upload and the steps alike, and SEC-23 does not name updating modules.
+- Cost of change: low
+
 ## 2026-12-25 A core service's refused input carries the form's messages
 
 - Type: decision
