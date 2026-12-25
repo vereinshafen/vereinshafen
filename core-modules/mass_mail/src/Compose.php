@@ -70,7 +70,7 @@ final class Compose
         private readonly MailingService $mailings,
         private readonly EntityManagerInterface $entities,
         private readonly MailingAttachments $attachments,
-        private readonly Security $security,
+        Security $security,
         private readonly MailService $mail,
         private readonly MailTester $tester,
         private readonly TranslatorInterface $translator,
