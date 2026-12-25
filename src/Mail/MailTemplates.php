@@ -7,7 +7,12 @@ use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints as Assert;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Module\ModuleSet;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 
 /** The templates of the core and of the running modules with the edited texts. */
 #[Autoconfigure(public: true)]
@@ -19,9 +24,24 @@ final class MailTemplates
         private readonly ModuleSet $modules,
         private readonly EntityManagerInterface $entities,
         private readonly MailHtml $html,
+        private readonly Actor $actor,
+        private readonly InputRules $rules,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
     ) {
+    }
+
+    /**
+     * The rules of the template form, by its field names; fresh instances per call.
+     *
+     * @return array<string, list<Constraint>>
+     */
+    public static function constraints(): array
+    {
+        return [
+            'subject' => [new Assert\NotBlank(), new Assert\Length(max: 255)],
+            'body' => [new Assert\NotBlank()],
+        ];
     }
 
     /** @return list<MailTemplate> */
@@ -47,10 +67,13 @@ final class MailTemplates
         throw new MailTemplateNotFoundException($key);
     }
 
-    /** @throws MailTemplateNotFoundException|UnknownPlaceholderException */
+    /** @throws MailTemplateNotFoundException|InputRefusedException|UnknownPlaceholderException */
     public function edit(string $key, string $subject, string $body): void
     {
+        $this->actor->require('core.mail.manage');
         $template = $this->get($key);
+        $rules = self::constraints();
+        $this->rules->check(['subject' => [$subject, $rules['subject']], 'body' => [$body, $rules['body']]]);
         $body = $this->html->sanitize($body);
         $definition = $this->definition($key);
         $unknown = $definition->undeclaredIn($subject . "\n" . $body);
@@ -72,6 +95,7 @@ final class MailTemplates
     /** Back to the text that came with the program or module. */
     public function reset(string $key): void
     {
+        $this->actor->require('core.mail.manage');
         $row = $this->entities->find(EditedMailTemplate::class, $key);
         if ($row !== null) {
             $this->entities->remove($row);
