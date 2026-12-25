@@ -4,12 +4,14 @@ namespace Vereinshafen\Members\SelfService;
 
 use DateTimeImmutable;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Access\SystemScope;
 use Vereinshafen\Members\Field\Field;
 use Vereinshafen\Members\Field\FieldRepository;
 use Vereinshafen\Members\Member\MemberEmailTakenException;
@@ -23,6 +25,8 @@ final class SelfServiceController extends AbstractController
         private readonly FieldRepository $fields,
         private readonly SelfService $service,
         private readonly TranslatorInterface $translator,
+        #[Autowire(service: 'vereinshafen.system_scope')]
+        private readonly SystemScope $scope,
     ) {
     }
 
@@ -62,7 +66,7 @@ final class SelfServiceController extends AbstractController
         $form = $this->createFormBuilder()->getForm();
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $result = $this->service->confirmEmail($token);
+            $result = $this->scope->run(fn() => $this->service->confirmEmail($token));
             $state = match ($result) {
                 EmailConfirmation::Confirmed => 'done',
                 EmailConfirmation::Taken => 'taken',

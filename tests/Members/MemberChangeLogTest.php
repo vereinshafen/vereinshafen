@@ -144,12 +144,12 @@ final class MemberChangeLogTest extends MembersTestCase
     {
         $beruf = (int) self::storeField('beruf', 'Beruf')->getId();
         $service = self::service(MemberService::class);
-        $member = $service->create(self::input('Svea', 'Ankerberg'), [], 'admin');
+        $member = $service->create(self::input('Svea', 'Ankerberg'), []);
         $id = (int) $member->getId();
         $input = MemberInput::of($member);
         $input->street = 'Am Alten Hafen 7';
-        $service->update($member, $input, [], 'admin');
-        $service->update($member, MemberInput::of($member), [$beruf => 'Segelmacher'], 'admin');
+        $service->update($member, $input, []);
+        $service->update($member, MemberInput::of($member), [$beruf => 'Segelmacher']);
 
         // Three days apart, written in this order.
         $ids = array_map(intval(...), self::connection()->fetchFirstColumn('SELECT id FROM members__change WHERE member_id = ? ORDER BY id', [$id]));
@@ -187,12 +187,12 @@ final class MemberChangeLogTest extends MembersTestCase
     public function MEM_16_LogDeletedWithMember(): void
     {
         $service = self::service(MemberService::class);
-        $svea = $service->create(self::input('Svea', 'Ankerberg'), [], 'admin');
-        $piet = $service->create(self::input('Piet', 'Brandt'), [], 'admin');
+        $svea = $service->create(self::input('Svea', 'Ankerberg'), []);
+        $piet = $service->create(self::input('Piet', 'Brandt'), []);
         $other = (int) $piet->getId();
         $input = MemberInput::of($piet);
         $input->city = 'Kiel';
-        $service->update($piet, $input, [], 'admin');
+        $service->update($piet, $input, []);
         $expires = new DateTimeImmutable('+1 day', new DateTimeZone('UTC'));
         foreach ([[(int) $svea->getId(), 'svea@example.org'], [$other, 'piet@example.org']] as [$memberId, $email]) {
             self::connection()->insert(
