@@ -79,6 +79,7 @@ final class BackupWriter implements StepsInterface
         TimeLimit::set(60);
         $part = $this->archive . '.part';
         if ($step === 'finish') {
+            @unlink($part . '.tables');
             if (!rename($part, $this->archive)) {
                 throw new RuntimeException(sprintf('The archive %s cannot be completed.', $this->archive));
             }
@@ -101,9 +102,10 @@ final class BackupWriter implements StepsInterface
 
         $writer = new TarWriter($part, is_int($data['length'] ?? null) ? $data['length'] : 0);
         if ($step === 'files') {
-            return $this->files($writer, $data);
+            return $this->files($writer, $data, $part . '.tables');
         }
-        $this->database($writer);
+        $count = $this->database($writer);
+        file_put_contents($part . '.tables', (string) $count);
         $writer->endMember();
 
         return null;
@@ -152,7 +154,7 @@ final class BackupWriter implements StepsInterface
     }
 
     /** All tables from one snapshot: a transaction of level REPEATABLE READ. */
-    private function database(TarWriter $writer): void
+    private function database(TarWriter $writer): int
     {
         $nested = $this->connection->isTransactionActive();
         $level = $this->connection->getTransactionIsolation();
@@ -161,7 +163,8 @@ final class BackupWriter implements StepsInterface
         }
         $this->connection->beginTransaction();
         try {
-            foreach (array_keys($this->tables()) as $table) {
+            $tables = array_keys($this->tables());
+            foreach ($tables as $table) {
                 $this->table($writer, $table);
             }
         } finally {
@@ -170,6 +173,8 @@ final class BackupWriter implements StepsInterface
                 $this->connection->setTransactionIsolation($level);
             }
         }
+
+        return count($tables);
     }
 
     /**
@@ -236,14 +241,14 @@ final class BackupWriter implements StepsInterface
      *
      * @return array<string, mixed>|null
      */
-    private function files(TarWriter $writer, array $data): ?array
+    private function files(TarWriter $writer, array $data, string $tablesFile): ?array
     {
         $root = $this->kernel->dataDir();
         $next = is_string($data['next'] ?? null) ? $data['next'] : '';
         $offset = is_int($data['offset'] ?? null) ? $data['offset'] : 0;
         $size = is_int($data['size'] ?? null) ? $data['size'] : 0;
         $written = 0;
-        $count = is_int($data['count'] ?? null) ? $data['count'] : 1 + count($this->tables());
+        $count = is_int($data['count'] ?? null) ? $data['count'] : 1 + (int) @file_get_contents($tablesFile);
         if ($offset > 0 && (!is_file($root . '/' . $next) || filesize($root . '/' . $next) !== $size)) {
             // The file was deleted or changed since its header was written: the entry is completed with zeros, so the archive stays readable.
             $length = min($size - $offset, self::PART_BYTES);
