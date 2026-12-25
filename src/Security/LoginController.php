@@ -29,7 +29,7 @@ final class LoginController extends AbstractController
     }
 
     /** Handled by the firewall; the route only has to exist. */
-    #[Route('/logout', name: 'core_logout', methods: ['POST'])]
+    #[Route('/logout', name: 'core_logout', methods: ['POST'], options: ['login_only' => true])]
     public function logout(): never
     {
         throw new LogicException('The firewall handles the logout.');

@@ -20,7 +20,7 @@ final class ListBulkController extends AbstractController
     ) {
     }
 
-    #[Route('/system/lists/{name}/bulk', name: 'core_list_bulk', requirements: ['name' => '[a-z][a-z0-9_.-]*'], methods: ['POST'])]
+    #[Route('/system/lists/{name}/bulk', name: 'core_list_bulk', requirements: ['name' => '[a-z][a-z0-9_.-]*'], methods: ['POST'], options: ['login_only' => true])]
     public function bulk(string $name, Request $request): RedirectResponse
     {
         try {

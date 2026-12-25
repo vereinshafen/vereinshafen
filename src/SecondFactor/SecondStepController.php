@@ -29,19 +29,19 @@ final class SecondStepController extends AbstractController
     ) {
     }
 
-    #[Route('/login/code', name: SecondStep::ROUTE_CODE, methods: ['GET', 'POST'])]
+    #[Route('/login/code', name: SecondStep::ROUTE_CODE, methods: ['GET', 'POST'], options: ['login_only' => true])]
     public function code(Request $request): Response
     {
         return $this->step($request, false);
     }
 
-    #[Route('/login/recovery', name: SecondStep::ROUTE_RECOVERY, methods: ['GET', 'POST'])]
+    #[Route('/login/recovery', name: SecondStep::ROUTE_RECOVERY, methods: ['GET', 'POST'], options: ['login_only' => true])]
     public function recovery(Request $request): Response
     {
         return $this->step($request, true);
     }
 
-    #[Route('/login/key', name: 'core_second_step_key', methods: ['POST'])]
+    #[Route('/login/key', name: 'core_second_step_key', methods: ['POST'], options: ['login_only' => true])]
     public function key(Request $request): Response
     {
         return $this->step($request, false, true);

@@ -20,7 +20,7 @@ final class ListExportController extends AbstractController
     ) {
     }
 
-    #[Route('/system/lists/{name}/export', name: 'core_list_export', requirements: ['name' => '[a-z][a-z0-9_.-]*'], methods: ['GET'])]
+    #[Route('/system/lists/{name}/export', name: 'core_list_export', requirements: ['name' => '[a-z][a-z0-9_.-]*'], methods: ['GET'], options: ['login_only' => true])]
     public function export(string $name, Request $request): StreamedResponse
     {
         try {
