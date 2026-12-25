@@ -2,18 +2,19 @@
 
 namespace Vereinshafen\Core\Security;
 
-use InvalidArgumentException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 
 #[AsCommand(name: 'vereinshafen:admin:reset-password', description: 'Sets a new password for the administrator')]
 final class ResetAdminPasswordCommand extends Command
 {
-    public function __construct(private readonly AdminPassword $passwords)
+    public function __construct(private readonly AdminPassword $passwords, private readonly InputRules $rules)
     {
         parent::__construct();
     }
@@ -41,8 +42,12 @@ final class ResetAdminPasswordCommand extends Command
             $io->error('There is no administrator yet; run the setup first.');
 
             return Command::FAILURE;
-        } catch (InvalidArgumentException $e) {
-            $io->error($e->getMessage());
+        } catch (InputRefusedException $refusal) {
+            foreach ($refusal->fields as $messages) {
+                foreach ($messages as $message) {
+                    $io->error($this->rules->text($message));
+                }
+            }
 
             return Command::FAILURE;
         }

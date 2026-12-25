@@ -5,12 +5,13 @@ namespace Vereinshafen\Core\Mail;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Background\ScheduledTaskInterface;
 
 /** Once a day: deletes sent mails by their sending, failed and stuck ones by their creation; waiting mails stay. */
 final class MailExpiryTask implements ScheduledTaskInterface
 {
-    public function __construct(private readonly MailSettingsStore $store, private readonly Connection $connection)
+    public function __construct(private readonly MailSettingsStore $store, private readonly Connection $connection, private readonly Actor $actor)
     {
     }
 
@@ -26,6 +27,7 @@ final class MailExpiryTask implements ScheduledTaskInterface
 
     public function run(): void
     {
+        $this->actor->requireSystem();
         $days = $this->store->keepSentDays();
         if ($days === null || $days <= 0) {
             return;

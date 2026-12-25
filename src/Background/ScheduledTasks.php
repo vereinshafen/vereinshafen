@@ -9,6 +9,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Throwable;
+use Vereinshafen\Core\Access\Actor;
 
 /** Runs the due tasks in the order of their keys. */
 final readonly class ScheduledTasks
@@ -20,11 +21,14 @@ final readonly class ScheduledTasks
         private Connection $connection,
         private ManagerRegistry $registry,
         private LoggerInterface $logger,
+        private Actor $actor,
     ) {
     }
 
+    /** @throws \Symfony\Component\Security\Core\Exception\AccessDeniedException unless the system acts */
     public function runDue(): void
     {
+        $this->actor->requireSystem();
         $tasks = [];
         foreach ($this->tasks as $task) {
             $tasks[$task->key()] = $task;
