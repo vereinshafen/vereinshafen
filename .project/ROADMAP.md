@@ -68,27 +68,7 @@
 - [x] B3 Backlog
 - [x] 42 Security the core enforces, also for a careless module (SEC-05, SEC-06, SEC-07, SEC-09, SEC-10, SEC-11, SEC-17)
 - [x] 43 Areas, sessions and the checks of the build against injected code (SEC-08, SEC-12, SEC-13, SEC-14, SEC-15, SEC-16, SEC-18)
-- [ ] 44 A cut backup is refused whole, and the preview of an upload follows the booking right.
-      Requirements: OPS-11, SEC-19.
-      Depends on: 43 (the reader refuses a cut inside an entry; the area
-      checks of the finance import).
-      Affects: the backup format (the manifest is the first entry and is
-      written before the number of entries is known, so the record needs
-      a place at the end of the archive or another way the phase finds;
-      the format version rises), ARCHITECTURE.md "Core: file storage and
-      backup", docs/operation/backup.md (what an incomplete file looks
-      like at a restore), docs/dev/security-review.md (the remaining
-      risk of a cut archive is closed for new backups and stays for
-      older ones).
-      Success criteria:
-      1. A backup written from this version on and cut at any place,
-         also exactly between two entries, is refused before the
-         restore writes anything, and the message says the file is
-         incomplete.
-      2. A complete backup of this version and one written before the
-         record existed both restore as before.
-      3. Someone who uploaded a statement and then lost the booking right
-         for the area of its account no longer sees its preview.
+- [x] 44 A cut backup is refused whole, and the preview of an upload follows the booking right (OPS-11, SEC-19)
 
 ## Later
 

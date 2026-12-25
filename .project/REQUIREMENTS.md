@@ -492,7 +492,7 @@ until a milestone takes it in.
 | REL-11 | 26 | x |
 | OPS-09 | 27 | x |
 | OPS-10 | 36 | x |
-| OPS-11 | 44 | |
+| OPS-11 | 44 | x |
 | UI-07 | 28 | x |
 | UI-08 | 28 | x |
 | UI-09 | 29 | x |
@@ -554,4 +554,4 @@ until a milestone takes it in.
 | SEC-16 | 43 | x |
 | SEC-17 | 42 | x |
 | SEC-18 | 43 | x |
-| SEC-19 | 44 | |
+| SEC-19 | 44 | x |
