@@ -3,12 +3,15 @@
 namespace Vereinshafen\Core\Tests\Dashboard;
 
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Vereinshafen\Core\Dashboard\DashboardLayout;
 use Vereinshafen\Core\Dashboard\DashboardWidgetInterface;
 use Vereinshafen\Core\Dashboard\DashboardWidgetSize;
 use Vereinshafen\Core\Dashboard\RenderedWidget;
+use Vereinshafen\Core\Tests\Support\ActsAs;
 
 final class DashboardLayoutTest extends KernelTestCase
 {
@@ -69,6 +72,58 @@ final class DashboardLayoutTest extends KernelTestCase
 
         self::assertSame([['a.top', 'b.card', 'c.card'], ['b.box', 'a.box', 'c.box']], self::bothRows($later->shown(self::MEMBER)));
         self::assertContains('a.card', array_map(static fn(DashboardWidgetInterface $widget): string => $widget->key(), $later->offered(self::MEMBER)), 'The removed default widget is not offered.');
+    }
+
+    /** @return iterable<string, array{'add'|'remove'|'move'|'forget', 'the own account'|'another account'|'the administrator'|'the system', bool}> method, who acts, served */
+    public static function ownAccountCases(): iterable
+    {
+        foreach (['add', 'remove', 'move'] as $method) {
+            yield sprintf('%s for the own key', $method) => [$method, 'the own account', true];
+            yield sprintf('%s for another account\'s key', $method) => [$method, 'another account', false];
+            yield sprintf('%s by the system', $method) => [$method, 'the system', false];
+        }
+        yield 'forget by the administrator' => ['forget', 'the administrator', false];
+        yield 'forget by the system' => ['forget', 'the system', true];
+    }
+
+    /**
+     * @param 'add'|'remove'|'move'|'forget'                                       $method
+     * @param 'the own account'|'another account'|'the administrator'|'the system' $actor
+     */
+    #[Test]
+    #[DataProvider('ownAccountCases')]
+    public function SEC_23_OwnAccount(string $method, string $actor, bool $expected): void
+    {
+        $container = self::getContainer();
+        $layout = self::layout(self::widgets());
+        $defaults = ['a.top', 'a.card', 'b.card'];
+        if ($method === 'forget') {
+            ActsAs::account($container, self::MEMBER);
+            $layout->remove(self::MEMBER, 'a.card');
+        }
+        [$call, $before, $after] = match ($method) {
+            'add' => [static fn() => $layout->add(self::MEMBER, 'x.extra'), $defaults, [...$defaults, 'x.extra']],
+            'remove' => [static fn() => $layout->remove(self::MEMBER, 'a.card'), $defaults, ['a.top', 'b.card']],
+            'move' => [static fn() => $layout->move(self::MEMBER, 'a.card', -1), $defaults, ['a.card', 'a.top', 'b.card']],
+            'forget' => [static fn() => $layout->forget(self::MEMBER), ['a.top', 'b.card'], $defaults],
+        };
+
+        match ($actor) {
+            'the own account' => ActsAs::account($container, self::MEMBER),
+            'another account' => ActsAs::account($container, self::OTHER),
+            'the administrator' => ActsAs::administrator($container),
+            'the system' => ActsAs::system($container),
+        };
+        $served = true;
+        try {
+            $call();
+        } catch (AccessDeniedException) {
+            $served = false;
+        }
+
+        self::assertSame($expected, $served, sprintf('%s of the dashboard of %s by %s was %s.', $method, self::MEMBER, $actor, $served ? 'served' : 'refused'));
+        ActsAs::account($container, self::MEMBER);
+        self::assertSame($expected ? $after : $before, self::keys($layout->shown(self::MEMBER), DashboardWidgetSize::Card), sprintf('%s by %s left the wrong cards.', $method, $actor));
     }
 
     /**

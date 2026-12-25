@@ -6,6 +6,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Throwable;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Area\AreaService;
 use Vereinshafen\Core\Role\GrantOption;
@@ -16,6 +18,7 @@ use Vereinshafen\Core\Role\RoleGrantRefusedException;
 use Vereinshafen\Core\Role\RoleService;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
+use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
 use Vereinshafen\Core\Tests\Support\TestRightProvider;
@@ -324,6 +327,83 @@ final class RoleGrantingTest extends KernelTestCase
 
         self::entityManager()->clear();
         self::assertSame($before, self::described($granting->grantsOf(self::MEMBER)), 'The grants of another area changed.');
+    }
+
+    /**
+     * @return iterable<string, array{'grant'|'grantAny'|'revoke'|'forget', 'without'|'granter'|'nobody'|'administrator'|'system', 'Nord'|'Süd'|null, class-string<Throwable>|null}>
+     *                                                                                                                                                                                action, who acts, area of the grant, the refusal (null: served)
+     */
+    public static function actorCases(): iterable
+    {
+        yield 'grant by an account without the right to grant' => ['grant', 'without', 'Nord', RoleGrantRefusedException::class];
+        yield 'revoke by an account without the right to grant' => ['revoke', 'without', 'Nord', RoleGrantRefusedException::class];
+        yield 'grant by the granter of area A in A' => ['grant', 'granter', 'Nord', null];
+        yield 'grant by the granter of area A in B' => ['grant', 'granter', 'Süd', RoleGrantRefusedException::class];
+        yield 'revoke by the granter of area A in A' => ['revoke', 'granter', 'Nord', null];
+        yield 'revoke by the granter of area A in B' => ['revoke', 'granter', 'Süd', RoleGrantRefusedException::class];
+        yield 'grant by nobody' => ['grant', 'nobody', 'Nord', AccessDeniedException::class];
+        yield 'revoke by nobody' => ['revoke', 'nobody', 'Nord', AccessDeniedException::class];
+        yield 'the system grants any role' => ['grantAny', 'system', null, null];
+        yield 'forget by the administrator' => ['forget', 'administrator', 'Nord', AccessDeniedException::class];
+        yield 'forget by the system' => ['forget', 'system', 'Nord', null];
+    }
+
+    /**
+     * @param 'grant'|'grantAny'|'revoke'|'forget'                  $action
+     * @param 'without'|'granter'|'nobody'|'administrator'|'system' $actor
+     * @param 'Nord'|'Süd'|null                                     $areaName
+     * @param class-string<Throwable>|null                          $refusal
+     */
+    #[Test]
+    #[DataProvider('actorCases')]
+    public function SEC_23_ActsAsActor(string $action, string $actor, ?string $areaName, ?string $refusal): void
+    {
+        $container = self::getContainer();
+        $granting = self::granting();
+        $areas = ['Nord' => AccessFixture::area($container, 'Nord'), 'Süd' => AccessFixture::area($container, 'Süd')];
+        // TestRightProvider::READ knows areas.
+        $team = AccessFixture::role($container, 'Festteam', [TestRightProvider::READ]);
+        $vorstand = AccessFixture::role($container, 'Vorstand', ['core.roles.manage']);
+        $granter = ActsAs::bySystem($container, static fn(): Role => self::roleService()->create('Bereichsleitung', [self::GRANT], true));
+        AccessFixture::grant($container, $granter, 'member:1', $areas['Nord']);
+        $area = $areaName === null ? null : $areas[$areaName];
+        $existing = in_array($action, ['revoke', 'forget'], true) ? AccessFixture::grant($container, $team, self::MEMBER, $area) : null;
+        match ($actor) {
+            'without' => ActsAs::account($container, 'member:2'),
+            'granter' => ActsAs::principal($container, new TestPrincipal('member:1')),
+            'nobody' => ActsAs::nobody($container),
+            'administrator' => ActsAs::administrator($container),
+            'system' => ActsAs::system($container),
+        };
+        self::entityManager()->clear();
+        $before = self::described($granting->grantsOf(self::MEMBER));
+
+        $thrown = null;
+        try {
+            match ($action) {
+                'grant' => $granting->grant(self::MEMBER, self::id($team), $area === null ? null : self::id($area)),
+                'grantAny' => $granting->grant(self::MEMBER, self::id($vorstand), null),
+                'revoke' => $granting->revoke((int) $existing->getId()),
+                'forget' => $granting->forget(self::MEMBER),
+            };
+        } catch (RoleGrantRefusedException|AccessDeniedException $caught) {
+            $thrown = $caught;
+        }
+
+        self::entityManager()->clear();
+        $after = self::described($granting->grantsOf(self::MEMBER));
+        if ($refusal !== null) {
+            self::assertInstanceOf($refusal, $thrown, 'The call was served or refused otherwise.');
+            self::assertSame($before, $after, 'A refused call changed the grants.');
+
+            return;
+        }
+        self::assertNull($thrown, 'The call was refused.');
+        match ($action) {
+            'grant' => self::assertContains(['Festteam', $areaName], $after, 'The role was not granted.'),
+            'grantAny' => self::assertContains(['Vorstand', null], $after, 'The system could not grant the role.'),
+            'revoke', 'forget' => self::assertSame([], $after, 'The grant is still there.'),
+        };
     }
 
     /** @param list<GrantOption> $options */
