@@ -2,6 +2,10 @@
 {% block title %}{{ 'settings.title'|trans({}, 'core') }}{% endblock %}
 {% block content %}
 {% for card in cards %}
-<div class="card mb-3"><div class="card-body">{{ card|raw }}</div></div>
+<div class="card mb-3"><form class="card-body" method="post" action="{{ path('core_settings') }}" enctype="multipart/form-data">
+    <input type="hidden" name="_card" value="{{ card.key }}">
+    <input type="hidden" name="_token" value="{{ card.token }}">
+    {{ card.html|raw }}
+</form></div>
 {% endfor %}
 {% endblock %}
