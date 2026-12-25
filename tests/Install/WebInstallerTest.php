@@ -35,18 +35,17 @@ final class WebInstallerTest extends KernelTestCase
     }
 
     /**
-     * @return iterable<string, array{string, bool, bool, string}> case => PHP version, shown by a PHP without intl, var/ a regular file, what the page names
+     * @return iterable<string, array{bool, bool, string}> case => shown by a PHP without intl, var/ a regular file, what the page names
      */
     public static function missing(): iterable
     {
-        yield 'extension' => [PHP_VERSION, true, false, 'intl'];
-        yield 'version' => ['8.3.12', false, false, '8.4'];
-        yield 'folder' => [PHP_VERSION, false, true, 'var'];
+        yield 'extension' => [true, false, 'intl'];
+        yield 'folder' => [false, true, 'var'];
     }
 
     #[Test]
     #[DataProvider('missing')]
-    public function HOST_01_RequirementsMissing(string $phpVersion, bool $withoutIntl, bool $varIsFile, string $named): void
+    public function HOST_01_RequirementsMissing(bool $withoutIntl, bool $varIsFile, string $named): void
     {
         $projectDir = $this->projectDir();
         if ($varIsFile) {
@@ -58,7 +57,7 @@ final class WebInstallerTest extends KernelTestCase
         if ($withoutIntl) {
             $body = $this->pageWithoutIntl($projectDir);
         } else {
-            $body = (new WebInstaller($projectDir, phpVersion: $phpVersion))->handle('GET', self::server(), [])->body;
+            $body = (new WebInstaller($projectDir))->handle('GET', self::server(), [])->body;
         }
 
         self::assertStringContainsString($named, $body);
