@@ -44,7 +44,6 @@ Format:
 - Phase: 46
 - What: `MemberService` throws `AccessDeniedException` when nobody acts instead of logging the author `system`.
 - Why: SEC-20 (phase 46) says nobody is refused, and a write by nobody must not appear as "System" in the change log.
-- Replaces: 2026-12-25 Services keep today's answer when nobody acts, until their own phase (for the members only)
 - Cost of change: low
 
 ## 2026-12-25 The take-over and update cases prove the scope at TakeOverMail itself
@@ -87,7 +86,7 @@ Format:
 - Why: Phases 47 and 48 build their checks on these answers.
 - Cost of change: medium
 
-## 2026-12-25 Services keep today's answer when nobody acts, until their own phase
+## 2026-12-25 Finances and mass mail keep today's answer when nobody acts, until their own phase
 
 - Type: decision
 - Phase: 46

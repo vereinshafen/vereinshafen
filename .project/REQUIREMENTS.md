@@ -570,8 +570,8 @@ until a milestone takes it in.
 | SEC-20 | 46 | x |
 | SEC-21 | 46 | x |
 | SEC-22 | 46 | x |
-| SEC-23 | 47 | |
-| SEC-24 | 47 | |
+| SEC-23 | 47 | x |
+| SEC-24 | 47 | x |
 | SEC-25 | 48 | |
 | SEC-26 | 48 | |
 | SEC-27 | 49 | |

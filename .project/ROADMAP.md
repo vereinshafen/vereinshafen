@@ -71,19 +71,7 @@
 - [x] 44 A cut backup is refused whole, and the preview of an upload follows the booking right (OPS-11, SEC-19)
 - [x] T1 Tooling
 - [x] 46 Who acts (SEC-20, SEC-21, SEC-22)
-- [ ] 47 The services of the core check rights and input themselves.
-      Requirements: SEC-23, SEC-24. Depends on: 46.
-      Also adjusts the places of the login module that call these
-      services, and switches the check of the build for writing services
-      on for the core (it is complete with phase 49, SEC-29).
-      Success criteria:
-      1. A test calls each writing service of the core directly, past its
-         page: an account without the right is refused, one with it
-         served.
-      2. Input a form refuses is refused by the service with the same
-         message.
-      3. A second run of the setup is refused by the service.
-      4. Every page of the system area works as before.
+- [x] 47 The services of the core check rights and input themselves (SEC-23, SEC-24)
 - [ ] 48 The services of members and login check rights and input themselves.
       Requirements: SEC-25, SEC-26. Depends on: 46.
       Success criteria:
