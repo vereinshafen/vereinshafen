@@ -45,6 +45,10 @@ die Adresse mit `https://`. Dann sind das Sitzungs-Cookie und das Cookie der
 Update-Seite „secure“, und die Antworten melden dem Browser, dass die
 Adresse künftig nur über HTTPS erreichbar sein soll.
 
+Das Cookie der Sitzung ist immer dann für HTTPS markiert, wenn `APP_URL` eine
+HTTPS-Adresse ist, auch hinter einem Vorschaltdienst, der nicht in
+`TRUSTED_PROXIES` steht. Allein `APP_URL` entscheidet.
+
 Läuft die Installation hinter einem Reverse-Proxy, der HTTPS beendet, setze
 `TRUSTED_PROXIES` auf die Adresse oder das Netz des Proxys, zum Beispiel
 `TRUSTED_PROXIES=172.18.0.0/16` (siehe [Einstellungen](./settings)). Nur dann

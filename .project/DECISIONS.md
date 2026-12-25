@@ -33,7 +33,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 43
-- What: `vereinshafen.queryText` skips every file under `tests/` and `e2e/`, and 19 places in the product carry an ignore with their reason (schema names through `quoteSingleIdentifier()`, constants, the root alias, columns of a list definition); what it cannot see stays unchecked: text inside expression objects, a false `literal-string` annotation, modules from outside.
+- What: `vereinshafen.queryText` skips every file under `tests/` and `e2e/`, and 18 ignore comments in the product (19 entries) carry their reason (schema names through `quoteSingleIdentifier()`, constants, the root alias, columns of a list definition); what it cannot see stays unchecked: text inside expression objects, a false `literal-string` annotation, modules from outside.
 - Why: Those folders hold only test code and fixtures, which build queries the product never sends (E164).
 - Cost of change: low
 

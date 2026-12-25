@@ -44,6 +44,17 @@ erwies und was gefunden und behoben wurde. Wie du eine Lücke meldest, steht in
 - Mail-Vorschauen laufen in einem `iframe` ohne Skripte, das Logo wird nur
   nach seinem Inhalt (PNG, JPEG) angenommen.
 - Die Notfalldateien setzen kein Passwort zurück.
+- Die Seiten vor dem Kern (Einrichtung, Schema-Schritt, Update-Seite, Modullauf,
+  Wartungsseite) wurden bis zum Ende gelesen: Sie nehmen aus der Anfrage nur
+  Pfad, Methode und die Felder der Einrichtung, rufen keine Shell auf und geben
+  jeden Wert maskiert aus; die Weiterleitungen gehen an feste Ziele oder an
+  einen Pfad der Installation.
+- Die XML-Leser (camt, PayPal) laden keine externen Entitäten, kein externes
+  DTD und nichts über das Netz; eine Datei mit Dokumenttyp-Deklaration weist
+  der Import ab.
+- Das Archivlesen der Sicherung weist Namen mit `..`, absolute Namen, NUL-Bytes
+  und jeden Eintragstyp außer Datei und Ordner ab, auch über die Erweiterungen
+  `pax` und das `ustar`-Präfix.
 
 ## Behobene Funde
 
@@ -69,6 +80,12 @@ Jede Korrektur hat einen Test, der ohne sie scheitert, außer der Härtung der P
 | Die Antworten trugen keine Schutzköpfe und nannten die PHP-Version | Seiten ließen sich in fremde Seiten einbetten; unnötige Information | Jede Seite sendet Rahmenschutz (`X-Frame-Options`, `frame-ancestors`), `nosniff` und `Referrer-Policy`, über HTTPS auch `Strict-Transport-Security`; die PHP-Version wird nicht genannt |
 | Für Browser ohne Import-Map-Unterstützung wurde ein Skript von einem fremden Server geladen | Fremder Code auf jeder Seite | Das Polyfill ist abgeschaltet; ebenso der ungenutzte Hot-Reload-Block |
 | Der HTML-Reiniger für Mails ließ `id`-Attribute stehen | Mail-Texte konnten Elemente der Seite überlagern | `id` wird beim Speichern und Senden entfernt |
+| Das Cookie der Sitzung war hinter einem HTTPS-Proxy ohne `TRUSTED_PROXIES` nicht „secure“ | Das Cookie konnte über HTTP gesendet werden | Allein `APP_URL` entscheidet: beginnt sie mit `https://`, ist das Cookie „secure“ |
+| Die Weiterleitung der Update-Seite nahm die Adresse der Anfrage | Offene Weiterleitung auf fremde Seiten | `FrontDoor::localPath()` liefert nur einen Pfad der eigenen Installation (ein Schrägstrich am Anfang, Rückstriche als Schrägstriche, keine Steuerzeichen) |
+| Eine camt-Datei mit Dokumenttyp-Deklaration (DOCTYPE) konnte die Bibliothek mit aufgeblähten Entitäten belasten | Speicher und Rechenzeit der Installation erschöpft | Der Import weist die Datei als nicht lesbar ab, bevor sie gelesen wird |
+| Eine abgeschnittene Sicherung (unterbrochener Download oder Kopie) galt als vollständig | Die Wiederherstellung leerte Tabellen und stellte nur einen Teil wieder her | Endet das Archiv in einem Eintrag oder einem Kopf, oder ist eine Größenangabe nicht oktal, weist die Wiederherstellung es ab |
+| Datensätze eines anderen Bereichs waren über Buchungen, Belege, Import, Listen-Export und Rollenvergabe erreichbar | Ein Konto mit Recht nur für einen Bereich sah oder änderte Fremdes | Jede Prüfung geht über die Rechte- und Bereichsprüfung der Finanzen; ein Datensatz eines anderen Bereichs wird wie ein fehlender beantwortet (404) oder verweigert (403) |
+| Zusammengesetzter Abfragetext, direkte Lesezugriffe auf die Umgebung und `source(...)` mit `raw` für Icons konnten entstehen, ohne dass der Bau es bemerkte | Ein künftiger Fehler hätte Code einschleusen können | Drei Regeln des Baus (siehe [Regeln des Baus gegen eingeschleusten Code](./#regeln-des-baus-gegen-eingeschleusten-code)); die Stellen sind umgeschrieben oder mit Begründung ausgenommen |
 | PDF-Auszüge erlaubten JavaScript im PDF | Härtung | Es ist abgeschaltet |
 | Das Hochladen eines Moduls führt Code des Moduls aus, auch wenn das Archiv abgewiesen wird | Wer das Recht hat, bringt Code auf den Server | Beabsichtigt, weil der Inhaber das Modul ohnehin einschalten darf; Modulseite, Betriebs- und Benutzerhandbuch sagen es offen |
 
@@ -94,3 +111,35 @@ ein und gib die Adresse vorher nicht weiter (siehe
 [Direkt nach dem Start einrichten](../operation/safe-operation#direkt-nach-dem-start-einrichten)).
 Hat eine fremde Person die Administration angelegt, beginne mit einer leeren
 Installation neu.
+
+Eine Sicherung, die genau zwischen zwei Einträgen abgeschnitten ist, erkennt
+die Wiederherstellung nicht: Ein Schnitt in einem Eintrag oder in einem Kopf
+wird abgewiesen, die Sicherung zählt ihre Einträge aber nicht. Prüfe eine
+kopierte oder heruntergeladene Sicherung vor der Wiederherstellung auf ihre
+Größe oder Prüfsumme.
+
+Während eine Wiederherstellung läuft, beantwortet ihr Fortsetzungsschritt
+auch Anfragen ohne Anmeldung. Wer die Adresse kennt, kann den Lauf
+weiterschieben, nicht lenken: Er geht so weiter, wie er ohnehin ginge. Das
+Risiko gleicht der offenen Einrichtung; den Lauf an eine Sitzung zu binden,
+könnte eine Wiederherstellung festhängen lassen.
+
+Anfragen der Live-Komponenten tragen kein Token. Ihr Schutz vor gefälschten
+Anfragen ist der Kopf `X-Requested-With`, den eine fremde Seite ohne Vorabfrage
+(Preflight) nicht senden darf und den Vereinshafen nicht freigibt, dazu POST
+für Aktionen und `SameSite=Lax` am Cookie der Sitzung. Es gibt keine Prüfung
+von `Origin` oder `Referer`. Der Schutz hält, solange keine Cross-Origin-Freigabe
+(CORS) für diese Adressen eingerichtet wird und keine andere Seite derselben
+Herkunft Skript ausführen kann.
+
+Die Einrichtung vor der Installation ist ohne Anmeldung offen. Wer die Adresse
+erreicht, wählt Rechner und Port der Datenbank, zu der sich der Server
+verbindet, und sieht die Fehlermeldung (das Passwort ist maskiert); so lassen
+sich Rechner und Ports im internen Netz abtasten. Zwei gleichzeitige
+Absendungen des Formulars können sich überholen; die zuletzt geschriebene
+Konfiguration gilt. Richte die Installation darum direkt nach dem Start ein.
+
+Legt jemand mit Dateizugriff auf das Datenverzeichnis einen symbolischen Link in
+den Ordner der Wiederherstellung, listet die Wiederherstellung die Zieldatei
+auf und stellt sie wieder her; der Inhalt wird wie jedes Archiv geprüft. Wer
+das kann, kommt ohnehin an die Daten.
