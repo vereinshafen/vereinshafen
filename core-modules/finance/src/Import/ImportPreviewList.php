@@ -47,7 +47,6 @@ final class ImportPreviewList
             $this->getPreview();
         } catch (InvalidArgumentException) {
             throw new NotFoundHttpException();
-        } catch (ImportRefusedException) {
         }
     }
 
