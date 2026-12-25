@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 Upgrade to wcc 0.47.0
+
+- Type: approval
+- Phase: upgrade
+- What: project files brought from wcc 0.46.1 to 0.47.0: the delivery build (release archive and product image) is a line under "Build and test commands" and a job of the CI.
+- Why: the skills of the installed version search for these keys and rules
+- Cost of change: low
+
 ## 2026-12-25 The backup files step counts the tables the database step wrote
 
 - Type: decision

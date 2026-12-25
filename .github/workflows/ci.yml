@@ -128,3 +128,13 @@ jobs:
       - run: npm audit
       - run: npm run build
       - run: npm test
+
+  delivery:
+    name: Delivery build (release archive and image)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --target archive-export --output type=local,dest=var/delivery .
+      - run: ls var/delivery/vereinshafen-*.zip
+      - run: docker build --target app .

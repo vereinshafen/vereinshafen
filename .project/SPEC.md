@@ -152,7 +152,8 @@ appear here, only names.
   from phase 43 on the check of the templates for unescaped output (SEC-16),
   the PHPUnit tests against PostgreSQL, MariaDB 12.3 and MariaDB 11.8
   (service containers) on PHP 8.5, the PHPUnit tests once on PHP 8.6, and the build
-  of the documentation; end-to-end tests stay local
+  of the documentation, and the delivery build (release archive and
+  product image); end-to-end tests stay local
 - Security checks (SEC-03, from phase 33): `ci.yml` and `release.yml`
   run `composer audit`, `bin/console importmap:audit` and `npm audit`
   and fail on a finding; `ci.yml` also runs every week on a schedule;

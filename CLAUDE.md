@@ -1,6 +1,6 @@
 # Project rules (wcc)
 
-wcc version: 0.46.1
+wcc version: 0.47.0
 
 These rules come from the wcc plugin; `/wcc:project` brings them up to date
 when the plugin is newer.
@@ -186,6 +186,9 @@ path starting with `/` into a container (and not in front of `wcc`).
   templates); fix the style with
   `T php vendor/bin/php-cs-fixer fix`
 - Documentation: `T node npm run build`
+- Delivery build: `docker build --target archive-export --output type=local,dest=var/delivery . && docker build --target app .`
+  (the release archive and the product image, as `release.yml` builds
+  them; `var/` is not committed)
 - End-to-end tests (Playwright against the Compose installation, slow):
   `sh e2e/run.sh [--grep <regexp>]`, e.g. `--grep "OPS_01|OPS_08"`. It adds
   missing `E2E_ADMIN_USER` / `E2E_ADMIN_PASSWORD` to `.env.test.local`, then
