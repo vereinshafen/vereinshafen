@@ -23,7 +23,7 @@ use Vereinshafen\Core\Access\RightProviderInterface;
 use Vereinshafen\Core\Access\RightRegistry;
 use Vereinshafen\Core\Background\CronToken;
 use Vereinshafen\Core\Backup\BackupWriter;
-use Vereinshafen\Core\Environment\EnvironmentCheck;
+use Vereinshafen\Core\Environment\Setting;
 use Vereinshafen\Core\Install\Emergency;
 use Vereinshafen\Core\Install\UpdateRun;
 use Vereinshafen\Core\Install\WebInstaller;
@@ -35,6 +35,7 @@ use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\ExtensionPointCensus;
 use Vereinshafen\Core\Tests\Support\ModulePlaces;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
+use Vereinshafen\Core\Tests\Support\SettingsCensus;
 use Vereinshafen\Core\Tests\Support\TestKernel;
 
 final class DocumentationTest extends KernelTestCase
@@ -58,8 +59,11 @@ final class DocumentationTest extends KernelTestCase
     #[Test]
     public function DOC_02_SettingsAreDescribed(): void
     {
-        $variables = EnvironmentCheck::variables();
-        self::assertNotEmpty($variables, 'The environment check knows no variable.');
+        $variables = SettingsCensus::variables(dirname(__DIR__, 2));
+        self::assertNotEmpty($variables, 'The census finds no setting.');
+        foreach (Setting::cases() as $setting) {
+            self::assertContains($setting->value, $variables, sprintf('The setting %s read outside the container is not in the census.', $setting->value));
+        }
 
         $guide = self::readGuide('operation');
         foreach ($variables as $variable) {
@@ -69,6 +73,14 @@ final class DocumentationTest extends KernelTestCase
                 sprintf('The variable %s is not described in docs/operation/.', $variable)
             );
         }
+    }
+
+    #[Test]
+    public function DOC_02_CensusFindsAModuleVariable(): void
+    {
+        self::withModule('census', static function (Kernel $kernel): void {
+            self::assertContains('VEREINSHAFEN_CENSUS_GREETING', SettingsCensus::variables($kernel->getProjectDir()));
+        });
     }
 
     #[Test]
