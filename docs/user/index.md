@@ -122,7 +122,8 @@ jeweilige Recht hast, und zeigen auch bei null ihre Zahl.
   Link aber noch gilt. Jedes Mitglied steht einmal da, mit dem Tag, bis zu dem
   der Link gilt, das früheste zuerst. Der Name führt zum Mitglied. Ohne
   offene Einladung steht dort „Keine offenen Einladungen“. Recht: „Rollen
-  vergeben“ für mindestens eine Rolle.
+  vergeben“ für mindestens eine Rolle und „Mitglieder ansehen“; fehlt eines von
+  beiden, zeigt der Kasten nichts.
 
 ### Zweiter Schritt mit Code
 
@@ -325,6 +326,9 @@ So richtest du es ein:
    danach mit seiner E-Mail-Adresse an. Der Link gilt 7 Tage und lässt sich
    einmal verwenden; eine neue Einladung macht den älteren Link ungültig. Die
    Schaltfläche steht nur bei Mitgliedern, die sich anmelden dürfen: nicht ausgetreten, E-Mail-Adresse vorhanden, Recht über eine Rolle.
+   Wer die Einladung schickt, braucht dazu das Recht „Rollen vergeben“ für
+   mindestens eine Rolle und das Recht „Mitglieder ansehen“; sonst antwortet die
+   Seite mit „access denied“ und es geht keine Mail hinaus.
 
 **Passwort vergessen.** Auf der
 Anmeldeseite steht „Passwort vergessen?“. Das Mitglied gibt seine E-Mail-Adresse
