@@ -178,6 +178,7 @@ final class QueryTextRuleTest extends TestCase
             {
             }
 
+            // @phpstan-ignore vereinshafen.unaskedWrite (planted: this test is about the query text, not about who acts)
             public function run(string $table): void
             {
                 // @phpstan-ignore vereinshafen.queryText (the name of a table taken from the schema)

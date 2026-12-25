@@ -7,6 +7,7 @@ use Vereinshafen\Core\Install\Emergency;
 /** The file emergency/disable-module: switches the listed modules and those requiring them off, then removes the file. */
 final class EmergencyModules
 {
+    // @phpstan-ignore vereinshafen.unaskedWrite (the emergency file of the operator switches modules off without a login (SEC-20))
     public static function apply(string $projectDir, string $dataDir): void
     {
         $ids = Emergency::disableModule($dataDir);

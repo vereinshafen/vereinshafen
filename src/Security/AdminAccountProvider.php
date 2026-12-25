@@ -27,6 +27,7 @@ final class AdminAccountProvider implements AccountProviderInterface, PasswordUp
         return $key === 'admin' ? $this->admins->find(1) : null;
     }
 
+    // @phpstan-ignore vereinshafen.unaskedWrite (rehashing the password at login; the update page logs in without a session)
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
     {
         if ($user instanceof Admin) {

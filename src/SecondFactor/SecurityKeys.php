@@ -150,6 +150,7 @@ final class SecurityKeys
     }
 
     /** The browser's toJSON() of get() against the account's keys; on success the record is rewritten. */
+    // @phpstan-ignore vereinshafen.unaskedWrite (part of the login itself, which has no actor yet)
     public function checkAssertion(string $principal, string $requestOptionsJson, string $responseJson): bool
     {
         if (!$this->available()) {

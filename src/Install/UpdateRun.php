@@ -70,6 +70,7 @@ final class UpdateRun implements StepsInterface
         ];
     }
 
+    // @phpstan-ignore vereinshafen.unaskedWrite (the update step of the update page, offered without a login (SEC-20))
     public function work(string $step, ?array $data): ?array
     {
         TimeLimit::set(60);

@@ -2,9 +2,18 @@ includes:
     - vendor/phpstan/phpstan-symfony/extension.neon
     - vendor/phpstan/phpstan-doctrine/extension.neon
 
+services:
+    -
+        class: Vereinshafen\Core\Tests\Linter\WriteCallCollector
+        tags: [phpstan.collector]
+    -
+        class: Vereinshafen\Core\Tests\Linter\MethodCollector
+        tags: [phpstan.collector]
+
 rules:
     - Vereinshafen\Core\Tests\Linter\QueryTextRule
     - Vereinshafen\Core\Tests\Linter\EnvironmentReadRule
+    - Vereinshafen\Core\Tests\Linter\UnaskedWriteRule
 
 parameters:
     reportIgnoresWithoutComments: true

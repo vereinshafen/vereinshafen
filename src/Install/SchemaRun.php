@@ -64,6 +64,7 @@ final class SchemaRun implements StepsInterface
         return $this->names = ['core', 'modules', ...array_map(static fn(string $id): string => 'migrate:' . $id, $ordered), 'check'];
     }
 
+    // @phpstan-ignore vereinshafen.unaskedWrite (the schema step of the install and update runs, offered without a login (SEC-20))
     public function work(string $step, ?array $data): ?array
     {
         TimeLimit::set(60);

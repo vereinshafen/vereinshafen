@@ -17,6 +17,7 @@ final class MailQuota
     }
 
     /** @return int|null the start of the period the place belongs to; null: none is free */
+    // @phpstan-ignore vereinshafen.unaskedWrite (a part of sending a mail)
     public function take(MailLimit $limit): ?int
     {
         for ($try = 0; $try < self::TRIES; ++$try) {
@@ -39,6 +40,7 @@ final class MailQuota
     }
 
     /** Only to the period it was taken from. */
+    // @phpstan-ignore vereinshafen.unaskedWrite (a part of sending a mail)
     public function give(int $start): void
     {
         for ($try = 0; $try < self::TRIES; ++$try) {
