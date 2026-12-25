@@ -1,3 +1,5 @@
 _errors:
     resource: '@FrameworkBundle/Resources/config/routing/errors.php'
     prefix: /_error
+    options:
+        login_only: true

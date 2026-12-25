@@ -10,8 +10,8 @@ security:
 
     firewalls:
         dev:
-            # Ensure dev tools and static assets are always allowed
-            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
+            # Matches nothing; config/packages/dev/security.yaml opens the developer tools in development only
+            pattern: '(?!)'
             security: false
         main:
             lazy: true
