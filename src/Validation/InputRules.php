@@ -47,7 +47,11 @@ final readonly class InputRules
         return $this->translator->trans($message->key, $message->parameters, $message->domain);
     }
 
-    /** Adds the refusals to the fields of the form of the same name, unknown fields to the form itself. */
+    /**
+     * Adds the refusals to the fields of the form of the same name, unknown fields to the form itself.
+     *
+     * @param FormInterface<mixed> $form
+     */
     public function onto(FormInterface $form, InputRefusedException $refusal): void
     {
         foreach ($refusal->fields as $field => $messages) {
