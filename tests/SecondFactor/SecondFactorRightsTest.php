@@ -136,18 +136,20 @@ final class SecondFactorRightsTest extends LoginTestCase
         }
     }
 
-    /** @return iterable<string, array{'resetFor'|'forget', 'without the right'|'with the right'|'the administrator'|'the system', bool}> method, who acts, served */
+    /** @return iterable<string, array{'resetFor'|'forget', 'without the right'|'with the right'|'the administrator'|'the system'|'with the right, for the administrator'|'the system, for the administrator', bool}> method, who acts, served */
     public static function resetAndForgetCases(): iterable
     {
         yield 'resetFor without the right' => ['resetFor', 'without the right', false];
         yield 'resetFor with the right' => ['resetFor', 'with the right', true];
+        yield 'resetFor of the administrator with the right' => ['resetFor', 'with the right, for the administrator', false];
+        yield 'resetFor of the administrator by the system' => ['resetFor', 'the system, for the administrator', true];
         yield 'forget by the administrator' => ['forget', 'the administrator', false];
         yield 'forget by the system' => ['forget', 'the system', true];
     }
 
     /**
-     * @param 'resetFor'|'forget'                                                   $method
-     * @param 'without the right'|'with the right'|'the administrator'|'the system' $actor
+     * @param 'resetFor'|'forget'                                                                                                                               $method
+     * @param 'without the right'|'with the right'|'the administrator'|'the system'|'with the right, for the administrator'|'the system, for the administrator' $actor
      */
     #[Test]
     #[DataProvider('resetAndForgetCases')]
@@ -156,10 +158,15 @@ final class SecondFactorRightsTest extends LoginTestCase
         $container = self::getContainer();
         $key = self::key($this->storeLoginMember('Anna', 'Berg', 'anna.berg@example.org'));
         $actingKey = 'member:' . $this->storeLoginMember('Bernd', 'Kiel', 'bernd.kiel@example.org')->getId();
+        if (str_ends_with($actor, ', for the administrator')) {
+            $key = 'admin';
+        }
         SecondFactorFixture::totp($container, $key);
         $secondFactor = self::service(SecondFactor::class);
 
         match ($actor) {
+            'with the right, for the administrator' => ActsAs::account($container, $actingKey, [CoreRights::SECOND_FACTOR_RESET]),
+            'the system, for the administrator' => ActsAs::system($container),
             'without the right' => ActsAs::account($container, $actingKey, array_values(array_diff(ActsAs::everyRight($container), [CoreRights::SECOND_FACTOR_RESET]))),
             'with the right' => ActsAs::account($container, $actingKey, [CoreRights::SECOND_FACTOR_RESET]),
             'the administrator' => ActsAs::administrator($container),
