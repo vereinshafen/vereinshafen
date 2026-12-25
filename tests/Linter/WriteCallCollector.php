@@ -36,9 +36,12 @@ final class WriteCallCollector implements Collector
         Connection::class => ['executeStatement', 'insert', 'update', 'delete'],
         AbstractQuery::class => ['execute'],
         DbalQueryBuilder::class => ['executeStatement'],
-        // The unchecked writing helpers, named at one place with their reason.
+        // The unchecked writing helpers, each with its reason:
+        // Settings::set: the typed stores above it ask who acts.
         Settings::class => ['set'],
+        // FileStorage store/delete: the file storage stays without a check (ARCHITECTURE.md "Overview").
         FileStorage::class => ['store', 'delete'],
+        // ModuleStateFile::write: listed so that ModuleManager and the other writers of the module state are seen.
         ModuleStateFile::class => ['write'],
     ];
 
