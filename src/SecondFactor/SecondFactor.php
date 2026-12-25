@@ -9,12 +9,11 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Vereinshafen\Core\Mail\InvalidMailAddressException;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Role\RoleGrant;
-use Vereinshafen\Core\Security\AccountProviderInterface;
+use Vereinshafen\Core\Security\AccountProviders;
 use Vereinshafen\Core\Security\MailRecipientInterface;
 use Vereinshafen\Core\Security\PrincipalInterface;
 use Vereinshafen\Core\Settings\SecretBox;
@@ -27,7 +26,6 @@ final class SecondFactor
     public const string REMOVED = 'core.second_factor_removed';
     public const string LABEL = 'Authenticator-App';
 
-    /** @param iterable<AccountProviderInterface> $providers */
     public function __construct(
         private readonly Connection $connection,
         private readonly EntityManagerInterface $entityManager,
@@ -35,8 +33,7 @@ final class SecondFactor
         private readonly ClockInterface $clock,
         private readonly MailService $mail,
         private readonly SecurityKeys $securityKeys,
-        #[AutowireIterator('vereinshafen.account_provider')]
-        private readonly iterable $providers,
+        private readonly AccountProviders $providers,
     ) {
     }
 
@@ -254,7 +251,7 @@ final class SecondFactor
 
     private function notify(string $key, string $template): void
     {
-        foreach ($this->providers as $provider) {
+        foreach ($this->providers->all() as $provider) {
             $principal = $provider->loadByKey($key);
             if ($principal === null) {
                 continue;

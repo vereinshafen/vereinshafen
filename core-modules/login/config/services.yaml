@@ -7,3 +7,6 @@ services:
         resource: '../src/'
         exclude:
             - '../src/{LoginBundle,LoginModule,Account,Token,MemberPrincipal,TokenPurpose}.php'
+
+    Vereinshafen\Login\MemberAccountProvider:
+        tags: ['vereinshafen.account_provider']

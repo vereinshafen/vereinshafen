@@ -6,6 +6,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpFoundation\Session\SessionFactoryInterface;
+use Vereinshafen\Core\Role\RoleService;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
@@ -107,6 +108,35 @@ final class InvitationTest extends LoginTestCase
         $page = LoginForm::followRedirects($this->client);
         self::assertTrue($status >= 400 || $page->filter('.alert-success')->count() === 0, 'The direct POST reports success.');
         self::assertSame($queued, self::mailIds(), 'The direct POST queued a mail.');
+    }
+
+    #[Test]
+    public function IAM_04_NeedsRightToSeeMembers(): void
+    {
+        self::saveMailSettings();
+        $member = $this->storeLoginMember('Svea', 'Ankerberg', self::EMAIL, password: null);
+        $path = sprintf('/members/%d', $member->getId());
+
+        // The form of the administrator, kept for the direct POST.
+        $buttons = $this->client->request('GET', $path)->selectButton(self::BUTTON);
+        self::assertCount(1, $buttons, 'The administrator is not offered the invitation of a member who may log in.');
+        $form = $buttons->form();
+
+        // A member who may grant every role but may not see members.
+        $adminSession = $this->sessionId();
+        $container = self::getContainer();
+        $actor = $this->storeLoginMember('Jan', 'Brandt', 'jan@example.org');
+        $granter = self::service(RoleService::class)->create('Rollenvergabe', ['core.roles.grant'], true);
+        AccessFixture::grant($container, $granter, self::key($actor), null);
+        $this->logIn('jan@example.org');
+        self::assertTrue(LoginForm::isLoggedIn($this->client), 'The actor cannot log in.');
+        // Only the missing right may refuse the POST, not the token of another session.
+        $this->copyCsrfTokens($adminSession, $this->sessionId());
+
+        $queued = self::mailIds();
+        $this->client->submit($form);
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame($queued, self::mailIds(), 'The POST without the right to see members queued a mail.');
     }
 
     /** @return iterable<string, array{string}> */

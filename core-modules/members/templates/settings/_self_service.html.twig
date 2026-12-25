@@ -1,10 +1,6 @@
-<form method="post" action="{{ path('core_settings') }}">
-    <input type="hidden" name="form" value="{{ form }}">
-    <input type="hidden" name="_token" value="{{ csrf_token(form) }}">
-    <label class="form-check form-switch" for="self_service">
-        <input class="form-check-input" type="checkbox" id="self_service" name="self_service" value="1"{{ enabled ? ' checked' }}>
-        <span class="form-check-label">{{ 'self_service.switch'|trans({}, 'members') }}</span>
-    </label>
-    <p class="text-secondary">{{ 'self_service.switch_help'|trans({}, 'members') }}</p>
-    <button type="submit" class="btn btn-primary">{{ 'self_service.save'|trans({}, 'members') }}</button>
-</form>
+<label class="form-check form-switch" for="self_service">
+    <input class="form-check-input" type="checkbox" id="self_service" name="self_service" value="1"{{ enabled ? ' checked' }}>
+    <span class="form-check-label">{{ 'self_service.switch'|trans({}, 'members') }}</span>
+</label>
+<p class="text-secondary">{{ 'self_service.switch_help'|trans({}, 'members') }}</p>
+<button type="submit" class="btn btn-primary">{{ 'self_service.save'|trans({}, 'members') }}</button>

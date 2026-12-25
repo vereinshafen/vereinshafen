@@ -274,6 +274,7 @@ abstract class ModuleTestCase extends WebTestCase
 
                 final class PageController extends \Symfony\Bundle\FrameworkBundle\Controller\AbstractController
                 {
+                    #[\Symfony\Component\Security\Http\Attribute\IsGranted('ROLE_ADMIN')]
                     #[\Symfony\Component\Routing\Attribute\Route('', name: %2$s, methods: ['GET'])]
                     public function index(): \Symfony\Component\HttpFoundation\Response
                     {

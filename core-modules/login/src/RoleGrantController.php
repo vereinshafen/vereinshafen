@@ -27,7 +27,7 @@ final class RoleGrantController extends AbstractController
     ) {
     }
 
-    #[Route('/members/{id}/grants', name: 'login_grant', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route('/members/{id}/grants', name: 'login_grant', requirements: ['id' => '\d+'], methods: ['POST'], options: ['login_only' => true])]
     public function grant(int $id, Request $request): RedirectResponse
     {
         $actor = $this->check($id, $request);
@@ -42,7 +42,7 @@ final class RoleGrantController extends AbstractController
         return $this->redirectToRoute('members_show', ['id' => $id], 303);
     }
 
-    #[Route('/members/{id}/grants/{grant}/revoke', name: 'login_revoke', requirements: ['id' => '\d+', 'grant' => '\d+'], methods: ['POST'])]
+    #[Route('/members/{id}/grants/{grant}/revoke', name: 'login_revoke', requirements: ['id' => '\d+', 'grant' => '\d+'], methods: ['POST'], options: ['login_only' => true])]
     public function revoke(int $id, int $grant, Request $request): RedirectResponse
     {
         $actor = $this->check($id, $request);

@@ -60,7 +60,7 @@ final class MailingController extends AbstractController
             throw $this->createNotFoundException();
         }
         try {
-            return $this->downloads->response($file);
+            return $this->downloads->response($file, 'mass_mail');
         } catch (FileUnavailableException) {
             throw $this->createNotFoundException();
         }

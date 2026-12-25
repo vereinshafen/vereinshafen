@@ -14,7 +14,7 @@ final class DashboardController extends AbstractController
     {
     }
 
-    #[Route('/', name: 'core_dashboard')]
+    #[Route('/', name: 'core_dashboard', options: ['login_only' => true])]
     public function dashboard(Request $request): Response
     {
         $key = $this->principalKey();
@@ -38,7 +38,7 @@ final class DashboardController extends AbstractController
         ]);
     }
 
-    #[Route('/dashboard/widgets/add', name: 'core_dashboard_widget_add', methods: ['POST'])]
+    #[Route('/dashboard/widgets/add', name: 'core_dashboard_widget_add', methods: ['POST'], options: ['login_only' => true])]
     public function add(Request $request): Response
     {
         $this->checkToken($request);
@@ -46,7 +46,7 @@ final class DashboardController extends AbstractController
         return $this->change(fn(string $key) => $this->layout->add($key, (string) $request->request->get('widget')));
     }
 
-    #[Route('/dashboard/widgets/{key}/remove', name: 'core_dashboard_widget_remove', methods: ['POST'])]
+    #[Route('/dashboard/widgets/{key}/remove', name: 'core_dashboard_widget_remove', methods: ['POST'], options: ['login_only' => true])]
     public function remove(Request $request, string $key): Response
     {
         $this->checkToken($request);
@@ -54,7 +54,7 @@ final class DashboardController extends AbstractController
         return $this->change(fn(string $principal) => $this->layout->remove($principal, $key));
     }
 
-    #[Route('/dashboard/widgets/{key}/up', name: 'core_dashboard_widget_up', methods: ['POST'])]
+    #[Route('/dashboard/widgets/{key}/up', name: 'core_dashboard_widget_up', methods: ['POST'], options: ['login_only' => true])]
     public function up(Request $request, string $key): Response
     {
         $this->checkToken($request);
@@ -62,7 +62,7 @@ final class DashboardController extends AbstractController
         return $this->change(fn(string $principal) => $this->layout->move($principal, $key, -1));
     }
 
-    #[Route('/dashboard/widgets/{key}/down', name: 'core_dashboard_widget_down', methods: ['POST'])]
+    #[Route('/dashboard/widgets/{key}/down', name: 'core_dashboard_widget_down', methods: ['POST'], options: ['login_only' => true])]
     public function down(Request $request, string $key): Response
     {
         $this->checkToken($request);

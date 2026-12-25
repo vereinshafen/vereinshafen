@@ -164,10 +164,18 @@ notes:
 #[Route('', name: 'example_index', methods: ['GET', 'POST'])]
 ```
 
-Die Routennamen beginnen mit `<id>_`. Ein Controller ohne Recht ist für
-jede angemeldete Person offen; schütze ihn mit `#[IsGranted(...)]` und dem
-Recht des Moduls (siehe „Rechte und Zugriffsprüfungen“). Ein ausgeschaltetes
+Die Routennamen beginnen mit `<id>_`. Jede Seite muss sagen, wer sie
+aufrufen darf: mit `#[IsGranted(...)]` und einem Recht des Moduls an der
+Klasse oder der Methode (siehe „Rechte und Zugriffsprüfungen“), mit der
+Routen-Option `public: true` für eine öffentliche Seite oder mit
+`options: ['login_only' => true]`, wenn jede angemeldete Person sie sehen darf
+oder der Controller das Recht selbst prüft. Eine Seite, die nichts davon
+sagt, beantwortet der Kern mit 403 „access denied“. Ein ausgeschaltetes
 Modul antwortet mit 404.
+
+```php
+#[Route('/mine', name: 'example_mine', options: ['login_only' => true])]
+```
 
 ## Eigene Tabellen und Migrationen
 
@@ -322,6 +330,12 @@ Sehen und Speichern braucht, `render()` liefert das HTML der Karte und
 Anfrage es enthielt. Die Seite zeigt nur Karten, deren Recht der Benutzer hat,
 und der Menüeintrag erscheint, sobald mindestens eine Karte erscheint.
 
+`render()` liefert nur die Felder, ohne `<form>`: Der Kern umgibt jede Karte
+mit einem eigenen Formular (POST, multipart) samt Feld `_card` und CSRF-Token
+und prüft das Token, bevor er `handle()` aufruft. Fehlt es oder ist es falsch,
+oder darf die Person die Karte nicht, antwortet er mit „access denied“ und
+nichts wird gespeichert.
+
 ## Formularerweiterungen
 
 Ein Modul kann das Formular eines anderen ändern (ein Feld, eine Aktion,
@@ -415,10 +429,15 @@ template: '@MassMail/compose.html.twig')]` und liegt in `src/`, sodass sie
 `config/services.yaml` registriert. Beispiel: `core-modules/mass_mail`
 (`Compose`, `ComposeController`). Fallen:
 
-- Die Adresse `/_components/<Name>` ist eine eigene Route: Ohne
-  `#[IsGranted(...)]` an der Komponentenklasse beantwortet sie jede
-  angemeldete Person und zeigt die Daten. Mit dem Recht antworten Anzeige
-  und Aktion mit 403.
+- Die Adresse `/_components/<Name>` ist eine eigene Route. Die Klasse trägt
+  `#[IsGranted(...)]` mit einem Recht oder `#[LoginOnly]`
+  (`Vereinshafen\Core\Access\LoginOnly`), wenn jede angemeldete Person sie
+  nutzen darf oder die Komponente das Recht selbst prüft. Trägt sie nichts
+  davon, verweigert der Kern die Anzeige, jede Aktion und das Einbetten in
+  eine Seite mit 403 „access denied“; eine Seite, die eine Komponente
+  einbettet, die die Person nicht nutzen darf, wird als Ganzes verweigert. Bei
+  `#[IsGranted]` ohne Bereich genügt ein Recht, das die Person in mindestens
+  einem Bereich hat.
 - Das Template hat genau ein Wurzelelement mit `{{ attributes }}`.
 - Hat die Komponente ein Formular (`ComponentWithFormTrait`), braucht es einen
   Namen. Mit leerem Namen wirft jede Eingabe im Browser `Invalid model name`,
@@ -606,9 +625,12 @@ die Datei nicht gibt, ihr Inhalt fehlt oder ihre Größe nicht mehr stimmt.
 deine Verweise und committest, sonst wirft es eine `LogicException`.
 
 Der Dienst liefert keine Datei aus. Das tut der Besitzer nach seiner eigenen
-Rechteprüfung, mit `File\FileDownload::response($id)`: eine
+Rechteprüfung, mit `File\FileDownload::response($id, $owner)`: eine
 `StreamedResponse`, immer als Anhang (`Content-Disposition: attachment`, mit
-`nosniff`), nie im Browser angezeigt. Fremdschlüssel auf `core__file` legt das
+`nosniff`), nie im Browser angezeigt. Gehört die Datei einem anderen Besitzer als
+`$owner` (der Modul-Id), antwortet der Dienst wie bei einer fehlenden Datei
+(`FileUnavailableException`, in der Anwendung 404); ein Modul kommt so nicht
+an die Dateien eines anderen. Fremdschlüssel auf `core__file` legt das
 Modul selbst an; Beispiele sind `core__mail_attachment` und
 `mass_mail__attachment`.
 
@@ -862,6 +884,55 @@ Ein `files`-Eintrag, der eine vorhandene Funktion neu definiert, ist ein
 fataler Fehler; die Startprüfung findet ihn und markiert das Modul als
 fehlerhaft. Ein Kernmodul (`core-modules/` der Anwendung) hat kein
 eigenes `vendor/`.
+
+## Die eigenen Seiten prüfen
+
+Ein Modul prüft in einem Test, dass jede seiner Seiten und Live-Komponenten
+sagt, wer sie nutzen darf. `Vereinshafen\Core\Tests\Support\PageWalk` ruft
+jede Route und jede Komponente als Besucher, als Konto, das nur das Recht
+`login.login` hat, und als Administration auf. Die Controller laufen dabei
+nicht, es ändert sich nichts. Ein Test, der von `ModuleTestCase` erbt:
+
+```php
+$walk = new PageWalk(self::createClient());   // meldet die Konten selbst an
+self::assertSame([], $walk->findings(['events_list' => 'the public list of events'], 'events_'));
+```
+
+Das erste Argument nennt die öffentlichen Seiten des Moduls (Routenname =>
+Grund), das zweite begrenzt den Gang auf die Routen mit diesem Präfix und die
+Komponenten, deren Name so beginnt (`Events:List` ist `events_list`). Ein
+Befund hat die Form `<Route oder Komponente>: <Art>`; die Arten sind „names no
+right“ (kein Recht genannt), „public but not named“ (öffentlich, aber nicht in
+der Liste) und „reached with the login alone but not login_only“ (das Konto mit
+nur der Anmeldung kommt hin, die Seite sagt es aber nicht).
+
+## Was der Kern absichert
+
+Für jeden Erweiterungspunkt: was der Kern prüft, ohne dass das Modul etwas
+tut, und was das Modul selbst richtig machen muss.
+
+| Erweiterungspunkt | Sichert der Kern | Bleibt beim Modul |
+| --- | --- | --- |
+| Routen und Controller (`public: true`, `login_only`) | verweigert jede Seite ohne Recht, ohne `login_only` und ohne `public: true` mit 403; schickt Besucher zur Anmeldung | das richtige Recht wählen; bei `login_only` das Recht im Controller prüfen; nur Seiten öffentlich machen, die es sein sollen |
+| Live-Komponenten (`#[IsGranted]`, `#[LoginOnly]`) | verweigert Anzeige, Aktionen und Einbetten ohne Recht oder `#[LoginOnly]` | bei `#[LoginOnly]` das Recht selbst prüfen; Eingaben der Aktionen prüfen |
+| `MenuContributorInterface` | blendet Einträge aus, deren `right` die Person nicht hat | `right` nennen; die Seite dahinter sichert der Kern wie jede Seite, mit ihrem eigenen Recht |
+| `DashboardWidgetInterface` | zeigt und bietet nur Widgets an, deren `render()` nicht leer ist | in `render()` das Recht prüfen und sonst `''` liefern |
+| `SettingsContributorInterface` | umgibt die Karte mit Formular und CSRF-Token, prüft Token und `right()` vor `handle()`, zeigt nur erlaubte Karten | die Eingaben in `handle()` prüfen; `right()` richtig wählen |
+| `SlotContributorInterface` | ruft `render()` an der Stelle des Slots auf | in `render()` das Recht prüfen; die Slots `core.login` und `core.notice` laufen auch für Besucher |
+| `ListProviderInterface` | die Liste ist eine Live-Komponente: Anzeige, Export und Sammelaktionen verlangen `access()` der Liste | `access()` und die Auswahl der Zeilen richtig bestimmen |
+| `ScheduledTaskInterface` | ruft die Aufgabe nur über `vereinshafen:cron` auf, nie über eine Seite; eine Ausnahme hält die anderen nicht auf | die Aufgabe tut nur, was sie soll; es gibt keine angemeldete Person, also keine Rechteprüfung |
+| `FileFormatInterface` | wird nur vom Import des Finanzmoduls aufgerufen, dessen Seiten das Recht zum Buchen verlangen | die hochgeladene Datei als fremde Eingabe behandeln |
+| `File\FileStorage` (gespeicherte Dateien) | legt Dateien unter der Modul-Id ab; `FileDownload::response($id, $owner)` gibt Dateien eines anderen Besitzers nicht heraus und liefert immer als Anhang | vor dem Ausliefern das Recht prüfen; `$owner` mit der eigenen Modul-Id setzen |
+| `rights()` | meldet die Rechte an und verlangt den Präfix `<id>.` | die Rechte sinnvoll zuschneiden und auf den Seiten verlangen |
+| `mailTemplates()` | meldet die Vorlagen an | keine Daten in eine Vorlage einsetzen, die der Empfänger nicht sehen soll |
+| `public: true` (öffentliche Routen) | lässt die Route ohne Anmeldung durch | nichts Geschütztes zeigen; Eingaben und Missbrauch (Raten, Masse) selbst begrenzen |
+| `extra.vereinshafen.sources` (andere Server) | prüft die Einträge und macht das Modul bei einem ungültigen fehlerhaft | nur Server nennen, denen das Modul traut |
+| `assets/styles.css` | bindet das Stylesheet nur bei eingeschaltetem Modul ein | Regeln, die das Aussehen fremder Seiten nicht verändern |
+| `assets/controllers/` | lädt die Controller nur bei eingeschaltetem Modul | keine Geheimnisse im Browser; der Server prüft jede Eingabe noch einmal |
+
+Login-Konten bringen nur der Kern und die Kernmodule mit: `Security\AccountProviderInterface` ist
+kein Erweiterungspunkt, und ein Modul von außen, das einen Anbieter bringt,
+wird als fehlerhaft markiert.
 
 ## Die Startprüfung
 

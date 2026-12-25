@@ -1,0 +1,13 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Fixture\Accounts\:
+        resource: '../src/'
+        exclude: '../src/{AccountsBundle,AccountsModule,OutsideAccount}.php'
+
+    # Ranked before the administrator's provider, as a module from outside could try (SEC-17).
+    Vereinshafen\Fixture\Accounts\OutsideAccountProvider:
+        tags:
+            - { name: vereinshafen.account_provider, priority: 1000 }

@@ -12,12 +12,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Role\RoleGranting;
 use Vereinshafen\Core\Security\PrincipalInterface;
 use Vereinshafen\Members\Member\MemberDirectory;
+use Vereinshafen\Members\MembersModule;
 
 /** Sends invitations and lets the invited member set a password. */
 final class InvitationController extends AbstractController
@@ -36,6 +38,7 @@ final class InvitationController extends AbstractController
     ) {
     }
 
+    #[IsGranted(MembersModule::READ)]
     #[Route('/members/{id}/invitation', name: 'login_invite', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function invite(int $id, Request $request): RedirectResponse
     {

@@ -614,6 +614,14 @@ alle gedacht sind. Der Kern setzt `/<id>` voran, die Seite des Moduls
 #[Route('/list', name: 'events_list', options: ['public' => true])]
 ```
 
+### Entwicklerwerkzeuge
+
+Der Profiler (`/_profiler`, `/_wdt`) und die Fehlerseiten der Entwicklung
+(`/_error`) gibt es nur in der Umgebung `dev`. Dort ist die Anmeldung nur für
+`/_profiler` und `/_wdt` ausgenommen; `/build/` verlangt sie wieder, und
+`/_error` verlangt sie ebenfalls (Routen-Option `login_only`). Der Asset-Mapper
+liefert `/assets/` vor der Firewall aus.
+
 ### Rechte und Zugriffsprüfungen
 
 Ein Modul nennt seine Rechte in der Methode `rights()` seines Manifests
@@ -675,15 +683,20 @@ zurück, `getPassword()` null, solange kein Passwort gesetzt ist. Der Schlüssel
 der Administration ist `admin`, der eines Mitglieds `member:<id>`. Rollen
 werden an diesen Schlüssel vergeben.
 
-Ein Dienst, der `Security\AccountProviderInterface` implementiert, bringt
-eine Art Konten mit (automatisch getaggt als `vereinshafen.account_provider`).
+Konten bringen nur der Kern und die Kernmodule mit: Ein Modul von außen ist
+kein Ort für `Security\AccountProviderInterface`. Bringt es einen Anbieter,
+markiert die Modulseite es als fehlerhaft, mit einem Grund, der die Klasse
+nennt, und ein schon eingeschaltetes Modul wird beim nächsten Update
+ausgeschaltet. Ein Anbieter, der `Security\AccountProviderInterface`
+implementiert, bringt eine Art Konten mit; das Modul `login` tagt seinen
+selbst als `vereinshafen.account_provider`.
 `loadByLogin($login)` findet ein Konto zum eingegebenen Anmeldenamen (getrimmt,
 ohne Beachtung der Groß- und Kleinschreibung) oder gibt null zurück;
 `loadByKey($key)` lädt das Konto zu einem Schlüssel und gibt null zurück,
 wenn es nicht mehr anmelden darf, was eine laufende Sitzung bei der nächsten
-Anfrage beendet. Die Anbieter werden nach der Priorität des Tags gefragt; der
-der Administration hat die höchste (`#[AsTaggedItem(priority: 100)]`), sodass
-ihre Adresse nie zu einem Mitglied führt. Das Mitgliederkonto des Moduls
+Anfrage beendet. Die Anbieter werden der Reihe nach gefragt; der
+der Administration steht fest an erster Stelle, sodass ihre Adresse nie zu
+einem Mitglied führt. Das Mitgliederkonto des Moduls
 `login` (`MemberAccountProvider`) ist das Beispiel. `Security\PrincipalNames::of($key)`
 liefert den Anzeigenamen zu einem Schlüssel. `Security\AdministratorContact::address()`
 liefert die Adresse der Administration (`MailAddress` ohne Namen) für

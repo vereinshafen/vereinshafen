@@ -91,7 +91,7 @@ where no command line exists.
   controllers and Live Components only read input, call a service and
   render. Parsers are functions from file content to value objects.
 
-- Closed by default (SEC-05, SEC-06; built in phase 42, tried in E163):
+- Closed by default (SEC-05, SEC-06; tried in E163):
   a route that is not `public` must name a right with `#[IsGranted]`
   on its controller class or method, covering the method of the
   request (`ROLE_ADMIN` counts as a right; `IS_AUTHENTICATED_FULLY`, the
@@ -101,7 +101,9 @@ where no command line exists.
   only the account's own data, or checks the right of what it shows
   itself, as the settings page and the list export do). A route with
   neither is answered with 403 for every account, also the
-  administrator, so the mistake shows at once; a listener on
+  administrator, so the mistake shows at once
+  (`Vereinshafen\Core\Access\NoRightNamedException`, a subclass of
+  Symfony's `AccessDeniedException`); a listener on
   `kernel.controller` (priority 20, main requests) decides it from a
   cache file of the `login_only` route names, built like the one of the
   public routes. A Live Component needs `#[IsGranted]` on its class, or
@@ -112,7 +114,9 @@ where no command line exists.
   page, where the library does not evaluate `#[IsGranted]`. The test of
   SEC-07 goes over the router of the test kernel with every fixture
   module that can run, and over the registered Live Components, and is
-  offered in `tests/Support/` to modules in repositories of their own.
+  offered in `tests/Support/PageWalk.php` (`findings(array $publicPages,
+  ?string $routePrefix): list<string>`, the public pages with their
+  reasons passed by the caller) to modules in repositories of their own.
 - `FileDownload::response(int $id, string $owner)` (SEC-10): `$owner` is
   the module id the file was stored with; a file of another owner is
   answered like a missing one.
@@ -479,11 +483,15 @@ where no command line exists.
     `MailRecipientInterface` (`mailAddress(): ?string`); the
     administrator and the member principal do. Further account
     kinds come from services implementing `AccountProviderInterface`, which
-    only the core and the core modules may bring (SEC-17, from phase 42:
-    the administrator's provider is a fixed first argument, the interface
-    carries no autoconfigured tag, a core module tags its provider itself,
-    and a module from outside whose service carries the tag is refused at
-    the start check with a message)
+    only the core and the core modules may bring (SEC-17: the service
+    `Vereinshafen\Core\Security\AccountProviders` holds the
+    administrator's provider as fixed first entry, then the tagged ones,
+    and serves `PrincipalUserProvider`, `PrincipalNames` and
+    `SecondFactor`; the interface carries no autoconfigured tag, a core
+    module tags its provider itself, and a compiler pass refuses a module
+    from outside whose service carries the tag or implements the
+    interface at the start check with a
+    message, and removes the tag in a normal start)
     (`loadByLogin(string)` and `loadByKey(string)`, each returning a principal that is also a Symfony user with a password, or null);
     the core ships the administrator provider, the core module `login`
     the one for members. Security has one user provider,
@@ -1052,13 +1060,12 @@ where no command line exists.
     place for the switches of modules. A tagged service implementing
     `SettingsContributorInterface` (`key(): string`, `right(): string`,
     `render(): string`, `handle(Request): bool`, tag `vereinshafen.settings`)
-    adds a card. From phase 42 on the core renders the `<form>` of each
+    adds a card. The core renders the `<form>` of each
     card (multipart) with the hidden fields `_card` (the `key()`) and
     `_token` (token id `settings-<key>`), `render()` returns the fields
     without a form element, and the core checks the token and calls
-    `handle()` of that card only (SEC-09); until then a card brings its
-    own form and a POST is offered to each granted card until one
-    returns true. A card shows and saves only for a principal that holds its
+    `handle()` of that card only (SEC-09); a card without its right, a
+    missing or wrong token answers 403. The page itself is `login_only`. A card shows and saves only for a principal that holds its
     right, and the menu entry shows when at least one card does. The
     switch `members.self_service` is such a card with the right
     `core.modules.manage`; there is no switch for the login of members
