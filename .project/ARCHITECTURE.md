@@ -489,7 +489,8 @@ where no command line exists.
     and serves `PrincipalUserProvider`, `PrincipalNames` and
     `SecondFactor`; the interface carries no autoconfigured tag, a core
     module tags its provider itself, and a compiler pass refuses a module
-    from outside whose service carries the tag at the start check with a
+    from outside whose service carries the tag or implements the
+    interface at the start check with a
     message, and removes the tag in a normal start)
     (`loadByLogin(string)` and `loadByKey(string)`, each returning a principal that is also a Symfony user with a password, or null);
     the core ships the administrator provider, the core module `login`
