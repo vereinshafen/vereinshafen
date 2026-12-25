@@ -1,0 +1,3 @@
+module.name: Bau
+module.description: Testmodul mit der Id build.
+right.use: Bau benutzen

@@ -1,0 +1,4 @@
+module.name: Sorglos
+module.description: Testmodul, das die Rechte vergisst.
+right.use: Sorglos benutzen
+card.note: Notiz

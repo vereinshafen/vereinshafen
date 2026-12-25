@@ -1,0 +1,8 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Fixture\Careless\:
+        resource: '../src/'
+        exclude: '../src/{CarelessBundle,CarelessModule}.php'

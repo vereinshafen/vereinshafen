@@ -3,6 +3,7 @@
 namespace Vereinshafen\Core\Tests\Documentation;
 
 use Closure;
+use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use DOMElement;
 use FilesystemIterator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -16,6 +17,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Access\CoreRights;
@@ -31,8 +33,11 @@ use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Module\ModuleInterface;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleUpload;
+use Vereinshafen\Core\Security\AccountProviderInterface;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\ExtensionPointCensus;
+use Vereinshafen\Core\Tests\Support\LoginForm;
+use Vereinshafen\Core\Tests\Support\LoginTestCase;
 use Vereinshafen\Core\Tests\Support\ModulePlaces;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 use Vereinshafen\Core\Tests\Support\SettingsCensus;
@@ -40,6 +45,17 @@ use Vereinshafen\Core\Tests\Support\TestKernel;
 
 final class DocumentationTest extends KernelTestCase
 {
+    /** What docs/dev/ says for each place the census asks per module. */
+    private const array PLACE_TERMS = [
+        'publicRoutes' => 'public: true',
+        'sources' => 'extra.vereinshafen.sources',
+        'styles' => 'assets/styles.css',
+        'controllers' => 'assets/controllers/',
+    ];
+
+    /** What docs/dev/ says for the files a module stores; their owner is the module. */
+    private const string STORED_FILES_TERM = 'File\\FileStorage';
+
     #[Test]
     public function DOC_01_CommandsAreDescribed(): void
     {
@@ -104,13 +120,7 @@ final class DocumentationTest extends KernelTestCase
     #[Test]
     public function DOC_03_ModulePlacesAreDescribed(): void
     {
-        // What docs/dev/ says for each place the census asks per module.
-        $terms = [
-            'publicRoutes' => 'public: true',
-            'sources' => 'extra.vereinshafen.sources',
-            'styles' => 'assets/styles.css',
-            'controllers' => 'assets/controllers/',
-        ];
+        $terms = self::PLACE_TERMS;
         $places = array_map(
             static fn(ReflectionParameter $parameter): string => $parameter->getName(),
             (new ReflectionMethod(ModulePlaces::class, '__construct'))->getParameters()
@@ -123,7 +133,7 @@ final class DocumentationTest extends KernelTestCase
             self::assertStringContainsString($terms[$place], $handbook, sprintf('The place %s ("%s") is not named in docs/dev/.', $place, $terms[$place]));
         }
         // Stored files exist only after a module stored one; their owner is the module.
-        self::assertStringContainsString('File\\FileStorage', $handbook, 'The stored files by their owner are not named in docs/dev/.');
+        self::assertStringContainsString(self::STORED_FILES_TERM, $handbook, 'The stored files by their owner are not named in docs/dev/.');
 
         self::assertNotEmpty(ExtensionPointCensus::MANIFEST_METHODS);
         foreach (ExtensionPointCensus::MANIFEST_METHODS as $method) {
@@ -182,6 +192,102 @@ final class DocumentationTest extends KernelTestCase
             self::assertTrue($rights->has(CoreRights::ROLES_GRANT), 'The rights of the core are not registered.');
             self::assertTrue($rights->has('census.see'), 'The rights of a module are not registered.');
         });
+    }
+
+    #[Test]
+    #[SkipDatabaseRollback]
+    public function DOC_03_AccountProvidersAreNoExtensionPoint(): void
+    {
+        $interfaces = (new ExtensionPointCensus(new Kernel('test', false)))->taggedInterfaces();
+        self::assertNotEmpty($interfaces, 'The application tags the services of no interface.');
+        self::assertArrayNotHasKey(AccountProviderInterface::class, $interfaces);
+
+        // The members and login modules run, with a member who holds the login role and a password.
+        $login = new class('login') extends LoginTestCase {
+            public function open(): void
+            {
+                $this->setUp();
+            }
+
+            public function close(): void
+            {
+                $this->tearDown();
+            }
+
+            /**
+             * Logs a member in through the login form.
+             *
+             * @return array{string, string|null} the member's key, and the account the session belongs to (null: not logged in)
+             */
+            public function memberLogin(): array
+            {
+                $member = $this->storeLoginMember('Svea', 'Ankerberg', 'svea@example.org');
+                $this->logIn('svea@example.org');
+                $loggedIn = LoginForm::isLoggedIn($this->client);
+                $tokens = $this->client->getContainer()->get('security.token_storage');
+                self::assertInstanceOf(TokenStorageInterface::class, $tokens);
+
+                return [self::key($member), $loggedIn ? $tokens->getToken()?->getUserIdentifier() : null];
+            }
+        };
+        $login->open();
+        try {
+            [$member, $session] = $login->memberLogin();
+            self::assertSame($member, $session, 'The member does not log in through the provider of the module login.');
+        } finally {
+            $login->close();
+        }
+    }
+
+    #[Test]
+    public function DOC_09_SecurityOfExtensionPointsDescribed(): void
+    {
+        // The terms the DOC-03 census looks for: tagged interfaces, places per module, stored files, manifest methods.
+        $terms = [];
+        foreach (array_keys((new ExtensionPointCensus(new Kernel('test', false)))->taggedInterfaces()) as $interface) {
+            $terms[] = substr($interface, (int) strrpos($interface, '\\') + 1);
+        }
+        self::assertNotEmpty($terms, 'The application tags the services of no interface.');
+        foreach ((new ReflectionMethod(ModulePlaces::class, '__construct'))->getParameters() as $parameter) {
+            self::assertArrayHasKey($parameter->getName(), self::PLACE_TERMS, sprintf('The census asks the place %s per module, which this test does not look for.', $parameter->getName()));
+            $terms[] = self::PLACE_TERMS[$parameter->getName()];
+        }
+        $terms[] = self::STORED_FILES_TERM;
+        foreach (ExtensionPointCensus::MANIFEST_METHODS as $method) {
+            $terms[] = $method . '()';
+        }
+
+        $handbook = self::readGuide('dev');
+        $heading = "\n## Was der Kern absichert\n";
+        $start = strpos("\n" . $handbook, $heading);
+        self::assertNotFalse($start, 'docs/dev/ has no section "Was der Kern absichert".');
+        $section = substr($handbook, $start + strlen($heading) - 1);
+        if (preg_match('/^#{1,2} /m', $section, $next, PREG_OFFSET_CAPTURE) === 1) {
+            $section = substr($section, 0, $next[0][1]);
+        }
+
+        /** @var list<list<string>> $rows the cells of each table row below the header */
+        $rows = [];
+        foreach (explode("\n", $section) as $line) {
+            $line = trim($line);
+            if (!str_starts_with($line, '|') || preg_match('/^\|[\s:|-]+\|$/', $line) === 1) {
+                continue;
+            }
+            $rows[] = array_map(trim(...), explode('|', trim($line, '|')));
+        }
+        self::assertNotEmpty($rows, 'The section "Was der Kern absichert" has no table.');
+        self::assertSame(['Erweiterungspunkt', 'Sichert der Kern', 'Bleibt beim Modul'], array_shift($rows), 'The table of "Was der Kern absichert" has other columns.');
+
+        foreach ($terms as $term) {
+            $pattern = '/(?<![A-Za-z0-9_])' . preg_quote($term, '/') . '(?![A-Za-z0-9_])/';
+            $matching = array_values(array_filter($rows, static fn(array $cells): bool => preg_match($pattern, $cells[0]) === 1));
+            self::assertNotEmpty($matching, sprintf('"%s" has no row in "Was der Kern absichert".', $term));
+            foreach ($matching as $cells) {
+                self::assertCount(3, $cells, sprintf('The row of "%s" has not three cells.', $term));
+                self::assertNotSame('', $cells[1], sprintf('The row of "%s" does not say what the core secures.', $term));
+                self::assertNotSame('', $cells[2], sprintf('The row of "%s" does not say what stays with the module.', $term));
+            }
+        }
     }
 
     #[Test]

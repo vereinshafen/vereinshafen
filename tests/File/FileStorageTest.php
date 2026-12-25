@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Vereinshafen\Core\File\FileDownload;
 use Vereinshafen\Core\File\FileStorage;
+use Vereinshafen\Core\File\FileUnavailableException;
 use Vereinshafen\Core\File\StoredFile;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
 
@@ -77,6 +78,37 @@ final class FileStorageTest extends ModuleTestCase
             ob_end_clean();
         }
         self::assertSame($content, $sent);
+    }
+
+    #[Test]
+    public function SEC_10_OtherOwnerRefused(): void
+    {
+        $id = (int) self::upload('Satzung.pdf', self::PDF)->getId();
+        $download = self::service(FileDownload::class);
+
+        self::assertSame(200, $download->response($id, 'alpha')->getStatusCode(), 'The owner does not get its file.');
+
+        $missing = self::refusal(static fn() => $download->response($id + 1000, 'alpha'));
+        self::assertNotNull($missing, 'A missing file is delivered.');
+        $foreign = self::refusal(static fn() => $download->response($id, 'beta'));
+        self::assertNotNull($foreign, 'The file of another owner is delivered.');
+        self::assertSame(
+            str_replace((string) ($id + 1000), (string) $id, $missing->getMessage()),
+            $foreign->getMessage(),
+            'The file of another owner is not answered like a missing one.',
+        );
+    }
+
+    /** @param callable(): mixed $call */
+    private static function refusal(callable $call): ?FileUnavailableException
+    {
+        try {
+            $call();
+        } catch (FileUnavailableException $refusal) {
+            return $refusal;
+        }
+
+        return null;
     }
 
     /** Stores an upload whose browser calls everything a PDF. */

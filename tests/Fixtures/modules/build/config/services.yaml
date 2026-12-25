@@ -1,0 +1,8 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Fixture\Build\:
+        resource: '../src/'
+        exclude: '../src/{BuildBundle,BuildModule}.php'

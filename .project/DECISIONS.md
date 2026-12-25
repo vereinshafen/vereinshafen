@@ -29,6 +29,134 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 The login_only marks come before the rule that enforces them
+
+- Type: decision
+- Phase: phase 42
+- What: The login_only marks of pages and components are set in plans before the plan that adds the rule.
+- Why: The test suite stays green between the plans.
+- Cost of change: low
+
+## 2026-12-25 A page or component without a named right throws NoRightNamedException
+
+- Type: decision
+- Phase: phase 42
+- What: A page or Live Component without a right is refused with Vereinshafen\Core\Access\NoRightNamedException, a subclass of AccessDeniedException.
+- Why: The page walk tells "names no right" apart from a refusal by right.
+- Cost of change: low
+
+## 2026-12-25 The page walk is a test helper modules call with their public pages
+
+- Type: decision
+- Phase: phase 42
+- What: tests/Support/PageWalk.php offers findings(array $publicPages, ?string $routePrefix) reporting pages without a right, public pages not named and pages reached with the login alone without login_only; the core's public pages and reasons live in PageWalkTest.
+- Why: Modules in their own repository use the same helper and the product holds nothing only a test reads.
+- Cost of change: medium
+
+## 2026-12-25 The refusal of login accounts from outside has a fixed English reason
+
+- Type: decision
+- Phase: phase 42
+- What: The reason reads "The module brings login accounts (<class>); only the core and the core modules may bring an AccountProviderInterface."
+- Why: Tests and the module page show one text.
+- Cost of change: low
+
+## 2026-12-25 One ordered service AccountProviders puts the administrator first
+
+- Type: decision
+- Phase: phase 42
+- What: Vereinshafen\Core\Security\AccountProviders holds the account providers with the administrator's first and is shared by PrincipalUserProvider, SecondFactor and PrincipalNames.
+- Why: No provider of a module can rank before the administrator.
+- Cost of change: low
+
+## 2026-12-25 DOC-09 is a table in docs/dev/modules.md
+
+- Type: decision
+- Phase: phase 42
+- What: The section "Was der Kern absichert" in docs/dev/modules.md has one row per extension point with the columns Erweiterungspunkt, Sichert der Kern, Bleibt beim Modul.
+- Why: The DOC-09 test reads one table against the DOC-03 census.
+- Cost of change: low
+
+## 2026-12-25 The development firewall exception is overridden in the dev folder
+
+- Type: decision
+- Phase: phase 42
+- What: config/packages/dev/security.yaml overrides only the pattern of the dev firewall, with the when@dev override of E163 as fallback.
+- Why: Development settings live in files of their own since phase B3.
+- Cost of change: low
+
+## 2026-12-25 The Live Component route passes the route rule and meets the component rule
+
+- Type: decision
+- Phase: phase 42
+- What: The ux_live_component route is let through by the page rule and checked by the component rule.
+- Why: The two rules are built and reviewed in separate plans.
+- Cost of change: low
+
+## 2026-12-25 A page embedding a forbidden Live Component is refused whole
+
+- Type: assumption
+- Phase: phase 42
+- What: A page that embeds a Live Component the account may not use answers "access denied" as a whole instead of being shown without the component.
+- Why: It is the way tried in E163 and never shows the component's content.
+- Cost of change: low
+
+## 2026-12-25 A settings card sent without a valid token is refused
+
+- Type: assumption
+- Phase: phase 42
+- What: A settings card form without its token, with a wrong token or for a card the account may not use answers "access denied" and saves nothing.
+- Why: The members switch behaves so today.
+- Cost of change: low
+
+## 2026-12-25 Pages and components without a right answer 403, foreign downloads 404
+
+- Type: assumption
+- Phase: phase 42
+- What: A page or Live Component without a right shows "access denied" (403), a download of another module's file shows "not found" (404).
+- Why: Users see the same pages as today and a foreign file is not revealed.
+- Cost of change: low
+
+## 2026-12-25 An outside module with login accounts is marked faulty
+
+- Type: assumption
+- Phase: phase 42
+- What: An outside module that brings login accounts is marked faulty on the module page with an English reason naming the class, and one already switched on is switched off at the next update.
+- Why: It is the existing way of module faults (E164).
+- Cost of change: low
+
+## 2026-12-25 In development only the developer tools skip the login
+
+- Type: assumption
+- Phase: phase 42
+- What: In development only /_profiler and /_wdt skip the login, and the developer tools and /_error carry login_only.
+- Why: Assets are served before the firewall, and E163 tried the rest.
+- Cost of change: low
+
+## 2026-12-25 The handbook lists per extension point what the core secures
+
+- Type: assumption
+- Phase: phase 42
+- What: The developer handbook has one overview of extension points saying for each what the core secures and what stays with the author, checked against the DOC-03 census.
+- Why: DOC-09 asks for it and one census keeps it complete.
+- Cost of change: low
+
+## 2026-12-25 A module runs the page walk with its own list of public pages
+
+- Type: assumption
+- Phase: phase 42
+- What: A module in its own repository runs the page walk from tests/Support/ with its own list of public pages and reasons.
+- Why: SEC-07 holds for modules too and the core cannot know their public pages.
+- Cost of change: low
+
+## 2026-12-25 Sending invitations also needs the right to see members
+
+- Type: assumption
+- Phase: phase 42
+- What: The "Send invitation" button and the dashboard box "Offene Einladungen" also need members.read.
+- Why: An invitation shows member data.
+- Cost of change: low
+
 ## 2026-12-25 Settings read before the kernel go through one list, and a build rule guards it
 
 - Type: approval

@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\DomCrawler\Crawler;
+use Vereinshafen\Core\Role\RoleService;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
@@ -100,6 +101,36 @@ final class OpenInvitationsTest extends LoginTestCase
         self::assertCount(0, $editing->filter(sprintf('select[name="widget"] option[value="%s"]', self::KEY)), 'The widget is offered to an account that may grant no role.');
         self::assertCount(0, $editing->filter(self::ID), 'The widget is shown to an account that may grant no role.');
         self::assertCount(0, $this->client->request('GET', '/')->filter(self::ID), 'The widget is shown to an account that may grant no role.');
+    }
+
+    #[Test]
+    public function IAM_15_BoxNeedsRightToSeeMembers(): void
+    {
+        self::saveMailSettings();
+        $this->invite($this->storeLoginMember('Svea', 'Ankerberg', 'svea@example.org', password: null));
+
+        // A member who may grant every role but may not see members.
+        $container = self::getContainer();
+        $actor = $this->storeLoginMember('Jan', 'Brandt', 'jan@example.org');
+        $granter = self::service(RoleService::class)->create('Rollenvergabe', ['core.roles.grant'], true);
+        AccessFixture::grant($container, $granter, self::key($actor), null);
+        $this->logIn('jan@example.org');
+        self::assertTrue(LoginForm::isLoggedIn($this->client), 'The actor cannot log in.');
+
+        // Added where the dashboard still offers it, the box must show nothing.
+        $editing = $this->client->request('GET', '/?edit=1');
+        self::assertResponseStatusCodeSame(200);
+        if ($editing->filter(sprintf('select[name="widget"] option[value="%s"]', self::KEY))->count() > 0) {
+            $this->client->submit($editing->filter('form[action$="/dashboard/widgets/add"]')->form(), ['widget' => self::KEY]);
+            self::assertResponseRedirects('/?edit=1');
+        }
+
+        $dashboard = $this->client->request('GET', '/');
+        self::assertResponseStatusCodeSame(200);
+        $box = $dashboard->filter(self::ID);
+        $shown = $box->count() > 0 ? trim($box->text()) : '';
+        self::assertStringNotContainsString('Svea', $shown, 'The box names an invited member to an account that may not see members.');
+        self::assertSame([], $box->count() > 0 ? self::memberLinks($box) : [], 'The box leads to members for an account that may not see members.');
     }
 
     /** Adds the widget in the editing view of the dashboard as the logged-in administrator. */

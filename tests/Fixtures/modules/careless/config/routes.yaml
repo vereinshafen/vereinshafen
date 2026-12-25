@@ -1,0 +1,18 @@
+pages:
+    resource: ../src/PageController.php
+    type: attribute
+
+invokable:
+    resource: ../src/InvokableController.php
+    type: attribute
+
+download:
+    resource: ../src/DownloadController.php
+    type: attribute
+
+# A page without a right of its own, answered by the template controller of the framework.
+careless_template:
+    path: /template
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: '@Careless/template.html.twig'
