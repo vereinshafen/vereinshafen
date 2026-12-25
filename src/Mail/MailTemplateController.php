@@ -12,6 +12,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Module\ModuleSet;
 use Vereinshafen\Core\Security\Admin;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 
 #[IsGranted('core.mail.manage')]
 final class MailTemplateController extends AbstractController
@@ -22,6 +24,7 @@ final class MailTemplateController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly MailService $mails,
         private readonly MailTester $tester,
+        private readonly InputRules $rules,
     ) {
     }
 
@@ -64,6 +67,8 @@ final class MailTemplateController extends AbstractController
                     $this->addFlash('success', $this->translator->trans('mail.template.saved', [], 'core'));
 
                     return $this->redirectToRoute('core_mail_template_edit', ['key' => $key], Response::HTTP_SEE_OTHER);
+                } catch (InputRefusedException $refusal) {
+                    $this->rules->onto($form, $refusal);
                 } catch (UnknownPlaceholderException $e) {
                     foreach ($e->names as $name) {
                         $fields = array_filter(['subject', 'body'], static fn(string $field): bool => str_contains($data[$field], '{{' . $name . '}}'));

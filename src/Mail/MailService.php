@@ -12,6 +12,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Throwable;
+use Vereinshafen\Core\Access\Actor;
 
 /** Every mail of the application is written to the outbox here and sent by the background work. */
 #[Autoconfigure(public: true)]
@@ -27,6 +28,7 @@ final readonly class MailService
         private MailComposer $composer,
         private EventDispatcherInterface $dispatcher,
         private LoggerInterface $logger,
+        private Actor $actor,
     ) {
     }
 
@@ -203,6 +205,8 @@ final readonly class MailService
      */
     public function retry(int $id): bool
     {
+        $this->actor->require('core.mail.manage');
+
         return $this->retryRow($id, true);
     }
 
@@ -246,6 +250,7 @@ final readonly class MailService
      */
     public function retryFailed(): int
     {
+        $this->actor->require('core.mail.manage');
         $ids = $this->connection->fetchFirstColumn('SELECT id FROM core__mail_message WHERE state = ?', [MailState::Failed->value]);
         $count = 0;
         foreach ($ids as $id) {

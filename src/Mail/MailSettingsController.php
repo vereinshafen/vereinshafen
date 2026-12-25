@@ -17,6 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Settings\SecretUnreadableException;
 use Vereinshafen\Core\Settings\Settings;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 
 #[IsGranted('core.mail.manage')]
 final class MailSettingsController extends AbstractController
@@ -28,6 +30,7 @@ final class MailSettingsController extends AbstractController
         private readonly Settings $settings,
         private readonly TranslatorInterface $translator,
         private readonly FormFactoryInterface $formFactory,
+        private readonly InputRules $rules,
     ) {
     }
 
@@ -39,15 +42,19 @@ final class MailSettingsController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var array{host: string, port: int, encryption: MailEncryption, user: string, password: string, from_address: string, from_name: string, verify_certificate: bool, limit_count: int|null, limit_period: MailLimitPeriod, keep_sent_days: int|null} $data */
             $data = $form->getData();
-            $this->store->save(
-                new MailSettings($data['host'], $data['port'], $data['encryption'], $data['user'], $data['password'], $data['from_address'], $data['from_name'], $data['verify_certificate']),
-                $data['password'] === ''
-            );
-            $this->store->saveLimit($data['limit_count'] === null ? null : new MailLimit($data['limit_count'], $data['limit_period']));
-            $this->store->saveKeepSentDays($data['keep_sent_days']);
-            $this->addFlash('success', $this->translator->trans('mail.settings.saved', [], 'core'));
+            try {
+                $this->store->save(
+                    new MailSettings($data['host'], $data['port'], $data['encryption'], $data['user'], $data['password'], $data['from_address'], $data['from_name'], $data['verify_certificate']),
+                    $data['password'] === ''
+                );
+                $this->store->saveLimit($data['limit_count'] === null ? null : new MailLimit($data['limit_count'], $data['limit_period']));
+                $this->store->saveKeepSentDays($data['keep_sent_days']);
+                $this->addFlash('success', $this->translator->trans('mail.settings.saved', [], 'core'));
 
-            return $this->redirectToRoute('core_mail_settings', [], Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute('core_mail_settings', [], Response::HTTP_SEE_OTHER);
+            } catch (InputRefusedException $refusal) {
+                $this->rules->onto($form, $refusal);
+            }
         }
 
         return $this->page($form, null, $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
