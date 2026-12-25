@@ -29,6 +29,30 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 Settings read before the kernel go through one list, and a build rule guards it
+
+- Type: approval
+- Phase: phase B3
+- What: Every environment variable the product reads outside the container goes through one list in the product (a PHP enum) that the start check and the DOC-02 test read; phase 43 adds a build rule that reports a read past it (SEC-18) (answer to Q30, option 2).
+- Why: The two variables read before the kernel cannot be recorded at run time (E170), and with the rule no new read slips past the documentation.
+- Cost of change: low
+
+## 2026-12-25 The folder of the delivered modules stays replaceable for the tests
+
+- Type: approval
+- Phase: phase B3
+- What: `Kernel::deliveredDir()` stays the one replaceable place, a deliberate, named exception to the rule that product code holds only what the product uses; the two settings of the module take-over become required and the product passes the real kernel and `core-modules` itself (answer to Q29, option 1).
+- Why: The module tests keep their checks of a broken or missing core module, and only one small, named place remains.
+- Cost of change: low
+
+## 2026-12-25 The installer has no PHP version check of its own
+
+- Type: approval
+- Phase: phase B3
+- What: The WebInstaller's check for a PHP version below 8.4, its parameter and the `version` case of HOST_01 go; `public/index.php` and Composer's platform check keep guarding the version (answer to Q28, option 1).
+- Why: The check can never take effect for a club (E177), and the start page already says what is wrong.
+- Cost of change: low
+
 ## 2026-12-25 No preloading of the container
 
 - Type: decision

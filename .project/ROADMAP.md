@@ -96,9 +96,10 @@
          ranked before the administrator, cannot be switched on, and
          the administrator still logs in.
 - [ ] 43 Areas, sessions and the checks of the build against injected code.
-      Requirements: SEC-08, SEC-12, SEC-13, SEC-14, SEC-15, SEC-16.
+      Requirements: SEC-08, SEC-12, SEC-13, SEC-14, SEC-15, SEC-16,
+      SEC-18.
       Depends on: 42 (the careless fixture module and the marks of the
-      pages).
+      pages); B3 (the list of settings read outside the container, SEC-18).
       Affects: the icons in templates (one function `icon()` replaces
       17 uses of `source(...)|raw`, so the list of SEC-16 stays short),
       CLAUDE.md "Build and test commands" and
@@ -122,6 +123,8 @@
          linter fail and is named.
       4. An unescaped output in a template outside the list makes the
          linter fail and is named.
+      5. A read of an environment variable past the list of settings
+         makes the linter fail and is named.
 
 ## Later
 
