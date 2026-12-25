@@ -6,6 +6,14 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-25 The take-over and update cases prove the scope at TakeOverMail itself
+
+- Type: decision
+- Phase: 46
+- What: The take-over and update cases of SEC_20_SystemSteps keep checking that the notice mail is sent, and who acts is checked by calling `TakeOverMail` in the full test kernel while an account is logged in in a request.
+- Why: The take-over and the update write the mail in a kernel without modules, where the probe module is absent, and a seam in the product for the test is forbidden.
+- Cost of change: low
+
 ## 2026-12-25 The shared member writer comes in phase 46
 
 - Type: decision
