@@ -277,6 +277,15 @@ Bisher gibt es:
   Rollen an einen Principal-Schlüssel (`grant`, `revoke`, `grantsOf`,
   `forget`) und nennt mit `grantable()`, welche Rollen ein Akteur vergeben
   darf: die Administration alle, andere keine.
+- **Wer handelt** (`Access\Actor`, `Access\SystemScope`): Jeder Dienst, der
+  schreibt, fragt `Actor::principal()`. Das ist die angemeldete Person, das
+  System (`SystemPrincipal`, hat jedes Recht, kann sich nicht anmelden, steht
+  im Protokoll als „System“) oder niemand. `SystemScope` öffnet das System
+  für einen Aufruf; der Kern nutzt es für `vereinshafen:cron`, die
+  Einrichtung, die Wiederherstellung und die Listener von Schritten des
+  Systems. Es ist nur unter einer Dienst-Id eingetragen und lässt sich nicht
+  per Typ einbinden, ein Modul öffnet es also nicht. Siehe „Wer handelt“ in
+  [Module bauen](./modules).
 - **Zugriff** (`Access\`) und **Listen** (`Listing\`): die beiden
   Erweiterungspunkte weiter unten; dazu **Tabellen** (`Spreadsheet\`),
   **Beträge** (`Money\`) und **Kalendertage** (`Calendar\`), siehe die
