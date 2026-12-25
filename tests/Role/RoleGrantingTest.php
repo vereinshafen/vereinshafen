@@ -16,10 +16,8 @@ use Vereinshafen\Core\Role\RoleGrant;
 use Vereinshafen\Core\Role\RoleGranting;
 use Vereinshafen\Core\Role\RoleGrantRefusedException;
 use Vereinshafen\Core\Role\RoleService;
-use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\ActsAs;
-use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
 use Vereinshafen\Core\Tests\Support\TestRightProvider;
 
@@ -33,7 +31,6 @@ final class RoleGrantingTest extends KernelTestCase
     {
         $container = self::getContainer();
         $granting = self::granting();
-        $admin = self::admin();
         // TestRightProvider::READ knows areas, MANAGE does not.
         $vorstand = AccessFixture::role($container, 'Vorstand', [TestRightProvider::MANAGE]);
         $team = AccessFixture::role($container, 'Festteam', [TestRightProvider::READ]);
@@ -41,9 +38,10 @@ final class RoleGrantingTest extends KernelTestCase
         $other = AccessFixture::role($container, 'Kasse', [TestRightProvider::MANAGE]);
         AccessFixture::grant($container, $other, 'member:8', null);
 
-        $everywhere = $granting->grant($admin, self::MEMBER, self::id($vorstand), null);
-        $forArea = $granting->grant($admin, self::MEMBER, self::id($team), self::id($sommerfest));
-        $granting->grant($admin, self::MEMBER, self::id($team), null);
+        ActsAs::administrator($container);
+        $everywhere = $granting->grant(self::MEMBER, self::id($vorstand), null);
+        $forArea = $granting->grant(self::MEMBER, self::id($team), self::id($sommerfest));
+        $granting->grant(self::MEMBER, self::id($team), null);
         self::assertSame(self::MEMBER, $everywhere->getPrincipalKey());
         self::assertNull($everywhere->getArea());
         self::assertSame('Sommerfest', $forArea->getArea()?->getName());
@@ -57,7 +55,7 @@ final class RoleGrantingTest extends KernelTestCase
 
         $forAreaId = $forArea->getId();
         self::assertNotNull($forAreaId);
-        $granting->revoke($admin, $forAreaId);
+        $granting->revoke($forAreaId);
         self::entityManager()->clear();
         self::assertSame([['Festteam', null], ['Vorstand', null]], self::described($granting->grantsOf(self::MEMBER)));
 
@@ -83,7 +81,6 @@ final class RoleGrantingTest extends KernelTestCase
     {
         $container = self::getContainer();
         $granting = self::granting();
-        $admin = self::admin();
         $role = $roleKind === 'area'
             ? AccessFixture::role($container, 'Festteam', [TestRightProvider::READ, TestRightProvider::MANAGE])
             : AccessFixture::role($container, 'Vorstand', [TestRightProvider::MANAGE]);
@@ -96,18 +93,20 @@ final class RoleGrantingTest extends KernelTestCase
         }
         $areaId = $area === null ? null : self::id($area);
 
-        $option = self::optionFor($granting->grantable($admin), $role);
+        $option = self::optionFor($granting->grantable(ActsAs::administrator($container)), $role);
         self::assertSame($roleKind === 'area', $option->needsArea, 'The role is not offered with the right need for an area.');
 
         if ($grantedBefore) {
-            $granting->grant($admin, self::MEMBER, self::id($role), $areaId);
+            ActsAs::administrator($container);
+            $granting->grant(self::MEMBER, self::id($role), $areaId);
         }
         self::entityManager()->clear();
         $before = self::described($granting->grantsOf(self::MEMBER));
 
         $refused = null;
         try {
-            $granting->grant($admin, self::MEMBER, self::id($role), $areaId);
+            ActsAs::administrator($container);
+            $granting->grant(self::MEMBER, self::id($role), $areaId);
         } catch (RoleGrantRefusedException $caught) {
             $refused = $caught;
         }
@@ -173,7 +172,7 @@ final class RoleGrantingTest extends KernelTestCase
 
         $existing = null;
         if ($action === 'revoke') {
-            $existing = $granting->grant(self::admin(), self::MEMBER, self::id($roles[$target]), null);
+            $existing = ActsAs::bySystem($container, static fn() => $granting->grant(self::MEMBER, self::id($roles[$target]), null));
         }
         self::entityManager()->clear();
         $before = self::described($granting->grantsOf(self::MEMBER));
@@ -181,9 +180,11 @@ final class RoleGrantingTest extends KernelTestCase
         $refused = null;
         try {
             if ($existing !== null) {
-                $granting->revoke($actor, (int) $existing->getId());
+                ActsAs::principal($container, $actor);
+                $granting->revoke((int) $existing->getId());
             } else {
-                $granting->grant($actor, self::MEMBER, self::id($roles[$target]), null);
+                ActsAs::principal($container, $actor);
+                $granting->grant(self::MEMBER, self::id($roles[$target]), null);
             }
         } catch (RoleGrantRefusedException $caught) {
             $refused = $caught;
@@ -236,7 +237,7 @@ final class RoleGrantingTest extends KernelTestCase
 
         $existing = null;
         if ($action === 'revoke') {
-            $existing = $granting->grant(self::admin(), self::MEMBER, self::id($role), $areaId);
+            $existing = ActsAs::bySystem($container, static fn() => $granting->grant(self::MEMBER, self::id($role), $areaId));
         }
         self::entityManager()->clear();
         $before = self::described($granting->grantsOf(self::MEMBER));
@@ -247,9 +248,11 @@ final class RoleGrantingTest extends KernelTestCase
                 $stored = self::entityManager()->find(RoleGrant::class, $existing->getId());
                 self::assertInstanceOf(RoleGrant::class, $stored);
                 self::assertSame($accepted, $granting->mayRevoke($actor, $stored), 'mayRevoke() does not match the case.');
-                $granting->revoke($actor, (int) $existing->getId());
+                ActsAs::principal($container, $actor);
+                $granting->revoke((int) $existing->getId());
             } else {
-                $granting->grant($actor, self::MEMBER, self::id($role), $areaId);
+                ActsAs::principal($container, $actor);
+                $granting->grant(self::MEMBER, self::id($role), $areaId);
             }
         } catch (RoleGrantRefusedException $caught) {
             $refused = $caught;
@@ -300,14 +303,15 @@ final class RoleGrantingTest extends KernelTestCase
         AccessFixture::grant($container, $granter, $actor->key(), $north);
         // The granter holds a right in the other area too, only not the one to grant.
         AccessFixture::grant($container, $team, $actor->key(), $south);
-        $existing = $granting->grant(self::admin(), self::MEMBER, self::id($team), self::id($south));
+        $existing = ActsAs::bySystem($container, static fn() => $granting->grant(self::MEMBER, self::id($team), self::id($south)));
         self::entityManager()->clear();
         $before = self::described($granting->grantsOf(self::MEMBER));
 
         foreach (['Festteam' => $team, 'Bereichsleitung' => $granter] as $name => $role) {
             $refused = null;
             try {
-                $granting->grant($actor, self::MEMBER, self::id($role), self::id($south));
+                ActsAs::principal($container, $actor);
+                $granting->grant(self::MEMBER, self::id($role), self::id($south));
             } catch (RoleGrantRefusedException $caught) {
                 $refused = $caught;
             }
@@ -319,7 +323,8 @@ final class RoleGrantingTest extends KernelTestCase
         self::assertFalse($granting->mayRevoke($actor, $stored), 'A grant of another area is offered for revoking.');
         $refused = null;
         try {
-            $granting->revoke($actor, (int) $existing->getId());
+            ActsAs::principal($container, $actor);
+            $granting->revoke((int) $existing->getId());
         } catch (RoleGrantRefusedException $caught) {
             $refused = $caught;
         }
@@ -436,11 +441,6 @@ final class RoleGrantingTest extends KernelTestCase
         self::assertNotNull($id);
 
         return $id;
-    }
-
-    private static function admin(): Admin
-    {
-        return new Admin(AdminFixture::EMAIL, '');
     }
 
     private static function granting(): RoleGranting

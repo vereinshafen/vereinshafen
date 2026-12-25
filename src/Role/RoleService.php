@@ -4,6 +4,7 @@ namespace Vereinshafen\Core\Role;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Access\RightRegistry;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Validation\InvalidNameException;
@@ -15,6 +16,7 @@ final class RoleService
         private readonly EntityManagerInterface $entityManager,
         private readonly RoleRepository $roles,
         private readonly RightRegistry $registry,
+        private readonly Actor $actor,
     ) {
     }
 
@@ -28,6 +30,7 @@ final class RoleService
      */
     public function create(string $name, array $rightKeys, bool $grantsAll = false, array $grantableRoleIds = [], bool $secondFactorRequired = false): Role
     {
+        $this->actor->require('core.roles.manage');
         $name = $this->validName($name);
         $this->checkRights($rightKeys);
 
@@ -53,6 +56,7 @@ final class RoleService
      */
     public function createIfAbsent(string $name, array $rightKeys, bool $grantsAll = false): ?Role
     {
+        $this->actor->require('core.roles.manage');
         if ($this->roles->nameTaken(trim($name))) {
             return null;
         }
@@ -75,6 +79,7 @@ final class RoleService
     /** Deletes the role; its grants and its place in other roles' grantable lists go with it (ON DELETE CASCADE). */
     public function delete(Role $role): void
     {
+        $this->actor->require('core.roles.manage');
         $this->entityManager->remove($role);
         $this->entityManager->flush();
         $this->entityManager->clear();
@@ -90,6 +95,7 @@ final class RoleService
      */
     public function update(Role $role, string $name, array $rightKeys, bool $grantsAll = false, array $grantableRoleIds = [], bool $secondFactorRequired = false): void
     {
+        $this->actor->require('core.roles.manage');
         $name = $this->validName($name, $role);
         $this->checkRights($rightKeys);
 
@@ -110,6 +116,7 @@ final class RoleService
     /** Returns the existing grant when the same one exists. */
     public function grant(Role $role, string $principalKey, ?Area $area): RoleGrant
     {
+        $this->actor->requireSystem();
         $query = $this->entityManager->createQueryBuilder()
             ->select('g')
             ->from(RoleGrant::class, 'g')
@@ -136,6 +143,7 @@ final class RoleService
 
     public function revoke(RoleGrant $grant): void
     {
+        $this->actor->requireSystem();
         $this->entityManager->remove($grant);
         $this->entityManager->flush();
     }

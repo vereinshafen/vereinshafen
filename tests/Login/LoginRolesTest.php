@@ -15,6 +15,7 @@ use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Role\RoleService;
 use Vereinshafen\Core\Setup\SetupCompleted;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
+use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
@@ -97,7 +98,7 @@ final class LoginRolesTest extends LoginTestCase
         $this->logIn(self::EMAIL);
         self::assertTrue(LoginForm::isLoggedIn($this->client), 'The member cannot log in.');
 
-        self::service(RoleService::class)->delete(self::setupRole('Mitglied'));
+        ActsAs::bySystem(self::getContainer(), static fn() => self::service(RoleService::class)->delete(self::setupRole('Mitglied')));
 
         self::assertFalse(LoginForm::isLoggedIn($this->client), 'The open session did not end with the deleted role.');
         $this->logIn(self::EMAIL);

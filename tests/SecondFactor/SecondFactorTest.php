@@ -19,6 +19,7 @@ use Vereinshafen\Core\Security\PrincipalNames;
 use Vereinshafen\Core\Settings\SecretBox;
 use Vereinshafen\Core\Setup\SetupCompleted;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
+use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
 use Vereinshafen\Core\Tests\Support\SecondFactorFixture;
@@ -146,7 +147,7 @@ final class SecondFactorTest extends LoginTestCase
         }
         self::assertSame(1, SecondFactorFixture::factorCount(self::getContainer(), $key), 'The refused removal removed the factor.');
 
-        self::service(RoleGranting::class)->revoke(self::admin(), (int) $grant->getId());
+        ActsAs::bySystem(self::getContainer(), static fn() => self::service(RoleGranting::class)->revoke((int) $grant->getId()));
         self::secondFactor()->removeTotp(self::principal($key));
         self::assertSame(0, SecondFactorFixture::factorCount(self::getContainer(), $key), 'The factor was not removed after the role was revoked.');
     }
