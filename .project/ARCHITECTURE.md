@@ -54,7 +54,7 @@ its own work does not ask the actor for a further right: clean-ups
 without an author (`forget`, ending sessions) ask for the system and the
 calling listener of the core opens the scope; where the author must stay
 the account (the own data of a member) both services share a writer
-without a check that modules cannot have injected. A few helpers stay
+without a check that modules cannot have injected (`Members\Member\MemberWriter`, only under the service id `members.member_writer`). A few helpers stay
 without a check, each with its reason at the helper: the key-value
 settings (the typed stores above them ask), the file storage, the logs,
 and sending, cancelling and forgetting mails. What counts as a writing
