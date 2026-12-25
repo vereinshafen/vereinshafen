@@ -71,10 +71,13 @@ jede Arbeitskopie eine eigene Datenbank: `tests/bootstrap.php` liest den Namen
 der Arbeitskopie aus `.git`, hängt ihn an (`vereinshafen_test_wt_<name>`) und
 legt die Datenbank an, wenn sie fehlt. Den vollständigen Namen schreibt der
 Bootstrap in `DATABASE_URL` der Umgebung; Kernel und Prozesse, die ein Test
-startet (etwa die Übernahme eines Moduls), erben ihn. Im Hauptverzeichnis und
-in der CI bleibt es bei `vereinshafen_test`. Die Datenbank einer entfernten Arbeitskopie
+startet (etwa die Übernahme eines Moduls), erben ihn. Im Hauptverzeichnis heißt
+sie `vereinshafen_test`; ein paralleler Lauf (siehe unten) hängt an jeden dieser
+Namen noch `_p<n>` an, auch in der CI. Die Datenbanken einer entfernten Arbeitskopie
 löschst du mit
-`docker compose -f compose.tools.yaml exec db dropdb -U vereinshafen vereinshafen_test_wt_<name>`.
+`docker compose -f compose.tools.yaml exec db dropdb -U vereinshafen vereinshafen_test_wt_<name>`
+und ebenso `vereinshafen_test_wt_<name>_p1` bis `_p8`, die ein paralleler Lauf
+dort angelegt hat.
 
 Alle Tests laufen mit ParaTest in acht Prozessen und brauchen so etwa dreieinhalb
 Minuten (seriell mit `bin/phpunit` rund 16); setze ein Zeitlimit von etwa acht
