@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-26 Upgrade to wcc 0.53.1
+
+- Type: approval
+- Phase: upgrade
+- What: project files brought from wcc 0.53.0 to 0.53.1: only the version line; rules and documents already match the templates
+- Why: the skills of the installed version search for these keys and rules
+- Cost of change: low
+
 ## 2026-12-25 Reset and invitation links are issued inside the login module and leave it only by mail
 
 - Type: assumption
