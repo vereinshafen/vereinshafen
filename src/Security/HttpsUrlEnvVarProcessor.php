@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Vereinshafen\Core\Security;
 
+use Closure;
 use Symfony\Component\DependencyInjection\EnvVarProcessorInterface;
 
 /**
@@ -11,7 +12,7 @@ use Symfony\Component\DependencyInjection\EnvVarProcessorInterface;
  */
 final class HttpsUrlEnvVarProcessor implements EnvVarProcessorInterface
 {
-    public function getEnv(string $prefix, string $name, \Closure $getEnv): bool
+    public function getEnv(string $prefix, string $name, Closure $getEnv): bool
     {
         return str_starts_with(strtolower((string) $getEnv($name)), 'https://');
     }
