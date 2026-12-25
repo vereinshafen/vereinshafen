@@ -12,6 +12,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Access\SystemScope;
 use Vereinshafen\Core\Security\AdminRepository;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 
 final class SetupController extends AbstractController
 {
@@ -20,6 +22,7 @@ final class SetupController extends AbstractController
     public function __construct(
         #[Autowire(service: 'vereinshafen.system_scope')]
         private readonly SystemScope $scope,
+        private readonly InputRules $rules,
     ) {
     }
 
@@ -87,7 +90,13 @@ final class SetupController extends AbstractController
 
         $restore->abandon();
         // The listeners of SetupCompleted run inside it as the system.
-        $this->scope->run(static fn() => $setup->run($first['club_name'], $first['email'], $first['password_hash'], $member));
+        try {
+            $this->scope->run(static fn() => $setup->run($first['club_name'], $first['email'], $first['password_hash'], $member));
+        } catch (InputRefusedException $refusal) {
+            $this->rules->onto($form, $refusal);
+
+            return $this->render('setup/first_member.html.twig', ['form' => $form], new Response(null, Response::HTTP_UNPROCESSABLE_ENTITY));
+        }
         $request->getSession()->remove(self::SESSION_KEY);
         $this->addFlash('success', $translator->trans('setup.done', [], 'core'));
 

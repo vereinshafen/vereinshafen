@@ -108,7 +108,7 @@ abstract class LoginTestCase extends MembersTestCase
         $revoked = 0;
         foreach ($granting->grantsOf(self::key($member)) as $grant) {
             if ($grant->getRole()->getName() === self::LOGIN_ROLE) {
-                $granting->revoke(self::admin(), (int) $grant->getId());
+                ActsAs::bySystem(self::getContainer(), static fn() => $granting->revoke((int) $grant->getId()));
                 ++$revoked;
             }
         }

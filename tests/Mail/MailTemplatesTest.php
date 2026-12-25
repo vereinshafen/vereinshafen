@@ -2,13 +2,21 @@
 
 namespace Vereinshafen\Core\Tests\Mail;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormFactoryInterface;
 use Vereinshafen\Core\Mail\MailTemplate;
 use Vereinshafen\Core\Mail\MailTemplateNotFoundException;
 use Vereinshafen\Core\Mail\MailTemplates;
+use Vereinshafen\Core\Mail\MailTemplateType;
 use Vereinshafen\Core\Mail\UnknownPlaceholderException;
 use Vereinshafen\Core\Module\ModuleState;
+use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
+use Vereinshafen\Core\Validation\RefusedMessage;
 
 final class MailTemplatesTest extends ModuleTestCase
 {
@@ -83,6 +91,47 @@ final class MailTemplatesTest extends ModuleTestCase
         self::assertStringContainsString('&lt;b&gt;Ahoi&lt;/b&gt; &amp; bis bald', $plain, 'The text file is not shown escaped.');
         self::assertMatchesRegularExpression('#<p>Hallo Anna,</p>\s*<p>#', $plain, 'The blank line does not separate paragraphs.');
         self::assertMatchesRegularExpression('#bis bald<br\s*/?>\s*Dein Vorstand#', $plain, 'The line break is lost.');
+    }
+
+    /** @return iterable<string, array{string, string, string}> the field, the subject and the body */
+    public static function refusals(): iterable
+    {
+        yield 'subject missing' => ['subject', '', '<p>Hallo {{name}}</p>'];
+        yield 'subject too long' => ['subject', str_repeat('a', 256), '<p>Hallo {{name}}</p>'];
+        yield 'body missing' => ['body', 'Moin {{name}}', ''];
+    }
+
+    #[Test]
+    #[DataProvider('refusals')]
+    public function SEC_24_RefusedLikeForm(string $field, string $subject, string $body): void
+    {
+        self::install(on: ['alpha']);
+        $container = self::getContainer();
+        $forms = $container->get(FormFactoryInterface::class);
+        self::assertInstanceOf(FormFactoryInterface::class, $forms);
+        $templates = self::templates();
+
+        ActsAs::account($container, 'mail', ['core.mail.manage']);
+        $templates->edit(self::KEY, 'Ahoi {{name}}', '<p>Schön, dass du da bist, {{name}}.</p>');
+        $before = $templates->get(self::KEY);
+
+        $form = $forms->create(MailTemplateType::class, null, ['csrf_protection' => false, 'placeholders' => $before->placeholders]);
+        $form->submit(['subject' => $subject, 'body' => $body, 'recipient' => '']);
+        $shown = array_map(static fn(FormError $error): string => $error->getMessage(), iterator_to_array($form->get($field)->getErrors(), false));
+        self::assertNotSame([], $shown, 'The form takes the text; the case does not show a rule.');
+
+        $refusal = null;
+        try {
+            $templates->edit(self::KEY, $subject, $body);
+        } catch (InputRefusedException $caught) {
+            $refusal = $caught;
+        }
+        self::assertNotNull($refusal, 'The template took a text the form refuses.');
+        self::assertSame([$field], array_keys($refusal->fields), 'The refusal is not at the field of the form.');
+        $rules = $container->get(InputRules::class);
+        self::assertInstanceOf(InputRules::class, $rules);
+        self::assertSame($shown, array_map(static fn(RefusedMessage $message): string => $rules->text($message), $refusal->of($field)));
+        self::assertEquals($before, $templates->get(self::KEY), 'The refused text was stored.');
     }
 
     /**

@@ -36,6 +36,7 @@ final class FactorCheck
     }
 
     /** A TOTP code of one of the principal's factors; an unreadable secret never matches. */
+    // @phpstan-ignore vereinshafen.unaskedWrite (part of the login itself, which has no actor yet)
     public function checkCode(string $principal, string $code): bool
     {
         $code = str_replace(' ', '', $code);
@@ -78,6 +79,7 @@ final class FactorCheck
     }
 
     /** An unused recovery code; marks it used (UPDATE ... WHERE used_at IS NULL, one row). */
+    // @phpstan-ignore vereinshafen.unaskedWrite (part of the login itself, which has no actor yet)
     public function useRecoveryCode(string $principal, string $code): bool
     {
         $now = DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new DateTimeZone('UTC'));

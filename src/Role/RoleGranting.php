@@ -4,11 +4,12 @@ namespace Vereinshafen\Core\Role;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Access\AreaSelection;
 use Vereinshafen\Core\Access\RightRegistry;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Area\AreaRepository;
-use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Security\PrincipalInterface;
 
 /** Grants and revokes roles for principal keys (ROLE-06); the administrator and holders of core.roles.grant within their selection. */
@@ -19,6 +20,7 @@ final class RoleGranting
         private readonly EntityManagerInterface $entityManager,
         private readonly RightRegistry $registry,
         private readonly AreaRepository $areas,
+        private readonly Actor $actor,
     ) {
     }
 
@@ -26,7 +28,7 @@ final class RoleGranting
     public function grantable(PrincipalInterface $actor): array
     {
         $roles = $this->roles();
-        if ($actor instanceof Admin) {
+        if ($actor->isAdministrator()) {
             return array_map(fn(Role $role): GrantOption => new GrantOption($role, AreaSelection::all(), $this->needsArea($role)), $roles);
         }
 
@@ -77,9 +79,10 @@ final class RoleGranting
         return $options;
     }
 
-    /** @throws RoleGrantRefusedException */
-    public function grant(PrincipalInterface $actor, string $principalKey, int $roleId, ?int $areaId): RoleGrant
+    /** @throws AccessDeniedException|RoleGrantRefusedException */
+    public function grant(string $principalKey, int $roleId, ?int $areaId): RoleGrant
     {
+        $actor = $this->actor->principal() ?? throw new AccessDeniedException('Nobody is logged in.');
         $role = null;
         $needsArea = false;
         $areas = AreaSelection::all();
@@ -127,9 +130,10 @@ final class RoleGranting
         return $grant;
     }
 
-    /** @throws RoleGrantRefusedException */
-    public function revoke(PrincipalInterface $actor, int $grantId): void
+    /** @throws AccessDeniedException|RoleGrantRefusedException */
+    public function revoke(int $grantId): void
     {
+        $actor = $this->actor->principal() ?? throw new AccessDeniedException('Nobody is logged in.');
         $grant = $this->entityManager->find(RoleGrant::class, $grantId);
         if (!$grant instanceof RoleGrant) {
             throw new RoleGrantRefusedException(RoleGrantRefusedException::UNKNOWN_GRANT);
@@ -173,9 +177,14 @@ final class RoleGranting
         return $grants;
     }
 
-    /** Deletes all grants of a key that no longer exists. */
+    /**
+     * Deletes all grants of a key that no longer exists.
+     *
+     * @throws AccessDeniedException unless the system acts
+     */
     public function forget(string $principalKey): void
     {
+        $this->actor->requireSystem();
         $this->entityManager->createQueryBuilder()
             ->delete(RoleGrant::class, 'g')
             ->where('g.principalKey = :key')

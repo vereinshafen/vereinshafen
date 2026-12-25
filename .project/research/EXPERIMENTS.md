@@ -4798,3 +4798,61 @@ How it was checked: `ModuleIntake` received the service through `#[Autowire(serv
 Observed:
 - All four tests green, `lint:container` OK; the service was used in the take-over, the update without a command line and the module work.
 - A step runner fetching the private id from the container fails with `ServiceNotFoundException`; fetching a public core service that has it injected works and keeps the id private.
+
+## E213 PHPStan collectors let a rule follow a write through the class's own methods
+
+- Result: confirmed (checks E206)
+- Checked on: 2026-12-25, PHP 8.5.14 ZTS, PHPStan 2.4.0 in the php container of compose.tools.yaml
+- Status: valid
+- By: experiment (tried), a throwaway rule over planted classes
+
+How it was checked: a `MethodCollector` on `PHPStan\Node\InClassMethodNode` collects `[class, name, isPublic, line of the name]`; a `WriteCallCollector` on `PhpParser\Node\Expr\CallLike` collects per call `[class, method, kind, detail, line]` with kind `call` (`$this->x()`, `self::`/`static::`), `actor` (receiver `Vereinshafen\Core\Access\Actor`, methods `require`, `requireOwn`, `requireSystem`, `principal`) or `write`; only classes under `Vereinshafen\Core\`, anonymous ones skipped. A `Rule<CollectedDataNode>` builds a call graph per class and, per public method except `__construct`, searches the own callees breadth first; it reports (identifier `vereinshafen.unaskedWrite`, at the line of the method name) when a write is reached and no actor call. Planted public methods: write in a private helper, actor call in one helper and write in another, `require()` then `flush()`, `persist` inside a `wrapInTransaction` closure, `self::raw()` reaching `executeStatement`, a public method calling another, `Settings::set`, a read only.
+
+Observed:
+- Reported: the helper write, the closure write, the static call, the public-to-public call, `Settings::set`. Not reported: the asked cases and the read. A class in `Vereinshafen\Finance\` was not reported.
+- Collectors go in the neon as services tagged `phpstan.collector`; a `collectors:` section fails with "corresponding extension is missing". A rule class loaded only through `bootstrapFiles` is not found; autoloaded classes (tests/Linter) are.
+
+## E214 The writes of the core resolve by receiver type
+
+- Result: confirmed
+- Checked on: 2026-12-25, same versions as E213
+- Status: valid
+- By: experiment (tried)
+
+Observed:
+- With `ObjectType::isSuperTypeOf()->yes()` these resolve: `Doctrine\Persistence\ObjectManager` persist/remove/flush; `Doctrine\DBAL\Connection` executeStatement/insert/update/delete; `Doctrine\ORM\AbstractQuery` execute; `Doctrine\DBAL\Query\QueryBuilder` executeStatement; `Vereinshafen\Core\Settings\Settings::set`; `Vereinshafen\Core\File\FileStorage` store/delete (the helper classes themselves skipped). `FileStorage::delete` and `Filesystem::remove` are told apart from `ObjectManager::remove`.
+- `transactional`/`wrapInTransaction` need not be counted: their closures count. Not counted: `executeQuery` (only the `setval` in `BackupReader::continueSequence`), `beginTransaction` (read snapshot in `BackupWriter`).
+- Counting file writes (Symfony `Filesystem`, `File::move`, `ModuleStateFile::write`, `file_put_contents`, `unlink` and the like) adds 56 findings, mostly technical (caches, markers, tar writer, kernel).
+
+Consequence (proposed, not tried): keep the Doctrine list and add `ModuleStateFile::write` as a listed helper so `ModuleManager` is seen; file-only writers (BackupWriter, ModuleUpload, take-over and intake, Install/Update runs, StepRun, RestoreController) and writes in another class (`PrincipalUserProvider::upgradePassword`, `SendMailHandler`, `CronRunner`) stay unseen by the rule.
+
+## E215 A method-level ignore with a reason silences the collector rule, and planted files in the temp folder are found
+
+- Result: confirmed
+- Checked on: 2026-12-25, same versions as E213
+- Status: valid
+- By: experiment (tried)
+
+Observed:
+- `// @phpstan-ignore vereinshafen.unaskedWrite (reason)` works on the line before `public function`, after a docblock, inside the docblock, at the end of the `public function` line and between a `#[Route]` attribute and the method. Above the attribute it gives `ignore.unmatchedIdentifier` and the finding stays; without a reason `ignore.noComment`.
+- Files copied to `mktemp -d /tmp/vereinshafen-linter-XXXXXX` and passed by `realpath`, as `tests/Support/PhpStanRun.php` does, were found; the filter goes by namespace. `PhpStanRun::over` can stay unchanged once rule and collectors are in `phpstan.dist.neon` (proposed, not tried).
+
+## E216 The write rule finds 56 public methods in src/ today
+
+- Result: confirmed
+- Checked on: 2026-12-25, same versions as E213, with the Doctrine and listed-helper writes of E214
+- Status: valid
+- By: experiment (tried): `phpstan analyse` with the rule over src/
+
+Observed:
+- AreaService create/rename/archive/restore; RoleService create/createIfAbsent/delete/update/grant/revoke; RoleGranting grant/revoke/forget; DashboardLayout add/remove/move/forget; MailSettingsStore save/saveLimit/saveKeepSentDays; MailFrameStore save/saveLogo/removeLogo; MailTemplates edit/reset; MailService sendTemplate/sendHtml/sendTest/send/forget/cancel/forgetAddress/retry/retryFailed; MailSender::deliver; MailQuota take/give; MailExpiryTask::run; ModuleUninstall::run; BackupReader::work; SecondFactor addTotp/removeTotp/addKey/removeKey/newRecoveryCodes/resetFor/forget; FactorCheck checkCode/useRecoveryCode; SecurityKeys::checkAssertion; AdminPassword change/reset; AdminSetup::run; AdminAccountProvider::upgradePassword; CronToken::get; ScheduledTasks::runDue.
+- Methods that write during a login or a background run and need a reason or the system: CronToken::get, FactorCheck, SecurityKeys::checkAssertion, MailQuota, MailSender::deliver, the scheduled tasks, upgradePassword. Queuing mail (`MailService::send*`) is not named in SEC-23.
+
+## E217 The write rule adds no measurable time to the linter
+
+- Result: confirmed
+- Checked on: 2026-12-25, same versions as E213, 32 CPUs
+- Status: valid
+- By: experiment (tried)
+
+Observed: PHPStan over all configured paths, parallel, cold cache: 5.92 s and 5.83 s without the rule, 5.82 s and 5.84 s with it; single process with `--debug` 34 s both.

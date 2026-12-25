@@ -30,11 +30,11 @@ final class RoleGrantController extends AbstractController
     #[Route('/members/{id}/grants', name: 'login_grant', requirements: ['id' => '\d+'], methods: ['POST'], options: ['login_only' => true])]
     public function grant(int $id, Request $request): RedirectResponse
     {
-        $actor = $this->check($id, $request);
+        $this->check($id, $request);
         $role = $request->request->getInt('role');
         $area = $request->request->get('area');
         try {
-            $this->granting->grant($actor, 'member:' . $id, $role, is_numeric($area) ? (int) $area : null);
+            $this->granting->grant('member:' . $id, $role, is_numeric($area) ? (int) $area : null);
         } catch (RoleGrantRefusedException $e) {
             $this->addFlash('danger', $this->translator->trans($e->getMessage(), [], 'core'));
         }
@@ -45,12 +45,12 @@ final class RoleGrantController extends AbstractController
     #[Route('/members/{id}/grants/{grant}/revoke', name: 'login_revoke', requirements: ['id' => '\d+', 'grant' => '\d+'], methods: ['POST'], options: ['login_only' => true])]
     public function revoke(int $id, int $grant, Request $request): RedirectResponse
     {
-        $actor = $this->check($id, $request);
+        $this->check($id, $request);
         if ($this->entityManager->find(RoleGrant::class, $grant)?->getPrincipalKey() !== 'member:' . $id) {
             throw new NotFoundHttpException();
         }
         try {
-            $this->granting->revoke($actor, $grant);
+            $this->granting->revoke($grant);
         } catch (RoleGrantRefusedException $e) {
             $this->addFlash('danger', $this->translator->trans($e->getMessage(), [], 'core'));
         }
@@ -58,14 +58,12 @@ final class RoleGrantController extends AbstractController
         return $this->redirectToRoute('members_show', ['id' => $id], 303);
     }
 
-    private function check(int $id, Request $request): PrincipalInterface
+    private function check(int $id, Request $request): void
     {
         $actor = $this->getUser();
         if (!$actor instanceof PrincipalInterface || !$this->isCsrfTokenValid('login-grants-' . $id, (string) $request->request->get('_token'))) {
             throw new AccessDeniedHttpException('Not allowed.');
         }
         $this->directory->get($id);
-
-        return $actor;
     }
 }

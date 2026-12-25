@@ -51,7 +51,11 @@ messages and in a listener the core calls inside a scope. Services never
 ask `isGranted()`, which knows no scope, and take no actor or author from
 their caller. Input that may not be stored is refused with an exception
 that carries translation keys per field, as the finances do (MOD-30), and
-the form shows them at its fields. A service that calls another one for
+the form shows them at its fields; in the core this is
+`Validation\InputRefusedException` (an `InvalidArgumentException`) from
+`Validation\InputRules::check`, the service and its form type take their
+constraints from one static `constraints()` list of the service, and
+`InputRules::onto()` puts a refusal on the form. A service that calls another one for
 its own work does not ask the actor for a further right: clean-ups
 without an author (`forget`, ending sessions) ask for the system and the
 calling listener of the core opens the scope; where the author must stay
@@ -60,11 +64,16 @@ without a check that modules cannot have injected (`Members\Member\MemberWriter`
 without a check, each with its reason at the helper: the key-value
 settings (the typed stores above them ask), the file storage, the logs,
 and sending, cancelling and forgetting mails. What counts as a writing
-service for the check of the build is SEC-29. A public page of a module
+service for the check of the build is SEC-29: the PHPStan rule
+`vereinshafen.unaskedWrite` (collectors and rule in `tests/Linter`,
+registered in `phpstan.dist.neon`) reports a public method of a class under
+`Vereinshafen\Core\` that reaches a Doctrine write or a listed helper,
+also through its own methods, without asking `Actor`; a method left
+without a check carries an ignore with its reason. A public page of a module
 never writes members or bookings by itself: a later module that needs it
 (the membership application of the website builder) gets a step without
 a login from the module that owns the data. Phases 47 and 48 run side by
-side on this interface. A service asks for a further right of the actor. Pages are
+side on this interface. The called service keeps its own check. Pages are
 rendered on the server with Twig; Turbo and Live Components make them react
 without full reloads. Long work is queued in the database and processed by
 a command that cron calls every minute, or by calls of a web address
@@ -571,18 +580,23 @@ where no command line exists.
     outbox), `core.modules.manage` (the module page and the switches
     on the system settings page, see "Core: interface frame"), `core.backup` (making and
     downloading a backup in the browser). The pages under `/system/...`
-    check these rights; nothing but the administrator's own password page
-    and the update page (HOST-04) checks for the administrator. The role form offers all of them.
+    check these rights; nothing but the administrator's own password page,
+    the background-work page with the secret of the background address
+    (`CronToken::get` serves only the administrator and the system) and
+    the update page (HOST-04) checks for the administrator. The role form offers all of them.
     A settings page of a module checks a
     right of that module.
   - `RoleGranting` (ROLE-06, ROLE-07): `grantable(PrincipalInterface
     $actor): list<GrantOption(role, areas: AreaSelection, needsArea)>`,
-    `grant(actor, string $principalKey, int $roleId, ?int $areaId)`,
-    `revoke(actor, int $grantId)`, `mayRevoke(actor, RoleGrant): bool`
+    `grant(string $principalKey, int $roleId, ?int $areaId)`,
+    `revoke(int $grantId)` (both take who acts from `Actor`; nobody
+    acting is `AccessDeniedException`, an account that may not is
+    `RoleGrantRefusedException` NOT_ALLOWED; the administrator and the
+    system may grant every role), `mayRevoke(actor, RoleGrant): bool`
     (decides both the "Entziehen" button and `revoke`),
     `grantsOf(string $principalKey)`,
     `forget(string $principalKey)` (removes every grant of a deleted
-    account). An actor may grant and revoke the roles named by
+    account; the system only). An actor may grant and revoke the roles named by
     `core__role_grantable` of the roles through which the actor holds
     `core.roles.grant`, or every role where such a role has `grants_all`;
     holding that role for one area limits the grant to that area, and

@@ -3,12 +3,15 @@
 namespace Vereinshafen\Core\Module;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Vereinshafen\Core\Access\Actor;
+use Vereinshafen\Core\Access\CoreRights;
 use Vereinshafen\Core\Kernel;
 
 /** Lists modules and switches them on and off. */
 final class ModuleManager
 {
     public function __construct(
+        private readonly Actor $actor,
         private readonly ModuleStateFile $stateFile,
         private readonly ModuleSourceInterface $source,
         private readonly ModuleProcess $process,
@@ -53,6 +56,7 @@ final class ModuleManager
      */
     public function enable(string $id): ModuleStatus
     {
+        $this->actor->require(CoreRights::MODULES_MANAGE);
         $this->refuseCore($id);
         if (in_array($id, ModuleHold::queued($this->kernel->dataDir()), true)) {
             // Being taken over: the switch waits for the take-over, the status shows it as it is.
@@ -124,6 +128,7 @@ final class ModuleManager
      */
     public function disable(string $id): ModuleStatus
     {
+        $this->actor->require(CoreRights::MODULES_MANAGE);
         $this->refuseCore($id);
         if (in_array($id, ModuleHold::queued($this->kernel->dataDir()), true)) {
             // Being taken over: the switch waits for the take-over, the status shows it as it is.
@@ -171,6 +176,7 @@ final class ModuleManager
      */
     public function uninstall(string $id): void
     {
+        $this->actor->require(CoreRights::MODULES_MANAGE);
         $this->refuseCore($id);
         $this->stateFile->exclusive(function () use ($id): void {
             $old = $this->stateFile->read();

@@ -13,13 +13,14 @@ use Vereinshafen\Core\Role\RoleService;
 
 /**
  * Areas, roles and grants of the tests, created through the services of the
- * application; pass the test container (self::getContainer()).
+ * application by the system, whoever acts in the test; pass the test container
+ * (self::getContainer()).
  */
 final class AccessFixture
 {
     public static function area(ContainerInterface $container, string $name): Area
     {
-        return self::get($container, AreaService::class)->create($name);
+        return ActsAs::bySystem($container, static fn(): Area => self::get($container, AreaService::class)->create($name));
     }
 
     /**
@@ -33,7 +34,7 @@ final class AccessFixture
     {
         $registry = self::get($container, RightRegistry::class);
         $registered = array_values(array_filter($rightKeys, $registry->has(...)));
-        $role = self::get($container, RoleService::class)->create($name, $registered);
+        $role = ActsAs::bySystem($container, static fn(): Role => self::get($container, RoleService::class)->create($name, $registered));
 
         $connection = self::get($container, EntityManagerInterface::class)->getConnection();
         foreach (array_diff($rightKeys, $registered) as $key) {
@@ -45,7 +46,7 @@ final class AccessFixture
 
     public static function grant(ContainerInterface $container, Role $role, string $principalKey, ?Area $area): RoleGrant
     {
-        return self::get($container, RoleService::class)->grant($role, $principalKey, $area);
+        return ActsAs::bySystem($container, static fn(): RoleGrant => self::get($container, RoleService::class)->grant($role, $principalKey, $area));
     }
 
     /**

@@ -11,7 +11,6 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
-use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -38,7 +37,7 @@ final class ChangePasswordType extends AbstractType
                 'invalid_message' => $this->translator->trans('setup.password_mismatch', [], 'core'),
                 'first_options' => ['label' => 'password.new', 'attr' => ['autocomplete' => 'new-password']],
                 'second_options' => ['label' => 'password.new_repeat', 'attr' => ['autocomplete' => 'new-password']],
-                'constraints' => [new Assert\NotBlank(), new Assert\Length(min: AdminPassword::MIN_LENGTH, max: 4096)],
+                'constraints' => AdminPassword::constraints()['new_password'],
             ]);
 
         // The mismatch is reported on the repeated field itself; show it at the first input.

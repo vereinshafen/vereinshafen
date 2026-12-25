@@ -2,6 +2,8 @@
 
 namespace Vereinshafen\Core\Background;
 
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Settings\SecretUnreadableException;
 use Vereinshafen\Core\Settings\Settings;
 
@@ -10,12 +12,16 @@ final class CronToken
 {
     private const string SETTING = 'core.cron_token';
 
-    public function __construct(private readonly Settings $settings)
+    public function __construct(private readonly Settings $settings, private readonly Actor $actor)
     {
     }
 
+    /** @throws AccessDeniedException unless the administrator or the system acts */
     public function get(): string
     {
+        if ($this->actor->principal()?->isAdministrator() !== true) {
+            throw new AccessDeniedException('Only the administrator or the system may read the secret of the background address.');
+        }
         $token = $this->stored();
         if ($token === null) {
             $token = bin2hex(random_bytes(32));

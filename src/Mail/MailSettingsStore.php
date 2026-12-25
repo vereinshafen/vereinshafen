@@ -3,16 +3,41 @@
 namespace Vereinshafen\Core\Mail;
 
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints as Assert;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Settings\SecretUnreadableException;
 use Vereinshafen\Core\Settings\Settings;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 
 #[Autoconfigure(public: true)]
 final class MailSettingsStore
 {
     public const int DEFAULT_KEEP_SENT_DAYS = 90;
 
-    public function __construct(private readonly Settings $settings)
+    public function __construct(
+        private readonly Settings $settings,
+        private readonly Actor $actor,
+        private readonly InputRules $rules,
+    ) {
+    }
+
+    /**
+     * The rules of the settings form, by its field names; fresh instances per call.
+     *
+     * @return array<string, list<Constraint>>
+     */
+    public static function constraints(): array
     {
+        return [
+            'host' => [new Assert\NotBlank(), new Assert\Length(max: 255)],
+            'port' => [new Assert\NotBlank(), new Assert\Range(min: 1, max: 65535)],
+            'from_address' => [new Assert\NotBlank(), new Assert\Email()],
+            'from_name' => [new Assert\Length(max: 255)],
+            'limit_count' => [new Assert\Range(min: 1, max: 1000000)],
+            'keep_sent_days' => [new Assert\Range(min: 0, max: 3650)],
+        ];
     }
 
     /**
@@ -60,8 +85,17 @@ final class MailSettingsStore
     }
 
     /** With $keepPassword the password in $settings is ignored; an empty user name removes the stored one. */
+    /** @throws InputRefusedException */
     public function save(MailSettings $settings, bool $keepPassword): void
     {
+        $this->actor->require('core.mail.manage');
+        $rules = self::constraints();
+        $this->rules->check([
+            'host' => [$settings->host, $rules['host']],
+            'port' => [$settings->port, $rules['port']],
+            'from_address' => [$settings->fromAddress, $rules['from_address']],
+            'from_name' => [$settings->fromName, $rules['from_name']],
+        ]);
         $this->settings->set('mail.host', $settings->host);
         $this->settings->set('mail.port', $settings->port);
         $this->settings->set('mail.encryption', $settings->encryption->value);
@@ -84,8 +118,13 @@ final class MailSettingsStore
         return is_int($count) && $count > 0 && $period !== null ? new MailLimit($count, $period) : null;
     }
 
+    /** @throws InputRefusedException */
     public function saveLimit(?MailLimit $limit): void
     {
+        $this->actor->require('core.mail.manage');
+        if ($limit !== null) {
+            $this->rules->check(['limit_count' => [$limit->count, self::constraints()['limit_count']]]);
+        }
         $this->settings->set('mail.limit_count', $limit?->count);
         $this->settings->set('mail.limit_period', $limit?->period->value);
     }
@@ -98,8 +137,13 @@ final class MailSettingsStore
         return is_int($days) ? $days : null;
     }
 
+    /** @throws InputRefusedException */
     public function saveKeepSentDays(?int $days): void
     {
+        $this->actor->require('core.mail.manage');
+        if ($days !== null) {
+            $this->rules->check(['keep_sent_days' => [$days, self::constraints()['keep_sent_days']]]);
+        }
         $this->settings->set('mail.keep_sent_days', $days);
     }
 }

@@ -48,6 +48,7 @@ final class MailSender
      *
      * @return MailState|null Sent, Failed, Queued (tried again later, or beyond the limit), Sending (unclear); null: the row is not queued (taken by another process, sent, gone)
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (a part of sending a mail)
     public function deliver(int $id, bool $retry = true): ?MailState
     {
         $limit = $this->store->limit();

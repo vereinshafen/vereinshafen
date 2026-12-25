@@ -12,6 +12,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Throwable;
+use Vereinshafen\Core\Access\Actor;
 
 /** Every mail of the application is written to the outbox here and sent by the background work. */
 #[Autoconfigure(public: true)]
@@ -27,6 +28,7 @@ final readonly class MailService
         private MailComposer $composer,
         private EventDispatcherInterface $dispatcher,
         private LoggerInterface $logger,
+        private Actor $actor,
     ) {
     }
 
@@ -36,6 +38,7 @@ final readonly class MailService
      *
      * @return int the id of the row
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function sendTemplate(string $key, MailAddress $to, array $values, ?string $reference = null, array $attachments = []): int
     {
         [$subject, $body] = $this->templates->render($key, $values);
@@ -50,6 +53,7 @@ final readonly class MailService
      *
      * @return int the id of the row
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function sendHtml(MailAddress $to, string $subject, string $htmlBody, ?string $reference = null, array $attachments = []): int
     {
         $html = $this->html->sanitize($htmlBody);
@@ -78,6 +82,7 @@ final readonly class MailService
      *
      * @return int the id of the row
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function sendTest(MailAddress $to, string $subject, string $htmlBody, array $attachments = [], ?MailFrame $frame = null): int
     {
         $html = $this->html->sanitize($htmlBody);
@@ -94,6 +99,7 @@ final readonly class MailService
      *
      * @return int the id of the row
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function send(MailAddress $to, string $subject, string $textBody, ?string $reference = null, array $attachments = []): int
     {
         return $this->store($to, $subject, MailHtml::fromText($textBody), $textBody, $reference, $attachments);
@@ -135,6 +141,7 @@ final readonly class MailService
      *
      * @param list<int> $ids
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function forget(array $ids): void
     {
         foreach (array_chunk($ids, 500) as $chunk) {
@@ -149,6 +156,7 @@ final readonly class MailService
      *
      * @return int the deleted rows
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function cancel(array $ids): int
     {
         $deleted = 0;
@@ -169,6 +177,7 @@ final readonly class MailService
      *
      * @param list<string> $keepNames a mail naming one of these people stays; a mail without a name goes
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function forgetAddress(string $address, array $keepNames = []): void
     {
         $wanted = mb_strtolower(trim($address));
@@ -203,6 +212,8 @@ final readonly class MailService
      */
     public function retry(int $id): bool
     {
+        $this->actor->require('core.mail.manage');
+
         return $this->retryRow($id, true);
     }
 
@@ -246,6 +257,7 @@ final readonly class MailService
      */
     public function retryFailed(): int
     {
+        $this->actor->require('core.mail.manage');
         $ids = $this->connection->fetchFirstColumn('SELECT id FROM core__mail_message WHERE state = ?', [MailState::Failed->value]);
         $count = 0;
         foreach ($ids as $id) {

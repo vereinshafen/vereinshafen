@@ -159,6 +159,7 @@ setup:
     email_is_admin: Diese E-Mail-Adresse gehört der Administration. Nimm eine andere Adresse.
     session_lost: Die Sitzung ist abgelaufen. Gib den Verein und die Administration noch einmal ein.
     done: Die Einrichtung ist abgeschlossen. Du kannst dich jetzt anmelden.
+    already_done: Die Einrichtung ist bereits abgeschlossen.
 settings:
     title: Einstellungen
     saved: Die Einstellungen sind gespeichert.

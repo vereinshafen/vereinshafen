@@ -9,6 +9,7 @@ use Vereinshafen\Core\Role\RoleGrant;
 use Vereinshafen\Core\Role\RoleService;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
+use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
@@ -124,7 +125,7 @@ final class ImportPageTest extends FinanceTestCase
         $this->requestPreview($booker, $part, $token, $props);
         self::assertResponseStatusCodeSame(200, $part . ' before the booking right was lost');
 
-        self::service(RoleService::class)->revoke(self::stored(RoleGrant::class, ['id' => $clubBooking->getId()]));
+        ActsAs::bySystem($container, fn() => self::service(RoleService::class)->revoke(self::stored(RoleGrant::class, ['id' => $clubBooking->getId()])));
 
         $this->requestPreview($booker, $part, $token, $props);
         self::assertResponseStatusCodeSame(404, $part . ' after the booking right for the area of the account was lost');

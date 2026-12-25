@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Vereinshafen\Core\Mail\MailTemplates;
 use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Role\RoleGranting;
@@ -14,11 +15,13 @@ use Vereinshafen\Core\SecondFactor\FactorCheck;
 use Vereinshafen\Core\SecondFactor\FactorRequiredException;
 use Vereinshafen\Core\SecondFactor\SecondFactor;
 use Vereinshafen\Core\SecondFactor\SecurityKeys;
+use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Security\PrincipalInterface;
 use Vereinshafen\Core\Security\PrincipalNames;
 use Vereinshafen\Core\Settings\SecretBox;
 use Vereinshafen\Core\Setup\SetupCompleted;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
+use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
 use Vereinshafen\Core\Tests\Support\SecondFactorFixture;
@@ -55,6 +58,7 @@ final class SecondFactorTest extends LoginTestCase
         ];
 
         foreach ($accounts as $kind => [$key, $address]) {
+            self::actAs(self::principal($key));
             $secret = SecondFactorFixture::newSecret();
             self::assertTrue(
                 self::secondFactor()->addTotp($key, $secret, SecondFactorFixture::currentCode($secret), self::plainCodes()),
@@ -80,6 +84,7 @@ final class SecondFactorTest extends LoginTestCase
         self::assertTrue(self::factorCheck()->useRecoveryCode($key, $old[0]), 'An old code did not work before the new ones.');
         self::assertSame(9, self::secondFactor()->recoveryCodesLeft($key));
 
+        self::actAs(self::principal($key));
         $new = self::secondFactor()->newRecoveryCodes($key);
 
         self::assertCount(10, $new, 'Not ten new codes were made.');
@@ -139,6 +144,7 @@ final class SecondFactorTest extends LoginTestCase
         $grant = AccessFixture::grant(self::getContainer(), self::requiringRole(true), $key, null);
         SecondFactorFixture::totp(self::getContainer(), $key);
 
+        self::actAs(self::principal($key));
         try {
             self::secondFactor()->removeTotp(self::principal($key));
             self::fail('The last factor was removed while a role requires one.');
@@ -146,7 +152,7 @@ final class SecondFactorTest extends LoginTestCase
         }
         self::assertSame(1, SecondFactorFixture::factorCount(self::getContainer(), $key), 'The refused removal removed the factor.');
 
-        self::service(RoleGranting::class)->revoke(self::admin(), (int) $grant->getId());
+        ActsAs::bySystem(self::getContainer(), static fn() => self::service(RoleGranting::class)->revoke((int) $grant->getId()));
         self::secondFactor()->removeTotp(self::principal($key));
         self::assertSame(0, SecondFactorFixture::factorCount(self::getContainer(), $key), 'The factor was not removed after the role was revoked.');
     }
@@ -179,6 +185,7 @@ final class SecondFactorTest extends LoginTestCase
     {
         $key = self::key($this->storeLoginMember('Anna', 'Berg', self::MEMBER_ADDRESS));
         $principal = self::principal($key);
+        self::actAs($principal);
 
         self::assertTrue(self::addKey($principal, 'Schlüssel am Bund', SecurityKeyFixture::create(), self::plainCodes()), 'The first key was refused.');
         self::assertTrue(self::addKey($principal, 'Passkey im Telefon', SecurityKeyFixture::create(), self::plainCodes()), 'The second key was refused.');
@@ -199,6 +206,7 @@ final class SecondFactorTest extends LoginTestCase
     {
         $key = self::key($this->storeLoginMember('Anna', 'Berg', self::MEMBER_ADDRESS));
         $principal = self::principal($key);
+        self::actAs($principal);
 
         self::assertTrue(self::addKey($principal, 'Schlüssel am Bund', SecurityKeyFixture::create(), self::plainCodes()), 'The key was refused.');
         self::assertSame([self::subject(self::ADDED, $key)], self::subjectsTo(self::MEMBER_ADDRESS), 'Adding the key did not mail the account once.');
@@ -217,6 +225,7 @@ final class SecondFactorTest extends LoginTestCase
     {
         $key = self::key($this->storeLoginMember('Anna', 'Berg', self::MEMBER_ADDRESS));
         $principal = self::principal($key);
+        self::actAs($principal);
         $container = self::getContainer();
         $first = self::plainCodes();
         $second = self::plainCodes();
@@ -243,6 +252,7 @@ final class SecondFactorTest extends LoginTestCase
         AccessFixture::grant($container, self::requiringRole(true), $key, null);
         $id = SecurityKeyFixture::create()->store($container, $key);
 
+        self::actAs(self::principal($key));
         try {
             self::secondFactor()->removeKey(self::principal($key), $id);
             self::fail('The last factor, a key, was removed while a role requires one.');
@@ -254,6 +264,18 @@ final class SecondFactorTest extends LoginTestCase
         self::secondFactor()->removeKey(self::principal($key), $id);
         self::assertSame([], self::secondFactor()->keys($key), 'The key was not removed with the app beside it.');
         self::assertSame(1, SecondFactorFixture::factorCount($container, $key), 'Removing the key did not leave the app.');
+    }
+
+    /** The direct calls of the service act as the account whose factor they change. */
+    private static function actAs(PrincipalInterface $principal): void
+    {
+        if ($principal instanceof Admin) {
+            ActsAs::administrator(self::getContainer());
+
+            return;
+        }
+        self::assertInstanceOf(UserInterface::class, $principal);
+        ActsAs::principal(self::getContainer(), $principal);
     }
 
     private static function secondFactor(): SecondFactor

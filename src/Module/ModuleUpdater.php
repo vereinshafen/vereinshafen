@@ -25,6 +25,7 @@ final class ModuleUpdater
     }
 
     /** @return list<string> lines for the console; a broken core module throws CoreModuleBrokenException and nothing is written */
+    // @phpstan-ignore vereinshafen.unaskedWrite (the update command of the server, the system acts (SEC-20))
     public function update(): array
     {
         return $this->stateFile->exclusive(fn(): array => $this->run());

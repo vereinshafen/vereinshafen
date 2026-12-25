@@ -7,6 +7,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use UnexpectedValueException;
+use Vereinshafen\Core\Access\Actor;
+use Vereinshafen\Core\Access\CoreRights;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Version;
 use ZipArchive;
@@ -25,6 +27,7 @@ final class ModuleUpload
     private const int STAGING_MAX_AGE = 3600;
 
     public function __construct(
+        private readonly Actor $actor,
         #[Autowire(service: 'kernel')]
         private readonly Kernel $kernel,
         private readonly ModuleStateFile $stateFile,
@@ -37,6 +40,7 @@ final class ModuleUpload
     /** @throws ModuleUploadRefusedException */
     public function upload(string $archivePath): ModuleUploadResult
     {
+        $this->actor->require(CoreRights::MODULES_MANAGE);
         $filesystem = new Filesystem();
         $run = $this->kernel->dataDir() . '/run';
         $this->removeOldStaging($run, $filesystem);

@@ -5,6 +5,7 @@ namespace Vereinshafen\Core\Mail;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Mime\MimeTypes;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Core\File\FileUnavailableException;
 use Vereinshafen\Core\File\StoredFile;
@@ -22,6 +23,7 @@ final readonly class MailFrameStore
         private Settings $settings,
         private MailHtml $html,
         private FileStorage $files,
+        private Actor $actor,
     ) {
     }
 
@@ -33,6 +35,7 @@ final readonly class MailFrameStore
     /** The texts are sanitized; the logo stays as it is. */
     public function save(MailFrame $frame): void
     {
+        $this->actor->require('core.mail.manage');
         $this->settings->set('mail.frame_head', $this->html->sanitize($frame->head));
         $this->settings->set('mail.frame_foot', $this->html->sanitize($frame->foot));
     }
@@ -53,6 +56,7 @@ final readonly class MailFrameStore
     /** @throws InvalidLogoException not PNG or JPEG, or larger than LOGO_BYTES */
     public function saveLogo(UploadedFile $upload): StoredFile
     {
+        $this->actor->require('core.mail.manage');
         $size = (int) $upload->getSize();
         if ($size > self::LOGO_BYTES) {
             throw new InvalidLogoException(sprintf('The logo is larger than %d KB.', self::LOGO_BYTES / 1024));
@@ -72,6 +76,7 @@ final readonly class MailFrameStore
 
     public function removeLogo(): void
     {
+        $this->actor->require('core.mail.manage');
         $previous = $this->logo();
         $this->settings->set('mail.frame_logo', null);
         if ($previous !== null) {

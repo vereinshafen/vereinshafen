@@ -83,6 +83,7 @@ final class ModuleTakeOver implements StepsInterface
         return $steps;
     }
 
+    // @phpstan-ignore vereinshafen.unaskedWrite (the take-over steps of the module process, offered without a login (SEC-20))
     public function work(string $step, ?array $data): ?array
     {
         TimeLimit::set(60);

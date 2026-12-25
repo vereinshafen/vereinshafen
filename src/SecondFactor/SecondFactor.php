@@ -9,6 +9,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Mail\InvalidMailAddressException;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
@@ -34,6 +35,7 @@ final class SecondFactor
         private readonly MailService $mail,
         private readonly SecurityKeys $securityKeys,
         private readonly AccountProviders $providers,
+        private readonly Actor $actor,
     ) {
     }
 
@@ -72,6 +74,7 @@ final class SecondFactor
      */
     public function addTotp(string $principal, string $secret, string $code, array $recoveryCodes): bool
     {
+        $this->actor->requireOwn($principal);
         $now = $this->clock->now();
         $step = Totp::matchStep($secret, str_replace(' ', '', $code), $now->getTimestamp());
         if ($step === null) {
@@ -103,6 +106,7 @@ final class SecondFactor
      */
     public function removeTotp(PrincipalInterface $principal): void
     {
+        $this->actor->requireOwn($principal->key());
         $key = $principal->key();
         $others = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM core__second_factor WHERE principal = ? AND kind <> ?', [$key, 'totp']);
         if ($others === 0 && $this->requiredFor($principal)) {
@@ -152,6 +156,7 @@ final class SecondFactor
      */
     public function addKey(PrincipalInterface $principal, string $label, string $challenge, string $responseJson, array $recoveryCodes): bool
     {
+        $this->actor->requireOwn($principal->key());
         $key = $principal->key();
         $record = $this->securityKeys->verifyRegistration($key, $this->userName($principal), $principal->displayName(), $challenge, $responseJson);
         if ($record === null) {
@@ -183,6 +188,7 @@ final class SecondFactor
      */
     public function removeKey(PrincipalInterface $principal, int $id): void
     {
+        $this->actor->requireOwn($principal->key());
         $key = $principal->key();
         $exists = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM core__second_factor WHERE id = ? AND principal = ? AND kind = ?', [$id, $key, SecurityKeys::KIND]);
         if ($exists === 0) {
@@ -218,21 +224,32 @@ final class SecondFactor
      */
     public function newRecoveryCodes(string $principal): array
     {
+        $this->actor->requireOwn($principal);
         $codes = RecoveryCodes::generate();
         $this->connection->transactional(fn() => $this->storeCodes($principal, $codes));
 
         return $codes;
     }
 
-    /** Removes every factor and recovery code of the account and mails it. */
+    /** Removes every factor and recovery code of the account and mails it; the administrator's only when the system acts. */
     public function resetFor(string $principal): void
     {
-        $this->forget($principal);
+        if ($principal === 'admin') {
+            $this->actor->requireSystem();
+        }
+        $this->actor->require('core.second_factor.reset');
+        $this->removeAll($principal);
         $this->notify($principal, self::REMOVED);
     }
 
     /** Removes every factor and recovery code of the account without a mail. */
     public function forget(string $principal): void
+    {
+        $this->actor->requireSystem();
+        $this->removeAll($principal);
+    }
+
+    private function removeAll(string $principal): void
     {
         $this->connection->transactional(function () use ($principal): void {
             $this->connection->executeStatement('DELETE FROM core__second_factor WHERE principal = ?', [$principal]);

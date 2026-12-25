@@ -6,6 +6,30 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-25 Steps without a login and module updates stay outside the write rule, with a reason
+
+- Type: decision
+- Phase: 47
+- What: `SchemaRun::work`, `UpdateRun::work`, `ModuleTakeOver::work`, `EmergencyModules::apply`, `ModuleIntake::look` and `ModuleUpdater::update` carry an ignore of `vereinshafen.unaskedWrite` with their reason instead of a check; the rule does not see whether they are called by someone without the right.
+- Why: The first four are built outside the container or run in step kernels where nobody acts, `ModuleIntake::look` serves the administrator's page, the upload and the steps alike, and SEC-23 does not name updating modules.
+- Cost of change: low
+
+## 2026-12-25 A core service's refused input carries the form's messages
+
+- Type: decision
+- Phase: 47
+- What: Each core service holds its constraint lists, checks them through the application's validator and throws `Validation\InputRefusedException` (an `InvalidArgumentException`) with translation keys and parameters per field; the form type takes its constraints from the same lists and `InputRules::onto()` shows a refusal at the form.
+- Why: The same validator gives the same German text (research of phase 47), so a direct call and the form refuse alike.
+- Cost of change: medium
+
+## 2026-12-25 RoleGranting takes who acts from Actor
+
+- Type: decision
+- Phase: 47
+- What: `RoleGranting::grant` and `revoke` lose their actor parameter; an account that may not grant still gets `RoleGrantRefusedException` NOT_ALLOWED, nobody acting gets `AccessDeniedException`, the administrator and the system may grant everything; `grantable(actor)` and `mayRevoke(actor, grant)` keep theirs.
+- Why: No service takes the actor from its caller (ARCHITECTURE.md "Overview"), and the page keeps its message.
+- Cost of change: medium
+
 ## 2026-12-25 Upgrade to wcc 0.53.0
 
 - Type: approval
