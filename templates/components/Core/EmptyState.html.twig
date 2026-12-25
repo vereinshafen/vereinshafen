@@ -1,7 +1,7 @@
 {# One sentence in `text`; the block holds the action that fills the page. #}
 {% props text, icon = 'inbox' %}
 <div class="empty">
-    <div class="empty-icon">{{ source('@Icons/' ~ icon ~ '.svg')|raw }}</div>
+    <div class="empty-icon">{{ icon(icon) }}</div>
     <p class="empty-title">{{ text }}</p>
     <div class="empty-action">{% block content %}{% endblock %}</div>
 </div>

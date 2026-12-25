@@ -15,7 +15,7 @@
         {% for action, label in {up: 'dashboard.up', down: 'dashboard.down'} %}
         <form method="post" action="{{ path('core_dashboard_widget_' ~ action, {key: widget.key}) }}">
             <input type="hidden" name="_token" value="{{ csrf_token('dashboard') }}">
-            <button type="submit" class="btn btn-icon btn-sm" aria-label="{{ label|trans({}, 'core') }}">{{ source('@Icons/' ~ (action == 'up' ? 'chevron-left' : 'chevron-right') ~ '.svg')|raw }}</button>
+            <button type="submit" class="btn btn-icon btn-sm" aria-label="{{ label|trans({}, 'core') }}">{{ icon(action == 'up' ? 'chevron-left' : 'chevron-right') }}</button>
         </form>
         {% endfor %}
         <form method="post" action="{{ path('core_dashboard_widget_remove', {key: widget.key}) }}">

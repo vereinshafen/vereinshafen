@@ -25,7 +25,7 @@ final class MenuTwigExtension extends AbstractExtension
         return [new TwigFunction('menu', $this->menu(...))];
     }
 
-    /** @return list<array{section: string, items: list<array{item: MenuItem, icon: string, active: bool, open: bool, children: list<array{item: MenuItem, active: bool}>}>}> */
+    /** @return list<array{section: string, items: list<array{item: MenuItem, active: bool, open: bool, children: list<array{item: MenuItem, active: bool}>}>}> */
     public function menu(): array
     {
         $current = (string) $this->requests->getCurrentRequest()?->attributes->get('_route');
@@ -63,7 +63,6 @@ final class MenuTwigExtension extends AbstractExtension
 
                 return [
                     'item' => $item,
-                    'icon' => str_contains($item->icon, '@') ? $item->icon : '@Icons/' . $item->icon . '.svg',
                     'active' => $own && !$childActive,
                     'open' => $children !== [] && ($own || $childActive),
                     'children' => $marked,
