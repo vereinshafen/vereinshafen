@@ -4,10 +4,9 @@ namespace Vereinshafen\Finance\Log;
 
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vereinshafen\Core\Security\PrincipalInterface;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Category\Category;
 
@@ -17,7 +16,7 @@ final class BookingLog
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
-        private readonly Security $security,
+        private readonly Actor $actor,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -104,10 +103,7 @@ final class BookingLog
      */
     private function persist(Booking $booking, LogAction $action, ?array $before, ?array $after): void
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof PrincipalInterface) {
-            throw new LogicException('Nobody is logged in.');
-        }
-        $this->entityManager->persist(new LogEntry($booking, $user->key(), $action, $before, $after));
+        $principal = $this->actor->principal() ?? throw new LogicException('Nobody is logged in.');
+        $this->entityManager->persist(new LogEntry($booking, $principal->key(), $action, $before, $after));
     }
 }
