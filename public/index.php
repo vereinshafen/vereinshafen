@@ -2,7 +2,7 @@
 
 // First, in syntax every PHP 7 accepts: the rest of the product needs PHP 8.4, and the autoloader's own
 // platform check would stop with an English message. Same text as "requirements" in translations/core.de.yaml.
-// @phpstan-ignore if.alwaysFalse
+// @phpstan-ignore if.alwaysFalse (the product needs PHP 8.4, so for the analysis the check is always false, and it must stay for older servers)
 if (version_compare(PHP_VERSION, '8.4', '<')) {
     http_response_code(200);
     header('Content-Type: text/html; charset=utf-8');

@@ -55,6 +55,7 @@ final readonly class BackupManifest
                 return [];
             }
 
+            // @phpstan-ignore vereinshafen.queryText (the table name comes from the schema and goes through quoteSingleIdentifier())
             return array_map('strval', $this->connection->fetchFirstColumn('SELECT version FROM ' . $this->connection->quoteSingleIdentifier($name) . ' ORDER BY version'));
         } finally {
             $configuration->setSchemaAssetsFilter($filter);
