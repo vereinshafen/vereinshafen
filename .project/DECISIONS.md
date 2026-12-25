@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 The template check boots the test kernel
+
+- Type: decision
+- Phase: phase 43
+- What: `tests/Linter/check-templates.php` takes Twig from the test kernel's `test.service_container` and counts a function or filter as the project's when its class starts with `Vereinshafen\`; it reads all templates of the core and the core modules, also when the linter runs for one directory.
+- Why: `twig` is private in the normal containers, and the check needs the functions the application registers.
+- Cost of change: low
+
 ## 2026-12-25 Query parts handed in from outside are typed as literal-string
 
 - Type: decision
