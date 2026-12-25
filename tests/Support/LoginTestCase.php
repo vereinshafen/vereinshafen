@@ -260,6 +260,7 @@ abstract class LoginTestCase extends MembersTestCase
         return $page->filter('input[type="password"]');
     }
 
+    /** @return non-empty-string */
     protected static function key(Member $member): string
     {
         return 'member:' . $member->getId();
