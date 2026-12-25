@@ -134,7 +134,7 @@ final class ModuleTakeOverRunTest extends ModuleTestCase
         self::ensureKernelShutdown();
         for ($steps = 0; $steps < self::MAX_STEPS; ++$steps) {
             clearstatcache();
-            $progress = (new ModuleTakeOver(dirname(__DIR__, 2), $config))->advance();
+            $progress = (ModuleTakeOver::ofApplication(dirname(__DIR__, 2), $config))->advance();
             self::assertNotSame(StepStatus::Failed, $progress->status, (string) $progress->error);
             if ($progress->status === StepStatus::Done) {
                 return;

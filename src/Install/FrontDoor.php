@@ -78,7 +78,7 @@ final class FrontDoor
     {
         $config = self::takeOverConfig($projectDir, $env);
         try {
-            $status = (new \Vereinshafen\Core\Module\ModuleTakeOver($projectDir, $config))->advance()->status;
+            $status = (\Vereinshafen\Core\Module\ModuleTakeOver::ofApplication($projectDir, $config))->advance()->status;
         } catch (Throwable) {
             return null;
         }

@@ -188,7 +188,10 @@ class Kernel extends BaseKernel
         return $this->source ??= new FolderModuleSource($this->deliveredDir(), $this->dataDir() . '/modules');
     }
 
-    /** The folder of the modules that come with the application. */
+    /**
+     * The folder of the modules that come with the application. The one place the module tests replace (TestKernel) to choose
+     * which modules count as delivered; a deliberate exception to "nothing only a test sets", see DECISIONS.md.
+     */
     protected function deliveredDir(): string
     {
         return $this->getProjectDir() . '/core-modules';
