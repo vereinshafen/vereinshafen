@@ -173,12 +173,16 @@ path starting with `/` into a container (and not in front of `wcc`).
 - Install: `T php composer install` and `T node npm ci`; after a change of
   the Dockerfile `docker compose -f compose.tools.yaml build`
 - Build: `T php sh -c "composer validate --strict && bin/console lint:container"`
-- Fast tests: `T php bin/phpunit`; one directory or file:
-  `T php bin/phpunit tests/<dir>`; by test name: append `--filter <regexp>`
-  The full run takes about 11 minutes: start it in the background or
-  with a time limit of at least 25 minutes. Every git worktree has a
-  test database of its own, so runs in several worktrees do not disturb
-  each other.
+- Fast tests: `T php vendor/bin/paratest -p 8` (all of them, about 3.5
+  minutes; set a time limit of about 8 minutes). A directory, a file or
+  `--filter <regexp>`: `T php bin/phpunit tests/<dir>`, `--filter <regexp>`
+  appended; ParaTest takes one path at most. Every git worktree has a test
+  database of its own, so runs in several worktrees do not disturb each
+  other. A parallel worker `<n>` uses the database `..._p<n>` and the
+  folders `var/cache/p<n>`, `var/share/p<n>` and `var/data-test-p<n>`. A
+  test class that creates or removes `public/assets` carries
+  `#[WritesPublicAssets]` and runs one at a time. After a killed run delete
+  a left `public/assets`.
 - Linter: `T php sh -c "vendor/bin/php-cs-fixer check --diff && vendor/bin/phpstan analyse --no-progress --memory-limit=1G && VEREINSHAFEN_DATA_DIR=/tmp/empty php tests/Linter/check-templates.php"`;
   one directory: append the path to each of the two commands
   (`vendor/bin/php-cs-fixer check --diff src/<dir>`,

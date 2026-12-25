@@ -50,7 +50,8 @@ das Cache-Verzeichnis, das ein Leeren des Caches ebenfalls leert.
 
 | Was | Befehl |
 |-----|--------|
-| Schnelle Tests | `docker compose -f compose.tools.yaml run --rm php bin/phpunit` |
+| Schnelle Tests (alle, parallel) | `docker compose -f compose.tools.yaml run --rm php vendor/bin/paratest -p 8` |
+| Schnelle Tests (ein Verzeichnis, eine Datei oder `--filter`) | `docker compose -f compose.tools.yaml run --rm php bin/phpunit tests/<Verzeichnis>` |
 | Statische Analyse | `docker compose -f compose.tools.yaml run --rm php vendor/bin/phpstan analyse` |
 | Unmaskierte Ausgabe in Templates | `docker compose -f compose.tools.yaml run --rm php sh -c "mkdir -p /tmp/empty && VEREINSHAFEN_DATA_DIR=/tmp/empty php tests/Linter/check-templates.php"` |
 | Code-Stil prüfen | `docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer check --diff` |
@@ -74,6 +75,19 @@ startet (etwa die Übernahme eines Moduls), erben ihn. Im Hauptverzeichnis und
 in der CI bleibt es bei `vereinshafen_test`. Die Datenbank einer entfernten Arbeitskopie
 löschst du mit
 `docker compose -f compose.tools.yaml exec db dropdb -U vereinshafen vereinshafen_test_wt_<name>`.
+
+Alle Tests laufen mit ParaTest in acht Prozessen und brauchen so etwa dreieinhalb
+Minuten (seriell mit `bin/phpunit` rund 16); setze ein Zeitlimit von etwa acht
+Minuten. ParaTest nimmt höchstens einen Pfad. Jeder Prozess `<n>` hält sich
+von den anderen fern: Er hängt `_p<n>` an den Namen der Testdatenbank
+(`vereinshafen_test_p<n>`, in einer Arbeitskopie `vereinshafen_test_wt_<name>_p<n>`)
+und hat eigene Ordner `var/cache/p<n>`, `var/share/p<n>` und
+`var/data-test-p<n>`. Eine Testklasse, die `public/assets` der Arbeitskopie anlegt
+oder entfernt, trägt das Attribut `#[WritesPublicAssets]`; ihre Tests laufen
+nacheinander über alle Prozesse hinweg. Nach einem abgebrochenen Lauf löschst du ein
+übrig gebliebenes `public/assets`. Die CI startet vier Prozesse
+(`vendor/bin/paratest -p 4`) und gibt dem MariaDB-Benutzer alle
+Datenbanken `vereinshafen_test%`, damit er die Datenbanken der Prozesse anlegen kann.
 
 Die Tests des Kerns laufen ohne Kernmodule (`TestKernel`, `KERNEL_CLASS` in
 `.env.test`). Ein Test eines Moduls erbt von `ModuleTestCase`;
