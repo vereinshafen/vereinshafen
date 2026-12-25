@@ -9,6 +9,7 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Throwable;
 use Vereinshafen\Core\Environment\DataDirectory;
+use Vereinshafen\Core\Environment\Setting;
 use Vereinshafen\Core\Environment\TimeLimit;
 use Vereinshafen\Core\Install\DatabaseAccess;
 use Vereinshafen\Core\Kernel;
@@ -42,8 +43,7 @@ final class ModuleTakeOver implements StepsInterface
                 $_ENV[$name] ??= $_SERVER[$name];
             }
         }
-        $configured = $_SERVER['VEREINSHAFEN_DATA_DIR'] ?? '';
-        $this->dataDir = DataDirectory::resolve(is_string($configured) ? $configured : '', $projectDir);
+        $this->dataDir = DataDirectory::resolve(Setting::DataDir->in($_SERVER), $projectDir);
         $this->environment = is_string($_SERVER['APP_ENV'] ?? null) ? $_SERVER['APP_ENV'] : 'prod';
     }
 
@@ -112,7 +112,7 @@ final class ModuleTakeOver implements StepsInterface
     /** Advances the run "takeover" by one step; a finished run is forgotten. */
     public function advance(): StepProgress
     {
-        $connection = DatabaseAccess::connect(is_string($this->config['DATABASE_URL'] ?? null) ? $this->config['DATABASE_URL'] : '');
+        $connection = DatabaseAccess::connect(Setting::DatabaseUrl->in($this->config));
         $locks = new LockFactory(new DoctrineDbalStore($connection, ['db_table' => 'core__lock']));
         try {
             $run = new StepRun('takeover', $this->dataDir . '/run', $locks);

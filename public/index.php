@@ -22,7 +22,7 @@ $projectDir = dirname(__DIR__);
 
 // Before the Symfony runtime, which stops when neither .env nor .env.local.php exists, and before the autoloader:
 // the runtime returns at once when the autoloader is already loaded. The door needs these files only.
-foreach (['Environment/DataDirectory', 'Install/Emergency', 'Install/FrontDoorRoute', 'Install/InstalledVersion', 'Version', 'Install/FrontDoor'] as $file) {
+foreach (['Environment/Setting', 'Environment/DataDirectory', 'Install/Emergency', 'Install/FrontDoorRoute', 'Install/InstalledVersion', 'Version', 'Install/FrontDoor'] as $file) {
     require_once $projectDir . '/src/' . $file . '.php';
 }
 

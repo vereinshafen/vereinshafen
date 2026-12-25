@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Vereinshafen\Core\Environment\DataDirectory;
+use Vereinshafen\Core\Environment\Setting;
 use Vereinshafen\Core\SecondFactor\FactorCheck;
 use Vereinshafen\Core\SecondFactor\RelyingParty;
 use Vereinshafen\Core\SecondFactor\SecurityKeys;
@@ -40,8 +41,7 @@ final class UpdatePage
      */
     public function __construct(private readonly string $projectDir, private readonly array $config)
     {
-        $configured = $_SERVER['VEREINSHAFEN_DATA_DIR'] ?? $this->config['VEREINSHAFEN_DATA_DIR'] ?? '';
-        $this->dataDir = DataDirectory::resolve(is_string($configured) ? $configured : '', $projectDir);
+        $this->dataDir = DataDirectory::resolve(Setting::DataDir->in($_SERVER + $this->config), $projectDir);
     }
 
     /**
@@ -75,8 +75,7 @@ final class UpdatePage
             return $this->notice('update_login_refused');
         }
         // One lock from the count to the record, so simultaneous logins cannot all pass the limit (in core__lock, as every lock).
-        $url = $this->config['DATABASE_URL'] ?? '';
-        $connection = DatabaseAccess::connect(is_string($url) ? $url : '');
+        $connection = DatabaseAccess::connect(Setting::DatabaseUrl->in($this->config));
         $lock = (new LockFactory(new DoctrineDbalStore($connection, ['db_table' => 'core__lock'])))->createLock('vereinshafen-update-login', 30, false);
         $deadline = microtime(true) + 10;
         while (!$lock->acquire(false)) {
@@ -185,9 +184,7 @@ final class UpdatePage
 
     private function securityKeys(Connection $connection): SecurityKeys
     {
-        $url = $this->config['APP_URL'] ?? $_SERVER['APP_URL'] ?? '';
-
-        return new SecurityKeys($connection, RelyingParty::fromAppUrl(is_string($url) ? $url : ''), Clock::get());
+        return new SecurityKeys($connection, RelyingParty::fromAppUrl(Setting::AppUrl->in($this->config + $_SERVER)), Clock::get());
     }
 
     private function keyOptionsFrom(string $value, string $hash): ?string
@@ -204,9 +201,9 @@ final class UpdatePage
     /** @param array<string, mixed> $server */
     private function isSecure(array $server): bool
     {
-        $url = $this->config['APP_URL'] ?? $_SERVER['APP_URL'] ?? '';
+        $url = Setting::AppUrl->in($this->config + $_SERVER);
 
-        return (($server['HTTPS'] ?? '') !== '' && $server['HTTPS'] !== 'off') || (is_string($url) && str_starts_with(strtolower($url), 'https://'));
+        return (($server['HTTPS'] ?? '') !== '' && $server['HTTPS'] !== 'off') || str_starts_with(strtolower($url), 'https://');
     }
 
     /** @param array<string, mixed> $server */
@@ -232,8 +229,7 @@ final class UpdatePage
         $variables = ['error' => $error, 'progress' => null, 'codeStep' => true, 'recovery' => $recovery];
         $nonce = null;
         $hash = $this->adminHash(null);
-        $url = $this->config['DATABASE_URL'] ?? '';
-        $connection = DatabaseAccess::connect(is_string($url) ? $url : '');
+        $connection = DatabaseAccess::connect(Setting::DatabaseUrl->in($this->config));
         try {
             $keys = $this->securityKeys($connection);
             $options = $hash !== null && $keys->hasKeys('admin') ? $keys->requestOptions('admin') : null;
@@ -262,9 +258,9 @@ final class UpdatePage
 
     private function secret(): string
     {
-        $secret = $this->config['APP_SECRET'] ?? $_SERVER['APP_SECRET'] ?? '';
+        $secret = Setting::AppSecret->in($this->config + $_SERVER);
 
-        return is_string($secret) ? $secret : '';
+        return $secret;
     }
 
     private function notice(?string $error): PlainResponse
@@ -300,8 +296,7 @@ final class UpdatePage
     /** The stored password hash of the administrator whose e-mail address is $login (null: the administrator), null if none. */
     private function adminHash(?string $login): ?string
     {
-        $url = $this->config['DATABASE_URL'] ?? '';
-        $connection = DatabaseAccess::connect(is_string($url) ? $url : '');
+        $connection = DatabaseAccess::connect(Setting::DatabaseUrl->in($this->config));
         try {
             $hash = $login === null
                 ? $connection->fetchOne('SELECT password_hash FROM core__admin ORDER BY id')
@@ -329,10 +324,10 @@ final class UpdatePage
      */
     private function clientAddress(array $server): string
     {
-        $proxies = $this->config['TRUSTED_PROXIES'] ?? $_SERVER['TRUSTED_PROXIES'] ?? '';
+        $proxies = Setting::TrustedProxies->in($this->config + $_SERVER);
         $before = [Request::getTrustedProxies(), Request::getTrustedHeaderSet()];
         try {
-            Request::setTrustedProxies(is_string($proxies) && $proxies !== '' ? array_map(trim(...), explode(',', $proxies)) : [], Request::HEADER_X_FORWARDED_FOR);
+            Request::setTrustedProxies($proxies !== '' ? array_map(trim(...), explode(',', $proxies)) : [], Request::HEADER_X_FORWARDED_FOR);
             $request = new Request([], [], [], [], [], $server);
 
             return $request->getClientIp() ?? '';

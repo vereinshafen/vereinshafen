@@ -8,6 +8,7 @@ use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 use Throwable;
 use Vereinshafen\Core\Environment\DataDirectory;
+use Vereinshafen\Core\Environment\Setting;
 use Vereinshafen\Core\Install\FrontDoor;
 use Vereinshafen\Core\Step\StepStatus;
 
@@ -40,8 +41,7 @@ final class ModuleTakeOverMain
         }
 
         $php = (new PhpExecutableFinder())->find();
-        $configured = $_SERVER['VEREINSHAFEN_DATA_DIR'] ?? '';
-        $dataDir = DataDirectory::resolve(is_string($configured) ? $configured : '', $projectDir);
+        $dataDir = DataDirectory::resolve(Setting::DataDir->in($_SERVER), $projectDir);
         $deadline = time() + self::LOOP_SECONDS;
         $busy = 0;
         while ($php !== false && time() < $deadline) {
