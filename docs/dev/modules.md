@@ -682,8 +682,10 @@ Nachrichten. Für längere Arbeit schickt sie besser eigene Nachrichten ab.
 
 Die Dienste der Finanzen, der Mitglieder und der Mailentwürfe fragen
 `Access\Actor`, wer gerade handelt, und nehmen den Namen für das Protokoll von
-dort; ein Modul reicht ihnen keinen Autor hinein. Andere Dienste, etwa
-`Role\RoleGranting`, nehmen den Akteur noch vom Aufrufer entgegen. Wer
+dort; ein Modul reicht ihnen keinen Autor hinein. Das gilt für alle
+schreibenden Dienste des Kerns, auch `Role\RoleGranting::grant()` und
+`revoke()`. Nur die lesenden Methoden `grantable($actor)` und
+`mayRevoke($actor, $grant)` nehmen einen Akteur vom Aufrufer entgegen. Wer
 handelt, hängt vom Weg ab:
 
 | Weg | Wer handelt |
@@ -716,6 +718,42 @@ $this->actor->requireSystem();    // nur das System
 
 `SystemScope` ist nicht per Typ einbindbar und gehört nicht zur
 Schnittstelle der Module; ein Modul nutzt es nicht.
+
+## Was die Dienste des Kerns selbst prüfen
+
+Die schreibenden Dienste des Kerns (Bereiche, Rollen und ihre Vergabe,
+Einstellungen und Mail-Einstellungen, Rahmen und Vorlagen der Mails, Module
+einschalten, hochladen und deinstallieren, Sicherung, zweiter Faktor,
+Übersicht, Passwort der Administration) verlassen sich nicht auf die Seite,
+die sie aufruft. Wer sie aufruft, ob Seite, Live-Komponente oder Modul, die
+Prüfung läuft im Dienst:
+
+- Fehlt dem Akteur das Recht, das die Aktion braucht, wirft der Dienst
+  `AccessDeniedException`. Gehört die Aktion zu einem Konto (das Passwort der
+  Administration, der zweite Faktor), muss der Akteur dieses Konto sein; das
+  System ist keins. Was nur aufräumt, etwa `RoleGranting::forget()` nach dem
+  Löschen eines Kontos, darf nur das System.
+- Verletzt die Eingabe eine Regel, die auch das Formular hat (leer, zu lang,
+  falsches Format, ein Passwort unter 12 Zeichen, eine zweite Einrichtung),
+  wirft der Dienst `Validation\InputRefusedException`. Sie ist eine
+  `InvalidArgumentException` und nennt je Feld die Meldungen
+  (`$e->fields`, `$e->of('email')`); die Felder heißen wie im Formular.
+
+```php
+try {
+    $this->passwords->reset('kurz');
+} catch (InputRefusedException $refusal) {
+    foreach ($refusal->of('new_password') as $message) {
+        echo $this->rules->text($message);   // derselbe deutsche Text wie im Formular
+    }
+}
+```
+
+`Validation\InputRules::check()` prüft Werte gegen Constraints und wirft diese
+Ausnahme; `onto($form, $refusal)` hängt die Meldungen an die gleichnamigen
+Felder eines Formulars. Ein Modul kann beides für eigene Dienste nutzen. Ein
+Dienst, der nur als System läuft (die Einrichtung `AdminSetup::run()`, das
+Zurücksetzen des Passworts), verweigert einem angemeldeten Konto den Aufruf.
 
 ## Importformate
 
