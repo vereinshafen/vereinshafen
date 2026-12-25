@@ -179,10 +179,11 @@ path starting with `/` into a container (and not in front of `wcc`).
   with a time limit of at least 25 minutes. Every git worktree has a
   test database of its own, so runs in several worktrees do not disturb
   each other.
-- Linter: `T php sh -c "vendor/bin/php-cs-fixer check --diff && vendor/bin/phpstan analyse --no-progress --memory-limit=1G"`;
+- Linter: `T php sh -c "vendor/bin/php-cs-fixer check --diff && vendor/bin/phpstan analyse --no-progress --memory-limit=1G && VEREINSHAFEN_DATA_DIR=/tmp/empty php tests/Linter/check-templates.php"`;
   one directory: append the path to each of the two commands
   (`vendor/bin/php-cs-fixer check --diff src/<dir>`,
-  `vendor/bin/phpstan analyse --no-progress --memory-limit=1G src/<dir>`); fix the style with
+  `vendor/bin/phpstan analyse --no-progress --memory-limit=1G src/<dir>`; the template check always covers all
+  templates); fix the style with
   `T php vendor/bin/php-cs-fixer fix`
 - Documentation: `T node npm run build`
 - End-to-end tests (Playwright against the Compose installation, slow):
