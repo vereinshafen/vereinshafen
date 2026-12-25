@@ -2,18 +2,16 @@
 
 namespace Vereinshafen\Core\Security;
 
-use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * Tagged `vereinshafen.account_provider` (autoconfigured), asked in order of the tag priority;
- * the administrator's provider has the highest priority (IAM-07).
+ * Only the core and the core modules bring one: the core modules tag it `vereinshafen.account_provider`;
+ * AccountProviders asks the administrator's provider first (IAM-07), a provider from outside is refused (SEC-17).
  * Every principal returned also implements UserInterface and PasswordAuthenticatedUserInterface,
  * getUserIdentifier() === key(), getPassword() null while no password is set.
  * A provider that also implements PasswordUpgraderInterface stores upgraded hashes of its principals.
  */
-#[AutoconfigureTag('vereinshafen.account_provider')]
 interface AccountProviderInterface
 {
     /** The login name as typed (trimmed, compared case-insensitively); null when this provider has no such account. */

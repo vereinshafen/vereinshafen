@@ -27,6 +27,7 @@ use Vereinshafen\Core\Module\ModuleSet;
 use Vereinshafen\Core\Module\ModuleSourceInterface;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleStateFile;
+use Vereinshafen\Core\Security\ForeignAccountProviderPass;
 use Vereinshafen\Core\Validation\QuietValidatorTranslatorPass;
 
 class Kernel extends BaseKernel
@@ -131,6 +132,11 @@ class Kernel extends BaseKernel
 
     public function boot(): void
     {
+        if (!$this->booted && $this->candidate !== null) {
+            // A container a normal start built for the same set has lost the tag of a foreign account provider and must not stand in
+            // for the trial (SEC-17); the trial builds it again, now with the refusal.
+            @unlink($this->getBuildDir() . '/' . $this->getContainerClass() . '.php');
+        }
         if (!$this->booted) {
             (new EnvironmentCheck())->check($_SERVER + $_ENV, $this->getProjectDir());
         }
@@ -273,6 +279,13 @@ class Kernel extends BaseKernel
         $sources = [];
         $entries = $this->effectiveState()->modules;
         $packages = $entries === [] ? [] : $this->moduleSource()->packages($this->effectiveState());
+        $own = [$this->getProjectDir() . '/src'];
+        foreach ($packages as $package) {
+            if ($package->delivered) {
+                $own[] = $package->path;
+            }
+        }
+        $container->addCompilerPass(new ForeignAccountProviderPass($own, $this->candidate !== null), PassConfig::TYPE_BEFORE_OPTIMIZATION, -1000);
         foreach ($entries as $id => $entry) {
             if (!$entry->enabled || $entry->faulty !== null || $entry->missing) {
                 continue;

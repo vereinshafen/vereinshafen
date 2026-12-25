@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Core\Security;
 
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -18,17 +17,15 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
  */
 final class PrincipalUserProvider implements UserProviderInterface, PasswordUpgraderInterface
 {
-    /** @param iterable<AccountProviderInterface> $providers */
     public function __construct(
-        #[AutowireIterator('vereinshafen.account_provider')]
-        private readonly iterable $providers,
+        private readonly AccountProviders $providers,
     ) {
     }
 
     /** Called with the login name typed into the form. */
     public function loadUserByIdentifier(string $identifier): UserInterface
     {
-        foreach ($this->providers as $provider) {
+        foreach ($this->providers->all() as $provider) {
             $user = $provider->loadByLogin($identifier);
             if ($user !== null) {
                 return $user;
@@ -43,7 +40,7 @@ final class PrincipalUserProvider implements UserProviderInterface, PasswordUpgr
         if (!$user instanceof PrincipalInterface) {
             throw new UnsupportedUserException(sprintf('Instances of "%s" are not supported.', $user::class));
         }
-        foreach ($this->providers as $provider) {
+        foreach ($this->providers->all() as $provider) {
             $fresh = $provider->loadByKey($user->key());
             if ($fresh !== null) {
                 return $fresh;
@@ -63,7 +60,7 @@ final class PrincipalUserProvider implements UserProviderInterface, PasswordUpgr
         if (!$user instanceof PrincipalInterface) {
             return;
         }
-        foreach ($this->providers as $provider) {
+        foreach ($this->providers->all() as $provider) {
             if ($provider->loadByKey($user->key()) !== null) {
                 if ($provider instanceof PasswordUpgraderInterface) {
                     $provider->upgradePassword($user, $newHashedPassword);
