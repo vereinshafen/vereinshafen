@@ -7,8 +7,6 @@ use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\NotBlank;
-use Symfony\Component\Validator\Constraints\PositiveOrZero;
 use Vereinshafen\Core\Money\EuroType;
 
 /**
@@ -24,7 +22,7 @@ final class RankType extends AbstractType
             ->add('name', TextType::class, ['label' => 'rank.name', 'required' => false, 'empty_data' => ''])
             ->add('fee_kind', EnumType::class, ['label' => 'rank.fee_kind', 'class' => FeeKind::class, 'choice_label' => static fn(FeeKind $kind): string => 'rank.kind.' . $kind->value])
             ->add('fee_interval', EnumType::class, ['label' => 'rank.fee_interval', 'class' => FeeInterval::class, 'choice_label' => static fn(FeeInterval $interval): string => 'rank.interval.' . $interval->value])
-            ->add('fee', EuroType::class, ['label' => 'rank.fee', 'constraints' => [new NotBlank(), new PositiveOrZero()]]);
+            ->add('fee', EuroType::class, ['label' => 'rank.fee', 'constraints' => RankService::constraints()['fee']]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
