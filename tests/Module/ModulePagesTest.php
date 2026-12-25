@@ -491,6 +491,7 @@ final class ModulePagesTest extends ModuleTestCase
 
                     final class NewController extends \Symfony\Bundle\FrameworkBundle\Controller\AbstractController
                     {
+                        #[\Symfony\Component\Security\Http\Attribute\IsGranted('ROLE_ADMIN')]
                         #[\Symfony\Component\Routing\Attribute\Route('/new', name: %2$s, methods: ['GET'])]
                         public function index(): \Symfony\Component\HttpFoundation\Response
                         {

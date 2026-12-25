@@ -5,24 +5,29 @@ namespace Vereinshafen\Core\Security;
 use Symfony\Component\HttpKernel\CacheWarmer\CacheWarmerInterface;
 use Symfony\Component\Routing\RouterInterface;
 
-/** Writes the names of the routes with `public: true` to the cache directory. */
+/** Writes the names of the routes with `public: true` and of those with `login_only: true` to the cache directory, one file each. */
 final class PublicRoutesCacheWarmer implements CacheWarmerInterface
 {
     public function __construct(private readonly RouterInterface $router)
     {
     }
 
-    public static function file(string $cacheDir): string
+    /** @param string $option the route option: `public` or `login_only` */
+    public static function file(string $cacheDir, string $option = 'public'): string
     {
-        return $cacheDir . '/vereinshafen_public_routes.php';
+        return $cacheDir . '/vereinshafen_' . $option . '_routes.php';
     }
 
-    /** @return array<string, true> */
-    public static function collect(RouterInterface $router): array
+    /**
+     * @param string $option the route option: `public` or `login_only`
+     *
+     * @return array<string, true>
+     */
+    public static function collect(RouterInterface $router, string $option = 'public'): array
     {
         $names = [];
         foreach ($router->getRouteCollection()->all() as $name => $route) {
-            if ($route->getOption('public') === true) {
+            if ($route->getOption($option) === true) {
                 $names[$name] = true;
             }
         }
@@ -37,8 +42,9 @@ final class PublicRoutesCacheWarmer implements CacheWarmerInterface
 
     public function warmUp(string $cacheDir, ?string $buildDir = null): array
     {
-        $file = self::file($cacheDir);
-        file_put_contents($file, '<?php return ' . var_export(self::collect($this->router), true) . ';');
+        foreach (['public', 'login_only'] as $option) {
+            file_put_contents(self::file($cacheDir, $option), '<?php return ' . var_export(self::collect($this->router, $option), true) . ';');
+        }
 
         return [];
     }
