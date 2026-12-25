@@ -41,7 +41,7 @@ on the command line; otherwise nobody. The system is a principal with the
 key `system`, the name "System" and every right, which cannot log in.
 `Access\SystemScope::run(callable)` opens the system for its callback; the
 core opens it around background work, the setup, the restore, redeeming
-and issuing links, confirming an e-mail address, the notice mail of a
+links, issuing reset links, confirming an e-mail address, the notice mail of a
 take-over (`TakeOverMail`), the dispatch of "member deleted" and the
 clean-ups of the login module (`LoginListener`). It is registered only as `vereinshafen.system_scope` (private,
 excluded from the class import), without a class alias, so a module cannot have it injected by its type;
@@ -1271,6 +1271,12 @@ where no command line exists.
     means no value or "no". `required` is enforced by the member form
     only until phase 48; from then on the service enforces it for the
     values a call sets (SEC-26). It is always false for yes/no.
+    `MemberService` creates, changes and deletes only with
+    `members.write`; its static `constraints()` holds the rules of the
+    fixed fields the member form and the own-data form take too.
+    `MemberWriter` checks every value a call sets and throws
+    `InputRefusedException` at the form's field names, at `periods`, at
+    `custom.f<id>` or, for an unknown field, at `custom`.
   - `MemberDirectory`: `get(int $id): MemberView`, `find(MemberFilter):
     iterable<MemberView>` with `MemberFilter(statusIds, rankIds,
     includeLeft, search)`, `statuses()` and `ranks()` (id => name);
@@ -1304,7 +1310,11 @@ where no command line exists.
     there was one, gets `members.email_changed_by_other` naming the new
     address (MEM-17); a change the member confirms keeps only its own
     notice. The menu entry "my data" and a dashboard card
-    show only while the switch is on.
+    show only while the switch is on. `SelfService::save` is open to the
+    member for the own account while the switch is on, refuses a field
+    the member may not edit and writes through `MemberWriter` with the
+    member's key as author; `confirmEmail` is open to the system only;
+    its static `constraints()` holds the rules the own-data form takes.
   - Events: `MemberSaved(id, changed)` (`changed`: the names of the changed fields, empty when unknown), `MemberDeleted(id)`. Deleting removes the
     row, its values, its periods, its change log, a waiting e-mail change and, through
     `MailService::forgetAddress`, every mail to the member's address
@@ -1328,6 +1338,9 @@ where no command line exists.
     the members who have left, is the one source of the numbers of banner
     and card.
   - Rights: `members.read`, `members.write` (not area-scoped).
+    `StatusService`, `RankService` and `FieldService` refuse creating,
+    changing and deleting without `members.write`; `RankService::constraints()`
+    holds the fee rule (not blank, not below zero) the form takes too.
 - Depends on: core.
 
 ### Core module: login (`login`, requires `members`)
@@ -1368,7 +1381,16 @@ where no command line exists.
   - Revoking answers 404 unless the grant belongs to the member whose
     page sent it. `LoginTokens::endAllOf(int $memberId)` ends a member's
     open invitation and reset links; it runs on `MemberSaved` when
-    `email` is among the changed fields.
+    `email` is among the changed fields. `LoginTokens::redeem` and
+    `endAllOf` are open to the system only; `redeem` marks a link used
+    only after the password is accepted. `MemberPasswords::set` is open
+    to the member for the own account and to the system, checks the
+    administrator's password rule and that the member exists;
+    `setHash` is open to the system only. `LoginLinks::invite(int
+    $memberId)` (whoever holds `members.read` and may grant a role, for a
+    member who may log in) and `LoginLinks::sendReset(string $address,
+    string $client)` (the system only) issue a link and mail it; no call
+    returns a link, it leaves the login module only inside the mail.
   - On `MemberDeleted` the account, its tokens and, through
     `RoleGranting::forget`, the role grants of `member:<id>` are deleted.
     A member who has left or lost the right keeps account and password.

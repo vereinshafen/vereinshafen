@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockInterface;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Security\AdminPassword;
 
 /** Invitation and reset tokens: random, stored as a hash, used once. */
@@ -16,26 +17,14 @@ final readonly class LoginTokens
         private ClockInterface $clock,
         private MemberPasswords $passwords,
         private AdminPassword $adminPassword,
+        private Actor $actor,
     ) {
     }
 
-    /** Invalidates earlier unused tokens of the same purpose and member; returns the plain token. */
-    public function issue(int $memberId, TokenPurpose $purpose): string
-    {
-        $now = $this->now();
-        foreach ($this->entityManager->getRepository(Token::class)->findBy(['memberId' => $memberId, 'purpose' => $purpose->value, 'usedAt' => null]) as $earlier) {
-            $earlier->markUsed($now);
-        }
-        $plain = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-        $this->entityManager->persist(new Token($memberId, $purpose->value, self::hash($plain), $now->modify($purpose->lifetime())));
-        $this->entityManager->flush();
-
-        return $plain;
-    }
-
-    /** Ends every open token of the member, whatever its purpose. */
+    /** The system only. Ends every open token of the member, whatever its purpose. */
     public function endAllOf(int $memberId): void
     {
+        $this->actor->requireSystem();
         $now = $this->now();
         foreach ($this->entityManager->getRepository(Token::class)->findBy(['memberId' => $memberId, 'usedAt' => null]) as $open) {
             $open->markUsed($now);
@@ -49,19 +38,22 @@ final readonly class LoginTokens
         return $this->find($token, $purpose)?->getMemberId();
     }
 
-    /** Sets the password and marks the token used; false when the token is no longer valid. */
+    /** The system only. Sets the password and marks the token used; false when the token is no longer valid. */
     public function redeem(string $token, TokenPurpose $purpose, string $plainPassword): bool
     {
+        $this->actor->requireSystem();
         $found = $this->find($token, $purpose);
         if ($found === null) {
             return false;
         }
-        $found->markUsed($this->now());
         if ($purpose === TokenPurpose::AdminReset) {
             $this->adminPassword->reset($plainPassword);
         } else {
             $this->passwords->set($found->getMemberId(), $plainPassword);
         }
+        // Only a password that was taken uses the link up.
+        $found->markUsed($this->now());
+        $this->entityManager->flush();
 
         return true;
     }

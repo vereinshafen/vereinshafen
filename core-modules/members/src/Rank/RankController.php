@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 use Vereinshafen\Core\Validation\InvalidNameException;
 use Vereinshafen\Members\InUseException;
 use Vereinshafen\Members\MembersModule;
@@ -20,6 +22,7 @@ final class RankController extends AbstractController
         private readonly RankService $ranks,
         private readonly RankRepository $repository,
         private readonly TranslatorInterface $translator,
+        private readonly InputRules $rules,
     ) {
     }
 
@@ -99,6 +102,10 @@ final class RankController extends AbstractController
         $data = $form->getData();
         try {
             $change($data['name'], $data['fee_kind'], $data['fee_interval'], $data['fee']);
+        } catch (InputRefusedException $e) {
+            $this->rules->onto($form, $e);
+
+            return false;
         } catch (InvalidNameException $e) {
             $form->get('name')->addError(new FormError($this->translator->trans($e->translationKey(), [], 'core')));
 

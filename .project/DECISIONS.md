@@ -6,6 +6,22 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-25 Reset and invitation links are issued inside the login module and leave it only by mail
+
+- Type: assumption
+- Phase: 48
+- What: A new login service issues and mails invitations (members.read plus a grantable role, member may log in) and reset links (system only); issuing a token is private to it (`LoginTokens::issue` is removed, nothing outside the login module called it), redeeming tokens and confirming a new e-mail address are open to the system only.
+- Why: SEC-25 lets the link leave the login module only inside the mail, and the steps without a login already run as the system.
+- Cost of change: medium
+
+## 2026-12-25 A required custom field is checked only when a call sets it
+
+- Type: assumption
+- Phase: 48
+- What: Setting a required field to blank is refused, leaving it out is not; a member saves the own data although a required field the member may not edit is empty, and a custom field the member may not edit is refused instead of ignored.
+- Why: SEC-26 checks the values a call sets and names the member whose record lacks a value the member may not edit.
+- Cost of change: medium
+
 ## 2026-12-25 Steps without a login and module updates stay outside the write rule, with a reason
 
 - Type: decision

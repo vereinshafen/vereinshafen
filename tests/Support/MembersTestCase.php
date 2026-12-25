@@ -13,6 +13,9 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Mime\Email;
 use Vereinshafen\Core\Background\CronRunner;
@@ -23,6 +26,8 @@ use Vereinshafen\Core\Mail\MailState;
 use Vereinshafen\Core\Mail\MailTransportFactoryInterface;
 use Vereinshafen\Core\Schema\MigrationRunner;
 use Vereinshafen\Core\Security\Admin;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 use Vereinshafen\Members\Field\Field;
 use Vereinshafen\Members\Field\FieldType;
 use Vereinshafen\Members\Member\Member;
@@ -209,6 +214,78 @@ abstract class MembersTestCase extends ModuleTestCase
         }
 
         return $values;
+    }
+
+    /**
+     * What the module stores (members, periods, values, the change log, address changes, statuses,
+     * ranks, fields) and the outbox, each table as a sorted list of its rows.
+     *
+     * @return array<string, list<string>>
+     */
+    protected static function membersState(): array
+    {
+        $state = [];
+        foreach (['members__member', 'members__period', 'members__field_value', 'members__change', 'members__email_change', 'members__status', 'members__rank', 'members__field', 'core__mail_message'] as $table) {
+            $rows = array_map(static fn(array $row): string => (string) json_encode($row), self::connection()->fetchAllAssociative('SELECT * FROM ' . $table));
+            sort($rows);
+            $state[$table] = $rows;
+        }
+
+        return $state;
+    }
+
+    /**
+     * Submits a form of the type without CSRF protection and returns the texts of the errors it shows
+     * at the field and below it; the field is a path of form names like "custom.f3". A form that shows
+     * none fails the test: the case shows no rule.
+     *
+     * @param class-string<FormTypeInterface<mixed>> $type
+     * @param array<string, mixed>                   $options
+     * @param array<string, mixed>                   $submitted
+     *
+     * @return list<string>
+     */
+    protected static function formErrors(string $type, mixed $data, array $options, array $submitted, string $field): array
+    {
+        $form = self::service(FormFactoryInterface::class)->create($type, $data, ['csrf_protection' => false] + $options);
+        $form->submit($submitted);
+        $target = $form;
+        foreach (explode('.', $field) as $name) {
+            $target = $target->get($name);
+        }
+        $texts = [];
+        foreach ($target->getErrors(true) as $error) {
+            self::assertInstanceOf(FormError::class, $error);
+            $texts[] = $error->getMessage();
+        }
+        self::assertNotSame([], $texts, sprintf('The form takes the value at "%s"; the case shows no rule.', $field));
+
+        return $texts;
+    }
+
+    /**
+     * The call is refused with InputRefusedException at the field and no other, with these texts
+     * (null: any), and stores nothing of membersState().
+     *
+     * @param list<string>|null $texts
+     * @param callable(): mixed $call
+     */
+    protected static function assertInputRefused(string $field, ?array $texts, callable $call): void
+    {
+        $before = self::membersState();
+        $refusal = null;
+        try {
+            $call();
+        } catch (InputRefusedException $caught) {
+            $refusal = $caught;
+        }
+        self::assertNotNull($refusal, sprintf('The service took input the rules refuse at "%s".', $field));
+        self::assertSame([$field], array_keys($refusal->fields), 'The refusal is not at the field.');
+        if ($texts !== null) {
+            $rules = self::service(InputRules::class);
+            self::assertEqualsCanonicalizing($texts, array_map($rules->text(...), $refusal->of($field)), 'The refusal does not carry the texts of the form.');
+        }
+        self::assertSame($before, self::membersState(), 'The refused call stored something.');
     }
 
     /**
