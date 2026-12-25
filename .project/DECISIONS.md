@@ -29,6 +29,78 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 The account-provider check skips a class that cannot be loaded
+
+- Type: decision
+- Phase: phase 43
+- What: The build check of account providers catches the error of a class whose parent or interface is missing (a dev package under `--no-dev`) and skips that class.
+- Why: Since phase 42 the image and the release archive did not build (E182).
+- Cost of change: low
+
+## 2026-12-25 A camt file with a document type declaration is refused
+
+- Type: decision
+- Phase: phase 43
+- What: The camt import refuses a file that declares a DOCTYPE as unreadable.
+- Why: Internal entities let a small file take a gigabyte of memory outside PHP's limit (E193); ISO 20022 files carry no DOCTYPE, not checked against real bank files.
+- Cost of change: low
+
+## 2026-12-25 A backup archive that ends inside an entry is refused
+
+- Type: decision
+- Phase: phase 43
+- What: The backup reader refuses an archive that ends inside an entry or a header, and a size field that is not octal digits; the archive format stays unchanged.
+- Why: A cut archive was taken as complete and its restore emptied tables (E195); a cut exactly between two entries stays a documented risk.
+- Cost of change: low
+
+## 2026-12-25 The update page redirects only to a local path
+
+- Type: decision
+- Phase: phase 43
+- What: The update page and the update run redirect through the same clean-up of the path the take-over step uses (`FrontDoor::localPath()`).
+- Why: A protocol-relative path could lead to another site after the administrator's login.
+- Cost of change: low
+
+## 2026-12-25 Live Components keep the library's protection against forged requests
+
+- Type: decision
+- Phase: phase 43
+- What: Live Component requests rely on the required `X-Requested-With` header, POST for actions and SameSite=Lax, without a token of their own; docs/dev/security-review.md lists this as accepted.
+- Why: It is the library's design, and no CORS answer opens the header to another site.
+- Cost of change: low
+
+## 2026-12-25 Risks before the installation and with file access are accepted
+
+- Type: decision
+- Phase: phase 43
+- What: The installer's host and port chosen by the visitor, two installer posts racing, a symbolic link placed in the restore folder and an odd pax length are documented as accepted, not repaired.
+- Why: Each needs file access or exists only before the installation, like the open setup.
+- Cost of change: low
+
+## 2026-12-25 The environment rule excepts the values Symfony reads by name
+
+- Type: decision
+- Phase: phase 43
+- What: The build rule of SEC-18 leaves out `APP_ENV`, `APP_DEBUG` and `APP_BUILD_DIR` by name; request variables and the loops that copy `.env.local.php` are excepted at their place with a reason; `bin/module-process` and `bin/module-takeover` join the paths PHPStan reads.
+- Why: ARCHITECTURE.md keeps those three outside the list of settings, and the rule must see every product file (E186).
+- Cost of change: low
+
+## 2026-12-25 The linter rules live under tests/Linter
+
+- Type: decision
+- Phase: phase 43
+- What: The two PHPStan rules and the template check live under `tests/Linter/`, loaded through the autoload-dev namespace, so image and archive leave them out.
+- Why: They are build checks, not product code.
+- Cost of change: low
+
+## 2026-12-25 Raw template output is listed by template and expression
+
+- Type: decision
+- Phase: phase 43
+- What: The list of allowed unescaped outputs keys each `raw` use by template and printed expression; `icon`, `slot` and `mail_html` count as safe, and `icon()` takes a core icon name or a module's Twig path plus an optional class.
+- Why: The list stays short and a new raw output anywhere else fails the linter.
+- Cost of change: low
+
 ## 2026-12-25 A trial start builds its container anew
 
 - Type: decision
