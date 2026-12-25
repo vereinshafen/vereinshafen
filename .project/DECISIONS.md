@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 Query parts handed in from outside are typed as literal-string
+
+- Type: decision
+- Phase: phase 43
+- What: Aliases and conditions that are glued into query text (`restrict()`, `joinLatestPeriod()`, `touchDone()`) are declared `literal-string`, and lists of ids go in as one array parameter (`IN (?)` with `ArrayParameterType::INTEGER`).
+- Why: Then the query text is fixed text that the build rule of SEC-15 can trust.
+- Cost of change: low
+
 ## 2026-12-25 The account-provider check skips a class that cannot be loaded
 
 - Type: decision
