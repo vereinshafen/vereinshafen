@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Access\SystemScope;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 use Vereinshafen\Members\Field\Field;
 use Vereinshafen\Members\Field\FieldRepository;
 use Vereinshafen\Members\Member\MemberEmailTakenException;
@@ -27,6 +29,7 @@ final class SelfServiceController extends AbstractController
         private readonly TranslatorInterface $translator,
         #[Autowire(service: 'vereinshafen.system_scope')]
         private readonly SystemScope $scope,
+        private readonly InputRules $rules,
     ) {
     }
 
@@ -52,6 +55,8 @@ final class SelfServiceController extends AbstractController
                     : $this->translator->trans('self_service.saved_email', ['%email%' => $saved->pendingEmail], 'members'));
 
                 return $this->redirectToRoute('members_me', [], Response::HTTP_SEE_OTHER);
+            } catch (InputRefusedException $e) {
+                $this->rules->onto($form, $e);
             } catch (MemberEmailTakenException) {
                 $form->get('email')->addError(new FormError($this->translator->trans('self_service.email_taken', [], 'members')));
             }

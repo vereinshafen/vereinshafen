@@ -57,9 +57,7 @@ final class OwnDataTest extends SelfServiceTestCase
     #[DataProvider('callers')]
     public function SEC_25_OwnAccount(string $method, Closure $actAs, bool $on, bool $served): void
     {
-        $container = self::getContainer();
         $member = $this->storeOwner(selfService: $on);
-        $service = self::service(SelfService::class);
         $token = '';
         if ($method === 'confirmEmail') {
             self::saveMailSettings();
@@ -68,9 +66,12 @@ final class OwnDataTest extends SelfServiceTestCase
             self::assertResponseRedirects(self::PAGE);
             $token = substr(self::mailedLink(self::NEW_EMAIL, self::LINK_PREFIX), strlen(self::LINK_PREFIX));
         }
+        // After the requests above: a request boots a new container, which the acting and the service must share.
+        $container = self::getContainer();
+        $service = self::service(SelfService::class);
         $owner = self::owner($member);
-        $before = self::membersState();
         $actAs($container, $owner);
+        $before = self::membersState();
 
         $refused = false;
         $result = null;
