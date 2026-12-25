@@ -32,11 +32,11 @@ final class MemberWriter
     /** @param array<int, string|bool|DateTimeImmutable|null> $custom by field id; a field not named keeps its value */
     public function create(MemberInput $input, array $custom, string $author): Member
     {
-        $this->assertValid($input, $custom);
+        $fields = $this->assertValid($input, $custom);
         $this->assertFree($input->email, null);
         $member = new Member($input);
         $this->entityManager->persist($member);
-        $this->write($member, $custom, [], $author);
+        $this->write($member, $custom, $fields, [], $author);
 
         return $member;
     }
@@ -48,12 +48,12 @@ final class MemberWriter
      */
     public function update(Member $member, MemberInput $input, array $custom, string $author): array
     {
-        $this->assertValid($input, $custom);
+        $fields = $this->assertValid($input, $custom);
         $this->assertFree($input->email, $member->getId());
         $before = $this->snapshot($member);
         $member->update($input);
 
-        return $this->write($member, $custom, $before, $author);
+        return $this->write($member, $custom, $fields, $before, $author);
     }
 
     /**
@@ -61,9 +61,11 @@ final class MemberWriter
      *
      * @param array<int, string|bool|DateTimeImmutable|null> $custom
      *
+     * @return array<int, Field> the fields of the custom values, by id
+     *
      * @throws InputRefusedException
      */
-    private function assertValid(MemberInput $input, array $custom): void
+    private function assertValid(MemberInput $input, array $custom): array
     {
         $values = [
             'first_name' => $input->firstName,
@@ -76,6 +78,7 @@ final class MemberWriter
             'country' => $input->country,
         ];
         $checks = [];
+        $fields = [];
         foreach (MemberService::constraints() as $name => $constraints) {
             $checks[$name] = [$values[$name], $constraints];
         }
@@ -87,6 +90,7 @@ final class MemberWriter
 
                 continue;
             }
+            $fields[$fieldId] = $field;
             $checks['custom.f' . $fieldId] = [$value, $this->customRules($field, $value, $invalid)];
         }
         $refused = [];
@@ -102,6 +106,8 @@ final class MemberWriter
         if ($refused !== []) {
             throw new InputRefusedException($refused);
         }
+
+        return $fields;
     }
 
     /** @return list<\Symfony\Component\Validator\Constraint> */
@@ -131,17 +137,16 @@ final class MemberWriter
 
     /**
      * @param array<int, string|bool|DateTimeImmutable|null> $custom
+     * @param array<int, Field>                              $fields the fields of the custom values, by id
      * @param array<string, string>                          $before the snapshot before the change, empty when created
      *
      * @return list<string>
      */
-    private function write(Member $member, array $custom, array $before, string $author): array
+    private function write(Member $member, array $custom, array $fields, array $before, string $author): array
     {
         foreach ($custom as $fieldId => $value) {
-            $field = $this->entityManager->find(Field::class, $fieldId);
-            if ($field !== null) {
-                $member->setValue($field, $field->getType()->encode($value));
-            }
+            $field = $fields[$fieldId];
+            $member->setValue($field, $field->getType()->encode($value));
         }
         $changed = [];
         $after = $this->snapshot($member);
