@@ -75,7 +75,7 @@ final class AuthorTest extends MassMailTestCase
     }
 
     #[Test]
-    public function SEC_22_NobodyActingIsRefused(): void
+    public function SEC_20_NobodyIsRefused(): void
     {
         // A request with nobody logged in: on the command line without a request, the system acts.
         self::service(TokenStorageInterface::class)->setToken(null);
