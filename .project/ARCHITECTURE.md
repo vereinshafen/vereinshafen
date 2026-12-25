@@ -73,7 +73,7 @@ without a check carries an ignore with its reason. A public page of a module
 never writes members or bookings by itself: a later module that needs it
 (the membership application of the website builder) gets a step without
 a login from the module that owns the data. Phases 47 and 48 run side by
-side on this interface. A service asks for a further right of the actor. Pages are
+side on this interface. The called service keeps its own check. Pages are
 rendered on the server with Twig; Turbo and Live Components make them react
 without full reloads. Long work is queued in the database and processed by
 a command that cron calls every minute, or by calls of a web address
@@ -580,8 +580,10 @@ where no command line exists.
     outbox), `core.modules.manage` (the module page and the switches
     on the system settings page, see "Core: interface frame"), `core.backup` (making and
     downloading a backup in the browser). The pages under `/system/...`
-    check these rights; nothing but the administrator's own password page
-    and the update page (HOST-04) checks for the administrator. The role form offers all of them.
+    check these rights; nothing but the administrator's own password page,
+    the background-work page with the secret of the background address
+    (`CronToken::get` serves only the administrator and the system) and
+    the update page (HOST-04) checks for the administrator. The role form offers all of them.
     A settings page of a module checks a
     right of that module.
   - `RoleGranting` (ROLE-06, ROLE-07): `grantable(PrincipalInterface
