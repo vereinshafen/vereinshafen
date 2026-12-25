@@ -131,7 +131,7 @@ abstract class LoginTestCase extends MembersTestCase
     }
 
     /**
-     * Changes the member through the members module, as the member form does.
+     * Changes the member through the members module, acting as the system whoever is logged in.
      *
      * @param callable(MemberInput): void $change
      */
@@ -140,7 +140,7 @@ abstract class LoginTestCase extends MembersTestCase
         $stored = self::stored(Member::class, ['id' => $member->getId()]);
         $input = MemberInput::of($stored);
         $change($input);
-        self::service(MemberService::class)->update($stored, $input);
+        ActsAs::bySystem(self::getContainer(), static fn(): mixed => self::service(MemberService::class)->update($stored, $input));
     }
 
     /** Turns the switch "Eigene Daten bearbeiten" on or off in its card on /system/settings, as the administrator; the client stays logged in as the administrator. */

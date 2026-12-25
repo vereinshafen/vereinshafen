@@ -6,10 +6,15 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
+use Vereinshafen\Core\Validation\RefusedMessage;
 use Vereinshafen\Members\Field\Field;
+use Vereinshafen\Members\Field\FieldType;
 use Vereinshafen\Members\SelfService\EmailChange;
 
 /** Writes a member and its log entry; the author is given, so a step without a login can name the member who asked. */
@@ -20,12 +25,14 @@ final class MemberWriter
         private readonly EventDispatcherInterface $dispatcher,
         private readonly MailService $mails,
         private readonly MemberRepository $members,
+        private readonly InputRules $rules,
     ) {
     }
 
     /** @param array<int, string|bool|DateTimeImmutable|null> $custom by field id; a field not named keeps its value */
     public function create(MemberInput $input, array $custom, string $author): Member
     {
+        $this->assertValid($input, $custom);
         $this->assertFree($input->email, null);
         $member = new Member($input);
         $this->entityManager->persist($member);
@@ -41,11 +48,76 @@ final class MemberWriter
      */
     public function update(Member $member, MemberInput $input, array $custom, string $author): array
     {
+        $this->assertValid($input, $custom);
         $this->assertFree($input->email, $member->getId());
         $before = $this->snapshot($member);
         $member->update($input);
 
         return $this->write($member, $custom, $before, $author);
+    }
+
+    /**
+     * The rules of the fixed fields, the periods and the custom values a call sets, before anything is written.
+     *
+     * @param array<int, string|bool|DateTimeImmutable|null> $custom
+     *
+     * @throws InputRefusedException
+     */
+    private function assertValid(MemberInput $input, array $custom): void
+    {
+        $values = [
+            'first_name' => $input->firstName,
+            'last_name' => $input->lastName,
+            'nickname' => $input->nickname,
+            'email' => $input->email,
+            'street' => $input->street,
+            'postal_code' => $input->postalCode,
+            'city' => $input->city,
+            'country' => $input->country,
+        ];
+        $checks = [];
+        foreach (MemberService::constraints() as $name => $constraints) {
+            $checks[$name] = [$values[$name], $constraints];
+        }
+        $invalid = 'This value is not valid.';
+        foreach ($custom as $fieldId => $value) {
+            $field = $this->entityManager->find(Field::class, $fieldId);
+            if ($field === null) {
+                $checks['custom'] = [$fieldId, [new Assert\IsNull(message: $invalid)]];
+
+                continue;
+            }
+            $checks['custom.f' . $fieldId] = [$value, $this->customRules($field, $value, $invalid)];
+        }
+        $refused = [];
+        try {
+            $this->rules->check($checks);
+        } catch (InputRefusedException $e) {
+            $refused = $e->fields;
+        }
+        $messages = array_map(static fn(PeriodError $error): RefusedMessage => new RefusedMessage($error->key, [], 'members'), PeriodRules::check($input->periods));
+        if ($messages !== []) {
+            $refused['periods'] = $messages;
+        }
+        if ($refused !== []) {
+            throw new InputRefusedException($refused);
+        }
+    }
+
+    /** @return list<\Symfony\Component\Validator\Constraint> */
+    private function customRules(Field $field, string|bool|DateTimeImmutable|null $value, string $invalid): array
+    {
+        if ($value === null || $value === '') {
+            return $field->isRequired() ? [new Assert\NotBlank()] : [];
+        }
+
+        return match ($field->getType()) {
+            FieldType::Text => [new Assert\Type('string', $invalid), new Assert\Length(max: 1000)],
+            FieldType::Number => [new Assert\Type('string', $invalid), new Assert\Regex('/^-?\d{1,15}(\.\d{1,6})?$/', $invalid)],
+            FieldType::Date => [new Assert\Type(DateTimeImmutable::class, $invalid)],
+            FieldType::Boolean => [new Assert\Type('bool', $invalid)],
+            FieldType::Choice => [new Assert\Type('string', $invalid), new Assert\Choice(choices: $field->getOptions())],
+        };
     }
 
     /** @throws MemberEmailTakenException */

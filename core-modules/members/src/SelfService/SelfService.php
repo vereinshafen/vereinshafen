@@ -16,7 +16,6 @@ use Vereinshafen\Members\Member\MemberChangeLog;
 use Vereinshafen\Members\Member\MemberEmailTakenException;
 use Vereinshafen\Members\Member\MemberInput;
 use Vereinshafen\Members\Member\MemberRepository;
-use Vereinshafen\Members\Member\MemberService;
 use Vereinshafen\Members\Member\MemberWriter;
 
 /** What a member changes about themselves; everything else of the member stays as it is. */
@@ -25,7 +24,6 @@ final readonly class SelfService
     private const string LIFETIME = '+24 hours';
 
     public function __construct(
-        private MemberService $members,
         #[Autowire(service: 'members.member_writer')]
         private MemberWriter $writer,
         private MemberRepository $repository,
@@ -60,7 +58,7 @@ final readonly class SelfService
         $data->postalCode = $input->postalCode;
         $data->city = $input->city;
         $data->country = $input->country;
-        $changed = $this->members->update($member, $data, $custom);
+        $changed = $this->writer->update($member, $data, $custom, 'member:' . $member->getId());
         $this->notifyAdministrator($member, $changed);
         if ($different) {
             $this->requestEmail($member, $email);
