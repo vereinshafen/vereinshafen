@@ -1,6 +1,6 @@
 # Project rules (wcc)
 
-wcc version: 0.47.1
+wcc version: 0.48.0
 
 These rules come from the wcc plugin; `/wcc:project` brings them up to date
 when the plugin is newer.
@@ -162,6 +162,16 @@ docker compose -f compose.tools.yaml run --rm node npm ci
 `composer install` also installs the JavaScript libraries of the import
 map. A page test that fails with a 500 or a container error after pulling
 comes from an old `var/cache/test*`; delete that folder.
+
+## Checkout cleanup
+
+```sh
+docker compose -f compose.tools.yaml run --rm php php tests/drop-worktree-databases.php
+```
+
+It drops the test databases named after this worktree (`..._test_wt_<name>`
+and `..._test_wt_<name>_p<n>`) on the shared database server of the tools.
+In the main checkout it drops nothing.
 
 ## Build and test commands
 

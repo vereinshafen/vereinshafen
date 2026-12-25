@@ -128,6 +128,46 @@ final class TestDatabase
     }
 
     /**
+     * Drops the test databases of the git worktree the project lies in, the ones of its parallel processes included,
+     * and returns their names. In the main checkout it drops nothing: its databases stay for the next run.
+     *
+     * @return list<string>
+     */
+    public static function dropOfWorktree(string $projectDir, Connection $connection): array
+    {
+        $worktree = self::worktree($projectDir);
+        $params = $connection->getParams();
+        $name = $params['dbname'] ?? null;
+        if ($worktree === null || !is_string($name) || $name === '') {
+            return [];
+        }
+        $own = '~^' . preg_quote($name . '_test_wt_' . $worktree, '~') . '(_p\d+)?$~';
+
+        // The server is asked through a database that is always there.
+        if ($connection->getDatabasePlatform() instanceof PostgreSQLPlatform) {
+            $params['dbname'] = 'postgres';
+        } else {
+            unset($params['dbname']);
+        }
+        unset($params['url']);
+        $server = DriverManager::getConnection($params);
+        try {
+            $schemaManager = $server->createSchemaManager();
+            $dropped = [];
+            foreach ($schemaManager->listDatabases() as $database) {
+                if (preg_match($own, $database) === 1) {
+                    $schemaManager->dropDatabase($server->quoteSingleIdentifier($database));
+                    $dropped[] = $database;
+                }
+            }
+
+            return $dropped;
+        } finally {
+            $server->close();
+        }
+    }
+
+    /**
      * Drops every table that is not the core's and empties those of the core.
      * Only for a test without rollback; the others leave nothing behind.
      */
