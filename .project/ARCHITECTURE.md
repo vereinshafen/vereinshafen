@@ -41,8 +41,8 @@ on the command line; otherwise nobody. The system is a principal with the
 key `system`, the name "System" and every right, which cannot log in.
 `Access\SystemScope::run(callable)` opens the system for its callback; the
 core opens it around background work, the setup, the restore, redeeming
-and issuing links and confirming an e-mail address. It is registered
-without a class alias, so a module cannot have it injected by its type;
+and issuing links and confirming an e-mail address. It is registered only as `vereinshafen.system_scope` (private,
+excluded from the class import), without a class alias, so a module cannot have it injected by its type;
 this stops carelessness, not intent, since a module is trusted code. A
 module acts as the system in its commands, scheduled tasks and queued
 messages and in a listener the core calls inside a scope. Services never
