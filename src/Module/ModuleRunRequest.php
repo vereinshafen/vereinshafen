@@ -5,6 +5,7 @@ namespace Vereinshafen\Core\Module;
 use RuntimeException;
 use Throwable;
 use Vereinshafen\Core\Environment\DataDirectory;
+use Vereinshafen\Core\Environment\Setting;
 use Vereinshafen\Core\Environment\TimeLimit;
 use Vereinshafen\Core\Install\PlainResponse;
 use Vereinshafen\Core\Kernel;
@@ -25,8 +26,7 @@ final class ModuleRunRequest
                 $_SERVER[$name] = $_ENV[$name] = $value;
             }
         }
-        $configured = $_SERVER['VEREINSHAFEN_DATA_DIR'] ?? '';
-        $tokens = new ModuleRunToken(DataDirectory::resolve(is_string($configured) ? $configured : '', $projectDir) . '/run');
+        $tokens = new ModuleRunToken(DataDirectory::resolve(Setting::DataDir->in($_SERVER), $projectDir) . '/run');
         $run = $tokens->claim($token);
         if ($run === null) {
             return new PlainResponse(404, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store'], 'Not found');
