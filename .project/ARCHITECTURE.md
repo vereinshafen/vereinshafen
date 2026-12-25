@@ -91,7 +91,7 @@ where no command line exists.
   controllers and Live Components only read input, call a service and
   render. Parsers are functions from file content to value objects.
 
-- Closed by default (SEC-05, SEC-06; built in phase 42, tried in E163):
+- Closed by default (SEC-05, SEC-06; tried in E163):
   a route that is not `public` must name a right with `#[IsGranted]`
   on its controller class or method, covering the method of the
   request (`ROLE_ADMIN` counts as a right; `IS_AUTHENTICATED_FULLY`, the
@@ -101,7 +101,9 @@ where no command line exists.
   only the account's own data, or checks the right of what it shows
   itself, as the settings page and the list export do). A route with
   neither is answered with 403 for every account, also the
-  administrator, so the mistake shows at once; a listener on
+  administrator, so the mistake shows at once
+  (`Vereinshafen\Core\Access\NoRightNamedException`, a subclass of
+  Symfony's `AccessDeniedException`); a listener on
   `kernel.controller` (priority 20, main requests) decides it from a
   cache file of the `login_only` route names, built like the one of the
   public routes. A Live Component needs `#[IsGranted]` on its class, or
@@ -112,7 +114,9 @@ where no command line exists.
   page, where the library does not evaluate `#[IsGranted]`. The test of
   SEC-07 goes over the router of the test kernel with every fixture
   module that can run, and over the registered Live Components, and is
-  offered in `tests/Support/` to modules in repositories of their own.
+  offered in `tests/Support/PageWalk.php` (`findings(array $publicPages,
+  ?string $routePrefix): list<string>`, the public pages with their
+  reasons passed by the caller) to modules in repositories of their own.
 - `FileDownload::response(int $id, string $owner)` (SEC-10): `$owner` is
   the module id the file was stored with; a file of another owner is
   answered like a missing one.
