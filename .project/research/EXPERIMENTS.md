@@ -4603,3 +4603,58 @@ Observed:
 
 Consequence:
 - CI with MariaDB needs a step after checkout that grants the pattern as root (client on the runner or `docker exec` into the service; not tried). About 3 workers fit the runner (not measured).
+
+## E201 A documentation test can check that classes and methods named in the developer handbook exist
+
+- Result: confirmed, with conditions
+- Checked on: 2026-12-25
+- Status: valid
+- By: reading `tests/Documentation/DocumentationTest.php` and `composer.json`, and a text scan (no PHP run) of the spans `Class::name` in `docs/dev/*.md` against `src/` and `core-modules/*/src/`
+
+Observed:
+- The existing tests check only that what the application has is named in the handbook; no test goes from the handbook to the code.
+- `autoload-dev` maps the four core modules, so `class_exists()` and `method_exists()` need no kernel.
+- 37 spans `Class::name` in the whole handbook; 10 did not resolve in the scan (test classes, placeholders, classes of libraries), 3 are constants or enum cases.
+- Three short class names exist twice: `Account`, `PasswordController`, `SetupRoleListener`.
+
+Consequence (proposed, not tried):
+- Check the new chapter only, cut out by its heading; spans outside it stay unchecked.
+- Write names that resolve to one class, or let the test refuse an ambiguous name.
+- Also assert a fixed list of the services of DOC-10 and DOC-11, or an empty chapter passes.
+
+## E202 A console command can act as an account through the token storage, without a change to the core
+
+- Result: confirmed by reading; not run inside a console command
+- Checked on: 2026-12-25
+- Status: valid
+- By: reading the finance services, the Symfony code in `vendor/` and the existing tests
+
+Observed:
+- `FinanceAccess`, `YearClosing::close()`, `BookingLog`, `BookingIntake` and `ImportService` ask only for `Security::getUser()` being a `PrincipalInterface`; without one `FinanceAccess` allows no area and the others throw `LogicException('Nobody is logged in.')`.
+- `Security` reads the token storage, which touches the session only inside a main request, so not in a command.
+- `FinanceTestCase::actAs()` and `YearClosingTest` set a `UsernamePasswordToken` this way outside a request.
+- `PrincipalUserProvider::loadUserByIdentifier($email)` or `AccountProviders::all()` with `loadByKey('admin'|'member:<id>')` finds the account.
+
+Consequence (proposed, not tried):
+- A command keeps the token it found, sets a `UsernamePasswordToken` for the account, calls the service and puts the old token back in `finally`.
+- The handbook limits this to console commands: a scheduled task can run inside a web request (`CronController`), where the token must not be replaced.
+- No helper in the core is needed.
+
+## E203 The services of DOC-10 and DOC-11 exist and can be called by a module
+
+- Result: confirmed, with conditions the handbook has to name
+- Checked on: 2026-12-25
+- Status: valid
+- By: reading the 15 services
+
+Observed:
+- All exist: AreaService, RoleService, MemberService, StatusService, RankService, FieldService, AccountService, CategoryService, BookingService, YearClosing, MailingService, ImportService, AdminSetup, AdminPassword, MemberPasswords. Some are private services: inject them, do not fetch them from the container.
+- Only BookingService and ImportService check a right (`finance.book`). `YearClosing::close()` needs somebody logged in but not `finance.close`, which the page checks. The others check no right.
+- `BookingService::attachReceipt()` takes an `UploadedFile` and moves it; the caller checks the type. In a command it is valid only when built with `test: true`.
+- `ImportService::upload($accountId, $path, $fileName)` copies the file and returns a token; `commit($token)` by the same account stores the bookings. Bank and PayPal accounts only.
+- `AdminSetup::run()` takes a password hash and checks neither its length nor an earlier setup. `AdminPassword::reset()` requires 12 characters and throws `NoAdministratorException` before the setup. `MemberPasswords::set()` checks neither length nor the member, and its table has no foreign key.
+- `MemberService::create()/update()` take the author; without one and without a login the log says `system`.
+- `MailingService` handles no attachments; `MailingAttachments::attach()` does.
+
+Consequence:
+- The handbook says per service what is not checked. A module using a service of a core module names that module in `requires()`.

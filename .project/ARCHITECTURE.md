@@ -19,7 +19,13 @@ copied in by the operator and switched on individually. An
 require a core module; two modules that are not core modules are connected
 only by an extension that requires both. Modules talk to the
 core through the interfaces below and to each other only through the
-published interfaces and events of the modules they require. Pages are
+published interfaces and events of the modules they require. Published
+are also the services the developer handbook describes for writing data
+(DOC-10) and for login accounts and passwords (DOC-11): a module may call
+them, those of a core module when it requires that module; they are
+provisional like the rest of the module interface, and the ones for login
+accounts and passwords, like acting as an account in a command, are meant
+for server commands only. Pages are
 rendered on the server with Twig; Turbo and Live Components make them react
 without full reloads. Long work is queued in the database and processed by
 a command that cron calls every minute, or by calls of a web address

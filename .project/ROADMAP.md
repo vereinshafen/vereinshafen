@@ -70,6 +70,20 @@
 - [x] 43 Areas, sessions and the checks of the build against injected code (SEC-08, SEC-12, SEC-13, SEC-14, SEC-15, SEC-16, SEC-18)
 - [x] 44 A cut backup is refused whole, and the preview of an upload follows the booking right (OPS-11, SEC-19)
 - [x] T1 Tooling
+- [ ] 45 Services for modules in the developer handbook.
+      Requirements: DOC-10, DOC-11.
+      Affects: docs/dev/modules.md (the chapter "Worauf sich ein Modul
+      verlassen kann": its example of a module's command no longer sets
+      the administrator password), docs/dev/index.md.
+      Success criteria:
+      1. The developer handbook has a chapter that names, per subject, the
+         service a module writes data with, its methods and what it checks
+         by itself.
+      2. The services for the setup and for passwords stand there with the
+         warning to use them from a server command only.
+      3. The example of a module's command in the handbook creates an
+         area, not a password.
+      4. Renaming a described method makes the documentation test fail.
 
 ## Later
 

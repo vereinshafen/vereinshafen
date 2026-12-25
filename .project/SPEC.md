@@ -253,6 +253,7 @@ English.
 - D3 Developer handbook: `docs/dev/`, for contributors and authors of
   modules and extensions, German; covers setup, tests, architecture
   overview, conventions, every extension point of the module
-  interface, which is declared provisional, and the way of a module in
+  interface, which is declared provisional, the services a module writes
+  data with (from phase 45 on), and the way of a module in
   a repository of its own (tests against the application, local
   development, release archive, version statement)

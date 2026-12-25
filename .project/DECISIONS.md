@@ -6,6 +6,14 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-25 The handbook describes the services a module writes data with, passwords included
+
+- Type: change
+- Phase: change
+- What: Phase 45 (DOC-10, DOC-11) adds a chapter to the developer handbook on the services a module writes data with, the ones for the setup and for passwords included, those with the warning to call them from a server command only; the example of a module's command that sets the administrator password is replaced by one that creates an area. The module interface stays declared provisional.
+- Why: The demo module (a project of its own, planned on 2026-12-25) fills an installation through these services, and none of them was described for modules. User: "Dokumentieren sollten wir die Schnittstellen definitiv. Eine API Dokumentation ist schon wichtig."; the replaced example "ist gut"; asked whether the services for accounts and passwords belong into it, after doubting it at first ("Sicherheitsteufel") and after a look at WordPress, which documents setting any password and creating administrators for plugins without a check: "Mit Warnung beschreiben". Rejected: promising nothing and letting the demo module use the services at its own risk; leaving the services for accounts and passwords out.
+- Cost of change: low
+
 ## 2026-12-25 Upgrade to wcc 0.49.0
 
 - Type: approval
