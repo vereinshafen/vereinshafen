@@ -208,7 +208,7 @@ final class BackupReaderTest extends BackupFixture
         self::removeAdministrator();
 
         // The same archive with an ordinary file passes the check, so the place is what is refused.
-        $ordinary = self::archive($this->folder . '/gewoehnlich.tar.gz', [['manifest.json', '0', $manifest], ['files/notiz.txt', '0', '{}']]);
+        $ordinary = self::archive($this->folder . '/gewoehnlich.tar.gz', [['manifest.json', '0', str_replace('"format": 2', '"format": 1', $manifest)], ['files/notiz.txt', '0', '{}']]);
         $reader = self::service(BackupReader::class)->forArchive($ordinary);
         self::assertContains('check', $reader->steps());
         $this->runStep($reader, 'check');

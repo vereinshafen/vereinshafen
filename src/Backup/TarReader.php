@@ -68,7 +68,7 @@ final class TarReader
         }
         if ($this->offset >= $size) {
             if ($this->entry !== null || strlen($this->buffer) > $this->position) {
-                throw new UnsafeArchiveException('The archive ends inside an entry or a header.');
+                throw new UnsafeArchiveException('The archive is incomplete: it ends inside an entry or a header.');
             }
 
             return -1;
@@ -95,7 +95,7 @@ final class TarReader
             fseek($handle, $offset + $consumed);
             $piece = fread($handle, self::PIECE);
             if ($piece === false || $piece === '') {
-                throw new UnsafeArchiveException('The archive ends inside a gzip member.');
+                throw new UnsafeArchiveException('The archive is incomplete: it ends inside a gzip member.');
             }
             $data = @inflate_add($context, $piece, ZLIB_SYNC_FLUSH);
             if ($data === false) {

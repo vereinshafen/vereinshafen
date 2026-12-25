@@ -14,7 +14,10 @@ use Vereinshafen\Core\Version;
 #[Autoconfigure(public: true)]
 final readonly class BackupManifest
 {
-    public const int FORMAT = 1;
+    public const int FORMAT = 2;
+
+    /** The formats a restore accepts; 1 has no record of its entries. */
+    public const array FORMATS = [1, 2];
 
     public function __construct(private Connection $connection, private ModuleStateFile $stateFile)
     {
