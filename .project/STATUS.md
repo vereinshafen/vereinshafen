@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: BLOCKED
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -60,5 +60,5 @@ STATUS: IN_PROGRESS
 
 ## If BLOCKED
 
-- Reason: none
-- Decision needed: none
+- Reason: phase B3 is built up to the plans that need the user's answers: B3-10 waits for Q28, B3-12 for Q29, B3-14 and B3-15 for Q30, and the documentation plan B3-16 follows them. The 11 other plans are merged on `wcc/phase-b3`; unit suite (1218 tests) and linter green at 2c93021.
+- Decision needed: answers to Q28, Q29 and Q30 under "Open decisions"; then the run turns the `[!]` plans back and continues on `wcc/phase-b3`.
