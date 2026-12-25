@@ -6,13 +6,14 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Access\SystemScope;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Members\SelfService\EmailChange;
 
-/** Creates, changes and deletes members; the author of a change is who acts (the system without a login, until nobody is refused). */
+/** Creates, changes and deletes members; the author of a change is who acts (nobody acting is refused). */
 #[Autoconfigure(public: true)]
 final class MemberService
 {
@@ -62,9 +63,8 @@ final class MemberService
         $this->scope->run(fn() => $this->dispatcher->dispatch(new MemberDeleted($id)));
     }
 
-    /** The fallback for nobody stays until nobody is refused. */
     private function author(): string
     {
-        return $this->actor->principal()?->key() ?? 'system';
+        return ($this->actor->principal() ?? throw new AccessDeniedException('Nobody acts.'))->key();
     }
 }
