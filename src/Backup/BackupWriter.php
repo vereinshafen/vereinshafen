@@ -17,6 +17,8 @@ use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
+use Vereinshafen\Core\Access\Actor;
+use Vereinshafen\Core\Access\CoreRights;
 use Vereinshafen\Core\Environment\TimeLimit;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Step\StepsInterface;
@@ -46,6 +48,7 @@ final class BackupWriter implements StepsInterface
     private ?array $names = null;
 
     public function __construct(
+        private readonly Actor $actor,
         private readonly EntityManagerInterface $entities,
         private readonly Connection $connection,
         #[Autowire(service: 'kernel')]
@@ -76,6 +79,7 @@ final class BackupWriter implements StepsInterface
 
     public function work(string $step, ?array $data): ?array
     {
+        $this->actor->require(CoreRights::BACKUP);
         TimeLimit::set(60);
         $part = $this->archive . '.part';
         if ($step === 'finish') {

@@ -21,6 +21,7 @@ use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Environment\TimeLimit;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Module\ModuleProcess;
@@ -55,6 +56,7 @@ final class BackupReader implements StepsInterface
     private ?array $names = null;
 
     public function __construct(
+        private readonly Actor $actor,
         private readonly Connection $connection,
         #[Autowire(service: 'kernel')]
         private readonly Kernel $kernel,
@@ -95,6 +97,7 @@ final class BackupReader implements StepsInterface
 
     public function work(string $step, ?array $data): ?array
     {
+        $this->actor->requireSystem();
         TimeLimit::set(60);
         if (str_starts_with($step, 'migrate:')) {
             $this->migrations->migrate(substr($step, 8));
