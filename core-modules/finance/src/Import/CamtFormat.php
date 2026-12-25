@@ -69,6 +69,11 @@ final class CamtFormat implements FileFormatInterface
             if (!$document->loadXML($xml, LIBXML_NONET)) {
                 throw new UnreadableFileException('import.unreadable.broken_file');
             }
+            // No document type declaration: a short internal entity, referenced often, would be
+            // expanded into the data by the reader (entity blowup).
+            if ($document->doctype !== null) {
+                throw new UnreadableFileException('import.unreadable.broken_file');
+            }
             try {
                 $message = (new Reader(Config::getDefault()))->readDom($document);
             } catch (InvalidMessageException) {
