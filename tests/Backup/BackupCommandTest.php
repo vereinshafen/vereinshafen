@@ -7,6 +7,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
+use Vereinshafen\Core\Backup\BackupManifest;
 use Vereinshafen\Core\Tests\Support\BackupFixture;
 use Vereinshafen\Core\Version;
 
@@ -44,7 +45,7 @@ final class BackupCommandTest extends BackupFixture
 
         $manifest = json_decode((string) ($entries['manifest.json'] ?? ''), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($manifest);
-        self::assertSame(1, $manifest['format'] ?? null);
+        self::assertSame(BackupManifest::FORMAT, $manifest['format'] ?? null);
         self::assertSame(Version::CURRENT, $manifest['application'] ?? null);
         self::assertSame(self::platform(), $manifest['platform'] ?? null);
         $modules = $manifest['modules'] ?? null;

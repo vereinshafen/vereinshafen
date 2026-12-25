@@ -138,11 +138,37 @@ final class BackupReader implements StepsInterface
                 $this->check();
             }
 
-            return $this->walk($data, static function (string $name): void {
+            $count = is_int($data['count'] ?? null) ? $data['count'] : 0;
+            $last = is_string($data['last'] ?? null) ? $data['last'] : '';
+            $record = is_string($data['record'] ?? null) ? $data['record'] : '';
+            $state = $this->walk($data, static function (string $name, string $type, string $chunk, bool $finished) use (&$count, &$last, &$record): void {
                 if (in_array(array_values(array_filter(explode('/', $name), static fn(string $part): bool => $part !== '' && $part !== '.'))[0] ?? '', BackupWriter::LEFT_OUT, true)) {
                     throw new UnsafeArchiveException(sprintf('The archive holds %s, a place a backup never fills.', $name));
                 }
+                if ($name === BackupWriter::RECORD) {
+                    $record .= $chunk;
+                } elseif ($finished) {
+                    ++$count;
+                }
+                if ($finished) {
+                    $last = $name;
+                }
             }, self::CHECK_BYTES);
+            if ($state !== null) {
+                return $state + ['count' => $count, 'last' => $last, 'record' => $record];
+            }
+            if (($this->manifest()['format'] ?? null) === 2) {
+                $recorded = $last === BackupWriter::RECORD ? json_decode($record, true) : null;
+                $recorded = is_array($recorded) ? ($recorded['entries'] ?? null) : null;
+                if ($recorded === null) {
+                    throw new UnsafeArchiveException('The archive is incomplete: it does not end with the record of its entries.');
+                }
+                if ($recorded !== $count) {
+                    throw new UnsafeArchiveException(sprintf('The archive is incomplete: it holds %d entries, the record says %s.', $count, is_int($recorded) ? (string) $recorded : '?'));
+                }
+            }
+
+            return null;
         }
 
         return $this->files($data);
@@ -190,7 +216,7 @@ final class BackupReader implements StepsInterface
             }
         }, 1);
         $manifest = $first === 'manifest.json' ? json_decode($content, true) : null;
-        if (!is_array($manifest) || ($manifest['format'] ?? null) !== BackupManifest::FORMAT) {
+        if (!is_array($manifest) || !in_array($manifest['format'] ?? null, BackupManifest::FORMATS, true)) {
             throw new RestoreRefusedException('The file is not an archive of vereinshafen:backup:create.');
         }
 
@@ -230,7 +256,7 @@ final class BackupReader implements StepsInterface
             $filesystem->remove($root . '/run/restore-db');
         }
         $entry = function (string $name, string $type, string $chunk, bool $last) use (&$handle, &$written, $root, $filesystem): void {
-            if ($name === 'manifest.json' || $name === 'db') {
+            if ($name === 'manifest.json' || $name === BackupWriter::RECORD || $name === 'db') {
                 return;
             }
             $target = str_starts_with($name, 'db/') ? $root . '/run/restore-db/' . substr($name, 3) : $root . '/' . $name;
