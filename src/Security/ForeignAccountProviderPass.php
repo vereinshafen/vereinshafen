@@ -48,6 +48,8 @@ final readonly class ForeignAccountProviderPass implements CompilerPassInterface
     /**
      * A `--no-dev` install leaves out packages such as nikic/php-parser, so a dev-only service may extend or implement
      * something missing; class_exists() then throws an Error instead of returning false. Such a class is skipped.
+     *
+     * @phpstan-assert-if-true class-string $class
      */
     private function loadable(string $class): bool
     {
