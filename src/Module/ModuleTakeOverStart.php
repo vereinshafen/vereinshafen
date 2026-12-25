@@ -132,7 +132,7 @@ final class ModuleTakeOverStart
             return;
         }
         try {
-            (ModuleTakeOver::ofApplication($this->kernel->getProjectDir(), FrontDoor::takeOverConfig($this->kernel->getProjectDir(), $_SERVER + $_ENV)))->advance();
+            ModuleTakeOver::ofApplication($this->kernel->getProjectDir(), FrontDoor::takeOverConfig($this->kernel->getProjectDir(), $_SERVER + $_ENV))->advance();
         } catch (Throwable) {
             // The next call tries again.
         }

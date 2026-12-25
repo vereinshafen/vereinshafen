@@ -29,7 +29,7 @@ final class ModuleTakeOver implements StepsInterface
     private readonly string $environment;
 
     /**
-     * @param array<string, mixed>                       $config    values of .env.local.php or the environment
+     * @param array<string, mixed>                $config    values of .env.local.php or the environment
      * @param Closure(?ModuleState, bool): Kernel $kernels   makes the kernels of the steps
      * @param string                              $delivered the folder of the delivered modules
      */
