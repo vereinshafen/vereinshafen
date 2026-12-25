@@ -89,6 +89,8 @@ final class SystemStepsTest extends BackupFixture
     private function restoreInBrowser(): void
     {
         self::storeMember(self::input('Erika', 'Musterfrau'));
+        // The archive holds the data directory, the probe file with it: the restore would bring back the writes of the set-up above.
+        ActingProbe::clear(self::dataDir());
         $archive = self::outsideDir() . '/' . self::ARCHIVE;
         $tester = new CommandTester((new Application(self::bootKernel()))->find('vereinshafen:backup:create'));
         self::assertSame(Command::SUCCESS, $tester->execute(['--output' => $archive]));
