@@ -756,6 +756,36 @@ Felder eines Formulars. Ein Modul kann beides für eigene Dienste nutzen. Ein
 Dienst, der nur als System läuft (die Einrichtung `AdminSetup::run()`, das
 Zurücksetzen des Passworts), verweigert einem angemeldeten Konto den Aufruf.
 
+Dasselbe gilt für die schreibenden Dienste der Kernmodule Mitglieder und
+Anmeldung:
+
+- `MemberService` (`create`, `update`, `delete`), `StatusService`,
+  `RankService` und `FieldService` verlangen `members.write`, sonst wirft der
+  Dienst `AccessDeniedException`. Wer ohne Anmeldung und nicht als System
+  aufruft, wird ebenso abgewiesen.
+- Die Werte prüft der Dienst selbst: Pflichtangaben, Längen, das Format der
+  Adresse, Land, Zeiträume der Mitgliedschaft, Typ und Auswahl der eigenen
+  Felder, bei Rängen der Beitrag. Verletzt ein Wert eine Regel, wirft er
+  `InputRefusedException`, bevor etwas geschrieben wird; die Felder heißen wie im
+  Formular (`first_name`, `email`, `periods`, `custom.f<Id>`). Die Regeln stehen
+  in `MemberService::constraints()`, `SelfService::constraints()` und
+  `RankService::constraints()`; die Formulare nehmen sie von dort.
+- `SelfService::save()` speichert die eigenen Daten nur für das Konto
+  `member:<id>` des Mitglieds selbst und nur, solange der Schalter „Eigene Daten
+  bearbeiten“ an ist. Ein Wert für ein Feld, das das Mitglied nicht ändern darf,
+  wird verweigert, welcher Wert es auch ist; ein fehlender Pflichtwert in einem
+  solchen Feld hindert das Speichern nicht. `confirmEmail()` darf nur das System.
+- `MemberPasswords::set()` setzt das Passwort für das eigene Konto oder für
+  das System; es wirft `MemberNotFoundException` für ein unbekanntes Mitglied
+  und `InputRefusedException` (Feld `new_password`) unter 12 Zeichen.
+  `setHash()` und die Schritte von `LoginTokens` (Passwort per Link setzen,
+  offene Links beenden) darf nur das System. Das Passwort eines anderen
+  Mitglieds setzt also nur ein Serverbefehl, nie eine Seite.
+- `LoginLinks::invite()` verlangt `members.read` und mindestens eine
+  vergebbare Rolle; das Mitglied muss sich anmelden dürfen.
+  `LoginLinks::sendReset()` darf nur das System. Der Link verlässt das Modul
+  nur in der Mail; kein Dienst gibt ihn zurück.
+
 Ohne eigene Prüfung bleiben: Mails ablegen, abbrechen und vergessen
 (`MailService::send*`, `forget`, `cancel`, `forgetAddress`), der Versand samt
 Kontingent, `Settings\Settings::set()` (die Speicher darüber prüfen),
