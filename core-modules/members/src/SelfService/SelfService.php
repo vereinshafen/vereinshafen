@@ -8,14 +8,22 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints as Assert;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Security\AdministratorContact;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
+use Vereinshafen\Members\Field\Field;
 use Vereinshafen\Members\Member\Member;
 use Vereinshafen\Members\Member\MemberChangeLog;
 use Vereinshafen\Members\Member\MemberEmailTakenException;
 use Vereinshafen\Members\Member\MemberInput;
 use Vereinshafen\Members\Member\MemberRepository;
+use Vereinshafen\Members\Member\MemberService;
 use Vereinshafen\Members\Member\MemberWriter;
 
 /** What a member changes about themselves; everything else of the member stays as it is. */
@@ -35,7 +43,29 @@ final readonly class SelfService
         private UrlGeneratorInterface $urls,
         #[Autowire('%env(APP_URL)%')]
         private string $appUrl,
+        private Actor $actor,
+        private SelfServiceAccess $access,
+        private InputRules $rules,
     ) {
+    }
+
+    /**
+     * The rules of SelfType: those of MemberService for the fields a member may change, the address required.
+     *
+     * @return array<string, list<Constraint>>
+     */
+    public static function constraints(): array
+    {
+        $rules = MemberService::constraints();
+
+        return [
+            'nickname' => $rules['nickname'],
+            'email' => [new Assert\NotBlank(), ...$rules['email']],
+            'street' => $rules['street'],
+            'postal_code' => $rules['postal_code'],
+            'city' => $rules['city'],
+            'country' => $rules['country'],
+        ];
     }
 
     /**
@@ -43,10 +73,17 @@ final readonly class SelfService
      *
      * @param array<int, string|bool|DateTimeImmutable|null> $custom by id of the fields the member may change
      *
+     * @throws AccessDeniedException     unless it is the member's own account and the switch is on
+     * @throws InputRefusedException     the rules of SelfType, or a value for a field the member may not change
      * @throws MemberEmailTakenException when the new address belongs to another member; nothing is saved then
      */
     public function save(Member $member, SelfInput $input, array $custom): SelfSaveResult
     {
+        $this->actor->requireOwn('member:' . $member->getId());
+        if (!$this->access->enabled()) {
+            throw new AccessDeniedException('The switch "edit own data" is off.');
+        }
+        $this->assertAllowed($input, $custom);
         $email = trim($input->email);
         $different = Member::keyOfEmail($email) !== Member::keyOfEmail($member->getEmail());
         if ($different) {
@@ -65,6 +102,34 @@ final readonly class SelfService
         }
 
         return new SelfSaveResult($changed, $different ? $email : null);
+    }
+
+    /**
+     * @param array<int, string|bool|DateTimeImmutable|null> $custom
+     *
+     * @throws InputRefusedException
+     */
+    private function assertAllowed(SelfInput $input, array $custom): void
+    {
+        $values = [
+            'nickname' => $input->nickname,
+            'email' => $input->email,
+            'street' => $input->street,
+            'postal_code' => $input->postalCode,
+            'city' => $input->city,
+            'country' => $input->country,
+        ];
+        $checks = [];
+        foreach (self::constraints() as $name => $constraints) {
+            $checks[$name] = [$values[$name], $constraints];
+        }
+        foreach (array_keys($custom) as $fieldId) {
+            $field = $this->entityManager->find(Field::class, $fieldId);
+            if ($field !== null && !$field->isMemberEditable()) {
+                $checks['custom.f' . $fieldId] = [$fieldId, [new Assert\IsNull(message: 'This form should not contain extra fields.')]];
+            }
+        }
+        $this->rules->check($checks);
     }
 
     /**
@@ -99,9 +164,14 @@ final readonly class SelfService
         return $this->find($token) !== null;
     }
 
-    /** Sets the waiting address as the address of the member and mails a notice to the old one. */
+    /**
+     * Sets the waiting address as the address of the member and mails a notice to the old one.
+     *
+     * @throws AccessDeniedException unless the system acts
+     */
     public function confirmEmail(string $token): EmailConfirmation
     {
+        $this->actor->requireSystem();
         $change = $this->find($token);
         $member = $change === null ? null : $this->repository->find($change->getMemberId());
         if ($change === null || $member === null) {
