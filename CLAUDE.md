@@ -1,6 +1,6 @@
 # Project rules (wcc)
 
-wcc version: 0.49.0
+wcc version: 0.51.0
 
 These rules come from the wcc plugin; `/wcc:project` brings them up to date
 when the plugin is newer.
