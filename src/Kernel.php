@@ -14,6 +14,7 @@ use Throwable;
 use UnitEnum;
 use Vereinshafen\Core\Environment\DataDirectory;
 use Vereinshafen\Core\Environment\EnvironmentCheck;
+use Vereinshafen\Core\Environment\Setting;
 use Vereinshafen\Core\Mail\DefaultMailTransportPass;
 use Vereinshafen\Core\Module\CoreModuleBrokenException;
 use Vereinshafen\Core\Module\CoreModules;
@@ -173,14 +174,12 @@ class Kernel extends BaseKernel
 
     public function isSafeMode(): bool
     {
-        return ($_SERVER['VEREINSHAFEN_SAFE_MODE'] ?? $_ENV['VEREINSHAFEN_SAFE_MODE'] ?? '') === '1';
+        return Setting::SafeMode->in($_SERVER + $_ENV) === '1';
     }
 
     public function dataDir(): string
     {
-        $configured = $_SERVER['VEREINSHAFEN_DATA_DIR'] ?? $_ENV['VEREINSHAFEN_DATA_DIR'] ?? '';
-
-        return DataDirectory::resolve(is_string($configured) ? $configured : '', $this->getProjectDir());
+        return DataDirectory::resolve(Setting::DataDir->in($_SERVER + $_ENV), $this->getProjectDir());
     }
 
     public function moduleSource(): ModuleSourceInterface

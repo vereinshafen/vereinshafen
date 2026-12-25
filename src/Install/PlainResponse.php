@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Install;
 
+use Vereinshafen\Core\Environment\Setting;
 use Vereinshafen\Core\Security\SecurityHeaders;
 
 /** An answer written without Symfony: status, headers, HTML. */
@@ -35,8 +36,7 @@ final readonly class PlainResponse
         if ($https !== '' && strtolower((string) $https) !== 'off') {
             return true;
         }
-        $url = $_SERVER['APP_URL'] ?? $_ENV['APP_URL'] ?? getenv('APP_URL');
 
-        return is_string($url) && str_starts_with(strtolower($url), 'https://');
+        return str_starts_with(strtolower(Setting::AppUrl->in($_SERVER + $_ENV + getenv())), 'https://');
     }
 }

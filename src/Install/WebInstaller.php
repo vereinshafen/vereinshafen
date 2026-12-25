@@ -3,6 +3,7 @@
 namespace Vereinshafen\Core\Install;
 
 use Vereinshafen\Core\Environment\DataDirectory;
+use Vereinshafen\Core\Environment\Setting;
 
 final class WebInstaller
 {
@@ -126,8 +127,7 @@ final class WebInstaller
             $problems[] = $texts['database_extension'];
         }
 
-        $dataConfigured = $_SERVER['VEREINSHAFEN_DATA_DIR'] ?? $_ENV['VEREINSHAFEN_DATA_DIR'] ?? getenv('VEREINSHAFEN_DATA_DIR');
-        $dataDir = DataDirectory::resolve(is_string($dataConfigured) ? $dataConfigured : '', $this->projectDir);
+        $dataDir = DataDirectory::resolve(Setting::DataDir->in($_SERVER + $_ENV + getenv()), $this->projectDir);
         foreach (['.' => $this->projectDir, 'var' => $this->projectDir . '/var', $dataDir => $dataDir] as $label => $folder) {
             if (!self::writable($folder)) {
                 $problems[] = strtr($texts['not_writable'], ['%folder%' => (string) $label]);

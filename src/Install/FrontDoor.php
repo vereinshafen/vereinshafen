@@ -4,6 +4,7 @@ namespace Vereinshafen\Core\Install;
 
 use Throwable;
 use Vereinshafen\Core\Environment\DataDirectory;
+use Vereinshafen\Core\Environment\Setting;
 use Vereinshafen\Core\Version;
 
 /** Decides before Symfony is loaded where a request goes. */
@@ -18,8 +19,7 @@ final class FrontDoor
         if (Emergency::maintenance(self::dataDir($projectDir, $env))) {
             return FrontDoorRoute::Maintenance;
         }
-        $database = $env['DATABASE_URL'] ?? '';
-        if (is_file($projectDir . '/.env') || (is_string($database) && $database !== '')) {
+        if (is_file($projectDir . '/.env') || Setting::DatabaseUrl->in($env) !== '') {
             return self::application($projectDir, $env, $path, $method);
         }
         if (!is_file($projectDir . '/.env.local.php')) {
@@ -97,9 +97,7 @@ final class FrontDoor
     /** @param array<string, mixed> $env */
     public static function dataDir(string $projectDir, array $env): string
     {
-        $configured = $env['VEREINSHAFEN_DATA_DIR'] ?? self::localConfig($projectDir)['VEREINSHAFEN_DATA_DIR'] ?? '';
-
-        return DataDirectory::resolve(is_string($configured) ? $configured : '', $projectDir);
+        return DataDirectory::resolve(Setting::DataDir->in($env + self::localConfig($projectDir)), $projectDir);
     }
 
     /** The maintenance page: 503, the browser may ask again after a minute. */

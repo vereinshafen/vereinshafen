@@ -7,6 +7,7 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Throwable;
+use Vereinshafen\Core\Environment\Setting;
 use Vereinshafen\Core\Install\FrontDoor;
 use Vereinshafen\Core\Kernel;
 
@@ -199,9 +200,7 @@ final class ModuleTakeOverStart
     /** DATABASE_URL as this request has it; the child boots its kernels with it. */
     private function databaseUrl(): string
     {
-        $url = $_SERVER['DATABASE_URL'] ?? $_ENV['DATABASE_URL'] ?? getenv('DATABASE_URL');
-
-        return is_string($url) ? $url : '';
+        return Setting::DatabaseUrl->in($_SERVER + $_ENV + getenv());
     }
 
     private function runDir(): string
