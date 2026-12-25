@@ -16,6 +16,7 @@ use Symfony\Component\Messenger\Event\WorkerRunningEvent;
 use Symfony\Component\Messenger\Handler\HandlersLocatorInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Worker;
+use Vereinshafen\Core\Access\SystemScope;
 
 /** One run of the cron command: the due tasks, then the queued messages until the queue is empty or the time is up. */
 final class CronRunner
@@ -38,6 +39,8 @@ final class CronRunner
         private readonly EventDispatcherInterface $dispatcher,
         private readonly LoggerInterface $logger,
         private readonly Connection $connection,
+        #[Autowire(service: 'vereinshafen.system_scope')]
+        private readonly SystemScope $scope,
     ) {
     }
 
@@ -52,11 +55,13 @@ final class CronRunner
 
         $end = microtime(true) + $seconds;
         try {
-            $this->tasks->runDue();
-            if (!$this->stopped) {
-                // At least a second, so a task that always takes the whole run cannot hold back the messages for good.
-                $this->handleMessages(max(1.0, $end - microtime(true)));
-            }
+            $this->scope->run(function () use ($end): void {
+                $this->tasks->runDue();
+                if (!$this->stopped) {
+                    // At least a second, so a task that always takes the whole run cannot hold back the messages for good.
+                    $this->handleMessages(max(1.0, $end - microtime(true)));
+                }
+            });
         } finally {
             $lock->release();
         }

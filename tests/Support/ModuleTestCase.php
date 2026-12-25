@@ -4,6 +4,8 @@ namespace Vereinshafen\Core\Tests\Support;
 
 use DAMA\DoctrineTestBundle\Doctrine\DBAL\StaticDriver;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Tools\DsnParser;
 use FilesystemIterator;
 use LogicException;
 use RecursiveDirectoryIterator;
@@ -491,7 +493,9 @@ abstract class ModuleTestCase extends WebTestCase
     /** One request of the run "update" as the update page makes it: takes the lease, does one step of the steps and saves the state. */
     protected static function updateStep(StepsInterface $steps): StepProgress
     {
-        $locks = new LockFactory(new DoctrineDbalStore(self::connection(), ['db_table' => 'core__lock']));
+        // Its own connection, not the one of the test kernel: the kernel does not boot while the folder of a module is broken, and the update is what repairs that.
+        $connection = DriverManager::getConnection((new DsnParser(['postgresql' => 'pdo_pgsql', 'mysql' => 'pdo_mysql', 'mariadb' => 'pdo_mysql']))->parse(self::databaseUrl()));
+        $locks = new LockFactory(new DoctrineDbalStore($connection, ['db_table' => 'core__lock']));
 
         return (new StepRun('update', self::$dataDir . '/run', $locks))->advance($steps);
     }

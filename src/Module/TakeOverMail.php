@@ -3,8 +3,10 @@
 namespace Vereinshafen\Core\Module;
 
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
+use Vereinshafen\Core\Access\SystemScope;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Security\AdministratorContact;
 use Vereinshafen\Core\Security\NoAdministratorException;
@@ -19,6 +21,8 @@ final readonly class TakeOverMail
         private ModuleSourceInterface $source,
         private ModuleTexts $texts,
         private TranslatorInterface $translator,
+        #[Autowire(service: 'vereinshafen.system_scope')]
+        private SystemScope $scope,
     ) {
     }
 
@@ -53,11 +57,11 @@ final readonly class TakeOverMail
 
         $name = $this->texts->of($entry, ($this->source->packages($state)[$entry->package] ?? null)?->path)[0];
         $values = ['%name%' => $name, '%version%' => $version, '%message%' => $message];
-        $this->mails->send(
+        $this->scope->run(fn() => $this->mails->send(
             $to,
             $this->translator->trans('module.takeover_mail.subject', $values, 'core'),
             $this->translator->trans('module.takeover_mail.body', $values, 'core'),
-        );
+        ));
 
         return $state->with($entry->notifiedFor($version));
     }
