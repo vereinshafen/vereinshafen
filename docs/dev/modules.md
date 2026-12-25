@@ -680,21 +680,26 @@ Nachrichten. Für längere Arbeit schickt sie besser eigene Nachrichten ab.
 
 ## Wer handelt
 
-Jeder schreibende Dienst des Kerns fragt `Access\Actor`, wer gerade handelt, und
-nimmt den Namen für das Protokoll von dort; ein Modul reicht keinen Autor
-mehr hinein. Wer handelt, hängt vom Weg ab:
+Die Dienste der Finanzen, der Mitglieder und der Mailentwürfe fragen
+`Access\Actor`, wer gerade handelt, und nehmen den Namen für das Protokoll von
+dort; ein Modul reicht ihnen keinen Autor hinein. Andere Dienste, etwa
+`Role\RoleGranting`, nehmen den Akteur noch vom Aufrufer entgegen. Wer
+handelt, hängt vom Weg ab:
 
 | Weg | Wer handelt |
 | --- | --- |
 | Seite oder Aktion in einer Anfrage | die angemeldete Person, ohne Anmeldung niemand |
 | Serverbefehl eines Moduls | das System |
 | Geplante Aufgabe und Nachricht in der Warteschlange | das System, auch wenn die Webadresse `vereinshafen:cron` auslöst |
-| Listener eines Schritts des Systems (Einrichtung, Wiederherstellung, Mitglied gespeichert oder gelöscht) | das System |
+| Listener von `SetupCompleted` (Einrichtung) und `MemberDeleted` (Mitglied gelöscht) | das System |
+| Listener von `MemberSaved` (Mitglied gespeichert) | wie die Seite, die speichert: die angemeldete Person |
 
 Das System hat jedes Recht, kann sich nicht anmelden und steht im Protokoll
 und in den Listen als „System“. Niemand handelt nur in einer Anfrage ohne
-Anmeldung; dort verweigert der Dienst die Änderung mit
-`AccessDeniedException`.
+Anmeldung; dort verweigert ein Dienst die Änderung oder bricht ab (die
+Prüfungen mit Recht werfen `AccessDeniedException`, die Mailentwürfe und das
+Buchungsprotokoll eine `LogicException`). Eine Seite verlangt deshalb die
+Anmeldung, bevor sie schreibt.
 
 Eine Seite prüft das Recht, bevor sie Arbeit in die Warteschlange stellt:
 Die Nachricht läuft später als System, und der Handler fragt nicht mehr, ob
@@ -709,8 +714,8 @@ $this->actor->requireOwn($key);   // nur das eigene Konto; das System ist keins
 $this->actor->requireSystem();    // nur das System
 ```
 
-`SystemScope` kann ein Modul nicht einbinden; es öffnet das System nicht
-selbst.
+`SystemScope` ist nicht per Typ einbindbar und gehört nicht zur
+Schnittstelle der Module; ein Modul nutzt es nicht.
 
 ## Importformate
 

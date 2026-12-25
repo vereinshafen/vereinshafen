@@ -283,8 +283,8 @@ Bisher gibt es:
   im Protokoll als „System“) oder niemand. `SystemScope` öffnet das System
   für einen Aufruf; der Kern nutzt es für `vereinshafen:cron`, die
   Einrichtung, die Wiederherstellung und die Listener von Schritten des
-  Systems. Es ist nur unter einer Dienst-Id eingetragen und lässt sich nicht
-  per Typ einbinden, ein Modul öffnet es also nicht. Siehe „Wer handelt“ in
+  Systems. Es ist nicht per Typ einbindbar und gehört nicht zur
+  Schnittstelle der Module; ein Modul nutzt es nicht. Siehe „Wer handelt“ in
   [Module bauen](./modules).
 - **Zugriff** (`Access\`) und **Listen** (`Listing\`): die beiden
   Erweiterungspunkte weiter unten; dazu **Tabellen** (`Spreadsheet\`),
