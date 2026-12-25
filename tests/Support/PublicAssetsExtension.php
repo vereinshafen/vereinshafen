@@ -26,7 +26,7 @@ final class PublicAssetsExtension implements Extension
     private const MARKER = 'T1_PUBLIC_ASSETS_LOCKED';
 
     /** @var resource|null */
-    private static $lock = null;
+    private static $lock;
     private static ?string $publicChange = null;
 
     public function bootstrap(Configuration $configuration, Facade $facade, ParameterCollection $parameters): void
