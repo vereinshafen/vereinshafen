@@ -21,20 +21,6 @@ final readonly class LoginTokens
     ) {
     }
 
-    /** Invalidates earlier unused tokens of the same purpose and member; returns the plain token. */
-    public function issue(int $memberId, TokenPurpose $purpose): string
-    {
-        $now = $this->now();
-        foreach ($this->entityManager->getRepository(Token::class)->findBy(['memberId' => $memberId, 'purpose' => $purpose->value, 'usedAt' => null]) as $earlier) {
-            $earlier->markUsed($now);
-        }
-        $plain = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-        $this->entityManager->persist(new Token($memberId, $purpose->value, self::hash($plain), $now->modify($purpose->lifetime())));
-        $this->entityManager->flush();
-
-        return $plain;
-    }
-
     /** The system only. Ends every open token of the member, whatever its purpose. */
     public function endAllOf(int $memberId): void
     {
