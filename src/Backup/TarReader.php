@@ -66,8 +66,15 @@ final class TarReader
         } finally {
             fclose($handle);
         }
+        if ($this->offset >= $size) {
+            if ($this->entry !== null || strlen($this->buffer) > $this->position) {
+                throw new UnsafeArchiveException('The archive ends inside an entry or a header.');
+            }
 
-        return $this->offset >= $size ? -1 : $this->offset;
+            return -1;
+        }
+
+        return $this->offset;
     }
 
     /**
@@ -162,7 +169,11 @@ final class TarReader
             throw new UnsafeArchiveException('A tar header has a wrong checksum.');
         }
         $flag = $header[156];
-        $size = (int) octdec(trim(substr($header, 124, 12), "\0 "));
+        $field = trim(substr($header, 124, 12), "\0 ");
+        if (preg_match('/^[0-7]+$/D', $field) !== 1) {
+            throw new UnsafeArchiveException('A tar header has a size that is not octal.');
+        }
+        $size = (int) octdec($field);
         $padding = (-$size) % self::BLOCK;
         $padding = $padding < 0 ? $padding + self::BLOCK : $padding;
         $type = match ($flag) {
