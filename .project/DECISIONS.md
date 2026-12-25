@@ -6,6 +6,14 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-25 Upgrade to wcc 0.53.0
+
+- Type: approval
+- Phase: upgrade
+- What: project files brought from wcc 0.51.0 to 0.53.0: the rule that a phase looks up single entries with `wcc list` and `wcc show` instead of reading the planning documents
+- Why: the skills of the installed version search for these keys and rules
+- Cost of change: low
+
 ## 2026-12-25 The member service refuses nobody already in phase 46
 
 - Type: decision
