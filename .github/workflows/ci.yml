@@ -41,6 +41,7 @@ jobs:
       - run: composer install --no-interaction --no-progress
       - run: vendor/bin/php-cs-fixer check --diff
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - run: mkdir "$RUNNER_TEMP/empty-data" && VEREINSHAFEN_DATA_DIR="$RUNNER_TEMP/empty-data" php tests/Linter/check-templates.php
       - run: bin/console lint:container
       - run: composer audit --locked
       - run: bin/console importmap:audit --env=dev
