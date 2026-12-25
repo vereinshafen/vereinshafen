@@ -7,6 +7,7 @@ use InvalidArgumentException;
 use LogicException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Core\Security\PrincipalInterface;
 use Vereinshafen\Finance\Account\Account;
@@ -55,6 +56,11 @@ final readonly class ImportService
     {
         $upload = $this->pending->find($token, $this->principalKey());
         $account = $this->importable($upload['accountId']);
+        try {
+            $this->access->assertMayBook([(int) $account->getArea()->getId()]);
+        } catch (AccessDeniedException) {
+            throw new InvalidArgumentException('Unknown upload.');
+        }
         $reading = $this->reader->read($upload['path'], $upload['fileName'], $account);
         $preview = $this->intake->preview($upload['accountId'], $reading->bookings);
         $computed = null;
