@@ -124,7 +124,7 @@ final class TemplateOutput
         } elseif ($node instanceof FunctionExpression || $node instanceof FilterExpression) {
             $callable = $node->getAttribute('twig_callable');
             $called = $callable->getName();
-            if ($callable->getSafe(new Node()) === ['html'] && self::isOfProject($callable->getCallable()) && !isset(self::SAFE_CALLABLES[$called])) {
+            if (array_intersect(['html', 'all'], $callable->getSafe(new Node()) ?? []) !== [] && self::isOfProject($callable->getCallable()) && !isset(self::SAFE_CALLABLES[$called])) {
                 $found = 'safe callable ' . $called;
             }
         } elseif ($node instanceof AutoEscapeNode && $node->getAttribute('value') !== 'html') {
