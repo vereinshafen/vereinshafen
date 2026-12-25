@@ -17,12 +17,14 @@ use Symfony\UX\LiveComponent\Attribute\PreDehydrate;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\LiveComponent\Metadata\UrlMapping;
 use Symfony\UX\TwigComponent\Attribute\PostMount;
+use Vereinshafen\Core\Access\LoginOnly;
 
 /**
  * A searchable, sortable, paged table of one registered list. Only the list
  * name is a prop; the definition is resolved from the registry on every request.
  */
 #[AsLiveComponent('Core:DataList', template: 'components/Core/DataList.html.twig')]
+#[LoginOnly]
 final class DataList
 {
     use DefaultActionTrait;
