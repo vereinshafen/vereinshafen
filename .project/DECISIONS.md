@@ -70,11 +70,11 @@ in ARCHITECTURE.md or the plan.
 - Why: A killed run leaves rows behind that break the next one (E148, E199).
 - Cost of change: low
 
-## 2026-12-25 Upgrade to wcc 0.47.0
+## 2026-12-25 Upgrade to wcc 0.47.1
 
 - Type: approval
 - Phase: upgrade
-- What: project files brought from wcc 0.46.1 to 0.47.0: the delivery build (release archive and product image) is a line under "Build and test commands" and a job of the CI.
+- What: project files brought from wcc 0.46.1 to 0.47.1: the delivery build (release archive and product image) is a line under "Build and test commands" and a job of the CI.
 - Why: the skills of the installed version search for these keys and rules
 - Cost of change: low
 
