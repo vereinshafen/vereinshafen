@@ -129,7 +129,7 @@ final class MemberRepository
     public static function restrictToMissingRequired(QueryBuilder $query): void
     {
         $query->andWhere('p.leftOn IS NULL OR p.leftOn >= :missing_today')->setParameter('missing_today', Member::today(), 'date_immutable');
-        $query->andWhere("EXISTS (SELECT lf.id FROM " . Field::class . " lf WHERE lf.required = true AND lf.type <> '" . FieldType::Boolean->value . "' AND NOT EXISTS (SELECT lv.value FROM " . FieldValue::class . ' lv WHERE lv.member = m AND lv.field = lf))');
+        $query->andWhere('EXISTS (SELECT lf.id FROM ' . Field::class . " lf WHERE lf.required = true AND lf.type <> '" . FieldType::Boolean->value . "' AND NOT EXISTS (SELECT lv.value FROM " . FieldValue::class . ' lv WHERE lv.member = m AND lv.field = lf))');
     }
 
     /** Members who have left (MEM-09). */

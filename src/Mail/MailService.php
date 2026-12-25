@@ -100,8 +100,8 @@ final readonly class MailService
     }
 
     /**
-     * @param list<int>            $attachments
-     * @param array<literal-string, mixed> $extra  further columns of the row
+     * @param list<int>                    $attachments
+     * @param array<literal-string, mixed> $extra       further columns of the row
      */
     private function store(MailAddress $to, string $subject, string $html, string $textBody, ?string $reference, array $attachments, array $extra = []): int
     {
