@@ -3,9 +3,9 @@
 namespace Vereinshafen\Finance;
 
 use Doctrine\ORM\QueryBuilder;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Vereinshafen\Core\Access\AccessControl;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Access\AreaSelection;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Area\AreaRepository;
@@ -14,11 +14,11 @@ use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Booking\BookingPart;
 
-/** What the logged-in account may read and book, by area. */
+/** What the actor may read and book, by area. */
 final class FinanceAccess
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly Actor $actor,
         private readonly AccessControl $access,
         private readonly AreaRepository $areas,
     ) {
@@ -128,8 +128,8 @@ final class FinanceAccess
 
     private function selection(string $right): AreaSelection
     {
-        $user = $this->security->getUser();
+        $principal = $this->actor->principal();
 
-        return $user instanceof PrincipalInterface ? $this->access->areasFor($user, $right) : AreaSelection::only([]);
+        return $principal instanceof PrincipalInterface ? $this->access->areasFor($principal, $right) : AreaSelection::only([]);
     }
 }

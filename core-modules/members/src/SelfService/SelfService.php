@@ -17,6 +17,7 @@ use Vereinshafen\Members\Member\MemberEmailTakenException;
 use Vereinshafen\Members\Member\MemberInput;
 use Vereinshafen\Members\Member\MemberRepository;
 use Vereinshafen\Members\Member\MemberService;
+use Vereinshafen\Members\Member\MemberWriter;
 
 /** What a member changes about themselves; everything else of the member stays as it is. */
 final readonly class SelfService
@@ -25,6 +26,8 @@ final readonly class SelfService
 
     public function __construct(
         private MemberService $members,
+        #[Autowire(service: 'members.member_writer')]
+        private MemberWriter $writer,
         private MemberRepository $repository,
         private EntityManagerInterface $entityManager,
         private MailService $mail,
@@ -57,7 +60,7 @@ final readonly class SelfService
         $data->postalCode = $input->postalCode;
         $data->city = $input->city;
         $data->country = $input->country;
-        $changed = $this->members->update($member, $data, $custom, 'member:' . $member->getId());
+        $changed = $this->members->update($member, $data, $custom);
         $this->notifyAdministrator($member, $changed);
         if ($different) {
             $this->requestEmail($member, $email);
@@ -110,7 +113,7 @@ final readonly class SelfService
         $data = MemberInput::of($member);
         $data->email = $change->getNewEmail();
         try {
-            $changed = $this->members->update($member, $data, [], 'member:' . $member->getId());
+            $changed = $this->writer->update($member, $data, [], 'member:' . $member->getId());
         } catch (MemberEmailTakenException) {
             $this->drop($member->getId() ?? 0);
 
