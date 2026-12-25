@@ -28,3 +28,7 @@ services:
     test.limiter.login_reset:
         alias: limiter.login_reset
         public: true
+
+    # Nothing uses it yet when the test asks the container for it, so it would be removed.
+    Vereinshafen\Core\Validation\InputRules:
+        public: true
