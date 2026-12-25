@@ -586,8 +586,10 @@ where no command line exists.
     `Setting::<Case>->in(array $env): string`; the start check goes over
     `Setting::cases()`, and DOC-02 takes them with the variables of the
     container. Symfony's own `APP_ENV`, `APP_DEBUG` and `APP_BUILD_DIR`
-    stay outside it; a build rule reports any other read past it (SEC-18,
-    phase 43).
+    stay outside it by name; the PHPStan rule `vereinshafen.environmentRead`
+    reports any other keyed read of `$_SERVER`, `$_ENV` or `getenv()` past
+    it, and a request variable is excepted at its place with its reason
+    (SEC-18).
   - `Settings`: `get(string $key, mixed $default)`, `set(key,
     value, bool $secret = false)`; `get()` throws
     `SecretUnreadableException` for an unreadable secret;

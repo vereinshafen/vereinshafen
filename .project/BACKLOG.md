@@ -10,5 +10,4 @@ SPEC.md or ARCHITECTURE.md goes to "Open decisions" in STATUS.md. Items worked o
 are deleted.
 
 - [ ] <severity>: <component>: <what goes wrong for whom> (source: <phase> <plan> review)
-- [ ] later: build rule of SEC-18 (phase 43): the reads of APP_ENV and APP_DEBUG (UpdateRun, SchemaRun, ModuleRunRequest, ModuleTakeOver, bin/module-process) and of APP_BUILD_DIR (Kernel) are Symfony conventions outside the list `Setting`; without an exception at each place the rule reports them (source: B3 B3-14 review)
 - [ ] security: finance import: someone who uploaded a statement and then loses the booking right for that account's area still sees its preview (the account's balance and which entries are booked) until the pending upload expires, because the preview checks only who uploaded; committing stays refused (source: 43 43-03 review)
