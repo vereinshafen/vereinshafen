@@ -116,6 +116,7 @@ final readonly class MailingTracker
     /**
      * Moves the end of every finished mailing with a recipient that matches the condition, before that recipient changes.
      *
+     * @param literal-string        $condition
      * @param array<string, mixed>  $parameters
      * @param array<string, string> $types
      */

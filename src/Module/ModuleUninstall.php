@@ -32,6 +32,7 @@ final readonly class ModuleUninstall
         $counts = [];
         foreach (self::KEYED as $table => $column) {
             $counts[$table] = (int) $this->connection->fetchOne(
+                // @phpstan-ignore vereinshafen.queryText (table and column come from the constant KEYED; the column goes through quoteSingleIdentifier())
                 sprintf("SELECT COUNT(*) FROM %s WHERE %s LIKE ? ESCAPE '!'", $table, $this->connection->quoteSingleIdentifier($column)),
                 [self::pattern($id)]
             );
@@ -54,6 +55,7 @@ final readonly class ModuleUninstall
         $this->dropTables($id);
         foreach (self::KEYED as $table => $column) {
             $this->connection->executeStatement(
+                // @phpstan-ignore vereinshafen.queryText (table and column come from the constant KEYED; the column goes through quoteSingleIdentifier())
                 sprintf("DELETE FROM %s WHERE %s LIKE ? ESCAPE '!'", $table, $this->connection->quoteSingleIdentifier($column)),
                 [self::pattern($id)]
             );

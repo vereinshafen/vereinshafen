@@ -577,13 +577,20 @@ where no command line exists.
     operator cannot set environment variables, the installation in the
     browser writes the same names into `.env.local.php` in the
     application folder, which Symfony reads in their place.
+  - The session cookie is `Secure` exactly when `APP_URL` is an `https://`
+    address, also behind a front not named in `TRUSTED_PROXIES`: the env
+    processor `https_url` (`Security\HttpsUrlEnvVarProcessor`) gives
+    `framework.session.cookie_secure: '%env(https_url:APP_URL)%'` (SEC-14).
   - `Environment\Setting` (enum, one case per variable above): every read
     of these variables outside the container goes through
     `Setting::<Case>->in(array $env): string`; the start check goes over
     `Setting::cases()`, and DOC-02 takes them with the variables of the
     container. Symfony's own `APP_ENV`, `APP_DEBUG` and `APP_BUILD_DIR`
-    stay outside it; a build rule reports any other read past it (SEC-18,
-    phase 43).
+    stay outside it by name; the PHPStan rule `vereinshafen.environmentRead`
+    reports any other keyed read of `$_SERVER`, `$_ENV` or `getenv()` past
+    it; request variables, `argv` and the loops that copy `.env.local.php`
+    into the environment are excepted at their place with a reason
+    (SEC-18).
   - `Settings`: `get(string $key, mixed $default)`, `set(key,
     value, bool $secret = false)`; `get()` throws
     `SecretUnreadableException` for an unreadable secret;
@@ -1033,8 +1040,10 @@ where no command line exists.
     text, confirm, action, token, optional password: the label of a password field sent with the form) `Core:Date` (value, a time in UTC;
     with `calendar` a calendar date without time zone conversion) and
     `Core:Money` (cents) and `Core:DashboardCard` (icon, headline, text,
-    href, link, color, hint, hintHref), which brings its own grid column; icons are read with
-    `source('@Icons/<name>.svg')` from `assets/tabler/icons/`.
+    href, link, color, hint, hintHref), which brings its own grid column; icons are printed with
+    the Twig function `icon(name, class = null)` (`Icon\IconTwigExtension`,
+    safe for HTML): a core name `[a-z0-9-]+` from `assets/tabler/icons/`
+    or a module's Twig path starting with `@`; any other name throws.
   - Twig function `mapped_asset(path)`: the public path of a file of the
     asset mapper (for example `images/logo.svg`, the logo of UI-06);
     an unknown path is an error.

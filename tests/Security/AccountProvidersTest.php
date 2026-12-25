@@ -130,6 +130,67 @@ final class AccountProvidersTest extends LoginTestCase
         }
     }
 
+    #[Test]
+    public function SEC_17_UnloadableClassSkipped(): void
+    {
+        // A service whose interface is not installed, as Symfony's TransMethodVisitor in a --no-dev install;
+        // written by writePackage() to the system temp folder, where the linter does not read it.
+        $unloadable = static function (string $namespace): string {
+            return sprintf(
+                "<?php\n\nnamespace %s;\n\nfinal class Unloadable implements \\Vereinshafen\\Fixture\\NotInstalled\\NodeVisitor\n{\n}\n",
+                $namespace
+            );
+        };
+        $service = static fn(string $namespace): string => sprintf("    %s\\Unloadable:\n        class: %1\$s\\Unloadable\n", $namespace);
+
+        $plain = self::writePackage('unloadable');
+        $namespace = substr($plain->manifest, 0, (int) strrpos($plain->manifest, '\\'));
+        $filesystem = new Filesystem();
+        $filesystem->dumpFile($plain->path . '/src/Unloadable.php', $unloadable($namespace));
+        $filesystem->dumpFile($plain->path . '/config/services.yaml', "services:\n" . $service($namespace));
+        self::writeState(self::readState()->with(self::entry(InstalledModule::fromFolder($plain->path), false)));
+
+        $status = self::manager()->enable('unloadable');
+        self::assertSame(ModuleCondition::On, $status->condition, 'A class that cannot be loaded stopped the build: ' . $status->message);
+
+        $foreign = self::writePackage('unloadable_accounts');
+        $namespace = substr($foreign->manifest, 0, (int) strrpos($foreign->manifest, '\\'));
+        $filesystem->dumpFile($foreign->path . '/src/Unloadable.php', $unloadable($namespace));
+        $filesystem->dumpFile($foreign->path . '/src/PlainAccountProvider.php', sprintf(
+            <<<'PHP'
+                <?php
+
+                namespace %s;
+
+                final class PlainAccountProvider implements \Vereinshafen\Core\Security\AccountProviderInterface
+                {
+                    public function loadByLogin(string $login): null
+                    {
+                        return null;
+                    }
+
+                    public function loadByKey(string $key): null
+                    {
+                        return null;
+                    }
+                }
+
+                PHP,
+            $namespace
+        ));
+        $filesystem->dumpFile($foreign->path . '/config/services.yaml', sprintf(
+            "services:\n%s    %s\\PlainAccountProvider:\n        tags: ['vereinshafen.account_provider']\n",
+            $service($namespace),
+            $namespace
+        ));
+        self::writeState(self::readState()->with(self::entry(InstalledModule::fromFolder($foreign->path), false)));
+
+        $status = self::manager()->enable('unloadable_accounts');
+        self::assertSame(ModuleCondition::Faulty, $status->condition, (string) $status->message);
+        self::assertStringContainsString($namespace . '\\PlainAccountProvider', (string) $status->message);
+        self::assertStringContainsString(self::REASON, (string) $status->message);
+    }
+
     private static function manager(): ModuleManager
     {
         self::ensureKernelShutdown();

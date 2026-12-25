@@ -44,6 +44,7 @@ final class UpdateRun implements StepsInterface
     public function __construct(private readonly string $projectDir, private readonly array $config)
     {
         foreach ($config as $name => $value) {
+            // @phpstan-ignore vereinshafen.environmentRead (copies .env.local.php into the environment; reads only to keep a value already set), vereinshafen.environmentRead (same loop, the second variable)
             if (is_string($value) && !isset($_SERVER[$name]) && !isset($_ENV[$name])) {
                 $_SERVER[$name] = $_ENV[$name] = $value;
             }
@@ -179,7 +180,7 @@ final class UpdateRun implements StepsInterface
         @unlink($this->dataDir . '/run/update-failures.json');
         @unlink($this->changedFile());
 
-        return new PlainResponse(303, ['Location' => $path], '');
+        return new PlainResponse(303, ['Location' => FrontDoor::localPath($path)], '');
     }
 
     /** The whole set is checked in a fresh cache directory; a failure throws. */

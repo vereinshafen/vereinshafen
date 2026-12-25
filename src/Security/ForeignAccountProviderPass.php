@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Security;
 
+use Error;
 use ReflectionClass;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -27,7 +28,7 @@ final readonly class ForeignAccountProviderPass implements CompilerPassInterface
     {
         foreach ($container->getDefinitions() as $definition) {
             $class = $definition->getClass();
-            if ($class === null || !class_exists($class)) {
+            if ($class === null || !$this->loadable($class)) {
                 continue;
             }
             if (!$definition->hasTag(self::TAG) && !is_a($class, AccountProviderInterface::class, true)) {
@@ -41,6 +42,21 @@ final readonly class ForeignAccountProviderPass implements CompilerPassInterface
                 throw new RuntimeException(sprintf('The module brings login accounts (%s); only the core and the core modules may bring an AccountProviderInterface.', $class));
             }
             $definition->clearTag(self::TAG);
+        }
+    }
+
+    /**
+     * A `--no-dev` install leaves out packages such as nikic/php-parser, so a dev-only service may extend or implement
+     * something missing; class_exists() then throws an Error instead of returning false. Such a class is skipped.
+     *
+     * @phpstan-assert-if-true class-string $class
+     */
+    private function loadable(string $class): bool
+    {
+        try {
+            return class_exists($class);
+        } catch (Error) {
+            return false;
         }
     }
 

@@ -8,8 +8,9 @@ use Vereinshafen\Core\Tests\Support\FixtureModule;
 /**
  * A module that forgets what the core must make up for (SEC-05 to SEC-10): pages
  * and a Live Component without a right, a public page the walk is not told of,
- * a page that names only the login right, a settings card that checks no token
- * and a download that takes the number of any stored file from the request.
+ * a page that names only the login right, a settings card that checks no token,
+ * a download that takes the number of any stored file from the request and a
+ * page of a right that knows areas showing a record of any area.
  */
 final class CarelessModule extends FixtureModule
 {

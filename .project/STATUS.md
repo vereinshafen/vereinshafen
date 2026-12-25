@@ -42,7 +42,11 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q31 (43, 43-10): Should a backup record how many entries it holds, so that a restore also refuses an archive cut exactly between two entries?
+  - Context: A backup file cut off at the end (an interrupted download or copy) was taken as complete and its restore emptied tables (E195). Phase 43 refuses every cut inside an entry; a cut exactly between two entries is still taken.
+  - Options: 1. Record the number of entries in the backup's manifest and compare it before the restore (changes the backup format; older backups without it stay readable). 2. Keep the format and list the remaining risk in docs/dev/security-review.md.
+  - Recommendation: 1, because a restore that silently loses data is worse than a small format addition.
+  - Affects: the backup format (ARCHITECTURE.md, backup), the restore
 
 ## If BLOCKED
 

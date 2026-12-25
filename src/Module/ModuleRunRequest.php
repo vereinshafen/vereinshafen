@@ -22,6 +22,7 @@ final class ModuleRunRequest
     public static function handle(string $projectDir, array $config, string $token): PlainResponse
     {
         foreach ($config as $name => $value) {
+            // @phpstan-ignore vereinshafen.environmentRead (copies .env.local.php into the environment; reads only to keep a value already set), vereinshafen.environmentRead (same loop, the second variable)
             if (is_string($value) && !isset($_SERVER[$name]) && !isset($_ENV[$name])) {
                 $_SERVER[$name] = $_ENV[$name] = $value;
             }

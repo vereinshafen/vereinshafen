@@ -212,7 +212,7 @@ final class UpdatePage
         $secure = $this->isSecure($server);
 
         return new PlainResponse(303, [
-            'Location' => $path,
+            'Location' => FrontDoor::localPath($path),
             'Cache-Control' => 'no-store',
             'Set-Cookie' => sprintf('%s=%s; Path=/; Max-Age=%d; HttpOnly; SameSite=Lax%s', $name, $value, $seconds, $secure ? '; Secure' : ''),
         ], '');

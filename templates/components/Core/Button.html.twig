@@ -9,7 +9,7 @@
     {%- if loading -%}
         <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span><span class="visually-hidden">{{ 'button.loading'|trans({}, 'core') }}</span>
     {%- elseif icon -%}
-        {{ source('@Icons/' ~ icon ~ '.svg')|raw }}
+        {{ icon(icon) }}
     {%- endif -%}
     {% block content %}{% endblock %}
 {%- if href -%}</a>{%- else -%}</button>{%- endif -%}

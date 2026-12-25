@@ -2,7 +2,7 @@
 
 // First, in syntax every PHP 7 accepts: the rest of the product needs PHP 8.4, and the autoloader's own
 // platform check would stop with an English message. Same text as "requirements" in translations/core.de.yaml.
-// @phpstan-ignore if.alwaysFalse
+// @phpstan-ignore if.alwaysFalse (the product needs PHP 8.4, so for the analysis the check is always false, and it must stay for older servers)
 if (version_compare(PHP_VERSION, '8.4', '<')) {
     http_response_code(200);
     header('Content-Type: text/html; charset=utf-8');
@@ -26,13 +26,19 @@ foreach (['Environment/Setting', 'Environment/DataDirectory', 'Install/Emergency
     require_once $projectDir . '/src/' . $file . '.php';
 }
 
-$path = parse_url(is_string($_SERVER['REQUEST_URI'] ?? null) ? $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH);
+// @phpstan-ignore vereinshafen.environmentRead (a request variable of the web server, no setting)
+$requestUri = $_SERVER['REQUEST_URI'] ?? null;
+$requestUri = is_string($requestUri) ? $requestUri : null;
+// @phpstan-ignore vereinshafen.environmentRead (a request variable of the web server, no setting)
+$requestMethod = $_SERVER['REQUEST_METHOD'] ?? null;
+$requestMethod = is_string($requestMethod) ? $requestMethod : 'GET';
+$path = parse_url($requestUri ?? '/', PHP_URL_PATH);
 $path = is_string($path) ? $path : '/';
-$route = FrontDoor::route($projectDir, $_SERVER + $_ENV, $path, is_string($_SERVER['REQUEST_METHOD'] ?? null) ? $_SERVER['REQUEST_METHOD'] : 'GET');
+$route = FrontDoor::route($projectDir, $_SERVER + $_ENV, $path, $requestMethod);
 if ($route === FrontDoorRoute::TakeOver) {
     // One step of the take-over; the runtime brings the environment of the application.
     require_once $projectDir . '/vendor/autoload_runtime.php';
-    $redirect = FrontDoor::takeOverStep($projectDir, $_SERVER + $_ENV, is_string($_SERVER['REQUEST_URI'] ?? null) ? $_SERVER['REQUEST_URI'] : $path);
+    $redirect = FrontDoor::takeOverStep($projectDir, $_SERVER + $_ENV, $requestUri ?? $path);
     if ($redirect !== null) {
         $redirect->send();
         exit;
@@ -57,9 +63,9 @@ require_once $projectDir . '/vendor/autoload.php';
 if ($route === FrontDoorRoute::Maintenance) {
     FrontDoor::maintenancePage($projectDir)->send();
 } elseif ($route === FrontDoorRoute::Installer) {
-    (new Vereinshafen\Core\Install\WebInstaller($projectDir))->handle(is_string($_SERVER['REQUEST_METHOD'] ?? null) ? $_SERVER['REQUEST_METHOD'] : 'GET', $_SERVER, $_POST)->send();
+    (new Vereinshafen\Core\Install\WebInstaller($projectDir))->handle($requestMethod, $_SERVER, $_POST)->send();
 } elseif ($route === FrontDoorRoute::Update) {
-    $method = is_string($_SERVER['REQUEST_METHOD'] ?? null) ? $_SERVER['REQUEST_METHOD'] : 'GET';
+    $method = $requestMethod;
     (new Vereinshafen\Core\Install\UpdatePage($projectDir, FrontDoor::localConfig($projectDir)))->handle($method, $path, $_SERVER, $_POST, $_COOKIE)->send();
 } elseif ($route === FrontDoorRoute::ModuleRun) {
     Vereinshafen\Core\Module\ModuleRunRequest::handle($projectDir, FrontDoor::localConfig($projectDir), basename($path))->send();

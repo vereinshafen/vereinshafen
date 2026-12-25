@@ -83,15 +83,19 @@ final class FrontDoor
             return null;
         }
 
-        // A local path from the parsed path and query, never the raw request address.
+        return $status === \Vereinshafen\Core\Step\StepStatus::Working
+            ? new PlainResponse(303, ['Location' => self::localPath($requestUri), 'Cache-Control' => 'no-store'], '')
+            : null;
+    }
+
+    /** A local path from the parsed path and query of a request address, never the raw address: one leading slash, no host, no control characters. */
+    public static function localPath(string $requestUri): string
+    {
         $parts = parse_url($requestUri);
         $path = '/' . ltrim(str_replace('\\', '/', is_array($parts) && is_string($parts['path'] ?? null) ? $parts['path'] : ''), '/');
         $query = is_array($parts) && is_string($parts['query'] ?? null) && $parts['query'] !== '' ? '?' . $parts['query'] : '';
-        $target = preg_replace('/[\x00-\x1f\x7f]/', '', $path . $query) ?? '/';
 
-        return $status === \Vereinshafen\Core\Step\StepStatus::Working
-            ? new PlainResponse(303, ['Location' => $target, 'Cache-Control' => 'no-store'], '')
-            : null;
+        return preg_replace('/[\x00-\x1f\x7f]/', '', $path . $query) ?? '/';
     }
 
     /** @param array<string, mixed> $env */

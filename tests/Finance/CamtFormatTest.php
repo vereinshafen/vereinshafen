@@ -104,6 +104,25 @@ final class CamtFormatTest extends FinanceTestCase
         }
     }
 
+    #[Test]
+    public function SEC_02_DoctypeRefused(): void
+    {
+        // The internal entity blowup: a short entity, referenced often, that genkgo/camt would expand into the purpose.
+        $references = str_repeat('&q;', 100);
+        $content = self::importFixtureContent('camt052-v08-minimal.xml', [
+            '<Document ' => '<!DOCTYPE Document [<!ENTITY q "' . str_repeat('x', 1000) . '">]>' . "\n" . '<Document ',
+            '<BkTxCd/>' => '<BkTxCd/><AddtlNtryInf>' . $references . '</AddtlNtryInf>',
+        ]);
+        self::assertStringContainsString('<!DOCTYPE', $content);
+
+        try {
+            self::service(CamtFormat::class)->parse(self::importFile($content));
+            self::fail('A camt file with a DOCTYPE is read.');
+        } catch (UnreadableFileException $exception) {
+            self::assertSame('import.unreadable.broken_file', $exception->reason);
+        }
+    }
+
     private static function parse(string $file): ParsedStatement
     {
         $format = self::service(CamtFormat::class);

@@ -24,7 +24,7 @@
                         {% for entry in section.items %}
                             {% if entry.children %}
                                 <li class="nav-item dropdown{{ entry.active or entry.open ? ' active' }}">
-                                    <a class="nav-link" href="{{ path(entry.item.route) }}"{% if entry.active %} aria-current="page"{% endif %}><span class="nav-link-icon">{{ source(entry.icon)|raw }}</span><span class="nav-link-title">{{ entry.item.labelKey|trans({}, entry.item.domain) }}</span></a>
+                                    <a class="nav-link" href="{{ path(entry.item.route) }}"{% if entry.active %} aria-current="page"{% endif %}><span class="nav-link-icon">{{ icon(entry.item.icon) }}</span><span class="nav-link-title">{{ entry.item.labelKey|trans({}, entry.item.domain) }}</span></a>
                                     {% if entry.open %}
                                         <div class="dropdown-menu show">
                                             {% for child in entry.children %}
@@ -35,7 +35,7 @@
                                 </li>
                             {% else %}
                                 <li class="nav-item{{ entry.active ? ' active' }}">
-                                    <a class="nav-link" href="{{ path(entry.item.route) }}"{% if entry.active %} aria-current="page"{% endif %}><span class="nav-link-icon">{{ source(entry.icon)|raw }}</span><span class="nav-link-title">{{ entry.item.labelKey|trans({}, entry.item.domain) }}</span></a>
+                                    <a class="nav-link" href="{{ path(entry.item.route) }}"{% if entry.active %} aria-current="page"{% endif %}><span class="nav-link-icon">{{ icon(entry.item.icon) }}</span><span class="nav-link-title">{{ entry.item.labelKey|trans({}, entry.item.domain) }}</span></a>
                                 </li>
                             {% endif %}
                         {% endfor %}

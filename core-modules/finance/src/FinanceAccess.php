@@ -90,7 +90,11 @@ final class FinanceAccess
         return $areas;
     }
 
-    /** Adds the condition for the readable bookings; $alias is the booking in the query (EXISTS, E84). */
+    /**
+     * Adds the condition for the readable bookings; $alias is the booking in the query (EXISTS, E84).
+     *
+     * @param literal-string $alias
+     */
     public function restrict(QueryBuilder $query, string $alias): void
     {
         $readable = $this->readable();
@@ -101,22 +105,10 @@ final class FinanceAccess
         $account = $alias . '_ra';
         $parameter = $alias . '_readable';
         $query
-            ->andWhere(sprintf(
-                'EXISTS (SELECT 1 FROM %s %s WHERE %s.booking = %s AND IDENTITY(%s.area) IN (:%s))'
-                . ' OR EXISTS (SELECT 1 FROM %s %s WHERE %s = %s.account AND IDENTITY(%s.area) IN (:%s))',
-                BookingPart::class,
-                $part,
-                $part,
-                $alias,
-                $part,
-                $parameter,
-                Account::class,
-                $account,
-                $account,
-                $alias,
-                $account,
-                $parameter,
-            ))
+            ->andWhere(
+                'EXISTS (SELECT 1 FROM ' . BookingPart::class . ' ' . $part . ' WHERE ' . $part . '.booking = ' . $alias . ' AND IDENTITY(' . $part . '.area) IN (:' . $parameter . '))'
+                . ' OR EXISTS (SELECT 1 FROM ' . Account::class . ' ' . $account . ' WHERE ' . $account . ' = ' . $alias . '.account AND IDENTITY(' . $account . '.area) IN (:' . $parameter . '))'
+            )
             ->setParameter($parameter, $readable->ids());
     }
 

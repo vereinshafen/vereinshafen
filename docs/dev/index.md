@@ -52,6 +52,7 @@ das Cache-Verzeichnis, das ein Leeren des Caches ebenfalls leert.
 |-----|--------|
 | Schnelle Tests | `docker compose -f compose.tools.yaml run --rm php bin/phpunit` |
 | Statische Analyse | `docker compose -f compose.tools.yaml run --rm php vendor/bin/phpstan analyse` |
+| Unmaskierte Ausgabe in Templates | `docker compose -f compose.tools.yaml run --rm php sh -c "mkdir -p /tmp/empty && VEREINSHAFEN_DATA_DIR=/tmp/empty php tests/Linter/check-templates.php"` |
 | Code-Stil prüfen | `docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer check --diff` |
 | Code-Stil korrigieren | `docker compose -f compose.tools.yaml run --rm php vendor/bin/php-cs-fixer fix` |
 | Build | `docker compose -f compose.tools.yaml run --rm php sh -c "composer validate --strict && bin/console lint:container"` |
@@ -95,6 +96,59 @@ ersetzt; sonst liest das Produkt nichts, was nur ein Test setzt.
 
 Dieselben Prüfungen laufen auf GitHub bei jedem Push auf `main` und auf
 einen Meilenstein-Branch sowie bei jedem Pull Request.
+
+## Regeln des Baus gegen eingeschleusten Code
+
+Drei Prüfungen halten Stellen fest, an denen Fremdes in Abfragen, Einstellungen
+oder Seiten gelangen könnte. Sie laufen mit dem Linter (PHPStan und
+`check-templates.php`, in der CI als Schritt des Jobs `checks`) und scheitern
+bei jedem Fund. Eine Ausnahme steht immer mit Begründung an ihrer Stelle, nie
+in einer Liste, die eine Art von Fund oder eine Datei ausspart.
+
+**Abfragetext** (`vereinshafen.queryText`, `tests/Linter/QueryTextRule.php`).
+Der Text einer SQL-Abfrage ist fester Text, jeder Wert ein Parameter. Wo ein
+Name aus dem Schema oder aus einer Liste in den Text gehört (Sicherung,
+Deinstallation, Hintergrundaufgaben, Listen), steht an der Stelle:
+
+```php
+// @phpstan-ignore vereinshafen.queryText (Tabellenname aus dem Schema)
+```
+
+Ohne Begründung in Klammern meldet PHPStan die Ausnahme selbst
+(`reportIgnoresWithoutComments`). Dateien unter `tests/` und `e2e/` übergeht
+die Regel. Nicht gesehen werden Text in Ausdrucksobjekten (`expr()->eq(...)`,
+`Orx::add(sprintf(...))`), eine falsche Angabe `literal-string` und Module von
+außen: Dort achtest du selbst darauf, dass nur fester Text in die Abfrage gelangt.
+
+**Umgebung** (`vereinshafen.environmentRead`, `tests/Linter/EnvironmentReadRule.php`).
+Eine Einstellung liest nur die Klasse `Vereinshafen\Core\Environment\Setting`.
+Die Regel meldet jeden Lesezugriff mit Schlüssel auf `$_SERVER` und `$_ENV`
+(auch `isset`, `??`, `empty`) und `getenv('NAME')`. Nicht gemeldet werden
+Schreibzugriffe, die ganze Umgebung als Feld, `getenv()` ohne Namen, die Namen
+`APP_ENV`, `APP_DEBUG` und `APP_BUILD_DIR`, Dateien unter `tests/` und `e2e/`
+und `Setting` selbst. Was keine Einstellung ist (Angaben der Anfrage wie
+`REQUEST_URI`, `argv`, das Kopieren von `.env.local.php` in die Umgebung),
+bekommt eine Ausnahme mit Grund an seiner Stelle. Geprüft werden auch
+`bin/module-process` und `bin/module-takeover`. Nicht gesehen werden Zugriffe
+über `$GLOBALS`, über eine Kopie von `$_SERVER`, `filter_input()` und
+`apache_getenv()`.
+
+**Unmaskierte Ausgabe** (`tests/Linter/TemplateOutput.php`).
+`check-templates.php` startet den Testkernel, geht alle Templates des Kerns und
+der Kernmodule durch und meldet jedes `raw`, jede Twig-Funktion oder jeden
+Filter des Projekts, der als sicher für `html` oder `all` erklärt ist, und jeden
+`autoescape`-Block, der nicht `html` ist; auch in eingebetteten Templates.
+Erlaubt sind nur die Einträge in `TemplateOutput::ALLOWED` (Template, Ausdruck,
+Grund) und die sicheren Funktionen `icon`, `slot` und `mail_html` in
+`SAFE_CALLABLES`. Ein Icon schreibst du in einem Template so, nie mit `source(...)` und `raw`:
+
+```twig
+{{ icon('search') }}
+{{ icon('@Example/icons/x.svg', 'meine-klasse') }}
+```
+
+Nicht gesehen werden HTML, das PHP baut, die
+eigenen sicheren Funktionen von Symfony und Templates von Modulen von außen.
 
 ## Veröffentlichung der Dokumentation
 

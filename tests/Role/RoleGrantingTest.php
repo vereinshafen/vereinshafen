@@ -283,6 +283,49 @@ final class RoleGrantingTest extends KernelTestCase
         );
     }
 
+    #[Test]
+    public function SEC_08_GrantAndRevokeStayInTheArea(): void
+    {
+        $container = self::getContainer();
+        $granting = self::granting();
+        $north = AccessFixture::area($container, 'Nord');
+        $south = AccessFixture::area($container, 'Süd');
+        // TestRightProvider::READ knows areas.
+        $team = AccessFixture::role($container, 'Festteam', [TestRightProvider::READ]);
+        $actor = new TestPrincipal('member:1');
+        $granter = self::roleService()->create('Bereichsleitung', [self::GRANT], true);
+        AccessFixture::grant($container, $granter, $actor->key(), $north);
+        // The granter holds a right in the other area too, only not the one to grant.
+        AccessFixture::grant($container, $team, $actor->key(), $south);
+        $existing = $granting->grant(self::admin(), self::MEMBER, self::id($team), self::id($south));
+        self::entityManager()->clear();
+        $before = self::described($granting->grantsOf(self::MEMBER));
+
+        foreach (['Festteam' => $team, 'Bereichsleitung' => $granter] as $name => $role) {
+            $refused = null;
+            try {
+                $granting->grant($actor, self::MEMBER, self::id($role), self::id($south));
+            } catch (RoleGrantRefusedException $caught) {
+                $refused = $caught;
+            }
+            self::assertNotNull($refused, sprintf('The role %s was granted for another area.', $name));
+        }
+
+        $stored = self::entityManager()->find(RoleGrant::class, $existing->getId());
+        self::assertInstanceOf(RoleGrant::class, $stored);
+        self::assertFalse($granting->mayRevoke($actor, $stored), 'A grant of another area is offered for revoking.');
+        $refused = null;
+        try {
+            $granting->revoke($actor, (int) $existing->getId());
+        } catch (RoleGrantRefusedException $caught) {
+            $refused = $caught;
+        }
+        self::assertNotNull($refused, 'A grant of another area was revoked.');
+
+        self::entityManager()->clear();
+        self::assertSame($before, self::described($granting->grantsOf(self::MEMBER)), 'The grants of another area changed.');
+    }
+
     /** @param list<GrantOption> $options */
     private static function optionFor(array $options, Role $role): GrantOption
     {

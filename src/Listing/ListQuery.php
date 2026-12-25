@@ -58,8 +58,10 @@ final class ListQuery
     {
         [$query] = $this->prepare($definition, $queryBuilder, $search, '', $filters);
         $root = $query->getRootAliases()[0];
+        // @phpstan-ignore vereinshafen.queryText (the root alias of the query, set in code, never user input), vereinshafen.queryText (the root alias of the query, set in code, never user input)
         $query->resetDQLPart('orderBy')->select(sprintf('DISTINCT %s.id', $root))->orderBy($root . '.id', 'ASC');
         if ($only !== null) {
+            // @phpstan-ignore vereinshafen.queryText (the root alias of the query, set in code, never user input)
             $query->andWhere(sprintf('%s.id IN (:list_only)', $root))->setParameter('list_only', $only);
         }
 
@@ -107,10 +109,13 @@ final class ListQuery
         if ($column !== null) {
             $orderField = $column->sortField ?? $column->field;
             if (preg_match('/^\w+\.\w+$/', $orderField) === 1) {
+                // @phpstan-ignore vereinshafen.queryText (the sort field of a column of the list definition, written in code; its form is checked just above)
                 $query->orderBy(sprintf('CASE WHEN %s IS NULL THEN 1 ELSE 0 END', $orderField));
             }
+            // @phpstan-ignore vereinshafen.queryText (the sort field of a column of the list definition, written in code)
             $query->addOrderBy($orderField, str_starts_with($effective, '-') ? 'DESC' : 'ASC');
         }
+        // @phpstan-ignore vereinshafen.queryText (the root alias of the query, set in code, never user input)
         $query->addOrderBy($root . '.id', 'ASC');
 
         return [$query, $effective];
