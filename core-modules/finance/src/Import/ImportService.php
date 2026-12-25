@@ -5,11 +5,10 @@ namespace Vereinshafen\Finance\Import;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use LogicException;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\File\FileStorage;
-use Vereinshafen\Core\Security\PrincipalInterface;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Account\AccountKind;
 use Vereinshafen\Finance\Account\AccountService;
@@ -29,7 +28,7 @@ final readonly class ImportService
         private BalanceService $balances,
         private FileStorage $files,
         private FinanceAccess $access,
-        private Security $security,
+        private Actor $actor,
     ) {
     }
 
@@ -121,11 +120,8 @@ final readonly class ImportService
 
     private function principalKey(): string
     {
-        $user = $this->security->getUser();
-        if (!$user instanceof PrincipalInterface) {
-            throw new LogicException('Nobody is logged in.');
-        }
+        $principal = $this->actor->principal() ?? throw new LogicException('Nobody is logged in.');
 
-        return $user->key();
+        return $principal->key();
     }
 }

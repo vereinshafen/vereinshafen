@@ -6,11 +6,10 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use LogicException;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\File\StoredFile;
-use Vereinshafen\Core\Security\PrincipalInterface;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Booking\BookingPart;
@@ -36,7 +35,7 @@ final class BookingIntake
         private readonly FinanceAccess $access,
         private readonly YearLock $yearLock,
         private readonly BookingLog $log,
-        private readonly Security $security,
+        private readonly Actor $actor,
         private readonly EventDispatcherInterface $events,
     ) {
     }
@@ -90,12 +89,9 @@ final class BookingIntake
             }
             $account = $this->account($accountId);
             $this->access->assertMayBook([(int) $account->getArea()->getId()]);
-            $user = $this->security->getUser();
-            if (!$user instanceof PrincipalInterface) {
-                throw new LogicException('Nobody is logged in.');
-            }
+            $principal = $this->actor->principal() ?? throw new LogicException('Nobody is logged in.');
             $file = $fileId === null ? null : $this->entityManager->find(StoredFile::class, $fileId);
-            $intake = new Intake($account, $source, $fileName, $user->key(), $balance?->cents, $balance?->on, $file);
+            $intake = new Intake($account, $source, $fileName, $principal->key(), $balance?->cents, $balance?->on, $file);
             $this->entityManager->persist($intake);
             $existing = array_flip($this->bookings->externalIdsOf($accountId, array_map(static fn(IncomingBooking $booking): string => $booking->externalId, $preview->new)));
             $fee = $this->feeCategory();
