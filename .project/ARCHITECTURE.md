@@ -64,7 +64,12 @@ without a check that modules cannot have injected (`Members\Member\MemberWriter`
 without a check, each with its reason at the helper: the key-value
 settings (the typed stores above them ask), the file storage, the logs,
 and sending, cancelling and forgetting mails. What counts as a writing
-service for the check of the build is SEC-29. A public page of a module
+service for the check of the build is SEC-29: the PHPStan rule
+`vereinshafen.unaskedWrite` (collectors and rule in `tests/Linter`,
+registered in `phpstan.dist.neon`) reports a public method of a class under
+`Vereinshafen\Core\` that reaches a Doctrine write or a listed helper,
+also through its own methods, without asking `Actor`; a method left
+without a check carries an ignore with its reason. A public page of a module
 never writes members or bookings by itself: a later module that needs it
 (the membership application of the website builder) gets a step without
 a login from the module that owns the data. Phases 47 and 48 run side by
