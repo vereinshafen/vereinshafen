@@ -1507,7 +1507,12 @@ where no command line exists.
     statement or report that states one, and a file no format recognises is listed as unreadable. A file whose `accountIdentifier` differs from the identifier
     of the account is refused (IMP-05). The uploaded file is kept in
     `FileStorage` with the intake (`finance__intake.file_id`).
-  - Uses the right `finance.book`; no tables of its own.
+  - Uses the right `finance.book`; no tables of its own. A waiting
+    upload is only shown to the person who uploaded it while they may
+    book in the area of its account: `ImportService::preview()`, which
+    the page, the live component, commit and discard call first,
+    answers an upload without that right like an unknown one (404,
+    SEC-19).
 - Depends on: core.
 
 ### Example module (`example`)
