@@ -577,6 +577,10 @@ where no command line exists.
     operator cannot set environment variables, the installation in the
     browser writes the same names into `.env.local.php` in the
     application folder, which Symfony reads in their place.
+  - The session cookie is `Secure` exactly when `APP_URL` is an `https://`
+    address, also behind a front not named in `TRUSTED_PROXIES`: the env
+    processor `https_url` (`Security\HttpsUrlEnvVarProcessor`) gives
+    `framework.session.cookie_secure: '%env(https_url:APP_URL)%'` (SEC-14).
   - `Environment\Setting` (enum, one case per variable above): every read
     of these variables outside the container goes through
     `Setting::<Case>->in(array $env): string`; the start check goes over
