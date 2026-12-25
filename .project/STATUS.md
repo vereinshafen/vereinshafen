@@ -10,11 +10,11 @@ STATUS: IN_PROGRESS
      in DECISIONS.md. -->
 
 - Milestone: 1
-- Phase: B3
+- Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 40 A module can pass the messages of refused input as keys of its own translation domain and the form shows the German text of its file; the developer handbook describes this practice with an example, and the statement page no longer scrolls sideways on phones.
-- Next: phases B3 (cleanup of unused product code), 42 (security the core enforces) and 43 (areas, sessions, checks of the build) are planned and start only when the user says so
-- Fast tests: 16:07 (unit suite, phase 40)
+- Last done: B3 Product code holds only what the product uses: test and development settings live in files of their own that image and archive leave out, nothing in the product exists only for a test except the named folder of delivered modules, and the documentation tests take the settings and extension points from the running application.
+- Next: phases 42 (security the core enforces) and 43 (areas, sessions, checks of the build, now with SEC-18) are planned and start only when the user says so
+- Fast tests: 15:04 (unit suite, phase B3)
 - Before the release, in this order (DECISIONS.md, 2026-12-22): with the user the move into the local folder `vereinshafen-dev` and the example module's planning documents; the demo module `vereinshafen/module-demo`; the manual checks; the full end-to-end run; the release.
 - Waiting for the release: the homepage commit in `../vereinshafen.github.io` is pushed only after `gh release view v0.1.0` lists the archive; an organisation owner may have to set the container package `vereinshafen` to public once; the profile picture and link preview (`.github/branding/`) are uploaded by hand in GitHub's settings, and the rest of REL-08 can only be checked then.
 - Offered to the user and not decided (2026-12-23), neither goals nor non-goals: showing the original text beside an adapted mail template, or marking templates whose original a module changed; removing the unused `_p<n>` part of `tests/Support/TestDatabase.php` or cleaning up old test databases automatically; requiring both a code and a security key at every login; removing the server command that resets the administrator's second factor.

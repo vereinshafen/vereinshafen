@@ -65,7 +65,7 @@
 - [x] 41 Balances per account on the statement, a right of its own for (EUR-09, MASS-10, IMP-14)
 
 - [x] 40 Messages of refused input as translation keys, the practice (MOD-30)
-- [ ] B3 Backlog: product code holds only what the product uses
+- [x] B3 Backlog
 - [ ] 42 Security the core enforces, also for a careless module.
       Requirements: SEC-05, SEC-06, SEC-07, SEC-09, SEC-10, SEC-11,
       SEC-17.
