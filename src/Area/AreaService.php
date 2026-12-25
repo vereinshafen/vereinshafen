@@ -5,6 +5,7 @@ namespace Vereinshafen\Core\Area;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Validation\InvalidNameException;
 
 final class AreaService
@@ -13,12 +14,14 @@ final class AreaService
         private readonly EntityManagerInterface $entityManager,
         private readonly AreaRepository $areas,
         private readonly ClockInterface $clock,
+        private readonly Actor $actor,
     ) {
     }
 
     /** @throws InvalidNameException */
     public function create(string $name): Area
     {
+        $this->actor->require('core.roles.manage');
         $area = new Area($this->validName($name));
         $this->entityManager->persist($area);
         $this->entityManager->flush();
@@ -29,12 +32,14 @@ final class AreaService
     /** @throws InvalidNameException */
     public function rename(Area $area, string $name): void
     {
+        $this->actor->require('core.roles.manage');
         $area->rename($this->validName($name, $area));
         $this->entityManager->flush();
     }
 
     public function archive(Area $area): void
     {
+        $this->actor->require('core.roles.manage');
         if ($area->isArchived()) {
             return;
         }
@@ -44,6 +49,7 @@ final class AreaService
 
     public function restore(Area $area): void
     {
+        $this->actor->require('core.roles.manage');
         $area->archiveAt(null);
         $this->entityManager->flush();
     }
