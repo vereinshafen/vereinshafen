@@ -588,7 +588,8 @@ where no command line exists.
     container. Symfony's own `APP_ENV`, `APP_DEBUG` and `APP_BUILD_DIR`
     stay outside it by name; the PHPStan rule `vereinshafen.environmentRead`
     reports any other keyed read of `$_SERVER`, `$_ENV` or `getenv()` past
-    it, and a request variable is excepted at its place with its reason
+    it; request variables, `argv` and the loops that copy `.env.local.php`
+    into the environment are excepted at their place with a reason
     (SEC-18).
   - `Settings`: `get(string $key, mixed $default)`, `set(key,
     value, bool $secret = false)`; `get()` throws

@@ -116,7 +116,9 @@ Deinstallation, Hintergrundaufgaben, Listen), steht an der Stelle:
 
 Ohne Begründung in Klammern meldet PHPStan die Ausnahme selbst
 (`reportIgnoresWithoutComments`). Dateien unter `tests/` und `e2e/` übergeht
-die Regel.
+die Regel. Nicht gesehen werden Text in Ausdrucksobjekten (`expr()->eq(...)`,
+`Orx::add(sprintf(...))`), eine falsche Angabe `literal-string` und Module von
+außen: Dort achtest du selbst darauf, dass nur fester Text in die Abfrage gelangt.
 
 **Umgebung** (`vereinshafen.environmentRead`, `tests/Linter/EnvironmentReadRule.php`).
 Eine Einstellung liest nur die Klasse `Vereinshafen\Core\Environment\Setting`.
@@ -127,7 +129,9 @@ Schreibzugriffe, die ganze Umgebung als Feld, `getenv()` ohne Namen, die Namen
 und `Setting` selbst. Was keine Einstellung ist (Angaben der Anfrage wie
 `REQUEST_URI`, `argv`, das Kopieren von `.env.local.php` in die Umgebung),
 bekommt eine Ausnahme mit Grund an seiner Stelle. Geprüft werden auch
-`bin/module-process` und `bin/module-takeover`.
+`bin/module-process` und `bin/module-takeover`. Nicht gesehen werden Zugriffe
+über `$GLOBALS`, über eine Kopie von `$_SERVER`, `filter_input()` und
+`apache_getenv()`.
 
 **Unmaskierte Ausgabe** (`tests/Linter/TemplateOutput.php`).
 `check-templates.php` startet den Testkernel, geht alle Templates des Kerns und
