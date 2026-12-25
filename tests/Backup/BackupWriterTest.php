@@ -20,15 +20,7 @@ final class BackupWriterTest extends BackupFixture
     public function HOST_13_ContinuesAfterInterruption(): void
     {
         self::fill();
-        $large = self::dataDir() . '/gross.bin';
-        $handle = fopen($large, 'w');
-        self::assertNotFalse($handle);
-        for ($written = 0; $written < self::LARGE_BYTES; $written += 1024 * 1024) {
-            fwrite($handle, random_bytes(min(1024 * 1024, self::LARGE_BYTES - $written)));
-        }
-        fclose($handle);
-        self::service(FileStorage::class)->store('finance', $large);
-        (new Filesystem())->remove($large);
+        self::storeLarge();
         (new Filesystem())->mkdir(self::dataDir() . '/backups');
 
         $whole = self::dataDir() . '/backups/ohne-unterbrechung.tar.gz';
@@ -58,6 +50,44 @@ final class BackupWriterTest extends BackupFixture
 
         self::assertFileDoesNotExist($continued . '.part');
         self::assertSame(self::withoutCreated(BackupFixture::entries($whole)), self::withoutCreated(BackupFixture::entries($continued)));
+    }
+
+    #[Test]
+    public function OPS_11_RecordsItsEntries(): void
+    {
+        self::fill();
+        self::storeLarge();
+        (new Filesystem())->mkdir(self::dataDir() . '/backups');
+
+        $archive = self::dataDir() . '/backups/sicherung.tar.gz';
+        $writer = self::service(BackupWriter::class)->forArchive($archive);
+        foreach ($writer->steps() as $step) {
+            self::finish($writer, $step, null);
+        }
+        self::assertGreaterThan(1, count(BackupFixture::memberSizes($archive)), 'The archive is one gzip member; the large file is not written across several.');
+
+        // tar lists every file and folder entry once, a file across several gzip members included, and no pax header.
+        $names = BackupFixture::names($archive);
+        self::assertSame(BackupWriter::RECORD, end($names), 'The record is not the last entry of the archive.');
+        $record = BackupFixture::entries($archive)[BackupWriter::RECORD] ?? null;
+        self::assertNotNull($record, 'The record is not a file in the archive.');
+        $values = json_decode($record, true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($values);
+        self::assertSame(count($names) - 1, $values['entries'] ?? null, 'The record does not hold the number of entries before it.');
+    }
+
+    /** Stores a file of several gzip members of 8 MiB, which the files step writes in more than one call. */
+    private static function storeLarge(): void
+    {
+        $large = self::dataDir() . '/gross.bin';
+        $handle = fopen($large, 'w');
+        self::assertNotFalse($handle);
+        for ($written = 0; $written < self::LARGE_BYTES; $written += 1024 * 1024) {
+            fwrite($handle, random_bytes(min(1024 * 1024, self::LARGE_BYTES - $written)));
+        }
+        fclose($handle);
+        self::service(FileStorage::class)->store('finance', $large);
+        (new Filesystem())->remove($large);
     }
 
     /** @param array<string, mixed>|null $data */

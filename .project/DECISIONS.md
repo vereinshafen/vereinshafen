@@ -29,6 +29,86 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 The booking right on an upload preview is checked in ImportService::preview()
+
+- Type: decision
+- Phase: phase 44
+- What: `ImportService::preview()` treats an upload whose account's area the current person may not book in as unknown (404), and the page, the live component, commit and discard all go through it.
+- Why: One place keeps the four ways to an upload from drifting apart.
+- Cost of change: low
+
+## 2026-12-25 The backup command test expects the current format version
+
+- Type: decision
+- Phase: phase 44
+- What: `tests/Backup/BackupCommandTest.php` expects `BackupManifest::FORMAT` instead of the number 1.
+- Why: The format rises to 2 by the decision on Q31, and the test checks the format the writer declares.
+- Cost of change: low
+
+## 2026-12-25 The entry count of a backup is its last entry
+
+- Type: assumption
+- Phase: phase 44
+- What: The number of entries is kept in one small last entry `end.json` (`{"entries": N}`) of the archive, written after all data, and a restore does not copy it into the data folder.
+- Why: Claude chose the simplest form that fits OPS-11, SEC-19 and the decision on Q31; none was asked.
+- Cost of change: low
+
+## 2026-12-25 Backup format version 2; version 1 restores as before
+
+- Type: assumption
+- Phase: phase 44
+- What: The backup format version rises to 2, a restore accepts 1 and 2, and a version 1 backup restores without the count, so a cut between two of its entries stays unnoticed.
+- Why: Claude chose the simplest form that fits OPS-11, SEC-19 and the decision on Q31; none was asked.
+- Cost of change: high
+
+## 2026-12-25 The entry count counts every entry before the record
+
+- Type: assumption
+- Phase: phase 44
+- What: The recorded number counts every file and folder before the record, `manifest.json` included, and a file written across several gzip members counts once.
+- Why: Claude chose the simplest form that fits OPS-11, SEC-19 and the decision on Q31; none was asked.
+- Cost of change: medium
+
+## 2026-12-25 A version 2 backup without a matching record is refused in the check step
+
+- Type: assumption
+- Phase: phase 44
+- What: A version 2 archive whose last entry is not the record, or whose count differs, is refused before the restore writes anything.
+- Why: Claude chose the simplest form that fits OPS-11, SEC-19 and the decision on Q31; none was asked.
+- Cost of change: low
+
+## 2026-12-25 Messages for a cut backup say it is incomplete
+
+- Type: assumption
+- Phase: phase 44
+- What: Every refusal of a cut archive opens with "The archive is incomplete: ", the two existing reader messages included, in English inside the German restore failure message like the other refusals.
+- Why: Claude chose the simplest form that fits OPS-11, SEC-19 and the decision on Q31; none was asked.
+- Cost of change: low
+
+## 2026-12-25 An empty backup file is not a backup
+
+- Type: assumption
+- Phase: phase 44
+- What: An empty file is still reported as not a backup, because nothing of it is left.
+- Why: Claude chose the simplest form that fits OPS-11, SEC-19 and the decision on Q31; none was asked.
+- Cost of change: low
+
+## 2026-12-25 The backup entry count is kept while writing
+
+- Type: assumption
+- Phase: phase 44
+- What: The count is carried in the step data while writing, without a second pass over the archive.
+- Why: Claude chose the simplest form that fits OPS-11, SEC-19 and the decision on Q31; none was asked.
+- Cost of change: low
+
+## 2026-12-25 A lost booking right hides the own upload preview with 404
+
+- Type: assumption
+- Phase: phase 44
+- What: Someone who uploaded a statement and lost the booking right for its account's area gets 404 on the preview, its live updates, commit and discard; the upload stays until it expires after a day and shows again if the right returns; without any booking right the page answers 403 as before.
+- Why: Claude chose the simplest form that fits OPS-11, SEC-19 and the decision on Q31; none was asked.
+- Cost of change: low
+
 ## 2026-12-25 A backup records the number of its entries (Q31)
 
 - Type: change
