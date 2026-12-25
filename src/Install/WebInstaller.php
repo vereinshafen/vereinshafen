@@ -6,19 +6,13 @@ use Vereinshafen\Core\Environment\DataDirectory;
 
 final class WebInstaller
 {
-    private const string MINIMUM_PHP = '8.4';
     private const array EXTENSIONS = ['ctype', 'dom', 'fileinfo', 'iconv', 'libxml', 'sodium', 'zip', 'bcmath', 'intl', 'mbstring', 'gd', 'openssl', 'xmlwriter'];
 
     /** @var list<string> */
     private readonly array $extensions;
-    private readonly string $phpVersion;
 
-    /**
-     * $phpVersion defaults to PHP_VERSION.
-     */
-    public function __construct(private readonly string $projectDir, ?string $phpVersion = null)
+    public function __construct(private readonly string $projectDir)
     {
-        $this->phpVersion = $phpVersion ?? PHP_VERSION;
         $this->extensions = array_map(strtolower(...), get_loaded_extensions());
     }
 
@@ -123,9 +117,6 @@ final class WebInstaller
     private function problems(array $texts): array
     {
         $problems = [];
-        if (version_compare($this->phpVersion, self::MINIMUM_PHP, '<')) {
-            $problems[] = strtr($texts['php_version'], ['%required%' => self::MINIMUM_PHP, '%found%' => $this->phpVersion]);
-        }
         foreach (self::EXTENSIONS as $extension) {
             if (!in_array($extension, $this->extensions, true)) {
                 $problems[] = strtr($texts['extension'], ['%name%' => $extension]);
