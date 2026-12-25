@@ -26,7 +26,7 @@ final class SelfServiceController extends AbstractController
     ) {
     }
 
-    #[Route('/me', name: 'members_me', methods: ['GET', 'POST'])]
+    #[Route('/me', name: 'members_me', methods: ['GET', 'POST'], options: ['login_only' => true])]
     public function me(Request $request): Response
     {
         $id = $this->access->memberId() ?? throw $this->createNotFoundException();

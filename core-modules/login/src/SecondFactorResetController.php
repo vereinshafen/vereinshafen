@@ -22,7 +22,7 @@ final class SecondFactorResetController extends AbstractController
     ) {
     }
 
-    #[Route('/members/{id}/second-factor/reset', name: 'login_second_factor_reset', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route('/members/{id}/second-factor/reset', name: 'login_second_factor_reset', requirements: ['id' => '\d+'], methods: ['POST'], options: ['login_only' => true])]
     public function reset(int $id, Request $request): RedirectResponse
     {
         if (!$this->isGranted(CoreRights::SECOND_FACTOR_RESET)
