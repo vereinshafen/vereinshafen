@@ -34,6 +34,9 @@ final class BackupWriter implements StepsInterface
     private const string LOCK_TABLE = 'core__lock';
     private const int PART_BYTES = 8 * 1024 * 1024;
 
+    /** The last entry of an archive: the number of the file and folder entries before it. */
+    public const string RECORD = 'end.json';
+
     /** In the data directory but not in a backup. */
     public const array LEFT_OUT = ['backups', 'restore', 'run', 'emergency', 'locks', 'installed.json'];
 
@@ -76,6 +79,7 @@ final class BackupWriter implements StepsInterface
         TimeLimit::set(60);
         $part = $this->archive . '.part';
         if ($step === 'finish') {
+            @unlink($part . '.tables');
             if (!rename($part, $this->archive)) {
                 throw new RuntimeException(sprintf('The archive %s cannot be completed.', $this->archive));
             }
@@ -98,9 +102,10 @@ final class BackupWriter implements StepsInterface
 
         $writer = new TarWriter($part, is_int($data['length'] ?? null) ? $data['length'] : 0);
         if ($step === 'files') {
-            return $this->files($writer, $data);
+            return $this->files($writer, $data, $part . '.tables');
         }
-        $this->database($writer);
+        $count = $this->database($writer);
+        file_put_contents($part . '.tables', (string) $count);
         $writer->endMember();
 
         return null;
@@ -149,7 +154,7 @@ final class BackupWriter implements StepsInterface
     }
 
     /** All tables from one snapshot: a transaction of level REPEATABLE READ. */
-    private function database(TarWriter $writer): void
+    private function database(TarWriter $writer): int
     {
         $nested = $this->connection->isTransactionActive();
         $level = $this->connection->getTransactionIsolation();
@@ -158,7 +163,8 @@ final class BackupWriter implements StepsInterface
         }
         $this->connection->beginTransaction();
         try {
-            foreach (array_keys($this->tables()) as $table) {
+            $tables = array_keys($this->tables());
+            foreach ($tables as $table) {
                 $this->table($writer, $table);
             }
         } finally {
@@ -167,6 +173,8 @@ final class BackupWriter implements StepsInterface
                 $this->connection->setTransactionIsolation($level);
             }
         }
+
+        return count($tables);
     }
 
     /**
@@ -233,19 +241,20 @@ final class BackupWriter implements StepsInterface
      *
      * @return array<string, mixed>|null
      */
-    private function files(TarWriter $writer, array $data): ?array
+    private function files(TarWriter $writer, array $data, string $tablesFile): ?array
     {
         $root = $this->kernel->dataDir();
         $next = is_string($data['next'] ?? null) ? $data['next'] : '';
         $offset = is_int($data['offset'] ?? null) ? $data['offset'] : 0;
         $size = is_int($data['size'] ?? null) ? $data['size'] : 0;
         $written = 0;
+        $count = is_int($data['count'] ?? null) ? $data['count'] : 1 + (int) @file_get_contents($tablesFile);
         if ($offset > 0 && (!is_file($root . '/' . $next) || filesize($root . '/' . $next) !== $size)) {
             // The file was deleted or changed since its header was written: the entry is completed with zeros, so the archive stays readable.
             $length = min($size - $offset, self::PART_BYTES);
             $writer->addZeros($length, $size, $offset + $length >= $size);
             if ($offset + $length < $size) {
-                return ['length' => $writer->endMember(), 'next' => $next, 'offset' => $offset + $length, 'size' => $size];
+                return ['length' => $writer->endMember(), 'next' => $next, 'offset' => $offset + $length, 'size' => $size, 'count' => $count];
             }
             $next .= "\0";
             $offset = 0;
@@ -258,6 +267,7 @@ final class BackupWriter implements StepsInterface
             $full = $root . '/' . $path;
             if (is_dir($full)) {
                 $writer->addDirectory($path);
+                ++$count;
 
                 continue;
             }
@@ -265,22 +275,26 @@ final class BackupWriter implements StepsInterface
             $total = (int) filesize($full);
             $length = min($total - $from, max(1, self::PART_BYTES - $written));
             $writer->addFile($path, $full, $from, $length);
+            if ($from === 0) {
+                ++$count;
+            }
             $written += $length;
             if ($from + $length < $total) {
-                return ['length' => $writer->endMember(), 'next' => $path, 'offset' => $from + $length, 'size' => $total];
+                return ['length' => $writer->endMember(), 'next' => $path, 'offset' => $from + $length, 'size' => $total, 'count' => $count];
             }
             if ($written >= self::PART_BYTES) {
                 $rest = $paths[$index + 1] ?? null;
 
-                return $rest === null ? $this->ended($writer) : ['length' => $writer->endMember(), 'next' => $rest, 'offset' => 0, 'size' => 0];
+                return $rest === null ? $this->ended($writer, $count) : ['length' => $writer->endMember(), 'next' => $rest, 'offset' => 0, 'size' => 0, 'count' => $count];
             }
         }
 
-        return $this->ended($writer);
+        return $this->ended($writer, $count);
     }
 
-    private function ended(TarWriter $writer): null
+    private function ended(TarWriter $writer, int $count): null
     {
+        $writer->addString(self::RECORD, json_encode(['entries' => $count], JSON_THROW_ON_ERROR));
         $writer->endMember();
 
         return null;

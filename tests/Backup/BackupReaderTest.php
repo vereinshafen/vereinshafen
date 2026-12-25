@@ -14,6 +14,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Throwable;
 use Vereinshafen\Core\Backup\BackupReader;
+use Vereinshafen\Core\Backup\BackupWriter;
 use Vereinshafen\Core\Backup\RestoreRefusedException;
 use Vereinshafen\Core\Backup\UnsafeArchiveException;
 use Vereinshafen\Core\Tests\Support\BackupFixture;
@@ -63,20 +64,7 @@ final class BackupReaderTest extends BackupFixture
         $this->freshInstallation();
         self::assertSame(Command::SUCCESS, self::command('vereinshafen:backup:restore', ['file' => $archive]));
 
-        $after = self::snapshot();
-        self::assertSame(array_keys($before), array_keys($after), 'The restored installation has other tables.');
-        foreach ($before as $table => $rows) {
-            if (str_ends_with($table, '__migration_versions')) {
-                // The archive leaves them out (OPS-05): they say when the migrations ran, here and there; the same migrations ran.
-                self::assertEqualsCanonicalizing(self::versions($rows), self::versions($after[$table]), sprintf('%s has other migrations.', $table));
-                continue;
-            }
-            self::assertSame($rows, $after[$table], sprintf('The rows of %s are not those of the archive; the starter categories must appear once.', $table));
-        }
-        foreach ($files as $path => $content) {
-            self::assertFileExists(self::dataDir() . '/' . $path);
-            self::assertSame($content, file_get_contents(self::dataDir() . '/' . $path), sprintf('%s is not restored with its content.', $path));
-        }
+        self::assertRestored($before, $files);
         self::assertArrayHasKey(self::COPIED_MODULE, self::readState()->modules, 'The copied module is not in the restored modules.json.');
 
         $highest = max([0, ...array_map(static fn(string $row): int => (int) json_decode($row, true, flags: JSON_THROW_ON_ERROR)['id'], $before['finance__category'])]);
@@ -216,7 +204,8 @@ final class BackupReaderTest extends BackupFixture
     #[DataProvider('leftOutPlaces')]
     public function SEC_02_LeftOutPlacesAreRefused(string $name): void
     {
-        $manifest = $this->manifest();
+        // Format 1: the hand-built archives have no record of their entries.
+        $manifest = str_replace('"format": 2', '"format": 1', $this->manifest());
         self::removeAdministrator();
 
         // The same archive with an ordinary file passes the check, so the place is what is refused.
@@ -242,6 +231,114 @@ final class BackupReaderTest extends BackupFixture
         self::assertSame($before, self::dataFiles(), 'The refused restore changed the data directory.');
     }
 
+    /** @return iterable<string, array{string}> */
+    public static function cutsBetweenEntries(): iterable
+    {
+        yield 'cut at every gzip member boundary' => ['boundaries'];
+        yield 'cut just before the record' => ['record'];
+        yield 'a record whose number differs' => ['number'];
+    }
+
+    #[Test]
+    #[DataProvider('cutsBetweenEntries')]
+    public function OPS_11_CutBetweenEntriesRefused(string $case): void
+    {
+        self::fill();
+        $archive = $this->backup();
+        self::removeAdministrator();
+        $stream = self::stream($archive);
+        $record = self::entryNamed($stream, BackupWriter::RECORD);
+
+        $cuts = [];
+        if ($case === 'boundaries') {
+            $whole = (string) file_get_contents($archive);
+            $ends = self::memberEnds($archive);
+            array_pop($ends);
+            self::assertNotSame([], $ends, 'The archive is one gzip member; there is no boundary to cut at.');
+            foreach ($ends as $end) {
+                $cuts[sprintf('at byte %d', $end)] = substr($whole, 0, $end);
+            }
+        } elseif ($case === 'record') {
+            $cuts['before the record'] = (string) gzencode(substr($stream, 0, $record['offset']));
+        } else {
+            $values = json_decode(substr($stream, $record['offset'] + $record['length'] - $record['size'] - self::paddingOf($record['size']), $record['size']), true, flags: JSON_THROW_ON_ERROR);
+            self::assertIsArray($values);
+            self::assertIsInt($values['entries'] ?? null, 'The record holds no number.');
+            $changed = json_encode(['entries' => $values['entries'] + 1], JSON_THROW_ON_ERROR);
+            $cuts['with a number one too high'] = (string) gzencode(substr($stream, 0, $record['offset'])
+                . self::header(BackupWriter::RECORD, '0', strlen($changed)) . self::padded($changed)
+                . substr($stream, $record['offset'] + $record['length']));
+        }
+
+        $path = $this->folder . '/unvollstaendig.tar.gz';
+        foreach ($cuts as $label => $content) {
+            (new Filesystem())->dumpFile($path, $content);
+            $this->assertRefusedAsIncomplete($path, $label);
+        }
+    }
+
+    #[Test]
+    public function OPS_11_CutInsideAnEntryRefused(): void
+    {
+        self::fill();
+        $archive = $this->backup();
+        self::removeAdministrator();
+        $whole = (string) file_get_contents($archive);
+        $starts = [0, ...self::memberEnds($archive)];
+        $cut = intdiv(strlen($whole), 2);
+        if (in_array($cut, $starts, true)) {
+            ++$cut;
+        }
+
+        $path = $this->folder . '/abgeschnitten.tar.gz';
+        (new Filesystem())->dumpFile($path, substr($whole, 0, $cut));
+        $this->assertRefusedAsIncomplete($path, sprintf('cut at byte %d inside a gzip member', $cut));
+    }
+
+    #[Test]
+    public function OPS_11_CompleteBackupRestores(): void
+    {
+        $files = self::fill();
+        $before = self::snapshot();
+        $archive = $this->backup();
+        self::assertContains(BackupWriter::RECORD, BackupFixture::names($archive), 'The new backup holds no record.');
+
+        $this->freshInstallation();
+        self::assertSame(Command::SUCCESS, self::command('vereinshafen:backup:restore', ['file' => $archive]));
+
+        self::assertRestored($before, $files);
+        self::assertFileDoesNotExist(self::dataDir() . '/' . BackupWriter::RECORD, 'The record was left in the data folder.');
+    }
+
+    #[Test]
+    public function OPS_11_OlderBackupRestores(): void
+    {
+        $files = self::fill();
+        $before = self::snapshot();
+        $stream = self::stream($this->backup());
+
+        // Format 1: the manifest says so and the archive has no record.
+        $manifest = self::entryNamed($stream, 'manifest.json');
+        $values = json_decode(substr($stream, $manifest['offset'] + $manifest['length'] - $manifest['size'] - self::paddingOf($manifest['size']), $manifest['size']), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($values);
+        $values['format'] = 1;
+        $older = json_encode($values, JSON_THROW_ON_ERROR);
+        $record = self::entryNamed($stream, BackupWriter::RECORD);
+        self::assertLessThan($record['offset'], $manifest['offset']);
+        $stream = substr($stream, 0, $manifest['offset'])
+            . self::header('manifest.json', '0', strlen($older)) . self::padded($older)
+            . substr($stream, $manifest['offset'] + $manifest['length'], $record['offset'] - $manifest['offset'] - $manifest['length'])
+            . substr($stream, $record['offset'] + $record['length']);
+        $archive = $this->folder . '/aelter.tar.gz';
+        (new Filesystem())->dumpFile($archive, (string) gzencode($stream));
+        self::assertNotContains(BackupWriter::RECORD, BackupFixture::names($archive));
+
+        $this->freshInstallation();
+        self::assertSame(Command::SUCCESS, self::command('vereinshafen:backup:restore', ['file' => $archive]));
+
+        self::assertRestored($before, $files);
+    }
+
     /** The manifest of a backup of this installation. */
     private function manifest(): string
     {
@@ -251,6 +348,136 @@ final class BackupReaderTest extends BackupFixture
         self::assertNotSame('', $manifest, 'The archive has no manifest.');
 
         return $manifest;
+    }
+
+    /** Writes a backup of this installation with the command and returns its path. */
+    private function backup(): string
+    {
+        $archive = $this->folder . '/sicherung.tar.gz';
+        self::assertSame(Command::SUCCESS, self::command('vereinshafen:backup:create', ['--output' => $archive]));
+
+        return $archive;
+    }
+
+    /**
+     * Runs the restore of the archive and expects it refused in the check
+     * step as incomplete, with the database and the data folder unchanged.
+     */
+    private function assertRefusedAsIncomplete(string $path, string $label): void
+    {
+        $before = self::snapshot();
+        $files = self::dataFiles();
+        $reader = self::service(BackupReader::class)->forArchive($path);
+        $refusedIn = null;
+        $caught = null;
+        try {
+            foreach ($reader->steps() as $step) {
+                $refusedIn = $step;
+                $this->runStep($reader, $step);
+            }
+            $refusedIn = null;
+        } catch (RestoreRefusedException|UnsafeArchiveException $exception) {
+            $caught = $exception;
+        }
+
+        self::assertNotNull($caught, sprintf('The archive %s was restored.', $label));
+        self::assertSame('check', $refusedIn, sprintf('The archive %s was not refused in the check step.', $label));
+        self::assertStringContainsString('incomplete', $caught->getMessage(), sprintf('The message for the archive %s does not say incomplete.', $label));
+        self::assertSame($before, self::snapshot(), sprintf('The refused archive %s changed the database.', $label));
+        self::assertSame($files, self::dataFiles(), sprintf('The refused archive %s changed the data folder.', $label));
+    }
+
+    /**
+     * The installation holds the rows and files it held before the backup.
+     *
+     * @param array<string, list<string>> $before snapshot() before the backup
+     * @param array<string, string>       $files  what fill() returned
+     */
+    private static function assertRestored(array $before, array $files): void
+    {
+        $after = self::snapshot();
+        self::assertSame(array_keys($before), array_keys($after), 'The restored installation has other tables.');
+        foreach ($before as $table => $rows) {
+            if (str_ends_with($table, '__migration_versions')) {
+                // The archive leaves them out (OPS-05): they say when the migrations ran, here and there; the same migrations ran.
+                self::assertEqualsCanonicalizing(self::versions($rows), self::versions($after[$table]), sprintf('%s has other migrations.', $table));
+                continue;
+            }
+            self::assertSame($rows, $after[$table], sprintf('The rows of %s are not those of the archive; the starter categories must appear once.', $table));
+        }
+        foreach ($files as $path => $content) {
+            self::assertFileExists(self::dataDir() . '/' . $path);
+            self::assertSame($content, file_get_contents(self::dataDir() . '/' . $path), sprintf('%s is not restored with its content.', $path));
+        }
+    }
+
+    /** @return list<int> the byte offset in the file at which each gzip member ends, in order */
+    private static function memberEnds(string $archive): array
+    {
+        $bytes = (string) file_get_contents($archive);
+        $ends = [];
+        $offset = 0;
+        while ($offset < strlen($bytes)) {
+            $context = inflate_init(ZLIB_ENCODING_GZIP);
+            self::assertNotFalse($context);
+            self::assertNotFalse(@inflate_add($context, substr($bytes, $offset), ZLIB_FINISH), sprintf('No gzip member starts at byte %d.', $offset));
+            $read = inflate_get_read_len($context);
+            self::assertGreaterThan(0, $read);
+            $offset += $read;
+            $ends[] = $offset;
+        }
+
+        return $ends;
+    }
+
+    /** The tar data of all gzip members of the archive, one after the other. */
+    private static function stream(string $archive): string
+    {
+        $bytes = (string) file_get_contents($archive);
+        $stream = '';
+        $offset = 0;
+        foreach (self::memberEnds($archive) as $end) {
+            $stream .= (string) gzdecode(substr($bytes, $offset, $end - $offset));
+            $offset = $end;
+        }
+
+        return $stream;
+    }
+
+    /**
+     * The entry of the tar data with this name in its header, a pax header
+     * before it included.
+     *
+     * @return array{offset: int, length: int, size: int} where it starts, its bytes with headers and padding, the bytes of its content
+     */
+    private static function entryNamed(string $stream, string $name): array
+    {
+        $start = null;
+        for ($offset = 0; $offset + 512 <= strlen($stream);) {
+            $header = substr($stream, $offset, 512);
+            if ($header === str_repeat("\0", 512)) {
+                break;
+            }
+            $size = (int) octdec(trim(substr($header, 124, 12), "\0 "));
+            $start ??= $offset;
+            $next = $offset + 512 + $size + self::paddingOf($size);
+            if (in_array($header[156], ['x', 'g'], true)) {
+                $offset = $next;
+                continue;
+            }
+            if (rtrim(substr($header, 0, 100), "\0") === $name) {
+                return ['offset' => $start, 'length' => $next - $start, 'size' => $size];
+            }
+            $start = null;
+            $offset = $next;
+        }
+        self::fail(sprintf('The archive has no entry %s.', $name));
+    }
+
+    /** The bytes of zeros that fill content of this size up to whole blocks of 512 bytes. */
+    private static function paddingOf(int $size): int
+    {
+        return (512 - $size % 512) % 512;
     }
 
     /** Runs every step of the restore of the archive. */

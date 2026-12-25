@@ -2,11 +2,20 @@
 
 namespace Vereinshafen\Core\Tests\Finance;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
+use Vereinshafen\Core\Role\RoleGrant;
+use Vereinshafen\Core\Role\RoleService;
+use Vereinshafen\Core\Security\Admin;
+use Vereinshafen\Core\Tests\Support\AccessFixture;
+use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
+use Vereinshafen\Core\Tests\Support\TestPrincipal;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\FinanceModule;
+use Vereinshafen\Finance\Import\ImportService;
 
 final class ImportPageTest extends FinanceTestCase
 {
@@ -82,6 +91,55 @@ final class ImportPageTest extends FinanceTestCase
         self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__booking'));
         self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__intake'));
         self::assertStorageHolds();
+    }
+
+    /** @return array<string, array{string}> */
+    public static function previewParts(): array
+    {
+        return ['page' => ['page'], 'live component' => ['live component']];
+    }
+
+    #[Test]
+    #[DataProvider('previewParts')]
+    public function SEC_19_PreviewFollowsTheBookingRight(string $part): void
+    {
+        $club = self::area();
+        $south = self::area('Süd');
+        $account = self::storeAccount(area: $club, identifier: self::OWN_IBAN);
+        $container = self::getContainer();
+        $key = 'member:1';
+        AccessFixture::grant($container, AccessFixture::role($container, 'Lesen', [FinanceModule::READ]), $key, $club);
+        $booking = AccessFixture::role($container, 'Buchen', [FinanceModule::BOOK]);
+        $clubBooking = AccessFixture::grant($container, $booking, $key, $club);
+        AccessFixture::grant($container, $booking, $key, $south);
+        $booker = new TestPrincipal($key);
+
+        self::actAs($booker);
+        $token = self::service(ImportService::class)->upload((int) $account->getId(), self::importFile(self::importFixtureContent('camt052-v08-synthetic.xml')), 'umsaetze.xml');
+
+        $page = $this->requestAs($booker, '/finance/import/' . $token);
+        self::assertResponseStatusCodeSame(200);
+        $props = $page->filter('[data-live-name-value="Finance:ImportPreviewList"]')->attr('data-live-props-value');
+        self::assertNotNull($props, 'The preview page has no preview list.');
+        $this->requestPreview($booker, $part, $token, $props);
+        self::assertResponseStatusCodeSame(200, $part . ' before the booking right was lost');
+
+        self::service(RoleService::class)->revoke(self::stored(RoleGrant::class, ['id' => $clubBooking->getId()]));
+
+        $this->requestPreview($booker, $part, $token, $props);
+        self::assertResponseStatusCodeSame(404, $part . ' after the booking right for the area of the account was lost');
+    }
+
+    /** Requests the preview page or the live update of its list as this account. */
+    private function requestPreview(TestPrincipal $principal, string $part, string $token, string $props): void
+    {
+        if ($part === 'page') {
+            $this->requestAs($principal, '/finance/import/' . $token);
+
+            return;
+        }
+        $this->client->loginUser(self::stored(Admin::class, ['email' => AdminFixture::EMAIL]), AdminFixture::FIREWALL);
+        $principal->during($this->client, fn() => $this->client->request('POST', '/_components/Finance:ImportPreviewList', ['data' => sprintf('{"props":%s}', $props)], [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']));
     }
 
     /**

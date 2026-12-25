@@ -83,7 +83,8 @@ Jede Korrektur hat einen Test, der ohne sie scheitert, außer der Härtung der P
 | Das Cookie der Sitzung war hinter einem HTTPS-Proxy ohne `TRUSTED_PROXIES` nicht „secure“ | Das Cookie konnte über HTTP gesendet werden | Allein `APP_URL` entscheidet: beginnt sie mit `https://`, ist das Cookie „secure“ |
 | Die Weiterleitung der Update-Seite nahm die Adresse der Anfrage | Offene Weiterleitung auf fremde Seiten | `FrontDoor::localPath()` liefert nur einen Pfad der eigenen Installation (ein Schrägstrich am Anfang, Rückstriche als Schrägstriche, keine Steuerzeichen) |
 | Eine camt-Datei mit Dokumenttyp-Deklaration (DOCTYPE) konnte die Bibliothek mit aufgeblähten Entitäten belasten | Speicher und Rechenzeit der Installation erschöpft | Der Import weist die Datei als nicht lesbar ab, bevor sie gelesen wird |
-| Eine abgeschnittene Sicherung (unterbrochener Download oder Kopie) galt als vollständig | Die Wiederherstellung leerte Tabellen und stellte nur einen Teil wieder her | Endet das Archiv in einem Eintrag oder einem Kopf, oder ist eine Größenangabe nicht oktal, weist die Wiederherstellung es ab |
+| Eine abgeschnittene Sicherung (unterbrochener Download oder Kopie) galt als vollständig | Die Wiederherstellung leerte Tabellen und stellte nur einen Teil wieder her | Endet das Archiv in einem Eintrag oder einem Kopf, oder ist eine Größenangabe nicht oktal, weist die Wiederherstellung es ab; eine neue Sicherung nennt am Ende die Zahl ihrer Einträge, sodass auch ein Schnitt zwischen zwei Einträgen abgewiesen wird (ältere Sicherungen: siehe unten) |
+| Die Vorschau eines hochgeladenen Kontoauszugs blieb nach dem Verlust des Rechts „Buchungen erfassen“ im Bereich des Kontos abrufbar | Wer das Recht verloren hatte, sah die Umsätze weiter, bis die Vorschau ablief | Die Vorschau, ihre Bausteine, „Importieren“ und „Abbrechen“ prüfen das Recht bei jedem Aufruf und antworten wie bei einem fremden Upload (404) |
 | Datensätze eines anderen Bereichs waren über Buchungen, Belege, Import, Listen-Export und Rollenvergabe erreichbar | Ein Konto mit Recht nur für einen Bereich sah oder änderte Fremdes | Jede Prüfung geht über die Rechte- und Bereichsprüfung der Finanzen; ein Datensatz eines anderen Bereichs wird wie ein fehlender beantwortet (404) oder verweigert (403) |
 | Zusammengesetzter Abfragetext, direkte Lesezugriffe auf die Umgebung und `source(...)` mit `raw` für Icons konnten entstehen, ohne dass der Bau es bemerkte | Ein künftiger Fehler hätte Code einschleusen können | Drei Regeln des Baus (siehe [Regeln des Baus gegen eingeschleusten Code](./#regeln-des-baus-gegen-eingeschleusten-code)); die Stellen sind umgeschrieben oder mit Begründung ausgenommen |
 | PDF-Auszüge erlaubten JavaScript im PDF | Härtung | Es ist abgeschaltet |
@@ -112,11 +113,12 @@ ein und gib die Adresse vorher nicht weiter (siehe
 Hat eine fremde Person die Administration angelegt, beginne mit einer leeren
 Installation neu.
 
-Eine Sicherung, die genau zwischen zwei Einträgen abgeschnitten ist, erkennt
-die Wiederherstellung nicht: Ein Schnitt in einem Eintrag oder in einem Kopf
-wird abgewiesen, die Sicherung zählt ihre Einträge aber nicht. Prüfe eine
-kopierte oder heruntergeladene Sicherung vor der Wiederherstellung auf ihre
-Größe oder Prüfsumme.
+Das Risiko einer abgeschnittenen Sicherung ist für neue Sicherungen
+geschlossen: Sie nennen die Zahl ihrer Einträge, und die Wiederherstellung
+weist jede unvollständige Datei ab, bevor sie etwas schreibt. Es bleibt für
+ältere Sicherungen: Ein Schnitt genau zwischen zwei Einträgen wird in ihnen
+nicht erkannt. Prüfe eine kopierte oder heruntergeladene ältere Sicherung vor
+der Wiederherstellung auf ihre Größe oder Prüfsumme.
 
 Während eine Wiederherstellung läuft, beantwortet ihr Fortsetzungsschritt
 auch Anfragen ohne Anmeldung. Wer die Adresse kennt, kann den Lauf

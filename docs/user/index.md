@@ -1029,7 +1029,9 @@ So gehst du vor:
    importieren und die Buchung danach von Hand anlegen.
 4. „Importieren“ speichert die neuen Buchungen und führt zur Buchungsliste,
    gefiltert auf das Konto; „Abbrechen“ verwirft die Vorschau. Bis du auf
-   „Importieren“ klickst, wird nichts gespeichert.
+   „Importieren“ klickst, wird nichts gespeichert. Verlierst du, während
+   eine Vorschau wartet, das Recht „Buchungen erfassen“ im Bereich des Kontos,
+   siehst du sie nicht mehr; sie läuft nach einem Tag ab.
 
 Lädst du dieselbe Datei oder einen überlappenden Zeitraum noch einmal hoch,
 erkennt Vereinshafen die Buchungen wieder und legt sie nicht doppelt an.
