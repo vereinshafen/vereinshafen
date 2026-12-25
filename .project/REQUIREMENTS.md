@@ -540,14 +540,14 @@ until a milestone takes it in.
 | SEC-05 | 42 | x |
 | SEC-06 | 42 | x |
 | SEC-07 | 42 | x |
-| SEC-08 | 43 | |
+| SEC-08 | 43 | x |
 | SEC-09 | 42 | x |
 | SEC-10 | 42 | x |
 | SEC-11 | 42 | x |
-| SEC-12 | 43 | |
-| SEC-13 | 43 | |
-| SEC-14 | 43 | |
-| SEC-15 | 43 | |
-| SEC-16 | 43 | |
+| SEC-12 | 43 | x |
+| SEC-13 | 43 | x |
+| SEC-14 | 43 | x |
+| SEC-15 | 43 | x |
+| SEC-16 | 43 | x |
 | SEC-17 | 42 | x |
-| SEC-18 | 43 | |
+| SEC-18 | 43 | x |

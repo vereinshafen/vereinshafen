@@ -67,36 +67,7 @@
 - [x] 40 Messages of refused input as translation keys, the practice (MOD-30)
 - [x] B3 Backlog
 - [x] 42 Security the core enforces, also for a careless module (SEC-05, SEC-06, SEC-07, SEC-09, SEC-10, SEC-11, SEC-17)
-- [ ] 43 Areas, sessions and the checks of the build against injected code.
-      Requirements: SEC-08, SEC-12, SEC-13, SEC-14, SEC-15, SEC-16,
-      SEC-18.
-      Depends on: 42 (the careless fixture module and the marks of the
-      pages); B3 (the list of settings read outside the container, SEC-18).
-      Affects: the icons in templates (one function `icon()` replaces
-      17 uses of `source(...)|raw`, so the list of SEC-16 stays short),
-      CLAUDE.md "Build and test commands" and
-      `.github/workflows/ci.yml` (the linter gains the check of the
-      templates, in both), docs/dev/index.md (the two rules and how
-      a place is excepted with its reason),
-      docs/operation/safe-operation.md (the cookie over HTTPS behind a
-      front), docs/dev/security-review.md (accepted risk: a stranger can
-      advance a restore that is running, as the open setup can be taken
-      by whoever comes first; the places the measurement of 2026-12-24
-      did not read to the end are read: the pages before the kernel, the
-      token check of Live Component requests, the XML and tar readers).
-      Success criteria:
-      1. An account with the finance right for one area is refused every
-         booking, receipt, import, transfer partner and list action of
-         another area.
-      2. A session ends after two idle hours, an old invitation or reset
-         link is refused, and the session cookie carries its protections
-         also behind an HTTPS front.
-      3. A database query with a variable glued into its text makes the
-         linter fail and is named.
-      4. An unescaped output in a template outside the list makes the
-         linter fail and is named.
-      5. A read of an environment variable past the list of settings
-         makes the linter fail and is named.
+- [x] 43 Areas, sessions and the checks of the build against injected code (SEC-08, SEC-12, SEC-13, SEC-14, SEC-15, SEC-16, SEC-18)
 
 ## Later
 
