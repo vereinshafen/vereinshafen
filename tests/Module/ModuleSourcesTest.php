@@ -51,10 +51,11 @@ final class ModuleSourcesTest extends ModuleTestCase
     private static function policies(KernelBrowser $client): array
     {
         $policies = [];
+        // The administrator is made once, before the first page: without one every page leads to the setup.
+        // The database keeps it for the second pass.
+        self::$admin ??= AdminFixture::create($client);
         foreach (['/login', '/system/modules'] as $page) {
             if ($page === '/system/modules') {
-                // The administrator is made once; the database keeps it for the second pass.
-                self::$admin ??= AdminFixture::create($client);
                 $client->loginUser(self::$admin, AdminFixture::FIREWALL);
             }
             $client->request('GET', $page);
