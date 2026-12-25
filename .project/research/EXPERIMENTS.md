@@ -3538,3 +3538,506 @@ Observed, DOC-03:
 
 Consequence:
 - SEC-15, SEC-16 and DOC-03 are worded by these results; SEC-17 stays as worded.
+
+## E165 The settings of the test and development environments can leave the `when@` blocks for files of their own; prod and dev build without them
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-24, Docker 29.10.2 with Compose v5.8.1 on Linux (WSL2), tools container `php` of `compose.tools.yaml` (PHP 8.5.14), symfony/framework-bundle 7.4.27, in full copies of the source (without `.git`, `var`, `.env*` files; an empty `.env` created in the copy)
+- By: experiment (the move done in a copy, container, parameters, configuration and routes dumped before and after and compared) and reading of `vendor/symfony/framework-bundle/Kernel/MicroKernelTrait.php`
+- Status: valid
+
+How it was checked:
+
+```
+MicroKernelTrait::configureContainer():  import {packages}/*.{php,yaml}; import {packages}/<env>/*.{php,yaml};
+                                         import services.yaml; import {services}_<env>.yaml
+MicroKernelTrait::configureRoutes():     import {routes}/<env>/*.{php,yaml}; import {routes}/*.{php,yaml}; import routes.yaml
+```
+
+`src/Kernel.php` overrides neither `configureContainer` nor the loading part of `configureRoutes` (it calls the trait's `coreRoutes()` first, then adds the module routes), so both lists apply as they are.
+
+Moves made in the copy (tried):
+- `when@test` of `config/packages/{framework,doctrine,security,translation,twig,validator}.yaml` became `config/packages/test/<same name>.yaml`, the content one level up (no `when@test:` key, indentation reduced by 4).
+- `config/packages/web_profiler.yaml`: `when@dev` became `config/packages/dev/web_profiler.yaml`, `when@test` became `config/packages/test/web_profiler.yaml`; the file was deleted.
+- `config/packages/web_profiler.php` moved unchanged (with its `class_exists(WebProfilerBundle::class)` check) to `config/packages/dev/web_profiler.php`; `config/routes/web_profiler.php` moved unchanged to `config/routes/dev/web_profiler.php`.
+- `when@dev` of `config/routes/framework.yaml` became `config/routes/dev/framework.yaml` (`_errors: {resource: '@FrameworkBundle/Resources/config/routing/errors.php', prefix: /_error}`); the file was deleted.
+- `when@test` of `config/services.yaml` became `config/services_test.yaml` (its `parameters:` and `services:` with `_defaults` at the top level).
+
+Comparison (tried), for each of `test`, `dev`, `prod`, after `cache:clear --no-warmup` and `lint:container`:
+
+```
+bin/console --env=<env> debug:container --show-hidden --format=json
+bin/console --env=<env> debug:container --parameters --format=json
+bin/console --env=<env> debug:router --format=json
+bin/console --env=<env> debug:config <framework|security|doctrine|twig|web_profiler> --format=yaml
+```
+
+compared after replacing the copy's path and the 12-character cache hash (two dumps of the unchanged copy were byte-identical, so the dump is stable).
+
+Observed:
+- Container (every service with its public flag, arguments, tags) and parameters identical in all three environments; `lint:container` exit 0 in all three.
+- `debug:config` identical except the position of the key `framework.test: true` in the output of `test` (the key is merged later); its value is the same.
+- Routes in `dev`: the same 144 routes with the same content, but in another order: the files of `config/routes/dev/` are imported before `config/routes/*.yaml`, so `_preview_error`, `_wdt*` and `_profiler*` now come before `ux_live_component`. The paths do not overlap (`/_error`, `/_wdt`, `/_profiler` against `/_components`), so matching is unchanged. `test` and `prod` routes identical.
+- Without development packages (`composer install --no-dev --no-interaction --no-progress --optimize-autoloader --no-scripts` in a copy, as `Dockerfile` does) and without `config/packages/dev`, `config/packages/test`, `config/routes/dev`, `config/services_test.yaml` and the deleted `web_profiler.*` files: `APP_ENV=prod` and `APP_ENV=dev` both build (`bin/console cache:clear` with warm-up exit 0, `lint:container` "[OK] The container was linted successfully"). The prod container, its routes and configuration are identical to the current ones on the same vendor folder; only the parameter `.container.known_envs` lacks `dev`.
+- Behaviour change on the product image in `dev` (MOD-28): today the profiler of FrameworkBundle is switched on there (`when@dev: framework.profiler.collect_serializer_data` in `web_profiler.yaml` enables `framework.profiler`) although the WebProfilerBundle that shows its data is not installed, and the route `/_error/{code}.{_format}` (error page preview) exists. With the files left out of the image, the profiler is off (`framework.profiler.enabled: false`, its data collectors and the traceable HTTP client are gone) and the route `/_error` is missing. On a development checkout with all packages, `dev` is unchanged.
+
+Pitfalls:
+- With `APP_ENV=prod` (debug off) a built container is not checked for freshness: after changing a configuration file, clear the cache (`bin/console cache:clear --env=prod`) or the old container answers; this hid a change once in the experiment.
+- A file in `config/packages/<env>/` is loaded after all of `config/packages/*.yaml`, and `services_<env>.yaml` after `services.yaml`; both still before the configuration of the module bundles, whose own definitions lose against those of the application as before.
+- The glob of a missing folder (`config/packages/dev` in the image) is no error.
+- The `dev` firewall must stay in `config/packages/security.yaml` (E163: a firewall cannot be added under `when@dev`; not tried for a file in `config/packages/dev/`).
+- `config/packages/dev/web_profiler.php` must keep its `class_exists(WebProfilerBundle::class)` check: a checkout installed with `--no-dev` still has the folder `config/packages/dev`. Its check of `env() === 'dev'` is redundant there but harmless (tried with it).
+- Comments name the old place: `tests/Login/MemberLoginTest.php:28`, `tests/Security/LoginThrottlingTest.php:22` ("config/packages/security.yaml, when@test"), `tests/SecondFactor/SecondStepTest.php:30` ("when@test").
+
+Consequence:
+- The move as listed above can be done with the same result in `test`, `dev` and `prod` (tried).
+- The plan names the visible change for the product image in `dev` (MOD-28): no profiler collection and no `/_error` preview there. This is a consequence of leaving the files out of the image as the user decided; if the preview is wanted in module development, `config/routes/dev/framework.yaml` alone could stay in image and archive (proposed, not tried).
+
+## E166 A service in `config/services_test.yaml` replaces the script path of ModuleProcess and of the take-over start, so the two parameters can go
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-24, same setup as the entry above, PHPUnit 13.5.4, own test database (`-e TEST_TOKEN=_b3g1`, dropped afterwards)
+- By: experiment (the change made in the copy, compiled arguments read, the tests of the module process and the take-over run)
+- Status: valid
+
+How it was checked (all tried, in the copy that already had the move of the entry above):
+
+```php
+// src/Module/ModuleProcess.php, constructor parameter $script (was #[Autowire(param: 'vereinshafen.module_process_script')])
+#[Autowire('%kernel.project_dir%/bin/module-process')]
+private readonly string $script,
+// src/Module/ModuleTakeOverStart.php, likewise
+#[Autowire('%kernel.project_dir%/bin/module-takeover')]
+private readonly string $script,
+```
+
+`parameters:` with both entries removed from `config/services.yaml`. `config/services_test.yaml`:
+
+```yaml
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+    Vereinshafen\Core\Module\ModuleProcess:
+        arguments:
+            $script: '%kernel.project_dir%/tests/Support/module-process.php'
+    Vereinshafen\Core\Module\ModuleTakeOverStart:
+        arguments:
+            $script: '%kernel.project_dir%/tests/Support/module-takeover.php'
+```
+
+```
+bin/console --env=<env> debug:container 'Vereinshafen\Core\Module\ModuleProcess' --show-arguments
+bin/phpunit tests/Module/ModuleProcessTest.php   (and the other files below)
+```
+
+Observed:
+- Compiled argument: `test` gives `<project>/tests/Support/module-process.php` and `<project>/tests/Support/module-takeover.php`; `dev` and `prod` give `<project>/bin/module-process` and `<project>/bin/module-takeover`, also in the copy without development packages and without the files of `test` and `dev`. Both services stay private.
+- Green: `tests/Module/ModuleProcessTest.php` (9 tests), `ModuleManagerTest.php` (3), `ModuleUpdaterTest.php` (13), `ModuleFolderTest.php` (14), `ModuleTakeOverTest.php` (4), `ModuleTakeOverRunTest.php` (2), `ModuleTakeOverWithoutProcessesTest.php` (2).
+- The definition in `services_test.yaml` replaces the scanned one entirely; an argument given there by name wins over the `#[Autowire]` attribute.
+
+Pitfalls:
+- Without the `_defaults` block in `services_test.yaml` the definition is not autowired: `bin/console lint:container --env=test` reports `Invalid definition for service "Vereinshafen\Core\Module\ModuleProcess": "...ModuleProcess::__construct()" requires 4 arguments, 1 passed.`, while `cache:clear --env=test` still succeeds. The CI runs `bin/console lint:container` only with `APP_ENV=prod` (from `.env.example`), so a mistake in `services_test.yaml` shows only when the tests run.
+- Untested: the tests of `tests/Install` and `tests/Documentation`, which also name the take-over.
+
+Consequence:
+- The two parameters can go; the product wiring names `bin/module-process` and `bin/module-takeover` in the `#[Autowire]` attribute, and `config/services_test.yaml` sets `$script` as above (tried).
+
+## E167 Which product services a kernel test still reaches without `public: true`
+
+- Result: confirmed for five services, refuted for the limiter `limiter.login_reset`
+- Checked on: 2026-12-24, same setup as the entries above
+- By: experiment (the `public: true` entries removed in the copy, a probe script, the tests that read the services)
+- Status: valid
+
+How it was checked: in `config/services_test.yaml` the entries `public: true` of `ModuleProcess`, `ModuleUpdater`, `ModuleIntake`, `ModuleManager`, `PayPalCsvFormat` and the alias `test.limiter.login_reset` were removed, and `public: true` of `Vereinshafen\Finance\Import\CamtFormat` in `core-modules/finance/config/services.yaml` (with its comment). A probe boots `new Vereinshafen\Core\Kernel('test', true)` (the core modules on) and calls `$kernel->getContainer()->get('test.service_container')->get($id)` per id; then the tests that read the services ran.
+
+Observed:
+- `ModuleProcess`, `ModuleUpdater`, `ModuleManager`, `PayPalCsvFormat`, `CamtFormat`: private, reached through `test.service_container`; green: `tests/Finance/PayPalCsvFormatTest.php` (4), `tests/Finance/CamtFormatTest.php` (13) and the module tests of the entry above.
+- `ModuleIntake` is public in the product itself (`#[Autoconfigure(public: true)]` on the class, `src/Module/ModuleIntake.php:18`), because `SchemaRun.php:77`, `UpdateRun.php:86` and `ModuleTakeOver.php:124` take it from the container; its entry under `when@test` is redundant and can go. It must not lose the attribute.
+- `limiter.login_reset`: reached by the probe with the core kernel, but in the test run (`TestKernel`, `tests/Security/LoginThrottlingTest.php` `SEC_02_LimitersTakeALock`, which asks for `limiter.login_reset`): `ServiceNotFoundException: The "limiter.login_reset" service or alias has been removed or inlined when the container was compiled.` A private alias `test.limiter.login_reset: {alias: limiter.login_reset}` did not help (an unused private alias is removed); with `public: true` on the alias `tests/Security` was green again (23 tests).
+- With the final `services_test.yaml` (the test classes `TestRightProvider`, `BulkTestList`, `RecordingTransportFactory` and the mail transport alias as before, the two `$script` arguments, the public limiter alias) green: `tests/Access` (19), `tests/Listing` (24), `tests/Mail` (95), `tests/Role` (42), `tests/Security` (23), `tests/Validation` (4), `tests/KernelTest.php` (1). Not run: the rest of the suite, the linter, the end-to-end tests.
+
+Consequence:
+- `public: true` goes for `ModuleProcess`, `ModuleUpdater`, `ModuleIntake`, `ModuleManager`, `PayPalCsvFormat` and `CamtFormat` (tried).
+- The alias `test.limiter.login_reset` with `public: true` stays, in `config/services_test.yaml` (tried); it is no longer product configuration.
+
+## E168 The import-map audit gets the CI token from a file of the dev environment when the CI runs it with `--env=dev`
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-24, same setup as the entries above, symfony/asset-mapper and symfony/http-client of the lock file
+- By: experiment (the scoped client and the alias moved in the copy, the HTTP client of the command inspected per environment, the audit run once) and reading of `.github/workflows/*.yml`
+- Status: valid
+
+Which environment the CI audit runs in today: `prod`. Every job copies `.env.example` to `.env` (`APP_ENV=prod`) and runs `bin/console importmap:audit` with `GITHUB_TOKEN: ${{ github.token }}`: `.github/workflows/ci.yml:46` (job `checks`) and `.github/workflows/release.yml:43` (corrected in phase B3: there is no third step). Both install with `composer install` (development packages included).
+
+How it was checked: in the copy, the block `http_client: scoped_clients: github_advisories.client` (with its comment) was removed from `config/packages/framework.yaml`, the alias `asset_mapper.http_client: '@github_advisories.client'` from `config/services.yaml`, and both put in one new file `config/packages/dev/importmap_audit.yaml` (tried; a `services:` key works in a file of `config/packages/`):
+
+```yaml
+framework:
+    http_client:
+        scoped_clients:
+            github_advisories.client:
+                scope: 'https://api\.github\.com/'
+                auth_bearer: '%env(default::GITHUB_TOKEN)%'
+
+services:
+    asset_mapper.http_client: '@github_advisories.client'
+```
+
+A probe (`GITHUB_TOKEN=<dummy> php probe.php <copy> <env>`) builds `Symfony\Bundle\FrameworkBundle\Console\Application` on `new Vereinshafen\Core\Kernel($env, $env !== 'prod')`, takes `find('importmap:audit')` (unwrapping `LazyCommand`), reads by reflection `importMapAuditor` → `httpClient`, follows the property `client` down the chain, and for a `ScopingHttpClient` matches `defaultOptionsByRegexp` against `https://api.github.com/advisories` and compares `auth_bearer` with `GITHUB_TOKEN`.
+
+Observed:
+
+```
+before  prod  UriTemplateHttpClient > ScopingHttpClient > CurlHttpClient                        bearer=GITHUB_TOKEN
+before  dev   UriTemplateHttpClient > ScopingHttpClient > TraceableHttpClient > CurlHttpClient  bearer=GITHUB_TOKEN
+after   prod  UriTemplateHttpClient > CurlHttpClient                                            bearer=none
+after   dev   UriTemplateHttpClient > ScopingHttpClient > TraceableHttpClient > CurlHttpClient  bearer=GITHUB_TOKEN
+after   test  UriTemplateHttpClient > TraceableHttpClient > CurlHttpClient                      bearer=none
+```
+
+- With `.env` containing `APP_ENV=prod` (as in the CI), `bin/console importmap:audit --env=dev` runs in `dev` (`bin/console about --env=dev`: Environment dev, Debug true) and gave `[INFO] No vulnerabilities found.`, exit 0 (run without a token, anonymously against GitHub).
+- In the copy without development packages and without `config/packages/dev`, prod and dev have no scoped client (bearer none) and build.
+- `asset_mapper.http_client` is also used by the jsDelivr resolver (`importmap:install`, `importmap:require`) and the update checker. After the move these use the plain `http_client` in `prod`, also in the `Dockerfile` build; the scoped client changed only requests to `api.github.com`, so nothing changes for them.
+
+Pitfalls:
+- In `prod` the probe first showed the old client: the container built before was reused (debug off); clear the cache after the change.
+- `--env=dev` boots the full dev kernel: it needs the development packages (the WebProfilerBundle of `config/bundles.php`), `APP_SECRET` of at least 16 characters and `APP_URL` (EnvironmentCheck); the three CI jobs have them.
+
+Consequence:
+- The scoped client and the alias move to `config/packages/dev/importmap_audit.yaml` (tried locally), and the three CI steps become `bin/console importmap:audit --env=dev` with the same `GITHUB_TOKEN` (proposed, not tried in the CI). Without `--env=dev` the audit in the CI runs without the token again and fails at GitHub's shared limit, which is why the client was added.
+- A file of the test environment instead was not tried; it would need `--env=test` and gives `framework.test`, the `_test` database suffix and the test services to the audit, so the dev environment is the simpler place.
+
+## E169 The environment variables the container uses come from a fresh ContainerBuilder; Symfony's own can be subtracted by what Symfony itself declares
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-24, Docker 29.10.2, Compose 5.8.1 on WSL2, tools container PHP 8.5.14 (ZTS), symfony/dependency-injection 7.4.27, framework-bundle 7.4.27, http-kernel 7.4.27
+- By: experiment (a script building the product kernel `Vereinshafen\Core\Kernel` for `prod`, `test` and `dev` with an empty data directory, so the core modules run)
+- Status: valid
+
+How it was checked (tried; run as `docker compose -f compose.tools.yaml run --rm -T php php <script> <env>`):
+
+```php
+$_SERVER['APP_ENV'] = $_ENV['APP_ENV'] = $env;
+(new Dotenv())->bootEnv('/app/.env.test');
+$_SERVER['VEREINSHAFEN_DATA_DIR'] = $_ENV['VEREINSHAFEN_DATA_DIR'] = <new empty temp folder>;
+$kernel = new Kernel($env, false);
+$call = fn(string $m) => (new ReflectionMethod(Kernel::class, $m))->invoke($kernel);
+$call('initializeBundles');
+$builder = $call('buildContainer');
+$builder->getCompilerPassConfig()->setRemovingPasses([]);   // makes no difference here
+$builder->compile();
+$bareOf = fn(string $key): string => substr($key, (int) strrpos(':' . $key, ':'));
+$names = array_filter(array_unique(array_map($bareOf, array_keys($builder->getEnvCounters()))));
+
+// Symfony's own: %env(...)% in the kernel parameters and in the defaults of every bundle's configuration
+$own = refs($call('getKernelParameters'));
+foreach ($kernel->getBundles() as $bundle) {
+    $ext = $bundle->getContainerExtension();             // skip null
+    $conf = $ext instanceof ConfigurationInterface ? $ext : $ext->getConfiguration([], new ContainerBuilder($builder->getParameterBag()));
+    $own = [...$own, ...refs((new Processor())->processConfiguration($conf, [[]]))];   // in try/catch
+}
+// refs(): walk arrays, preg_match_all('/%env\(([^)%]+)\)%/', ...) and $bareOf on each match
+```
+
+Observed:
+- Raw keys of `getEnvCounters()` in `test`: `APP_SECRET`, `APP_URL`, `TRUSTED_PROXIES`, `resolve:DATABASE_URL`, `default::GITHUB_TOKEN`, `default::TEST_TOKEN`, `default::SYMFONY_TRUSTED_HEADERS`, `default::SYMFONY_TRUSTED_HOSTS`, `bool:default::SYMFONY_TRUST_X_SENDFILE_TYPE_HEADER`, `default:kernel.environment:APP_RUNTIME_ENV`, `query_string:default:container.runtime_mode:APP_RUNTIME_MODE`, and three nested forms without a variable (`bool:default::key:web:default:kernel.runtime_mode:`, `bool:default::key:worker:...`, `not:default:kernel.runtime_mode.web:`). Compile 0.6 to 0.7 s.
+- `prod`: the same without `TEST_TOKEN` (it is used only under `when@test` of `config/packages/doctrine.yaml`). `dev`: same as `prod`. `GITHUB_TOKEN` is in all three today, because the scoped client is in the base `framework.yaml`.
+- Symfony's own, computed as above: `APP_RUNTIME_ENV APP_RUNTIME_MODE SYMFONY_TRUSTED_HEADERS SYMFONY_TRUSTED_HOSTS SYMFONY_TRUSTED_PROXIES SYMFONY_TRUST_X_SENDFILE_TYPE_HEADER`. Left over in `prod`: `APP_SECRET APP_URL DATABASE_URL GITHUB_TOKEN TRUSTED_PROXIES`; in `test` also `TEST_TOKEN`.
+- Pitfalls: the counts are 0 after `compile()` (they only rise when placeholders are resolved); use the keys. The keys hold every `%env()%` placeholder created while the configuration of that environment was loaded, also those of unused or removed services (with and without the removing passes the list was the same). Take the part after the last `:` and drop empty ones. `getExtensionConfig()` is empty after compile. `buildContainer()` creates the empty folder `var/cache/<env>-<hash>` (from `getCacheDir()`), also when `APP_BUILD_DIR` is set; for `prod` that is a new folder in `var/cache` (removed by hand after the experiment). The configurations of `security` and `twig_component` cannot be processed with an empty configuration ("The child config ... must be configured") and were skipped; neither declares a variable today, but a bundle that needs required configuration and has `%env()%` defaults would be missed. The protected kernel methods work through `ReflectionMethod::invoke()`, so neither a subclass (`TestKernel`) nor a non-final `Kernel` is needed.
+
+Consequence:
+- DOC-02 can take the container's variables from a fresh `prod` build of `Kernel` (proposed, not tried inside PHPUnit; the script ran outside it), minus Symfony's own computed as above (tried). Building `prod` loads no `config/packages/test/`, `config/packages/dev/` or `services_test.yaml` (MicroKernelTrait imports `{packages}/<env>/*` and `{services}_<env>`), so once `TEST_TOKEN` and `GITHUB_TOKEN` move to those files they drop out by themselves (proposed, not tried; the effect was tried for `when@test` by `TEST_TOKEN`).
+- Out of reach of this source: everything read outside the container (next entry), and `APP_ENV`/`APP_DEBUG` (read by the Symfony runtime) and `APP_BUILD_DIR` (read by `Kernel::getBuildDir()`), which are Symfony conventions.
+
+## E170 The variables read outside the container cannot be recorded at run time; they need one place in the product to pass through
+
+- Result: refuted for recording at run time; unclear for the single place (a design proposal, not tried)
+- Checked on: 2026-12-24, PHP 8.5.14 in the tools container
+- By: experiment (a recording `ArrayAccess` object put in place of `$_SERVER` and `$_ENV`) and reading of the product code
+- Status: valid
+
+How it was checked (tried):
+
+```php
+final class Rec implements ArrayAccess { public array $seen = []; /* offsetExists/offsetGet record the key */ }
+$_SERVER = new Rec(['VEREINSHAFEN_DATA_DIR' => '/tmp/x']); $_ENV = new Rec([]);
+$k = new Kernel('prod', false, withoutModules: true); $k->isSafeMode(); $k->dataDir();
+FrontDoor::route('/app', $_SERVER + $_ENV, '/');
+FrontDoor::route('/app', $_SERVER, '/');
+```
+
+Observed:
+- `Kernel::isSafeMode()` and `dataDir()` were recorded: `VEREINSHAFEN_DATA_DIR VEREINSHAFEN_SAFE_MODE`.
+- `$_SERVER + $_ENV` (public/index.php, `Kernel::boot()`) throws `TypeError: Unsupported operand types: Rec + Rec`; `FrontDoor::route()` refuses it (`Argument #2 ($env) must be of type array`). `getenv()` (WebInstaller.php:140, PlainResponse.php:38, ModuleTakeOverStart.php:202) cannot be recorded at all, and only reads on the paths a test happens to run would be seen.
+- The reads outside the container found in the product today: `VEREINSHAFEN_DATA_DIR` (Kernel::dataDir, FrontDoor::dataDir from the environment or `.env.local.php`, WebInstaller:140, UpdatePage:44), `VEREINSHAFEN_SAFE_MODE` (Kernel::isSafeMode; set by public/index.php from the emergency file), `APP_URL` (PlainResponse:38, UpdatePage:190/209), `APP_SECRET` (UpdatePage:267), `TRUSTED_PROXIES` (UpdatePage:334), `DATABASE_URL` (FrontDoor:21/65, ModuleTakeOverStart:202), `TEST_TOKEN` and `APP_ENV` (FrontDoor:67-68), `APP_BUILD_DIR` (Kernel::getBuildDir). Of these only `VEREINSHAFEN_DATA_DIR` and `VEREINSHAFEN_SAFE_MODE` are not already found in the container (previous entry). `EnvironmentCheck::check()` reads all six product variables at every boot, but from a plain array.
+
+Consequence (proposed, not tried):
+- One place: a string-backed enum in `src/Environment/` (one case per product variable, e.g. `DATABASE_URL`, `APP_SECRET`, `APP_URL`, `TRUSTED_PROXIES`, `VEREINSHAFEN_DATA_DIR`, `VEREINSHAFEN_SAFE_MODE`) with a method that reads the value from a given environment array or `.env.local.php` values; every read outside the container (Kernel, FrontDoor, WebInstaller, UpdatePage, PlainResponse, ModuleTakeOverStart) goes through it, and `EnvironmentCheck::check()` goes over its `cases()` with a `match`, so a new case without a check is reported by PHPStan. The front door loads it before the autoloader (one more name in the `require_once` list of public/index.php). DOC-02 takes the container's variables (previous entry) together with the enum's `cases()`. The product uses the enum, so it is no list only a test reads; whether it counts as "a list kept by hand" in the sense of the rule is for the main session or the user to decide.
+- Stays out of reach: a new direct read of `$_SERVER`/`$_ENV`/`getenv()` that bypasses the enum (a PHPStan rule against such reads outside the enum would catch it, proposed, not tried), `TEST_TOKEN` in FrontDoor (goes with the FrontDoor item of B3), the Symfony conventions `APP_ENV`, `APP_DEBUG`, `APP_BUILD_DIR`, and server variables such as `HTTPS`, `HTTP_HOST`, `REQUEST_URI`.
+
+## E171 The script controllers of each module can be enumerated from the running application
+
+- Result: confirmed
+- Checked on: 2026-12-24, PHP 8.5.14, symfony/stimulus-bundle 3.9.0, asset-mapper 7.4.26, in the tools container
+- By: experiment (product kernel in `test` with a temp data directory holding a copy of the fixture module `alpha` with a planted `assets/controllers/alpha/hello_controller.js`, registered in `modules.json` like `ModuleTestCase::entry()`; the core modules run as delivered)
+- Status: valid
+
+How it was checked (tried):
+
+```php
+// a) fresh ContainerBuilder (as in the first entry), no boot
+$paths = $b->getParameterBag()->resolveValue($b->getDefinition('stimulus.asset_mapper.controllers_map_generator')->getArgument(2));
+$packages = $kernel->moduleSource()->packages($kernel->registeredModules());
+// per module: the paths that start with rtrim($packages[$entry->package]->path, '/') . '/'
+
+// b) booted kernel (test environment)
+$gen = $kernel->getContainer()->get('test.service_container')->get('stimulus.asset_mapper.controllers_map_generator');
+foreach ($gen->getControllersMap() as $name => $c) { $c->asset->logicalPath; $c->asset->sourcePath; }
+// c) the generated loader
+$kernel->getContainer()->get('test.service_container')->get('asset_mapper')->getAsset('@symfony/stimulus-bundle/controllers.js')->content;
+```
+
+Observed:
+- a) `["/app/assets/controllers", "<data>/modules/alpha/assets/controllers", "/app/core-modules/finance/assets/controllers", "/app/core-modules/login/assets/controllers", "/app/core-modules/mass_mail/assets/controllers"]`; by folder: alpha 1, finance 1, login 1, mass_mail 1, members none.
+- b) 15 controllers; the module ones are named `<folder>--<name>` and their logical path starts with the module id, the asset-mapper namespace that `Kernel::build()` gives `<path>/assets`: `alpha--hello => alpha/controllers/alpha/hello_controller.js`, `finance--split => finance/controllers/finance/split_controller.js`, `login--area`, `mass-mail--compose`, `mass-mail--upload` (logical path `mass_mail/controllers/...`). The core's own have `controllers/...`, the UX packages `@symfony/...`. Boot and map 0.84 s.
+- c) the loader imports `../../alpha/controllers/alpha/hello_controller.js` and lists `alpha--hello` in `eagerControllers`.
+- Pitfalls: none of the fixture modules in `tests/Fixtures/modules` has `assets/controllers`; a test must plant one (as here, or by `ModuleTestCase::writePackage()` with a file `assets/controllers/...`) or rely on the core modules. `test.service_container` exists only in the test environment. After `compile()` the prepended `stimulus` configuration is gone (`getExtensionConfig('stimulus')` is `[]`); read the definition argument instead. The booted kernel compiled a container into a new `var/cache/test-<hash>` (the hash covers the module folder in the temp data directory); the script removed it.
+
+Consequence:
+- DOC-03 can take "script controllers" per module from the running application: in a booted test kernel, the controllers map entries whose `asset->logicalPath` starts with `<module id>/` (tried), or without booting the paths of the controllers map generator under the module's folder (tried). Neither needs a list kept by hand nor reads a source file.
+
+## E172 Who reads each developer file in the image `app` and the release archive
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-24, Docker 29.10.2, buildx 0.39.0 (Dockerfile frontend `docker/dockerfile:1`), WSL2 Linux, Symfony 7.4.27, Composer 2, symfony/flex 2.12.0, on the committed state of branch `wcc/phase-b3` (f1287e0) plus the untracked local files of the checkout
+- By: experiment (both targets built, contents listed) and reading of the code that could read the files
+- Status: valid
+
+How it was checked:
+
+```
+docker build --progress=plain --target app -t vh-b3-exp-app .                      # in the checkout
+docker run --rm --entrypoint sh vh-b3-exp-app -c 'cd /app && find . -path ./vendor -prune -o -path ./var/cache -prune -o -path ./public/assets -prune -o -print | sort'
+docker build --target archive-export --output type=local,dest=out .
+python3 -I -c "import zipfile; print('\n'.join(sorted(zipfile.ZipFile('out/vereinshafen-0.1.0-dev.zip').namelist())))"
+grep -rn over src core-modules config templates bin public docker/*.sh for file names; vendor/symfony/framework-bundle/FrameworkBundle.php, Kernel/MicroKernelTrait.php, http-kernel/Kernel.php
+```
+
+Observed, contents today:
+- Image `app` (`/app`) holds at the top: `.dockerignore`, `.editorconfig`, `.env` (0 bytes, the `touch` of the build), `.env.example`, `.env.test`, `.gitattributes`, `.gitignore`, `.php-cs-fixer.cache` and `.phpunit.cache/` (local caches of the checkout), `.php-cs-fixer.dist.php`, `CLAUDE.md`, `Dockerfile`, `phpstan.bootstrap.php`, `phpstan.dist.neon`, `phpunit.dist.xml`, `symfony.lock`, `bin/phpunit`, `bin/third-party`, `licenses/libraries.php`, `config/reference.php`, `config/preload.php`, `config/packages/web_profiler.{php,yaml}`, `config/routes/web_profiler.php` and all of `docker/` (cron.sh, entrypoint.sh, php.ini, php-dev.ini, tools-entrypoint.sh, release-archive.php, hosting/{NOTICE,deny.htaccess,php.ini,public.htaccess,root.htaccess}).
+- Zip (12467 entries) holds, besides the product: `bin/third-party`, `licenses/libraries.php`, `symfony.lock`, `config/reference.php`, `config/packages/web_profiler.{php,yaml}`, `config/routes/web_profiler.php`. `#^\.#` already drops every top-level dot file (`.env*`, caches, `.editorconfig` and so on); the only nested dot files are the added `.htaccess` files and `migrations/.gitkeep`.
+
+Observed, readers (running installation, cache warmup in the build, hosting image, release workflow):
+- `.env` (empty): read at runtime. The Symfony runtime stops without `.env` or `.env.local.php`, and `src/Install/FrontDoor.php:22` sends to the application when `.env` exists. The `touch /app/.env` of the build stays; the `.env` of the checkout is already ignored.
+- `.env.example`: read only by the CI in the checkout (`ci.yml:39,101` `cp .env.example .env`). `.env.test`: read by Dotenv only with `APP_ENV=test`. Neither is read in the image.
+- `composer.json`: read at runtime. `Kernel::getProjectDir()` walks up to the first folder with `composer.json` (`vendor/symfony/http-kernel/Kernel.php:291`). It stays. `composer.lock` is needed by `composer install` in the build, and no product code reads it. It stays, because the items do not name it.
+- `symfony.lock`: read by symfony/flex only. A `composer install --no-dev --no-interaction --no-progress --optimize-autoloader --no-scripts` without it ran no recipe and created no file (see the next entry).
+- `config/reference.php`: written, not read. `FrameworkBundle::build()` adds `PhpConfigReferenceDumpPass(<config dir>/reference.php)` only when `kernel.debug` is true (FrameworkBundle.php:215-217), and `MicroKernelTrait` imports only `packages/*.{php,yaml}`, `packages/<env>/*.{php,yaml}`, `services.yaml`, `services_<env>.yaml`, `routes/<env>/*`, `routes/*` and `routes.yaml`. Prod never reads it, and dev and test write it again.
+- `config/packages/web_profiler.*`, `config/routes/web_profiler.php`: they do something only in `dev` (guarded by `$container->env() === 'dev'`, `when@dev`, `when@test`).
+- `docker/`: the build stages read it from the build context, not from `/app`. `runtime` reads `docker/php.ini`, `app` reads `entrypoint.sh` and `cron.sh`, and `hosting` reads `hosting/php.ini`. Only the `archive` stage reads it inside `/app`: `php docker/release-archive.php /app /release` and `docker/hosting/{root,public,deny}.htaccess`. `docker/php-dev.ini` and `docker/tools-entrypoint.sh` are mounted from the checkout by `compose.tools.yaml` and `e2e/compose.e2e.yaml`. Nobody reads `docker/hosting/NOTICE`; `diff` shows it is identical to `licenses/symfony-apache-pack.txt`, which `licenses/libraries.php` names as the text for `public.htaccess`.
+- `bin/third-party` and `licenses/libraries.php`: run in the checkout by the CI and the release workflow (`ci.yml:49`, `release.yml:46` `php bin/third-party --check`), never in the image.
+- Licence texts (REL-12): `THIRD-PARTY.md`, `LICENSE`, `licenses/*.txt`, `assets/jodit/LICENSE.txt` and the files in `vendor/*/` stay.
+- `phpunit.dist.xml`, `bin/phpunit`, `phpstan*`, `.php-cs-fixer.*`, `.editorconfig`, `.gitattributes`, `.gitignore`, `CLAUDE.md`, `Dockerfile`, `.dockerignore`: none of the four readers reads them. All CI checks run in the checkout or the tools container (repository mounted), never in the image.
+
+Consequence:
+- `docker/` cannot go into `.dockerignore`, because build stages copy from it. The image leaves it out with `COPY --exclude=docker . /app` in the `build` stage, while the `archive` stage keeps `COPY . /app`.
+- Everything else named in the items can go into `.dockerignore`. That also removes it from the `archive` stage, whose `COPY . /app` is filtered by the same file.
+
+## E173 A `.dockerignore` with the developer files and `COPY --exclude=docker` give an image that builds, warms its cache and runs
+
+- Result: confirmed
+- Checked on: 2026-12-24, same setup; image run against `postgres:19` on an own network
+- By: experiment, in a copy of the repository (`git archive HEAD | tar -x`) with two dummy local caches and simulated split files: `config/packages/test/probe.yaml`, `config/packages/dev/probe.yaml`, `config/services_test.yaml`, `config/routes/dev/framework.yaml` (the `/_error` import)
+- Status: valid
+
+How it was checked (tried, exactly as written). Lines appended to `.dockerignore`:
+
+```
+.dockerignore
+.editorconfig
+.env.example
+.env.test
+.gitattributes
+.gitignore
+.php-cs-fixer.*
+.phpunit.cache
+CLAUDE.md
+Dockerfile
+phpunit.dist.xml
+phpstan.*
+bin/phpunit
+bin/third-party
+symfony.lock
+licenses/libraries.php
+config/reference.php
+config/packages/test
+config/packages/dev
+config/packages/web_profiler.*
+config/routes/dev
+config/routes/web_profiler.php
+config/services_test.yaml
+config/services_dev.yaml
+docker/hosting/NOTICE
+docker/php-dev.ini
+docker/tools-entrypoint.sh
+```
+
+Dockerfile, `build` stage only: `COPY . /app` becomes `COPY --exclude=docker . /app`.
+
+```
+docker build --progress=plain --target app -t vh-b3-exp-app2 src
+docker run -d --name vh-b3-exp-app --network vh-b3-exp-net -e APP_ENV=prod -e APP_SECRET=... -e APP_URL=http://localhost:8080 \
+  -e "DATABASE_URL=postgresql://v:v@vh-b3-exp-db:5432/v?serverVersion=19&charset=utf8" vh-b3-exp-app2
+docker exec vh-b3-exp-app sh -c 'rm -rf /app/var/cache/prod-* && php bin/console cache:warmup && php bin/console lint:container && php bin/console vereinshafen:cron'
+```
+
+Observed:
+- The build passed: `composer install`, `importmap:install`, `asset-map:compile` and `cache:warmup` all succeeded. Flex printed only "Run composer recipes at any time…", with no "Symfony operations", and no file appeared.
+- Compared with today's image, the file list lacks exactly the paths above and all of `docker/`. None of the simulated test and dev files is in the image. `.env` (empty), `composer.json`, `composer.lock`, `THIRD-PARTY.md`, `LICENSE` and `licenses/*.txt` are still there.
+- The entrypoint (`vereinshafen:update`) passed, and the server answered after 7 s. `/` and `/login` gave 302 to `/setup`, `/setup` gave 200 (11688 bytes), and `/assets/manifest.json` gave 200.
+- After the prod cache was deleted, the container was compiled again from the slimmer `config/`: `cache:warmup` OK, `lint:container` OK, `debug:router` 134 lines with no `_wdt`, `_profiler` or `_error`, and `vereinshafen:cron` exit 0. This is what a module switch does at runtime.
+
+Pitfalls:
+- A `RUN rm` in a later stage or layer does not shrink the image. The exclusion has to happen at the `COPY` into the stage that `app` copies from.
+- `COPY --exclude` needs the Dockerfile frontend 1.7 or newer. `# syntax=docker/dockerfile:1` provided it here; the CI uses buildx through `docker/build-push-action@v7` with the same syntax line (proposed, not tried in the CI).
+- Not tried: the dev and test environments with the files actually moved into `config/packages/test/`, `config/packages/dev/`, `config/services_test.yaml`, `config/routes/dev/`. MicroKernelTrait does load `routes/<env>/*` and `services_<env>.yaml`, but the move itself is proposed, not tried. `modules/`, a module upload and a module switch with a real module were not run in this image.
+
+## E174 The EXCLUDED list of `docker/release-archive.php` leaves out the same files, and the unpacked archive installs on the hosting stand-in
+
+- Result: confirmed
+- Checked on: 2026-12-24, same setup; hosting target run against `mariadb:11.8`
+- By: experiment, in the same copy
+- Status: valid
+
+How it was checked (tried, exactly as written):
+
+```php
+const EXCLUDED = [
+    '#^\.#',
+    '#^(Dockerfile|docker|compose[^/]*\.yaml|CLAUDE\.md|phpunit\.dist\.xml|phpstan[^/]*|bin/(phpunit|third-party)|symfony\.lock|licenses/libraries\.php)(/|$)#',
+    '#^config/(reference\.php|services_(test|dev)\.yaml|packages/(test|dev|web_profiler\.[^/]+)|routes/(dev|web_profiler\.php))(/|$)#',
+    '#^var/#',
+    '#^(tests|docs|e2e|samples|node_modules)(/|$)#',
+];
+```
+
+```
+docker build --target archive-export --output type=local,dest=out2 src                  # new .dockerignore and new EXCLUDED
+docker build -f src/Dockerfile.orig --target archive-export --output type=local,dest=out3 src   # EXCLUDED alone: src/Dockerfile.orig.dockerignore = the committed .dockerignore
+docker build --target hosting -t vh-b3-exp-hosting2 src
+```
+
+The hosting container ran on its own network with MariaDB. A PHP script inside it did a GET of `/`, a POST of `/` with `driver=mariadb, host, name, user, password`, then GETs of `/` until the schema step ended, then `/setup`.
+
+Observed:
+- Zip with both changes: 12460 entries. Compared with today's zip, it lacks exactly `bin/third-party`, `config/packages/web_profiler.{php,yaml}`, `config/reference.php`, `config/routes/web_profiler.php`, `licenses/libraries.php` and `symfony.lock`. `THIRD-PARTY.md`, `LICENSE`, the 7 `licenses/*.txt`, `assets/jodit/LICENSE.txt` and `vendor/` licence files stay (REL-12).
+- With the committed `.dockerignore`, the new EXCLUDED alone also kept every simulated `config/packages/test|dev`, `config/services_test.yaml` and `config/routes/dev` file out. It let through only the experiment's own `Dockerfile.orig*`, because the pattern requires `Dockerfile` followed by `/` or the end of the name.
+- Hosting stand-in: GET `/` 200 (installer, drivers mariadb and postgresql), and `/vendor/autoload.php` and `/config/services.yaml` 403. The POST gave 303 to `/`, the schema step went through steps 2 to 7 on further GETs, then 303 to `/setup`; `/setup` gave 200 and `/login` 302. Two `prod-*` cache folders were compiled at runtime from the archive.
+
+Pitfalls:
+- `.dockerignore` already filters what the `archive` stage copies. EXCLUDED is the second guard and must keep `docker` (the archive stage needs `/app/docker`) and `#^\.#` (the touched `.env`, `.env.local.php`).
+- `/composer.json` and `/README.md` answer 200 on the stand-in, but the body is the application's HTML page (front door), not the file.
+
+## E175 How long one build of the image and the archive takes here
+
+- Result: confirmed
+- Checked on: 2026-12-24, Docker 29.10.2 on WSL2, shared build cache (other experiments ran at the same time)
+- By: experiment (`time docker build --progress=plain ...`)
+- Status: valid
+
+Observed:
+- Target `app` with the `runtime` layer not cached: 2 min 22 s. Of that, `install-php-extensions` took 103 s, apt in `base` 6.4 s, `composer install` 6.7 s, importmap, assets and warmup 3.3 s, and `COPY --from=build` 3.9 s.
+- Target `app` after a change in the sources, with `runtime` and `base` cached: 28 s.
+- Target `archive-export`: 9 s with the cache, 17 s after a change in the sources.
+- Target `hosting` with the `php:8.5-apache` layers not cached: 1 min 51 s, mostly apt and `install-php-extensions`.
+
+Consequence:
+- A test that builds the image (for example one that lists its files) costs about 30 s with a warm cache and about 2.5 min cold. The archive is cheaper (10 to 20 s).
+
+## E176 A child PHP process without `intl` lets HOST_01_RequirementsMissing plant a missing extension without the `?array $extensions` parameter
+
+- Result: confirmed (with required design points)
+- Checked on: 2026-12-24, PHP 8.5.14 ZTS in the tools container (`vereinshafen-tools-php`, docker-php extensions), Symfony Process from the project's `vendor/`
+- By: experiment (a probe script run as a child process, started from a parent PHP the way a test would)
+- Status: valid
+
+How it was checked:
+
+The probe (tried), run as the child; `$argv[1]` is a fresh project folder as `WebInstallerTest::projectDir()` makes it (`var/data`, symlinks to `templates`, `translations`, `public`):
+
+```php
+require '/app/vendor/autoload.php';
+$r = (new Vereinshafen\Core\Install\WebInstaller($argv[1]))->handle('GET', ['HTTPS' => 'on', 'HTTP_HOST' => 'verein.example', 'SERVER_PORT' => '443', 'REQUEST_URI' => '/'], []);
+echo $r->status, "\n", $r->body;
+```
+
+The parent (tried) derives the child's extension set from the running PHP only, so nothing is kept by hand:
+
+```php
+$builtIn = new Process([PHP_BINARY, '-n', '-r', 'echo implode("\n", get_loaded_extensions());']);
+$builtIn->mustRun();
+$builtIn = array_map(strtolower(...), explode("\n", trim($builtIn->getOutput())));
+$args = [PHP_BINARY, '-n'];
+foreach (get_loaded_extensions() as $name) {
+    $lower = strtolower($name);
+    if ($lower !== 'intl' && !in_array($lower, $builtIn, true)) { $args[] = '-d'; $args[] = 'extension=' . $lower; }
+}
+$child = new Process([...$args, $probe, $projectDir]); $child->run();
+```
+
+Observed:
+- In the container no `php.ini` is loaded (`php_ini_loaded_file()` false); the shared extensions come from `/usr/local/etc/php/conf.d/docker-php-ext-{bcmath,gd,intl,pcntl,pdo_mysql,pdo_pgsql,sodium,zip}.ini`, plus `zz-vereinshafen.ini` (upload limits, `display_errors`).
+- `php -n -m` keeps everything compiled in: ctype, dom, fileinfo, iconv, libxml, mbstring, openssl, xmlwriter, PDO, Zend OPcache and others; it drops bcmath, gd, intl, pcntl, pdo_mysql, pdo_pgsql, sodium, zip.
+- Derived arguments: `-n -d extension=bcmath -d extension=gd -d extension=pcntl -d extension=pdo_mysql -d extension=pdo_pgsql -d extension=sodium -d extension=zip`. Child exit 0 in 0.06 s; the page listed exactly one problem, "Die PHP-Erweiterung intl fehlt.", and no `<form`. Autoload, the YAML texts and the template all work in the child.
+- Plain `php -n` (no `-d`) also runs, but names sodium, zip, bcmath, intl, gd and the database driver as missing: the test still passes its two asserts, but proves less.
+- Variant (tried): `PHP_INI_SCAN_DIR` set to a temporary folder holding copies of `php_ini_scanned_files()` except the file whose content matches `~^\s*extension\s*=\s*"?intl(\.so)?"?\s*$~m`; the child, without `-n`, gave the same single problem and no form. It misses an `intl` loaded from the main `php.ini`.
+- Normal `php` with the same probe: status 200, one `<form`, no problem.
+
+Pitfalls:
+- If `intl` is compiled into a PHP (it is in neither `php -n -m` here), no child can drop it; the test should check that `intl` is missing in the child's `get_loaded_extensions()` and fail with that message otherwise, not pass silently.
+- A shared Zend extension (Xdebug, PCOV) would need `zend_extension=`, not `extension=`; with `-n` it is simply left out, which is harmless here. The CI runs with `coverage: none`.
+- `-n` also drops `zz-vereinshafen.ini`; irrelevant for the installer page.
+- Not run: on the CI runner (`shivammathur/setup-php`, Ubuntu packages, where shared extensions live in `/etc/php/<v>/cli/conf.d/` and a main `php.ini` exists). The derived `-n` approach does not depend on where the ini lines are and is the one to use; on the runner it is proposed, not tried.
+
+Consequence:
+- `?array $extensions` can go: HOST_01_RequirementsMissing case `extension` starts the child as above (`tried` in the container) and asserts "intl" in the body and no `<form`. The script the child runs is written to the system temp folder by the test, as `FrontDoorTest::frontController()` already does with its prepend file.
+- `$this->extensions` then comes from `get_loaded_extensions()` alone (proposed, not tried as a code change).
+
+## E177 No outside way lets the WebInstaller see a PHP version below 8.4; its version check cannot be reached in the product
+
+- Result: refuted (no outside way to plant the version for the installer); the check itself turned out unreachable
+- Checked on: 2026-12-24, PHP 8.5.14 (tools container) and `php:8.3-cli` (PHP 8.3.38 NTS, pulled for the experiment and removed again)
+- By: experiment
+- Status: valid
+
+How it was checked:
+
+```sh
+# in the tools container (tried)
+php -d PHP_VERSION=8.3.0 -r 'echo PHP_VERSION, "\n";'                 # 8.5.14
+php -r 'var_dump(ini_get("PHP_VERSION"));'                              # bool(false)
+php -d disable_functions=version_compare -r 'echo version_compare(PHP_VERSION, "8.4", "<");'   # Fatal: undefined function
+php -r 'var_dump(extension_loaded("uopz"), extension_loaded("runkit7"));'                     # false, false
+ls /usr/local/bin/php*        # php, php-cgi, php-config, phpdbg, phpize: all 8.5.14
+
+# with an older PHP image, project mounted read-only (tried)
+docker run --rm -v "$PWD:/app:ro" php:8.3-cli sh -c 'REQUEST_URI=/ REQUEST_METHOD=GET php /app/public/index.php'
+docker run --rm -v "$PWD:/app:ro" php:8.3-cli php <probe of the entry above> <projectDir>
+```
+
+Observed:
+- `PHP_VERSION` is a constant; no ini setting, environment variable or CLI option changes it; `disable_functions` only breaks `version_compare()`; no extension that redefines constants (uopz, runkit7) is installed, and installing one would be a new test dependency. The tools container has one PHP version only.
+- Under PHP 8.3.38, `public/index.php` answers before anything else with its own page: "PHP 8.4 oder neuer ist nötig, hier läuft PHP 8.3.38." (the block at the top of `public/index.php`, marked `@phpstan-ignore if.alwaysFalse`).
+- Under PHP 8.3.38, calling the WebInstaller directly fails already in `vendor/autoload.php`: `RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.4.0". You are running 8.3.38.` (`vendor/composer/platform_check.php:22`). `public/index.php` is the only caller of `WebInstaller`.
+- So the branch `version_compare($this->phpVersion, self::MINIMUM_PHP, '<')` in `WebInstaller::problems()` can only ever be true through the `$phpVersion` parameter, i.e. only in the test.
+
+Pitfalls:
+- Whether the release archive keeps `vendor/composer/platform_check.php` was not checked (`docker/release-archive.php` and `composer.json` do not mention `platform-check`, so Composer's default applies; not tried). Even without it, `public/index.php` stops first.
+- The PHP 8.3 page of `public/index.php` cannot be reached by the fast tests on PHP 8.5 either; only a run on an older PHP image (as above) shows it.
+
+Consequence (for the user to decide, since it removes a row of the test map of HOST-01):
+- Proposal A (proposed, not tried as a change): drop the version check, `MINIMUM_PHP`, the `$phpVersion` parameter and the text use of `php_version` from `WebInstaller`, and the `version` row of HOST_01_RequirementsMissing; the version is guarded by `public/index.php` and Composer's platform check. Unchecked with it: the version page of `public/index.php` in any automated test.
+- Proposal B (proposed, not tried as a test): as A, and an end-to-end or CI step runs `public/index.php` under `php:8.3-cli` as in the `docker run` line above (`tried` by hand) and asserts the text "PHP 8.4 oder neuer ist nötig".
+- Keeping the parameter contradicts the rule "nothing that only a test sets" and is not proposed.

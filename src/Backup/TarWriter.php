@@ -5,7 +5,7 @@ namespace Vereinshafen\Core\Backup;
 use DeflateContext;
 use RuntimeException;
 
-/** Writes a tar stream as a series of gzip members of at most $memberBytes of tar data (E88). */
+/** Writes a tar stream as a series of gzip members of at most MEMBER_BYTES of tar data (E88). */
 final class TarWriter
 {
     private const int BLOCK = 512;
@@ -18,7 +18,7 @@ final class TarWriter
     private int $memberSize = 0;
 
     /** Opens $path for appending; cuts it back to $length first (a continued step). */
-    public function __construct(string $path, int $length = 0, private readonly int $memberBytes = self::MEMBER_BYTES)
+    public function __construct(string $path, int $length = 0)
     {
         $handle = fopen($path, 'cb');
         if ($handle === false || !ftruncate($handle, max(0, $length)) || fseek($handle, $length) !== 0) {
@@ -167,18 +167,18 @@ final class TarWriter
         }
     }
 
-    /** Writes tar data into the current member, which ends when it holds $memberBytes. */
+    /** Writes tar data into the current member, which ends when it holds MEMBER_BYTES. */
     private function write(string $data): void
     {
         $position = 0;
         $length = strlen($data);
         while ($position < $length) {
-            $piece = substr($data, $position, $this->memberBytes - $this->memberSize);
+            $piece = substr($data, $position, self::MEMBER_BYTES - $this->memberSize);
             $this->deflate ??= deflate_init(ZLIB_ENCODING_GZIP) ?: throw new RuntimeException('zlib cannot compress.');
             fwrite($this->handle, (string) deflate_add($this->deflate, $piece, ZLIB_NO_FLUSH));
             $this->memberSize += strlen($piece);
             $position += strlen($piece);
-            if ($this->memberSize >= $this->memberBytes) {
+            if ($this->memberSize >= self::MEMBER_BYTES) {
                 $this->endMember();
             }
         }

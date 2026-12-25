@@ -57,7 +57,6 @@ reused everywhere.
   icon; states default, hover, focus, disabled, loading (spinner, no
   double submit). One primary button per page.
 - `Core:Card`: titled box for a form or a section.
-- `Core:PageHeader`: title, optional subtitle, actions on the right.
 - `Core:DataList`: table with search field, filters, sortable headers,
   paging, empty state and optional export; below `md` each row becomes a
   stacked card, so nothing scrolls sideways. A list with a bulk action

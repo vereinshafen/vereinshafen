@@ -29,22 +29,5 @@ framework:
             interval: '15 minutes'
             lock_factory: vereinshafen.limiter_lock_factory
 
-    # Gives the import-map audit the CI token (GitHub's shared limit fails it otherwise);
-    # replaced by framework.asset_mapper.github_token from Symfony 8.3 on.
-    http_client:
-        scoped_clients:
-            github_advisories.client:
-                scope: 'https://api\.github\.com/'
-                auth_bearer: '%env(default::GITHUB_TOKEN)%'
-
     #esi: true
     #fragments: true
-
-when@test:
-    framework:
-        test: true
-        session:
-            storage_factory_id: session.storage.factory.mock_file
-        rate_limiter:
-            second_step_code:
-                interval: '2 seconds'

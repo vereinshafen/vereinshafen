@@ -1,0 +1,12 @@
+parameters:
+    # A setting of the module, read from the environment (DOC-02).
+    census.greeting: '%env(default::VEREINSHAFEN_CENSUS_GREETING)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Fixture\Census\:
+        resource: '../src/'
+        exclude: '../src/{CensusBundle,CensusModule}.php'

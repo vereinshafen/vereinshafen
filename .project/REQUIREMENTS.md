@@ -244,6 +244,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - SEC-15 In the core and the core modules the text handed to the database as a query, or as part of one, consists only of text that is fixed in the code, and values reach it as parameters; a place that needs a name from the schema or a column of a list is named with its reason at that place, and queries with a variable glued in, planted for the proof in each kind of query call (raw queries, both query builders, sorting, the query language of the object mapper), are reported by the checks of the build (goal 1) [unit]
 - SEC-16 The templates of the core and the core modules put out unescaped HTML only through the functions and at the places of one short list that gives the reason for each; an unescaped output, a function that declares its output safe and a block with escaping switched off, each planted for the proof outside the list, also inside an embedded template, are reported by the checks of the build (goal 1) [unit]
 - SEC-17 Accounts come only from the core and the core modules: the administrator's account is always asked first and cannot be answered by anyone else, and a module from outside that brings accounts of its own is refused when it is switched on, with a message that says why (goal 1) [unit]
+- SEC-18 Every setting the product reads from the environment outside the container goes through the one list in the product that the start check and the documentation test (DOC-02) read; a read of an environment variable past that list, planted for the proof in the core and in a core module, is reported by the checks of the build (goal 1) [unit]
 
 ### Shared hosting without a command line (`HOST`)
 
@@ -549,3 +550,4 @@ until a milestone takes it in.
 | SEC-15 | 43 | |
 | SEC-16 | 43 | |
 | SEC-17 | 42 | |
+| SEC-18 | 43 | |

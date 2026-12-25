@@ -3,25 +3,18 @@
 namespace Vereinshafen\Core\Install;
 
 use Vereinshafen\Core\Environment\DataDirectory;
+use Vereinshafen\Core\Environment\Setting;
 
 final class WebInstaller
 {
-    private const string MINIMUM_PHP = '8.4';
     private const array EXTENSIONS = ['ctype', 'dom', 'fileinfo', 'iconv', 'libxml', 'sodium', 'zip', 'bcmath', 'intl', 'mbstring', 'gd', 'openssl', 'xmlwriter'];
 
     /** @var list<string> */
     private readonly array $extensions;
-    private readonly string $phpVersion;
 
-    /**
-     * $phpVersion and $extensions default to PHP_VERSION and get_loaded_extensions() (added for the tests).
-     *
-     * @param list<string>|null $extensions
-     */
-    public function __construct(private readonly string $projectDir, ?string $phpVersion = null, ?array $extensions = null)
+    public function __construct(private readonly string $projectDir)
     {
-        $this->phpVersion = $phpVersion ?? PHP_VERSION;
-        $this->extensions = array_map(strtolower(...), $extensions ?? get_loaded_extensions());
+        $this->extensions = array_map(strtolower(...), get_loaded_extensions());
     }
 
     /**
@@ -125,9 +118,6 @@ final class WebInstaller
     private function problems(array $texts): array
     {
         $problems = [];
-        if (version_compare($this->phpVersion, self::MINIMUM_PHP, '<')) {
-            $problems[] = strtr($texts['php_version'], ['%required%' => self::MINIMUM_PHP, '%found%' => $this->phpVersion]);
-        }
         foreach (self::EXTENSIONS as $extension) {
             if (!in_array($extension, $this->extensions, true)) {
                 $problems[] = strtr($texts['extension'], ['%name%' => $extension]);
@@ -137,8 +127,7 @@ final class WebInstaller
             $problems[] = $texts['database_extension'];
         }
 
-        $dataConfigured = $_SERVER['VEREINSHAFEN_DATA_DIR'] ?? $_ENV['VEREINSHAFEN_DATA_DIR'] ?? getenv('VEREINSHAFEN_DATA_DIR');
-        $dataDir = DataDirectory::resolve(is_string($dataConfigured) ? $dataConfigured : '', $this->projectDir);
+        $dataDir = DataDirectory::resolve(Setting::DataDir->in($_SERVER + $_ENV + getenv()), $this->projectDir);
         foreach (['.' => $this->projectDir, 'var' => $this->projectDir . '/var', $dataDir => $dataDir] as $label => $folder) {
             if (!self::writable($folder)) {
                 $problems[] = strtr($texts['not_writable'], ['%folder%' => (string) $label]);

@@ -44,11 +44,6 @@ final class Recipient
         return $this->id;
     }
 
-    public function getMailing(): Mailing
-    {
-        return $this->mailing;
-    }
-
     public function getMember(): ?Member
     {
         return $this->member;
@@ -67,11 +62,6 @@ final class Recipient
     public function getState(): RecipientState
     {
         return $this->state;
-    }
-
-    public function getMailMessageId(): ?int
-    {
-        return $this->mailMessageId;
     }
 
     public function setMailMessageId(int $mailMessageId): void

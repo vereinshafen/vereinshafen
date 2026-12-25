@@ -34,7 +34,7 @@ final class AreaList implements ListProviderInterface
             domain: 'core',
             columns: [
                 new Column('name', 'area.name', 'a.name', searchable: true, sortable: true),
-                new Column('status', 'area.status', 'a.archivedAt', property: 'archivedAt', template: 'area/_status.html.twig'),
+                new Column('status', 'area.status', 'a.archivedAt', template: 'area/_status.html.twig', value: static fn(object $row): bool => $row instanceof Area && $row->isArchived()),
             ],
             defaultSort: 'name',
             rowLink: fn(object $row): string => $this->urls->generate('core_area_edit', ['id' => $row instanceof Area ? $row->getId() : 0])

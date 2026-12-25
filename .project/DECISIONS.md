@@ -29,6 +29,71 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 Settings read before the kernel go through one list, and a build rule guards it
+
+- Type: approval
+- Phase: phase B3
+- What: Every environment variable the product reads outside the container goes through one list in the product (a PHP enum) that the start check and the DOC-02 test read; phase 43 adds a build rule that reports a read past it (SEC-18) (answer to Q30, option 2).
+- Why: The two variables read before the kernel cannot be recorded at run time (E170), and with the rule no new read slips past the documentation.
+- Cost of change: low
+
+## 2026-12-25 The folder of the delivered modules stays replaceable for the tests
+
+- Type: approval
+- Phase: phase B3
+- What: `Kernel::deliveredDir()` stays the one replaceable place, a deliberate, named exception to the rule that product code holds only what the product uses; the two settings of the module take-over become required and the product passes the real kernel and `core-modules` itself through `ModuleTakeOver::ofApplication()` (answer to Q29, option 1).
+- Why: The module tests keep their checks of a broken or missing core module, and only one small, named place remains.
+- Cost of change: low
+
+## 2026-12-25 The installer has no PHP version check of its own
+
+- Type: approval
+- Phase: phase B3
+- What: The WebInstaller's check for a PHP version below 8.4, its parameter and the `version` case of HOST_01 go; `public/index.php` and Composer's platform check keep guarding the version (answer to Q28, option 1).
+- Why: The check can never take effect for a club (E177), and the start page already says what is wrong.
+- Cost of change: low
+
+## 2026-12-25 No preloading of the container
+
+- Type: decision
+- Phase: phase B3
+- What: `config/preload.php` goes; no `opcache.preload` setting ever pointed to it, so the product preloads nothing.
+- Why: User's decision of 2026-12-24 on what the product does not use; containers of two module sets could not be preloaded together anyway.
+- Cost of change: low
+- Replaces: 2026-12-20 Preloading uses only the newest container
+
+## 2026-12-24 The product image in development mode has no profiler and no error-page preview
+
+- Type: decision
+- Phase: phase B3
+- What: With `config/packages/web_profiler.*`, `config/routes/web_profiler.php` and the test and dev settings left out of image and archive, `APP_ENV=dev` on the product image (MOD-28) runs without Symfony's profiler and without `/_error`.
+- Why: Follows from the user's decision of 2026-12-24 that these developer files leave image and archive (E165).
+- Cost of change: low
+
+## 2026-12-24 The test database name is set by the test bootstrap
+
+- Type: decision
+- Phase: phase B3
+- What: `tests/bootstrap.php` writes the full name of the test database (with `_test` and the worktree token) into `DATABASE_URL`, and FrontDoor and doctrine.yaml no longer append it.
+- Why: The product must not ask for the test environment; if child processes do not inherit it, the plan B3-09 stops.
+- Cost of change: low
+
+## 2026-12-24 The update page and its checks of codes share one clock
+
+- Type: decision
+- Phase: phase B3
+- What: UpdatePage takes the time from `Clock::get()` and hands the same clock to FactorCheck and SecurityKeys instead of the parameter `?int $now`.
+- Why: Tests set the mock clock once, and codes and page then see the same time.
+- Cost of change: low
+
+## 2026-12-24 The rights of the core are tagged in services.yaml
+
+- Type: decision
+- Phase: phase B3
+- What: `RightProviderInterface` loses its autoconfigured tag, and `CoreRights` and `ModuleRights` get the tag in `config/services.yaml`.
+- Why: A tag attribute on the classes would put them into the enumeration of extension points the DOC-03 test reads; that is untried.
+- Cost of change: low
+
 ## 2026-12-24 Upgrade to wcc 0.46.1
 
 - Type: approval
@@ -6462,14 +6527,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 03
 - What: Cache and build directory are `var/cache/<env>-<hash>` over the application version and the modules and packages of `modules.json`.
 - Why: A switch takes effect with the next request, and the start check can prepare the directory beforehand.
-- Cost of change: low
-
-## 2026-12-20 Preloading uses only the newest container
-
-- Type: decision
-- Phase: phase 03
-- What: `config/preload.php` loads the newest `var/cache/prod-*/*.preload.php`.
-- Why: Containers of two module sets have the same class name and cannot be preloaded together.
 - Cost of change: low
 
 ## 2026-12-20 Two underscores separate the owner from the table name

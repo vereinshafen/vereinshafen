@@ -36,7 +36,7 @@ final class MailingTrackerTest extends MassMailTestCase
         $tracker->align();
         self::assertSame(MailingState::Done, self::mailingState($mailing));
 
-        self::assertTrue(self::service(MailService::class)->retry((int) $bert->getMailMessageId()));
+        self::assertTrue(self::service(MailService::class)->retry((int) self::mailMessageIdOf($bert)));
         self::assertSame(RecipientState::Queued, self::recipientState($bert));
         $tracker->align();
         self::assertSame(MailingState::Done, self::mailingState($mailing), 'Sending one mail again opened the mailing again.');
@@ -74,7 +74,7 @@ final class MailingTrackerTest extends MassMailTestCase
         $criteria = ['id' => $over->getId()];
         $earlier = '2020-01-01 00:00:00';
         self::connection()->update('mass_mail__mailing', ['finished_at' => $earlier], $criteria);
-        self::assertTrue(self::service(MailService::class)->retry((int) $failed->getMailMessageId()));
+        self::assertTrue(self::service(MailService::class)->retry((int) self::mailMessageIdOf($failed)));
         self::setMail($failed, MailState::Sending, '-11 minutes');
         self::runCron();
         self::assertSame(RecipientState::Unclear, self::recipientState($failed));

@@ -280,6 +280,10 @@ where no command line exists.
       In the kernel environment `dev` (MOD-28) the kernel passes
       `live: true`: a queued module is not held and a manifest load error
       is thrown, not turned into a hold; a changed version is still held.
+      The folder of the delivered modules comes from
+      `Kernel::deliveredDir()` (`core-modules`), the one place the tests
+      may replace (decision of 2026-12-25); the module take-over gets the
+      real kernel and folder from `ModuleTakeOver::ofApplication()`.
     - A held module is taken over at once; nothing checks whether a
       copy has finished (the user's decision, no file list and no lock
       for an upload). The request that finds it held writes a run file in
@@ -565,6 +569,13 @@ where no command line exists.
     operator cannot set environment variables, the installation in the
     browser writes the same names into `.env.local.php` in the
     application folder, which Symfony reads in their place.
+  - `Environment\Setting` (enum, one case per variable above): every read
+    of these variables outside the container goes through
+    `Setting::<Case>->in(array $env): string`; the start check goes over
+    `Setting::cases()`, and DOC-02 takes them with the variables of the
+    container. Symfony's own `APP_ENV`, `APP_DEBUG` and `APP_BUILD_DIR`
+    stay outside it; a build rule reports any other read past it (SEC-18,
+    phase 43).
   - `Settings`: `get(string $key, mixed $default)`, `set(key,
     value, bool $secret = false)`; `get()` throws
     `SecretUnreadableException` for an unreadable secret;
@@ -894,7 +905,8 @@ where no command line exists.
     whether `.env.local.php` or `.env` exists or `DATABASE_URL` is set in
     the real environment (`FrontDoor`); if none, it hands every request to
     `Vereinshafen\Core\Install\WebInstaller`, plain PHP without the
-    container: it checks the PHP version, the extensions and the
+    container (`public/index.php` and Composer guard the PHP version
+    before it): it checks the extensions and the
     writable folders, asks for the database access (MariaDB or
     PostgreSQL), tries it, and writes `.env.local.php` (to a temporary
     name, then renamed) with `DATABASE_URL`, a generated `APP_SECRET`,

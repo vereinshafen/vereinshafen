@@ -46,11 +46,6 @@ final class Token
         return $this->purpose;
     }
 
-    public function getTokenHash(): string
-    {
-        return $this->tokenHash;
-    }
-
     public function getExpiresAt(): DateTimeImmutable
     {
         return $this->expiresAt;

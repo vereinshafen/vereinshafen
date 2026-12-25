@@ -4,7 +4,3 @@ twig:
     paths:
         '%kernel.project_dir%/templates': Core
         '%kernel.project_dir%/assets/tabler/icons': Icons
-
-when@test:
-    twig:
-        strict_variables: true

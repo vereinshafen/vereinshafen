@@ -8,23 +8,27 @@ final class EnvironmentCheck
     private const array PROXY_KEYWORDS = ['REMOTE_ADDR', 'PRIVATE_SUBNETS', 'private_ranges'];
 
     /**
-     * @return list<string> every variable the check knows
-     */
-    public static function variables(): array
-    {
-        return ['DATABASE_URL', 'APP_SECRET', 'APP_URL', 'VEREINSHAFEN_DATA_DIR', 'TRUSTED_PROXIES', 'VEREINSHAFEN_SAFE_MODE'];
-    }
-
-    /**
      * @param array<string, string|null> $env variable name => value (null or '' = not set)
      *
      * @throws InvalidEnvironmentException for the first missing or wrong variable
      */
     public function check(array $env, string $projectDir): void
     {
-        $value = static fn(string $name): string => is_string($env[$name] ?? null) ? $env[$name] : '';
+        foreach (Setting::cases() as $setting) {
+            $value = $setting->in($env);
+            match ($setting) {
+                Setting::DatabaseUrl => self::checkDatabaseUrl($value),
+                Setting::AppSecret => self::checkAppSecret($value),
+                Setting::AppUrl => self::checkAppUrl($value),
+                Setting::DataDir => self::checkDataDir($value, $projectDir),
+                Setting::SafeMode => self::checkSafeMode($value),
+                Setting::TrustedProxies => self::checkTrustedProxies($value),
+            };
+        }
+    }
 
-        $database = $value('DATABASE_URL');
+    private static function checkDatabaseUrl(string $database): void
+    {
         if ($database === '') {
             throw new InvalidEnvironmentException('DATABASE_URL', 'is not set');
         }
@@ -32,16 +36,20 @@ final class EnvironmentCheck
         if (!in_array($scheme, self::DATABASE_SCHEMES, true)) {
             throw new InvalidEnvironmentException('DATABASE_URL', 'must be a postgresql:// or mysql:// URL');
         }
+    }
 
-        $secret = $value('APP_SECRET');
+    private static function checkAppSecret(string $secret): void
+    {
         if ($secret === '') {
             throw new InvalidEnvironmentException('APP_SECRET', 'is not set');
         }
         if (mb_strlen($secret) < 16) {
             throw new InvalidEnvironmentException('APP_SECRET', 'must have at least 16 characters');
         }
+    }
 
-        $url = $value('APP_URL');
+    private static function checkAppUrl(string $url): void
+    {
         if ($url === '') {
             throw new InvalidEnvironmentException('APP_URL', 'is not set');
         }
@@ -49,25 +57,34 @@ final class EnvironmentCheck
         if ($parts === false || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || ($parts['host'] ?? '') === '') {
             throw new InvalidEnvironmentException('APP_URL', 'must be an absolute http:// or https:// URL');
         }
+    }
 
-        $dir = DataDirectory::resolve($value('VEREINSHAFEN_DATA_DIR'), $projectDir);
+    private static function checkDataDir(string $configured, string $projectDir): void
+    {
+        $dir = DataDirectory::resolve($configured, $projectDir);
         if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
             throw new InvalidEnvironmentException('VEREINSHAFEN_DATA_DIR', sprintf('"%s" cannot be created', $dir));
         }
         if (!is_writable($dir)) {
             throw new InvalidEnvironmentException('VEREINSHAFEN_DATA_DIR', sprintf('"%s" is not writable', $dir));
         }
+    }
 
-        if (!in_array($value('VEREINSHAFEN_SAFE_MODE'), ['', '0', '1'], true)) {
+    private static function checkSafeMode(string $value): void
+    {
+        if (!in_array($value, ['', '0', '1'], true)) {
             throw new InvalidEnvironmentException('VEREINSHAFEN_SAFE_MODE', 'must be empty, 0 or 1');
         }
+    }
 
-        $proxies = $value('TRUSTED_PROXIES');
-        if ($proxies !== '') {
-            foreach (explode(',', $proxies) as $proxy) {
-                if (!self::isProxyAddress(trim($proxy))) {
-                    throw new InvalidEnvironmentException('TRUSTED_PROXIES', 'must be a comma-separated list of IP addresses or networks');
-                }
+    private static function checkTrustedProxies(string $proxies): void
+    {
+        if ($proxies === '') {
+            return;
+        }
+        foreach (explode(',', $proxies) as $proxy) {
+            if (!self::isProxyAddress(trim($proxy))) {
+                throw new InvalidEnvironmentException('TRUSTED_PROXIES', 'must be a comma-separated list of IP addresses or networks');
             }
         }
     }

@@ -31,16 +31,6 @@ final class RecoveryCode
         return $this->id;
     }
 
-    public function getPrincipal(): string
-    {
-        return $this->principal;
-    }
-
-    public function getCodeHash(): string
-    {
-        return $this->codeHash;
-    }
-
     public function getUsedAt(): ?DateTimeImmutable
     {
         return $this->usedAt;

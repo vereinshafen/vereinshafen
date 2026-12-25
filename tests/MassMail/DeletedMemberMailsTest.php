@@ -30,7 +30,7 @@ final class DeletedMemberMailsTest extends MassMailTestCase
 
         self::service(MemberService::class)->delete(self::stored(Member::class, ['firstName' => 'Anna']));
 
-        self::assertSame([$other->getMailMessageId()], self::mailIds());
+        self::assertSame([self::mailMessageIdOf($other)], self::mailIds());
         self::assertSame(RecipientState::Failed, self::recipientState($waitingEarlier));
         self::assertSame(RecipientState::Failed, self::recipientState($waiting));
         self::assertSame(MailingState::Done, self::mailingState($earlier));

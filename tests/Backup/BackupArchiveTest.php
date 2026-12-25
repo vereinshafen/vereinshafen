@@ -11,9 +11,6 @@ use Vereinshafen\Core\Tests\Support\BackupFixture;
 
 final class BackupArchiveTest extends TestCase
 {
-    /** A short member size, so a small file spans several members. */
-    private const int MEMBER_BYTES = 4096;
-
     /** An entry after the case's own, so the test sees the members read as one archive. */
     private const string LAST = 'ende.txt';
 
@@ -47,7 +44,7 @@ final class BackupArchiveTest extends TestCase
     public function OPS_05_TarReadsTheArchive(string $name, ?string $content, bool $fromFile): void
     {
         $archive = $this->folder . '/archiv.tar.gz';
-        $writer = new TarWriter($archive, 0, self::MEMBER_BYTES);
+        $writer = new TarWriter($archive);
         if ($content === null) {
             $writer->addDirectory($name);
         } elseif ($fromFile) {
@@ -62,7 +59,7 @@ final class BackupArchiveTest extends TestCase
 
         $sizes = BackupFixture::memberSizes($archive);
         foreach ($sizes as $size) {
-            self::assertLessThanOrEqual(self::MEMBER_BYTES, $size, 'A gzip member holds more tar data than the member size.');
+            self::assertLessThanOrEqual(TarWriter::MEMBER_BYTES, $size, 'A gzip member holds more tar data than the member size.');
         }
         if ($fromFile) {
             self::assertGreaterThan(1, count($sizes), 'A file larger than one member is in one gzip member.');
@@ -77,14 +74,9 @@ final class BackupArchiveTest extends TestCase
         self::assertSame('Ende', $entries[self::LAST] ?? null);
     }
 
-    /** About three and a half members of bytes that do not repeat, so gzip cannot shrink them much. */
+    /** A little more than one member of bytes that do not repeat, so gzip cannot shrink them much. */
     private static function largeContent(): string
     {
-        $content = '';
-        for ($i = 0; strlen($content) < 3 * self::MEMBER_BYTES + 1500; ++$i) {
-            $content .= hash('sha256', (string) $i, true);
-        }
-
-        return $content;
+        return random_bytes(TarWriter::MEMBER_BYTES + 1500);
     }
 }

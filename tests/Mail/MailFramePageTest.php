@@ -49,7 +49,7 @@ final class MailFramePageTest extends MembersTestCase
         self::assertStringContainsString('Hafenstraße 1, Kiel', $frame->foot);
         $logo = self::frames()->logo();
         self::assertNotNull($logo, 'The logo was not stored.');
-        self::assertSame(hash('sha256', $png), $logo->getSha256());
+        self::assertSame(hash('sha256', $png), self::connection()->fetchOne('SELECT sha256 FROM core__file WHERE id = ?', [$logo->getId()]));
 
         $page = $this->client->request('GET', self::PAGE);
         self::assertResponseStatusCodeSame(200);

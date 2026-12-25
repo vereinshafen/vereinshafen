@@ -8,6 +8,7 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Throwable;
 use Vereinshafen\Core\Environment\DataDirectory;
+use Vereinshafen\Core\Environment\Setting;
 use Vereinshafen\Core\Environment\TimeLimit;
 use Vereinshafen\Core\Kernel;
 use Vereinshafen\Core\Module\FolderModuleSource;
@@ -47,8 +48,7 @@ final class UpdateRun implements StepsInterface
                 $_SERVER[$name] = $_ENV[$name] = $value;
             }
         }
-        $configured = $_SERVER['VEREINSHAFEN_DATA_DIR'] ?? '';
-        $this->dataDir = DataDirectory::resolve(is_string($configured) ? $configured : '', $projectDir);
+        $this->dataDir = DataDirectory::resolve(Setting::DataDir->in($_SERVER), $projectDir);
         $this->environment = is_string($_SERVER['APP_ENV'] ?? null) ? $_SERVER['APP_ENV'] : 'prod';
         $this->debug = ($_SERVER['APP_DEBUG'] ?? '0') === '1';
     }
@@ -152,7 +152,7 @@ final class UpdateRun implements StepsInterface
      */
     public function advance(): StepProgress
     {
-        $connection = DatabaseAccess::connect(is_string($this->config['DATABASE_URL'] ?? null) ? $this->config['DATABASE_URL'] : '');
+        $connection = DatabaseAccess::connect(Setting::DatabaseUrl->in($this->config));
         $locks = new LockFactory(new DoctrineDbalStore($connection, ['db_table' => 'core__lock']));
         try {
             return (new StepRun('update', $this->dataDir . '/run', $locks))->advance($this);

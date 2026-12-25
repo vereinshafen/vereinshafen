@@ -1,0 +1,19 @@
+{
+    "name": "fixture/census",
+    "type": "vereinshafen-module",
+    "version": "1.0.0",
+    "autoload": {
+        "psr-4": {
+            "Vereinshafen\\Fixture\\Census\\": "src/"
+        }
+    },
+    "extra": {
+        "vereinshafen": {
+            "module": "Vereinshafen\\Fixture\\Census\\CensusModule",
+            "requires-core": "*",
+            "sources": {
+                "script": ["https://scripts.example.net"]
+            }
+        }
+    }
+}

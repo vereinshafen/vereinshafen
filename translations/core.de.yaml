@@ -508,7 +508,6 @@ install:
     intro: Gib die Zugangsdaten der Datenbank ein. Die Datenbank muss schon angelegt sein.
     requirements_heading: Voraussetzungen fehlen
     requirements_intro: Der Server erfüllt nicht alle Voraussetzungen. Behebe Folgendes und lade die Seite neu.
-    php_version: 'PHP %required% oder neuer ist nötig, hier läuft PHP %found%.'
     extension: 'Die PHP-Erweiterung %name% fehlt.'
     database_extension: 'Eine der PHP-Erweiterungen pdo_mysql oder pdo_pgsql fehlt.'
     not_writable: 'Der Ordner %folder% ist nicht beschreibbar.'

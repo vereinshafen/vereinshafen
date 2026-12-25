@@ -18,9 +18,4 @@ final readonly class UnreadableEntry
         public string $file = '',
     ) {
     }
-
-    public function inFile(string $file): self
-    {
-        return new self($this->position, $this->reason, $this->parameters, $this->domain, $file);
-    }
 }

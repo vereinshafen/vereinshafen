@@ -4,6 +4,7 @@ namespace Vereinshafen\Core\Install;
 
 use Throwable;
 use Vereinshafen\Core\Environment\DataDirectory;
+use Vereinshafen\Core\Environment\Setting;
 use Vereinshafen\Core\Version;
 
 /** Decides before Symfony is loaded where a request goes. */
@@ -18,8 +19,7 @@ final class FrontDoor
         if (Emergency::maintenance(self::dataDir($projectDir, $env))) {
             return FrontDoorRoute::Maintenance;
         }
-        $database = $env['DATABASE_URL'] ?? '';
-        if (is_file($projectDir . '/.env') || (is_string($database) && $database !== '')) {
+        if (is_file($projectDir . '/.env') || Setting::DatabaseUrl->in($env) !== '') {
             return self::application($projectDir, $env, $path, $method);
         }
         if (!is_file($projectDir . '/.env.local.php')) {
@@ -53,8 +53,8 @@ final class FrontDoor
     }
 
     /**
-     * The values the take-over needs: the environment, then .env.local.php. In the test environment DATABASE_URL names the
-     * database as config/packages/doctrine.yaml does (with its suffix), because the take-over connects itself.
+     * The values the take-over needs: the environment, then .env.local.php. In the test environment the bootstrap of
+     * the tests has written the full name of the test database into DATABASE_URL (tests/Support/TestDatabase.php).
      *
      * @param array<string, mixed> $env
      *
@@ -63,10 +63,6 @@ final class FrontDoor
     public static function takeOverConfig(string $projectDir, array $env): array
     {
         $config = array_filter($env, is_string(...)) + self::localConfig($projectDir);
-        $url = $config['DATABASE_URL'] ?? '';
-        if (($config['APP_ENV'] ?? '') === 'test' && is_string($url)) {
-            $config['DATABASE_URL'] = (string) preg_replace('~(://[^/]*/)([^?]*)~', '${1}${2}_test' . (is_string($env['TEST_TOKEN'] ?? null) ? $env['TEST_TOKEN'] : ''), $url, 1);
-        }
 
         return $config;
     }
@@ -82,7 +78,7 @@ final class FrontDoor
     {
         $config = self::takeOverConfig($projectDir, $env);
         try {
-            $status = (new \Vereinshafen\Core\Module\ModuleTakeOver($projectDir, $config))->advance()->status;
+            $status = \Vereinshafen\Core\Module\ModuleTakeOver::ofApplication($projectDir, $config)->advance()->status;
         } catch (Throwable) {
             return null;
         }
@@ -101,9 +97,7 @@ final class FrontDoor
     /** @param array<string, mixed> $env */
     public static function dataDir(string $projectDir, array $env): string
     {
-        $configured = $env['VEREINSHAFEN_DATA_DIR'] ?? self::localConfig($projectDir)['VEREINSHAFEN_DATA_DIR'] ?? '';
-
-        return DataDirectory::resolve(is_string($configured) ? $configured : '', $projectDir);
+        return DataDirectory::resolve(Setting::DataDir->in($env + self::localConfig($projectDir)), $projectDir);
     }
 
     /** The maintenance page: 503, the browser may ask again after a minute. */

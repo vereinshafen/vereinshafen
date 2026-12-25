@@ -35,7 +35,7 @@ final class MailingServiceTest extends MassMailTestCase
             $recipient = self::stored(Recipient::class, ['name' => $name]);
             self::assertSame($address, $recipient->getEmail());
             self::assertSame(RecipientState::Queued, $recipient->getState());
-            $mail = self::stored(MailMessage::class, ['id' => $recipient->getMailMessageId()]);
+            $mail = self::stored(MailMessage::class, ['id' => self::mailMessageIdOf($recipient)]);
             self::assertStringContainsString($address, $mail->getRecipient());
             self::assertSame($subject, $mail->getSubject());
             self::assertSame('Hallo ' . $name, $mail->getBody());
@@ -43,7 +43,7 @@ final class MailingServiceTest extends MassMailTestCase
         }
         $unreachable = self::stored(Recipient::class, ['name' => 'Cora Carstens']);
         self::assertSame(RecipientState::NoAddress, $unreachable->getState());
-        self::assertNull($unreachable->getMailMessageId());
+        self::assertNull(self::mailMessageIdOf($unreachable));
         self::assertStoredRows(recipients: 3, mails: 2);
 
         self::assertSame(SendResult::NotADraft, self::service(MailingService::class)->send($id));

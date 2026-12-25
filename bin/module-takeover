@@ -11,4 +11,4 @@ require $projectDir . '/vendor/autoload.php';
 
 /** @var list<string> $arguments */
 $arguments = array_slice($_SERVER['argv'], 1);
-exit(ModuleTakeOverMain::run($projectDir, __FILE__, $arguments, static fn(array $config): ModuleTakeOver => new ModuleTakeOver($projectDir, $config)));
+exit(ModuleTakeOverMain::run($projectDir, __FILE__, $arguments, static fn(array $config): ModuleTakeOver => ModuleTakeOver::ofApplication($projectDir, $config)));

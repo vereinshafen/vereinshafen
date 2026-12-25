@@ -97,6 +97,10 @@ auf der Modulseite ein. Danach gilt:
   Dateien speicherst, und ein Fehler beim Laden des Manifests erscheint als
   Fehlerseite statt als gesperrtes Modul.
 
+- Das Produkt-Image enthält in `dev` weder den Profiler noch die
+  Fehlervorschau unter `/_error`; beide gehören zu den Entwicklerdateien, die
+  Image und Archiv weglassen.
+
 Beenden: `docker compose -f compose.yaml -f compose.module-dev.yaml down`
 (mit `-v` verschwinden auch die Daten).
 
@@ -117,6 +121,21 @@ in `modules/<id>`. Der Namensraum der Tests des Moduls (zum Beispiel
 `Vereinshafen\Example\Tests`) steht in keiner Autoload-Zuordnung: PHPUnit lädt die
 Testdateien selbst, aber eine Hilfsklasse in `tests/` lädt niemand. Lege Hilfen in
 die Testklasse oder binde die Datei mit `require_once` ein.
+
+`Vereinshafen\Core\Tests\Support\ExtensionPointCensus` zeigt einem Test, was die
+laufende Anwendung von einem Modul sammelt, ohne dass du eine Liste pflegst:
+
+```php
+$census = new ExtensionPointCensus($kernel);   // $kernel: der Kernel des Tests
+$census->taggedInterfaces();                    // Schnittstelle => Tags
+$places = $census->modulePlaces('example');     // ModulePlaces
+$places->publicRoutes; $places->sources;        // öffentliche Routen, Quellen anderer Server
+$places->styles; $places->controllers;          // Stylesheets, Stimulus-Controller
+```
+
+`taggedInterfaces()` nimmt alle Schnittstellen der Anwendung, deren Services
+ein Tag erhalten; `modulePlaces()` braucht den gestarteten Kernel der
+Testumgebung mit dem installierten Modul (`ModuleTestCase::install()`).
 
 Auf PostgreSQL und MariaDB prüfst du, indem du `DATABASE_URL` in der
 Umgebung des Befehls setzt (siehe `.github/workflows/ci.yml` des

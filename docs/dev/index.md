@@ -67,8 +67,10 @@ Die schnellen Tests verwenden die Datenbank `vereinshafen_test` des Dienstes
 sich diesen Dienst; damit sich gleichzeitige Testläufe nicht stören, bekommt
 jede Arbeitskopie eine eigene Datenbank: `tests/bootstrap.php` liest den Namen
 der Arbeitskopie aus `.git`, hängt ihn an (`vereinshafen_test_wt_<name>`) und
-legt die Datenbank an, wenn sie fehlt. Im Hauptverzeichnis und in der CI
-bleibt es bei `vereinshafen_test`. Die Datenbank einer entfernten Arbeitskopie
+legt die Datenbank an, wenn sie fehlt. Den vollständigen Namen schreibt der
+Bootstrap in `DATABASE_URL` der Umgebung; Kernel und Prozesse, die ein Test
+startet (etwa die Übernahme eines Moduls), erben ihn. Im Hauptverzeichnis und
+in der CI bleibt es bei `vereinshafen_test`. Die Datenbank einer entfernten Arbeitskopie
 löschst du mit
 `docker compose -f compose.tools.yaml exec db dropdb -U vereinshafen vereinshafen_test_wt_<name>`.
 
@@ -81,6 +83,15 @@ Die Tests des Kerns laufen ohne Kernmodule (`TestKernel`, `KERNEL_CLASS` in
 `<Datenverzeichnis>/modules/`. Hilfen wie `storeMember()`, `period()`
 (eine Mitgliedschaft für `MemberInput`) und `storeField(..., required: true)`
 stehen in `MembersTestCase`.
+
+Die Einstellungen der Test- und der Entwicklungsumgebung liegen in
+`config/packages/test/`, `config/packages/dev/`, `config/routes/dev/` und
+`config/services_test.yaml`; Image und Archiv lassen sie und die übrigen
+Entwicklerdateien weg. Die Installation auf dem Produkt-Image in der Umgebung
+`dev` (`compose.module-dev.yaml`) hat deshalb weder den Profiler noch die
+Vorschau unter `/_error`. Die Tests wählen die mitgelieferten Module über
+`Kernel::deliveredDir()`, die eine benannte Ausnahme, die der Testkernel
+ersetzt; sonst liest das Produkt nichts, was nur ein Test setzt.
 
 Dieselben Prüfungen laufen auf GitHub bei jedem Push auf `main` und auf
 einen Meilenstein-Branch sowie bei jedem Pull Request.
@@ -143,7 +154,10 @@ Bisher gibt es:
 - **Umgebungsprüfung** (`Environment\EnvironmentCheck`): validiert beim
   Start `DATABASE_URL`, `APP_SECRET`, `APP_URL`, `VEREINSHAFEN_DATA_DIR`,
   `TRUSTED_PROXIES` und `VEREINSHAFEN_SAFE_MODE` und hält mit einer Meldung an, die die erste falsche
-  Variable nennt. `EnvironmentCheck::variables()` listet sie auf.
+  Variable nennt. Jede Einstellung, die das Produkt außerhalb des Containers
+  liest, geht durch das Enum `Environment\Setting`; `Setting::cases()` listet
+  sie auf. Die Version von PHP prüft die Umgebungsprüfung nicht: `public/index.php`
+  und die Plattformprüfung von Composer halten bei PHP unter 8.4 an.
 - **Schema-Schritt** (`Schema\MigrationRunner`): führt die ausstehenden
   Doctrine-Migrationen des Kerns aus `migrations/` und die der Module aus.
   `bin/console vereinshafen:update` ruft ihn auf, und der Container führt
@@ -228,11 +242,13 @@ behältst `aria-hidden="true"` bei.
 ## Sicherheitsprüfungen und Bibliotheksliste
 
 `ci.yml` und `release.yml` führen bei jedem Lauf diese Prüfungen aus und
-scheitern bei einem Fund:
+scheitern bei einem Fund. Das Audit der Import-Map braucht `--env=dev`: Sein
+HTTP-Client steht in `config/packages/dev/importmap_audit.yaml`.
+
 
 ```sh
 composer audit --locked
-bin/console importmap:audit
+bin/console importmap:audit --env=dev
 npm audit                      # im Ordner docs/
 php bin/third-party --check
 ```
@@ -348,7 +364,6 @@ Twig-Komponenten in `templates/components/Core/`, verwendet als
 |------------|------------------|
 | `Core:Button` | `variant` (primary, secondary, danger, link), `icon`, `loading`, `disabled`, `type`, `href` (erzeugt einen Link); der Block ist die Beschriftung |
 | `Core:Card` | `title`; Blöcke `content` und optional `footer` |
-| `Core:PageHeader` | `title`, `subtitle`, `back` (URL) mit `backLabel`: ein Rückweg über dem Titel; optionaler Block `actions` |
 | `Core:BackLink` | `href`, `label`; ein Pfeil und der Name der Seite, zu der er führt, über dem Seitentitel. Setze ihn in den Block `back` des Layouts |
 | `Core:FormRow` | `field` (ein Symfony-Formularfeld), `help`; erzeugt Beschriftung, Eingabefeld und Fehler |
 | `Core:EmptyState` | `text`, `icon`; der Block enthält die Aktion |
@@ -648,9 +663,8 @@ Bereichsbezug zählt jede Zuweisung.
 Um Daten zu filtern, injizierst du `Access\AccessControl`:
 `allows($principal, $right, $areaId)` beantwortet dieselbe Frage,
 `areasFor($principal, $right)` liefert eine `AreaSelection` (`isAll()`,
-`ids()`, `contains($areaId)`), mit der du eine Abfrage einschränkst, und
-`rolesOf($principal)` listet die Rollen eines Principals. Ein Principal ist
-ein `Security\PrincipalInterface`.
+`ids()`, `contains($areaId)`), mit der du eine Abfrage einschränkst. Ein
+Principal ist ein `Security\PrincipalInterface`.
 
 ### Anmeldekonten
 
@@ -782,7 +796,7 @@ Der `handler` erhält eine `Listing\ListSelection` und die Daten des Formulars
 und liefert ein `Listing\BulkResult(changed, leftOut)`; `leftOut` bildet einen
 fertig übersetzten Grund auf eine Anzahl ab. `ListSelection::ids()` gibt die
 gewählten Ids aufsteigend zurück, aber nur die, die die Abfrage der Liste noch
-liefert; bei „Alle Treffer“ (`isAllHits()`) sind es alle Treffer von Suche und
+liefert; bei „Alle Treffer“ sind es alle Treffer von Suche und
 Filtern (`ListQuery::ids()`). Der Handler prüft selbst, was je Zeile erlaubt
 ist, und ändert in einer Transaktion.
 
@@ -908,9 +922,8 @@ Dienste (Namensraum je Thema `Account\`, `Category\`, `Booking\`):
   `TaxSpheres`: der Schalter (Einstellung) und die Zuordnung zusammen; gibt die
   Kategorien ohne Bereich zurück, die das Einschalten verhindern.
 - `BalanceService`: `balance` und `balances` bis zu einem Tag (heute:
-  `BalanceService::today()`, Europe/Berlin), `compare` und `latestChecks`
-  vergleichen mit dem Schlussstand eines `Intake` (zeigt nichts, solange kein
-  Import ihn anlegt).
+  `BalanceService::today()`, Europe/Berlin); `latestChecks` vergleicht mit
+  dem Schlussstand eines `Intake` (zeigt nichts, solange kein Import ihn anlegt).
 - `FinanceAccess`: `readable()`, `mayRead`, `mayBook`, `assertMayBook`,
   `bookableAreas` und `restrict` für Abfragen. Jede Seite und Liste geht
   durch ihn; eine Buchung außerhalb der lesbaren Bereiche antwortet mit 404.
