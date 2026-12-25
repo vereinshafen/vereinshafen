@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 A trial start builds its container anew
+
+- Type: decision
+- Phase: phase 42
+- What: Kernel::boot() deletes the cached container main file before a start with a candidate set of modules (a trial), so the compiler passes run again.
+- Why: Otherwise an update reuses the container of a normal start, from which the tag of a foreign account provider was already removed, and reports nothing (E164); a container class of its own broke MOD_05.
+- Cost of change: low
+
 ## 2026-12-25 The login_only marks come before the rule that enforces them
 
 - Type: decision

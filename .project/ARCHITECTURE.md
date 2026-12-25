@@ -479,11 +479,14 @@ where no command line exists.
     `MailRecipientInterface` (`mailAddress(): ?string`); the
     administrator and the member principal do. Further account
     kinds come from services implementing `AccountProviderInterface`, which
-    only the core and the core modules may bring (SEC-17, from phase 42:
-    the administrator's provider is a fixed first argument, the interface
-    carries no autoconfigured tag, a core module tags its provider itself,
-    and a module from outside whose service carries the tag is refused at
-    the start check with a message)
+    only the core and the core modules may bring (SEC-17: the service
+    `Vereinshafen\Core\Security\AccountProviders` holds the
+    administrator's provider as fixed first entry, then the tagged ones,
+    and serves `PrincipalUserProvider`, `PrincipalNames` and
+    `SecondFactor`; the interface carries no autoconfigured tag, a core
+    module tags its provider itself, and a compiler pass refuses a module
+    from outside whose service carries the tag at the start check with a
+    message, and removes the tag in a normal start)
     (`loadByLogin(string)` and `loadByKey(string)`, each returning a principal that is also a Symfony user with a password, or null);
     the core ships the administrator provider, the core module `login`
     the one for members. Security has one user provider,
