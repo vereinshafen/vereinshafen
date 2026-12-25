@@ -41,7 +41,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: approval
 - Phase: phase B3
-- What: `Kernel::deliveredDir()` stays the one replaceable place, a deliberate, named exception to the rule that product code holds only what the product uses; the two settings of the module take-over become required and the product passes the real kernel and `core-modules` itself (answer to Q29, option 1).
+- What: `Kernel::deliveredDir()` stays the one replaceable place, a deliberate, named exception to the rule that product code holds only what the product uses; the two settings of the module take-over become required and the product passes the real kernel and `core-modules` itself through `ModuleTakeOver::ofApplication()` (answer to Q29, option 1).
 - Why: The module tests keep their checks of a broken or missing core module, and only one small, named place remains.
 - Cost of change: low
 
