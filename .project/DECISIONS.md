@@ -6,6 +6,15 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-25 The member service refuses nobody already in phase 46
+
+- Type: decision
+- Phase: 46
+- What: `MemberService` throws `AccessDeniedException` when nobody acts instead of logging the author `system`.
+- Why: SEC-20 (phase 46) says nobody is refused, and a write by nobody must not appear as "System" in the change log.
+- Replaces: 2026-12-25 Services keep today's answer when nobody acts, until their own phase (for the members only)
+- Cost of change: low
+
 ## 2026-12-25 The take-over and update cases prove the scope at TakeOverMail itself
 
 - Type: decision
@@ -50,7 +59,7 @@ Format:
 
 - Type: decision
 - Phase: 46
-- What: Where nobody acts, the finances show no area or throw `LogicException`, members log `system`, and mass mail drafts throw `LogicException`; the `createdBy` parameter of drafts is removed now.
+- What: Where nobody acts, the finances show no area or throw `LogicException`, and mass mail drafts throw `LogicException`; the `createdBy` parameter of drafts is removed now.
 - Why: Refusing nobody is the work of phases 47 to 49; SEC-22 already says no caller chooses the author.
 - Cost of change: low
 

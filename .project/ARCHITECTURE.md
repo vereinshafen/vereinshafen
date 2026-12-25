@@ -41,7 +41,9 @@ on the command line; otherwise nobody. The system is a principal with the
 key `system`, the name "System" and every right, which cannot log in.
 `Access\SystemScope::run(callable)` opens the system for its callback; the
 core opens it around background work, the setup, the restore, redeeming
-and issuing links and confirming an e-mail address. It is registered only as `vereinshafen.system_scope` (private,
+and issuing links, confirming an e-mail address, the notice mail of a
+take-over (`TakeOverMail`), the dispatch of "member deleted" and the
+clean-ups of the login module (`LoginListener`). It is registered only as `vereinshafen.system_scope` (private,
 excluded from the class import), without a class alias, so a module cannot have it injected by its type;
 this stops carelessness, not intent, since a module is trusted code. A
 module acts as the system in its commands, scheduled tasks and queued
@@ -520,7 +522,8 @@ where no command line exists.
     commands. The hashing algorithm is the configurable Symfony password
     hasher. `AdministratorContact::address(): MailAddress` gives modules
     the address (without a name) for notices to the administrator.
-  - `PrincipalInterface`: `key(): string` (`admin`, `member:<id>`),
+  - `PrincipalInterface`: `key(): string` (`admin`, `member:<id>`, and
+    `system` for the system, which `PrincipalNames` names "System"),
     `displayName(): string`, `isAdministrator(): bool`. A principal
     that has a mail address also implements the optional
     `MailRecipientInterface` (`mailAddress(): ?string`); the
