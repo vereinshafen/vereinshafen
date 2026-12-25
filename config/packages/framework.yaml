@@ -10,6 +10,8 @@ framework:
     session:
         # Ends with the browser; idle sessions are ended by IdleSessionListener, the garbage collection cleans up.
         cookie_lifetime: 0
+        # Only APP_URL decides: Secure when it starts with https://, also behind a front without TRUSTED_PROXIES.
+        cookie_secure: '%env(https_url:APP_URL)%'
         gc_maxlifetime: 7200
 
     rate_limiter:
