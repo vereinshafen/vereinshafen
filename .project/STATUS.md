@@ -10,11 +10,11 @@ STATUS: IN_PROGRESS
      in DECISIONS.md. -->
 
 - Milestone: 1
-- Phase: 46
+- Phase: -
 - Base branch: wcc/milestone-1
-- Last done: T1 The full run of the fast tests runs in eight processes side by side and takes about 3.5 minutes instead of about 15.5; it stays green in two worktrees at the same time and on MariaDB, and the CI runs it with four processes.
-- Next: phases 46 to 49 (every writing service checks rights and input itself; who acts is an account or the system), then phase 45 (the services for modules in the developer handbook), then the steps before the release; the manual checks wait for these phases
-- Fast tests: 3:32 with `paratest -p 8` (1297 tests, phase T1; serial 16:41)
+- Last done: 46 Server commands, scheduled tasks and background work started by its web address act as the system and are logged as "System", as are the setup, the restore, redeeming an invitation or reset and confirming an e-mail address, also while another account is logged in in the browser; a page of a module acts as the visitor logged in, and a member write without a login is refused.
+- Next: phases 47 to 49 (the services of the core and the core modules check rights and input themselves), then phase 45 (the services for modules in the developer handbook), then the steps before the release
+- Fast tests: 3:24 with `paratest -p 8` (1333 tests, phase 46; serial 16:41 at phase T1)
 - Before the release, in this order (DECISIONS.md, 2026-12-22): with the user the move into the local folder `vereinshafen-dev` and the example module's planning documents; the demo module `vereinshafen/module-demo`; the manual checks; the full end-to-end run; the release.
 - End-to-end: all 28 green at the close of phase T1 (041a4ea).
 - Waiting for the release: the homepage commit in `../vereinshafen.github.io` is pushed only after `gh release view v0.1.0` lists the archive; an organisation owner may have to set the container package `vereinshafen` to public once; the profile picture and link preview (`.github/branding/`) are uploaded by hand in GitHub's settings, and the rest of REL-08 can only be checked then.

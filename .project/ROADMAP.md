@@ -70,27 +70,7 @@
 - [x] 43 Areas, sessions and the checks of the build against injected code (SEC-08, SEC-12, SEC-13, SEC-14, SEC-15, SEC-16, SEC-18)
 - [x] 44 A cut backup is refused whole, and the preview of an upload follows the booking right (OPS-11, SEC-19)
 - [x] T1 Tooling
-- [ ] 46 Who acts: a login account or the system.
-      Requirements: SEC-20, SEC-21, SEC-22.
-      Affects: docs/dev/index.md and docs/dev/modules.md (who acts in a
-      request, a command, a scheduled task and a queued message).
-      Holds every place where the system begins (background work, setup,
-      restore, redeeming and issuing links, confirming an e-mail address),
-      so that phases 47 to 49 break none of them; the services that read
-      the logged-in account today ask the one new place instead.
-      Success criteria:
-      1. A booking written by a command or a scheduled task of a test
-         module shows the author "System" in its log; the first member of
-         a fresh setup shows "System" as well.
-      2. Background work started by the call of its web address acts as
-         the system exactly like the command, also while a browser session
-         of an account exists.
-      3. A page of a test module that books acts as the visitor who is
-         logged in and is logged under that name; without a login it is
-         refused.
-      4. The setup, an invitation, a password reset and the confirmation
-         of an e-mail address work as before, and a test shows that each
-         of them acts as the system.
+- [x] 46 Who acts (SEC-20, SEC-21, SEC-22)
 - [ ] 47 The services of the core check rights and input themselves.
       Requirements: SEC-23, SEC-24. Depends on: 46.
       Also adjusts the places of the login module that call these
