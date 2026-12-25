@@ -204,11 +204,12 @@ final class BackupReaderTest extends BackupFixture
     #[DataProvider('leftOutPlaces')]
     public function SEC_02_LeftOutPlacesAreRefused(string $name): void
     {
-        $manifest = $this->manifest();
+        // Format 1: the hand-built archives have no record of their entries.
+        $manifest = str_replace('"format": 2', '"format": 1', $this->manifest());
         self::removeAdministrator();
 
         // The same archive with an ordinary file passes the check, so the place is what is refused.
-        $ordinary = self::archive($this->folder . '/gewoehnlich.tar.gz', [['manifest.json', '0', str_replace('"format": 2', '"format": 1', $manifest)], ['files/notiz.txt', '0', '{}']]);
+        $ordinary = self::archive($this->folder . '/gewoehnlich.tar.gz', [['manifest.json', '0', $manifest], ['files/notiz.txt', '0', '{}']]);
         $reader = self::service(BackupReader::class)->forArchive($ordinary);
         self::assertContains('check', $reader->steps());
         $this->runStep($reader, 'check');
