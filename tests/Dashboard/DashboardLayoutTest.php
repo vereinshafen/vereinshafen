@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Dashboard\DashboardLayout;
 use Vereinshafen\Core\Dashboard\DashboardWidgetInterface;
 use Vereinshafen\Core\Dashboard\DashboardWidgetSize;
@@ -36,6 +37,7 @@ final class DashboardLayoutTest extends KernelTestCase
     #[Test]
     public function UI_09_ArrangementPerPrincipal(): void
     {
+        ActsAs::account(self::getContainer(), self::MEMBER);
         $layout = self::layout(self::widgets());
 
         $layout->remove(self::MEMBER, 'a.card');
@@ -61,6 +63,7 @@ final class DashboardLayoutTest extends KernelTestCase
     #[Test]
     public function UI_09_LaterDefaultsAtTheEnd(): void
     {
+        ActsAs::account(self::getContainer(), self::MEMBER);
         self::layout(self::widgets())->remove(self::MEMBER, 'a.card');
 
         self::entityManager()->clear();
@@ -197,7 +200,10 @@ final class DashboardLayoutTest extends KernelTestCase
     /** @param list<DashboardWidgetInterface> $widgets */
     private static function layout(array $widgets): DashboardLayout
     {
-        return new DashboardLayout(self::entityManager(), $widgets);
+        $actor = self::getContainer()->get(Actor::class);
+        self::assertInstanceOf(Actor::class, $actor);
+
+        return new DashboardLayout(self::entityManager(), $actor, $widgets);
     }
 
     private static function entityManager(): EntityManagerInterface

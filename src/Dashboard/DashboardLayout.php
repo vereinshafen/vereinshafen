@@ -4,6 +4,7 @@ namespace Vereinshafen\Core\Dashboard;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Vereinshafen\Core\Access\Actor;
 
 final class DashboardLayout
 {
@@ -13,6 +14,7 @@ final class DashboardLayout
     /** @param iterable<DashboardWidgetInterface> $widgets */
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
+        private readonly Actor $actor,
         #[AutowireIterator('vereinshafen.dashboard_widget')]
         iterable $widgets,
     ) {
@@ -76,6 +78,7 @@ final class DashboardLayout
 
     public function add(string $principalKey, string $widgetKey): void
     {
+        $this->actor->requireOwn($principalKey);
         $offered = false;
         foreach ($this->offered($principalKey) as $widget) {
             $offered = $offered || $widget->key() === $widgetKey;
@@ -97,6 +100,7 @@ final class DashboardLayout
 
     public function remove(string $principalKey, string $widgetKey): void
     {
+        $this->actor->requireOwn($principalKey);
         $this->requireShown($principalKey, $widgetKey);
         $rows = $this->materialize($principalKey);
         $rows[$widgetKey]->setHidden(true);
@@ -106,6 +110,7 @@ final class DashboardLayout
     /** @param -1|1 $direction */
     public function move(string $principalKey, string $widgetKey, int $direction): void
     {
+        $this->actor->requireOwn($principalKey);
         $size = $this->requireShown($principalKey, $widgetKey);
         $rows = $this->materialize($principalKey);
 
@@ -129,6 +134,7 @@ final class DashboardLayout
 
     public function forget(string $principalKey): void
     {
+        $this->actor->requireSystem();
         $this->entityManager->createQueryBuilder()
             ->delete(DashboardLayoutEntry::class, 'e')
             ->where('e.principalKey = :principal')
