@@ -577,12 +577,15 @@ where no command line exists.
     right of that module.
   - `RoleGranting` (ROLE-06, ROLE-07): `grantable(PrincipalInterface
     $actor): list<GrantOption(role, areas: AreaSelection, needsArea)>`,
-    `grant(actor, string $principalKey, int $roleId, ?int $areaId)`,
-    `revoke(actor, int $grantId)`, `mayRevoke(actor, RoleGrant): bool`
+    `grant(string $principalKey, int $roleId, ?int $areaId)`,
+    `revoke(int $grantId)` (both take who acts from `Actor`; nobody
+    acting is `AccessDeniedException`, an account that may not is
+    `RoleGrantRefusedException` NOT_ALLOWED; the administrator and the
+    system may grant every role), `mayRevoke(actor, RoleGrant): bool`
     (decides both the "Entziehen" button and `revoke`),
     `grantsOf(string $principalKey)`,
     `forget(string $principalKey)` (removes every grant of a deleted
-    account). An actor may grant and revoke the roles named by
+    account; the system only). An actor may grant and revoke the roles named by
     `core__role_grantable` of the roles through which the actor holds
     `core.roles.grant`, or every role where such a role has `grants_all`;
     holding that role for one area limits the grant to that area, and
