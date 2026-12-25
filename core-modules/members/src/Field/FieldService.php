@@ -4,8 +4,10 @@ namespace Vereinshafen\Members\Field;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Validation\InvalidNameException;
 use Vereinshafen\Members\InUseException;
+use Vereinshafen\Members\MembersModule;
 
 #[Autoconfigure(public: true)]
 final class FieldService
@@ -15,6 +17,7 @@ final class FieldService
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly FieldRepository $fields,
+        private readonly Actor $actor,
     ) {
     }
 
@@ -27,6 +30,7 @@ final class FieldService
      */
     public function create(string $label, FieldType $type, array $options, int $position, bool $inList, bool $required = false, bool $memberEditable = false): Field
     {
+        $this->actor->require(MembersModule::WRITE);
         $label = $this->validLabel($label);
         $options = $this->validOptions($type, $options);
         if ($inList) {
@@ -48,6 +52,7 @@ final class FieldService
      */
     public function update(Field $field, string $label, array $options, int $position, bool $inList, bool $required = false, bool $memberEditable = false): void
     {
+        $this->actor->require(MembersModule::WRITE);
         $label = $this->validLabel($label, $field);
         $options = $this->validOptions($field->getType(), $options);
         if ($inList && !$field->isInList()) {
@@ -71,6 +76,7 @@ final class FieldService
     /** With the values of all members. */
     public function delete(Field $field): void
     {
+        $this->actor->require(MembersModule::WRITE);
         $this->entityManager->remove($field);
         $this->entityManager->flush();
     }
