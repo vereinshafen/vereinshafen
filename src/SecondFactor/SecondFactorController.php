@@ -35,14 +35,14 @@ final class SecondFactorController extends AbstractController
     ) {
     }
 
-    #[Route('/system/second-factor', name: 'core_second_factor', methods: ['GET'])]
+    #[Route('/system/second-factor', name: 'core_second_factor', methods: ['GET'], options: ['login_only' => true])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function index(): Response
     {
         return $this->page([]);
     }
 
-    #[Route('/system/second-factor/remove', name: 'core_second_factor_remove', methods: ['POST'])]
+    #[Route('/system/second-factor/remove', name: 'core_second_factor_remove', methods: ['POST'], options: ['login_only' => true])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function remove(Request $request): Response
     {
@@ -60,7 +60,7 @@ final class SecondFactorController extends AbstractController
         return $this->redirectToRoute('core_second_factor', [], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/system/second-factor/keys/{id}/remove', name: 'core_second_factor_key_remove', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route('/system/second-factor/keys/{id}/remove', name: 'core_second_factor_key_remove', requirements: ['id' => '\d+'], methods: ['POST'], options: ['login_only' => true])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function removeKey(Request $request, int $id): Response
     {
@@ -76,7 +76,7 @@ final class SecondFactorController extends AbstractController
         return $this->redirectToRoute('core_second_factor', [], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/system/second-factor/codes', name: 'core_second_factor_codes', methods: ['POST'])]
+    #[Route('/system/second-factor/codes', name: 'core_second_factor_codes', methods: ['POST'], options: ['login_only' => true])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function newCodes(Request $request): Response
     {
@@ -121,21 +121,21 @@ final class SecondFactorController extends AbstractController
         ]);
     }
 
-    #[Route('/system/second-factor/setup', name: 'core_second_factor_setup', methods: ['GET', 'POST'])]
+    #[Route('/system/second-factor/setup', name: 'core_second_factor_setup', methods: ['GET', 'POST'], options: ['login_only' => true])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function setup(Request $request): Response
     {
         return $this->flow($request, false, 'totp');
     }
 
-    #[Route('/system/second-factor/keys/add', name: 'core_second_factor_key_add', methods: ['GET', 'POST'])]
+    #[Route('/system/second-factor/keys/add', name: 'core_second_factor_key_add', methods: ['GET', 'POST'], options: ['login_only' => true])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function addKey(Request $request): Response
     {
         return $this->flow($request, false, SecurityKeys::KIND);
     }
 
-    #[Route('/login/setup', name: SecondStep::ROUTE_SETUP, methods: ['GET', 'POST'])]
+    #[Route('/login/setup', name: SecondStep::ROUTE_SETUP, methods: ['GET', 'POST'], options: ['login_only' => true])]
     public function forced(Request $request): Response
     {
         if ($request->getSession()->get(SecondStep::SESSION_KEY) !== SecondStep::SETUP) {
@@ -145,7 +145,7 @@ final class SecondFactorController extends AbstractController
         return $this->flow($request, true, 'totp');
     }
 
-    #[Route('/login/setup/key', name: SecondStep::ROUTE_SETUP . '_key', methods: ['GET', 'POST'])]
+    #[Route('/login/setup/key', name: SecondStep::ROUTE_SETUP . '_key', methods: ['GET', 'POST'], options: ['login_only' => true])]
     public function forcedKey(Request $request): Response
     {
         if ($request->getSession()->get(SecondStep::SESSION_KEY) !== SecondStep::SETUP) {
