@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 The backup files step counts the tables the database step wrote
+
+- Type: decision
+- Phase: phase 44
+- What: The database step of a backup writes the number of tables it dumped to `<archive>.part.tables`, the first files call starts the entry count from it, and "finish" or a failed browser step deletes it.
+- Why: Recounting the tables at the files step gave a wrong record, and so a backup that never restores, when a module added a table between the two steps of a browser backup.
+- Cost of change: low
+
 ## 2026-12-25 The booking right on an upload preview is checked in ImportService::preview()
 
 - Type: decision
