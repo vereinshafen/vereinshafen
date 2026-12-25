@@ -123,10 +123,10 @@ final readonly class SelfService
         foreach (self::constraints() as $name => $constraints) {
             $checks[$name] = [$values[$name], $constraints];
         }
-        foreach ($custom as $fieldId => $value) {
+        foreach (array_keys($custom) as $fieldId) {
             $field = $this->entityManager->find(Field::class, $fieldId);
             if ($field !== null && !$field->isMemberEditable()) {
-                $checks['custom.f' . $fieldId] = [$value, [new Assert\IsNull(message: 'This form should not contain extra fields.')]];
+                $checks['custom.f' . $fieldId] = [$fieldId, [new Assert\IsNull(message: 'This form should not contain extra fields.')]];
             }
         }
         $this->rules->check($checks);
@@ -164,7 +164,11 @@ final readonly class SelfService
         return $this->find($token) !== null;
     }
 
-    /** Sets the waiting address as the address of the member and mails a notice to the old one. */
+    /**
+     * Sets the waiting address as the address of the member and mails a notice to the old one.
+     *
+     * @throws AccessDeniedException unless the system acts
+     */
     public function confirmEmail(string $token): EmailConfirmation
     {
         $this->actor->requireSystem();
