@@ -72,17 +72,7 @@
 - [x] T1 Tooling
 - [x] 46 Who acts (SEC-20, SEC-21, SEC-22)
 - [x] 47 The services of the core check rights and input themselves (SEC-23, SEC-24)
-- [ ] 48 The services of members and login check rights and input themselves.
-      Requirements: SEC-25, SEC-26. Depends on: 46.
-      Success criteria:
-      1. Called directly, creating, changing and deleting a member is
-         refused without the right for it.
-      2. A member changes the own data and the own password, and nobody
-         else's.
-      3. A password that is too short and a password for a member who
-         does not exist are refused by the service.
-      4. Member pages, self-service, invitation and password reset work
-         as before.
+- [x] 48 The services of members and login check rights and input themselves (SEC-25, SEC-26)
 - [ ] 49 The services of finances and mass mail check rights and input themselves.
       Requirements: SEC-27, SEC-28, SEC-29. Depends on: 47, 48.
       Success criteria:

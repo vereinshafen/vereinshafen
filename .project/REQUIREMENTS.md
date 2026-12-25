@@ -572,8 +572,8 @@ until a milestone takes it in.
 | SEC-22 | 46 | x |
 | SEC-23 | 47 | x |
 | SEC-24 | 47 | x |
-| SEC-25 | 48 | |
-| SEC-26 | 48 | |
+| SEC-25 | 48 | x |
+| SEC-26 | 48 | x |
 | SEC-27 | 49 | |
 | SEC-28 | 49 | |
 | SEC-29 | 49 | |
