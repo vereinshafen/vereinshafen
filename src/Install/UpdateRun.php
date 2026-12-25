@@ -179,7 +179,7 @@ final class UpdateRun implements StepsInterface
         @unlink($this->dataDir . '/run/update-failures.json');
         @unlink($this->changedFile());
 
-        return new PlainResponse(303, ['Location' => $path], '');
+        return new PlainResponse(303, ['Location' => FrontDoor::localPath($path)], '');
     }
 
     /** The whole set is checked in a fresh cache directory; a failure throws. */
