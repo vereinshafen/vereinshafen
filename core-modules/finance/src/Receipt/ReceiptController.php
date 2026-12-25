@@ -108,7 +108,7 @@ final class ReceiptController extends AbstractController
             throw $this->createNotFoundException();
         }
         try {
-            return $this->downloads->response((int) $found->getFile()->getId());
+            return $this->downloads->response((int) $found->getFile()->getId(), 'finance');
         } catch (FileUnavailableException) {
             throw $this->createNotFoundException();
         }

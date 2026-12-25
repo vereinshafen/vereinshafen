@@ -57,7 +57,7 @@ final class FileStorageTest extends ModuleTestCase
     #[DataProvider('downloads')]
     public function MASS_06_FileIsDownloaded(string $name, string $content): void
     {
-        $response = self::service(FileDownload::class)->response((int) self::upload($name, $content)->getId());
+        $response = self::service(FileDownload::class)->response((int) self::upload($name, $content)->getId(), 'alpha');
 
         self::assertSame(200, $response->getStatusCode());
         $disposition = (string) $response->headers->get('Content-Disposition');
