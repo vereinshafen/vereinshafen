@@ -1,19 +1,5 @@
 <?php
 
-namespace Vereinshafen\Core\Security;
-
-/**
- * Records every password the security code of the core verifies against a hash, then verifies it as PHP does.
- * Defined before any test runs, so calls from this namespace reach it instead of the function of PHP.
- */
-function password_verify(string $password, string $hash): bool
-{
-    \Vereinshafen\Core\Tests\Security\LoginTest::$verified[] = $password;
-    $verify = 'password_verify';
-
-    return $verify($password, $hash);
-}
-
 namespace Vereinshafen\Core\Tests\Security;
 
 use PHPUnit\Framework\Attributes\Test;
