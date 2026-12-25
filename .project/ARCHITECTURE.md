@@ -889,7 +889,11 @@ where no command line exists.
     a gzip member that inflates beyond `TarWriter::MEMBER_BYTES` plus
     1 MiB, a pax header over 64 KiB, and, in the check step before
     anything is written, an entry whose first path segment (after `.`
-    and empty segments) is one of `BackupWriter::LEFT_OUT`.
+    and empty segments) is one of `BackupWriter::LEFT_OUT`. From
+    phase 44 on the archive also records how many entries it holds, and
+    the check step refuses an archive whose number differs (OPS-11);
+    an archive of an earlier format version carries no number and is
+    read as before.
   - `vereinshafen:admin:reset-password` (OPS-04).
 - Depends on: kernel, module manager (order of tables).
 

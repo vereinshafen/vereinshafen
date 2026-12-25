@@ -1,4 +1,4 @@
-STATUS: MANUAL_CHECK
+STATUS: READY
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -13,7 +13,7 @@ STATUS: MANUAL_CHECK
 - Phase: -
 - Base branch: wcc/milestone-1
 - Last done: 43 Records of another area stay out of reach, a session ends after two idle hours and its cookie is marked for HTTPS whenever the address is HTTPS; the linter now fails on query text with a glued-in variable, on unescaped template output outside its list and on environment reads past the list of settings; image and archive build again, a camt file with a DOCTYPE and a cut backup archive are refused, and the update page redirects only within the installation.
-- Next: all phases of milestone 1 are built
+- Next: phase 44 (a cut backup is refused whole; the preview of an upload follows the booking right), then the manual checks
 - Fast tests: 14:00 (unit suite, 1288 tests, phase 43)
 - Before the release, in this order (DECISIONS.md, 2026-12-22): with the user the move into the local folder `vereinshafen-dev` and the example module's planning documents; the demo module `vereinshafen/module-demo`; the manual checks; the full end-to-end run; the release.
 - End-to-end: all 28 green at the close of phase 43 (acfb9a3); the open decision Q31 waits for the user.
@@ -43,11 +43,7 @@ STATUS: MANUAL_CHECK
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q31 (43, 43-10): Should a backup record how many entries it holds, so that a restore also refuses an archive cut exactly between two entries?
-  - Context: A backup file cut off at the end (an interrupted download or copy) was taken as complete and its restore emptied tables (E195). Phase 43 refuses every cut inside an entry; a cut exactly between two entries is still taken.
-  - Options: 1. Record the number of entries in the backup's manifest and compare it before the restore (changes the backup format; older backups without it stay readable). 2. Keep the format and list the remaining risk in docs/dev/security-review.md.
-  - Recommendation: 1, because a restore that silently loses data is worse than a small format addition.
-  - Affects: the backup format (ARCHITECTURE.md, backup), the restore
+- none
 
 ## If BLOCKED
 

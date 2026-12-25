@@ -22,6 +22,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - OPS-08 The installation works with MariaDB in place of PostgreSQL (goal 4) [e2e]
 - OPS-09 After the setup one area "Verein" and one bank account "Bankkonto" in it exist, the account with an opening balance of 0 € on 1 January of the current year; both are changed afterwards like any other (goal 1) [unit]
 - OPS-10 The setup asks for the first member on a second page, after the club and the administrator: first name, last name, an e-mail address that is not the administrator's, and a password under the administrator's rule; the page can be skipped, and nothing is stored before the last page is sent or skipped. Filled in, that member exists after the setup, holds the roles "Mitglied" and "Vorstand" everywhere and logs in at once, without a mail being sent (goal 1) [unit]
+- OPS-11 A backup records how many entries it holds, and a restore compares that number in its check step, before anything is written: an archive with this record that ends early, also one cut exactly between two entries, is refused with a message that says the file is incomplete; a backup written before this record existed is still restored, and a cut between two entries is not detected in it (goal 1) [unit]
 
 ### Login (`AUTH`)
 
@@ -245,6 +246,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - SEC-16 The templates of the core and the core modules put out unescaped HTML only through the functions and at the places of one short list that gives the reason for each; an unescaped output, a function that declares its output safe and a block with escaping switched off, each planted for the proof outside the list, also inside an embedded template, are reported by the checks of the build (goal 1) [unit]
 - SEC-17 Accounts come only from the core and the core modules: the administrator's account is always asked first and cannot be answered by anyone else, and a module from outside that brings accounts of its own is refused when it is switched on, with a message that says why (goal 1) [unit]
 - SEC-18 Every setting the product reads from the environment outside the container goes through the one list in the product that the start check and the documentation test (DOC-02) read; a read of an environment variable past that list, planted for the proof in the core and in a core module, is reported by the checks of the build (goal 1) [unit]
+- SEC-19 The preview of an uploaded bank statement that is not yet committed is shown, on its page and in the page's live updates, only to who may book in the area of its account at that moment: someone who uploaded it and has lost that right since is refused like anyone else (goal 1) [unit]
 
 ### Shared hosting without a command line (`HOST`)
 
@@ -490,6 +492,7 @@ until a milestone takes it in.
 | REL-11 | 26 | x |
 | OPS-09 | 27 | x |
 | OPS-10 | 36 | x |
+| OPS-11 | 44 | |
 | UI-07 | 28 | x |
 | UI-08 | 28 | x |
 | UI-09 | 29 | x |
@@ -551,3 +554,4 @@ until a milestone takes it in.
 | SEC-16 | 43 | x |
 | SEC-17 | 42 | x |
 | SEC-18 | 43 | x |
+| SEC-19 | 44 | |

@@ -10,4 +10,3 @@ SPEC.md or ARCHITECTURE.md goes to "Open decisions" in STATUS.md. Items worked o
 are deleted.
 
 - [ ] <severity>: <component>: <what goes wrong for whom> (source: <phase> <plan> review)
-- [ ] security: finance import: someone who uploaded a statement and then loses the booking right for that account's area still sees its preview (the account's balance and which entries are booked) until the pending upload expires, because the preview checks only who uploaded; committing stays refused (source: 43 43-03 review)

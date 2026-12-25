@@ -29,6 +29,15 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 A backup records the number of its entries (Q31)
+
+- Type: change
+- Phase: change
+- What: A backup records how many entries it holds and a restore refuses an archive whose number differs (OPS-11, phase 44); an archive that ends inside an entry or a header, or has a size field that is not octal digits, is refused as since phase 43 (E195); where the record sits in the archive is decided by phase 44, the format version rises, older backups without the record stay readable and a cut between two entries stays undetected in them; the same phase closes the backlog item on the preview of an uploaded statement after the booking right is lost (SEC-19).
+- Why: The user decided it: a restore that silently loses data is worse than a small addition to the format, and the preview item is the protection against members with rights in the wrong area the user asked for.
+- Cost of change: high
+- Replaces: 2026-12-25 A backup archive that ends inside an entry is refused
+
 ## 2026-12-25 The query-text rule leaves out tests and e2e by path
 
 - Type: decision
@@ -67,14 +76,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 43
 - What: The camt import refuses a file that declares a DOCTYPE as unreadable.
 - Why: Internal entities let a small file take a gigabyte of memory outside PHP's limit (E193); ISO 20022 files carry no DOCTYPE, not checked against real bank files.
-- Cost of change: low
-
-## 2026-12-25 A backup archive that ends inside an entry is refused
-
-- Type: decision
-- Phase: phase 43
-- What: The backup reader refuses an archive that ends inside an entry or a header, and a size field that is not octal digits; the archive format stays unchanged.
-- Why: A cut archive was taken as complete and its restore emptied tables (E195); a cut exactly between two entries stays a documented risk.
 - Cost of change: low
 
 ## 2026-12-25 The update page redirects only to a local path
