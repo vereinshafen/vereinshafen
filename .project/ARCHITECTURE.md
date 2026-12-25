@@ -1037,8 +1037,10 @@ where no command line exists.
     text, confirm, action, token, optional password: the label of a password field sent with the form) `Core:Date` (value, a time in UTC;
     with `calendar` a calendar date without time zone conversion) and
     `Core:Money` (cents) and `Core:DashboardCard` (icon, headline, text,
-    href, link, color, hint, hintHref), which brings its own grid column; icons are read with
-    `source('@Icons/<name>.svg')` from `assets/tabler/icons/`.
+    href, link, color, hint, hintHref), which brings its own grid column; icons are printed with
+    the Twig function `icon(name, class = null)` (`Icon\IconTwigExtension`,
+    safe for HTML): a core name `[a-z0-9-]+` from `assets/tabler/icons/`
+    or a module's Twig path starting with `@`; any other name throws.
   - Twig function `mapped_asset(path)`: the public path of a file of the
     asset mapper (for example `images/logo.svg`, the logo of UI-06);
     an unknown path is an error.
