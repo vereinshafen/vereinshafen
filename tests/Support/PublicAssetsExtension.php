@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Core\Tests\Support;
 
+use PHPUnit\Event\Code\TestMethod;
 use PHPUnit\Event\Test\Finished;
 use PHPUnit\Event\Test\FinishedSubscriber;
 use PHPUnit\Event\Test\PreparationStarted;
@@ -34,7 +35,10 @@ final class PublicAssetsExtension implements Extension
         $facade->registerSubscriber(new class implements PreparationStartedSubscriber {
             public function notify(PreparationStarted $event): void
             {
-                PublicAssetsExtension::before($event->test()->className());
+                $test = $event->test();
+                if ($test instanceof TestMethod) {
+                    PublicAssetsExtension::before($test->className());
+                }
             }
         });
         $facade->registerSubscriber(new class implements FinishedSubscriber {
@@ -85,7 +89,8 @@ final class PublicAssetsExtension implements Extension
     private static function change(string $project): string
     {
         clearstatcache(true, $project . '/public');
+        $stat = stat($project . '/public');
 
-        return (string) stat($project . '/public')['ctime'] . '.' . stat($project . '/public')['mtime'];
+        return $stat === false ? '' : $stat['ctime'] . '.' . $stat['mtime'];
     }
 }
