@@ -5,6 +5,8 @@ namespace Vereinshafen\Core\Module;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
+use Vereinshafen\Core\Access\Actor;
+use Vereinshafen\Core\Access\CoreRights;
 use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Core\Kernel;
 
@@ -20,6 +22,7 @@ final readonly class ModuleUninstall
     ];
 
     public function __construct(
+        private Actor $actor,
         private Connection $connection,
         private FileStorage $files,
         #[Autowire(service: 'kernel')]
@@ -52,6 +55,7 @@ final readonly class ModuleUninstall
 
     public function run(string $id, string $package): void
     {
+        $this->actor->require(CoreRights::MODULES_MANAGE);
         $this->dropTables($id);
         foreach (self::KEYED as $table => $column) {
             $this->connection->executeStatement(
