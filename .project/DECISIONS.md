@@ -29,6 +29,47 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-25 A test database per worktree, and the full run in parallel with ParaTest
+
+- Type: change
+- Phase: phase T1
+- What: The test bootstrap gives every git worktree its own test database, and the full fast run becomes `vendor/bin/paratest -p 8` (CI `-p 4`) with a database, cache root, share and data folder per worker; `bin/phpunit` stays for one directory, file or `--filter`.
+- Why: The user wished the full run faster (2026-12-25); 8 workers bring it from about 15:30 to about 3:20 and leave room for a second worktree at the same time (E199).
+- Cost of change: low
+- Replaces: 2026-12-23 A test database per worktree, no parallel run for now
+
+## 2026-12-25 No per-test saving in the test setup
+
+- Type: decision
+- Phase: phase T1
+- What: Module migrations and `cleanDatabase` stay per test; T1 gains its time only from running processes side by side.
+- Why: A once-per-set migration needs a snapshot of seed rows and is not cheap, while 8 workers already reach about 3:20 (E197).
+- Cost of change: low
+
+## 2026-12-25 The CI runs the fast tests with 4 workers and grants MariaDB the test databases
+
+- Type: decision
+- Phase: phase T1
+- What: `ci.yml` runs `vendor/bin/paratest -p 4`, and the MariaDB jobs grant the `vereinshafen\_test%` databases to the test user by `docker exec` into the service container as root.
+- Why: A GitHub runner has 4 vCPU, and the image's user rights cover one database only (E200).
+- Cost of change: low
+
+## 2026-12-25 Tests that write `public/assets` hold a lock, enforced by an extension
+
+- Type: decision
+- Phase: phase T1
+- What: A PHPUnit extension takes an exclusive file lock for every test of a class marked `#[WritesPublicAssets]` and, outside ParaTest, fails an unmarked test that changed `public/`.
+- Why: The product fixes that folder, so parallel workers would break each other's assets (E199), and a later writer without the mark must be caught.
+- Cost of change: low
+
+## 2026-12-25 Every test run starts with one clean of its test database
+
+- Type: decision
+- Phase: phase T1
+- What: The bootstrap cleans each worker's test database once at the start (`TestDatabase::clean()`), also in a serial run.
+- Why: A killed run leaves rows behind that break the next one (E148, E199).
+- Cost of change: low
+
 ## 2026-12-25 Upgrade to wcc 0.47.0
 
 - Type: approval
@@ -1836,14 +1877,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 32
 - What: A committed `compose.module.yaml`, given as second `-f`, mounts the folder named by `VEREINSHAFEN_MODULE_DIR` as module `VEREINSHAFEN_MODULE_ID` into the tools container; the local installation gets its own override with the same variables; both names stand commented in `.env.example`.
 - Why: `COMPOSE_FILE` breaks the plain `docker compose` calls of the local installation, and one file cannot hold an optional second module (E133).
-- Cost of change: low
-
-## 2026-12-23 A test database per worktree, no parallel run for now
-
-- Type: change
-- Phase: change
-- What: The test bootstrap gives every git worktree its own test database; the parallel full run with ParaTest is not taken.
-- Why: The user wanted plans built in parallel to stop disturbing each other and, after seeing the numbers of both parts, took only this one.
 - Cost of change: low
 
 ## 2026-12-22 An invalid bulk input becomes the error message

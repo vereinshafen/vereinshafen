@@ -6,6 +6,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception\DatabaseObjectExistsException;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use LogicException;
 
 /**
  * Which database a test run uses. The bootstrap writes the full name, the one in DATABASE_URL plus "_test" and
@@ -123,6 +124,40 @@ final class TestDatabase
             }
         } finally {
             $server->close();
+        }
+    }
+
+    /**
+     * Drops every table that is not the core's and empties those of the core.
+     * Only for a test without rollback; the others leave nothing behind.
+     */
+    public static function clean(Connection $connection): void
+    {
+        // The filter of the application hides the version tables.
+        $connection->getConfiguration()->setSchemaAssetsFilter(static fn(): bool => true);
+        $schemaManager = $connection->createSchemaManager();
+
+        $references = [];
+        foreach ($schemaManager->introspectTables() as $table) {
+            $references[$table->getName()] = array_map(static fn($key): string => $key->getForeignTableName(), array_values($table->getForeignKeys()));
+        }
+        while ($references !== []) {
+            // Tables another one refers to come after that one.
+            $free = array_filter(
+                array_keys($references),
+                static fn(string $name): bool => !in_array($name, array_merge(...array_values(array_diff_key($references, [$name => true]))), true)
+            );
+            if ($free === []) {
+                throw new LogicException('The tables refer to each other in a circle.');
+            }
+            foreach ($free as $name) {
+                unset($references[$name]);
+                if (!str_starts_with($name, 'core__')) {
+                    $schemaManager->dropTable($name);
+                } elseif ($name !== 'core__migration_versions') {
+                    $connection->executeStatement('DELETE FROM ' . $name);
+                }
+            }
         }
     }
 }

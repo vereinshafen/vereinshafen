@@ -4541,3 +4541,65 @@ Observed: `["a b;$(id).tar.gz", "good.tar.gz", "link-to-passwd.tar.gz"]`; the hi
 - A symbolic link in the folder is listed and its target restored; only someone with file access to the data directory can place it, and the content still passes `TarReader` (E194). Names with spaces or shell characters placed by file access are listed as they are; they are never passed to a shell (code reading, not tried).
 
 Consequence: none required. Optional (proposed, not tried): `is_file($path) && !is_link($path)` in `archives()`.
+
+## E197 The serial full run spends about three quarters of its time on setup every test pays again
+
+- Result: confirmed
+- Checked on: 2026-12-25, tools container PHP 8.5.14, PHPUnit 13.5.4, PostgreSQL, full `bin/phpunit` at 358a99f in a separate worktree
+- Status: valid
+- By: experiment: one cold and one warm run with `--log-junit`; one instrumented cold run with a temporary extension passed as `--extension 'Vereinshafen\Core\Tests\Support\MeasureExtension'` (no change to `phpunit.dist.xml`) and timers writing JSON lines to `MEASURE_LOG` in the bootstrap, TestKernel, ModuleTestCase, MembersTestCase, `MigrationRunner::migrate`, Symfony `Process::close`, `KernelBrowser::doRequest`, the password hashers and dompdf `render`. The nested phpunit does not get the extension and loses `putenv()` values; the main process is PID 1 in the container. Some tests call setUp/tearDown inside the test, so timers are summed by kind, not by test phase.
+
+Observed:
+- 1297 tests, 0 skipped: cold 15:38, warm 15:30 (only 36 to 42 cache folders survive a run); the timers add about 8 %.
+- Of 1015 s test time: module migrations in `MembersTestCase::setUp` 22 % (713 tests, about 10 distinct module sets), nested processes waited for 21 % (`module-process check` 72× 105 s), requests through the test client 19 % (3367), `cleanDatabase` in setUp and tearDown 11 %, container compiles in the test process 6 % (74 for 72 folders, 0.87 s each), background take-over 4 %, password hashing 0.1 %, bootstrap core migration 0.1 %, PDF ≈ 0.
+- Child processes compile 133 containers themselves (125 s); that is product behaviour.
+- Top 20 classes are 47 % of the time; slowest class `ModuleUpdaterTest` 51.8 s, slowest test `PageWalkTest` SEC_07 17.2 s.
+
+Consequence:
+- No single cause dominates; running processes side by side (E199) pays more than any per-test saving. Migrating once per module set instead of per test (proposed, not tried; seed rows would need a snapshot) could save up to about 200 s serially, one `cleanDatabase` per test instead of two about 45 to 60 s.
+
+## E198 A sampling profiler with pcntl SIGPROF inside the test process crashes PHP 8.5 ZTS
+
+- Result: refuted
+- Checked on: 2026-12-25, tools container PHP 8.5.14 ZTS
+- Status: valid
+- By: experiment: a SIGPROF handler calling `debug_backtrace()` during two full runs.
+
+Observed:
+- Both runs ended with a segmentation fault (exit 139). No profiler extension is in the image.
+
+Consequence:
+- Measure with timers in an extension and wrappers (E197), not with a signal-based sampler.
+
+## E199 The full suite runs green under ParaTest with a database, a cache root and a share folder per worker and a lock around the tests that write `public/assets`
+
+- Result: confirmed
+- Checked on: 2026-12-25, ParaTest 7.31.0 (MIT, PHP ~8.4||~8.5||~8.6, phpunit ^13.5.1), PHPUnit 13.5.4, PHP 8.5.14, PostgreSQL and MariaDB 12.3, in a separate worktree, 32 cores, 58 GB
+- Status: valid
+- By: experiment: `vendor/bin/paratest -p <n>` (one path only) after temporary changes under `tests/` only; `composer require --dev` let Symfony Flex rewrite `assets/controllers.json`, which has to be reverted.
+
+Observed:
+- Out of the box 773 errors: ParaTest's main process runs the bootstrap too and sets `TEST_DATABASE_SCOPED`, so no worker gets its `_p<n>` database. Fixed by skipping the database scope in the main process (`PARATEST` unset and `ParaTest\ParaTestCommand` loaded).
+- `TEST_TOKEN` is 1..N and stays per worker slot. One worker's `ModuleTestCase::tearDown` deletes another's `var/cache/test*`: fixed by `APP_CACHE_DIR=var/cache/p<n>` in the bootstrap and `cacheDirs()` globbing `<root>/test*`; `MicroKernelTrait` reads it and `Kernel::cacheDirOf` appends the hash, no product change. `APP_SHARE_DIR=var/share/p<n>` (login-throttling counters) and `VEREINSHAFEN_DATA_DIR=var/data-test-p<n>` were set too; all three into `$_SERVER`, `$_ENV` and `putenv`, and removed from `SYMFONY_DOTENV_VARS`.
+- `public/assets` is fixed in the product; 10 tests in 6 classes write it (BackupReader, UpdateRun, ModuleRun, SetupDefaults, SetupRestore, SetupRoles). An `flock` on `var/public-assets.lock` around them fixed it; the lock marker must be in `$_SERVER`/`$_ENV` as well as `putenv`, because Symfony Process passes on only `getenv()` values also in `$_SERVER` (otherwise a nested phpunit deadlocks).
+- The recording `password_verify()` functions of `LoginTest.php` and `UpdatePageTest.php` must exist before the first call from their namespace: moved into a file the bootstrap requires (else SEC_02 fails in a worker).
+- A killed run leaves rows in the worker databases (duplicate `core__admin_pkey` next time); cleaning each worker database once in the bootstrap fixed it.
+- Times (serial 931.8 s): `-p 4` 326/310 s cold/warm, `-p 8` 210/200 s, `-p 16` 157/150 s; MariaDB `-p 8` 181 s; two worktrees with `-p 8` each at the same time 223 s and 234 s, both green. Peak memory per worker 275 to 414 MB. Test and skipped counts merge correctly. Floor about 150 s: the `public/assets` lock (about 110 s serial) and `ModuleUpdaterTest` in one worker.
+- No problem: `.phpunit.cache`, nested phpunit and child scripts (inherit the worker's values), documentation tests (own database per worker), ports (all port 0). `var/dompdf` is shared, untested on an empty checkout.
+
+Consequence:
+- A parallel run needs only test-side changes: per-worker database, cache root, share and data folder, the assets lock, the bootstrap-loaded function overrides, and a database clean per worker at the start. Nothing removes worker databases from the shared tools server.
+
+## E200 On MariaDB the test database user needs rights on every `vereinshafen_test%` database for parallel workers
+
+- Result: confirmed (locally); CI step proposed, not tried
+- Checked on: 2026-12-25, `mariadb:12.3`, ParaTest `-p 8`
+- Status: valid
+- By: experiment: full run with the CI's grants, then after ``GRANT ALL PRIVILEGES ON `vereinshafen\_test%`.* TO 'vereinshafen'@'%'``.
+
+Observed:
+- Without the grant: `Access denied ... to database 'vereinshafen_test_..._p1'`; with it green in 181 s.
+- The image's `MARIADB_USER`/`MARIADB_DATABASE` cover one database only, and a service container starts before checkout, so no init script from the repository can be mounted. A GitHub-hosted `ubuntu-latest` runner of a public repository has 4 vCPU and 16 GB.
+
+Consequence:
+- CI with MariaDB needs a step after checkout that grants the pattern as root (client on the runner or `docker exec` into the service; not tried). About 3 workers fit the runner (not measured).

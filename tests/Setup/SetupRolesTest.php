@@ -12,12 +12,14 @@ use Vereinshafen\Core\Access\Right;
 use Vereinshafen\Core\Access\RightRegistry;
 use Vereinshafen\Core\Role\Role;
 use Vereinshafen\Core\Tests\Support\BackupFixture;
+use Vereinshafen\Core\Tests\Support\WritesPublicAssets;
 use Vereinshafen\Fixture\Alpha\AlphaModule;
 
 /**
  * The roles the setup leaves: "Mitglied", "Finanzprüfer" and "Vorstand",
  * held by nobody, and none in a restored installation.
  */
+#[WritesPublicAssets]
 final class SetupRolesTest extends BackupFixture
 {
     private string $folder = '';

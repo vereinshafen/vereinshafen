@@ -93,6 +93,11 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
       - uses: actions/checkout@v7
+      - name: Grant the test user the databases of the parallel workers
+        if: matrix.database == 'mariadb'
+        run: >-
+          docker exec ${{ job.services.mariadb.id }} mariadb -uroot -pvereinshafen
+          -e "GRANT ALL PRIVILEGES ON \`vereinshafen\_test%\`.* TO 'vereinshafen'@'%'"
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -108,7 +113,7 @@ jobs:
             echo 'DATABASE_URL=postgresql://vereinshafen:vereinshafen@127.0.0.1:5432/vereinshafen?serverVersion=19&charset=utf8' >> "$GITHUB_ENV"
           fi
       - run: composer install --no-interaction --no-progress
-      - run: bin/phpunit
+      - run: vendor/bin/paratest -p 4
 
   docs:
     name: Documentation

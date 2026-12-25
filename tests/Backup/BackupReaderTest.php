@@ -18,9 +18,11 @@ use Vereinshafen\Core\Backup\BackupWriter;
 use Vereinshafen\Core\Backup\RestoreRefusedException;
 use Vereinshafen\Core\Backup\UnsafeArchiveException;
 use Vereinshafen\Core\Tests\Support\BackupFixture;
+use Vereinshafen\Core\Tests\Support\WritesPublicAssets;
 use Vereinshafen\Core\Version;
 use Vereinshafen\Finance\Category\CategoryKind;
 
+#[WritesPublicAssets]
 final class BackupReaderTest extends BackupFixture
 {
     /** More calls than any restore of the test needs; a run beyond it does not end. */
