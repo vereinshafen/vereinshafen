@@ -517,13 +517,13 @@ abstract class ModuleTestCase extends WebTestCase
     /** @return list<string> */
     private static function cacheDirs(): array
     {
-        return glob(dirname(__DIR__, 2) . '/var/cache/test*', GLOB_ONLYDIR) ?: [];
+        $root = $_SERVER['APP_CACHE_DIR'] ?? 'var/cache';
+        $root = is_string($root) && str_starts_with($root, '/') ? $root : dirname(__DIR__, 2) . '/' . $root;
+
+        return glob($root . '/test*', GLOB_ONLYDIR) ?: [];
     }
 
-    /**
-     * Drops every table that is not the core's and empties those of the core.
-     * Only for a test without rollback; the others leave nothing behind.
-     */
+    /** Only for a test without rollback; the others leave nothing behind. */
     private static function cleanDatabase(): void
     {
         if (StaticDriver::isKeepStaticConnections()) {
@@ -535,30 +535,7 @@ abstract class ModuleTestCase extends WebTestCase
         try {
             $connection = $kernel->getContainer()->get('database_connection');
             self::assertInstanceOf(Connection::class, $connection);
-            // The filter of the application hides the version tables.
-            $connection->getConfiguration()->setSchemaAssetsFilter(static fn(): bool => true);
-            $schemaManager = $connection->createSchemaManager();
-
-            $references = [];
-            foreach ($schemaManager->introspectTables() as $table) {
-                $references[$table->getName()] = array_map(static fn($key): string => $key->getForeignTableName(), array_values($table->getForeignKeys()));
-            }
-            while ($references !== []) {
-                // Tables another one refers to come after that one.
-                $free = array_filter(
-                    array_keys($references),
-                    static fn(string $name): bool => !in_array($name, array_merge(...array_values(array_diff_key($references, [$name => true]))), true)
-                );
-                self::assertNotSame([], $free, 'The tables refer to each other in a circle.');
-                foreach ($free as $name) {
-                    unset($references[$name]);
-                    if (!str_starts_with($name, 'core__')) {
-                        $schemaManager->dropTable($name);
-                    } elseif ($name !== 'core__migration_versions') {
-                        $connection->executeStatement('DELETE FROM ' . $name);
-                    }
-                }
-            }
+            TestDatabase::clean($connection);
             $connection->close();
         } finally {
             $kernel->shutdown();
