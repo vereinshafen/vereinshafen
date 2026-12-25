@@ -3,17 +3,25 @@
 namespace Vereinshafen\Core\Setup;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\SubmitButton;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Access\SystemScope;
 use Vereinshafen\Core\Security\AdminRepository;
 
 final class SetupController extends AbstractController
 {
     private const string SESSION_KEY = 'core.setup.first_page';
+
+    public function __construct(
+        #[Autowire(service: 'vereinshafen.system_scope')]
+        private readonly SystemScope $scope,
+    ) {
+    }
 
     #[Route('/setup', name: 'core_setup', methods: ['GET', 'POST'], options: ['public' => true])]
     public function setup(Request $request, AdminRepository $admins, AdminSetup $setup, TranslatorInterface $translator, RestoreFolder $restore): Response
@@ -78,7 +86,8 @@ final class SetupController extends AbstractController
         }
 
         $restore->abandon();
-        $setup->run($first['club_name'], $first['email'], $first['password_hash'], $member);
+        // The listeners of SetupCompleted run inside it as the system.
+        $this->scope->run(static fn() => $setup->run($first['club_name'], $first['email'], $first['password_hash'], $member));
         $request->getSession()->remove(self::SESSION_KEY);
         $this->addFlash('success', $translator->trans('setup.done', [], 'core'));
 
