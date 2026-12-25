@@ -27,14 +27,13 @@ final class ModuleTakeOver implements StepsInterface
 {
     private readonly string $dataDir;
     private readonly string $environment;
-    private readonly bool $debug;
 
     /**
-     * @param array<string, mixed>                       $config    values of .env.local.php or the environment
-     * @param (Closure(?ModuleState, bool): Kernel)|null $kernels   makes the kernels of the steps; the tests choose their own
-     * @param string|null                                $delivered the folder of the delivered modules; core-modules by default
+     * @param array<string, mixed>                $config    values of .env.local.php or the environment
+     * @param Closure(?ModuleState, bool): Kernel $kernels   makes the kernels of the steps
+     * @param string                              $delivered the folder of the delivered modules
      */
-    public function __construct(private readonly string $projectDir, private readonly array $config, private readonly ?Closure $kernels = null, private readonly ?string $delivered = null)
+    public function __construct(private readonly string $projectDir, private readonly array $config, private readonly Closure $kernels, private readonly string $delivered)
     {
         foreach ($config as $name => $value) {
             if (is_string($value)) {
@@ -46,7 +45,21 @@ final class ModuleTakeOver implements StepsInterface
         $configured = $_SERVER['VEREINSHAFEN_DATA_DIR'] ?? '';
         $this->dataDir = DataDirectory::resolve(is_string($configured) ? $configured : '', $projectDir);
         $this->environment = is_string($_SERVER['APP_ENV'] ?? null) ? $_SERVER['APP_ENV'] : 'prod';
-        $this->debug = ($_SERVER['APP_DEBUG'] ?? '0') === '1';
+    }
+
+    /**
+     * The take-over of the application: its own kernel and the folder core-modules.
+     *
+     * @param array<string, mixed> $config
+     */
+    public static function ofApplication(string $projectDir, array $config): self
+    {
+        return new self(
+            $projectDir,
+            $config,
+            static fn(?ModuleState $state, bool $bare): Kernel => new Kernel(is_string($_SERVER['APP_ENV'] ?? null) ? $_SERVER['APP_ENV'] : 'prod', ($_SERVER['APP_DEBUG'] ?? '0') === '1', $state, $bare),
+            $projectDir . '/core-modules'
+        );
     }
 
     public function steps(): array
@@ -302,11 +315,11 @@ final class ModuleTakeOver implements StepsInterface
 
     private function source(): FolderModuleSource
     {
-        return new FolderModuleSource($this->delivered ?? $this->projectDir . '/core-modules', $this->dataDir . '/modules');
+        return new FolderModuleSource($this->delivered, $this->dataDir . '/modules');
     }
 
     private function kernel(?ModuleState $state, bool $bare): Kernel
     {
-        return $this->kernels !== null ? ($this->kernels)($state, $bare) : new Kernel($this->environment, $this->debug, $state, $bare);
+        return ($this->kernels)($state, $bare);
     }
 }
