@@ -4,6 +4,7 @@ includes:
 
 rules:
     - Vereinshafen\Core\Tests\Linter\QueryTextRule
+    - Vereinshafen\Core\Tests\Linter\EnvironmentReadRule
 
 parameters:
     reportIgnoresWithoutComments: true
@@ -12,6 +13,8 @@ parameters:
     level: 8
     paths:
         - bin/console
+        - bin/module-process
+        - bin/module-takeover
         - config
         - core-modules
         - e2e/fixtures/modules

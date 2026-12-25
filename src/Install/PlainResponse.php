@@ -32,6 +32,7 @@ final readonly class PlainResponse
 
     private static function isSecure(): bool
     {
+        // @phpstan-ignore vereinshafen.environmentRead (HTTPS is a request variable of the web server, no setting)
         $https = $_SERVER['HTTPS'] ?? '';
         if ($https !== '' && strtolower((string) $https) !== 'off') {
             return true;

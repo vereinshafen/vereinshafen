@@ -15,5 +15,6 @@ require $projectDir . '/vendor/autoload.php';
 $kernel = static fn(ModuleState $state, bool $withoutModules, ?array $onlyCore): Kernel => new Kernel((string) $_SERVER['APP_ENV'], (bool) $_SERVER['APP_DEBUG'], $state, $withoutModules, $onlyCore);
 
 /** @var list<string> $arguments */
+// @phpstan-ignore vereinshafen.environmentRead (argv is the command line, no setting)
 $arguments = array_slice($_SERVER['argv'], 1);
 exit(ModuleProcessMain::run($arguments, (string) stream_get_contents(STDIN), $kernel));
