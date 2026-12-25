@@ -8,7 +8,10 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Vereinshafen\Core\Install\UpdateRun;
+use Vereinshafen\Core\Module\TakeOverMail;
 use Vereinshafen\Core\Step\StepStatus;
 use Vereinshafen\Core\Tests\Support\ActingProbe;
 use Vereinshafen\Core\Tests\Support\BackupFixture;
@@ -49,6 +52,7 @@ final class SystemStepsTest extends BackupFixture
         yield 'a restore in the browser' => ['restore'];
         yield 'the take-over of a replaced module that fails, with its notice mail' => ['take-over'];
         yield 'a failed step of an update without a command line, with its notice mail' => ['update'];
+        yield 'the notice mail asked for in a request with an account logged in' => ['request'];
     }
 
     #[Test]
@@ -62,7 +66,19 @@ final class SystemStepsTest extends BackupFixture
         } else {
             $gamma = self::moduleWithPage('gamma');
             self::writeState(self::readState()->with(self::storedEntry($gamma, 'gamma')));
-            if ($case === 'take-over') {
+            if ($case === 'request') {
+                // The steps boot a kernel without modules, where the probe is not: the mail is asked for in the full kernel.
+                $mail = self::getContainer()->get(TakeOverMail::class);
+                self::assertInstanceOf(TakeOverMail::class, $mail);
+                $requests = self::getContainer()->get('request_stack');
+                self::assertInstanceOf(RequestStack::class, $requests);
+                $requests->push(Request::create('/'));
+                self::actAs();
+                ActingProbe::clear(self::dataDir());
+                $mail->notify(self::readState(), 'gamma', '1.0.0', 'The step failed.');
+                self::assertCount(1, self::administratorMails(), 'The notice mail was not queued.');
+                self::assertSame(['system'], array_values(array_unique(ActingProbe::writers(self::dataDir(), 'core__mail_message'))), 'The notice mail was not written as the system.');
+            } elseif ($case === 'take-over') {
                 self::newModuleVersion($gamma, '2.0.0', ['config/services.yaml' => self::BROKEN_SERVICES]);
                 ActingProbe::clear(self::dataDir());
                 self::takeOver('gamma');
@@ -73,10 +89,11 @@ final class SystemStepsTest extends BackupFixture
                 ActingProbe::clear(self::dataDir());
                 self::updateInBrowser();
             }
-            clearstatcache();
-            self::assertNotNull(self::readState()->modules['gamma']->faulty, 'The module whose take-over failed is not faulty.');
-            self::assertCount(1, self::administratorMails(), 'The failure sent not one notice mail to the administrator.');
-            self::assertNotSame([], ActingProbe::writers(self::dataDir(), 'core__mail_message'), 'The probe saw no write of the notice mail.');
+            if ($case !== 'request') {
+                clearstatcache();
+                self::assertNotNull(self::readState()->modules['gamma']->faulty, 'The module whose take-over failed is not faulty.');
+                self::assertCount(1, self::administratorMails(), 'The failure sent not one notice mail to the administrator.');
+            }
         }
 
         $writes = ActingProbe::writes(self::dataDir());
