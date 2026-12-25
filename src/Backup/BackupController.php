@@ -74,6 +74,7 @@ final class BackupController extends AbstractController
             } elseif ($progress->status === StepStatus::Failed) {
                 @unlink($this->marker());
                 @unlink($archive . '.part');
+                @unlink($archive . '.part.tables');
                 @unlink($this->runDir() . '/backup.json');
                 $this->addFlash('danger', $this->translator->trans('backup.failed', ['%error%' => (string) $progress->error], 'core'));
             }
