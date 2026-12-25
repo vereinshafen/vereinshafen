@@ -15,7 +15,7 @@ v5.8.1 on Windows 11 (Git Bash). There were three services: `postgres:19` (serve
 copied from `composer:2`. Pitfall in Git Bash: `docker compose run ... sh /work/x.sh`
 needs `MSYS_NO_PATHCONV=1`, or the path is rewritten to `C:/Program Files/Git/work/...`.
 
-Numbers up to E217 are used.
+Numbers up to E221 are used.
 
 ## E1 A module switch takes effect on the next request through a cache directory per module set
 
@@ -2978,3 +2978,44 @@ Observed:
 - By: experiment (tried)
 
 Observed: PHPStan over all configured paths, parallel, cold cache: 5.92 s and 5.83 s without the rule, 5.82 s and 5.84 s with it; single process with `--debug` 34 s both.
+
+## E218 The write rule can tell a core-module class by its file under `core-modules/<id>/src/`
+
+- Result: confirmed
+- Checked on: 2026-12-26, PHPStan as pinned in composer.lock, image `vereinshafen-tools-php`
+- Status: valid
+- By: experiment (tried): both collectors call one `WriteCallCollector::checked($className, $scope->getFile())` that accepts a file matching `#(^|/)core-modules/[^/]+/src/#` or a class under `Vereinshafen\Core\` (not `...\Tests\`)
+
+Observed:
+- A file planted by `tests/Support/PhpStanRun.php` in `core-modules/members/src/Planted/` (copied to `/tmp/vereinshafen-linter-<hex>/core-modules/...`) is reported at the marked line; the same namespace under `elsewhere/Planted/` is not; `src/Planted/` is still reported.
+- Pitfall: the pattern must not be anchored to the project folder, the harness plants into the system temp folder.
+- Pitfall: the existing case "not reported: a class of a core module" in `UnaskedWriteRuleTest` contradicts the extended rule.
+
+## E219 Over the core modules the write rule reports 30 public methods today, 20 after naming FinanceAccess and the helpers
+
+- Result: confirmed
+- Checked on: 2026-12-26, same setup as E218; full `phpstan analyse` 7.4 s with the change, 7.7 s without (cold cache)
+- Status: valid
+- By: experiment (tried): `phpstan analyse --error-format=json` over a copy with E218, E220 and E221
+
+Observed:
+- With E218 alone, 30 findings, all `vereinshafen.unaskedWrite`: AccountService create/update; BookingService create/update/changeMany/split/attachReceipt/removeReceipt/createAreaTransfer/markTransfer; CategoryService create/update/archive/restore; TaxSpheres::save; LoginListener::memberDeleted; MemberAccountProvider::upgradePassword; MailingAttachments attach/detach; MailingService deleteDraft/send/stop/delete; MailingSettings::saveKeepDays; MailingTracker follow/clearDeleted/align; MemberWriter create/update; SelfServiceSwitch::handle.
+- With E220 and E221 the BookingService and MemberWriter findings go away, 20 remain.
+
+## E220 A call of `FinanceAccess::assertMayBook` counts as asking who acts when the collector lists it
+
+- Result: confirmed
+- Checked on: 2026-12-26, same setup as E218
+- Status: valid
+- By: experiment (tried): the collector's list of asking calls became `[Actor::class => ['require','requireOwn','requireSystem','principal'], FinanceAccess::class => ['assertMayBook']]`, matched by type like the writes
+
+Observed: all 8 BookingService findings go away; a planted method calling `assertMayBook` directly or in a private helper is not reported; one that writes without it, or guarded only by `mayBook()`, is reported. Only `assertMayBook` counts, not `mayBook()` or `readable()`.
+
+## E221 BookingLog and MemberWriter as listed writing helpers make their callers count as writing
+
+- Result: confirmed
+- Checked on: 2026-12-26, same setup as E218
+- Status: valid
+- By: experiment (tried): `BookingLog::record`/`recordReceipt` and `MemberWriter::create`/`update` added to the collector's writes and to `UnaskedWriteRule::HELPERS`
+
+Observed: MemberWriter's own 2 findings go away and no new finding appears, since every caller today asks (BookingService, BookingIntake, MemberService, SelfService); planted callers that do not ask are reported, one with `Actor::require` first is not. BookingLog would stay unreported even without the HELPERS entry, because its private `persist()` calls `Actor::principal()`; MemberWriter needs the entry.

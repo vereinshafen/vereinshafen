@@ -29,6 +29,30 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-26 An archived area or category is refused only when newly chosen
+
+- Type: decision
+- Phase: phase 49
+- What: The finance services refuse an archived area or category only when the booking or account does not already have it; an update or split that keeps it is served.
+- Why: The pages already offer the current archived choice, and a booking must stay editable.
+- Cost of change: medium
+
+## 2026-12-26 Finance services refuse unknown and archived categories and areas as BookingRefusal cases
+
+- Type: decision
+- Phase: phase 49
+- What: An unknown category, an archived category and an archived area are three new BookingRefusal cases with German texts; lengths and required fields are refused with InputRefusedException at the form's field names; the unknown category of a mass change stays an InvalidArgumentException.
+- Why: These are the finances' existing refusal and the core's way for field rules (phases 47 and 48).
+- Cost of change: medium
+
+## 2026-12-26 The import commit classifies its bookings again and skips what is no longer new
+
+- Type: decision
+- Phase: phase 49
+- What: BookingIntake::commit keeps its signature, classifies the given bookings again inside its transaction, skips what is no longer new without an error, refuses the whole commit for a day in a closed year, and treats an external id over 100 characters as a new invalid reason.
+- Why: It keeps the public interface and trusts no earlier preview (SEC-28); a too long id would otherwise fail in the database.
+- Cost of change: medium
+
 ## 2026-12-26 Upgrade to wcc 0.53.1
 
 - Type: approval
