@@ -36,18 +36,16 @@ final class FirstMemberType extends AbstractType
         $builder
             ->add('first_name', TextType::class, [
                 'label' => 'setup.first_name',
-                'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 100)],
+                'constraints' => AdminSetup::firstMemberConstraints()['first_member.first_name'],
             ])
             ->add('last_name', TextType::class, [
                 'label' => 'setup.last_name',
-                'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 100)],
+                'constraints' => AdminSetup::firstMemberConstraints()['first_member.last_name'],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'setup.email',
                 'constraints' => [
-                    new Assert\NotBlank(),
-                    new Assert\Email(),
-                    new Assert\Length(max: 190),
+                    ...AdminSetup::firstMemberConstraints()['first_member.email'],
                     new Assert\Callback(function (mixed $value, ExecutionContextInterface $context) use ($adminEmail): void {
                         if (is_string($value) && mb_strtolower(trim($value)) === $adminEmail) {
                             $context->buildViolation($this->translator->trans('setup.email_is_admin', [], 'core'))->addViolation();
@@ -60,7 +58,7 @@ final class FirstMemberType extends AbstractType
                 'invalid_message' => $this->translator->trans('setup.password_mismatch', [], 'core'),
                 'first_options' => ['label' => 'setup.password', 'attr' => ['autocomplete' => 'new-password']],
                 'second_options' => ['label' => 'setup.password_repeat', 'attr' => ['autocomplete' => 'new-password']],
-                'constraints' => [new Assert\NotBlank(), new Assert\Length(min: 12, max: 4096)],
+                'constraints' => AdminSetup::firstMemberConstraints()['first_member.password'],
             ])
             ->add('finish', SubmitType::class, ['label' => 'setup.finish'])
             ->add('skip', SubmitType::class, ['label' => 'setup.skip']);

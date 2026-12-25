@@ -12,7 +12,6 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -31,18 +30,18 @@ final class SetupType extends AbstractType
         $builder
             ->add('club_name', TextType::class, [
                 'label' => 'setup.club_name',
-                'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 190)],
+                'constraints' => AdminSetup::constraints()['club_name'],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'setup.email',
-                'constraints' => [new Assert\NotBlank(), new Assert\Email(), new Assert\Length(max: 255)],
+                'constraints' => AdminSetup::constraints()['email'],
             ])
             ->add('password', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'invalid_message' => $this->translator->trans('setup.password_mismatch', [], 'core'),
                 'first_options' => ['label' => 'setup.password', 'attr' => ['autocomplete' => 'new-password']],
                 'second_options' => ['label' => 'setup.password_repeat', 'attr' => ['autocomplete' => 'new-password']],
-                'constraints' => [new Assert\NotBlank(), new Assert\Length(min: 12, max: 4096)],
+                'constraints' => AdminSetup::constraints()['password'],
             ]);
 
         // The mismatch is reported on the repeated field itself; show it at the first input.
