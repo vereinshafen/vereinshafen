@@ -200,6 +200,7 @@ final class BackupWriter implements StepsInterface
             throw new RuntimeException(sprintf('%s cannot be written.', $path));
         }
         try {
+            // @phpstan-ignore vereinshafen.queryText (table and column names come from the schema and go through quoteSingleIdentifier())
             foreach ($this->connection->iterateAssociative(sprintf('SELECT %s FROM %s', implode(', ', $names), $this->connection->quoteSingleIdentifier($table))) as $row) {
                 $values = [];
                 foreach ($columns as $name => $type) {

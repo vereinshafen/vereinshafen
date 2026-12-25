@@ -51,6 +51,7 @@ final readonly class ScheduledTasks
 
     private function lastRun(string $key): ?DateTimeImmutable
     {
+        // @phpstan-ignore vereinshafen.queryText (the column name `key` is a reserved word of the schema and goes through quoteSingleIdentifier())
         $value = $this->connection->fetchOne('SELECT last_run_at FROM core__task_run WHERE ' . $this->connection->quoteSingleIdentifier('key') . ' = ?', [$key]);
 
         return $value === false ? null : new DateTimeImmutable((string) $value, new DateTimeZone('UTC'));
@@ -61,8 +62,10 @@ final readonly class ScheduledTasks
         $column = $this->connection->quoteSingleIdentifier('key');
         $value = $time->format('Y-m-d H:i:s');
         if ($known) {
+            // @phpstan-ignore vereinshafen.queryText (the criteria key is the column `key`, quoted with quoteSingleIdentifier())
             $this->connection->update('core__task_run', ['last_run_at' => $value], [$column => $key]);
         } else {
+            // @phpstan-ignore vereinshafen.queryText (the data key is the column `key`, quoted with quoteSingleIdentifier())
             $this->connection->insert('core__task_run', [$column => $key, 'last_run_at' => $value]);
         }
     }

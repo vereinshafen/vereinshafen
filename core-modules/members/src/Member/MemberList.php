@@ -99,6 +99,7 @@ final class MemberList implements ListProviderInterface
         MemberRepository::joinLatestPeriod($query);
         foreach ($this->fields->listed() as $field) {
             $alias = self::alias($field);
+            // @phpstan-ignore vereinshafen.queryText (the alias and the number of a field of the member form; %d is an integer, and no value of a member is in the text)
             $query->leftJoin(FieldValue::class, $alias, 'WITH', sprintf('%s.member = m AND %s.field = %d', $alias, $alias, $field->getId()));
         }
 

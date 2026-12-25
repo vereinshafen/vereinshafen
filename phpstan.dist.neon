@@ -2,7 +2,11 @@ includes:
     - vendor/phpstan/phpstan-symfony/extension.neon
     - vendor/phpstan/phpstan-doctrine/extension.neon
 
+rules:
+    - Vereinshafen\Core\Tests\Linter\QueryTextRule
+
 parameters:
+    reportIgnoresWithoutComments: true
     bootstrapFiles:
         - phpstan.bootstrap.php
     level: 8

@@ -287,9 +287,11 @@ final class BackupReader implements StepsInterface
                 foreach ($tables[$name]->getForeignKeys() as $key) {
                     if ($key->getForeignTableName() === $name) {
                         $columns = array_map(fn(string $column): string => $this->connection->quoteSingleIdentifier($column) . ' = NULL', $key->getLocalColumns());
+                        // @phpstan-ignore vereinshafen.queryText (table and column names come from the schema and go through quoteSingleIdentifier())
                         $this->connection->executeStatement(sprintf('UPDATE %s SET %s', $this->connection->quoteSingleIdentifier($name), implode(', ', $columns)));
                     }
                 }
+                // @phpstan-ignore vereinshafen.queryText (the table name comes from the schema and goes through quoteSingleIdentifier())
                 $this->connection->executeStatement('DELETE FROM ' . $this->connection->quoteSingleIdentifier($name));
             }
             foreach ($order as $name) {
@@ -378,6 +380,7 @@ final class BackupReader implements StepsInterface
                     $later[] = [array_intersect_key($values, array_flip($primary)), $deferred];
                 }
                 $this->connection->executeStatement(
+                    // @phpstan-ignore vereinshafen.queryText (table and column names come from the schema and go through quoteSingleIdentifier())
                     sprintf(
                         'INSERT INTO %s (%s) VALUES (%s)',
                         $identifier,
@@ -401,6 +404,7 @@ final class BackupReader implements StepsInterface
             foreach ([...array_keys($deferred), ...array_keys($key)] as $column) {
                 $bound[] = $table->getColumn($column)->getType()->getBindingType();
             }
+            // @phpstan-ignore vereinshafen.queryText (table and column names come from the schema and go through quoteSingleIdentifier())
             $this->connection->executeStatement(sprintf('UPDATE %s SET %s WHERE %s', $identifier, implode(', ', $set), implode(' AND ', $where)), $params, $bound);
         }
     }
@@ -434,6 +438,7 @@ final class BackupReader implements StepsInterface
         }
         $column = $this->connection->quoteSingleIdentifier($columns[0]);
         $this->connection->executeQuery(
+            // @phpstan-ignore vereinshafen.queryText (table and column names come from the schema and go through quoteSingleIdentifier())
             sprintf('SELECT setval(pg_get_serial_sequence(?, ?), COALESCE(MAX(%1$s), 1), MAX(%1$s) IS NOT NULL) FROM %2$s', $column, $this->connection->quoteSingleIdentifier($table->getName())),
             [$this->connection->quoteSingleIdentifier($table->getName()), $columns[0]]
         )->fetchOne();
