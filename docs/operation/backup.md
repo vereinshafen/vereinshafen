@@ -40,6 +40,15 @@ Eine Installation, die schon eine Administration hat, lehnt die
 Wiederherstellung ab; ebenso ein Archiv einer neueren Version der Anwendung
 als der laufenden oder eine Datei, die keine Sicherung ist.
 
+Auch eine unvollständige Datei lehnt die Wiederherstellung ab, bevor sie
+etwas schreibt; die Meldung beginnt mit „The archive is incomplete“. Eine
+Sicherung dieser Version nennt am Ende die Zahl ihrer Einträge, daher fällt
+jeder Schnitt auf, auch einer genau zwischen zwei Einträgen. Ältere
+Sicherungen werden weiter wiederhergestellt; bei ihnen bleibt ein Schnitt
+genau zwischen zwei Einträgen unbemerkt, prüfe darum Größe oder Prüfsumme,
+nachdem du sie kopiert hast. Entpackst du eine Sicherung mit `tar`, enthält
+sie eine kleine Datei mehr: `end.json`.
+
 ## Auf der Kommandozeile
 
 ```sh
