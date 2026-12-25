@@ -5,13 +5,19 @@ namespace Vereinshafen\Core\Tests\Access;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
 use Vereinshafen\MassMail\Mailing;
 use Vereinshafen\MassMail\MassMailModule;
+use Vereinshafen\Members\Member\Member;
 use Vereinshafen\Members\Member\MemberChange;
+use Vereinshafen\Members\Member\MemberService;
 use Vereinshafen\Members\MembersModule;
 
 final class AuthorTest extends MassMailTestCase
@@ -65,6 +71,22 @@ final class AuthorTest extends MassMailTestCase
             });
 
             self::assertSame(self::ACCOUNT, self::stored(Mailing::class, ['subject' => 'Sommerfest'])->getCreatedBy(), 'The draft is created by another author.');
+        }
+    }
+
+    #[Test]
+    public function SEC_22_NobodyActingIsRefused(): void
+    {
+        // A request with nobody logged in: on the command line without a request, the system acts.
+        self::service(TokenStorageInterface::class)->setToken(null);
+        self::service(RequestStack::class)->push(Request::create('/'));
+        $service = self::service(MemberService::class);
+
+        try {
+            $service->create(self::input('Svea', 'Ankerberg'));
+            self::fail('A write by nobody was not refused.');
+        } catch (AccessDeniedException) {
+            self::assertCount(0, self::service(EntityManagerInterface::class)->getRepository(Member::class)->findAll(), 'A member was stored by nobody.');
         }
     }
 }
