@@ -41,7 +41,7 @@ on the command line; otherwise nobody. The system is a principal with the
 key `system`, the name "System" and every right, which cannot log in.
 `Access\SystemScope::run(callable)` opens the system for its callback; the
 core opens it around background work, the setup, the restore, redeeming
-and issuing links, confirming an e-mail address, the notice mail of a
+links, issuing reset links, confirming an e-mail address, the notice mail of a
 take-over (`TakeOverMail`), the dispatch of "member deleted" and the
 clean-ups of the login module (`LoginListener`). It is registered only as `vereinshafen.system_scope` (private,
 excluded from the class import), without a class alias, so a module cannot have it injected by its type;
