@@ -7,7 +7,6 @@ use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Mail\MailFrame;
 use Vereinshafen\Core\Mail\MailFrameStore;
 use Vereinshafen\Core\Mail\MailTemplates;
-use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\MembersTestCase;
 use Vereinshafen\MassMail\MailingService;
 use Vereinshafen\MassMail\RecipientSelection;
@@ -66,7 +65,7 @@ final class MailHtmlSavingTest extends MembersTestCase
 
     private static function savedDraft(): string
     {
-        $id = self::service(MailingService::class)->saveDraft(null, 'Sommerfest', self::DIRTY, new RecipientSelection(true), AdminFixture::EMAIL);
+        $id = self::service(MailingService::class)->saveDraft(null, 'Sommerfest', self::DIRTY, new RecipientSelection(true));
 
         return (string) self::connection()->fetchOne('SELECT body FROM mass_mail__mailing WHERE id = ?', [$id]);
     }

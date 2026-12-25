@@ -8,7 +8,6 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Event\SendMessageToTransportsEvent;
 use Throwable;
 use Vereinshafen\Core\Mail\MailMessage;
-use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\MassMail\Mailing;
 use Vereinshafen\MassMail\MailingService;
@@ -84,13 +83,13 @@ final class MailingServiceTest extends MassMailTestCase
     {
         $id = self::saveDraft();
 
-        self::assertSame($id, self::service(MailingService::class)->saveDraft($id, 'Moin {{nickname}}', 'Hallo {{name}}', new RecipientSelection(true), AdminFixture::EMAIL));
+        self::assertSame($id, self::service(MailingService::class)->saveDraft($id, 'Moin {{nickname}}', 'Hallo {{name}}', new RecipientSelection(true)));
         self::assertSame(1, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM mass_mail__mailing'));
     }
 
     private static function saveDraft(): int
     {
-        return self::service(MailingService::class)->saveDraft(null, 'Moin {{nickname}}', 'Hallo {{name}}', new RecipientSelection(true), AdminFixture::EMAIL);
+        return self::service(MailingService::class)->saveDraft(null, 'Moin {{nickname}}', 'Hallo {{name}}', new RecipientSelection(true));
     }
 
     /** Each mail in the outbox has its message in the queue. */

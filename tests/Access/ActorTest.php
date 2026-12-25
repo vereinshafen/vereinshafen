@@ -139,9 +139,9 @@ final class ActorTest extends KernelTestCase
 
         $result = $scope->run(function () use ($scope, $actor): string {
             self::assertTrue($scope->isOpen());
-            $scope->run(static fn() => self::assertSame(SystemPrincipal::KEY, $actor->principal()?->key()));
+            $scope->run(static fn() => self::assertSame(SystemPrincipal::KEY, self::keyOf($actor)));
             self::assertTrue($scope->isOpen(), 'The nested scope closed the outer one.');
-            self::assertSame(SystemPrincipal::KEY, $actor->principal()?->key(), 'After the nested scope the system no longer acts.');
+            self::assertSame(SystemPrincipal::KEY, self::keyOf($actor), 'After the nested scope the system no longer acts.');
 
             return 'done';
         });
@@ -151,9 +151,7 @@ final class ActorTest extends KernelTestCase
 
         $thrown = new RuntimeException('Leck im Rumpf');
         try {
-            $scope->run(static function () use ($thrown): never {
-                throw $thrown;
-            });
+            $scope->run(static fn() => self::raise($thrown));
             self::fail('The exception of the callback did not reach the caller.');
         } catch (RuntimeException $caught) {
             self::assertSame($thrown, $caught);
@@ -191,5 +189,15 @@ final class ActorTest extends KernelTestCase
         $tokens = self::getContainer()->get('security.token_storage');
         self::assertInstanceOf(TokenStorageInterface::class, $tokens);
         $tokens->setToken(new UsernamePasswordToken($principal, AdminFixture::FIREWALL, $principal->getRoles()));
+    }
+
+    private static function keyOf(Actor $actor): ?string
+    {
+        return $actor->principal()?->key();
+    }
+
+    private static function raise(RuntimeException $exception): void
+    {
+        throw $exception;
     }
 }
