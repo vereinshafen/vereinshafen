@@ -9,6 +9,8 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Throwable;
+use LogicException;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailHtml;
@@ -28,6 +30,7 @@ final class MailingService
         private readonly MailService $mail,
         private readonly FileStorage $files,
         private readonly MailHtml $html,
+        private readonly Actor $actor,
     ) {
     }
 
@@ -36,7 +39,7 @@ final class MailingService
      *
      * @return int its id
      */
-    public function saveDraft(?int $id, string $subject, string $body, RecipientSelection $selection, string $createdBy): int
+    public function saveDraft(?int $id, string $subject, string $body, RecipientSelection $selection): int
     {
         // The locking read comes first: a send that is running holds the row, and the state is read after it.
         $this->entityManager->getConnection()->beginTransaction();
@@ -48,7 +51,7 @@ final class MailingService
             if ($mailing !== null && $mailing->getState() === MailingState::Draft) {
                 $mailing->change($subject, $this->html->sanitize($body), $selection);
             } else {
-                $mailing = new Mailing($subject, $this->html->sanitize($body), $selection, $createdBy);
+                $mailing = new Mailing($subject, $this->html->sanitize($body), $selection, $this->author());
                 $this->entityManager->persist($mailing);
             }
             $this->entityManager->flush();
@@ -67,10 +70,10 @@ final class MailingService
      *
      * @return int|null null: the mailing is no draft any more
      */
-    public function keepDraft(?int $id, string $subject, string $body, RecipientSelection $selection, string $createdBy): ?int
+    public function keepDraft(?int $id, string $subject, string $body, RecipientSelection $selection): ?int
     {
         if ($id === null) {
-            return $this->saveDraft(null, $subject, $body, $selection, $createdBy);
+            return $this->saveDraft(null, $subject, $body, $selection);
         }
         // The locking read comes first, as in saveDraft().
         $this->entityManager->getConnection()->beginTransaction();
@@ -280,5 +283,11 @@ final class MailingService
         foreach ($ids as $id) {
             $this->files->delete($id);
         }
+    }
+
+    /** The key of who acts. */
+    private function author(): string
+    {
+        return ($this->actor->principal() ?? throw new LogicException('A draft needs someone who acts.'))->key();
     }
 }
