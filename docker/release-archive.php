@@ -17,7 +17,8 @@ const TOP = 'vereinshafen/';
 /** Paths (relative to the application folder) that never go into the archive. */
 const EXCLUDED = [
     '#^\.#',
-    '#^(Dockerfile|docker|compose[^/]*\.yaml|CLAUDE\.md|phpunit\.dist\.xml|phpstan[^/]*|bin/phpunit)(/|$)#',
+    '#^(Dockerfile|docker|compose[^/]*\.yaml|CLAUDE\.md|phpunit\.dist\.xml|phpstan[^/]*|bin/(phpunit|third-party)|symfony\.lock|licenses/libraries\.php)(/|$)#',
+    '#^config/(reference\.php|services_(test|dev)\.yaml|packages/(test|dev|web_profiler\.[^/]+)|routes/(dev|web_profiler\.php))(/|$)#',
     '#^var/#',
     '#^(tests|docs|e2e|samples|node_modules)(/|$)#',
 ];
