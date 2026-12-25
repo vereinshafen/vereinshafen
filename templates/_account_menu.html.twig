@@ -9,6 +9,6 @@
         <h6 class="dropdown-header">{{ club_name|default('Vereinshafen') }}</h6>
         <a href="{{ path('core_second_factor') }}" class="dropdown-item">{{ 'layout.account.second_factor'|trans({}, 'core') }}</a>
         {% if app.user and app.user.isAdministrator %}<a href="{{ path('core_password') }}" class="dropdown-item">{{ 'layout.account.password'|trans({}, 'core') }}</a>{% else %}{{ slot('core.account_menu', {}) }}{% endif %}
-        <button type="submit" form="logout-form" class="dropdown-item">{{ source('@Icons/logout.svg')|replace({'class="icon': 'class="icon dropdown-item-icon'})|raw }}{{ 'layout.account.logout'|trans({}, 'core') }}</button>
+        <button type="submit" form="logout-form" class="dropdown-item">{{ icon('logout', 'dropdown-item-icon') }}{{ 'layout.account.logout'|trans({}, 'core') }}</button>
     </div>
 </div>

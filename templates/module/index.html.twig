@@ -36,7 +36,7 @@
     {% set color = {on: 'success', off: 'secondary', faulty: 'danger', missing: 'warning', paused: 'warning', taking_over: 'warning'}[shown] %}
     <div class="list-group-item"{% if module.id is not null %} data-module="{{ module.id }}"{% endif %}>
         <div class="row g-3 align-items-center">
-            <div class="col-auto d-none d-sm-block"><span class="avatar bg-{{ condition == 'faulty' ? 'danger' : 'primary' }}-lt">{{ source('@Icons/puzzle.svg')|raw }}</span></div>
+            <div class="col-auto d-none d-sm-block"><span class="avatar bg-{{ condition == 'faulty' ? 'danger' : 'primary' }}-lt">{{ icon('puzzle') }}</span></div>
             <div class="col">
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <span class="fw-medium">{{ module.name }}</span>

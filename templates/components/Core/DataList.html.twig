@@ -13,7 +13,7 @@
                 <div class="col-12 col-md">
                     <label class="visually-hidden" for="list-search-{{ this.list }}">{{ 'list.search'|trans({}, 'core') }}</label>
                     <div class="input-icon">
-                        <span class="input-icon-addon">{{ source('@Icons/search.svg')|raw }}</span>
+                        <span class="input-icon-addon">{{ icon('search') }}</span>
                         <input type="search" name="q" id="list-search-{{ this.list }}" class="form-control"
                                placeholder="{{ 'list.search'|trans({}, 'core') }}"
                                value="{{ search }}" data-model="debounce(300)|search">
@@ -35,7 +35,7 @@
                 {% endif %}
                 {% if definition.exportKey %}
                     <div class="col-12 col-md-auto">
-                        <a class="btn" data-turbo="false" href="{{ path('core_list_export', {name: this.list, q: search, sort: result.sort, filters: this.activeFilters}) }}">{{ source('@Icons/download.svg')|raw }}{{ 'list.export'|trans({}, 'core') }}</a>
+                        <a class="btn" data-turbo="false" href="{{ path('core_list_export', {name: this.list, q: search, sort: result.sort, filters: this.activeFilters}) }}">{{ icon('download') }}{{ 'list.export'|trans({}, 'core') }}</a>
                     </div>
                 {% endif %}
                 {% if bulk and result.rows is not empty %}
@@ -146,7 +146,7 @@
                                 <ul class="pagination m-0 ms-auto">
                                     <li class="page-item{{ result.page <= 1 ? ' disabled' }}">
                                         <button type="button" class="page-link" aria-label="{{ 'list.previous'|trans({}, 'core') }}"{{ result.page <= 1 ? ' disabled' }}
-                                                data-action="live#action" data-live-action-param="goToPage" data-live-page-param="{{ result.page - 1 }}">{{ source('@Icons/chevron-left.svg')|raw }}</button>
+                                                data-action="live#action" data-live-action-param="goToPage" data-live-page-param="{{ result.page - 1 }}">{{ icon('chevron-left') }}</button>
                                     </li>
                                     {% for number in 1..result.pageCount %}
                                         <li class="page-item{{ number == result.page ? ' active' }}">
@@ -156,7 +156,7 @@
                                     {% endfor %}
                                     <li class="page-item{{ result.page >= result.pageCount ? ' disabled' }}">
                                         <button type="button" class="page-link" aria-label="{{ 'list.next'|trans({}, 'core') }}"{{ result.page >= result.pageCount ? ' disabled' }}
-                                                data-action="live#action" data-live-action-param="goToPage" data-live-page-param="{{ result.page + 1 }}">{{ source('@Icons/chevron-right.svg')|raw }}</button>
+                                                data-action="live#action" data-live-action-param="goToPage" data-live-page-param="{{ result.page + 1 }}">{{ icon('chevron-right') }}</button>
                                     </li>
                                 </ul>
                             </nav>
