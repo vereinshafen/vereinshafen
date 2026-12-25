@@ -276,9 +276,11 @@ Bisher gibt es:
   „Rechte und Zugriffsprüfungen“). `Role\RoleGranting` vergibt und entzieht
   Rollen an einen Principal-Schlüssel (`grant`, `revoke`, `grantsOf`,
   `forget`) und nennt mit `grantable()`, welche Rollen ein Akteur vergeben
-  darf: die Administration alle, andere keine.
-- **Wer handelt** (`Access\Actor`, `Access\SystemScope`): Jeder Dienst, der
-  schreibt, fragt `Actor::principal()`. Das ist die angemeldete Person, das
+  darf: die Administration alle, wer das Recht `core.roles.grant` hat die
+  Rollen, die seine Rolle nennt (oder alle, wenn sie alle nennt), sonst keine.
+- **Wer handelt** (`Access\Actor`, `Access\SystemScope`): Die schreibenden Dienste
+  der Finanzen, der Mitglieder, der Mailentwürfe und die mit Rechteprüfung
+  fragen `Actor`. Das ist die angemeldete Person, das
   System (`SystemPrincipal`, hat jedes Recht, kann sich nicht anmelden, steht
   im Protokoll als „System“) oder niemand. `SystemScope` öffnet das System
   für einen Aufruf; der Kern nutzt es für `vereinshafen:cron`, die

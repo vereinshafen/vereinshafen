@@ -682,9 +682,9 @@ Nachrichten. Für längere Arbeit schickt sie besser eigene Nachrichten ab.
 
 Die Dienste der Finanzen, der Mitglieder und der Mailentwürfe fragen
 `Access\Actor`, wer gerade handelt, und nehmen den Namen für das Protokoll von
-dort; ein Modul reicht ihnen keinen Autor hinein. Das gilt für alle
-schreibenden Dienste des Kerns, auch `Role\RoleGranting::grant()` und
-`revoke()`. Nur die lesenden Methoden `grantable($actor)` und
+dort; ein Modul reicht ihnen keinen Autor hinein. Auch die Dienste des
+Kerns, die eine Prüfung haben (siehe den nächsten Abschnitt), fragen
+`Actor`, etwa `Role\RoleGranting::grant()` und `revoke()`. Nur die lesenden Methoden `grantable($actor)` und
 `mayRevoke($actor, $grant)` nehmen einen Akteur vom Aufrufer entgegen. Wer
 handelt, hängt vom Weg ab:
 
@@ -721,12 +721,13 @@ Schnittstelle der Module; ein Modul nutzt es nicht.
 
 ## Was die Dienste des Kerns selbst prüfen
 
-Die schreibenden Dienste des Kerns (Bereiche, Rollen und ihre Vergabe,
-Einstellungen und Mail-Einstellungen, Rahmen und Vorlagen der Mails, Module
-einschalten, hochladen und deinstallieren, Sicherung, zweiter Faktor,
-Übersicht, Passwort der Administration) verlassen sich nicht auf die Seite,
-die sie aufruft. Wer sie aufruft, ob Seite, Live-Komponente oder Modul, die
-Prüfung läuft im Dienst:
+Diese Dienste des Kerns verlassen sich nicht auf die Seite, die sie
+aufruft: Bereiche (`AreaService`), Rollen und ihre Vergabe (`RoleService`,
+`RoleGranting`), die Speicher der Mail-Einstellungen und des Rahmens
+(`MailSettingsStore`, `MailFrameStore`), die Mail-Vorlagen, Module einschalten,
+hochladen und deinstallieren, Sicherung, zweiter Faktor, Übersicht und das
+Passwort der Administration. Wer sie aufruft, ob Seite, Live-Komponente oder
+Modul, die Prüfung läuft im Dienst:
 
 - Fehlt dem Akteur das Recht, das die Aktion braucht, wirft der Dienst
   `AccessDeniedException`. Gehört die Aktion zu einem Konto (das Passwort der
@@ -754,6 +755,14 @@ Ausnahme; `onto($form, $refusal)` hängt die Meldungen an die gleichnamigen
 Felder eines Formulars. Ein Modul kann beides für eigene Dienste nutzen. Ein
 Dienst, der nur als System läuft (die Einrichtung `AdminSetup::run()`, das
 Zurücksetzen des Passworts), verweigert einem angemeldeten Konto den Aufruf.
+
+Ohne eigene Prüfung bleiben: Mails ablegen, abbrechen und vergessen
+(`MailService::send*`, `forget`, `cancel`, `forgetAddress`), der Versand samt
+Kontingent, `Settings\Settings::set()` (die Speicher darüber prüfen),
+`File\FileStorage::store()` und `delete()`, die Schritte der Anmeldung (Prüfung
+des zweiten Faktors, Neuberechnen des Passwort-Hashs) und die Schritte von
+Einrichtung, Update und Notfall, die ohne Anmeldung laufen. Die Seite oder das
+Modul, das sie aufruft, prüft das Recht vorher.
 
 ## Importformate
 
