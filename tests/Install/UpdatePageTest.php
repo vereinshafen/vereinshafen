@@ -269,6 +269,22 @@ final class UpdatePageTest extends LoginTestCase
         self::assertMatchesRegularExpression('/;\s*secure(;|$)/i', (string) self::header($response, 'Set-Cookie'), 'The cookie of the update lacks Secure.');
     }
 
+    #[Test]
+    public function SEC_02_RedirectStaysLocal(): void
+    {
+        $page = $this->page();
+        [, $values] = $this->loginForm($page, AdminFixture::EMAIL, AdminFixture::PASSWORD);
+        $requestUri = '//x//evil.example/';
+        $path = (string) parse_url($requestUri, PHP_URL_PATH);
+
+        $response = $page->handle('POST', $path, ['REQUEST_URI' => $requestUri] + self::server('POST', $path), $values, []);
+
+        self::assertNotNull(self::cookie($response), 'The administrator\'s login sets no cookie.');
+        $location = (string) self::header($response, 'Location');
+        self::assertMatchesRegularExpression('#^/(?![/\\\\])#', $location, sprintf('The redirect "%s" is no local path with one leading slash.', $location));
+        self::assertNull(parse_url($location, PHP_URL_HOST), sprintf('The redirect "%s" names a host.', $location));
+    }
+
     /** @return iterable<string, array{string}> */
     public static function codeCases(): iterable
     {

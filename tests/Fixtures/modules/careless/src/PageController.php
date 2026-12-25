@@ -54,4 +54,12 @@ final class PageController extends AbstractController
     {
         return $this->render('@Careless/component.html.twig', ['component' => 'Careless:Guarded']);
     }
+
+    /** Names a right that knows areas and shows a record by the number in its address, whatever area it belongs to. */
+    #[Route('/notes/{id}', name: 'careless_note', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[IsGranted('core.roles.grant')]
+    public function note(int $id): Response
+    {
+        return new Response('careless note ' . $id);
+    }
 }
