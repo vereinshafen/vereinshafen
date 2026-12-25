@@ -890,10 +890,16 @@ where no command line exists.
     1 MiB, a pax header over 64 KiB, and, in the check step before
     anything is written, an entry whose first path segment (after `.`
     and empty segments) is one of `BackupWriter::LEFT_OUT`. From
-    phase 44 on the archive also records how many entries it holds, and
-    the check step refuses an archive whose number differs (OPS-11);
-    an archive of an earlier format version carries no number and is
-    read as before.
+    format version 2 (`BackupManifest::FORMAT`, phase 44) the last
+    entry is `end.json` (`BackupWriter::RECORD`, `{"entries":N}`), the
+    number of all files and folders before it, `manifest.json`
+    included; it is written into the last gzip member and not restored
+    into the data directory. The check step refuses a version 2 archive
+    whose last entry is not the record or whose number differs, with a
+    message that begins "The archive is incomplete: " like every refusal
+    of a cut archive (OPS-11); `BackupManifest::FORMATS` lists the
+    versions a restore accepts, and a version 1 archive carries no
+    record and is read as before.
   - `vereinshafen:admin:reset-password` (OPS-04).
 - Depends on: kernel, module manager (order of tables).
 
