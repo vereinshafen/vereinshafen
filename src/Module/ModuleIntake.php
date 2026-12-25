@@ -31,6 +31,7 @@ final class ModuleIntake
      * changed or came back keeps its stored fingerprint and its take-over is started. Takes the lock, for at most 2 s, only when
      * something changed; if an update or a switch holds it, the known state is returned. Never throws for a folder.
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (noting the state of the module folders is no change of a person, it only follows the folders on disk)
     public function look(): ModuleState
     {
         $state = $this->stateFile->read();

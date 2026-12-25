@@ -38,6 +38,7 @@ final readonly class MailService
      *
      * @return int the id of the row
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function sendTemplate(string $key, MailAddress $to, array $values, ?string $reference = null, array $attachments = []): int
     {
         [$subject, $body] = $this->templates->render($key, $values);
@@ -52,6 +53,7 @@ final readonly class MailService
      *
      * @return int the id of the row
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function sendHtml(MailAddress $to, string $subject, string $htmlBody, ?string $reference = null, array $attachments = []): int
     {
         $html = $this->html->sanitize($htmlBody);
@@ -80,6 +82,7 @@ final readonly class MailService
      *
      * @return int the id of the row
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function sendTest(MailAddress $to, string $subject, string $htmlBody, array $attachments = [], ?MailFrame $frame = null): int
     {
         $html = $this->html->sanitize($htmlBody);
@@ -96,6 +99,7 @@ final readonly class MailService
      *
      * @return int the id of the row
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function send(MailAddress $to, string $subject, string $textBody, ?string $reference = null, array $attachments = []): int
     {
         return $this->store($to, $subject, MailHtml::fromText($textBody), $textBody, $reference, $attachments);
@@ -137,6 +141,7 @@ final readonly class MailService
      *
      * @param list<int> $ids
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function forget(array $ids): void
     {
         foreach (array_chunk($ids, 500) as $chunk) {
@@ -151,6 +156,7 @@ final readonly class MailService
      *
      * @return int the deleted rows
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function cancel(array $ids): int
     {
         $deleted = 0;
@@ -171,6 +177,7 @@ final readonly class MailService
      *
      * @param list<string> $keepNames a mail naming one of these people stays; a mail without a name goes
      */
+    // @phpstan-ignore vereinshafen.unaskedWrite (sending, cancelling and forgetting mails stay without a check (ARCHITECTURE.md Overview))
     public function forgetAddress(string $address, array $keepNames = []): void
     {
         $wanted = mb_strtolower(trim($address));
