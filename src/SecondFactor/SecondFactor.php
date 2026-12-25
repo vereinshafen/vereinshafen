@@ -231,9 +231,12 @@ final class SecondFactor
         return $codes;
     }
 
-    /** Removes every factor and recovery code of the account and mails it. */
+    /** Removes every factor and recovery code of the account and mails it; the administrator's only when the system acts. */
     public function resetFor(string $principal): void
     {
+        if ($principal === 'admin') {
+            $this->actor->requireSystem();
+        }
         $this->actor->require('core.second_factor.reset');
         $this->removeAll($principal);
         $this->notify($principal, self::REMOVED);
