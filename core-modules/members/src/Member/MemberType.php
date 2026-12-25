@@ -16,6 +16,7 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -54,14 +55,15 @@ final class MemberType extends AbstractType
             'choice_translation_domain' => false,
         ];
 
+        $rules = MemberService::constraints();
         $builder
-            ->add('first_name', TextType::class, self::text('member.first_name', 'firstName', 100, true))
-            ->add('last_name', TextType::class, self::text('member.last_name', 'lastName', 100, true))
-            ->add('nickname', TextType::class, self::text('member.nickname', 'nickname', 100))
-            ->add('email', EmailType::class, ['constraints' => [new MailboxAddress(), new Length(max: 190)]] + self::text('member.email', 'email', 190))
-            ->add('street', TextType::class, self::text('member.street', 'street', 190))
-            ->add('postal_code', TextType::class, self::text('member.postal_code', 'postalCode', 20))
-            ->add('city', TextType::class, self::text('member.city', 'city', 100))
+            ->add('first_name', TextType::class, self::text('member.first_name', 'firstName', $rules['first_name'], true))
+            ->add('last_name', TextType::class, self::text('member.last_name', 'lastName', $rules['last_name'], true))
+            ->add('nickname', TextType::class, self::text('member.nickname', 'nickname', $rules['nickname']))
+            ->add('email', EmailType::class, self::text('member.email', 'email', $rules['email']))
+            ->add('street', TextType::class, self::text('member.street', 'street', $rules['street']))
+            ->add('postal_code', TextType::class, self::text('member.postal_code', 'postalCode', $rules['postal_code']))
+            ->add('city', TextType::class, self::text('member.city', 'city', $rules['city']))
             ->add('country', CountryType::class, ['label' => 'member.country', 'required' => false, 'placeholder' => '', 'choice_translation_locale' => 'de'])
             ->add('status', ChoiceType::class, $choice('member.status', $options['statuses']))
             ->add('rank', ChoiceType::class, $choice('member.rank', $options['ranks']));
@@ -126,18 +128,18 @@ final class MemberType extends AbstractType
     }
 
     /**
-     * @param positive-int $length
+     * @param list<Constraint> $constraints
      *
      * @return array<string, mixed>
      */
-    private static function text(string $label, string $property, int $length, bool $required = false): array
+    private static function text(string $label, string $property, array $constraints, bool $required = false): array
     {
         return [
             'label' => $label,
             'property_path' => $property,
             'required' => $required,
             'empty_data' => $required ? '' : null,
-            'constraints' => array_filter([$required ? new NotBlank() : null, new Length(max: $length)]),
+            'constraints' => $constraints,
         ];
     }
 
