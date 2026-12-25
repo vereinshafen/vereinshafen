@@ -22,9 +22,11 @@ use Vereinshafen\Core\Step\StepRun;
 use Vereinshafen\Core\Step\StepsInterface;
 use Vereinshafen\Core\Step\StepStatus;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
+use Vereinshafen\Core\Tests\Support\WritesPublicAssets;
 use Vereinshafen\Core\Version;
 
 #[SkipDatabaseRollback]
+#[WritesPublicAssets]
 final class UpdateRunTest extends ModuleTestCase
 {
     /** At most this many requests for one run; a run that needs more does not end. */

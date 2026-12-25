@@ -13,6 +13,7 @@ use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\BackupFixture;
+use Vereinshafen\Core\Tests\Support\WritesPublicAssets;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Account\AccountKind;
 
@@ -20,6 +21,7 @@ use Vereinshafen\Finance\Account\AccountKind;
  * What the setup leaves besides the administrator: the area "Verein" and the
  * bank account "Bankkonto" in it, with the finances running.
  */
+#[WritesPublicAssets]
 final class SetupDefaultsTest extends BackupFixture
 {
     use ClockSensitiveTrait;
