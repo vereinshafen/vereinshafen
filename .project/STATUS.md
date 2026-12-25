@@ -1,4 +1,4 @@
-STATUS: MANUAL_CHECK
+STATUS: READY
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -13,7 +13,7 @@ STATUS: MANUAL_CHECK
 - Phase: -
 - Base branch: wcc/milestone-1
 - Last done: 44 A backup written from now on and cut anywhere, also exactly between two entries, is refused before the restore writes anything, with a message that says the archive is incomplete, while older backups still restore; someone who lost the booking right for an account's area no longer sees the preview of a statement they uploaded.
-- Next: all phases of milestone 1 are built
+- Next: phase T1 (the full run of the fast tests gets faster: measure first, then check running in parallel), then the manual checks
 - Fast tests: 16:32 (unit suite, 1297 tests, phase 44)
 - Before the release, in this order (DECISIONS.md, 2026-12-22): with the user the move into the local folder `vereinshafen-dev` and the example module's planning documents; the demo module `vereinshafen/module-demo`; the manual checks; the full end-to-end run; the release.
 - End-to-end: all 28 green at the close of phase 44 (0947427).
