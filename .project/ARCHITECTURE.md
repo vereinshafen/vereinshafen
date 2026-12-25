@@ -51,7 +51,11 @@ messages and in a listener the core calls inside a scope. Services never
 ask `isGranted()`, which knows no scope, and take no actor or author from
 their caller. Input that may not be stored is refused with an exception
 that carries translation keys per field, as the finances do (MOD-30), and
-the form shows them at its fields. A service that calls another one for
+the form shows them at its fields; in the core this is
+`Validation\InputRefusedException` (an `InvalidArgumentException`) from
+`Validation\InputRules::check`, the service and its form type take their
+constraints from one static `constraints()` list of the service, and
+`InputRules::onto()` puts a refusal on the form. A service that calls another one for
 its own work does not ask the actor for a further right: clean-ups
 without an author (`forget`, ending sessions) ask for the system and the
 calling listener of the core opens the scope; where the author must stay
