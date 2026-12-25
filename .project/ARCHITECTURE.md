@@ -905,7 +905,8 @@ where no command line exists.
     whether `.env.local.php` or `.env` exists or `DATABASE_URL` is set in
     the real environment (`FrontDoor`); if none, it hands every request to
     `Vereinshafen\Core\Install\WebInstaller`, plain PHP without the
-    container: it checks the PHP version, the extensions and the
+    container (`public/index.php` and Composer guard the PHP version
+    before it): it checks the extensions and the
     writable folders, asks for the database access (MariaDB or
     PostgreSQL), tries it, and writes `.env.local.php` (to a temporary
     name, then renamed) with `DATABASE_URL`, a generated `APP_SECRET`,
