@@ -15,4 +15,9 @@ final class NoRightNamedException extends AccessDeniedException
     {
         return new self(sprintf('The route "%s" names no right.', $name));
     }
+
+    public static function forComponent(string $name): self
+    {
+        return new self(sprintf('The Live Component "%s" names no right.', $name));
+    }
 }

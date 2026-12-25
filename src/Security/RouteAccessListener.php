@@ -8,6 +8,7 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\UX\TwigComponent\ComponentFactory;
 use Vereinshafen\Core\Access\NoRightNamedException;
 
 /**
@@ -30,6 +31,9 @@ final class RouteAccessListener
 
     public function __construct(
         private readonly RouterInterface $router,
+        private readonly LiveComponentAccessListener $components,
+        #[Autowire(service: 'ux.twig_component.component_factory')]
+        private readonly ComponentFactory $factory,
         #[Autowire('%kernel.cache_dir%')]
         private readonly string $cacheDir,
     ) {
@@ -42,8 +46,13 @@ final class RouteAccessListener
         }
         $request = $event->getRequest();
         $name = $request->attributes->get('_route');
-        if (!is_string($name) || $name === 'ux_live_component' || isset($this->public()[$name]) || isset($this->loginOnly()[$name])) {
-            // The Live Component route is checked by its own rule.
+        if ($name === 'ux_live_component') {
+            // Also the batch of actions: its sub-requests are no main requests.
+            $this->components->check($this->factory->metadataFor((string) $request->attributes->get('_live_component')));
+
+            return;
+        }
+        if (!is_string($name) || isset($this->public()[$name]) || isset($this->loginOnly()[$name])) {
             return;
         }
         if ($request->attributes->get('_controller') === RedirectController::class . '::urlRedirectAction') {
@@ -55,12 +64,18 @@ final class RouteAccessListener
             if ($attribute->methods !== [] && !in_array($method, $attribute->methods, true)) {
                 continue;
             }
-            if (!is_string($attribute->attribute) || (!str_starts_with($attribute->attribute, 'IS_') && !in_array($attribute->attribute, self::NOT_A_RIGHT, true))) {
+            if (self::countsAsRight($attribute)) {
                 return;
             }
         }
 
         throw NoRightNamedException::forRoute($name);
+    }
+
+    /** An `#[IsGranted]` that names a right and not just the login or anything. */
+    public static function countsAsRight(IsGranted $attribute): bool
+    {
+        return !is_string($attribute->attribute) || (!str_starts_with($attribute->attribute, 'IS_') && !in_array($attribute->attribute, self::NOT_A_RIGHT, true));
     }
 
     /** @return array<string, true> */
