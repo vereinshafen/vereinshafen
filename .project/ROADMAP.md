@@ -70,8 +70,63 @@
 - [x] 43 Areas, sessions and the checks of the build against injected code (SEC-08, SEC-12, SEC-13, SEC-14, SEC-15, SEC-16, SEC-18)
 - [x] 44 A cut backup is refused whole, and the preview of an upload follows the booking right (OPS-11, SEC-19)
 - [x] T1 Tooling
+- [ ] 46 Who acts: a login account or the system.
+      Requirements: SEC-20, SEC-21, SEC-22.
+      Affects: docs/dev/index.md and docs/dev/modules.md (who acts in a
+      request, a command, a scheduled task and a queued message).
+      Holds every place where the system begins (background work, setup,
+      restore, redeeming and issuing links, confirming an e-mail address),
+      so that phases 47 to 49 break none of them; the services that read
+      the logged-in account today ask the one new place instead.
+      Success criteria:
+      1. A booking written by a command or a scheduled task of a test
+         module shows the author "System" in its log; the first member of
+         a fresh setup shows "System" as well.
+      2. Background work started by the call of its web address acts as
+         the system exactly like the command, also while a browser session
+         of an account exists.
+      3. A page of a test module that books acts as the visitor who is
+         logged in and is logged under that name; without a login it is
+         refused.
+      4. The setup, an invitation, a password reset and the confirmation
+         of an e-mail address work as before, and a test shows that each
+         of them acts as the system.
+- [ ] 47 The services of the core check rights and input themselves.
+      Requirements: SEC-23, SEC-24. Depends on: 46.
+      Also adjusts the places of the login module that call these
+      services, and switches the check of the build for writing services
+      on for the core (it is complete with phase 49, SEC-29).
+      Success criteria:
+      1. A test calls each writing service of the core directly, past its
+         page: an account without the right is refused, one with it
+         served.
+      2. Input a form refuses is refused by the service with the same
+         message.
+      3. A second run of the setup is refused by the service.
+      4. Every page of the system area works as before.
+- [ ] 48 The services of members and login check rights and input themselves.
+      Requirements: SEC-25, SEC-26. Depends on: 46.
+      Success criteria:
+      1. Called directly, creating, changing and deleting a member is
+         refused without the right for it.
+      2. A member changes the own data and the own password, and nobody
+         else's.
+      3. A password that is too short and a password for a member who
+         does not exist are refused by the service.
+      4. Member pages, self-service, invitation and password reset work
+         as before.
+- [ ] 49 The services of finances and mass mail check rights and input themselves.
+      Requirements: SEC-27, SEC-28, SEC-29. Depends on: 47, 48.
+      Success criteria:
+      1. Closing a year is refused by the service for an account without
+         the right to close, also when it is logged in.
+      2. A receipt of a type that is not allowed is refused by the
+         service, not only by the form.
+      3. A mass mail without a subject cannot be sent by a direct call.
+      4. A writing service planted without a statement of who may call it
+         makes the checks of the build fail.
 - [ ] 45 Services for modules in the developer handbook.
-      Requirements: DOC-10, DOC-11.
+      Requirements: DOC-10, DOC-11. Depends on: 49.
       Affects: docs/dev/modules.md (the chapter "Worauf sich ein Modul
       verlassen kann": its example of a module's command no longer sets
       the administrator password), docs/dev/index.md.

@@ -6,6 +6,22 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-25 How a service learns who acts, and what stays without a check
+
+- Type: decision
+- Phase: change
+- What: Phase 46 builds `Access\Actor` (what services ask) and `Access\SystemScope` (opened by the core where the system begins), as ARCHITECTURE.md describes; no service takes an actor or author from its caller; clean-ups ask for the system; a confirmed e-mail change is logged as the member; a listener of a module called inside a step of the system acts as the system; the key-value settings, the file storage, the logs and sending mails stay without a check, each with its reason; the check of the build (SEC-29) is a rule of the static analysis that follows writes, switched on module by module from phase 47 on.
+- Why: The review and the feasibility check of the change (E204 to E208) asked for an interface before phases 47 and 48 run side by side, and found that calls between services, the queue worker and the tests break with a simpler design; the rule needs no attribute that could say something the code does not do.
+- Cost of change: medium
+
+## 2026-12-25 Every writing service checks rights and input itself; commands and background work act as the system
+
+- Type: change
+- Phase: change
+- What: Before version 0.1.0, phases 46 to 49 (SEC-20 to SEC-29) move the check of the right and of the validity of the input into every writing service of the core and the core modules, 33 services by a survey of the code; who acts is a login account or the system, and server commands, background work (by command or by web address), the setup and the steps without a login act as the system, logged as "System". Phase 45 (the handbook) follows them, and the manual checks follow all of it.
+- Why: User, on the finding that most services check nothing themselves: "Die Prüfungen sollten möglichst dort stattfinden, wo sie gebraucht werden und nicht unbedingt nahe am Frontend"; asked what is meant: "Beides, Rechte einheitlich im Dienst"; asked when, with the size named (26 services with the right only in the page, 16 with rules only in the form, about 75 test classes, about three phases; the plan has four): "Alles vor 0.1.0"; on who acts in background work the user chose the system and extended it: server commands "laufen auch als System" (before: as the administrator, because only the administrator has access to the server). Rejected: only the services the handbook describes, after 0.1.0, rights left to the pages, background work in the name of the administrator.
+- Cost of change: high
+
 ## 2026-12-25 The handbook describes the services a module writes data with, passwords included
 
 - Type: change

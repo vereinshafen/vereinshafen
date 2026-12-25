@@ -4658,3 +4658,90 @@ Observed:
 
 Consequence:
 - The handbook says per service what is not checked. A module using a service of a core module names that module in `requires()`.
+
+## E204 Who acts can be decided in one service: open system scope, then the account, then the command line
+
+- Result: confirmed with a condition, by reading; not run
+- Checked on: 2026-12-25
+- Status: valid
+- By: reading src/Background, src/Setup, core-modules/login, core-modules/members and Symfony 7.4.27 in vendor/
+
+Observed:
+- Services read the user in 7 places: FinanceAccess:131, BookingLog:107, BookingIntake:93, ImportService:124, YearClosing:71, MemberService:140, SelfServiceAccess:29. RoleGranting, MemberService, MailingService, SecondFactor and DashboardLayout get actor, author or key from the caller.
+- CronRunner::run() is the one entry of background work for the command and the web address.
+- The worker resets services after every message, which empties the token storage. The system must not be a token, and the scope must not implement ResetInterface.
+- CommandTester (11 test files) fires no console events; bin/module-takeover is no console application.
+- The restore in the browser creates the administrator before its last step, so "no administrator yet" does not identify it.
+- At login the token is set before LoginSuccessEvent, so the password rehash runs as the own account.
+- ModuleIntake and TakeOverMail also run in separate kernels without a request.
+
+Consequence (proposed, not tried):
+- `Actor::principal()`: open SystemScope -> system; a logged-in PrincipalInterface -> the account; no main request and PHP_SAPI cli or phpdbg -> system; else nobody.
+- The system is a PrincipalInterface with key `system`, name `System`, isAdministrator() true, and no UserInterface. RoleGranting:29 (`instanceof Admin`) and PrincipalNames have to know it.
+- Scopes: CronRunner::run, AdminSetup::run, RestoreController::advance, LoginTokens::redeem, issuing a reset token, SelfService::confirmEmail, LoginListener.
+- SystemScope gets a service id without a class alias, so a module cannot autowire it by type.
+
+## E205 Services that call each other need three rules once each one checks rights
+
+- Result: confirmed with a condition, by reading; not run
+- Checked on: 2026-12-25
+- Status: valid
+- By: reading the calls between the writing services
+
+Observed:
+- These calls would be refused or logged wrongly: SelfService::save and confirmEmail -> MemberService::update; LoginListener::memberDeleted -> RoleGranting, DashboardLayout and SecondFactor::forget; LoginListener::memberSaved -> LoginTokens::endAllOf; the setup listeners; LoginTokens::redeem -> AdminPassword and MemberPasswords.
+- MemberService:122 mails "changed by someone else" to the old address when the author is not the member.
+- LoginTokens::issue() is public and returns the plain token, also for the purpose AdminReset; SecondFactor::forget() takes any account key.
+- SetupCompleted, and MemberSaved from confirmEmail, are dispatched while the system acts, so listeners of modules run as the system there.
+
+Consequence (proposed, not tried):
+- Public writing methods ask Actor. Clean-ups without an author ask for the system, and the calling core listener opens the scope. MemberService and SelfService share an unchecked MemberWriter that modules cannot autowire.
+- Without a right, with a stated reason: Settings::set, FileStorage, BookingLog, MailingTracker, MailSender, MailQuota, and MailService::send*, forget, forgetAddress, cancel.
+- Issuing a reset token asks for the system.
+
+## E206 A PHPStan rule can report a writing service that does not ask who acts
+
+- Result: unclear until the rule has run; reading and a text scan support it
+- Checked on: 2026-12-25
+- Status: valid
+- By: reading tests/Linter and tests/Support/PhpStanRun.php; a text scan of src and core-modules/*/src
+
+Observed:
+- 48 classes have 119 public methods that reach a write in their own class. No controller writes directly.
+- Custom rules, ignores with a reason and planted files (PhpStanRun::over) exist. Planted files lie in the system temp folder, so the rule goes by namespace.
+
+Consequence (proposed, not tried):
+- A rule reports a public method that reaches a Doctrine write or a listed unchecked helper, also through its own methods, without reaching Actor::require*, unless it carries an ignore with a reason.
+- Not seen: a wrong right, a check in one branch or after the write, files written without Doctrine (BackupWriter, ModuleUpload, PendingUploads), an unlisted new helper, an entity flushed elsewhere, modules from outside. Direct-call tests cover the first two.
+- Switch it on per namespace: core in phase 47, members and login in 48, finance and mass mail in 49.
+
+## E207 Direct service calls in tests get an actor without a change to each class
+
+- Result: confirmed by reading; not run
+- Checked on: 2026-12-25
+- Status: valid
+- By: reading tests/Support and text scans of tests/
+
+Observed:
+- 204 test classes; 80 name a writing service, 88 with those using AccessFixture; 17 use FinanceTestCase::actAs, whose token comes before the command-line rule of E204.
+- The test client replaces the container between requests; the command-line rule keeps no state.
+
+Consequence (proposed, not tried):
+- AccessFixture runs in the system scope. Individual edits are estimated at 6 to 12 files (RoleGrantingTest, MemberRolesTest, MemberChangeLogTest, DashboardLayoutTest among them). Tests that store input the new validity rules refuse are not counted.
+- A direct call in a test acts as the system and hides a missing scope: setup, invitation, reset and e-mail confirmation are tested through their pages, once also with another account logged in.
+
+## E208 Phases 46 to 49 can be built in their order when four items move
+
+- Result: confirmed with a condition, by reading
+- Checked on: 2026-12-25
+- Status: valid
+- By: comparing ROADMAP.md with the calls between the services
+
+Observed:
+- BookingService, BookingIntake and ImportService already check finance.book, so phase 46 is observable with bookings.
+- Phase 47 changes core services that the login module calls.
+
+Consequence:
+- 46: all scope openings, and a test that records who acts in the setup, redeeming and confirming.
+- 47: the callers in the login module and the rule of E206 for the core. 48: MemberWriter. 49: the rule covers the last modules and SEC-29 is met.
+

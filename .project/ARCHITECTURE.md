@@ -24,8 +24,45 @@ are also the services the developer handbook describes for writing data
 (DOC-10) and for login accounts and passwords (DOC-11): a module may call
 them, those of a core module when it requires that module; they are
 provisional like the rest of the module interface, and the ones for login
-accounts and passwords, like acting as an account in a command, are meant
-for server commands only. Pages are
+accounts and passwords are meant for server commands only. Every service
+that writes checks by itself who acts and whether the input may be stored
+(SEC-20 to SEC-29, from phase 46 on); pages and forms repeat a check only
+to show a message earlier. Who acts is a login account or the system: the
+account logged in during a request; the system in server commands, in
+background work however it is started, in the setup before an
+administrator exists and in the steps the product offers without a login
+(the full list is SEC-20). The interface, built in phase 46:
+`Access\Actor` is what a writing service asks: `principal()` gives the
+login account, the system or nobody; `require(right, ?areaId)`,
+`requireOwn(principalKey)` and `requireSystem()` throw Symfony's
+`AccessDeniedException` otherwise. It decides in this order: a system
+scope is open; an account is logged in; there is no request and PHP runs
+on the command line; otherwise nobody. The system is a principal with the
+key `system`, the name "System" and every right, which cannot log in.
+`Access\SystemScope::run(callable)` opens the system for its callback; the
+core opens it around background work, the setup, the restore, redeeming
+and issuing links and confirming an e-mail address. It is registered
+without a class alias, so a module cannot have it injected by its type;
+this stops carelessness, not intent, since a module is trusted code. A
+module acts as the system in its commands, scheduled tasks and queued
+messages and in a listener the core calls inside a scope. Services never
+ask `isGranted()`, which knows no scope, and take no actor or author from
+their caller. Input that may not be stored is refused with an exception
+that carries translation keys per field, as the finances do (MOD-30), and
+the form shows them at its fields. A service that calls another one for
+its own work does not ask the actor for a further right: clean-ups
+without an author (`forget`, ending sessions) ask for the system and the
+calling listener of the core opens the scope; where the author must stay
+the account (the own data of a member) both services share a writer
+without a check that modules cannot have injected. A few helpers stay
+without a check, each with its reason at the helper: the key-value
+settings (the typed stores above them ask), the file storage, the logs,
+and sending, cancelling and forgetting mails. What counts as a writing
+service for the check of the build is SEC-29. A public page of a module
+never writes members or bookings by itself: a later module that needs it
+(the membership application of the website builder) gets a step without
+a login from the module that owns the data. Phases 47 and 48 run side by
+side on this interface. A service asks for a further right of the actor. Pages are
 rendered on the server with Twig; Turbo and Live Components make them react
 without full reloads. Long work is queued in the database and processed by
 a command that cron calls every minute, or by calls of a web address
@@ -475,7 +512,7 @@ where no command line exists.
     hash). One listener
     of the login module, run after the listeners that create the
     roles, creates the member through the members module (author: the
-    administrator), stores the password hash and grants "Mitglied" and "Vorstand"
+    system, from phase 46 on), stores the password hash and grants "Mitglied" and "Vorstand"
     everywhere to `member:<id>`, all inside the setup transaction.
     Nothing is created in an installation that was set up before or is
     restored from a backup. The administrator has every right everywhere, is no
@@ -1215,7 +1252,8 @@ where no command line exists.
     the two names may be empty. `value` is text: the text or chosen
     option, `Y-m-d`, a plain decimal with a dot, `1` for yes; no row
     means no value or "no". `required` is enforced by the member form
-    only, not by `MemberService`, and is always false for yes/no.
+    only until phase 48; from then on the service enforces it for the
+    values a call sets (SEC-26). It is always false for yes/no.
   - `MemberDirectory`: `get(int $id): MemberView`, `find(MemberFilter):
     iterable<MemberView>` with `MemberFilter(statusIds, rankIds,
     includeLeft, search)`, `statuses()` and `ranks()` (id => name);
@@ -1228,7 +1266,8 @@ where no command line exists.
   - Every save through `MemberService` writes a row of `members__change`
     with the principal that made it; creating the member is the first
     row. `MemberService::create` and `update` take an optional author key
-    (default: the logged-in principal); `update` returns the keys of the
+    (default: the logged-in principal) until phase 46, which removes it:
+    the author is the one who acts (SEC-22); `update` returns the keys of the
     changed fields (fixed keys such as `street`, `periods`, and
     `custom:<label>`), and a save without a difference writes no row. The member's page shows the log to whoever may view members.
   - Self-service, a topic of this module (SELF-01 to SELF-04): the

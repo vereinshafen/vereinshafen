@@ -13,7 +13,7 @@ STATUS: READY
 - Phase: -
 - Base branch: wcc/milestone-1
 - Last done: T1 The full run of the fast tests runs in eight processes side by side and takes about 3.5 minutes instead of about 15.5; it stays green in two worktrees at the same time and on MariaDB, and the CI runs it with four processes.
-- Next: phase 45 (the services for modules in the developer handbook), then the steps before the release
+- Next: phases 46 to 49 (every writing service checks rights and input itself; who acts is an account or the system), then phase 45 (the services for modules in the developer handbook), then the steps before the release; the manual checks wait for these phases
 - Fast tests: 3:32 with `paratest -p 8` (1297 tests, phase T1; serial 16:41)
 - Before the release, in this order (DECISIONS.md, 2026-12-22): with the user the move into the local folder `vereinshafen-dev` and the example module's planning documents; the demo module `vereinshafen/module-demo`; the manual checks; the full end-to-end run; the release.
 - End-to-end: all 28 green at the close of phase T1 (041a4ea).
