@@ -14,6 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Access\SystemScope;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Security\AdministratorContact;
@@ -34,6 +35,8 @@ final class ResetController extends AbstractController
         private readonly UrlGeneratorInterface $urls,
         private readonly ClockInterface $clock,
         private readonly TranslatorInterface $translator,
+        #[Autowire(service: 'vereinshafen.system_scope')]
+        private readonly SystemScope $scope,
         #[Autowire('%env(APP_URL)%')]
         private readonly string $appUrl,
     ) {
@@ -50,7 +53,7 @@ final class ResetController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var array{email: string} $data */
             $data = $form->getData();
-            $this->send(trim($data['email']), (string) $request->getClientIp());
+            $this->scope->run(fn() => $this->send(trim($data['email']), (string) $request->getClientIp()));
             $sent = true;
         }
 
@@ -73,7 +76,7 @@ final class ResetController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var array{password: string} $data */
             $data = $form->getData();
-            if ($this->tokens->redeem($token, $purpose, $data['password'])) {
+            if ($this->scope->run(fn() => $this->tokens->redeem($token, $purpose, $data['password']))) {
                 $this->addFlash('success', $this->translator->trans('invitation.done', [], 'login'));
 
                 return $this->redirectToRoute('core_login', [], 303);

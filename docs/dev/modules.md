@@ -678,6 +678,45 @@ beginnt von vorn. Eine Aufgabe läuft höchstens einmal pro Minute und wird nich
 unterbrochen. Halte sie kurz: Solange sie läuft, warten alle Mails und
 Nachrichten. Für längere Arbeit schickt sie besser eigene Nachrichten ab.
 
+## Wer handelt
+
+Die Dienste der Finanzen, der Mitglieder und der Mailentwürfe fragen
+`Access\Actor`, wer gerade handelt, und nehmen den Namen für das Protokoll von
+dort; ein Modul reicht ihnen keinen Autor hinein. Andere Dienste, etwa
+`Role\RoleGranting`, nehmen den Akteur noch vom Aufrufer entgegen. Wer
+handelt, hängt vom Weg ab:
+
+| Weg | Wer handelt |
+| --- | --- |
+| Seite oder Aktion in einer Anfrage | die angemeldete Person, ohne Anmeldung niemand |
+| Serverbefehl eines Moduls | das System |
+| Geplante Aufgabe und Nachricht in der Warteschlange | das System, auch wenn die Webadresse `vereinshafen:cron` auslöst |
+| Listener von `SetupCompleted` (Einrichtung) und `MemberDeleted` (Mitglied gelöscht) | das System |
+| Listener von `MemberSaved` (Mitglied gespeichert) | wie die Seite, die speichert: die angemeldete Person |
+
+Das System hat jedes Recht, kann sich nicht anmelden und steht im Protokoll
+und in den Listen als „System“. Niemand handelt nur in einer Anfrage ohne
+Anmeldung; dort verweigert ein Dienst die Änderung oder bricht ab (die
+Prüfungen mit Recht werfen `AccessDeniedException`, die Mailentwürfe und das
+Buchungsprotokoll eine `LogicException`). Eine Seite verlangt deshalb die
+Anmeldung, bevor sie schreibt.
+
+Eine Seite prüft das Recht, bevor sie Arbeit in die Warteschlange stellt:
+Die Nachricht läuft später als System, und der Handler fragt nicht mehr, ob
+die Person es durfte.
+
+Ein Modul darf `Actor` selbst einbinden:
+
+```php
+$principal = $this->actor->require('events.edit', $areaId);   // AccessDeniedException ohne das Recht
+$this->actor->principal();        // die Person, das System oder null
+$this->actor->requireOwn($key);   // nur das eigene Konto; das System ist keins
+$this->actor->requireSystem();    // nur das System
+```
+
+`SystemScope` ist nicht per Typ einbindbar und gehört nicht zur
+Schnittstelle der Module; ein Modul nutzt es nicht.
+
 ## Importformate
 
 Das Modul Finanzen liest Kontoauszüge mit Diensten, die `Finance\Import\FileFormatInterface`
@@ -841,7 +880,7 @@ Vereinshafen\Example\MyTransportFactory: ~
 Vereinshafen\Core\Mail\MailTransportFactoryInterface: '@Vereinshafen\Example\MyTransportFactory'
 ```
 
-**Als Administrator Daten schreiben, aus einem Serverbefehl.** Ein Befehl
+**Als System Daten schreiben, aus einem Serverbefehl.** Ein Befehl
 des Moduls (siehe „Befehle, Übersetzungen, Texte“) bekommt die Dienste des
 Kerns wie jeder andere. Der Befehl `vereinshafen:admin:reset-password` des Kerns
 ist das Vorbild: Er setzt das Passwort über `Security\AdminPassword::reset()`
@@ -920,7 +959,7 @@ tut, und was das Modul selbst richtig machen muss.
 | `SettingsContributorInterface` | umgibt die Karte mit Formular und CSRF-Token, prüft Token und `right()` vor `handle()`, zeigt nur erlaubte Karten | die Eingaben in `handle()` prüfen; `right()` richtig wählen |
 | `SlotContributorInterface` | ruft `render()` an der Stelle des Slots auf | in `render()` das Recht prüfen; die Slots `core.login` und `core.notice` laufen auch für Besucher |
 | `ListProviderInterface` | die Liste ist eine Live-Komponente: Anzeige, Export und Sammelaktionen verlangen `access()` der Liste | `access()` und die Auswahl der Zeilen richtig bestimmen |
-| `ScheduledTaskInterface` | ruft die Aufgabe nur über `vereinshafen:cron` auf, nie über eine Seite; eine Ausnahme hält die anderen nicht auf | die Aufgabe tut nur, was sie soll; es gibt keine angemeldete Person, also keine Rechteprüfung |
+| `ScheduledTaskInterface` | ruft die Aufgabe nur über `vereinshafen:cron` auf, nie über eine Seite; eine Ausnahme hält die anderen nicht auf | die Aufgabe tut nur, was sie soll; sie läuft als System mit jedem Recht, also prüft nichts, ob sie es darf |
 | `FileFormatInterface` | wird nur vom Import des Finanzmoduls aufgerufen, dessen Seiten das Recht zum Buchen verlangen | die hochgeladene Datei als fremde Eingabe behandeln |
 | `File\FileStorage` (gespeicherte Dateien) | legt Dateien unter der Modul-Id ab; `FileDownload::response($id, $owner)` gibt Dateien eines anderen Besitzers nicht heraus und liefert immer als Anhang | vor dem Ausliefern das Recht prüfen; `$owner` mit der eigenen Modul-Id setzen |
 | `rights()` | meldet die Rechte an und verlangt den Präfix `<id>.` | die Rechte sinnvoll zuschneiden und auf den Seiten verlangen |

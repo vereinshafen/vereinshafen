@@ -24,8 +24,6 @@ final class SecondStepTest extends LoginTestCase
 {
     private const string MEMBER_ADDRESS = 'anna.berg@example.org';
     private const string CODE_PATH = '/login/code';
-    private const string RECOVERY_PATH = '/login/recovery';
-    private const string RECOVERY_LINK = 'Wiederherstellungscode verwenden';
     private const int MAX_WRONG_CODES = 5;
     // The interval of the limiter second_step_code in the test environment (config/packages/test/framework.yaml).
     private const int INTERVAL_SECONDS = 2;
@@ -376,23 +374,6 @@ final class SecondStepTest extends LoginTestCase
         $form = $field->closest('form');
         self::assertNotNull($form, 'The field "Code" stands in no form.');
         $this->client->submit($form->form(), [(string) $field->attr('name') => $code]);
-
-        return LoginForm::followRedirects($this->client);
-    }
-
-    /** Follows "Wiederherstellungscode verwenden" from the code page and sends the code in the one text field there. */
-    private function submitRecoveryCode(Crawler $codePage, string $code): Crawler
-    {
-        $links = $codePage->filter('a')->reduce(static fn(Crawler $link): bool => trim($link->text()) === self::RECOVERY_LINK);
-        self::assertCount(1, $links, 'The code page has no link "' . self::RECOVERY_LINK . '".');
-        $page = $this->client->click($links->link());
-        self::assertSame(self::RECOVERY_PATH, $this->path(), 'The link does not lead to the recovery page.');
-
-        $fields = $page->filter('form input:not([type="hidden"]):not([type="checkbox"]):not([type="password"]):not([type="submit"])');
-        self::assertCount(1, $fields, 'The recovery page has not exactly one text field.');
-        $form = $fields->closest('form');
-        self::assertNotNull($form);
-        $this->client->submit($form->form(), [(string) $fields->attr('name') => $code]);
 
         return LoginForm::followRedirects($this->client);
     }

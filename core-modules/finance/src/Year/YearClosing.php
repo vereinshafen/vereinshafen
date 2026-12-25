@@ -6,9 +6,8 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
-use Vereinshafen\Core\Security\PrincipalInterface;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Booking\Booking;
 
@@ -18,7 +17,7 @@ final class YearClosing
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly YearLock $lock,
-        private readonly Security $security,
+        private readonly Actor $actor,
     ) {
     }
 
@@ -59,7 +58,7 @@ final class YearClosing
     }
 
     /**
-     * By the account logged in.
+     * By who acts.
      *
      * @throws YearRefusedException
      */
@@ -68,17 +67,14 @@ final class YearClosing
         if ($year >= $this->currentYear()) {
             throw new YearRefusedException(YearRefusal::NotOver);
         }
-        $user = $this->security->getUser();
-        if (!$user instanceof PrincipalInterface) {
-            throw new LogicException('Nobody is logged in.');
-        }
+        $principal = $this->actor->principal() ?? throw new LogicException('Nobody is logged in.');
 
-        $this->entityManager->wrapInTransaction(function () use ($year, $user): void {
+        $this->entityManager->wrapInTransaction(function () use ($year, $principal): void {
             $this->lock->exclusive();
             if ($this->entityManager->find(ClosedYear::class, $year) !== null) {
                 throw new YearRefusedException(YearRefusal::AlreadyClosed);
             }
-            $this->entityManager->persist(new ClosedYear($year, $user->key()));
+            $this->entityManager->persist(new ClosedYear($year, $principal->key()));
         });
     }
 

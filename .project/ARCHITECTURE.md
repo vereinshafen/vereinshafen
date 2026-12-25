@@ -41,8 +41,10 @@ on the command line; otherwise nobody. The system is a principal with the
 key `system`, the name "System" and every right, which cannot log in.
 `Access\SystemScope::run(callable)` opens the system for its callback; the
 core opens it around background work, the setup, the restore, redeeming
-and issuing links and confirming an e-mail address. It is registered
-without a class alias, so a module cannot have it injected by its type;
+and issuing links, confirming an e-mail address, the notice mail of a
+take-over (`TakeOverMail`), the dispatch of "member deleted" and the
+clean-ups of the login module (`LoginListener`). It is registered only as `vereinshafen.system_scope` (private,
+excluded from the class import), without a class alias, so a module cannot have it injected by its type;
 this stops carelessness, not intent, since a module is trusted code. A
 module acts as the system in its commands, scheduled tasks and queued
 messages and in a listener the core calls inside a scope. Services never
@@ -54,7 +56,7 @@ its own work does not ask the actor for a further right: clean-ups
 without an author (`forget`, ending sessions) ask for the system and the
 calling listener of the core opens the scope; where the author must stay
 the account (the own data of a member) both services share a writer
-without a check that modules cannot have injected. A few helpers stay
+without a check that modules cannot have injected (`Members\Member\MemberWriter`, only under the service id `members.member_writer`). A few helpers stay
 without a check, each with its reason at the helper: the key-value
 settings (the typed stores above them ask), the file storage, the logs,
 and sending, cancelling and forgetting mails. What counts as a writing
@@ -520,7 +522,8 @@ where no command line exists.
     commands. The hashing algorithm is the configurable Symfony password
     hasher. `AdministratorContact::address(): MailAddress` gives modules
     the address (without a name) for notices to the administrator.
-  - `PrincipalInterface`: `key(): string` (`admin`, `member:<id>`),
+  - `PrincipalInterface`: `key(): string` (`admin`, `member:<id>`, and
+    `system` for the system, which `PrincipalNames` names "System"),
     `displayName(): string`, `isAdministrator(): bool`. A principal
     that has a mail address also implements the optional
     `MailRecipientInterface` (`mailAddress(): ?string`); the

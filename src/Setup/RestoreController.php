@@ -13,6 +13,7 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\DoctrineDbalStore;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Access\SystemScope;
 use Vereinshafen\Core\Backup\BackupReader;
 use Vereinshafen\Core\Backup\RestoreRefusedException;
 use Vereinshafen\Core\Backup\UnsafeArchiveException;
@@ -37,6 +38,8 @@ final class RestoreController extends AbstractController
         private readonly TranslatorInterface $translator,
         #[Autowire(service: 'kernel')]
         private readonly Kernel $kernel,
+        #[Autowire(service: 'vereinshafen.system_scope')]
+        private readonly SystemScope $scope,
     ) {
     }
 
@@ -114,8 +117,8 @@ final class RestoreController extends AbstractController
         if ($archive === null) {
             return $this->redirectToRoute('core_setup', [], Response::HTTP_SEE_OTHER);
         }
-        $progress = $this->run()
-            ->advance($this->reader->forArchive($archive, $request->request->get('ended') === '1'));
+        $progress = $this->scope->run(fn() => $this->run()
+            ->advance($this->reader->forArchive($archive, $request->request->get('ended') === '1')));
         if ($progress->status === StepStatus::Done) {
             $this->finish();
             $this->addFlash('success', $this->translator->trans('restore.done', [], 'core'));

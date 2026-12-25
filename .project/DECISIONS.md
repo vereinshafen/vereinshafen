@@ -6,6 +6,79 @@ here, as long as it holds. Newest entries first.
 Format:
 
 ```
+## 2026-12-25 The member service refuses nobody already in phase 46
+
+- Type: decision
+- Phase: 46
+- What: `MemberService` throws `AccessDeniedException` when nobody acts instead of logging the author `system`.
+- Why: SEC-20 (phase 46) says nobody is refused, and a write by nobody must not appear as "System" in the change log.
+- Replaces: 2026-12-25 Services keep today's answer when nobody acts, until their own phase (for the members only)
+- Cost of change: low
+
+## 2026-12-25 The take-over and update cases prove the scope at TakeOverMail itself
+
+- Type: decision
+- Phase: 46
+- What: The take-over and update cases of SEC_20_SystemSteps keep checking that the notice mail is sent, and who acts is checked by calling `TakeOverMail` in the full test kernel while an account is logged in in a request.
+- Why: The take-over and the update write the mail in a kernel without modules, where the probe module is absent, and a seam in the product for the test is forbidden.
+- Cost of change: low
+
+## 2026-12-25 The shared member writer comes in phase 46
+
+- Type: decision
+- Phase: 46
+- What: `MemberWriter`, the shared member writer without a check under its own service id, is built in phase 46 instead of phase 48.
+- Why: SEC-22 removes the author parameter now, and a confirmed e-mail change must still be logged as the member while the system acts.
+- Cost of change: medium
+
+## 2026-12-25 No compiler pass against a module naming the scope's service id
+
+- Type: decision
+- Phase: 46
+- What: The system scope is kept from modules only by its string service id; the SEC-21 test checks the refusal of a module asking for it by type.
+- Why: E211 shows a module naming the id still gets it, and ARCHITECTURE.md accepts that the id stops carelessness, not intent.
+- Cost of change: medium
+
+## 2026-12-25 The system scope is opened at the entry points
+
+- Type: decision
+- Phase: 46
+- What: The scope is opened in the setup, restore, invitation, reset and e-mail confirmation controllers, `CronRunner::run`, `TakeOverMail`, `LoginListener` and around the dispatch of `MemberDeleted`, not inside `LoginTokens`, `AdminSetup` or `SelfService`; sending an invitation stays the account's action, redeeming it and issuing and mailing reset links run as the system; the emergency files get no scope.
+- Why: A module calling those services from a page must not get the system, and the emergency files run before any kernel and change only files.
+- Cost of change: low
+
+## 2026-12-25 Actor returns the principal and refuses the system as an own account
+
+- Type: decision
+- Phase: 46
+- What: The require methods of `Actor` return the principal, and `requireOwn` refuses the system because it is no account.
+- Why: Phases 47 and 48 build their checks on these answers.
+- Cost of change: medium
+
+## 2026-12-25 Services keep today's answer when nobody acts, until their own phase
+
+- Type: decision
+- Phase: 46
+- What: Where nobody acts, the finances show no area or throw `LogicException`, and mass mail drafts throw `LogicException`; the `createdBy` parameter of drafts is removed now.
+- Why: Refusing nobody is the work of phases 47 to 49; SEC-22 already says no caller chooses the author.
+- Cost of change: low
+
+## 2026-12-25 Earlier log entries keep their stored keys
+
+- Type: decision
+- Phase: 46
+- What: Stored authors are not rewritten: first members of earlier setups still show the administrator, and older entries with the key `system` now display as "System".
+- Why: No migration of log data for a display name.
+- Cost of change: low
+
+## 2026-12-25 The tests see who acts through a write probe of a fixture module
+
+- Type: decision
+- Phase: 46
+- What: A fixture module records the acting principal at every write with a DBAL middleware writing to a file in the data directory, tried first in the shortest run; kernel tests calling a service directly act as the system by the command-line rule (E207), and the tests relying on nobody acting or on a given author are adjusted.
+- Why: The ORM listener of E209 misses the restore's DBAL-only writes, and a file also catches child processes.
+- Cost of change: low
+
 ## 2026-12-25 Upgrade to wcc 0.51.0
 
 - Type: approval

@@ -70,7 +70,7 @@ final class Compose
         private readonly MailingService $mailings,
         private readonly EntityManagerInterface $entities,
         private readonly MailingAttachments $attachments,
-        private readonly Security $security,
+        Security $security,
         private readonly MailService $mail,
         private readonly MailTester $tester,
         private readonly TranslatorInterface $translator,
@@ -118,7 +118,6 @@ final class Compose
             (string) $data['subject'],
             (string) $data['body'],
             MailingType::selectionOf($data),
-            $this->security->getUser()?->getUserIdentifier() ?? '',
         );
         $this->dispatchBrowserEvent('mass-mail:confirm');
     }
@@ -141,7 +140,6 @@ final class Compose
             mb_substr((string) ($values['subject'] ?? ''), 0, 255),
             (string) ($values['body'] ?? ''),
             MailingType::selectionOf($values),
-            $this->security->getUser()?->getUserIdentifier() ?? '',
         );
         if ($id === null) {
             // Sent in the meantime: no second draft appears.

@@ -14,6 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Core\Access\SystemScope;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Role\RoleGranting;
@@ -33,6 +34,8 @@ final class InvitationController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly UrlGeneratorInterface $urls,
         private readonly ClockInterface $clock,
+        #[Autowire(service: 'vereinshafen.system_scope')]
+        private readonly SystemScope $scope,
         #[Autowire('%env(APP_URL)%')]
         private readonly string $appUrl,
     ) {
@@ -77,7 +80,7 @@ final class InvitationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var array{password: string} $data */
             $data = $form->getData();
-            if ($this->tokens->redeem($token, TokenPurpose::Invitation, $data['password'])) {
+            if ($this->scope->run(fn() => $this->tokens->redeem($token, TokenPurpose::Invitation, $data['password']))) {
                 $this->addFlash('success', $this->translator->trans('invitation.done', [], 'login'));
 
                 return $this->redirectToRoute('core_login', [], 303);

@@ -18,6 +18,11 @@ services:
         resource: '../src/'
         exclude:
             - '../src/Mail/SmtpTransportFactory.php'
+            - '../src/Access/SystemScope.php'
+
+    # Only under this id, private and without an alias: nothing can autowire the scope by its type.
+    vereinshafen.system_scope:
+        class: Vereinshafen\Core\Access\SystemScope
 
     # Not scanned: the scan would alias the interface to it, and that alias would win over the one of a module.
     # DefaultMailTransportPass aliases it when no module did.

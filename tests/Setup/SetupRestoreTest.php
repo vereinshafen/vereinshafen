@@ -9,8 +9,6 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Field\FileFormField;
 use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\Filesystem\Filesystem;
@@ -204,34 +202,5 @@ final class SetupRestoreTest extends BackupFixture
         $this->client->request('GET', $path);
         self::assertResponseStatusCodeSame(200);
         self::assertStringContainsString(self::STYLE, (string) $this->client->getInternalResponse()->getContent());
-    }
-
-    /** Submits the form of the run in steps until the page no longer shows one. */
-    private function runToEnd(Crawler $page): void
-    {
-        for ($calls = 0; ($run = $page->filter('[data-controller~="step-run"] form'))->count() > 0; ++$calls) {
-            self::assertLessThan(self::MAX_CALLS, $calls, 'The restore does not end.');
-            $this->client->submit($run->form());
-            $page = LoginForm::followRedirects($this->client);
-        }
-    }
-
-    /** The form that restores the archive of this name, with the archive chosen. */
-    private static function archiveForm(Crawler $page, string $name): Form
-    {
-        $button = $page->filter(sprintf('button[value="%1$s"], input[type="submit"][value="%1$s"]', $name));
-        if ($button->count() > 0) {
-            return $button->form();
-        }
-        $forms = $page->filter('form')->reduce(static fn(Crawler $form): bool => str_contains($form->html(), $name));
-        self::assertGreaterThan(0, $forms->count(), sprintf('The setup does not offer the archive %s.', $name));
-        $form = $forms->first()->form();
-        foreach ($form->all() as $field) {
-            if ($field instanceof ChoiceFormField && in_array($name, $field->availableOptionValues(), true)) {
-                $field->select($name);
-            }
-        }
-
-        return $form;
     }
 }

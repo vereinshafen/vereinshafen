@@ -34,7 +34,7 @@ final readonly class FirstMemberListener
         $input->firstName = $first->firstName;
         $input->lastName = $first->lastName;
         $input->email = $first->email;
-        $member = $this->members->create($input, [], 'admin');
+        $member = $this->members->create($input);
         $memberId = (int) $member->getId();
         $this->passwords->setHash($memberId, $first->passwordHash);
 

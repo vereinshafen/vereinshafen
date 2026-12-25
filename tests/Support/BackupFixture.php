@@ -5,16 +5,16 @@ namespace Vereinshafen\Core\Tests\Support;
 use Doctrine\ORM\EntityManagerInterface;
 use FilesystemIterator;
 use PHPUnit\Framework\Assert;
-use Psr\Cache\CacheItemPoolInterface;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
+use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
-use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Category\CategoryKind;
 use Vereinshafen\MassMail\Mailing;
@@ -36,6 +36,9 @@ abstract class BackupFixture extends FinanceTestCase
     public const string MEMBER_EMAIL = 'erika@example.org';
 
     private const int TAR_SECONDS = 30;
+
+    /** More calls than any restore of a test needs; a run beyond it does not end. */
+    private const int RESTORE_CALLS = 200;
 
     /** Whether public/assets existed before the test; a restore compiles the assets into it (its step "assets"). */
     private bool $assetsBefore = true;
@@ -138,45 +141,33 @@ abstract class BackupFixture extends FinanceTestCase
         self::assertResponseRedirects('/login', 303);
     }
 
-    /**
-     * Brings the installation into the state before the setup, fills the
-     * first page of the setup (club and administrator) and follows it to the
-     * second page "Erstes Mitglied", which it returns.
-     */
-    protected function sendFirstPage(): Crawler
+    /** Submits the form of the restore run in steps until the page no longer shows one. */
+    protected function runToEnd(Crawler $page): void
     {
-        self::removeAdministrator();
-        $this->client->restart();
-        $page = $this->client->request('GET', '/setup');
-        self::assertResponseStatusCodeSame(200);
-        $form = $page->filter('input[type="password"]')->closest('form');
-        self::assertNotNull($form, 'The page has no setup form.');
-        $this->client->submit($form->form(), [
-            'club_name' => 'TSV Hafenstadt 1898 e. V.',
-            'email' => AdminFixture::EMAIL,
-            'password[first]' => AdminFixture::PASSWORD,
-            'password[second]' => AdminFixture::PASSWORD,
-        ]);
-        self::assertResponseRedirects('/setup', 303, 'The first page of the setup does not lead to the second.');
-        $page = $this->client->followRedirect();
-        self::assertResponseStatusCodeSame(200);
-        self::assertCount(1, $page->selectButton('Überspringen'), 'The second page of the setup has no button "Überspringen".');
-
-        return $page;
+        for ($calls = 0; ($run = $page->filter('[data-controller~="step-run"] form'))->count() > 0; ++$calls) {
+            self::assertLessThan(self::RESTORE_CALLS, $calls, 'The restore does not end.');
+            $this->client->submit($run->form());
+            $page = LoginForm::followRedirects($this->client);
+        }
     }
 
-    /** Removes the administrator, also from what the application remembers in its cache (see AdminFixture::withoutAdmin()). */
-    protected static function removeAdministrator(): void
+    /** The form of the setup page that restores the archive of this name, with the archive chosen. */
+    protected static function archiveForm(Crawler $page, string $name): Form
     {
-        $entityManager = self::service(EntityManagerInterface::class);
-        foreach ($entityManager->getRepository(Admin::class)->findAll() as $admin) {
-            $entityManager->remove($admin);
+        $button = $page->filter(sprintf('button[value="%1$s"], input[type="submit"][value="%1$s"]', $name));
+        if ($button->count() > 0) {
+            return $button->form();
         }
-        $entityManager->flush();
-        $entityManager->clear();
-        $cache = self::getContainer()->get('cache.app');
-        Assert::assertInstanceOf(CacheItemPoolInterface::class, $cache);
-        $cache->clear();
+        $forms = $page->filter('form')->reduce(static fn(Crawler $form): bool => str_contains($form->html(), $name));
+        self::assertGreaterThan(0, $forms->count(), sprintf('The setup does not offer the archive %s.', $name));
+        $form = $forms->first()->form();
+        foreach ($form->all() as $field) {
+            if ($field instanceof ChoiceFormField && in_array($name, $field->availableOptionValues(), true)) {
+                $field->select($name);
+            }
+        }
+
+        return $form;
     }
 
     /** @return list<string> every table in the database, the version tables included */

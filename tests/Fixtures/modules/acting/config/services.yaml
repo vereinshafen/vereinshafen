@@ -1,0 +1,13 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Fixture\Acting\:
+        resource: '../src/'
+        exclude: '../src/{ActingBundle,ActingModule,BookMessage}.php'
+
+    # The wrappers of the write probe are made by it, not by the container.
+    Vereinshafen\Fixture\Acting\Probe\:
+        resource: '../src/Probe/'
+        exclude: '../src/Probe/{ProbeDriver,ProbeConnection,ProbeStatement}.php'
