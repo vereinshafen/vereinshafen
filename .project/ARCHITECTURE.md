@@ -1052,13 +1052,12 @@ where no command line exists.
     place for the switches of modules. A tagged service implementing
     `SettingsContributorInterface` (`key(): string`, `right(): string`,
     `render(): string`, `handle(Request): bool`, tag `vereinshafen.settings`)
-    adds a card. From phase 42 on the core renders the `<form>` of each
+    adds a card. The core renders the `<form>` of each
     card (multipart) with the hidden fields `_card` (the `key()`) and
     `_token` (token id `settings-<key>`), `render()` returns the fields
     without a form element, and the core checks the token and calls
-    `handle()` of that card only (SEC-09); until then a card brings its
-    own form and a POST is offered to each granted card until one
-    returns true. A card shows and saves only for a principal that holds its
+    `handle()` of that card only (SEC-09); a card without its right, a
+    missing or wrong token answers 403. The page itself is `login_only`. A card shows and saves only for a principal that holds its
     right, and the menu entry shows when at least one card does. The
     switch `members.self_service` is such a card with the right
     `core.modules.manage`; there is no switch for the login of members
