@@ -7,6 +7,7 @@ use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use Vereinshafen\Core\Dashboard\DashboardWidgetInterface;
@@ -15,12 +16,14 @@ use Vereinshafen\Core\Role\RoleGranting;
 use Vereinshafen\Core\Security\PrincipalInterface;
 use Vereinshafen\Members\Member\MemberDirectory;
 use Vereinshafen\Members\Member\MemberNotFoundException;
+use Vereinshafen\Members\MembersModule;
 
 /** The box "Offene Einladungen" on the dashboard, for whoever may grant a role (IAM-15). */
 final class OpenInvitationsBox implements DashboardWidgetInterface
 {
     public function __construct(
         private readonly Security $security,
+        private readonly AuthorizationCheckerInterface $authorization,
         private readonly RoleGranting $granting,
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
@@ -58,7 +61,8 @@ final class OpenInvitationsBox implements DashboardWidgetInterface
     public function render(): string
     {
         $actor = $this->security->getUser();
-        if (!$actor instanceof PrincipalInterface || $this->granting->grantable($actor) === []) {
+        if (!$actor instanceof PrincipalInterface || !$this->authorization->isGranted(MembersModule::READ)
+            || $this->granting->grantable($actor) === []) {
             return '';
         }
 

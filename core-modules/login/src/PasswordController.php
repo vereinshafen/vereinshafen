@@ -13,7 +13,7 @@ use Vereinshafen\Core\Security\ChangePasswordType;
 /** A member changes the own password; the current session stays, others end with the old hash. */
 final class PasswordController extends AbstractController
 {
-    #[Route('/password', name: 'login_password', methods: ['GET', 'POST'])]
+    #[Route('/password', name: 'login_password', methods: ['GET', 'POST'], options: ['login_only' => true])]
     public function change(
         Request $request,
         MemberPasswords $passwords,
