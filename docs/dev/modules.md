@@ -894,7 +894,7 @@ jede Route und jede Komponente als Besucher, als Konto, das nur das Recht
 nicht, es ändert sich nichts. Ein Test, der von `ModuleTestCase` erbt:
 
 ```php
-$walk = new PageWalk($this->client);   // der angemeldete Client des Tests
+$walk = new PageWalk(self::createClient());   // meldet die Konten selbst an
 self::assertSame([], $walk->findings(['events_list' => 'the public list of events'], 'events_'));
 ```
 
@@ -930,7 +930,7 @@ tut, und was das Modul selbst richtig machen muss.
 | `assets/styles.css` | bindet das Stylesheet nur bei eingeschaltetem Modul ein | Regeln, die das Aussehen fremder Seiten nicht verändern |
 | `assets/controllers/` | lädt die Controller nur bei eingeschaltetem Modul | keine Geheimnisse im Browser; der Server prüft jede Eingabe noch einmal |
 
-Login-Konten bringt nur der Kern mit: `Security\AccountProviderInterface` ist
+Login-Konten bringen nur der Kern und die Kernmodule mit: `Security\AccountProviderInterface` ist
 kein Erweiterungspunkt, und ein Modul von außen, das einen Anbieter bringt,
 wird als fehlerhaft markiert.
 

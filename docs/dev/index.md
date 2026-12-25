@@ -618,8 +618,9 @@ alle gedacht sind. Der Kern setzt `/<id>` voran, die Seite des Moduls
 
 Der Profiler (`/_profiler`, `/_wdt`) und die Fehlerseiten der Entwicklung
 (`/_error`) gibt es nur in der Umgebung `dev`. Dort ist die Anmeldung nur für
-`/_profiler` und `/_wdt` ausgenommen; `/build/` und `/assets/` verlangen sie
-wieder, und `/_error` verlangt sie ebenfalls (Routen-Option `login_only`).
+`/_profiler` und `/_wdt` ausgenommen; `/build/` verlangt sie wieder, und
+`/_error` verlangt sie ebenfalls (Routen-Option `login_only`). Der Asset-Mapper
+liefert `/assets/` vor der Firewall aus.
 
 ### Rechte und Zugriffsprüfungen
 
