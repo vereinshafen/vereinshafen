@@ -4,11 +4,13 @@ namespace Vereinshafen\Finance\Import;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
+use Symfony\UX\LiveComponent\Attribute\PostHydrate;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Vereinshafen\Finance\FinanceModule;
 
@@ -35,6 +37,17 @@ final class ImportPreviewList
 
     public function __construct(private readonly ImportService $imports)
     {
+    }
+
+    /** An upload of another account or another person is answered like a missing one. */
+    #[PostHydrate]
+    public function assertKnown(): void
+    {
+        try {
+            $this->getPreview();
+        } catch (InvalidArgumentException) {
+            throw new NotFoundHttpException();
+        }
     }
 
     /** @throws InvalidArgumentException unknown token */
