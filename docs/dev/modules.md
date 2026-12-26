@@ -756,8 +756,20 @@ Felder eines Formulars. Ein Modul kann beides für eigene Dienste nutzen. Ein
 Dienst, der nur als System läuft (die Einrichtung `AdminSetup::run()`, das
 Zurücksetzen des Passworts), verweigert einem angemeldeten Konto den Aufruf.
 
-Dasselbe gilt für die schreibenden Dienste der Kernmodule Mitglieder und
-Anmeldung:
+Dasselbe gilt für die schreibenden Dienste der Kernmodule Mitglieder, Anmeldung,
+Finanzen und Massenmail:
+
+- Finanzen: `AccountService`, `CategoryService` und `TaxSpheres` verlangen
+  `finance.configure`, `YearClosing::close()` verlangt `finance.close`, die Buchungen,
+  der Import und die Belege `finance.book` für den Bereich. Die Dienste prüfen auch,
+  was sie speichern: Länge und Pflicht der Texte, den Typ eines Belegs, eine
+  unbekannte oder archivierte Kategorie und einen archivierten Bereich. Beim Import
+  gilt, was im Augenblick des Bestätigens zutrifft, nicht die Vorschau.
+- Massenmail: `MailingService` und `MailingAttachments` verlangen `mass_mail.send`,
+  `MailingSettings` `mass_mail.configure`. Beim Senden prüft `MailingService::send()`
+  den Entwurf neu wie das Formular (Betreff, Text, Platzhalter, Auswahl) und wirft
+  `InputRefusedException`, ohne etwas zu versenden. `MailingTracker::clearDeleted()`
+  und `align()` darf nur das System.
 
 - `MemberService` (`create`, `update`, `delete`), `StatusService`,
   `RankService` und `FieldService` verlangen `members.write`, sonst wirft der

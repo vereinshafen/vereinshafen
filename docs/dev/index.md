@@ -116,8 +116,8 @@ einen Meilenstein-Branch sowie bei jedem Pull Request.
 
 ## Regeln des Baus gegen eingeschleusten Code
 
-Drei Prüfungen halten Stellen fest, an denen Fremdes in Abfragen, Einstellungen
-oder Seiten gelangen könnte. Sie laufen mit dem Linter (PHPStan und
+Vier Prüfungen halten Stellen fest, an denen Fremdes in Abfragen, Einstellungen
+oder Seiten gelangen könnte oder ein Dienst schreibt, ohne zu fragen, wer handelt. Sie laufen mit dem Linter (PHPStan und
 `check-templates.php`, in der CI als Schritt des Jobs `checks`) und scheitern
 bei jedem Fund. Eine Ausnahme steht immer mit Begründung an ihrer Stelle, nie
 in einer Liste, die eine Art von Fund oder eine Datei ausspart.
@@ -136,6 +136,22 @@ Ohne Begründung in Klammern meldet PHPStan die Ausnahme selbst
 die Regel. Nicht gesehen werden Text in Ausdrucksobjekten (`expr()->eq(...)`,
 `Orx::add(sprintf(...))`), eine falsche Angabe `literal-string` und Module von
 außen: Dort achtest du selbst darauf, dass nur fester Text in die Abfrage gelangt.
+
+**Schreiben ohne Frage nach dem Akteur** (`vereinshafen.unaskedWrite`, `tests/Linter/UnaskedWriteRule.php`).
+Eine öffentliche Methode einer Klasse des Kerns oder eines Kernmoduls, die (auch über
+andere Methoden derselben Klasse) in die Datenbank schreibt, muss `Actor`
+fragen. Die schreibenden Helfer selbst sind an einer Stelle der Regel ohne
+Prüfung benannt: die Einstellungen (`Settings`), die Dateiablage (`FileStorage`), die
+Moduldatei (`ModuleStateFile`), das Buchungsprotokoll (`BookingLog`) und der
+Schreiber der Mitglieder (`MemberWriter`). Eine Methode, die zu Recht nicht fragt
+(ein Schritt der Anmeldung, das Spiegeln des Zustands einer Mail), trägt die
+Ausnahme mit Begründung an sich:
+
+```php
+// @phpstan-ignore vereinshafen.unaskedWrite (rehashing the password is a step of the login)
+```
+
+Module von außen prüft die Regel nicht; dort fragst du selbst `Actor`.
 
 **Umgebung** (`vereinshafen.environmentRead`, `tests/Linter/EnvironmentReadRule.php`).
 Eine Einstellung liest nur die Klasse `Vereinshafen\Core\Environment\Setting`.
@@ -997,7 +1013,14 @@ Dienste (Namensraum je Thema `Account\`, `Category\`, `Booking\`):
 
 - `BookingService`: `create`, `update`, `split`, `createAreaTransfer`,
   `markTransfer`, `unmarkTransfer`. Er prüft Rechte, Summe der Teile und
-  Anfangsdatum und wirft `BookingRefusedException` mit einem `BookingRefusal`;
+  Anfangsdatum und wirft `BookingRefusedException` mit einem `BookingRefusal`
+  (auch `UnknownCategory` für eine Kategorie, die es nicht gibt, sowie
+  `CategoryArchived` und `AreaArchived` für eine archivierte Kategorie oder einen
+  archivierten Bereich, den die Buchung nicht schon hat). Ein Text, der die Regeln von
+  `BookingService::constraints()` verletzt (gleiche Regeln wie im Formular:
+  Gegenseite höchstens 190 Zeichen, Zweck nicht leer), wirft `InputRefusedException`,
+  ebenso `attachReceipt` für einen Beleg, dessen Typ `ReceiptType::MIME_TYPES`
+  nicht enthält (Feld `file`);
   Pärchen einer Umbuchung sperrt er mit einer Abfrage.
   Dazu `attachReceipt` und `removeReceipt`. Jeder Schreiber geht in dieser
   Reihenfolge vor: `YearLock::shared()`, dann `BookingRepository::lock()` (nicht
@@ -1015,7 +1038,16 @@ Dienste (Namensraum je Thema `Account\`, `Category\`, `Booking\`):
   (`BookingHint`) für Liste und Übersicht.
 - `AccountService` und `CategoryService`: Anlegen, Ändern, Archivieren.
   `TaxSpheres`: der Schalter (Einstellung) und die Zuordnung zusammen; gibt die
-  Kategorien ohne Bereich zurück, die das Einschalten verhindern.
+  Kategorien ohne Bereich zurück, die das Einschalten verhindern. Alle drei
+  verlangen `finance.configure`. `AccountService` prüft die Kennung (höchstens
+  100 Zeichen, `AccountService::constraints()`) und weist einen archivierten Bereich
+  ab (`InputRefusedException`, Feld `area`), außer das Konto hat ihn schon.
+- `YearClosing::close()` verlangt `finance.close`, nicht nur `finance.configure`.
+  `ImportService` verlangt `finance.book` für den Bereich des Kontos; beim Bestätigen
+  ordnet er die Buchungen der Vorschau in der Transaktion neu ein und speichert
+  nur, was dann neu ist (nicht in einem abgeschlossenen Jahr, nicht vor dem
+  Anfangsdatum, nicht mit Betrag 0, Kennung höchstens 100 Zeichen:
+  `IntakeReason::ExternalIdTooLong`).
 - `BalanceService`: `balance` und `balances` bis zu einem Tag (heute:
   `BalanceService::today()`, Europe/Berlin); `latestChecks` vergleicht mit
   dem Schlussstand eines `Intake` (zeigt nichts, solange kein Import ihn anlegt).
