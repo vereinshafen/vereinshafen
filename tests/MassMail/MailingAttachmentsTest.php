@@ -6,11 +6,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Symfony\UX\LiveComponent\Test\TestLiveComponent;
 use Vereinshafen\Core\File\StoredFile;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
+use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
@@ -19,6 +21,7 @@ use Vereinshafen\MassMail\Mailing;
 use Vereinshafen\MassMail\MailingAttachments;
 use Vereinshafen\MassMail\MailingService;
 use Vereinshafen\MassMail\MailingState;
+use Vereinshafen\MassMail\MassMailModule;
 use Vereinshafen\MassMail\RefusedAttachment;
 use Vereinshafen\MassMail\SendResult;
 
@@ -163,6 +166,55 @@ final class MailingAttachmentsTest extends MassMailTestCase
         self::assertResponseStatusCodeSame(403, 'without the right');
         $this->openAs($writer, sprintf('/mass-mail/%d/attachments/%d', $other->getId(), $file->getId()));
         self::assertResponseStatusCodeSame(404, 'under another mass mail');
+    }
+
+    /** @return iterable<string, array{string, string, bool}> the method, the right of the account, whether it is served */
+    public static function attachmentCallers(): iterable
+    {
+        foreach (['attach', 'detach'] as $method) {
+            yield $method . ' by an account holding only mass_mail.configure' => [$method, MassMailModule::CONFIGURE, false];
+            yield $method . ' by an account holding mass_mail.send' => [$method, MassMailModule::SEND, true];
+        }
+    }
+
+    #[Test]
+    #[DataProvider('attachmentCallers')]
+    public function SEC_27_Rights(string $method, string $right, bool $served): void
+    {
+        $mailing = self::storeMailing(state: MailingState::Draft);
+        $id = (int) $mailing->getId();
+        $attachments = self::service(MailingAttachments::class);
+        $kept = [];
+        if ($method === 'detach') {
+            $container = self::getContainer();
+            self::assertSame([], ActsAs::bySystem($container, static fn(): array => $attachments->attach($id, [self::upload('Einladung.txt', 'Moin')])));
+            $kept = ['Einladung.txt'];
+        }
+        ActsAs::account(self::getContainer(), 'konto', [$right]);
+
+        $refused = false;
+        try {
+            if ($method === 'attach') {
+                $attachments->attach($id, [self::upload('Anfahrt.txt', 'Am Steg')]);
+            } else {
+                [$file] = ActsAs::bySystem(self::getContainer(), static fn(): array => $attachments->of($id));
+                $attachments->detach($id, (int) $file->getId());
+            }
+        } catch (AccessDeniedException) {
+            $refused = true;
+        }
+
+        if ($served) {
+            self::assertFalse($refused, 'The call was refused.');
+            $expected = $method === 'attach' ? ['Anfahrt.txt'] : [];
+            self::assertSame($expected, self::attachedTo($mailing));
+            self::assertStorageHolds(...$expected);
+
+            return;
+        }
+        self::assertTrue($refused, 'The call was served.');
+        self::assertSame($kept, self::attachedTo($mailing), 'The refused call changed the attachments.');
+        self::assertStorageHolds(...$kept);
     }
 
     /** The compose form for a new mail. */

@@ -10,7 +10,8 @@ use Vereinshafen\Core\Tests\Support\PhpStanRun;
 /**
  * A public method of a core service that reaches a write without asking who acts, planted in files the linter
  * of the build reads as product code, is reported with vereinshafen.unaskedWrite at the line of its name;
- * a method that asks, only reads or carries its reason is not, and neither is a class of a core module yet.
+ * a method that asks, only reads or carries its reason is not. The same holds for a class in a file under
+ * core-modules/<id>/src/, where FinanceAccess::assertMayBook also asks and MemberWriter and BookingLog write.
  */
 final class UnaskedWriteRuleTest extends TestCase
 {
@@ -243,6 +244,9 @@ final class UnaskedWriteRuleTest extends TestCase
                 }
             }
             PHP,
+    ];
+
+    private const array MODULE_FILES = [
         'core-modules/members/src/Planted/ModuleWrite.php' => <<<'PHP'
             <?php
 
@@ -256,6 +260,186 @@ final class UnaskedWriteRuleTest extends TestCase
                 {
                 }
 
+                public function save(string $name): void // planted
+                {
+                    $this->connection->insert('planted', ['name' => $name]);
+                }
+            }
+            PHP,
+        'core-modules/finance/src/Planted/UnguardedBooking.php' => <<<'PHP'
+            <?php
+
+            namespace Vereinshafen\Finance\Planted;
+
+            use Doctrine\ORM\EntityManagerInterface;
+            use Vereinshafen\Finance\Booking\Booking;
+
+            final class UnguardedBooking
+            {
+                public function __construct(private readonly EntityManagerInterface $entityManager)
+                {
+                }
+
+                public function save(Booking $booking): void // planted
+                {
+                    $this->entityManager->persist($booking);
+                    $this->entityManager->flush();
+                }
+            }
+            PHP,
+        'core-modules/finance/src/Planted/MayBookOnly.php' => <<<'PHP'
+            <?php
+
+            namespace Vereinshafen\Finance\Planted;
+
+            use Doctrine\ORM\EntityManagerInterface;
+            use Vereinshafen\Finance\Booking\Booking;
+            use Vereinshafen\Finance\FinanceAccess;
+
+            final class MayBookOnly
+            {
+                public function __construct(private readonly EntityManagerInterface $entityManager, private readonly FinanceAccess $access)
+                {
+                }
+
+                public function save(Booking $booking): void // planted
+                {
+                    if ($this->access->mayBook($booking)) {
+                        $this->entityManager->flush();
+                    }
+                }
+            }
+            PHP,
+        'core-modules/members/src/Planted/CreatesMember.php' => <<<'PHP'
+            <?php
+
+            namespace Vereinshafen\Members\Planted;
+
+            use Vereinshafen\Members\Member\Member;
+            use Vereinshafen\Members\Member\MemberInput;
+            use Vereinshafen\Members\Member\MemberWriter;
+
+            final class CreatesMember
+            {
+                public function __construct(private readonly MemberWriter $writer)
+                {
+                }
+
+                public function add(MemberInput $input): Member // planted
+                {
+                    return $this->writer->create($input, [], 'planted');
+                }
+            }
+            PHP,
+        'core-modules/finance/src/Planted/RecordsLog.php' => <<<'PHP'
+            <?php
+
+            namespace Vereinshafen\Finance\Planted;
+
+            use Vereinshafen\Finance\Booking\Booking;
+            use Vereinshafen\Finance\Log\BookingLog;
+            use Vereinshafen\Finance\Log\LogAction;
+
+            final class RecordsLog
+            {
+                public function __construct(private readonly BookingLog $log)
+                {
+                }
+
+                public function note(Booking $booking): void // planted
+                {
+                    $this->log->record($booking, LogAction::Updated, null);
+                }
+            }
+            PHP,
+        'core-modules/finance/src/Planted/AssertThenWrite.php' => <<<'PHP'
+            <?php
+
+            namespace Vereinshafen\Finance\Planted;
+
+            use Doctrine\ORM\EntityManagerInterface;
+            use Vereinshafen\Finance\Booking\Booking;
+            use Vereinshafen\Finance\FinanceAccess;
+
+            final class AssertThenWrite
+            {
+                public function __construct(private readonly EntityManagerInterface $entityManager, private readonly FinanceAccess $access)
+                {
+                }
+
+                public function save(Booking $booking): void
+                {
+                    $this->access->assertMayBook([1]);
+                    $this->entityManager->persist($booking);
+                    $this->entityManager->flush();
+                }
+            }
+            PHP,
+        'core-modules/finance/src/Planted/AssertInHelper.php' => <<<'PHP'
+            <?php
+
+            namespace Vereinshafen\Finance\Planted;
+
+            use Doctrine\ORM\EntityManagerInterface;
+            use Vereinshafen\Finance\Booking\Booking;
+            use Vereinshafen\Finance\FinanceAccess;
+
+            final class AssertInHelper
+            {
+                public function __construct(private readonly EntityManagerInterface $entityManager, private readonly FinanceAccess $access)
+                {
+                }
+
+                public function save(Booking $booking): void
+                {
+                    $this->ask();
+                    $this->entityManager->persist($booking);
+                    $this->entityManager->flush();
+                }
+
+                private function ask(): void
+                {
+                    $this->access->assertMayBook([1]);
+                }
+            }
+            PHP,
+        'core-modules/members/src/Planted/RequireThenUpdate.php' => <<<'PHP'
+            <?php
+
+            namespace Vereinshafen\Members\Planted;
+
+            use Vereinshafen\Core\Access\Actor;
+            use Vereinshafen\Members\Member\Member;
+            use Vereinshafen\Members\Member\MemberInput;
+            use Vereinshafen\Members\Member\MemberWriter;
+
+            final class RequireThenUpdate
+            {
+                public function __construct(private readonly MemberWriter $writer, private readonly Actor $actor)
+                {
+                }
+
+                public function change(Member $member, MemberInput $input): void
+                {
+                    $this->actor->require('members.planted');
+                    $this->writer->update($member, $input, [], 'planted');
+                }
+            }
+            PHP,
+        'core-modules/mass_mail/src/Planted/ModuleWriteWithReason.php' => <<<'PHP'
+            <?php
+
+            namespace Vereinshafen\MassMail\Planted;
+
+            use Doctrine\DBAL\Connection;
+
+            final class ModuleWriteWithReason
+            {
+                public function __construct(private readonly Connection $connection)
+                {
+                }
+
+                // @phpstan-ignore vereinshafen.unaskedWrite (planted: a write that mirrors a state checked elsewhere)
                 public function save(string $name): void
                 {
                     $this->connection->insert('planted', ['name' => $name]);
@@ -286,18 +470,45 @@ final class UnaskedWriteRuleTest extends TestCase
         yield 'not reported: require() before flush()' => ['src/Planted/RequireThenFlush.php'];
         yield 'not reported: a read only' => ['src/Planted/OnlyReads.php'];
         yield 'not reported: a write with the reason at the method' => ['src/Planted/WriteWithReason.php'];
-        yield 'not reported: a class of a core module' => ['core-modules/members/src/Planted/ModuleWrite.php'];
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function plantedModuleMethods(): iterable
+    {
+        yield 'reported: a write in a class of members' => ['core-modules/members/src/Planted/ModuleWrite.php'];
+        yield 'reported: a finance write without FinanceAccess::assertMayBook' => ['core-modules/finance/src/Planted/UnguardedBooking.php'];
+        yield 'reported: a finance write guarded only by FinanceAccess::mayBook' => ['core-modules/finance/src/Planted/MayBookOnly.php'];
+        yield 'reported: MemberWriter::create without asking' => ['core-modules/members/src/Planted/CreatesMember.php'];
+        yield 'reported: BookingLog::record without asking' => ['core-modules/finance/src/Planted/RecordsLog.php'];
+        yield 'not reported: assertMayBook before the write' => ['core-modules/finance/src/Planted/AssertThenWrite.php'];
+        yield 'not reported: assertMayBook in a private helper' => ['core-modules/finance/src/Planted/AssertInHelper.php'];
+        yield 'not reported: Actor::require before MemberWriter::update' => ['core-modules/members/src/Planted/RequireThenUpdate.php'];
+        yield 'not reported: a write with the reason at the method' => ['core-modules/mass_mail/src/Planted/ModuleWriteWithReason.php'];
     }
 
     #[Test]
     #[DataProvider('plantedMethods')]
     public function SEC_29_Core(string $file): void
     {
-        $run = self::$run ??= PhpStanRun::over(self::FILES);
+        self::assertReportedAsMarked(self::FILES[$file], $file);
+    }
+
+    #[Test]
+    #[DataProvider('plantedModuleMethods')]
+    public function SEC_29_CoreModule(string $file): void
+    {
+        self::assertReportedAsMarked(self::MODULE_FILES[$file], $file);
+    }
+
+    private static function assertReportedAsMarked(string $code, string $file): void
+    {
+        $run = self::$run ??= PhpStanRun::over([...self::FILES, ...self::MODULE_FILES]);
         $errors = sprintf('its errors: %s', json_encode($run->errorsIn($file)));
 
         self::assertSame(
-            PhpStanRun::linesMarked(self::FILES[$file]),
+            PhpStanRun::linesMarked($code),
             $run->linesWith(self::IDENTIFIER, $file),
             sprintf('The linter reports exactly the marked public methods of %s; %s', $file, $errors)
         );
