@@ -317,6 +317,7 @@ import.refused.archive_too_large: Das ZIP-Archiv ist zu groß oder enthält zu v
 import.refused.not_importable: In dieses Konto kann nichts importiert werden.
 intake.invalid.before_opening: Das Datum liegt vor dem Anfangsstand des Kontos. Dieser Eintrag wird nicht importiert.
 intake.invalid.closed_year: Das Jahr ist abgeschlossen. Dieser Eintrag wird nicht importiert.
+intake.invalid.external_id_too_long: Die Kennung der Buchung ist länger als 100 Zeichen. Dieser Eintrag wird nicht importiert.
 intake.invalid.zero_amount: Der Betrag ist null. Dieser Eintrag wird nicht importiert.
 
 statement.title: Auswertung
