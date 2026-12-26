@@ -27,6 +27,7 @@ use Vereinshafen\Finance\Year\YearLock;
 final class BookingIntake
 {
     private const string FEE_HINT = 'fee';
+    private const int EXTERNAL_ID_LENGTH = 100;
     private const string FEE_CATEGORY = 'Gebühren';
 
     public function __construct(
@@ -43,37 +44,11 @@ final class BookingIntake
     /** @param iterable<IncomingBooking> $incoming */
     public function preview(int $accountId, iterable $incoming): IntakePreview
     {
-        $account = $this->account($accountId);
-        $incoming = [...$incoming];
-        $stored = array_flip($this->bookings->externalIdsOf($accountId, array_values(array_unique(array_map(static fn(IncomingBooking $booking): string => $booking->externalId, $incoming)))));
-        $closed = array_flip(array_map(intval(...), $this->entityManager->createQuery('SELECT c.year FROM ' . ClosedYear::class . ' c')->getSingleColumnResult()));
-        $opening = $account->getOpeningDate()->format('Y-m-d');
-        $new = $known = $invalid = [];
-        $seen = [];
-        foreach ($incoming as $booking) {
-            if (isset($stored[$booking->externalId]) || isset($seen[$booking->externalId])) {
-                $known[] = $booking;
-                continue;
-            }
-            $seen[$booking->externalId] = true;
-            $reason = match (true) {
-                $booking->amountCents === 0 => IntakeReason::ZeroAmount,
-                $booking->bookedOn->format('Y-m-d') < $opening => IntakeReason::BeforeOpening,
-                isset($closed[(int) $booking->bookedOn->format('Y')]) => IntakeReason::ClosedYear,
-                default => null,
-            };
-            if ($reason === null) {
-                $new[] = $booking;
-            } else {
-                $invalid[] = new InvalidBooking($booking, $reason);
-            }
-        }
-
-        return new IntakePreview($new, $known, $invalid);
+        return $this->classify($this->account($accountId), array_values([...$incoming]));
     }
 
     /**
-     * Stores the new bookings of the preview; one that exists meanwhile is skipped.
+     * Stores the new bookings of the preview, classified again inside the transaction; one that does not come out new is skipped.
      *
      * @return int the id of the intake
      *
@@ -93,12 +68,8 @@ final class BookingIntake
             $file = $fileId === null ? null : $this->entityManager->find(StoredFile::class, $fileId);
             $intake = new Intake($account, $source, $fileName, $principal->key(), $balance?->cents, $balance?->on, $file);
             $this->entityManager->persist($intake);
-            $existing = array_flip($this->bookings->externalIdsOf($accountId, array_map(static fn(IncomingBooking $booking): string => $booking->externalId, $preview->new)));
             $fee = $this->feeCategory();
-            foreach ($preview->new as $incoming) {
-                if (isset($existing[$incoming->externalId])) {
-                    continue;
-                }
+            foreach ($this->classify($account, $preview->new)->new as $incoming) {
                 $booking = Booking::imported($account, $incoming, $intake);
                 $this->entityManager->persist($booking);
                 $parts = [];
@@ -116,6 +87,37 @@ final class BookingIntake
         $this->events->dispatch(new BookingsImported($result));
 
         return $result;
+    }
+
+    /** @param list<IncomingBooking> $incoming */
+    private function classify(Account $account, array $incoming): IntakePreview
+    {
+        $stored = array_flip($this->bookings->externalIdsOf((int) $account->getId(), array_values(array_unique(array_map(static fn(IncomingBooking $booking): string => $booking->externalId, $incoming)))));
+        $closed = array_flip(array_map(intval(...), $this->entityManager->createQuery('SELECT c.year FROM ' . ClosedYear::class . ' c')->getSingleColumnResult()));
+        $opening = $account->getOpeningDate()->format('Y-m-d');
+        $new = $known = $invalid = [];
+        $seen = [];
+        foreach ($incoming as $booking) {
+            if (isset($stored[$booking->externalId]) || isset($seen[$booking->externalId])) {
+                $known[] = $booking;
+                continue;
+            }
+            $seen[$booking->externalId] = true;
+            $reason = match (true) {
+                mb_strlen($booking->externalId) > self::EXTERNAL_ID_LENGTH => IntakeReason::ExternalIdTooLong,
+                $booking->amountCents === 0 => IntakeReason::ZeroAmount,
+                $booking->bookedOn->format('Y-m-d') < $opening => IntakeReason::BeforeOpening,
+                isset($closed[(int) $booking->bookedOn->format('Y')]) => IntakeReason::ClosedYear,
+                default => null,
+            };
+            if ($reason === null) {
+                $new[] = $booking;
+            } else {
+                $invalid[] = new InvalidBooking($booking, $reason);
+            }
+        }
+
+        return new IntakePreview($new, $known, $invalid);
     }
 
     private function feeCategory(): ?Category
