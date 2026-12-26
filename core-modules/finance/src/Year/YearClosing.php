@@ -5,11 +5,12 @@ namespace Vereinshafen\Finance\Year;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
-use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Booking\Booking;
+use Vereinshafen\Finance\FinanceModule;
 
 #[Autoconfigure(public: true)]
 final class YearClosing
@@ -60,14 +61,15 @@ final class YearClosing
     /**
      * By who acts.
      *
+     * @throws AccessDeniedException without finance.close
      * @throws YearRefusedException
      */
     public function close(int $year): void
     {
+        $principal = $this->actor->require(FinanceModule::CLOSE);
         if ($year >= $this->currentYear()) {
             throw new YearRefusedException(YearRefusal::NotOver);
         }
-        $principal = $this->actor->principal() ?? throw new LogicException('Nobody is logged in.');
 
         $this->entityManager->wrapInTransaction(function () use ($year, $principal): void {
             $this->lock->exclusive();

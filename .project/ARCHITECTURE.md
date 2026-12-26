@@ -67,8 +67,11 @@ and sending, cancelling and forgetting mails. What counts as a writing
 service for the check of the build is SEC-29: the PHPStan rule
 `vereinshafen.unaskedWrite` (collectors and rule in `tests/Linter`,
 registered in `phpstan.dist.neon`) reports a public method of a class under
-`Vereinshafen\Core\` that reaches a Doctrine write or a listed helper,
-also through its own methods, without asking `Actor`; a method left
+`Vereinshafen\Core\` or in a file under `core-modules/<id>/src/` that
+reaches a Doctrine write or a listed helper (also the finance
+`BookingLog` and the members `MemberWriter`), also through its own
+methods, without asking `Actor` (or `FinanceAccess::assertMayBook`,
+which asks it); a method left
 without a check carries an ignore with its reason. A public page of a module
 never writes members or bookings by itself: a later module that needs it
 (the membership application of the website builder) gets a step without
@@ -1502,7 +1505,13 @@ where no command line exists.
     `finance.book` for the area of the account and of every part, refuses
     a booking dated in a closed year (FIN-12) and writes the log
     (FIN-13). A refusal is a `BookingRefusedException` with a
-    `BookingRefusal` as its reason and changes nothing.
+    `BookingRefusal` as its reason and changes nothing; an unknown,
+    archived category or archived area that the booking does not already
+    have is refused as `UnknownCategory`, `CategoryArchived` or
+    `AreaArchived` (SEC-28). Field rules (`BookingService::constraints()`:
+    counterparty at most 190 characters, purpose not blank; the type of a
+    receipt by the form's File constraint) are refused with
+    `InputRefusedException` at the form's field names.
   - `FinanceAccess` is the one place that decides by area: `readable`,
     `mayRead`, `mayBook`, `assertMayBook`, `bookableAreas` and
     `restrict(query, alias)` for lists. A booking is readable when the area
@@ -1518,7 +1527,10 @@ where no command line exists.
     counterparty, counterpartyAccount, purpose, parts:
     list<IncomingPart(amountCents, categoryHint)>)`. A booking is known
     when the account already has its `externalId` or the same upload
-    names it earlier (IMP-03).
+    names it earlier (IMP-03). `commit` trusts no earlier preview: it
+    classifies the given bookings again inside its transaction and
+    stores only what is still new (SEC-28); an external id over 100
+    characters is invalid (`IntakeReason::ExternalIdTooLong`).
   - `BalanceService::balance(int $accountId, DateTimeImmutable $on): int`
     (opening balance plus all bookings of the account up to that day); for lists
     `balances(list<int>, $on)` and `latestChecks(list<int>)`; `today()` is

@@ -13,7 +13,6 @@ use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
 use Vereinshafen\MassMail\MailingState;
-use Vereinshafen\MassMail\MailingTracker;
 
 final class LatestMailingsTest extends MassMailTestCase
 {
@@ -86,7 +85,7 @@ final class LatestMailingsTest extends MassMailTestCase
                 default => null,
             };
         }
-        self::service(MailingTracker::class)->align();
+        self::align();
         if ($state !== MailingState::Sending) {
             self::connection()->update('mass_mail__mailing', ['state' => $state->value, 'finished_at' => '2026-12-10 10:00:00'], ['id' => $mailing->getId()]);
         }

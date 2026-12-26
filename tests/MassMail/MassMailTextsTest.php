@@ -9,7 +9,6 @@ use Vereinshafen\Core\Tests\Support\GermanTexts;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\MassMail\MailingService;
 use Vereinshafen\MassMail\MailingState;
-use Vereinshafen\MassMail\MailingTracker;
 
 final class MassMailTextsTest extends MassMailTestCase
 {
@@ -32,7 +31,7 @@ final class MassMailTextsTest extends MassMailTestCase
         $deleted = self::storeAddressee('Emil', 'Ewald', 'emil@example.org');
         self::setMail(self::storeRecipient($mailing, $deleted), MailState::Sending, '-11 minutes');
         self::connection()->delete('members__member', ['id' => $deleted->getId()]);
-        self::service(MailingTracker::class)->align();
+        self::align();
         if (str_contains($path, '{stopped}')) {
             $stopped = self::storeMailing('Absegeln');
             self::storeRecipient($stopped, self::storeAddressee('Fiete', 'Friese', 'fiete@example.org'));

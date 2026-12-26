@@ -42,7 +42,7 @@ final class MemberAccountProvider implements AccountProviderInterface, PasswordU
         }
     }
 
-    // Asks for no actor: rehashing the password at login, a step of the login.
+    // @phpstan-ignore vereinshafen.unaskedWrite (rehashing the password is a step of the login)
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
     {
         if ($user instanceof MemberPrincipal) {

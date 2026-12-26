@@ -2,15 +2,19 @@
 
 namespace Vereinshafen\Core\Tests\Finance;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Booking\BookingRefusal;
 use Vereinshafen\Finance\Booking\BookingService;
+use Vereinshafen\Finance\FinanceModule;
 use Vereinshafen\Finance\Log\LogAction;
 use Vereinshafen\Finance\Log\LogEntry;
 use Vereinshafen\Finance\Receipt\Receipt;
+use Vereinshafen\Finance\Receipt\ReceiptType;
 
 final class ReceiptServiceTest extends FinanceTestCase
 {
@@ -77,5 +81,36 @@ final class ReceiptServiceTest extends FinanceTestCase
         foreach ([$closed, $transfer] as $id) {
             self::assertFalse(self::stored(Booking::class, ['id' => $id])->isNoReceipt(), 'A refused mark was saved.');
         }
+    }
+
+    /** @return iterable<string, array{string, string|null}> the name and the content of the file, null: a PDF, which is served */
+    public static function receiptFiles(): iterable
+    {
+        yield 'a text file named Beleg.pdf' => ['Beleg.pdf', "Kassenbeleg vom 1. März 2025\nBetrag: 50,00 EUR\n"];
+        yield 'an HTML file' => ['Beleg.html', "<!DOCTYPE html>\n<html><head><title>Beleg</title></head><body><p>Kassenbeleg</p></body></html>\n"];
+        yield 'a PDF' => ['Beleg.pdf', null];
+    }
+
+    #[Test]
+    #[DataProvider('receiptFiles')]
+    public function SEC_28_ReceiptType(string $name, ?string $content): void
+    {
+        $container = self::getContainer();
+        $id = ActsAs::bySystem($container, static fn(): int => (int) self::storeBooking(self::storeAccount(), -5000)->getId());
+        ActsAs::account($container, 'kassenwart', [FinanceModule::READ, FinanceModule::BOOK]);
+        $bookings = self::service(BookingService::class);
+
+        if ($content === null) {
+            $bookings->attachReceipt($id, self::upload($name, self::receiptContent()));
+            self::assertSame(1, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__receipt'), 'The PDF was not kept as a receipt.');
+            self::assertStorageHolds($name);
+
+            return;
+        }
+
+        $shown = self::formErrors(ReceiptType::class, null, [], ['file' => self::upload($name, $content)], 'file');
+        self::assertRefusedLikeForm('file', $shown, static fn(): mixed => $bookings->attachReceipt($id, self::upload($name, $content)));
+        self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__receipt'), 'A receipt of the refused file was left.');
+        self::assertStorageHolds();
     }
 }

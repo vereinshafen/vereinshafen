@@ -11,6 +11,8 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Core\Security\Admin;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Account\AccountKind;
 use Vereinshafen\Finance\Account\BalanceService;
@@ -271,6 +273,22 @@ abstract class FinanceTestCase extends MembersTestCase
         return $entityManager->getRepository(LogEntry::class)->findBy([], ['id' => 'ASC']);
     }
 
+    /**
+     * Bookings, parts, change log, receipts, intakes and stored files as they are in the database,
+     * each table as its rows by id; compare it before and after a refused call.
+     *
+     * @return array<string, list<array<string, mixed>>>
+     */
+    protected static function bookingsState(): array
+    {
+        $state = [];
+        foreach (['finance__booking', 'finance__booking_part', 'finance__booking_log', 'finance__receipt', 'finance__intake', 'core__file'] as $table) {
+            $state[$table] = self::connection()->fetchAllAssociative(sprintf('SELECT * FROM %s ORDER BY id', $table));
+        }
+
+        return $state;
+    }
+
     /** After a refusal, which may leave the entity manager closed: the next call of a service starts with a new one. */
     protected static function resetEntityManager(): void
     {
@@ -324,6 +342,29 @@ abstract class FinanceTestCase extends MembersTestCase
         }
 
         return null;
+    }
+
+    /**
+     * The call is refused with InputRefusedException at the field and no other, with these texts
+     * (as the form shows them, e.g. from formErrors()). Afterwards the entity manager is a new one.
+     *
+     * @param list<string>      $texts
+     * @param callable(): mixed $call
+     */
+    protected static function assertRefusedLikeForm(string $field, array $texts, callable $call): void
+    {
+        $refusal = null;
+        try {
+            $call();
+        } catch (InputRefusedException $caught) {
+            $refusal = $caught;
+        } finally {
+            self::resetEntityManager();
+        }
+        self::assertNotNull($refusal, sprintf('The service took input the form refuses at "%s".', $field));
+        self::assertSame([$field], array_keys($refusal->fields), 'The refusal is not at the field.');
+        $rules = self::service(InputRules::class);
+        self::assertEqualsCanonicalizing($texts, array_map($rules->text(...), $refusal->of($field)), 'The refusal does not carry the texts of the form.');
     }
 
     /**

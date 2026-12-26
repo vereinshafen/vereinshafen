@@ -11,7 +11,9 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Vereinshafen\Core\Security\Admin;
+use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Account\Account;
@@ -20,6 +22,8 @@ use Vereinshafen\Finance\Booking\BookingInput;
 use Vereinshafen\Finance\Booking\BookingRefusal;
 use Vereinshafen\Finance\Booking\BookingService;
 use Vereinshafen\Finance\Booking\PartInput;
+use Vereinshafen\Finance\FinanceModule;
+use Vereinshafen\Finance\Year\ClosedYear;
 use Vereinshafen\Finance\Year\YearClosing;
 use Vereinshafen\Finance\Year\YearRefusal;
 use Vereinshafen\Finance\Year\YearRefusedException;
@@ -159,6 +163,50 @@ final class YearClosingTest extends FinanceTestCase
         self::assertTrue($error->getSQLState() === '55P03' || $error->getCode() === 1205, 'Not the lock timeout: ' . $error->getMessage());
         self::assertSame([2025], self::closedYears());
         self::assertSame($before, self::rows());
+    }
+
+    /** @return iterable<string, array{non-empty-string|null, list<string>}> the key of the account (null: nobody) and its rights */
+    public static function closers(): iterable
+    {
+        yield 'without finance.close' => ['kassenwart', [FinanceModule::CONFIGURE, FinanceModule::READ, FinanceModule::BOOK]];
+        yield 'nobody' => [null, []];
+        yield 'with finance.close' => ['vorstand', [FinanceModule::CLOSE]];
+    }
+
+    /**
+     * @param non-empty-string|null $key
+     * @param list<string>          $rights
+     */
+    #[Test]
+    #[DataProvider('closers')]
+    public function SEC_27_OwnRight(?string $key, array $rights): void
+    {
+        $container = self::getContainer();
+        ActsAs::bySystem($container, static fn(): mixed => self::storeBooking(self::storeAccount(), -5000, self::CLOSED_DAY));
+        $closing = self::service(YearClosing::class);
+        if ($key === null) {
+            ActsAs::nobody($container);
+        } else {
+            ActsAs::account($container, $key, $rights);
+        }
+
+        if ($key === null || !in_array(FinanceModule::CLOSE, $rights, true)) {
+            $refused = false;
+            try {
+                $closing->close(2025);
+            } catch (AccessDeniedException) {
+                $refused = true;
+            }
+            self::assertTrue($refused, 'The year was closed without finance.close.');
+            self::assertSame([], self::closedYears(), 'The refused closing closed the year.');
+            self::assertFalse($closing->isClosed(new DateTimeImmutable(self::CLOSED_DAY)), 'The year is not open any more.');
+
+            return;
+        }
+
+        $closing->close(2025);
+        self::assertSame([2025], self::closedYears());
+        self::assertSame($key, self::stored(ClosedYear::class, ['year' => 2025])->getClosedBy());
     }
 
     /** @param callable(): mixed $call */

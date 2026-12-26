@@ -2,10 +2,13 @@
 
 namespace Vereinshafen\Core\Tests\MassMail;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Mail\MailState;
+use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\MassMail\MailingState;
 use Vereinshafen\MassMail\MailingTracker;
@@ -24,8 +27,7 @@ final class MailingTrackerTest extends MassMailTestCase
         $anna = self::storeRecipient($mailing, self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org'));
         $bert = self::storeRecipient($mailing, self::storeAddressee('Bert', 'Brandt', 'bert@example.org'));
         self::storeRecipient($mailing, self::storeAddressee('Cora', 'Carstens'));
-        $tracker = self::service(MailingTracker::class);
-        $tracker->align();
+        self::align();
         self::assertSame(MailingState::Sending, self::mailingState($mailing), 'The mailing is done while mails wait.');
 
         // The task of this run comes before the mails, so the states are those of the events.
@@ -33,12 +35,12 @@ final class MailingTrackerTest extends MassMailTestCase
         self::runCron();
         self::assertSame(RecipientState::Sent, self::recipientState($anna));
         self::assertSame(RecipientState::Failed, self::recipientState($bert));
-        $tracker->align();
+        self::align();
         self::assertSame(MailingState::Done, self::mailingState($mailing));
 
         self::assertTrue(self::service(MailService::class)->retry((int) self::mailMessageIdOf($bert)));
         self::assertSame(RecipientState::Queued, self::recipientState($bert));
-        $tracker->align();
+        self::align();
         self::assertSame(MailingState::Done, self::mailingState($mailing), 'Sending one mail again opened the mailing again.');
 
         self::mailServer()->refusals = [];
@@ -91,7 +93,7 @@ final class MailingTrackerTest extends MassMailTestCase
         self::setMail($recipient('Cora', 'Carstens'), MailState::Failed);
         self::setMail($recipient('Dora', 'Dahl'), MailState::Sending, '-11 minutes');
         self::storeRecipient($mailing, self::storeAddressee('Emil', 'Ewald'));
-        self::service(MailingTracker::class)->align();
+        self::align();
 
         self::service(MailService::class)->forget(self::mailIds());
         self::assertSame([], self::mailIds());
@@ -136,5 +138,59 @@ final class MailingTrackerTest extends MassMailTestCase
         $kept = self::stored(Recipient::class, ['id' => $other->getId()]);
         self::assertSame('Bert Brandt', $kept->getName());
         self::assertSame('bert@example.org', $kept->getEmail());
+    }
+
+    /** @return iterable<string, array{string, bool}> the method, whether the system calls it (else the administrator) */
+    public static function catchingUp(): iterable
+    {
+        foreach (['align', 'clearDeleted'] as $method) {
+            yield $method . ' by the administrator' => [$method, false];
+            yield $method . ' by the system' => [$method, true];
+        }
+    }
+
+    #[Test]
+    #[DataProvider('catchingUp')]
+    public function SEC_27_SystemOnly(string $method, bool $bySystem): void
+    {
+        $mailing = self::storeMailing();
+        $sent = self::storeRecipient($mailing, self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org'));
+        $gone = self::storeRecipient($mailing, self::storeAddressee('Bert', 'Brandt', 'bert@example.org'));
+        self::setMail($sent, MailState::Sent);
+        // The member is gone without the event that clears its recipients: both methods clear it.
+        self::connection()->delete('members__member', ['first_name' => 'Bert']);
+        $states = static function () use ($sent, $gone): array {
+            $cleared = self::stored(Recipient::class, ['id' => $gone->getId()]);
+
+            return [self::recipientState($sent), $cleared->getName(), $cleared->getEmail()];
+        };
+        $before = [RecipientState::Queued, 'Bert Brandt', 'bert@example.org'];
+        self::assertSame($before, $states());
+        $tracker = self::service(MailingTracker::class);
+        if ($bySystem) {
+            ActsAs::system(self::getContainer());
+        } else {
+            ActsAs::administrator(self::getContainer());
+        }
+
+        $refused = false;
+        try {
+            if ($method === 'align') {
+                $tracker->align();
+            } else {
+                $tracker->clearDeleted();
+            }
+        } catch (AccessDeniedException) {
+            $refused = true;
+        }
+
+        if ($bySystem) {
+            self::assertFalse($refused, 'The call was refused.');
+            self::assertNotSame($before, $states(), 'The served call changed nothing.');
+
+            return;
+        }
+        self::assertTrue($refused, 'The call was served.');
+        self::assertSame($before, $states(), 'The refused call changed the recipients.');
     }
 }

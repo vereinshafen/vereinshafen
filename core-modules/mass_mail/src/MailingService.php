@@ -9,6 +9,8 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints as Assert;
 use Throwable;
 use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\File\FileStorage;
@@ -16,6 +18,9 @@ use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailHtml;
 use Vereinshafen\Core\Mail\MailMessage;
 use Vereinshafen\Core\Mail\MailService;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
+use Vereinshafen\Core\Validation\RefusedMessage;
 use Vereinshafen\Members\Member\Member;
 
 #[Autoconfigure(public: true)]
@@ -31,7 +36,21 @@ final class MailingService
         private readonly FileStorage $files,
         private readonly MailHtml $html,
         private readonly Actor $actor,
+        private readonly InputRules $rules,
     ) {
+    }
+
+    /**
+     * The rules of the subject and the body that Symfony's messages cover; MailingType takes them from here.
+     *
+     * @return array<string, list<Constraint>>
+     */
+    public static function constraints(): array
+    {
+        return [
+            'subject' => [new Assert\NotBlank(normalizer: 'trim'), new Assert\Length(max: 255)],
+            'body' => [new Assert\NotBlank(normalizer: 'trim')],
+        ];
     }
 
     /**
@@ -41,6 +60,8 @@ final class MailingService
      */
     public function saveDraft(?int $id, string $subject, string $body, RecipientSelection $selection): int
     {
+        $this->actor->require(MassMailModule::SEND);
+        $this->rules->check(['subject' => [$subject, [self::constraints()['subject'][1]]]]);
         // The locking read comes first: a send that is running holds the row, and the state is read after it.
         $this->entityManager->getConnection()->beginTransaction();
         try {
@@ -72,6 +93,8 @@ final class MailingService
      */
     public function keepDraft(?int $id, string $subject, string $body, RecipientSelection $selection): ?int
     {
+        $this->actor->require(MassMailModule::SEND);
+        $this->rules->check(['subject' => [$subject, [self::constraints()['subject'][1]]]]);
         if ($id === null) {
             return $this->saveDraft(null, $subject, $body, $selection);
         }
@@ -100,6 +123,7 @@ final class MailingService
     /** @return bool false: there is no such draft */
     public function deleteDraft(int $id): bool
     {
+        $this->actor->require(MassMailModule::SEND);
         $fileIds = $this->fileIds($id);
         $deleted = $this->entityManager->createQuery('DELETE ' . Mailing::class . ' m WHERE m.id = :id AND m.state = :draft')
             ->setParameter('id', $id)
@@ -120,11 +144,13 @@ final class MailingService
     /** NotADraft also for an unknown id; NoRecipients leaves the draft as it is. */
     public function send(int $id): SendResult
     {
+        $this->actor->require(MassMailModule::SEND);
         // Loaded before the transaction: a select before the conditional update deadlocks on MariaDB.
         $mailing = $this->entityManager->find(Mailing::class, $id);
         if ($mailing === null || $mailing->getState() !== MailingState::Draft) {
             return SendResult::NotADraft;
         }
+        $this->checkStored($mailing);
         $set = $this->finder->find($mailing->getSelection());
         if ($set->reachable === []) {
             return SendResult::NoRecipients;
@@ -184,6 +210,7 @@ final class MailingService
      */
     public function stop(int $id): bool
     {
+        $this->actor->require(MassMailModule::SEND);
         // Read before the transaction: a select inside it opens the snapshot of MariaDB (innodb_snapshot_isolation),
         // and every row the sender commits afterwards makes the later statements fail with error 1020.
         // The ids of a mailing that is being sent are all committed; those of a draft would not be.
@@ -227,6 +254,7 @@ final class MailingService
      */
     public function delete(int $id): bool
     {
+        $this->actor->require(MassMailModule::SEND);
         // Read before the transaction, as in stop(): a select inside it opens the snapshot of MariaDB,
         // and a row the background work changes afterwards would make the delete fail with error 1020.
         // The mail ids of a done or stopped mailing are all committed and do not change any more.
@@ -260,6 +288,46 @@ final class MailingService
         }
 
         return $deleted;
+    }
+
+    /**
+     * The stored draft is checked like MailingType checks the form.
+     *
+     * @throws InputRefusedException
+     */
+    private function checkStored(Mailing $mailing): void
+    {
+        $constraints = self::constraints();
+        $fields = [];
+        try {
+            $this->rules->check([
+                'subject' => [$mailing->getSubject(), $constraints['subject']],
+                'body' => [$mailing->getBody(), $constraints['body']],
+            ]);
+        } catch (InputRefusedException $refusal) {
+            $fields = $refusal->fields;
+        }
+        $unknown = Placeholders::unknownIn($mailing->getSubject());
+        if ($unknown !== []) {
+            $fields['subject'][] = $this->unknownPlaceholder(array_map(static fn(string $name): string => '{{' . $name . '}}', $unknown));
+        }
+        $problems = MailHtml::placeholderProblems($mailing->getBody(), Placeholders::NAMES);
+        if ($problems !== []) {
+            $fields['body'][] = $this->unknownPlaceholder($problems);
+        }
+        $selection = $mailing->getSelection();
+        if (!$selection->all && $selection->statusIds === [] && $selection->rankIds === []) {
+            $fields['mailing'][] = new RefusedMessage('compose.nothing_ticked', [], 'mass_mail');
+        }
+        if ($fields !== []) {
+            throw new InputRefusedException($fields);
+        }
+    }
+
+    /** @param list<string> $names */
+    private function unknownPlaceholder(array $names): RefusedMessage
+    {
+        return new RefusedMessage('compose.unknown_placeholder', ['{{ names }}' => implode(', ', $names)], 'mass_mail');
     }
 
     /** @return list<int> */
