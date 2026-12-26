@@ -1502,7 +1502,13 @@ where no command line exists.
     `finance.book` for the area of the account and of every part, refuses
     a booking dated in a closed year (FIN-12) and writes the log
     (FIN-13). A refusal is a `BookingRefusedException` with a
-    `BookingRefusal` as its reason and changes nothing.
+    `BookingRefusal` as its reason and changes nothing; an unknown,
+    archived category or archived area that the booking does not already
+    have is refused as `UnknownCategory`, `CategoryArchived` or
+    `AreaArchived` (SEC-28). Field rules (`BookingService::constraints()`:
+    counterparty at most 190 characters, purpose not blank; the type of a
+    receipt by the form's File constraint) are refused with
+    `InputRefusedException` at the form's field names.
   - `FinanceAccess` is the one place that decides by area: `readable`,
     `mayRead`, `mayBook`, `assertMayBook`, `bookableAreas` and
     `restrict(query, alias)` for lists. A booking is readable when the area
