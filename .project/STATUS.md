@@ -34,6 +34,7 @@ STATUS: IN_PROGRESS
 - MOD-28 (32): A module under development is used from its own folder beside the application: its tests run there and a local installation shows an edited template or class after a reload
 - SEC-01 (33): Before the first release the whole application is reviewed as an attacker would, every finding written down with its consequence
 - SEC-04 (33): The repository says how to report a vulnerability and which versions get fixes; the operation guide has a page on running an installation safely
+- DOC-05 (45): The guides can be followed without asking: installation, backup and restore, and the way from the exports to the statement
 
 ## Open decisions
 

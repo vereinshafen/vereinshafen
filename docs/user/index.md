@@ -398,8 +398,8 @@ Beschreibung und Zustand in der Liste: „Eingeschaltet“, „Ausgeschaltet“,
 „Fehlerhaft“, „Fehlt“ oder „Pausiert“. Ein Schalter schaltet es ein oder
 aus; das dauert einige Sekunden, die Seite zeigt dabei, dass sie arbeitet,
 und lädt dann neu. Ein ausgeschaltetes Modul zeigt nichts, behält aber seine
-Daten. „Mitglieder“ und „Serienmail“ gehören zur Anwendung, sind immer
-eingeschaltet und stehen nicht in der Liste.
+Daten. „Mitglieder“, „Serienmail“, „Finanzen“ und „Anmeldung“ gehören zur
+Anwendung, sind immer eingeschaltet und stehen nicht in der Liste.
 
 Ein neues Modul legt die Person an, die die Installation betreibt (siehe das
 Betriebshandbuch). Mit dem Recht „Module und Schalter verwalten“ lädst du es
@@ -561,7 +561,8 @@ gibt.
 Die Einzelseite eines Mitglieds hat die Karte „Änderungen“, neueste zuerst.
 Jede Zeile nennt Zeit, wer geändert hat und welche Angaben („Geändert“),
 etwa „Straße, Ort“. Das Mitglied selbst steht als sein Name, wenn es seine
-Daten unter „Meine Daten“ geändert hat. Angelegt zählt als Änderung aller
+Daten unter „Meine Daten“ geändert hat. Was das System selbst schreibt,
+steht als „System“, auch das erste Mitglied, das die Einrichtung anlegt. Angelegt zählt als Änderung aller
 ausgefüllten Angaben. Das Protokoll hält nur die Namen der Angaben fest,
 nie die Werte. Es gilt für jede Änderung, auch die des Vorstands, und wer die
 Seite sehen darf, sieht es. Ändert sich nichts, entsteht keine Zeile. Wird das
@@ -983,7 +984,8 @@ in einem offenen Jahr.
 ### Änderungsprotokoll
 
 Am Ende der Seite einer Buchung nennt die Karte „Änderungsprotokoll“, wann wer
-was geändert hat: Feld, alter und neuer Wert, neueste Änderung zuerst. Auch
+was geändert hat: Feld, alter und neuer Wert, neueste Änderung zuerst. Was
+das System selbst gebucht hat, steht mit dem Verfasser „System“. Auch
 das Anhängen und Entfernen eines Belegs steht dort, mit dem Namen der Datei.
 Das Protokoll beginnt mit dem Tag, an dem es eingeführt wurde; frühere
 Änderungen fehlen.

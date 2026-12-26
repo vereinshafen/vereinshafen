@@ -142,13 +142,13 @@ ergänzt.
 
 ## Kernmodule
 
-Die Module „Mitglieder“ (Id `members`), „Serienmail“ (Id `mass_mail`) und
-„Finanzen“ (Id `finance`) gehören zur Anwendung und liegen im Ordner `core-modules/` des Images. Sie
+Die Module „Mitglieder“ (Id `members`), „Serienmail“ (Id `mass_mail`),
+„Finanzen“ (Id `finance`) und „Anmeldung“ (Id `login`) gehören zur Anwendung und liegen im Ordner `core-modules/` des Images. Sie
 sind immer eingeschaltet: Es gibt keinen Schalter, und sie stehen nicht in
 der Liste unter „System > Module“. In einer frischen Installation ist die
 Liste deshalb leer. Beim ersten Start und bei jedem Update legt
-`vereinshafen:update` ihre Tabellen `members__*`, `mass_mail__*` und
-`finance__*` an und führt ihre Migrationen aus; ein Einschalten ist nicht nötig.
+`vereinshafen:update` ihre Tabellen `members__*`, `mass_mail__*`,
+`finance__*` und `login__*` an und führt ihre Migrationen aus; ein Einschalten ist nicht nötig.
 
 Die Befehle `vereinshafen:module:enable` und `:disable` lehnen ihre Ids mit
 einer englischen Meldung ab (`"Mitglieder" belongs to the application and is
