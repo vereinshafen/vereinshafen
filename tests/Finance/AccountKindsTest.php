@@ -330,7 +330,7 @@ final class AccountKindsTest extends FinanceTestCase
         [$label, $help] = self::identifierTexts($kind);
         $row = self::identifierRow($page);
         self::assertStringContainsString($label, $row->filter('label')->text(), 'The identifier field does not carry the label of the kind.');
-        self::assertStringContainsString($help, $row->filter('.form-text')->text(), 'The identifier field does not carry the help of the kind.');
+        self::assertStringContainsString($help, $row->filter('.form-hint')->text(), 'The identifier field does not carry the help of the kind.');
     }
 
     /** @return array{string, string} the label and the help of the identifier field of the running kind, translated */

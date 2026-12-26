@@ -16,5 +16,5 @@
     {% if errors %}
         <div class="invalid-feedback d-block">{% for error in field.vars.errors %}{{ error.message }}{% if not loop.last %} {% endif %}{% endfor %}</div>
     {% endif %}
-    {% if help %}<div class="form-hint">{{ help }}</div>{% endif %}
+    {% if help %}<div class="form-hint" id="{{ field.vars.id }}_help">{{ help }}</div>{% endif %}
 </div>
