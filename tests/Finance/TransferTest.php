@@ -21,18 +21,18 @@ final class TransferTest extends FinanceTestCase
     {
         self::actAs();
         $bank = self::storeAccount(openingCents: 100000);
-        $paypal = self::storeAccount('PayPal', openingCents: 5000);
+        $savings = self::storeAccount('Sparkonto', openingCents: 5000);
         $category = self::stored(Category::class, ['name' => 'Sonstige Ausgaben']);
         $out = (int) self::storeBooking($bank, -30000, parts: [[self::area(), $category, -20000], [self::area('Sommerfest'), $category, -10000]])->getId();
-        $in = (int) self::storeBooking($paypal, 30000, parts: [[self::area(), $category, 30000]])->getId();
+        $in = (int) self::storeBooking($savings, 30000, parts: [[self::area(), $category, 30000]])->getId();
 
         self::service(BookingService::class)->markTransfer($out, $in);
 
         self::assertSame(['Girokonto', 'transfer', $in, [[null, -20000], [null, -10000]]], self::state($out));
-        self::assertSame(['PayPal', 'transfer', $out, [[null, 30000]]], self::state($in));
+        self::assertSame(['Sparkonto', 'transfer', $out, [[null, 30000]]], self::state($in));
         $balances = self::service(BalanceService::class);
         self::assertSame(70000, $balances->balance((int) $bank->getId(), BalanceService::today()));
-        self::assertSame(35000, $balances->balance((int) $paypal->getId(), BalanceService::today()));
+        self::assertSame(35000, $balances->balance((int) $savings->getId(), BalanceService::today()));
     }
 
     #[Test]
@@ -41,7 +41,7 @@ final class TransferTest extends FinanceTestCase
         self::actAs();
         $out = self::booking('Girokonto', -5000);
         // The former partner has the higher id: pairing anew in one step then hits the unique key (E81).
-        $next = self::booking('PayPal', 5000);
+        $next = self::booking('Sparkonto', 5000);
         $former = self::booking('Barkasse', 5000);
         $bookings = self::service(BookingService::class);
 
@@ -54,7 +54,7 @@ final class TransferTest extends FinanceTestCase
 
         $bookings->markTransfer($out, $next);
         self::assertSame(['Girokonto', 'transfer', $next, [[null, -5000]]], self::state($out));
-        self::assertSame(['PayPal', 'transfer', $out, [[null, 5000]]], self::state($next));
+        self::assertSame(['Sparkonto', 'transfer', $out, [[null, 5000]]], self::state($next));
         self::assertSame(['Barkasse', 'transfer', null, [[null, 5000]]], self::state($former));
     }
 
@@ -76,8 +76,8 @@ final class TransferTest extends FinanceTestCase
         $third = self::booking('Barkasse', -5000);
         $partner = match ($case) {
             'same account' => (int) self::storeBooking(self::stored(Booking::class, ['id' => $out])->getAccount(), 5000)->getId(),
-            'another amount' => self::booking('PayPal', 4999),
-            'paired elsewhere' => self::booking('PayPal', 5000),
+            'another amount' => self::booking('Sparkonto', 4999),
+            'paired elsewhere' => self::booking('Sparkonto', 5000),
             default => (int) self::storeBooking(null, 0, parts: [[self::area(), null, -5000], [self::area('Sommerfest'), null, 5000]], kind: BookingKind::AreaTransfer)->getId(),
         };
         if ($case === 'paired elsewhere') {
@@ -103,14 +103,14 @@ final class TransferTest extends FinanceTestCase
     {
         self::actAs();
         $out = self::booking('Girokonto', -5000);
-        $in = self::booking('PayPal', 5000);
+        $in = self::booking('Sparkonto', 5000);
         $other = self::storeAccount('Barkasse');
         $bookings = self::service(BookingService::class);
 
         $bookings->markTransfer($out, $in);
         $bookings->unmarkTransfer($out);
         self::assertSame(['Girokonto', 'regular', null, [[null, -5000]]], self::state($out));
-        self::assertSame(['PayPal', 'regular', null, [[null, 5000]]], self::state($in));
+        self::assertSame(['Sparkonto', 'regular', null, [[null, 5000]]], self::state($in));
 
         // The refused call comes last: it may leave the entity manager closed.
         $bookings->markTransfer($out, $in);
@@ -118,7 +118,7 @@ final class TransferTest extends FinanceTestCase
         $input = new BookingInput($accountId, new DateTimeImmutable('2025-02-01'), $cents, '', 'Testbuchung');
         self::assertSame(BookingRefusal::PairedFixed, self::refusalOf(static fn() => $bookings->update($out, $input)));
         self::assertSame(['Girokonto', 'transfer', $in, [[null, -5000]]], self::state($out));
-        self::assertSame(['PayPal', 'transfer', $out, [[null, 5000]]], self::state($in));
+        self::assertSame(['Sparkonto', 'transfer', $out, [[null, 5000]]], self::state($in));
     }
 
     /** The id of a regular booking with a category, the only one of a new account with this name. */

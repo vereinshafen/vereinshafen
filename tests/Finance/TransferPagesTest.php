@@ -16,16 +16,16 @@ final class TransferPagesTest extends FinanceTestCase
     {
         self::actAs();
         $bank = self::storeAccount();
-        $paypal = self::storeAccount('PayPal');
+        $savings = self::storeAccount('Sparkonto');
         $cash = self::storeAccount('Barkasse');
         $out = (int) self::storeBooking($bank, -20000, purpose: 'Aufladung')->getId();
-        $in = (int) self::storeBooking($paypal, 20000, '2025-02-03', 'Gutschrift')->getId();
+        $in = (int) self::storeBooking($savings, 20000, '2025-02-03', 'Gutschrift')->getId();
         // None of these fits: another amount, the same account, paired already.
-        self::storeBooking($paypal, 19999);
+        self::storeBooking($savings, 19999);
         self::storeBooking($bank, 20000);
         self::service(BookingService::class)->markTransfer(
             (int) self::storeBooking($cash, -20000)->getId(),
-            (int) self::storeBooking($paypal, 20000)->getId()
+            (int) self::storeBooking($savings, 20000)->getId()
         );
 
         $form = $this->show($out)->filter('form[action$="/transfer"]')->selectButton('Als Umbuchung markieren')->form();

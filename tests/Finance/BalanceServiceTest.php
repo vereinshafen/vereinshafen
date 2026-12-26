@@ -16,7 +16,7 @@ final class BalanceServiceTest extends FinanceTestCase
     {
         $account = self::storeAccount(openingCents: 100000);
         $empty = self::storeAccount('Barkasse', openingCents: -300);
-        $other = self::storeAccount('PayPal');
+        $other = self::storeAccount('Sparkonto');
         $today = BalanceService::today();
         self::storeBooking($account, 25000, '2025-02-01', parts: [[self::area(), null, 20000], [self::area('Sommerfest'), null, 5000]]);
         self::storeBooking($account, -5050, '2025-02-28');
