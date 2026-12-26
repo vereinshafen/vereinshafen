@@ -920,6 +920,12 @@ where no command line exists.
     random names; the type comes from the content, never from the client.
     The storage never serves a file itself; the owning module delivers it
     after its own rights check with `FileDownload`, always as a download.
+  - `UploadFolder`: `place(UploadedFile): string` moves an upload to
+    `<data dir>/upload/<random>/<cleaned original name>` and returns the
+    path, `remove(string $path)` deletes that folder again; a page or
+    component uses it to hand an upload to a service that takes paths,
+    and removes it in a `finally`; `place()` also removes folders there
+    older than one day.
   - `vereinshafen:backup:create [--output=<path>]` writes one `.tar.gz`
     with `manifest.json` (format version, application version, creation
     time, module versions, executed migration versions per owner,
