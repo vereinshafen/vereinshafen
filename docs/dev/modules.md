@@ -634,6 +634,30 @@ an die Dateien eines anderen. Fremdschlüssel auf `core__file` legt das
 Modul selbst an; Beispiele sind `core__mail_attachment` und
 `mass_mail__attachment`.
 
+### Uploads für Dienste mit Pfaden
+
+Dienste, die den Pfad einer Datei nehmen (`BookingService::attachReceipt()`,
+`MassMail\MailingAttachments::attach()`), legen sie unter dem Dateinamen des
+Pfades ab. Ein Upload hat vom Server einen Zufallsnamen; eine Seite oder
+Komponente eines Moduls gibt ihn deshalb mit `File\UploadFolder` (öffentlicher
+Dienst) weiter:
+
+```php
+$path = $this->uploads->place($uploadedFile);   // <Datenverzeichnis>/upload/<Zufall>/<Originalname>
+try {
+    $this->bookings->attachReceipt($id, $path);
+} finally {
+    $this->uploads->remove($path);
+}
+```
+
+`place()` verschiebt den Upload in einen eigenen Ordner und gibt den Pfad
+zurück; der Dateiname ist der bereinigte Originalname des Browsers. `remove()`
+löscht nur diesen Ordner und nichts anderes; rufe es in einem `finally` auf, wie
+`ReceiptController::add()` im Finanzmodul. Ordner, die älter als einen Tag sind,
+räumt `place()` beim nächsten Aufruf ab. Eine erzeugte Datei oder ein Download
+braucht das nicht: ihr Pfad geht unmittelbar an den Dienst.
+
 ## Nachrichten im Hintergrund
 
 Arbeit, die nicht in der Anfrage laufen soll, ist eine Symfony-Messenger-Nachricht
@@ -808,7 +832,7 @@ Modul, das sie aufruft, prüft das Recht vorher.
 
 | Dienst | Methoden | Prüft selbst |
 | --- | --- | --- |
-| `Finance\Booking\BookingService` | `constraints()`, `create()`, `update()`, `changeMany()`, `split()`, `attachReceipt()`, `markNoReceipt()`, `removeReceipt()`, `createAreaTransfer()`, `markTransfer()`, `unmarkTransfer()` | Verlangt `finance.book` für jeden betroffenen Bereich (`AccessDeniedException`). Die Eingabe wird geprüft (`InputRefusedException`; die Regeln in `constraints()`); eine Buchung, die der Dienst ablehnt, wirft `BookingRefusedException` mit dem Grund: unbekannte oder archivierte Kategorie oder Bereich, ein abgeschlossenes Jahr, eine Umbuchung zwischen Bereichen, die sich nicht ändern lässt, Teile, die nicht zur Summe passen. `attachReceipt()` nimmt den Pfad einer Datei (ein Upload einer Seite, eine erzeugte Datei, ein Download eines Befehls), prüft ihren Typ am Inhalt, legt sie unter ihrem Dateinamen ab und lässt die Quelldatei an ihrem Platz; ein Pfad ohne lesbare Datei wird wie ein falscher Typ abgelehnt. `changeMany()` lässt abgelehnte Buchungen aus und zählt sie je Grund. |
+| `Finance\Booking\BookingService` | `constraints()`, `create()`, `update()`, `changeMany()`, `split()`, `attachReceipt()`, `markNoReceipt()`, `removeReceipt()`, `createAreaTransfer()`, `markTransfer()`, `unmarkTransfer()` | Verlangt `finance.book` für jeden betroffenen Bereich (`AccessDeniedException`). Die Eingabe wird geprüft (`InputRefusedException`; die Regeln in `constraints()`); eine Buchung, die der Dienst ablehnt, wirft `BookingRefusedException` mit dem Grund: unbekannte oder archivierte Kategorie oder Bereich, ein abgeschlossenes Jahr, eine Umbuchung zwischen Bereichen, die sich nicht ändern lässt, Teile, die nicht zur Summe passen. `attachReceipt()` nimmt den Pfad einer Datei (ein Upload über `UploadFolder`, eine erzeugte Datei oder ein Download; siehe [Uploads für Dienste mit Pfaden](#uploads-fur-dienste-mit-pfaden)), prüft ihren Typ am Inhalt, legt sie unter ihrem Dateinamen ab und lässt die Quelldatei an ihrem Platz; ein Pfad ohne lesbare Datei wird wie ein falscher Typ abgelehnt. `changeMany()` lässt abgelehnte Buchungen aus und zählt sie je Grund. |
 
 ### Jahresabschluss
 
@@ -821,7 +845,7 @@ Modul, das sie aufruft, prüft das Recht vorher.
 | Dienst | Methoden | Prüft selbst |
 | --- | --- | --- |
 | `MassMail\MailingService` | `constraints()`, `saveDraft()`, `keepDraft()`, `deleteDraft()`, `send()`, `stop()`, `delete()` | Verlangt `mass_mail.send`. `send()` prüft den gespeicherten Entwurf neu wie das Formular (Betreff, Text, Platzhalter, Auswahl) und wirft `InputRefusedException`, ohne etwas zu versenden. Der Autor des Entwurfs ist der Akteur; ohne Akteur wirft der Dienst `LogicException`. |
-| `MassMail\MailingAttachments` | `attach()`, `detach()`, `of()` | `attach()` und `detach()` verlangen `mass_mail.send`. `attach()` nimmt die Pfade einer oder mehrerer Dateien, gleich woher sie kommen, legt jede unter ihrem Dateinamen ab und lässt die Quellen an ihrem Platz; es meldet je abgelehnte Datei den Grund (nicht lesbar, zu groß, leer, zu viele, kein Entwurf mehr) und wirft nicht. `of()` liest nur. |
+| `MassMail\MailingAttachments` | `attach()`, `detach()`, `of()` | `attach()` und `detach()` verlangen `mass_mail.send`. `attach()` nimmt die Pfade einer oder mehrerer Dateien (ein Upload über `UploadFolder`, eine erzeugte Datei oder ein Download; siehe [Uploads für Dienste mit Pfaden](#uploads-fur-dienste-mit-pfaden)), legt jede unter ihrem Dateinamen ab und lässt die Quellen an ihrem Platz; es meldet je abgelehnte Datei den Grund (nicht lesbar, zu groß, leer, zu viele, kein Entwurf mehr) und wirft nicht. `of()` liest nur. |
 | `MassMail\MailingSettings` | `keepDays()`, `constraints()`, `saveKeepDays()` | `saveKeepDays()` verlangt `mass_mail.configure` und prüft den Wert (`InputRefusedException`). `keepDays()` liest nur. |
 
 ### Kontoauszug aus einer Datei lesen

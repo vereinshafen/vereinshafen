@@ -1421,6 +1421,10 @@ where no command line exists.
     with a unique key on `(mailing_id, member_id)`, which makes "exactly
     once" a property of the data (MASS-02).
   - Placeholders `{{name}}`, `{{first_name}}`, `{{nickname}}`.
+  - `MailingAttachments::attach(int $mailingId, list<string> $paths):
+    list<RefusedAttachment>` takes file paths (the compose page turns
+    its uploads into paths with `UploadFolder`); each file is copied,
+    stored under the base name of its path, and the source stays.
   - Sends through `MailService::send` with the reference
     `mass_mail:<recipient id>` and follows `MailStateChanged`. On
     `MemberDeleted` the recipient rows of that member lose name and
