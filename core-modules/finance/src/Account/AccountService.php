@@ -6,9 +6,16 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints\Length;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Area\Area;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 use Vereinshafen\Core\Validation\InvalidNameException;
+use Vereinshafen\Core\Validation\RefusedMessage;
 use Vereinshafen\Finance\Booking\Booking;
+use Vereinshafen\Finance\FinanceModule;
 
 #[Autoconfigure(public: true)]
 final class AccountService
@@ -16,13 +23,24 @@ final class AccountService
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly AccountRepository $accounts,
+        private readonly Actor $actor,
+        private readonly InputRules $rules,
     ) {
     }
 
-    /** @throws InvalidNameException */
+    /** @return array<string, list<Constraint>> the rules of the identifier; AccountType takes them */
+    public static function constraints(): array
+    {
+        return ['identifier' => [new Length(max: 100)]];
+    }
+
+    /** @throws InvalidNameException|InputRefusedException */
     public function create(string $name, AccountKind $kind, Area $area, int $openingBalanceCents, DateTimeImmutable $openingDate, ?string $identifier = null): Account
     {
-        $account = new Account($this->validName($name), $kind, $area, $openingBalanceCents, $openingDate, self::normalise($identifier));
+        $this->actor->require(FinanceModule::CONFIGURE);
+        $name = $this->validName($name);
+        $this->checkInput($identifier, $area, null);
+        $account = new Account($name, $kind, $area, $openingBalanceCents, $openingDate, self::normalise($identifier));
         $this->entityManager->persist($account);
         $this->entityManager->flush();
 
@@ -30,12 +48,14 @@ final class AccountService
     }
 
     /**
-     * @throws InvalidNameException
-     * @throws OpeningDateException when a booking is older than $openingDate
+     * @throws InvalidNameException|InputRefusedException
+     * @throws OpeningDateException                       when a booking is older than $openingDate
      */
     public function update(Account $account, string $name, AccountKind $kind, Area $area, int $openingBalanceCents, DateTimeImmutable $openingDate, ?string $identifier = null): void
     {
+        $this->actor->require(FinanceModule::CONFIGURE);
         $name = $this->validName($name, $account);
+        $this->checkInput($identifier, $area, $account);
         $earliest = $this->entityManager->createQueryBuilder()
             ->select('COUNT(b.id)')
             ->from(Booking::class, 'b')
@@ -64,6 +84,22 @@ final class AccountService
         }
 
         return strtoupper((string) preg_replace('/\s+/', '', $identifier));
+    }
+
+    private function checkInput(?string $identifier, Area $area, ?Account $account): void
+    {
+        $refused = [];
+        try {
+            $this->rules->check(['identifier' => [$identifier, self::constraints()['identifier']]]);
+        } catch (InputRefusedException $e) {
+            $refused = $e->fields;
+        }
+        if ($area->isArchived() && $account?->getArea()->getId() !== $area->getId()) {
+            $refused['area'] = [new RefusedMessage('The selected choice is invalid.')];
+        }
+        if ($refused !== []) {
+            throw new InputRefusedException($refused);
+        }
     }
 
     private function validName(string $name, ?Account $except = null): string
