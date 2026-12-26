@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: MANUAL_CHECK
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -16,7 +16,7 @@ STATUS: IN_PROGRESS
 - Next: all phases of milestone 1 are built
 - Fast tests: 3:50 with `paratest -p 8` (1643 tests, phase 45; serial 16:41 at phase T1)
 - Before the release, in this order (DECISIONS.md, 2026-12-22): with the user the move into the local folder `vereinshafen-dev` and the example module's planning documents; the demo module `vereinshafen/module-demo`; the manual checks; the full end-to-end run; the release.
-- End-to-end: all 28 green at the close of phase T1 (041a4ea).
+- End-to-end: all 28 green at the close of phase 45 (fd2a439).
 - Waiting for the release: the homepage commit in `../vereinshafen.github.io` is pushed only after `gh release view v0.1.0` lists the archive; an organisation owner may have to set the container package `vereinshafen` to public once; the profile picture and link preview (`.github/branding/`) are uploaded by hand in GitHub's settings, and the rest of REL-08 can only be checked then.
 - Offered to the user and not decided (2026-12-23), neither goals nor non-goals: showing the original text beside an adapted mail template, or marking templates whose original a module changed; removing the 83 test databases earlier worktrees left on the shared tools server (977 MB; a removed worktree drops its own since 2026-12-25); requiring both a code and a security key at every login; removing the server command that resets the administrator's second factor.
 
