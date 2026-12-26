@@ -13,6 +13,8 @@ use Vereinshafen\Core\File\FileDownload;
 use Vereinshafen\Core\File\FileUnavailableException;
 use Vereinshafen\Core\File\StoredFile;
 use Vereinshafen\Core\Security\PrincipalNames;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 
 #[IsGranted(MassMailModule::SEND)]
 final class MailingController extends AbstractController
@@ -24,6 +26,7 @@ final class MailingController extends AbstractController
         private readonly FileDownload $downloads,
         private readonly TranslatorInterface $translator,
         private readonly PrincipalNames $names,
+        private readonly InputRules $rules,
     ) {
     }
 
@@ -75,7 +78,18 @@ final class MailingController extends AbstractController
         if ($this->entities->find(Mailing::class, $id) === null) {
             throw $this->createNotFoundException();
         }
-        if ($this->mailings->send($id) === SendResult::NoRecipients) {
+        try {
+            $result = $this->mailings->send($id);
+        } catch (InputRefusedException $refusal) {
+            foreach ($refusal->fields as $messages) {
+                foreach ($messages as $message) {
+                    $this->addFlash('danger', $this->rules->text($message));
+                }
+            }
+
+            return $this->redirectToRoute('mass_mail_index', [], Response::HTTP_SEE_OTHER);
+        }
+        if ($result === SendResult::NoRecipients) {
             $this->addFlash('danger', $this->translator->trans('mailing.no_recipients', [], 'mass_mail'));
 
             return $this->redirectToRoute('mass_mail_index', [], Response::HTTP_SEE_OTHER);
