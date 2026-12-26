@@ -21,6 +21,7 @@ final readonly class MailingTracker
     }
 
     /** From MailStateChanged: the recipient with this outbox id takes over the state. Unchecked: it only copies the state of a mail the outbox already holds, and the event comes from the mail service. */
+    // @phpstan-ignore vereinshafen.unaskedWrite (mirrors the state of the mail queue, whose actions were checked)
     public function follow(int $mailMessageId, MailState $state): void
     {
         $recipientState = match ($state) {

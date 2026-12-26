@@ -10,9 +10,11 @@ use PHPStan\Rules\RuleErrorBuilder;
 use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Core\Module\ModuleStateFile;
 use Vereinshafen\Core\Settings\Settings;
+use Vereinshafen\Finance\Log\BookingLog;
+use Vereinshafen\Members\Member\MemberWriter;
 
 /**
- * A public method of a class under Vereinshafen\Core\ that reaches a write, also through the methods of its own
+ * A public method of a checked class (core or core module) that reaches a write, also through the methods of its own
  * class, without reaching a question to Actor.
  *
  * @implements Rule<CollectedDataNode>
@@ -22,7 +24,7 @@ final class UnaskedWriteRule implements Rule
     public const string IDENTIFIER = 'vereinshafen.unaskedWrite';
 
     /** The writing helpers themselves (unchecked, reason at WriteCallCollector::WRITES). */
-    private const array HELPERS = [Settings::class, FileStorage::class, ModuleStateFile::class];
+    private const array HELPERS = [Settings::class, FileStorage::class, ModuleStateFile::class, BookingLog::class, MemberWriter::class];
 
     public function getNodeType(): string
     {

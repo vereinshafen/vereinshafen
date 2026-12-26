@@ -21,9 +21,12 @@ use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Core\Module\ModuleStateFile;
 use Vereinshafen\Core\Settings\Settings;
+use Vereinshafen\Finance\FinanceAccess;
+use Vereinshafen\Finance\Log\BookingLog;
+use Vereinshafen\Members\Member\MemberWriter;
 
 /**
- * Per call inside a method of a class under Vereinshafen\Core\ (tests excluded): a write, a question to Actor, or a
+ * Per call inside a method of a checked class (see checked()): a write, a question to Actor, or a
  * call of a method of the same class ($this->x(), self::x(), static::x()).
  *
  * @implements Collector<CallLike, array{string, string, string, string, int}>
@@ -43,9 +46,26 @@ final class WriteCallCollector implements Collector
         FileStorage::class => ['store', 'delete'],
         // ModuleStateFile::write: listed so that ModuleManager and the other writers of the module state are seen.
         ModuleStateFile::class => ['write'],
+        // BookingLog and MemberWriter write on behalf of their callers, which must ask who acts first (E221).
+        BookingLog::class => ['record', 'recordReceipt'],
+        MemberWriter::class => ['create', 'update'],
     ];
 
-    public const array ACTOR = ['require', 'requireOwn', 'requireSystem', 'principal'];
+    /** Calls that ask who acts, by receiver type (E220). */
+    public const array ASKS = [
+        Actor::class => ['require', 'requireOwn', 'requireSystem', 'principal'],
+        FinanceAccess::class => ['assertMayBook'],
+    ];
+
+    /** A class under Vereinshafen\Core\ (tests excluded) or one in a file under core-modules/<id>/src/ (E218). */
+    public static function checked(string $className, string $file): bool
+    {
+        if (str_starts_with($className, 'Vereinshafen\\Core\\')) {
+            return !str_starts_with($className, 'Vereinshafen\\Core\\Tests\\');
+        }
+
+        return preg_match('#(^|/)core-modules/[^/]+/src/#', str_replace('\\', '/', $file)) === 1;
+    }
 
     public function getNodeType(): string
     {
@@ -60,7 +80,7 @@ final class WriteCallCollector implements Collector
             return null;
         }
         $className = $class->getName();
-        if (!str_starts_with($className, 'Vereinshafen\\Core\\') || str_starts_with($className, 'Vereinshafen\\Core\\Tests\\')) {
+        if (!self::checked($className, $scope->getFile())) {
             return null;
         }
         $method = $function->getName();
@@ -72,8 +92,10 @@ final class WriteCallCollector implements Collector
                 return [$className, $method, 'call', $name, $line];
             }
             $receiver = $scope->getType($node->var);
-            if (in_array($name, self::ACTOR, true) && (new ObjectType(Actor::class))->isSuperTypeOf($receiver)->yes()) {
-                return [$className, $method, 'actor', 'Actor::' . $name, $line];
+            foreach (self::ASKS as $type => $methods) {
+                if (in_array($name, $methods, true) && (new ObjectType($type))->isSuperTypeOf($receiver)->yes()) {
+                    return [$className, $method, 'actor', substr($type, (int) strrpos($type, '\\') + 1) . '::' . $name, $line];
+                }
             }
             foreach (self::WRITES as $type => $methods) {
                 if (in_array($name, $methods, true) && (new ObjectType($type))->isSuperTypeOf($receiver)->yes()) {

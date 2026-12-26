@@ -29,6 +29,7 @@ final readonly class LoginListener
 
     /** A deleted member leaves no account, token or role grant. */
     #[AsEventListener]
+    // @phpstan-ignore vereinshafen.unaskedWrite (the clean-up runs inside the system scope it opens on the core's event)
     public function memberDeleted(MemberDeleted $event): void
     {
         $this->scope->run(function () use ($event): void {
