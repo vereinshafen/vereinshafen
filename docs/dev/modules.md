@@ -919,6 +919,36 @@ final class LinesFormat implements FileFormatInterface
   Übersetzungsschlüssel und Parameter. Der Text kommt aus dem Übersetzungsbereich
   des Moduls, das das Format liefert (Modul-Id), `label()` ebenso.
 
+## Kontoarten
+
+Das Modul Finanzen kennt Kontoarten als Dienste, die `Finance\Account\AccountKindInterface`
+implementieren (das Tag `finance.account_kind` setzt die Autokonfiguration). Ein
+Modul fügt so eine Kontoart hinzu, ohne den Kern zu ändern:
+
+```php
+final class LedgerAccountKind implements AccountKindInterface
+{
+    public function key(): string { return 'ledger'; }                   // steht in finance__account.kind
+    public function label(): string { return 'kind.ledger'; }            // Übersetzungsschlüssel
+    public function identifierLabel(): string { return 'kind.ledger.identifier'; }
+    public function identifierHelp(): string { return 'kind.ledger.identifier_help'; }
+    public function translationDomain(): string { return 'ledger'; }     // die Domäne dieser Schlüssel
+    public function checkIdentifier(string $identifier): ?string
+    {
+        return ctype_digit($identifier) ? null : 'kind.identifier_digits';   // Schlüssel des Grundes oder null
+    }
+    public function importsFiles(): bool { return true; }
+}
+```
+
+- `key()` besteht aus Kleinbuchstaben, Ziffern und `_`, höchstens 20 Zeichen,
+  ist ein fester Text und ändert sich nie: Er steht in jedem Konto der Art.
+- `checkIdentifier()` wird nur für eine Kennung aufgerufen, die nicht leer ist.
+- `importsFiles()` sagt, ob Konten der Art einen Dateiimport bekommen; ein
+  `FileFormatInterface` nennt in `fits()` den Schlüssel der Art.
+- Ein Konto, dessen Art kein laufendes Modul liefert, heißt „Unbekannte Kontoart“,
+  bleibt in allen Listen, wird bebucht und bearbeitet und bekommt keinen Import.
+
 ## Befehle, Übersetzungen, Texte
 
 - Ein Konsolenbefehl ist ein normaler Symfony-Befehl mit `#[AsCommand]`,
@@ -1133,6 +1163,7 @@ tut, und was das Modul selbst richtig machen muss.
 | `ListProviderInterface` | die Liste ist eine Live-Komponente: Anzeige, Export und Sammelaktionen verlangen `access()` der Liste | `access()` und die Auswahl der Zeilen richtig bestimmen |
 | `ScheduledTaskInterface` | ruft die Aufgabe nur über `vereinshafen:cron` auf, nie über eine Seite; eine Ausnahme hält die anderen nicht auf | die Aufgabe tut nur, was sie soll; sie läuft als System mit jedem Recht, also prüft nichts, ob sie es darf |
 | `FileFormatInterface` | wird nur vom Import des Finanzmoduls aufgerufen, dessen Seiten das Recht zum Buchen verlangen | die hochgeladene Datei als fremde Eingabe behandeln |
+| `AccountKindInterface` | prüft beim Startcheck den Schlüssel (Format, keine Doppelung) und ruft `checkIdentifier()` nur für eine nicht leere Kennung auf; speichert den Schlüssel, der sich nie ändert | die Texte in der eigenen Übersetzungsdomäne; die Kennung richtig prüfen |
 | `File\FileStorage` (gespeicherte Dateien) | legt Dateien unter der Modul-Id ab; `FileDownload::response($id, $owner)` gibt Dateien eines anderen Besitzers nicht heraus und liefert immer als Anhang | vor dem Ausliefern das Recht prüfen; `$owner` mit der eigenen Modul-Id setzen |
 | `rights()` | meldet die Rechte an und verlangt den Präfix `<id>.` | die Rechte sinnvoll zuschneiden und auf den Seiten verlangen |
 | `mailTemplates()` | meldet die Vorlagen an | keine Daten in eine Vorlage einsetzen, die der Empfänger nicht sehen soll |

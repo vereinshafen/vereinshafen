@@ -7,7 +7,7 @@ services:
         resource: '../src/'
         exclude:
             - '../src/{FinanceBundle,FinanceModule}.php'
-            - '../src/Account/{Account,AccountKind,BalanceCheck}.php'
+            - '../src/Account/{Account,AccountKind,AccountKindPass,BalanceCheck}.php'
             - '../src/Category/{Category,CategoryKind,TaxSphere}.php'
             - '../src/Booking/{Booking,BookingPart,BookingKind,BookingInput,PartInput,BookingRefusal,BookingRefusedException}.php'
             - '../src/Intake/{Intake,IncomingPart,IncomingBooking,StatementBalance,IntakeReason,InvalidBooking,IntakePreview,BookingsImported}.php'
@@ -16,6 +16,10 @@ services:
             - '../src/Year/{ClosedYear,YearGuard,YearRow,YearRefusal,YearRefusedException}.php'
             - '../src/Log/{LogAction,LogEntry,LogRow}.php'
             - '../src/Booking/BookingHint.php'
+
+    Vereinshafen\Finance\Account\AccountKinds:
+        arguments:
+            $kinds: !tagged_iterator finance.account_kind
 
     Vereinshafen\Finance\Statement\StatementPdf:
         arguments:

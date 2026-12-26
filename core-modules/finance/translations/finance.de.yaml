@@ -19,6 +19,14 @@ account.kind: Art
 account.kinds.bank: Bankkonto
 account.kinds.paypal: PayPal-Konto
 account.kinds.cash: Barkasse
+account.kinds.unknown: Unbekannte Kontoart
+account.identifier_label.bank: IBAN
+account.identifier_help.bank: Optional. Der Import prüft die IBAN bei Bankdateien gegen die Datei.
+account.identifier_label.cash: Kennung
+account.identifier_help.cash: Optional. Dient nur der Übersicht.
+account.identifier_label.paypal: PayPal-Adresse
+account.identifier_help.paypal: Optional. Dient nur der Übersicht und wird nicht geprüft.
+account.identifier_unknown: Kennung
 account.area: Bereich
 account.opening_balance: Anfangsstand
 account.opening_balance_help: Der Stand zu Beginn des Tages, der unten steht.
