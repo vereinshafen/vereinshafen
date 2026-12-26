@@ -27,7 +27,6 @@ final class MailingTrackerTest extends MassMailTestCase
         $anna = self::storeRecipient($mailing, self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org'));
         $bert = self::storeRecipient($mailing, self::storeAddressee('Bert', 'Brandt', 'bert@example.org'));
         self::storeRecipient($mailing, self::storeAddressee('Cora', 'Carstens'));
-        $tracker = self::service(MailingTracker::class);
         self::align();
         self::assertSame(MailingState::Sending, self::mailingState($mailing), 'The mailing is done while mails wait.');
 
