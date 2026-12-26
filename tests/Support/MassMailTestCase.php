@@ -9,6 +9,7 @@ use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Mail\MailState;
 use Vereinshafen\MassMail\Mailing;
+use Vereinshafen\MassMail\MailingTracker;
 use Vereinshafen\MassMail\MailingState;
 use Vereinshafen\MassMail\Recipient;
 use Vereinshafen\MassMail\RecipientSelection;
@@ -60,6 +61,12 @@ abstract class MassMailTestCase extends MembersTestCase
         }
 
         return $mailing;
+    }
+
+    /** Catching up is the system's work, as the scheduled task does it. */
+    protected static function align(): void
+    {
+        ActsAs::bySystem(self::getContainer(), static fn() => self::service(MailingTracker::class)->align());
     }
 
     /**

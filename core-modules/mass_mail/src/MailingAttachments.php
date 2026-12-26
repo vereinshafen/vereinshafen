@@ -8,6 +8,7 @@ use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Throwable;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Core\File\StoredFile;
 
@@ -23,6 +24,7 @@ final readonly class MailingAttachments
     public function __construct(
         private EntityManagerInterface $entityManager,
         private FileStorage $storage,
+        private Actor $actor,
     ) {
     }
 
@@ -35,6 +37,7 @@ final readonly class MailingAttachments
      */
     public function attach(int $mailingId, array $files): array
     {
+        $this->actor->require(MassMailModule::SEND);
         /** @var array<int, RefusedAttachment> $refused by the position of the file */
         $refused = [];
         /** @var array<int, StoredFile> $stored */
@@ -116,6 +119,7 @@ final readonly class MailingAttachments
     /** @return bool false: not attached, or the mailing is no draft any more */
     public function detach(int $mailingId, int $fileId): bool
     {
+        $this->actor->require(MassMailModule::SEND);
         $this->entityManager->getConnection()->beginTransaction();
         try {
             $removed = $this->state($mailingId, true) === MailingState::Draft

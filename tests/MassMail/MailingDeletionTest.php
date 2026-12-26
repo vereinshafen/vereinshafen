@@ -144,7 +144,7 @@ final class MailingDeletionTest extends MassMailTestCase
         if ($sent) {
             self::assertSame(SendResult::Sent, self::service(MailingService::class)->send((int) $mailing->getId()));
             self::setMail(self::stored(Recipient::class, ['name' => 'Anna Ankerberg']), MailState::Sent);
-            self::service(MailingTracker::class)->align();
+            self::align();
             $this->confirm($mailing, 'remove', 'Endgültig löschen');
         } else {
             $this->delete(sprintf('/mass-mail/%d/edit', $mailing->getId()), 'Entwurf löschen');
@@ -164,7 +164,7 @@ final class MailingDeletionTest extends MassMailTestCase
         if ($end === MailingState::Done) {
             self::setMail($second, MailState::Failed);
         }
-        self::service(MailingTracker::class)->align();
+        self::align();
         if ($end === MailingState::Stopped) {
             self::assertTrue(self::service(MailingService::class)->stop((int) $mailing->getId()));
         }

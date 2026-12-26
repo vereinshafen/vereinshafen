@@ -28,7 +28,7 @@ final class MailingStopTest extends MassMailTestCase
         $kept = [self::mailMessageIdOf($sent), self::mailMessageIdOf($onItsWay)];
         self::setMail($sent, MailState::Sent);
         self::setMail($onItsWay, MailState::Sending);
-        self::service(MailingTracker::class)->align();
+        self::align();
 
         $page = $this->confirm($mailing, 'stop', 'Jetzt stoppen')->filter('main');
 

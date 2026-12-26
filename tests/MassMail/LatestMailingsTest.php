@@ -86,7 +86,7 @@ final class LatestMailingsTest extends MassMailTestCase
                 default => null,
             };
         }
-        self::service(MailingTracker::class)->align();
+        self::align();
         if ($state !== MailingState::Sending) {
             self::connection()->update('mass_mail__mailing', ['state' => $state->value, 'finished_at' => '2026-12-10 10:00:00'], ['id' => $mailing->getId()]);
         }
