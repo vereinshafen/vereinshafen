@@ -24,4 +24,10 @@ enum BookingRefusal: string
     case Split = 'split';
     /** A mass change leaves out a booking in an area without finance.book. */
     case NotBookable = 'not_bookable';
+    /** A category that does not exist. */
+    case UnknownCategory = 'unknown_category';
+    /** An archived category the booking has not on a part already. */
+    case CategoryArchived = 'category_archived';
+    /** An archived area the booking has not on a part already. */
+    case AreaArchived = 'area_archived';
 }

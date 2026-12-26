@@ -8,16 +8,23 @@ use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Throwable;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Core\Listing\BulkResult;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
+use Vereinshafen\Core\Validation\RefusedMessage;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Category\Category;
 use Vereinshafen\Finance\FinanceAccess;
 use Vereinshafen\Finance\Log\BookingLog;
 use Vereinshafen\Finance\Log\LogAction;
 use Vereinshafen\Finance\Receipt\Receipt;
+use Vereinshafen\Finance\Receipt\ReceiptType;
 use Vereinshafen\Finance\Year\YearLock;
 
 /** Every method checks finance.book and may refuse; a refused call changes nothing. */
@@ -33,7 +40,22 @@ final class BookingService
         private readonly YearLock $yearLock,
         private readonly BookingLog $log,
         private readonly FileStorage $storage,
+        private readonly InputRules $rules,
+        private readonly ValidatorInterface $validator,
     ) {
+    }
+
+    /**
+     * The rules of BookingType and AreaTransferType, which both take theirs from here.
+     *
+     * @return array<string, list<Constraint>>
+     */
+    public static function constraints(): array
+    {
+        return [
+            'counterparty' => [new Assert\Length(max: 190)],
+            'purpose' => [new Assert\NotBlank()],
+        ];
     }
 
     /** @throws BookingRefusedException */
@@ -44,10 +66,12 @@ final class BookingService
             $this->yearLock->assertOpen($input->bookedOn);
             $account = $this->account($input->accountId);
             $this->access->assertMayBook([(int) $account->getArea()->getId()]);
+            $this->checkText($input);
             $this->checkInput($account, $input);
+            $category = $this->usableCategory($input->categoryId, []);
             $booking = new Booking(BookingKind::Regular, $account, $input->bookedOn, $input->amountCents, $input->counterparty, $input->purpose);
             $this->entityManager->persist($booking);
-            $part = new BookingPart($booking, $account->getArea(), $this->category($input->categoryId), $input->amountCents);
+            $part = new BookingPart($booking, $account->getArea(), $category, $input->amountCents);
             $this->entityManager->persist($part);
             $booking->replaceParts([$part]);
             $this->log->record($booking, LogAction::Created, null);
@@ -64,11 +88,12 @@ final class BookingService
             $booking = $this->locked($bookingId);
             $this->yearLock->assertOpen($booking->getBookedOn(), $input->bookedOn);
             $account = $this->account($input->accountId);
-            $category = $this->category($input->categoryId);
             $this->access->assertMayBook([...$this->areaIdsOf($booking), (int) $account->getArea()->getId()]);
             if ($booking->getKind() === BookingKind::AreaTransfer) {
                 throw new BookingRefusedException(BookingRefusal::AreaTransferFixed);
             }
+            $this->checkText($input);
+            $category = $this->usableCategory($input->categoryId, $this->categoryIdsOf($booking));
             $this->checkInput($account, $input);
             $before = $this->log->snapshot($booking);
             $oldAccount = $booking->getAccount();
@@ -121,6 +146,12 @@ final class BookingService
             }
             $category = $categoryId === null ? null : ($this->category($categoryId) ?? throw new InvalidArgumentException('Unknown category ' . $categoryId));
             $area = $areaId === null ? null : ($this->entityManager->find(Area::class, $areaId) ?? throw new InvalidArgumentException('Unknown area ' . $areaId));
+            if ($category?->isArchived()) {
+                throw new BookingRefusedException(BookingRefusal::CategoryArchived);
+            }
+            if ($area?->isArchived()) {
+                throw new BookingRefusedException(BookingRefusal::AreaArchived);
+            }
 
             $changed = 0;
             $leftOut = [];
@@ -180,10 +211,16 @@ final class BookingService
 
             $before = $this->log->snapshot($booking);
             $isTransfer = $booking->getKind() === BookingKind::Transfer;
+            $keptCategories = $this->categoryIdsOf($booking);
+            $keptAreas = array_map(static fn(BookingPart $part): int => (int) $part->getArea()->getId(), $booking->getParts());
             $new = [];
             foreach ($parts as $part) {
                 $area = $this->entityManager->find(Area::class, $part->areaId) ?? throw new InvalidArgumentException('Unknown area ' . $part->areaId);
-                $new[] = new BookingPart($booking, $area, $isTransfer ? null : $this->category($part->categoryId), $part->amountCents);
+                if ($area->isArchived() && !in_array($part->areaId, $keptAreas, true)) {
+                    throw new BookingRefusedException(BookingRefusal::AreaArchived);
+                }
+                $category = $isTransfer ? null : $this->usableCategory($part->categoryId, $keptCategories);
+                $new[] = new BookingPart($booking, $area, $category, $part->amountCents);
                 $this->entityManager->persist($new[array_key_last($new)]);
             }
             $booking->replaceParts($new);
@@ -192,12 +229,14 @@ final class BookingService
     }
 
     /**
-     * The caller has checked the type. The file is stored first and deleted again when the booking refuses it.
+     * The file is stored first and deleted again when the booking refuses it.
      *
      * @throws BookingRefusedException
+     * @throws InputRefusedException   at `file`: not a type a receipt may have
      */
     public function attachReceipt(int $bookingId, UploadedFile $file): Receipt
     {
+        $this->checkReceiptType($file);
         $stored = $this->storage->store(self::RECEIPT_OWNER, $file);
         try {
             return $this->entityManager->wrapInTransaction(function () use ($bookingId, $stored): Receipt {
@@ -272,6 +311,7 @@ final class BookingService
             $this->yearLock->shared();
             $this->yearLock->assertOpen($date);
             $this->access->assertMayBook([$fromAreaId, $toAreaId]);
+            $this->rules->check(['purpose' => [$purpose, self::constraints()['purpose']]]);
             if ($fromAreaId === $toAreaId) {
                 throw new BookingRefusedException(BookingRefusal::SameArea);
             }
@@ -280,6 +320,9 @@ final class BookingService
             }
             $from = $this->entityManager->find(Area::class, $fromAreaId) ?? throw new InvalidArgumentException('Unknown area ' . $fromAreaId);
             $to = $this->entityManager->find(Area::class, $toAreaId) ?? throw new InvalidArgumentException('Unknown area ' . $toAreaId);
+            if ($from->isArchived() || $to->isArchived()) {
+                throw new BookingRefusedException(BookingRefusal::AreaArchived);
+            }
             $booking = new Booking(BookingKind::AreaTransfer, null, $date, 0, '', $purpose);
             $this->entityManager->persist($booking);
             $parts = [new BookingPart($booking, $from, null, -$cents), new BookingPart($booking, $to, null, $cents)];
@@ -409,9 +452,64 @@ final class BookingService
         return $this->entityManager->find(Account::class, $id) ?? throw new InvalidArgumentException('Unknown account ' . $id);
     }
 
+    /**
+     * @param list<int> $keptIds the categories the booking has on its parts already
+     *
+     * @throws BookingRefusedException
+     */
+    private function usableCategory(?int $id, array $keptIds): ?Category
+    {
+        if ($id === null) {
+            return null;
+        }
+        $category = $this->entityManager->find(Category::class, $id) ?? throw new BookingRefusedException(BookingRefusal::UnknownCategory);
+        if ($category->isArchived() && !in_array($id, $keptIds, true)) {
+            throw new BookingRefusedException(BookingRefusal::CategoryArchived);
+        }
+
+        return $category;
+    }
+
     private function category(?int $id): ?Category
     {
         return $id === null ? null : $this->entityManager->find(Category::class, $id);
+    }
+
+    /** @return list<int> */
+    private function categoryIdsOf(Booking $booking): array
+    {
+        $ids = [];
+        foreach ($booking->getParts() as $part) {
+            if ($part->getCategory() !== null) {
+                $ids[] = (int) $part->getCategory()->getId();
+            }
+        }
+
+        return $ids;
+    }
+
+    /** @throws InputRefusedException */
+    private function checkText(BookingInput $input): void
+    {
+        $rules = self::constraints();
+        $this->rules->check([
+            'counterparty' => [$input->counterparty, $rules['counterparty']],
+            'purpose' => [$input->purpose, $rules['purpose']],
+        ]);
+    }
+
+    /** @throws InputRefusedException */
+    private function checkReceiptType(UploadedFile $file): void
+    {
+        $messages = [];
+        foreach ($this->validator->validate($file, [new Assert\File(mimeTypes: ReceiptType::MIME_TYPES)]) as $violation) {
+            $messages[] = $violation->getCode() === Assert\File::INVALID_MIME_TYPE_ERROR
+                ? new RefusedMessage('receipt.wrong_type', [], 'finance')
+                : new RefusedMessage((string) $violation->getMessageTemplate(), $violation->getParameters());
+        }
+        if ($messages !== []) {
+            throw new InputRefusedException(['file' => $messages]);
+        }
     }
 
     /** @return list<int> the area of the account and of every part */

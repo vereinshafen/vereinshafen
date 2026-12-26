@@ -47,8 +47,8 @@ final class BookingType extends AbstractType
             ])
             ->add('amount', EuroType::class, ['label' => 'booking.amount', 'required' => false, 'constraints' => [new Assert\NotBlank(message: $amountMessage), new Assert\Positive(message: $amountMessage)]])
             ->add('booked_on', CalendarDateType::class, ['label' => 'booking.booked_on', 'required' => false, 'constraints' => [new Assert\NotBlank()]])
-            ->add('counterparty', TextType::class, ['label' => 'booking.counterparty', 'required' => false, 'empty_data' => '', 'constraints' => [new Assert\Length(max: 190)]])
-            ->add('purpose', TextareaType::class, ['label' => 'booking.purpose', 'required' => false, 'empty_data' => '', 'constraints' => [new Assert\NotBlank()]]);
+            ->add('counterparty', TextType::class, ['label' => 'booking.counterparty', 'required' => false, 'empty_data' => '', 'constraints' => BookingService::constraints()['counterparty']])
+            ->add('purpose', TextareaType::class, ['label' => 'booking.purpose', 'required' => false, 'empty_data' => '', 'constraints' => BookingService::constraints()['purpose']]);
         if ($options['with_category']) {
             $builder->add('category', ChoiceType::class, [
                 'label' => 'booking.category',
