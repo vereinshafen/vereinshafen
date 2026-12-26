@@ -44,6 +44,7 @@ der Rest dieser Seite erklärt sie.
 | Menü | `src/ExampleMenu.php` |
 | Widget der Übersicht | `src/DashboardCard.php` |
 | Liste | `src/NoteList.php` |
+| Kontoart des Finanzmoduls | `core-modules/finance/src/Account/BankAccountKind.php` (das Beispielmodul hat keine) |
 | Formularerweiterung | `src/Member/RemarkFormExtension.php` |
 | Ereignisse des Mitgliedermoduls | `src/Member/RemarkListener.php` |
 | Mail-Vorlage und Mail senden | `mail/`, `src/NoteMailController.php` |
@@ -819,7 +820,7 @@ Modul, das sie aufruft, prüft das Recht vorher.
 
 | Dienst | Methoden | Prüft selbst |
 | --- | --- | --- |
-| `Finance\Account\AccountService` | `constraints()`, `create()`, `update()`, `normalise()` | Verlangt `finance.configure`. Name (`InvalidNameException`), Länge der Kennung und ein bekannter, nicht archivierter Bereich (`InputRefusedException`); `update()` lehnt ein Eröffnungsdatum ab, das nach einer Buchung liegt (`OpeningDateException`). `normalise()` ändert nichts und bringt eine Kennung in die gespeicherte Form. |
+| `Finance\Account\AccountService` | `constraints()`, `create()`, `update()`, `normalise()` | Verlangt `finance.configure`. `create(string $name, string $kind, Area $area, int $openingBalanceCents, DateTimeImmutable $openingDate, ?string $identifier = null)`; `update()` nimmt vorn das Konto und sonst dieselben Angaben. `$kind` ist der Schlüssel einer Kontoart. Name (`InvalidNameException`), Länge der Kennung, ein bekannter, nicht archivierter Bereich und eine Art, die ein laufendes Modul liefert (`InputRefusedException`, Feld `kind`; `update()` lässt die gespeicherte Art eines Kontos unbekannter Art zu); die Kennung prüft `checkIdentifier()` der Art, ein Verstoß steht im Feld `identifier` (`InputRefusedException`); `update()` lehnt ein Eröffnungsdatum ab, das nach einer Buchung liegt (`OpeningDateException`). `normalise()` ändert nichts und bringt eine Kennung in die gespeicherte Form. |
 
 ### Kategorien
 
@@ -898,14 +899,15 @@ final class LinesFormat implements FileFormatInterface
     {
         return str_starts_with($head, 'VEREINSHAFEN-LINES');     // $head: die ersten 4096 Bytes
     }
-    public function fits(AccountKind $kind): bool { return $kind === AccountKind::Bank; }
+    public function fits(string $kind): bool { return $kind === 'bank'; }   // Schlüssel einer Kontoart
     public function parse(string $path): ParsedStatement { /* ... */ }
 }
 ```
 
 - `recognises()` entscheidet an Dateiname und Anfang der Datei; das erste Format,
   das ja sagt, liest die Datei. In einem ZIP wird jede Datei einzeln befragt.
-- `fits()` sagt, für welche Kontoarten das Format gilt (`Bank`, `Paypal`); sonst
+- `fits()` bekommt den Schlüssel der Kontoart (`bank`, `paypal`, `cash` oder der einer
+  Modul-Kontoart, siehe „Kontoarten“) und sagt, ob das Format für sie gilt; sonst
   lehnt der Import die Datei ab.
 - `parse()` liefert ein `ParsedStatement`: die IBAN oder Adresse des Kontos laut Datei
   (oder `null`), die `IncomingBooking`s, die `UnreadableEntry`s und den
@@ -941,8 +943,11 @@ final class LedgerAccountKind implements AccountKindInterface
 }
 ```
 
-- `key()` besteht aus Kleinbuchstaben, Ziffern und `_`, höchstens 20 Zeichen,
-  ist ein fester Text und ändert sich nie: Er steht in jedem Konto der Art.
+- `key()` liefert einen festen Text (keine Berechnung, nichts aus dem Konstruktor):
+  Kleinbuchstaben, Ziffern und `_`, höchstens 20 Zeichen, in allen Modulen
+  einmalig. Der Container liest ihn beim Bau ohne Konstruktor; ein Schlüssel
+  außerhalb dieser Form oder doppelt vergeben macht das Modul fehlerhaft, der Bau
+  bricht ab. Er ändert sich nie: Er steht in jedem Konto der Art.
 - `checkIdentifier()` wird nur für eine Kennung aufgerufen, die nicht leer ist.
 - `importsFiles()` sagt, ob Konten der Art einen Dateiimport bekommen; ein
   `FileFormatInterface` nennt in `fits()` den Schlüssel der Art.

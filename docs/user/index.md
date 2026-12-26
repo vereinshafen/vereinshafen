@@ -853,10 +853,19 @@ und „Jahre abschließen“ für den ganzen Verein. Die Administration darf all
 Über „Konten“ unter „Finanzen“ im Menü (Recht „Konten und Kategorien
 einrichten“) legst du mit „Konto anlegen“ ein Konto an: Name (einmalig), Art
 (Bankkonto, PayPal-Konto oder Barkasse), Bereich, Anfangsstand und das Datum
-des Anfangsstands (TT.MM.JJJJ, auch per Kalender). Der Anfangsstand gilt zu Beginn dieses Tages.
+des Anfangsstands (TT.MM.JJJJ, auch per Kalender). Dazu kommt ein optionales
+Feld für die Kennung, dessen Name von der Art abhängt: beim Bankkonto „IBAN“
+(der Import prüft sie gegen die Datei), bei der Barkasse „Kennung“ und beim
+PayPal-Konto „PayPal-Adresse“ (beide nur für die Übersicht). Der Anfangsstand gilt zu Beginn dieses Tages.
 Eine Buchung des Kontos vor diesem Tag lehnt Vereinshafen ab, und das Datum
 lässt sich nicht hinter die älteste Buchung schieben. Konten lassen sich
 bearbeiten, aber nicht löschen.
+
+Ein Konto, dessen Art ein ausgeschaltetes Modul geliefert hat, zeigt
+Vereinshafen als „Unbekannte Kontoart“. Es bleibt mit Buchungen und Stand in den
+Listen, du buchst von Hand weiter darauf und bearbeitest es wie jedes Konto; die
+Art lässt sich nicht ändern, und es gibt keinen Import. Schaltest du das Modul
+wieder ein, ist die Art wieder da.
 
 ### Kategorien
 
@@ -1005,11 +1014,11 @@ Die Dateien holst du dort, wo du sonst deine Umsätze ansiehst:
   mehrere Dateien enthalten; Vereinshafen liest alle.
 - PayPal: die Aktivitätsdatei als CSV (deutsche oder englische Spaltennamen).
 
-Trage am Bankkonto die IBAN ein („IBAN oder PayPal-Adresse“, optional). Dann
+Trage am Bankkonto die IBAN ein (Feld „IBAN“, optional). Dann
 prüft der Import, dass die Datei zu diesem Konto gehört, und lehnt eine Datei
 mit einer anderen IBAN ab. Fehlt die IBAN, übernimmt das Konto sie beim ersten
 Import. Eine PayPal-Datei nennt kein Konto: Bei einem PayPal-Konto prüft der
-Import nur, dass es eine PayPal-Datei ist; die PayPal-Adresse dient dort nur
+Import nur, dass es eine PayPal-Datei ist; die „PayPal-Adresse“ dient dort nur
 der Übersicht.
 
 So gehst du vor:
