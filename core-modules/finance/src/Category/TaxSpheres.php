@@ -4,7 +4,9 @@ namespace Vereinshafen\Finance\Category;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Settings\Settings;
+use Vereinshafen\Finance\FinanceModule;
 
 /** The switch for the tax spheres and their assignment to the categories. */
 #[Autoconfigure(public: true)]
@@ -12,7 +14,7 @@ final readonly class TaxSpheres
 {
     private const string SETTING = 'finance.spheres';
 
-    public function __construct(private Settings $settings, private EntityManagerInterface $entityManager)
+    public function __construct(private Settings $settings, private EntityManagerInterface $entityManager, private Actor $actor)
     {
     }
 
@@ -30,6 +32,7 @@ final readonly class TaxSpheres
      */
     public function save(bool $enabled, array $spheres): array
     {
+        $this->actor->require(FinanceModule::CONFIGURE);
         $categories = $this->entityManager->getRepository(Category::class)->findAll();
         $missing = [];
         foreach ($categories as $category) {
