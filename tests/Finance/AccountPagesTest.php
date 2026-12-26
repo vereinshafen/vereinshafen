@@ -16,7 +16,6 @@ final class AccountPagesTest extends FinanceTestCase
     public static function kinds(): iterable
     {
         yield 'bank account' => ['bank', 'Bankkonto', '1.250,00', 125000, "1.250,00\u{A0}€"];
-        yield 'PayPal account' => ['paypal', 'PayPal-Konto', '316,2', 31620, "316,20\u{A0}€"];
         yield 'cash box' => ['cash', 'Barkasse', '0', 0, "0,00\u{A0}€"];
         yield 'negative opening balance' => ['bank', 'Bankkonto', '-80,50', -8050, "-80,50\u{A0}€"];
     }
@@ -83,7 +82,7 @@ final class AccountPagesTest extends FinanceTestCase
     #[Test]
     public function FIN_11_ShownInTheList(): void
     {
-        foreach (['Girokonto' => 12500, 'PayPal' => 11250] as $name => $stated) {
+        foreach (['Girokonto' => 12500, 'Sparkonto' => 11250] as $name => $stated) {
             $account = self::storeAccount($name, openingCents: 10000);
             self::storeBooking($account, 2500, '2025-02-01');
             self::storeIntake($account, $stated, '2025-02-28');
@@ -96,7 +95,7 @@ final class AccountPagesTest extends FinanceTestCase
         $matching = self::listRow('Girokonto', $page)->text();
         self::assertStringContainsString("118,00\u{A0}€", $matching);
         self::assertStringContainsString('stimmt überein', $matching);
-        $differing = self::listRow('PayPal', $page)->text();
+        $differing = self::listRow('Sparkonto', $page)->text();
         self::assertStringContainsString("118,00\u{A0}€", $differing);
         self::assertStringContainsString("weicht um 12,50\u{A0}€ ab", $differing);
         $without = self::listRow('Barkasse Nord', $page)->text();

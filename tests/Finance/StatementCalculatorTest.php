@@ -310,7 +310,7 @@ final class StatementCalculatorTest extends FinanceTestCase
         yield 'the accounts are ordered by name' => [static function (Area $club, Area $youth): void {
             self::storeAccount('Zahlkonto', $club, openingCents: 300, openedOn: '2024-01-01');
             self::storeAccount('Ankerkasse', $club, AccountKinds::CASH, 100, '2024-01-01');
-            self::storeAccount('Mittelkonto', $club, 'paypal', 200, '2024-01-01');
+            self::storeAccount('Mittelkonto', $club, 'bank', 200, '2024-01-01');
         }, [['Ankerkasse', 100, 100], ['Mittelkonto', 200, 200], ['Zahlkonto', 300, 300]]];
     }
 

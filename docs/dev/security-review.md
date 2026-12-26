@@ -37,7 +37,7 @@ erwies und was gefunden und behoben wurde. Wie du eine Lücke meldest, steht in
   öffentlichen Ordners unter zufälligem Namen gespeichert und nur als
   Download ausgeliefert. Das ZIP eines Moduls wird vor dem Entpacken auf
   gefährliche Namen und Größe geprüft.
-- Importdateien (camt, PayPal) laden keine externen Entitäten oder Dateien; Excel-Exporte
+- Importdateien (camt) laden keine externen Entitäten oder Dateien; Excel-Exporte
   schreiben Zellen nie als Formel.
 - Die Adresse der Hintergrundarbeit enthält 256 zufällige Bit und wird
   zeitkonstant verglichen; ein Brute-Force-Versuch ist nicht durchführbar.
@@ -49,7 +49,7 @@ erwies und was gefunden und behoben wurde. Wie du eine Lücke meldest, steht in
   Pfad, Methode und die Felder der Einrichtung, rufen keine Shell auf und geben
   jeden Wert maskiert aus; die Weiterleitungen gehen an feste Ziele oder an
   einen Pfad der Installation.
-- Die XML-Leser (camt, PayPal) laden keine externen Entitäten, kein externes
+- Der XML-Leser (camt) lädt keine externen Entitäten, kein externes
   DTD und nichts über das Netz; eine Datei mit Dokumenttyp-Deklaration weist
   der Import ab.
 - Das Archivlesen der Sicherung weist Namen mit `..`, absolute Namen, NUL-Bytes

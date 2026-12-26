@@ -54,7 +54,7 @@ final class YearClosingTest extends FinanceTestCase
     {
         self::actAs();
         $account = self::storeAccount();
-        $other = self::storeAccount('PayPal');
+        $other = self::storeAccount('Sparkonto');
         $closedDay = new DateTimeImmutable(self::CLOSED_DAY);
         $closed = (int) self::storeBooking($account, -5000, self::CLOSED_DAY)->getId();
         $open = (int) self::storeBooking($other, 5000, self::openDay()->format('Y-m-d'))->getId();

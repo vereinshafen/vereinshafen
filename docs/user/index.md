@@ -852,14 +852,15 @@ und „Jahre abschließen“ für den ganzen Verein. Die Administration darf all
 
 Über „Konten“ unter „Finanzen“ im Menü (Recht „Konten und Kategorien
 einrichten“) legst du mit „Konto anlegen“ ein Konto an: Name (einmalig), Art
-(Bankkonto, PayPal-Konto oder Barkasse), Bereich, Anfangsstand und das Datum
+(Bankkonto oder Barkasse), Bereich, Anfangsstand und das Datum
 des Anfangsstands (TT.MM.JJJJ, auch per Kalender). Dazu kommt ein optionales
 Feld für die Kennung, dessen Name von der Art abhängt: beim Bankkonto „IBAN“
-(der Import prüft sie gegen die Datei), bei der Barkasse „Kennung“ und beim
-PayPal-Konto „PayPal-Adresse“ (beide nur für die Übersicht). Der Anfangsstand gilt zu Beginn dieses Tages.
+(der Import prüft sie gegen die Datei), bei der Barkasse „Kennung“ (nur für die Übersicht). Der Anfangsstand gilt zu Beginn dieses Tages.
 Eine Buchung des Kontos vor diesem Tag lehnt Vereinshafen ab, und das Datum
 lässt sich nicht hinter die älteste Buchung schieben. Konten lassen sich
 bearbeiten, aber nicht löschen.
+
+PayPal-Konten und den Import der PayPal-Aktivitätsdatei bringt das Modul [module-finance-paypal](https://github.com/vereinshafen/module-finance-paypal).
 
 Ein Konto, dessen Art ein ausgeschaltetes Modul geliefert hat, zeigt
 Vereinshafen als „Unbekannte Kontoart“. Es bleibt mit Buchungen und Stand in den
@@ -1002,7 +1003,7 @@ Das Protokoll beginnt mit dem Tag, an dem es eingeführt wurde; frühere
 ### Import
 
 Mit „Import“ unter „Finanzen“ im Menü übernimmst du die Umsätze eines Bankkontos
-oder eines PayPal-Kontos aus einer Datei. Du brauchst dafür „Buchungen erfassen“
+aus einer Datei. Du brauchst dafür „Buchungen erfassen“
 für den Bereich des Kontos. In eine Barkasse lässt sich nichts importieren;
 sie nimmt nur Buchungen von Hand auf. Erzwingst du die Wahl trotzdem, lehnt
 das Formular sie mit „In dieses Konto kann nichts importiert werden.“ ab.
@@ -1012,14 +1013,13 @@ Die Dateien holst du dort, wo du sonst deine Umsätze ansiehst:
 - Bank: die Kontoumsätze als camt.052- oder camt.053-Datei, entweder als XML
   oder als ZIP, wie die Bank sie liefert (camt in Version 08). Ein ZIP darf
   mehrere Dateien enthalten; Vereinshafen liest alle.
-- PayPal: die Aktivitätsdatei als CSV (deutsche oder englische Spaltennamen).
 
 Trage am Bankkonto die IBAN ein (Feld „IBAN“, optional). Dann
 prüft der Import, dass die Datei zu diesem Konto gehört, und lehnt eine Datei
 mit einer anderen IBAN ab. Fehlt die IBAN, übernimmt das Konto sie beim ersten
-Import. Eine PayPal-Datei nennt kein Konto: Bei einem PayPal-Konto prüft der
-Import nur, dass es eine PayPal-Datei ist; die „PayPal-Adresse“ dient dort nur
-der Übersicht.
+Import.
+
+Die PayPal-Aktivitätsdatei lässt sich nur importieren, wenn das Modul module-finance-paypal installiert ist (https://github.com/vereinshafen/module-finance-paypal).
 
 So gehst du vor:
 

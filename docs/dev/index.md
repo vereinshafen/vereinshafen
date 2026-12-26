@@ -1007,11 +1007,11 @@ Tabellen (Migrationen `Version20261225000000` und `Version20261226000000`):
   Buchung trägt ihre externe Kennung (Eindeutigkeit je Konto).
 - Import (`Import\`, `Intake\`): `ImportController` (`/import`, Vorschau,
   Bestätigen, Verwerfen), `ImportService`, `StatementReader` (liest Datei oder
-  ZIP mit dem Format, das sie erkennt), `CamtFormat` und `PayPalCsvFormat`,
+  ZIP mit dem Format, das sie erkennt), `CamtFormat`,
   `BookingIntake` (legt die Buchungen an). Weitere Formate: siehe
   „Importformate“ im Handbuch für Module.
 - Kontoarten (`Account\AccountKindInterface`, `AccountKinds`, `AccountKindPass`):
-  Bank, Kasse und PayPal liefert das Modul selbst; weitere Kontoarten kommen
+  Bank und Kasse liefert das Modul selbst; weitere Kontoarten kommen
   als Dienste mit dem Tag `finance.account_kind` aus anderen Modulen, siehe
   „Kontoarten“ im Handbuch für Module.
 

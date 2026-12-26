@@ -19,7 +19,7 @@ final class BalancesBoxTest extends FinanceTestCase
     {
         $giro = self::storeAccount('Giro Nord', openingCents: 800000);
         self::storeBooking($giro, 41237);
-        $paypal = self::storeAccount('Onlinekasse', kind: 'paypal', openingCents: -5000);
+        $savings = self::storeAccount('Sparkonto', openingCents: -5000);
         $cash = self::storeAccount('Festkasse', self::area('Sommerfest'), AccountKinds::CASH, 24500);
 
         $box = $this->client->request('GET', '/')->filter(self::BOX);
@@ -28,7 +28,7 @@ final class BalancesBoxTest extends FinanceTestCase
         self::assertCount(3, $box->filter('[data-account]'));
         foreach ([
             ['Giro Nord', $giro, 'Bankkonto', 'Verein', "8.412,37\u{A0}€"],
-            ['Onlinekasse', $paypal, 'PayPal-Konto', 'Verein', "-50,00\u{A0}€"],
+            ['Sparkonto', $savings, 'Bankkonto', 'Verein', "-50,00\u{A0}€"],
             ['Festkasse', $cash, 'Barkasse', 'Sommerfest', "245,00\u{A0}€"],
         ] as [$name, $account, $kind, $area, $balance]) {
             $row = $box->filter('[data-account]')->reduce(static fn(Crawler $row): bool => str_contains($row->text(), $name));

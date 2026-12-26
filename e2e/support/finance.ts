@@ -12,7 +12,7 @@ export interface NewAccount {
   openingBalance: string;
   openingDate: string;
   /** The kind of account, `bank` when left out. */
-  kind?: 'bank' | 'paypal' | 'cash';
+  kind?: 'bank' | 'cash';
 }
 
 /** What a test enters for a new expense; the account by its name. */

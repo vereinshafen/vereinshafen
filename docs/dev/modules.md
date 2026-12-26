@@ -906,7 +906,7 @@ final class LinesFormat implements FileFormatInterface
 
 - `recognises()` entscheidet an Dateiname und Anfang der Datei; das erste Format,
   das ja sagt, liest die Datei. In einem ZIP wird jede Datei einzeln befragt.
-- `fits()` bekommt den Schlüssel der Kontoart (`bank`, `paypal`, `cash` oder der einer
+- `fits()` bekommt den Schlüssel der Kontoart (`bank`, `cash` oder der einer
   Modul-Kontoart, siehe „Kontoarten“) und sagt, ob das Format für sie gilt; sonst
   lehnt der Import die Datei ab.
 - `parse()` liefert ein `ParsedStatement`: die IBAN oder Adresse des Kontos laut Datei
@@ -920,6 +920,8 @@ final class LinesFormat implements FileFormatInterface
 - Ein `UnreadableEntry` nennt die Nummer des Eintrags (0 für die ganze Datei), einen
   Übersetzungsschlüssel und Parameter. Der Text kommt aus dem Übersetzungsbereich
   des Moduls, das das Format liefert (Modul-Id), `label()` ebenso.
+
+Beispiel: [module-finance-paypal](https://github.com/vereinshafen/module-finance-paypal) liefert eine Kontoart und ein Importformat für PayPal-Aktivitätsdateien.
 
 ## Kontoarten
 

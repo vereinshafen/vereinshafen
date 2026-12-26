@@ -115,17 +115,17 @@ final class AccountKindsTest extends FinanceTestCase
     #[Test]
     public function FIN_24_StoredKindsKeepTheirName(): void
     {
-        foreach (['bank', 'cash', 'paypal'] as $kind) {
+        foreach (['bank', 'cash'] as $kind) {
             self::storeAccount('Konto ' . $kind, kind: $kind);
         }
 
         $page = $this->client->request('GET', self::LIST);
         self::assertResponseStatusCodeSame(200);
-        foreach (['bank' => 'Bankkonto', 'cash' => 'Barkasse', 'paypal' => 'PayPal-Konto'] as $kind => $name) {
+        foreach (['bank' => 'Bankkonto', 'cash' => 'Barkasse'] as $kind => $name) {
             self::assertStringContainsString($name, self::listRow('Konto ' . $kind, $page)->text());
         }
         self::assertSame(
-            ['Konto bank' => 'bank', 'Konto cash' => 'cash', 'Konto paypal' => 'paypal'],
+            ['Konto bank' => 'bank', 'Konto cash' => 'cash'],
             self::connection()->fetchAllKeyValue('SELECT name, kind FROM finance__account ORDER BY name'),
             'The stored keys changed.'
         );
