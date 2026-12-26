@@ -6,7 +6,6 @@ use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Throwable;
 use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\File\FileStorage;
@@ -31,11 +30,11 @@ final readonly class MailingAttachments
     /**
      * Attaches what fits, in this order.
      *
-     * @param list<UploadedFile> $files
+     * @param list<string> $paths the files from wherever they come; each is stored under its base name and stays in place
      *
      * @return list<RefusedAttachment>
      */
-    public function attach(int $mailingId, array $files): array
+    public function attach(int $mailingId, array $paths): array
     {
         $this->actor->require(MassMailModule::SEND);
         /** @var array<int, RefusedAttachment> $refused by the position of the file */
@@ -43,25 +42,19 @@ final readonly class MailingAttachments
         /** @var array<int, StoredFile> $stored */
         $stored = [];
         $isDraft = $this->state($mailingId, false) === MailingState::Draft;
-        foreach ($files as $position => $file) {
-            $name = $file->getClientOriginalName();
+        foreach ($paths as $position => $path) {
+            $name = basename($path);
+            $size = is_file($path) && is_readable($path) ? filesize($path) : false;
             $reason = match (true) {
                 !$isDraft => AttachmentRefusal::NotADraft,
-                $file->getError() === UPLOAD_ERR_INI_SIZE => AttachmentRefusal::TooLarge,
-                !$file->isValid() => AttachmentRefusal::Failed,
+                $size === false => AttachmentRefusal::Failed,
+                $size === 0 => AttachmentRefusal::Empty,
+                $size > self::MAX_BYTES => AttachmentRefusal::TooLarge,
                 default => null,
             };
             if ($reason === null) {
-                $size = $file->getSize();
-                $reason = match (true) {
-                    $size === 0 => AttachmentRefusal::Empty,
-                    $size > self::MAX_BYTES => AttachmentRefusal::TooLarge,
-                    default => null,
-                };
-            }
-            if ($reason === null) {
                 try {
-                    $stored[$position] = $this->storage->store(self::OWNER, $file);
+                    $stored[$position] = $this->storage->store(self::OWNER, $path);
                 } catch (Throwable) {
                     $reason = AttachmentRefusal::Failed;
                 }
