@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Booking\Booking;
@@ -60,6 +61,7 @@ final class YearClosing
     /**
      * By who acts.
      *
+     * @throws AccessDeniedException without finance.close
      * @throws YearRefusedException
      */
     public function close(int $year): void

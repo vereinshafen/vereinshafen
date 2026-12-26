@@ -26,7 +26,7 @@ final class MethodCollector implements Collector
             return null;
         }
         $className = $class->getName();
-        if (!str_starts_with($className, 'Vereinshafen\\Core\\') || str_starts_with($className, 'Vereinshafen\\Core\\Tests\\')) {
+        if (!WriteCallCollector::checked($className, $scope->getFile())) {
             return null;
         }
         $method = $node->getOriginalNode();

@@ -4,6 +4,7 @@ namespace Vereinshafen\Members\SelfService;
 
 use Symfony\Component\HttpFoundation\Request;
 use Twig\Environment;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Settings\Settings;
 use Vereinshafen\Core\Settings\SettingsContributorInterface;
 
@@ -14,6 +15,7 @@ final class SelfServiceSwitch implements SettingsContributorInterface
         private readonly Settings $settings,
         private readonly SelfServiceAccess $access,
         private readonly Environment $twig,
+        private readonly Actor $actor,
     ) {
     }
 
@@ -34,6 +36,7 @@ final class SelfServiceSwitch implements SettingsContributorInterface
 
     public function handle(Request $request): bool
     {
+        $this->actor->require($this->right());
         $this->settings->set(SelfServiceAccess::SWITCH, $request->request->getBoolean('self_service'));
 
         return true;
