@@ -98,14 +98,14 @@ final class LastImportTest extends FinanceTestCase
         $giro = self::storeAccount('Giro Nord');
         $earlier = self::storeIntake($giro);
         self::storeImportedBooking($giro, 'ref:A1', intake: $earlier);
-        $paypal = self::storeAccount('Onlinekasse', self::area('Sommerfest'), 'paypal');
-        $later = self::storeIntake($paypal);
-        self::storeImportedBooking($paypal, 'ref:B1', intake: $later);
-        self::storeImportedBooking($paypal, 'ref:B2', intake: $later);
+        $online = self::storeAccount('Onlinekasse', self::area('Sommerfest'), 'cash');
+        $later = self::storeIntake($online);
+        self::storeImportedBooking($online, 'ref:B1', intake: $later);
+        self::storeImportedBooking($online, 'ref:B2', intake: $later);
         foreach ([[$earlier->getId(), '2026-12-10 10:00:00'], [$later->getId(), '2026-12-14 10:00:00']] as [$id, $at]) {
             self::connection()->update('finance__intake', ['created_at' => new DateTimeImmutable($at, new DateTimeZone('UTC'))], ['id' => $id], ['created_at' => Types::DATETIME_IMMUTABLE]);
         }
 
-        return ['Giro Nord' => $giro, 'Onlinekasse' => $paypal];
+        return ['Giro Nord' => $giro, 'Onlinekasse' => $online];
     }
 }

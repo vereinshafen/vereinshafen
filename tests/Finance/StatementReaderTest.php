@@ -45,7 +45,6 @@ final class StatementReaderTest extends FinanceTestCase
             ['umsaetze-2.xml', 'camt052-v08-minimal.xml', true],
             ['umsaetze-3.xml', 'camt053-v08-synthetic.xml', false],
         ], ImportRefusal::OtherAccount];
-        yield 'PayPal file for a bank account' => [AccountKinds::BANK, null, [['Download.CSV', 'paypal-de.csv', false]], ImportRefusal::WrongKind];
         yield 'same IBAN in another spelling' => [AccountKinds::BANK, 'de89 3704 0044 0532 0130 00', [['umsaetze.xml', 'camt052-v08-synthetic.xml', false]], null];
         yield 'account without identifier' => [AccountKinds::BANK, null, [['umsaetze.xml', 'camt052-v08-synthetic.xml', false]], null];
     }

@@ -59,7 +59,7 @@ abstract class FinanceTestCase extends MembersTestCase
 
     /**
      * @param Area|null   $area       null: "Verein"
-     * @param string|null $identifier the IBAN or PayPal address as it is written, null: none
+     * @param string|null $identifier the IBAN as it is written, null: none
      */
     protected static function storeAccount(string $name = 'Girokonto', ?Area $area = null, string $kind = AccountKinds::BANK, int $openingCents = 0, string $openedOn = self::OPENED, ?string $identifier = null): Account
     {
