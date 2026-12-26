@@ -34,13 +34,13 @@ final class MailingType extends AbstractType
         $builder
             ->add('subject', TextType::class, [
                 'label' => 'compose.subject',
-                'constraints' => [new Assert\NotBlank(normalizer: 'trim'), new Assert\Length(max: 255), new Assert\Callback(self::checkPlaceholders(...))],
+                'constraints' => [...MailingService::constraints()['subject'], new Assert\Callback(self::checkPlaceholders(...))],
             ])
             ->add('body', MailHtmlType::class, [
                 'label' => 'compose.body',
                 'trim' => false,
                 'placeholders' => $placeholders,
-                'constraints' => [new Assert\NotBlank(normalizer: 'trim'), new Assert\Callback(self::checkBody(...))],
+                'constraints' => [...MailingService::constraints()['body'], new Assert\Callback(self::checkBody(...))],
             ])
             ->add('who', ChoiceType::class, ['label' => 'compose.who', 'expanded' => true, 'choices' => ['compose.who_all' => 'all', 'compose.who_selection' => 'selection']])
             ->add('status', ChoiceType::class, ['label' => 'compose.status', 'expanded' => true, 'multiple' => true, 'required' => false, 'choices' => array_flip($options['statuses']), 'choice_translation_domain' => false])
