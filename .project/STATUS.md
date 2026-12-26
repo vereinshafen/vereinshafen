@@ -43,7 +43,11 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q32 (45): Should a module's server command be able to attach a receipt to a booking, or an attachment to a mass mail, from a file on the server?
+  - Context: Today the finance service and the mass mail service take receipts and attachments only as files uploaded through a form. A module's command can only fake an upload, which also moves the source file away. Phase 45 describes these services for module authors (DOC-10 names receipts).
+  - Options: 1. Let both methods also accept a file path, as the file storage already does, a small extension that breaks no caller, and describe it. 2. Describe the methods as they are and say that receipts and attachments come only from a page. 3. Describe the faked upload as the way for commands.
+  - Recommendation: 1, because the demo module is to fill an installation through these services and receipts are a subject the handbook must cover.
+  - Affects: DOC-10, ARCHITECTURE.md "Overview" (published services)
 
 ## If BLOCKED
 
