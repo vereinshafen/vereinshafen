@@ -1456,8 +1456,8 @@ where no command line exists.
 - Interface:
   - Tables:
     - `finance__account(id, name, kind (string of 20, the key of an
-      account kind: `bank`, `cash`, or one a module adds; until phase 51
-      also `paypal` of the core), area_id,
+      account kind: `bank`, `cash`, or one a module adds, such as
+      `paypal` of the PayPal module), area_id,
       identifier NULL (what the kind says it is: an IBAN for `bank`), opening_balance_cents,
       opening_date, archived_at)`
     - `finance__category(id, name, kind income | expense, sphere NULL,
@@ -1588,7 +1588,7 @@ where no command line exists.
     `importsFiles(): bool`. The finance module registers `bank`
     (the identifier is named as an IBAN and, as before, checked for its
     length only; imports files) and `cash` (no identifier check,
-    no import; IMP-14), and until phase 51 `paypal`.
+    no import; IMP-14); nothing else (IMP-16).
     `Account\AccountKinds`: `all(): list<AccountKindInterface>` by label,
     `find(string $key): ?AccountKindInterface`, constants `BANK` and
     `CASH`; two services with one key, or a key outside `[a-z0-9_]{1,20}`,
@@ -1636,11 +1636,11 @@ where no command line exists.
     in upper case with all whitespace runs reduced to one space, joined
     by `|`. When several entries of one booking date in a file get the
     same id, the second and later ones get the suffix `#2`, `#3` in file
-    order. Until phase 51 removes it together with league/csv and
-    every text that names PayPal (IMP-16), `paypal_csv` is shipped as well (German and English column names; the
-    external id is the transaction code; the fee becomes a second part
-    with the category hint `fee`, so the booking amount is the net
-    amount; rows in another currency are reported as unreadable).
+    order. No other format ships with the core (IMP-16); a format a
+    module adds may give a second part the category hint `fee`, which
+    books it to "Gebühren", so the booking amount is the net amount. The
+    file field of the import sets no `accept` attribute, so files of
+    module formats stay selectable.
   - Flow: upload for one account, preview from `BookingIntake::preview`,
     commit. An uploaded `.zip` (the Sparkasse delivers its CAMT export
     that way) is read in memory (at most 1000 entries, 5 MB per entry and
