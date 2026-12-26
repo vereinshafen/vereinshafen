@@ -12,9 +12,9 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 48 Called directly, the services of members, statuses, ranks and custom fields refuse a caller without the right to write members and refuse the values the forms refuse with the same German message; a member saves only the own data and the own password, a too short password or one for an unknown member is refused, and invitation and reset links leave the login module only inside the mail.
-- Next: phase 49 (the services of finances and mass mail check rights and input themselves), then phase 45 (the services for modules in the developer handbook), then the steps before the release
-- Fast tests: 4:06 with `paratest -p 8` (1536 tests, phase 48; serial 16:41 at phase T1)
+- Last done: 49 Called directly, the services of the finances and the mass mail refuse a caller without the right for the area concerned (closing a year asks for its own right) and refuse what the forms refuse, also a wrong receipt type, a mass mail without subject at the moment it is sent and an import booking that is no longer new; the check of the build now also finds a writing method of a core module that does not ask who acts.
+- Next: 45 Services for modules in the developer handbook
+- Fast tests: 3:49 with `paratest -p 8` (1629 tests, phase 49; serial 16:41 at phase T1)
 - Before the release, in this order (DECISIONS.md, 2026-12-22): with the user the move into the local folder `vereinshafen-dev` and the example module's planning documents; the demo module `vereinshafen/module-demo`; the manual checks; the full end-to-end run; the release.
 - End-to-end: all 28 green at the close of phase T1 (041a4ea).
 - Waiting for the release: the homepage commit in `../vereinshafen.github.io` is pushed only after `gh release view v0.1.0` lists the archive; an organisation owner may have to set the container package `vereinshafen` to public once; the profile picture and link preview (`.github/branding/`) are uploaded by hand in GitHub's settings, and the rest of REL-08 can only be checked then.

@@ -73,16 +73,7 @@
 - [x] 46 Who acts (SEC-20, SEC-21, SEC-22)
 - [x] 47 The services of the core check rights and input themselves (SEC-23, SEC-24)
 - [x] 48 The services of members and login check rights and input themselves (SEC-25, SEC-26)
-- [ ] 49 The services of finances and mass mail check rights and input themselves.
-      Requirements: SEC-27, SEC-28, SEC-29. Depends on: 47, 48.
-      Success criteria:
-      1. Closing a year is refused by the service for an account without
-         the right to close, also when it is logged in.
-      2. A receipt of a type that is not allowed is refused by the
-         service, not only by the form.
-      3. A mass mail without a subject cannot be sent by a direct call.
-      4. A writing service planted without a statement of who may call it
-         makes the checks of the build fail.
+- [x] 49 The services of finances and mass mail check rights and input themselves (SEC-27, SEC-28, SEC-29)
 - [ ] 45 Services for modules in the developer handbook.
       Requirements: DOC-10, DOC-11. Depends on: 49.
       Affects: docs/dev/modules.md (the chapter "Worauf sich ein Modul
