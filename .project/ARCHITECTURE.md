@@ -1480,7 +1480,9 @@ where no command line exists.
     list<PartInput>)`, `markTransfer(bookingId, ?partnerBookingId)`,
     `unmarkTransfer(bookingId)`,
     `createAreaTransfer(date, fromAreaId, toAreaId, cents, purpose)`,
-    `attachReceipt(int $bookingId, UploadedFile $file): Receipt`,
+    `attachReceipt(int $bookingId, string $path): Receipt` (a file path;
+    the page turns its upload into a path, the stored name is the base
+    name of the path, the source file stays),
     `removeReceipt(int $bookingId, int $receiptId)`,
     `markNoReceipt(int $bookingId, bool $noReceipt)` (FIN-18; refused
     with `BookingRefusal::NotRegular` for transfers and area transfers),

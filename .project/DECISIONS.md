@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-26 Receipts and mail attachments are given to the services as file paths
+
+- Type: decision
+- Phase: phase 45
+- What: `BookingService::attachReceipt()` takes the path of one file and `MailingAttachments::attach()` the paths of one or more files instead of uploaded files; the form or controller turns an upload into a path and passes it, and the stored name is the base name of the path.
+- Why: The user decided (Q32) that where a file comes from (an upload, a generated file, a download by a command) does not matter to the service, so pages and a module's server commands use the same call.
+- Cost of change: high
+
 ## 2026-12-26 An archived area or category is refused only when newly chosen
 
 - Type: decision

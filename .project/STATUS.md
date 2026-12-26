@@ -1,4 +1,4 @@
-STATUS: BLOCKED
+STATUS: IN_PROGRESS
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -10,7 +10,7 @@ STATUS: BLOCKED
      in DECISIONS.md. -->
 
 - Milestone: 1
-- Phase: 45 (on branch wcc/phase-45, not merged: plans 45-01, 45-02 and 45-04 are done and checked; 45-03 waits for Q32)
+- Phase: 45
 - Base branch: wcc/milestone-1
 - Last done: 49 Called directly, the services of the finances and the mass mail refuse a caller without the right for the area concerned (closing a year asks for its own right) and refuse what the forms refuse, also a wrong receipt type, a mass mail without subject at the moment it is sent and an import booking that is no longer new; the check of the build now also finds a writing method of a core module that does not ask who acts.
 - Next: 45 Services for modules in the developer handbook
@@ -43,13 +43,9 @@ STATUS: BLOCKED
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q32 (45): Should a module's server command be able to attach a receipt to a booking, or an attachment to a mass mail, from a file on the server?
-  - Context: Today the finance service and the mass mail service take receipts and attachments only as files uploaded through a form. A module's command can only fake an upload, which also moves the source file away. Phase 45 describes these services for module authors (DOC-10 names receipts).
-  - Options: 1. Let both methods also accept a file path, as the file storage already does, a small extension that breaks no caller, and describe it. 2. Describe the methods as they are and say that receipts and attachments come only from a page. 3. Describe the faked upload as the way for commands.
-  - Recommendation: 1, because the demo module is to fill an installation through these services and receipts are a subject the handbook must cover.
-  - Affects: DOC-10, ARCHITECTURE.md "Overview" (published services)
+- none
 
 ## If BLOCKED
 
-- Reason: plan 45-03 (receipts and mail attachments from a file path) waits for Q32; everything else of phase 45 is built, green and verified on wcc/phase-45 (59fbdf7).
-- Decision needed: the answer to Q32; with option 1 plan 45-03 is built and the phase closes, with option 2 plan 45-03 is dropped and the phase closes as it is.
+- Reason: none
+- Decision needed: none
