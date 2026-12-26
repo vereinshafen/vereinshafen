@@ -7,7 +7,6 @@ use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Mail\MailState;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\MassMail\MailingState;
-use Vereinshafen\MassMail\MailingTracker;
 use Vereinshafen\MassMail\RecipientState;
 
 final class MailingStopTest extends MassMailTestCase

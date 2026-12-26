@@ -9,7 +9,6 @@ use Vereinshafen\Core\Tests\Support\CsrfTokens;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\MassMail\MailingState;
-use Vereinshafen\MassMail\MailingTracker;
 
 final class MailingPagesTest extends MassMailTestCase
 {

@@ -9,7 +9,6 @@ use Vereinshafen\Core\Tests\Support\GermanTexts;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\MassMail\MailingService;
 use Vereinshafen\MassMail\MailingState;
-use Vereinshafen\MassMail\MailingTracker;
 
 final class MassMailTextsTest extends MassMailTestCase
 {

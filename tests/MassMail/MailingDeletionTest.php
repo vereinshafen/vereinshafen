@@ -15,7 +15,6 @@ use Vereinshafen\MassMail\Mailing;
 use Vereinshafen\MassMail\MailingAttachments;
 use Vereinshafen\MassMail\MailingService;
 use Vereinshafen\MassMail\MailingState;
-use Vereinshafen\MassMail\MailingTracker;
 use Vereinshafen\MassMail\Recipient;
 use Vereinshafen\MassMail\SendResult;
 
