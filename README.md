@@ -16,7 +16,7 @@ Vereinshafen ist eine selbst gehostete, quelloffene Vereinsverwaltung unter dem 
 - Mitglieder verwalten
 - Sammel-E-Mails an Mitglieder senden
 - Finanzen mit Buchungen führen
-- Kontoauszüge (camt) und PayPal-Exporte importieren
+- Kontoauszüge (camt) importieren (PayPal über das Modul [module-finance-paypal](https://github.com/vereinshafen/module-finance-paypal))
 - die Einnahmenüberschussrechnung (EÜR) erstellen
 - Anmeldung für Mitglieder mit Selbstbedienung
 - Funktionen über Module erweitern
