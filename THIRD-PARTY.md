@@ -33,7 +33,6 @@ the others from `importmap.php` and `licenses/libraries.php`. The texts sit in t
 | genkgo/camt | 2.11.0 | MIT | `vendor/genkgo/camt/` |
 | Jodit | 4.22.3 | MIT | `assets/jodit/LICENSE.txt` |
 | jschaedl/iban-validation | 3.2.0 | MIT | `vendor/jschaedl/iban-validation/` |
-| league/csv | 9.31.1 | MIT | `vendor/league/csv/` |
 | league/html-to-markdown | 5.2.7 | MIT | `vendor/league/html-to-markdown/` |
 | league/uri | 7.10.1 | MIT | `vendor/league/uri/` |
 | league/uri-interfaces | 7.10.1 | MIT | `vendor/league/uri-interfaces/` |
