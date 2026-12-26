@@ -86,7 +86,8 @@
             "Vereinshafen\\Fixture\\BrokenService\\": "tests/Fixtures/modules/broken_service/src/",
             "Vereinshafen\\Fixture\\BrokenTemplate\\": "tests/Fixtures/modules/broken_template/src/",
             "Vereinshafen\\Fixture\\BrokenFatal\\": "tests/Fixtures/modules/broken_fatal/src/",
-            "Vereinshafen\\Fixture\\ImportFormat\\": "tests/Fixtures/modules/import_format/src/"
+            "Vereinshafen\\Fixture\\ImportFormat\\": "tests/Fixtures/modules/import_format/src/",
+            "Vereinshafen\\Fixture\\Ledger\\": "tests/Fixtures/modules/ledger/src/"
         }
     },
     "replace": {

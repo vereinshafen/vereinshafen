@@ -29,6 +29,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-26 A module's account kind with a taken or malformed key makes the module faulty
+
+- Type: assumption
+- Phase: phase 50
+- What: An account kind key must be unique and consist of lower-case letters, digits and `_` (at most 20 characters), returned by `key()` as a fixed string; otherwise the container build fails and the module is marked faulty, the installation runs on without it.
+- Why: The key is stored in `finance__account.kind`, so two kinds with one key would mix accounts; the trial build already turns a failing build into a faulty module.
+- Cost of change: medium
+
 ## 2026-12-26 Upgrade to wcc 0.54.0
 
 - Type: approval
