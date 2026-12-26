@@ -136,8 +136,8 @@ final class MailingDeletionTest extends MassMailTestCase
         $mailing = self::storeMailing('Sommerfest', state: MailingState::Draft);
         $other = self::storeMailing('Ansegeln', state: MailingState::Draft);
         $attachments = self::service(MailingAttachments::class);
-        self::assertSame([], $attachments->attach((int) $mailing->getId(), [self::upload('Einladung.txt', 'Moin'), self::upload('Anfahrt.txt', 'Am Steg')]));
-        self::assertSame([], $attachments->attach((int) $other->getId(), [self::upload('Törnplan.txt', 'Nach Norden')]));
+        self::assertSame([], $attachments->attach((int) $mailing->getId(), [self::file('Einladung.txt', 'Moin'), self::file('Anfahrt.txt', 'Am Steg')]));
+        self::assertSame([], $attachments->attach((int) $other->getId(), [self::file('Törnplan.txt', 'Nach Norden')]));
         self::assertStorageHolds('Einladung.txt', 'Anfahrt.txt', 'Törnplan.txt');
 
         if ($sent) {

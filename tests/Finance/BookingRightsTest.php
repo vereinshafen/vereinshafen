@@ -58,7 +58,7 @@ final class BookingRightsTest extends FinanceTestCase
 
             return null;
         }, false];
-        yield 'attachReceipt' => [static fn(array $ids): mixed => $bookings()->attachReceipt($ids['booking'], self::upload('Rechnung.pdf', self::receiptContent())), false];
+        yield 'attachReceipt' => [static fn(array $ids): mixed => $bookings()->attachReceipt($ids['booking'], self::file('Rechnung.pdf', self::receiptContent())), false];
         yield 'removeReceipt' => [static function (array $ids) use ($bookings): mixed {
             $bookings()->removeReceipt($ids['withReceipt'], $ids['receipt']);
 
