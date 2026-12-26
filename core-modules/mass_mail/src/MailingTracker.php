@@ -7,6 +7,7 @@ use DateTimeZone;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
+use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\Mail\MailMessage;
 use Vereinshafen\Core\Mail\MailService;
 use Vereinshafen\Core\Mail\MailState;
@@ -15,11 +16,11 @@ use Vereinshafen\Core\Mail\MailState;
 #[Autoconfigure(public: true)]
 final readonly class MailingTracker
 {
-    public function __construct(private EntityManagerInterface $entities, private MailService $mails)
+    public function __construct(private EntityManagerInterface $entities, private MailService $mails, private Actor $actor)
     {
     }
 
-    /** From MailStateChanged: the recipient with this outbox id takes over the state. */
+    /** From MailStateChanged: the recipient with this outbox id takes over the state. Unchecked: it only copies the state of a mail the outbox already holds, and the event comes from the mail service. */
     public function follow(int $mailMessageId, MailState $state): void
     {
         $recipientState = match ($state) {
@@ -52,6 +53,7 @@ final readonly class MailingTracker
      */
     public function clearDeleted(): void
     {
+        $this->actor->requireSystem();
         /** @var list<array{id: int, mailMessageId: int|null}> $rows */
         $rows = $this->entities->createQuery('SELECT r.id, r.mailMessageId FROM ' . Recipient::class . ' r WHERE r.member IS NULL AND (r.mailMessageId IS NOT NULL OR r.name IS NOT NULL OR r.email IS NOT NULL)')->getArrayResult();
         foreach (array_chunk($rows, 500) as $chunk) {
@@ -80,6 +82,7 @@ final readonly class MailingTracker
     /** Everything the events may have missed: outbox states, stuck mails, finished mailings, clearDeleted(). */
     public function align(): void
     {
+        $this->actor->requireSystem();
         foreach ([[MailState::Sent, RecipientState::Sent], [MailState::Failed, RecipientState::Failed], [MailState::Queued, RecipientState::Queued]] as [$mail, $recipient]) {
             if ($recipient !== RecipientState::Queued) {
                 $this->touchDone('r.state <> :recipient AND r.mailMessageId IN (SELECT m.id FROM ' . MailMessage::class . ' m WHERE m.state = :mail)', ['recipient' => $recipient, 'mail' => $mail]);

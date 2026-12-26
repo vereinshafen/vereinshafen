@@ -7,7 +7,6 @@ use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Mail\MailState;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\MassMail\MailingState;
-use Vereinshafen\MassMail\MailingTracker;
 use Vereinshafen\MassMail\RecipientState;
 
 final class MailingStopTest extends MassMailTestCase
@@ -28,7 +27,7 @@ final class MailingStopTest extends MassMailTestCase
         $kept = [self::mailMessageIdOf($sent), self::mailMessageIdOf($onItsWay)];
         self::setMail($sent, MailState::Sent);
         self::setMail($onItsWay, MailState::Sending);
-        self::service(MailingTracker::class)->align();
+        self::align();
 
         $page = $this->confirm($mailing, 'stop', 'Jetzt stoppen')->filter('main');
 

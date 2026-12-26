@@ -9,7 +9,6 @@ use Vereinshafen\Core\Tests\Support\CsrfTokens;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\MassMail\MailingState;
-use Vereinshafen\MassMail\MailingTracker;
 
 final class MailingPagesTest extends MassMailTestCase
 {
@@ -72,7 +71,7 @@ final class MailingPagesTest extends MassMailTestCase
         self::storeRecipient($mailing, $deleted);
         self::connection()->delete('members__member', ['id' => $deleted->getId()]);
         $names['failed'][] = 'Gelöschtes Mitglied';
-        self::service(MailingTracker::class)->align();
+        self::align();
 
         $list = $this->client->request('GET', '/mass-mail');
         self::assertResponseStatusCodeSame(200);

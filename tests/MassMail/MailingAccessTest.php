@@ -12,7 +12,6 @@ use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\MassMailTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
 use Vereinshafen\MassMail\MailingState;
-use Vereinshafen\MassMail\MailingTracker;
 
 final class MailingAccessTest extends MassMailTestCase
 {
@@ -62,7 +61,7 @@ final class MailingAccessTest extends MassMailTestCase
         $container = self::getContainer();
         $mailing = self::storeMailing('Ansegeln');
         self::setMail(self::storeRecipient($mailing, self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org')), MailState::Failed);
-        self::service(MailingTracker::class)->align();
+        self::align();
         $writer = new TestPrincipal('member:2');
         AccessFixture::grant($container, AccessFixture::role($container, 'Schriftwart', ['mass_mail.send']), $writer->key(), null);
         $mailManager = new TestPrincipal('member:3');

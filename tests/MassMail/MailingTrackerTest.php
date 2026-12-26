@@ -27,8 +27,7 @@ final class MailingTrackerTest extends MassMailTestCase
         $anna = self::storeRecipient($mailing, self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org'));
         $bert = self::storeRecipient($mailing, self::storeAddressee('Bert', 'Brandt', 'bert@example.org'));
         self::storeRecipient($mailing, self::storeAddressee('Cora', 'Carstens'));
-        $tracker = self::service(MailingTracker::class);
-        $tracker->align();
+        self::align();
         self::assertSame(MailingState::Sending, self::mailingState($mailing), 'The mailing is done while mails wait.');
 
         // The task of this run comes before the mails, so the states are those of the events.
@@ -36,12 +35,12 @@ final class MailingTrackerTest extends MassMailTestCase
         self::runCron();
         self::assertSame(RecipientState::Sent, self::recipientState($anna));
         self::assertSame(RecipientState::Failed, self::recipientState($bert));
-        $tracker->align();
+        self::align();
         self::assertSame(MailingState::Done, self::mailingState($mailing));
 
         self::assertTrue(self::service(MailService::class)->retry((int) self::mailMessageIdOf($bert)));
         self::assertSame(RecipientState::Queued, self::recipientState($bert));
-        $tracker->align();
+        self::align();
         self::assertSame(MailingState::Done, self::mailingState($mailing), 'Sending one mail again opened the mailing again.');
 
         self::mailServer()->refusals = [];
@@ -94,7 +93,7 @@ final class MailingTrackerTest extends MassMailTestCase
         self::setMail($recipient('Cora', 'Carstens'), MailState::Failed);
         self::setMail($recipient('Dora', 'Dahl'), MailState::Sending, '-11 minutes');
         self::storeRecipient($mailing, self::storeAddressee('Emil', 'Ewald'));
-        self::service(MailingTracker::class)->align();
+        self::align();
 
         self::service(MailService::class)->forget(self::mailIds());
         self::assertSame([], self::mailIds());
