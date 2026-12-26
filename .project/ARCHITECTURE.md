@@ -1524,7 +1524,10 @@ where no command line exists.
     counterparty, counterpartyAccount, purpose, parts:
     list<IncomingPart(amountCents, categoryHint)>)`. A booking is known
     when the account already has its `externalId` or the same upload
-    names it earlier (IMP-03).
+    names it earlier (IMP-03). `commit` trusts no earlier preview: it
+    classifies the given bookings again inside its transaction and
+    stores only what is still new (SEC-28); an external id over 100
+    characters is invalid (`IntakeReason::ExternalIdTooLong`).
   - `BalanceService::balance(int $accountId, DateTimeImmutable $on): int`
     (opening balance plus all bookings of the account up to that day); for lists
     `balances(list<int>, $on)` and `latestChecks(list<int>)`; `today()` is
