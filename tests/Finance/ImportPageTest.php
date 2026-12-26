@@ -14,7 +14,7 @@ use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
 use Vereinshafen\Finance\Account\Account;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\FinanceModule;
 use Vereinshafen\Finance\Import\ImportService;
 
@@ -70,7 +70,7 @@ final class ImportPageTest extends FinanceTestCase
     {
         $account = self::storeAccount(identifier: self::OWN_IBAN);
 
-        [$page, $field] = $this->send($account, 'umsaetze.xml', self::importFixtureContent('camt052-v08-synthetic.xml', [self::OWN_IBAN => self::OTHER_IBAN]));
+        [$page, $field] = $this->sendImportForm($account, 'umsaetze.xml', self::importFixtureContent('camt052-v08-synthetic.xml', [self::OWN_IBAN => self::OTHER_IBAN]));
 
         self::assertRefusedAt($field, $page);
         self::assertNotSame('', trim($page->filter('.invalid-feedback')->text()));
@@ -83,9 +83,9 @@ final class ImportPageTest extends FinanceTestCase
     public function IMP_14_CashBoxRefusedMessage(): void
     {
         $bank = self::storeAccount(identifier: self::OWN_IBAN);
-        $cash = self::storeAccount('Barkasse', kind: AccountKind::Cash);
+        $cash = self::storeAccount('Barkasse', kind: AccountKinds::CASH);
 
-        [$page] = $this->send($bank, 'umsaetze.xml', self::importFixtureContent('camt052-v08-synthetic.xml'), $cash);
+        [$page] = $this->sendImportForm($bank, 'umsaetze.xml', self::importFixtureContent('camt052-v08-synthetic.xml'), $cash);
 
         self::assertResponseStatusCodeSame(422);
         self::assertStringContainsString('In dieses Konto kann nichts importiert werden.', $page->filter('main')->text());
@@ -143,45 +143,10 @@ final class ImportPageTest extends FinanceTestCase
         $principal->during($this->client, fn() => $this->client->request('POST', '/_components/Finance:ImportPreviewList', ['data' => sprintf('{"props":%s}', $props)], [], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']));
     }
 
-    /**
-     * Sends the upload form, preselected with the account, with this file.
-     * With $forced every value of the form that names the account names this one instead, as a forged request would.
-     *
-     * @return array{Crawler, string} the answer and the name of the file field
-     */
-    private function send(Account $account, string $name, string $content, ?Account $forced = null): array
-    {
-        $page = $this->client->request('GET', '/finance/import?account=' . $account->getId());
-        self::assertResponseStatusCodeSame(200);
-        $form = $page->filter('form')->reduce(static fn(Crawler $form): bool => $form->filter('input[type="file"]')->count() === 1);
-        self::assertCount(1, $form, 'The page has not exactly one form with a file field.');
-        $field = (string) $form->filter('input[type="file"]')->attr('name');
-        $form = $form->form();
-        $values = $form->getPhpValues();
-        if ($forced !== null) {
-            $replaced = 0;
-            array_walk_recursive($values, static function (mixed &$value) use ($account, $forced, &$replaced): void {
-                if ($value === (string) $account->getId()) {
-                    $value = (string) $forced->getId();
-                    ++$replaced;
-                }
-            });
-            self::assertGreaterThan(0, $replaced, 'The form names the account nowhere.');
-        }
-
-        $upload = self::upload($name, $content);
-        parse_str(rawurlencode($field) . '=0', $files);
-        array_walk_recursive($files, static function (mixed &$value) use ($upload): void {
-            $value = $upload;
-        });
-
-        return [$this->client->request($form->getMethod(), $form->getUri(), $values, $files), $field];
-    }
-
     /** Uploads the file and follows to the preview. */
     private function uploadAndFollow(Account $account, string $name, string $content): Crawler
     {
-        $this->send($account, $name, $content);
+        $this->sendImportForm($account, $name, $content);
         self::assertResponseStatusCodeSame(303);
         $page = $this->client->followRedirect();
         self::assertResponseStatusCodeSame(200);

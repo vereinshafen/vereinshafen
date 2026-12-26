@@ -10,7 +10,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Account\Account;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\FinanceModule;
 use Vereinshafen\Finance\Import\ImportRefusal;
 use Vereinshafen\Finance\Import\ImportService;
@@ -66,7 +66,7 @@ final class ImportServiceTest extends FinanceTestCase
     #[Test]
     public function IMP_14_CashBoxRefused(): void
     {
-        $cash = self::storeAccount('Barkasse', kind: AccountKind::Cash, identifier: self::OWN_IBAN);
+        $cash = self::storeAccount('Barkasse', kind: AccountKinds::CASH, identifier: self::OWN_IBAN);
         self::actAs();
         $file = self::importFile(self::importFixtureContent('camt052-v08-synthetic.xml'));
 

@@ -31,6 +31,6 @@ final readonly class SetupAccountListener
             return;
         }
         $opening = new DateTimeImmutable($this->clock->now()->format('Y') . '-01-01');
-        $this->accounts->create('Bankkonto', AccountKind::Bank, $area, 0, $opening);
+        $this->accounts->create('Bankkonto', AccountKinds::BANK, $area, 0, $opening);
     }
 }

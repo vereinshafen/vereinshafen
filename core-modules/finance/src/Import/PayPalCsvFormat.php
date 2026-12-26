@@ -5,7 +5,6 @@ namespace Vereinshafen\Finance\Import;
 use DateTimeImmutable;
 use League\Csv\Exception as CsvException;
 use League\Csv\Reader;
-use Vereinshafen\Finance\Account\AccountKind;
 use Vereinshafen\Finance\Intake\IncomingBooking;
 use Vereinshafen\Finance\Intake\IncomingPart;
 use Vereinshafen\Finance\Intake\StatementBalance;
@@ -29,9 +28,9 @@ final class PayPalCsvFormat implements FileFormatInterface
             && (str_contains($head, 'Transaktionscode') || str_contains($head, 'Transaction ID'));
     }
 
-    public function fits(AccountKind $kind): bool
+    public function fits(string $kind): bool
     {
-        return $kind === AccountKind::Paypal;
+        return $kind === 'paypal';
     }
 
     public function parse(string $path): ParsedStatement

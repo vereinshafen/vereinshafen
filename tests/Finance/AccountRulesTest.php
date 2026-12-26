@@ -10,7 +10,7 @@ use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Account\Account;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Account\AccountService;
 use Vereinshafen\Finance\Account\AccountType;
 use Vereinshafen\Finance\FinanceModule;
@@ -44,7 +44,7 @@ final class AccountRulesTest extends FinanceTestCase
             return [$active, $archived, $account];
         });
         $opened = new DateTimeImmutable(self::OPENED);
-        $submitted = ['name' => 'Girokonto', 'kind' => AccountKind::Bank->value, 'area' => (string) $active->getId(), 'identifier' => '', 'opening_balance' => '0,00', 'opening_date' => $opened->format('d.m.Y')];
+        $submitted = ['name' => 'Girokonto', 'kind' => AccountKinds::BANK, 'area' => (string) $active->getId(), 'identifier' => '', 'opening_balance' => '0,00', 'opening_date' => $opened->format('d.m.Y')];
         $service = self::service(AccountService::class);
         $before = self::accountRows();
 
@@ -52,7 +52,7 @@ final class AccountRulesTest extends FinanceTestCase
             $identifier = str_repeat('a', 101);
             $shown = self::formErrors(AccountType::class, null, ['areas' => [$active]], ['identifier' => $identifier] + $submitted, 'identifier');
             ActsAs::account($container, 'kassenwart', [FinanceModule::CONFIGURE]);
-            self::assertRefusedLikeForm('identifier', $shown, static fn(): mixed => $service->create('Girokonto', AccountKind::Bank, self::fresh(Area::class, $active->getId()), 0, $opened, $identifier));
+            self::assertRefusedLikeForm('identifier', $shown, static fn(): mixed => $service->create('Girokonto', AccountKinds::BANK, self::fresh(Area::class, $active->getId()), 0, $opened, $identifier));
             self::assertSame($before, self::accountRows(), 'The refused call stored an account.');
 
             return;
@@ -61,7 +61,7 @@ final class AccountRulesTest extends FinanceTestCase
         if ($case === 'update keeping archived') {
             ActsAs::account($container, 'kassenwart', [FinanceModule::CONFIGURE]);
             self::assertNotNull($account);
-            $service->update(self::fresh(Account::class, $account->getId()), 'Altes Girokonto', AccountKind::Bank, self::fresh(Area::class, $archived->getId(), false), 0, $opened);
+            $service->update(self::fresh(Account::class, $account->getId()), 'Altes Girokonto', AccountKinds::BANK, self::fresh(Area::class, $archived->getId(), false), 0, $opened);
             self::assertSame('Altes Girokonto', self::stored(Account::class, ['id' => $account->getId()])->getName());
 
             return;
@@ -73,9 +73,9 @@ final class AccountRulesTest extends FinanceTestCase
         self::assertRefusedLikeForm('area', $shown, static function () use ($service, $account, $archived, $opened): mixed {
             $area = self::fresh(Area::class, $archived->getId());
             if ($account === null) {
-                return $service->create('Hafenkasse', AccountKind::Cash, $area, 0, $opened);
+                return $service->create('Hafenkasse', AccountKinds::CASH, $area, 0, $opened);
             }
-            $service->update(self::fresh(Account::class, $account->getId(), false), 'Girokonto', AccountKind::Bank, $area, 0, $opened);
+            $service->update(self::fresh(Account::class, $account->getId(), false), 'Girokonto', AccountKinds::BANK, $area, 0, $opened);
 
             return null;
         });

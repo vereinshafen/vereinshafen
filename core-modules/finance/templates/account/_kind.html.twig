@@ -1,1 +1,1 @@
-{{ ('account.kinds.' ~ value.value)|trans({}, 'finance') }}
+{% set kind = finance_account_kind(value) %}{{ kind ? kind.label|trans({}, kind.translationDomain) : 'account.kinds.unknown'|trans({}, 'finance') }}

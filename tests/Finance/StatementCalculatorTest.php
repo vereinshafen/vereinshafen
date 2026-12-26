@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Access\AreaSelection;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Account\BalanceService;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Booking\BookingKind;
@@ -79,7 +79,7 @@ final class StatementCalculatorTest extends FinanceTestCase
     {
         [$club, $festival, $youth] = [self::area(), self::area('Sommerfest'), self::area('Jugend')];
         $giro = self::storeAccount();
-        $cash = self::storeAccount('Jugendkasse', $youth, AccountKind::Cash);
+        $cash = self::storeAccount('Jugendkasse', $youth, AccountKinds::CASH);
         $tickets = self::storeCategory('Eintritt Test', CategoryKind::Income, 50);
         $stage = self::storeCategory('Bühne Test', CategoryKind::Expense, 51);
 
@@ -253,7 +253,7 @@ final class StatementCalculatorTest extends FinanceTestCase
     {
         [$club, $festival, $youth] = [self::area(), self::area('Sommerfest'), self::area('Jugend')];
         $giro = self::storeAccount(openingCents: 10000, openedOn: '2024-01-01');
-        $cash = self::storeAccount('Barkasse', $festival, AccountKind::Cash, 500, '2024-01-01');
+        $cash = self::storeAccount('Barkasse', $festival, AccountKinds::CASH, 500, '2024-01-01');
         $fees = self::storeCategory('Beiträge Test', CategoryKind::Income, 50);
         $tickets = self::storeCategory('Eintritt Test', CategoryKind::Income, 51);
         $stage = self::storeCategory('Bühne Test', CategoryKind::Expense, 52);
@@ -277,8 +277,8 @@ final class StatementCalculatorTest extends FinanceTestCase
 
         $statement = self::compute('2025-01-01', '2025-12-31', $club, $festival);
         self::assertSame([
-            [(int) $cash->getId(), 'Barkasse', AccountKind::Cash, 500, 0, -400, 2000, 2100],
-            [(int) $giro->getId(), 'Girokonto', AccountKind::Bank, 11500, 14000, -3800, 1000, 22700],
+            [(int) $cash->getId(), 'Barkasse', AccountKinds::CASH, 500, 0, -400, 2000, 2100],
+            [(int) $giro->getId(), 'Girokonto', AccountKinds::BANK, 11500, 14000, -3800, 1000, 22700],
         ], array_map(static fn(StatementAccount $account): array => [
             $account->accountId, $account->name, $account->kind,
             $account->openingCents, $account->incomeCents, $account->expenseCents, $account->transferCents, $account->closingCents,
@@ -305,12 +305,12 @@ final class StatementCalculatorTest extends FinanceTestCase
             self::storeAccount('Spätkonto', $club, openingCents: 2500, openedOn: '2026-01-01');
         }, []];
         yield 'an account of an area outside the selection is left out' => [static function (Area $club, Area $youth): void {
-            self::storeBooking(self::storeAccount('Jugendkasse', $youth, AccountKind::Cash, 800, '2024-01-01'), 100, '2025-04-01');
+            self::storeBooking(self::storeAccount('Jugendkasse', $youth, AccountKinds::CASH, 800, '2024-01-01'), 100, '2025-04-01');
         }, []];
         yield 'the accounts are ordered by name' => [static function (Area $club, Area $youth): void {
             self::storeAccount('Zahlkonto', $club, openingCents: 300, openedOn: '2024-01-01');
-            self::storeAccount('Ankerkasse', $club, AccountKind::Cash, 100, '2024-01-01');
-            self::storeAccount('Mittelkonto', $club, AccountKind::Paypal, 200, '2024-01-01');
+            self::storeAccount('Ankerkasse', $club, AccountKinds::CASH, 100, '2024-01-01');
+            self::storeAccount('Mittelkonto', $club, 'paypal', 200, '2024-01-01');
         }, [['Ankerkasse', 100, 100], ['Mittelkonto', 200, 200], ['Zahlkonto', 300, 300]]];
     }
 

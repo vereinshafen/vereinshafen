@@ -8,7 +8,7 @@ use Doctrine\DBAL\Types\Types;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 
 final class BalancesBoxTest extends FinanceTestCase
 {
@@ -19,8 +19,8 @@ final class BalancesBoxTest extends FinanceTestCase
     {
         $giro = self::storeAccount('Giro Nord', openingCents: 800000);
         self::storeBooking($giro, 41237);
-        $paypal = self::storeAccount('Onlinekasse', kind: AccountKind::Paypal, openingCents: -5000);
-        $cash = self::storeAccount('Festkasse', self::area('Sommerfest'), AccountKind::Cash, 24500);
+        $paypal = self::storeAccount('Onlinekasse', kind: 'paypal', openingCents: -5000);
+        $cash = self::storeAccount('Festkasse', self::area('Sommerfest'), AccountKinds::CASH, 24500);
 
         $box = $this->client->request('GET', '/')->filter(self::BOX);
         self::assertResponseStatusCodeSame(200);
@@ -46,8 +46,8 @@ final class BalancesBoxTest extends FinanceTestCase
     {
         $festival = self::area('Sommerfest');
         self::storeAccount('Giro Nord', openingCents: 800000);
-        self::storeAccount('Festkasse', $festival, AccountKind::Cash, 24500);
-        self::storeAccount('Pfandkasse', $festival, AccountKind::Cash, 5000);
+        self::storeAccount('Festkasse', $festival, AccountKinds::CASH, 24500);
+        self::storeAccount('Pfandkasse', $festival, AccountKinds::CASH, 5000);
         $without = self::principal('member:1', ['finance.configure']);
         $reader = self::principal('member:2', ['finance.read'], $festival);
 
@@ -71,7 +71,7 @@ final class BalancesBoxTest extends FinanceTestCase
         foreach (['2026-12-10 10:00:00', '2026-12-14 10:00:00'] as $at) {
             self::connection()->update('finance__intake', ['created_at' => new DateTimeImmutable($at, new DateTimeZone('UTC'))], ['id' => self::storeIntake($giro)->getId()], ['created_at' => Types::DATETIME_IMMUTABLE]);
         }
-        self::storeAccount('Festkasse', kind: AccountKind::Cash);
+        self::storeAccount('Festkasse', kind: AccountKinds::CASH);
 
         $box = $this->client->request('GET', '/')->filter(self::BOX);
         self::assertResponseStatusCodeSame(200);

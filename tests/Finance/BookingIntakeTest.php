@@ -8,7 +8,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Account\Account;
-use Vereinshafen\Finance\Account\AccountKind;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Booking\BookingPart;
 use Vereinshafen\Finance\Category\Category;
@@ -32,12 +31,12 @@ final class BookingIntakeTest extends FinanceTestCase
         $entityManager = self::service(EntityManagerInterface::class);
         $entityManager->remove(self::stored(Category::class, ['name' => 'Gebühren']));
         $entityManager->flush();
-        $without = self::storeAccount('PayPal ohne Gebühren', kind: AccountKind::Paypal);
+        $without = self::storeAccount('PayPal ohne Gebühren', kind: 'paypal');
         self::commit($without, [$donation('1AB23456CD7890123')]);
         self::assertSame([['Verein', null, 5000], ['Verein', null, -110]], self::partsOf($without));
 
         self::storeCategory('Gebühren');
-        $with = self::storeAccount('PayPal', kind: AccountKind::Paypal);
+        $with = self::storeAccount('PayPal', kind: 'paypal');
         self::commit($with, [$donation('1AB23456CD7890123')]);
         self::assertSame([['Verein', null, 5000], ['Verein', 'Gebühren', -110]], self::partsOf($with));
     }

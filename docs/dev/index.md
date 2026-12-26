@@ -989,7 +989,7 @@ Cent mit Vorzeichen (Ausgabe negativ), Daten Kalendertage.
 
 Tabellen (Migrationen `Version20261225000000` und `Version20261226000000`):
 
-- `finance__account`: Name (einmalig), Art, Bereich, Anfangsstand und -datum.
+- `finance__account`: Name (einmalig), Art (der Schlüssel einer Kontoart, Text bis 20 Zeichen), Bereich, Anfangsstand und -datum, Kennung.
 - `finance__category`: Art (Einnahme oder Ausgabe), Name, Position, optional
   der steuerliche Bereich, `archived_at`. Die Startliste legt die Migration an,
   solange die Tabelle leer ist.
@@ -1010,6 +1010,10 @@ Tabellen (Migrationen `Version20261225000000` und `Version20261226000000`):
   ZIP mit dem Format, das sie erkennt), `CamtFormat` und `PayPalCsvFormat`,
   `BookingIntake` (legt die Buchungen an). Weitere Formate: siehe
   „Importformate“ im Handbuch für Module.
+- Kontoarten (`Account\AccountKindInterface`, `AccountKinds`, `AccountKindPass`):
+  Bank, Kasse und PayPal liefert das Modul selbst; weitere Kontoarten kommen
+  als Dienste mit dem Tag `finance.account_kind` aus anderen Modulen, siehe
+  „Kontoarten“ im Handbuch für Module.
 
 Dienste (Namensraum je Thema `Account\`, `Category\`, `Booking\`):
 

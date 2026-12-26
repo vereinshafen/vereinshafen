@@ -44,6 +44,7 @@ der Rest dieser Seite erklärt sie.
 | Menü | `src/ExampleMenu.php` |
 | Widget der Übersicht | `src/DashboardCard.php` |
 | Liste | `src/NoteList.php` |
+| Kontoart des Finanzmoduls | `core-modules/finance/src/Account/BankAccountKind.php` (das Beispielmodul hat keine) |
 | Formularerweiterung | `src/Member/RemarkFormExtension.php` |
 | Ereignisse des Mitgliedermoduls | `src/Member/RemarkListener.php` |
 | Mail-Vorlage und Mail senden | `mail/`, `src/NoteMailController.php` |
@@ -819,7 +820,7 @@ Modul, das sie aufruft, prüft das Recht vorher.
 
 | Dienst | Methoden | Prüft selbst |
 | --- | --- | --- |
-| `Finance\Account\AccountService` | `constraints()`, `create()`, `update()`, `normalise()` | Verlangt `finance.configure`. Name (`InvalidNameException`), Länge der Kennung und ein bekannter, nicht archivierter Bereich (`InputRefusedException`); `update()` lehnt ein Eröffnungsdatum ab, das nach einer Buchung liegt (`OpeningDateException`). `normalise()` ändert nichts und bringt eine Kennung in die gespeicherte Form. |
+| `Finance\Account\AccountService` | `constraints()`, `create()`, `update()`, `normalise()` | Verlangt `finance.configure`. `create(string $name, string $kind, Area $area, int $openingBalanceCents, DateTimeImmutable $openingDate, ?string $identifier = null)`; `update()` nimmt vorn das Konto und sonst dieselben Angaben. `$kind` ist der Schlüssel einer Kontoart. Name (`InvalidNameException`), Länge der Kennung, ein bekannter, nicht archivierter Bereich und eine Art, die ein laufendes Modul liefert (`InputRefusedException`, Feld `kind`; `update()` lässt die gespeicherte Art eines Kontos unbekannter Art zu); die Kennung prüft `checkIdentifier()` der Art, ein Verstoß steht im Feld `identifier` (`InputRefusedException`); `update()` lehnt ein Eröffnungsdatum ab, das nach einer Buchung liegt (`OpeningDateException`). `normalise()` ändert nichts und bringt eine Kennung in die gespeicherte Form. |
 
 ### Kategorien
 
@@ -898,14 +899,15 @@ final class LinesFormat implements FileFormatInterface
     {
         return str_starts_with($head, 'VEREINSHAFEN-LINES');     // $head: die ersten 4096 Bytes
     }
-    public function fits(AccountKind $kind): bool { return $kind === AccountKind::Bank; }
+    public function fits(string $kind): bool { return $kind === 'bank'; }   // Schlüssel einer Kontoart
     public function parse(string $path): ParsedStatement { /* ... */ }
 }
 ```
 
 - `recognises()` entscheidet an Dateiname und Anfang der Datei; das erste Format,
   das ja sagt, liest die Datei. In einem ZIP wird jede Datei einzeln befragt.
-- `fits()` sagt, für welche Kontoarten das Format gilt (`Bank`, `Paypal`); sonst
+- `fits()` bekommt den Schlüssel der Kontoart (`bank`, `paypal`, `cash` oder der einer
+  Modul-Kontoart, siehe „Kontoarten“) und sagt, ob das Format für sie gilt; sonst
   lehnt der Import die Datei ab.
 - `parse()` liefert ein `ParsedStatement`: die IBAN oder Adresse des Kontos laut Datei
   (oder `null`), die `IncomingBooking`s, die `UnreadableEntry`s und den
@@ -918,6 +920,39 @@ final class LinesFormat implements FileFormatInterface
 - Ein `UnreadableEntry` nennt die Nummer des Eintrags (0 für die ganze Datei), einen
   Übersetzungsschlüssel und Parameter. Der Text kommt aus dem Übersetzungsbereich
   des Moduls, das das Format liefert (Modul-Id), `label()` ebenso.
+
+## Kontoarten
+
+Das Modul Finanzen kennt Kontoarten als Dienste, die `Finance\Account\AccountKindInterface`
+implementieren (das Tag `finance.account_kind` setzt die Autokonfiguration). Ein
+Modul fügt so eine Kontoart hinzu, ohne den Kern zu ändern:
+
+```php
+final class LedgerAccountKind implements AccountKindInterface
+{
+    public function key(): string { return 'ledger'; }                   // steht in finance__account.kind
+    public function label(): string { return 'kind.ledger'; }            // Übersetzungsschlüssel
+    public function identifierLabel(): string { return 'kind.ledger.identifier'; }
+    public function identifierHelp(): string { return 'kind.ledger.identifier_help'; }
+    public function translationDomain(): string { return 'ledger'; }     // die Domäne dieser Schlüssel
+    public function checkIdentifier(string $identifier): ?string
+    {
+        return ctype_digit($identifier) ? null : 'kind.identifier_digits';   // Schlüssel des Grundes oder null
+    }
+    public function importsFiles(): bool { return true; }
+}
+```
+
+- `key()` liefert einen festen Text (keine Berechnung, nichts aus dem Konstruktor):
+  Kleinbuchstaben, Ziffern und `_`, höchstens 20 Zeichen, in allen Modulen
+  einmalig. Der Container liest ihn beim Bau ohne Konstruktor; ein Schlüssel
+  außerhalb dieser Form oder doppelt vergeben macht das Modul fehlerhaft, der Bau
+  bricht ab. Er ändert sich nie: Er steht in jedem Konto der Art.
+- `checkIdentifier()` wird nur für eine Kennung aufgerufen, die nicht leer ist.
+- `importsFiles()` sagt, ob Konten der Art einen Dateiimport bekommen; ein
+  `FileFormatInterface` nennt in `fits()` den Schlüssel der Art.
+- Ein Konto, dessen Art kein laufendes Modul liefert, heißt „Unbekannte Kontoart“,
+  bleibt in allen Listen, wird bebucht und bearbeitet und bekommt keinen Import.
 
 ## Befehle, Übersetzungen, Texte
 
@@ -1133,6 +1168,7 @@ tut, und was das Modul selbst richtig machen muss.
 | `ListProviderInterface` | die Liste ist eine Live-Komponente: Anzeige, Export und Sammelaktionen verlangen `access()` der Liste | `access()` und die Auswahl der Zeilen richtig bestimmen |
 | `ScheduledTaskInterface` | ruft die Aufgabe nur über `vereinshafen:cron` auf, nie über eine Seite; eine Ausnahme hält die anderen nicht auf | die Aufgabe tut nur, was sie soll; sie läuft als System mit jedem Recht, also prüft nichts, ob sie es darf |
 | `FileFormatInterface` | wird nur vom Import des Finanzmoduls aufgerufen, dessen Seiten das Recht zum Buchen verlangen | die hochgeladene Datei als fremde Eingabe behandeln |
+| `AccountKindInterface` | prüft beim Startcheck den Schlüssel (Format, keine Doppelung) und ruft `checkIdentifier()` nur für eine nicht leere Kennung auf; speichert den Schlüssel, der sich nie ändert | die Texte in der eigenen Übersetzungsdomäne; die Kennung richtig prüfen |
 | `File\FileStorage` (gespeicherte Dateien) | legt Dateien unter der Modul-Id ab; `FileDownload::response($id, $owner)` gibt Dateien eines anderen Besitzers nicht heraus und liefert immer als Anhang | vor dem Ausliefern das Recht prüfen; `$owner` mit der eigenen Modul-Id setzen |
 | `rights()` | meldet die Rechte an und verlangt den Präfix `<id>.` | die Rechte sinnvoll zuschneiden und auf den Seiten verlangen |
 | `mailTemplates()` | meldet die Vorlagen an | keine Daten in eine Vorlage einsetzen, die der Empfänger nicht sehen soll |

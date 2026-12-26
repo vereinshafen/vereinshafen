@@ -1,0 +1,8 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Fixture\Ledger\:
+        resource: '../src/'
+        exclude: '../src/{LedgerBundle,LedgerModule}.php'

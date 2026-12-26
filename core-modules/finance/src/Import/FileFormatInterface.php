@@ -3,7 +3,6 @@
 namespace Vereinshafen\Finance\Import;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Vereinshafen\Finance\Account\AccountKind;
 
 /** A file format; a tagged service. An extension adds one (IMP-06). */
 #[AutoconfigureTag('finance.file_format')]
@@ -18,7 +17,8 @@ interface FileFormatInterface
     /** $head: the first 4096 bytes. */
     public function recognises(string $fileName, string $head): bool;
 
-    public function fits(AccountKind $kind): bool;
+    /** @param string $kind the key of the account kind */
+    public function fits(string $kind): bool;
 
     /** @throws UnreadableFileException when the file as a whole cannot be read */
     public function parse(string $path): ParsedStatement;

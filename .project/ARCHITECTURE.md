@@ -1114,7 +1114,7 @@ where no command line exists.
     disabled, type, href), `Core:Card` (title, block footer),
     `Core:BackLink` (href, label: arrow and page name as `page-pretitle`),
     `Core:FormRow`
-    (field, help), `Core:EmptyState` (text, icon), `Core:Alert` (type,
+    (field, help; the help carries the id `<field id>_help`), `Core:EmptyState` (text, icon), `Core:Alert` (type,
     block content), `Core:Badge` (color, block content), `Core:FileUpload` (id, label, hint), `Core:ConfirmDialog` (id, title,
     text, confirm, action, token, optional password: the label of a password field sent with the form) `Core:Date` (value, a time in UTC;
     with `calendar` a calendar date without time zone conversion) and
@@ -1591,7 +1591,8 @@ where no command line exists.
     no import; IMP-14), and until phase 51 `paypal`.
     `Account\AccountKinds`: `all(): list<AccountKindInterface>` by label,
     `find(string $key): ?AccountKindInterface`, constants `BANK` and
-    `CASH`; two services with one key fail the container build.
+    `CASH`; two services with one key, or a key outside `[a-z0-9_]{1,20}`,
+    fail the container build (`Account\AccountKindPass`).
     `Account::getKind(): string`; `AccountService::create()` and
     `update()` take the key and refuse one `AccountKinds` does not find,
     except that `update()` keeps the stored key of an account unchanged.

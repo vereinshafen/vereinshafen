@@ -15,7 +15,7 @@ use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\BackupFixture;
 use Vereinshafen\Core\Tests\Support\WritesPublicAssets;
 use Vereinshafen\Finance\Account\Account;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 
 /**
  * What the setup leaves besides the administrator: the area "Verein" and the
@@ -59,7 +59,7 @@ final class SetupDefaultsTest extends BackupFixture
         self::assertCount(1, $accounts, 'The setup did not leave exactly one account.');
         $account = $accounts[0];
         self::assertSame(self::ACCOUNT, $account->getName());
-        self::assertSame(AccountKind::Bank, $account->getKind());
+        self::assertSame(AccountKinds::BANK, $account->getKind());
         self::assertSame($area->getId(), $account->getArea()->getId(), 'The account is not in the area "Verein".');
         self::assertSame(0, $account->getOpeningBalanceCents());
         self::assertSame('2030-01-01', $account->getOpeningDate()->format('Y-m-d'));
@@ -84,7 +84,7 @@ final class SetupDefaultsTest extends BackupFixture
         $changed = self::stored(Account::class, []);
         self::assertSame($account->getId(), $changed->getId());
         self::assertSame(
-            ['Barkasse am Steg', AccountKind::Cash, $area->getId(), 12500, '2024-12-31'],
+            ['Barkasse am Steg', AccountKinds::CASH, $area->getId(), 12500, '2024-12-31'],
             [$changed->getName(), $changed->getKind(), $changed->getArea()->getId(), $changed->getOpeningBalanceCents(), $changed->getOpeningDate()->format('Y-m-d')],
         );
     }

@@ -2,12 +2,12 @@
 {% block title %}{{ (account ? 'account.edit' : 'account.new')|trans({}, 'finance') }}{% endblock %}
 {% block back %}<twig:Core:BackLink href="{{ path('finance_account_index') }}" label="{{ 'account.title'|trans({}, 'finance') }}" />{% endblock %}
 {% block content %}
-{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+{{ form_start(form, {attr: {novalidate: 'novalidate', 'data-controller': 'finance--account-kind'}}) }}
     <twig:Core:Card>
         <twig:Core:FormRow :field="form.name" />
         <twig:Core:FormRow :field="form.kind" />
         <twig:Core:FormRow :field="form.area" />
-        <twig:Core:FormRow :field="form.identifier" />
+        <twig:Core:FormRow :field="form.identifier" :help="form.identifier.vars.help" />
         <twig:Core:FormRow :field="form.opening_balance" />
         <twig:Core:FormRow :field="form.opening_date" />
         {{ form_rest(form) }}

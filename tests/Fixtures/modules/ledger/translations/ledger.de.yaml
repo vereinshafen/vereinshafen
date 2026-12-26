@@ -1,0 +1,7 @@
+module.name: Kassenbuch
+module.description: Testmodul mit einer eigenen Kontoart und einem Dateiformat für sie.
+kind.label: Kassenbuch des Fixture
+kind.identifier: Buchnummer
+kind.identifier_help: Die Nummer des Kassenbuchs, nur aus Ziffern.
+kind.identifier_digits: Die Buchnummer besteht nur aus Ziffern.
+format.ledger_lines: Kassenbuchzeilen

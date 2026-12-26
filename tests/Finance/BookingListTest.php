@@ -10,7 +10,7 @@ use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Booking\BookingPart;
@@ -26,7 +26,7 @@ final class BookingListTest extends FinanceTestCase
         $club = self::area();
         $festival = self::area('Sommerfest');
         $giro = self::storeAccount('Giro Nord', openedOn: '2024-01-01');
-        $cash = self::storeAccount('Festkasse', $festival, AccountKind::Cash);
+        $cash = self::storeAccount('Festkasse', $festival, AccountKinds::CASH);
         self::storeBooking($giro, -23800, '2025-04-01', 'Plakate drucken', 'Blattwerk', [[$festival, null, -17800], [$festival, null, -6000]]);
         self::storeBooking($giro, 6000, '2025-03-01', 'Mitgliedsbeitrag', 'Ole Tidemann');
         self::storeBooking($cash, 4500, '2025-02-01', 'Standgeld');

@@ -25,6 +25,7 @@ final class AccountService
         private readonly AccountRepository $accounts,
         private readonly Actor $actor,
         private readonly InputRules $rules,
+        private readonly AccountKinds $kinds,
     ) {
     }
 
@@ -35,11 +36,11 @@ final class AccountService
     }
 
     /** @throws InvalidNameException|InputRefusedException */
-    public function create(string $name, AccountKind $kind, Area $area, int $openingBalanceCents, DateTimeImmutable $openingDate, ?string $identifier = null): Account
+    public function create(string $name, string $kind, Area $area, int $openingBalanceCents, DateTimeImmutable $openingDate, ?string $identifier = null): Account
     {
         $this->actor->require(FinanceModule::CONFIGURE);
         $name = $this->validName($name);
-        $this->checkInput($identifier, $area, null);
+        $this->checkInput($kind, $identifier, $area, null);
         $account = new Account($name, $kind, $area, $openingBalanceCents, $openingDate, self::normalise($identifier));
         $this->entityManager->persist($account);
         $this->entityManager->flush();
@@ -51,11 +52,11 @@ final class AccountService
      * @throws InvalidNameException|InputRefusedException
      * @throws OpeningDateException                       when a booking is older than $openingDate
      */
-    public function update(Account $account, string $name, AccountKind $kind, Area $area, int $openingBalanceCents, DateTimeImmutable $openingDate, ?string $identifier = null): void
+    public function update(Account $account, string $name, string $kind, Area $area, int $openingBalanceCents, DateTimeImmutable $openingDate, ?string $identifier = null): void
     {
         $this->actor->require(FinanceModule::CONFIGURE);
         $name = $this->validName($name, $account);
-        $this->checkInput($identifier, $area, $account);
+        $this->checkInput($kind, $identifier, $area, $account);
         $earliest = $this->entityManager->createQueryBuilder()
             ->select('COUNT(b.id)')
             ->from(Booking::class, 'b')
@@ -86,13 +87,21 @@ final class AccountService
         return strtoupper((string) preg_replace('/\s+/', '', $identifier));
     }
 
-    private function checkInput(?string $identifier, Area $area, ?Account $account): void
+    private function checkInput(string $kind, ?string $identifier, Area $area, ?Account $account): void
     {
         $refused = [];
         try {
             $this->rules->check(['identifier' => [$identifier, self::constraints()['identifier']]]);
         } catch (InputRefusedException $e) {
             $refused = $e->fields;
+        }
+        $running = $this->kinds->find($kind);
+        if ($running === null) {
+            if ($account?->getKind() !== $kind) {
+                $refused['kind'] = [new RefusedMessage('The selected choice is invalid.')];
+            }
+        } elseif (!isset($refused['identifier']) && ($normalised = self::normalise($identifier)) !== null && ($reason = $running->checkIdentifier($normalised)) !== null) {
+            $refused['identifier'] = [new RefusedMessage($reason, [], $running->translationDomain())];
         }
         if ($area->isArchived() && $account?->getArea()->getId() !== $area->getId()) {
             $refused['area'] = [new RefusedMessage('The selected choice is invalid.')];
