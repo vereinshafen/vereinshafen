@@ -1024,33 +1024,39 @@ Vereinshafen\Core\Mail\MailTransportFactoryInterface: '@Vereinshafen\Example\MyT
 
 **Als System Daten schreiben, aus einem Serverbefehl.** Ein Befehl
 des Moduls (siehe „Befehle, Übersetzungen, Texte“) bekommt die Dienste des
-Kerns wie jeder andere. Der Befehl `vereinshafen:admin:reset-password` des Kerns
-ist das Vorbild: Er setzt das Passwort über `Security\AdminPassword::reset()`
-und meldet `NoAdministratorException`, solange die Einrichtung nicht gelaufen
-ist.
+Kerns wie jeder andere; im Befehl handelt das System (siehe „Wer handelt“).
+Das Beispiel legt über `Area\AreaService::create()` einen Bereich an und gibt
+seine Id aus; ein Name, den der Dienst ablehnt (`InvalidNameException`), meldet
+es als Fehler. Welche Dienste es gibt und was sie selbst prüfen, steht in
+[Dienste zum Schreiben](#dienste-zum-schreiben).
 
 ```php
-#[AsCommand(name: 'vereinshafen:example:set-password', description: 'Sets the administrator password')]
-final class SetPasswordCommand extends Command
+#[AsCommand(name: 'vereinshafen:example:create-area', description: 'Creates an area')]
+final class CreateAreaCommand extends Command
 {
-    public function __construct(private readonly AdminPassword $passwords) { parent::__construct(); }
+    public function __construct(private readonly AreaService $areas) { parent::__construct(); }
 
     protected function configure(): void
     {
-        $this->addArgument('password', InputArgument::REQUIRED);
+        $this->addArgument('name', InputArgument::REQUIRED);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->passwords->reset((string) $input->getArgument('password'));
+        try {
+            $area = $this->areas->create((string) $input->getArgument('name'));
+        } catch (InvalidNameException $refusal) {
+            $output->writeln(sprintf('<error>The name is refused: %s.</error>', $refusal->reason));
+
+            return Command::FAILURE;
+        }
+
+        $output->writeln((string) $area->getId());
 
         return Command::SUCCESS;
     }
 }
 ```
-
-`Security\AdminRepository::exists()` sagt, ob schon ein Administrator
-angelegt ist.
 
 ## Eigene Bibliotheken
 
