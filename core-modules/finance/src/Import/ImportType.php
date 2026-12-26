@@ -26,7 +26,7 @@ final class ImportType extends AbstractType
     {
         $limit = UploadedFile::getMaxFilesize();
         $tooLarge = $this->translator->trans('receipt.too_large', ['%size%' => rtrim(rtrim(number_format($limit / 1048576, 1, ',', ''), '0'), ',')], 'finance');
-        $attr = ['accept' => '.xml,.zip'];
+        $attr = [];
         if ($limit >= 1) {
             $attr['data-max-size'] = (string) $limit;
             $attr['data-max-size-message'] = $tooLarge;
