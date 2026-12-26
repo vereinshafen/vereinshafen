@@ -67,8 +67,11 @@ and sending, cancelling and forgetting mails. What counts as a writing
 service for the check of the build is SEC-29: the PHPStan rule
 `vereinshafen.unaskedWrite` (collectors and rule in `tests/Linter`,
 registered in `phpstan.dist.neon`) reports a public method of a class under
-`Vereinshafen\Core\` that reaches a Doctrine write or a listed helper,
-also through its own methods, without asking `Actor`; a method left
+`Vereinshafen\Core\` or in a file under `core-modules/<id>/src/` that
+reaches a Doctrine write or a listed helper (also the finance
+`BookingLog` and the members `MemberWriter`), also through its own
+methods, without asking `Actor` (or `FinanceAccess::assertMayBook`,
+which asks it); a method left
 without a check carries an ignore with its reason. A public page of a module
 never writes members or bookings by itself: a later module that needs it
 (the membership application of the website builder) gets a step without
