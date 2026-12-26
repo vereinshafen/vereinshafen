@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Core\Tests\Support\GermanTexts;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Booking\BookingInput;
 use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Booking\BookingService;
@@ -27,7 +27,7 @@ final class FinanceTextsTest extends FinanceTestCase
         $club = self::area();
         $festival = self::area('Sommerfest');
         $giro = self::storeAccount();
-        $cash = self::storeAccount('Festkasse', $festival, AccountKind::Cash);
+        $cash = self::storeAccount('Festkasse', $festival, AccountKinds::CASH);
         $category = self::storeCategory('Bootspflege');
         $archived = self::storeCategory('Altes Vereinsheim');
         $archived->archiveAt(new DateTimeImmutable('2025-06-01'));

@@ -21,8 +21,8 @@ final class Account
     public function __construct(
         #[ORM\Column(length: 100)]
         private string $name,
-        #[ORM\Column(length: 20, enumType: AccountKind::class)]
-        private AccountKind $kind,
+        #[ORM\Column(length: 20)]
+        private string $kind,
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(name: 'area_id', nullable: false)]
         private Area $area,
@@ -35,7 +35,7 @@ final class Account
     ) {
     }
 
-    public function update(string $name, AccountKind $kind, Area $area, int $openingBalanceCents, DateTimeImmutable $openingDate): void
+    public function update(string $name, string $kind, Area $area, int $openingBalanceCents, DateTimeImmutable $openingDate): void
     {
         $this->name = $name;
         $this->kind = $kind;
@@ -64,7 +64,7 @@ final class Account
         return $this->name;
     }
 
-    public function getKind(): AccountKind
+    public function getKind(): string
     {
         return $this->kind;
     }

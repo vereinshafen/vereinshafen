@@ -14,7 +14,7 @@ use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Validation\InputRefusedException;
 use Vereinshafen\Core\Validation\InputRules;
 use Vereinshafen\Finance\Account\Account;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Account\BalanceService;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Booking\BookingKind;
@@ -61,9 +61,9 @@ abstract class FinanceTestCase extends MembersTestCase
      * @param Area|null   $area       null: "Verein"
      * @param string|null $identifier the IBAN or PayPal address as it is written, null: none
      */
-    protected static function storeAccount(string $name = 'Girokonto', ?Area $area = null, AccountKind|string $kind = AccountKind::Bank, int $openingCents = 0, string $openedOn = self::OPENED, ?string $identifier = null): Account
+    protected static function storeAccount(string $name = 'Girokonto', ?Area $area = null, string $kind = AccountKinds::BANK, int $openingCents = 0, string $openedOn = self::OPENED, ?string $identifier = null): Account
     {
-        $account = new Account($name, is_string($kind) ? AccountKind::from($kind) : $kind, self::current($area ?? self::area()), $openingCents, new DateTimeImmutable($openedOn));
+        $account = new Account($name, $kind, self::current($area ?? self::area()), $openingCents, new DateTimeImmutable($openedOn));
         if ($identifier !== null) {
             $account->setIdentifier($identifier);
         }

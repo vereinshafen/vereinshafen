@@ -107,6 +107,6 @@ final class AccountPagesTest extends FinanceTestCase
     /** @return array{string, int|null, int, string} kind, area id, opening balance and its date */
     private static function values(Account $account): array
     {
-        return [$account->getKind()->value, $account->getArea()->getId(), $account->getOpeningBalanceCents(), $account->getOpeningDate()->format('Y-m-d')];
+        return [$account->getKind(), $account->getArea()->getId(), $account->getOpeningBalanceCents(), $account->getOpeningDate()->format('Y-m-d')];
     }
 }

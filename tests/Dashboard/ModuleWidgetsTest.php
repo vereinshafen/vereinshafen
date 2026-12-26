@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Tests\Support\AccessFixture;
 use Vereinshafen\Core\Tests\Support\SelfServiceTestCase;
 use Vereinshafen\Finance\Account\Account;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 
 final class ModuleWidgetsTest extends SelfServiceTestCase
 {
@@ -36,7 +36,7 @@ final class ModuleWidgetsTest extends SelfServiceTestCase
             $this->storeOwner();
             $this->logInOwner();
         } else {
-            self::store(new Account('Girokonto', AccountKind::Bank, AccessFixture::area(self::getContainer(), 'Verein'), 0, new DateTimeImmutable('2025-01-01')));
+            self::store(new Account('Girokonto', AccountKinds::BANK, AccessFixture::area(self::getContainer(), 'Verein'), 0, new DateTimeImmutable('2025-01-01')));
         }
 
         $page = $this->client->request('GET', '/');

@@ -11,7 +11,7 @@ use Vereinshafen\Core\Security\Admin;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Booking\BookingService;
 
@@ -90,7 +90,7 @@ final class FinanceAccessTest extends FinanceTestCase
     {
         $festival = self::area('Sommerfest');
         $giro = self::storeAccount('Giro Nord');
-        $cash = self::storeAccount('Festkasse', $festival, AccountKind::Cash);
+        $cash = self::storeAccount('Festkasse', $festival, AccountKinds::CASH);
         self::storeBooking($cash, 4500, '2025-03-01', 'Standgeld');
         $shared = self::storeBooking($giro, -23800, '2025-02-01', 'Plakate drucken', parts: [[self::area(), null, -6000], [$festival, null, -17800]]);
         $hidden = self::storeBooking($giro, -50000, '2025-01-15', 'Miete Vereinsheim');

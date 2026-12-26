@@ -14,7 +14,7 @@ use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
 use Vereinshafen\Finance\Account\Account;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\FinanceModule;
 use Vereinshafen\Finance\Import\ImportService;
 
@@ -83,7 +83,7 @@ final class ImportPageTest extends FinanceTestCase
     public function IMP_14_CashBoxRefusedMessage(): void
     {
         $bank = self::storeAccount(identifier: self::OWN_IBAN);
-        $cash = self::storeAccount('Barkasse', kind: AccountKind::Cash);
+        $cash = self::storeAccount('Barkasse', kind: AccountKinds::CASH);
 
         [$page] = $this->sendImportForm($bank, 'umsaetze.xml', self::importFixtureContent('camt052-v08-synthetic.xml'), $cash);
 

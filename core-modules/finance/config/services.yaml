@@ -7,7 +7,7 @@ services:
         resource: '../src/'
         exclude:
             - '../src/{FinanceBundle,FinanceModule}.php'
-            - '../src/Account/{Account,AccountKind,AccountKindPass,BalanceCheck}.php'
+            - '../src/Account/{Account,AccountKindPass,BalanceCheck}.php'
             - '../src/Category/{Category,CategoryKind,TaxSphere}.php'
             - '../src/Booking/{Booking,BookingPart,BookingKind,BookingInput,PartInput,BookingRefusal,BookingRefusedException}.php'
             - '../src/Intake/{Intake,IncomingPart,IncomingBooking,StatementBalance,IntakeReason,InvalidBooking,IntakePreview,BookingsImported}.php'

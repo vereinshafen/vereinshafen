@@ -13,6 +13,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Area\AreaRepository;
+use Vereinshafen\Core\Validation\InputRefusedException;
+use Vereinshafen\Core\Validation\InputRules;
 use Vereinshafen\Core\Validation\InvalidNameException;
 use Vereinshafen\Finance\FinanceModule;
 
@@ -22,6 +24,8 @@ final class AccountController extends AbstractController
         private readonly AccountService $accounts,
         private readonly AccountRepository $repository,
         private readonly AreaRepository $areas,
+        private readonly AccountKinds $kinds,
+        private readonly InputRules $rules,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -61,7 +65,7 @@ final class AccountController extends AbstractController
             'identifier' => $account->getIdentifier(),
             'opening_balance' => $account->getOpeningBalanceCents(),
             'opening_date' => $account->getOpeningDate(),
-        ], ['areas' => $this->areaChoices($account->getArea())]);
+        ], ['areas' => $this->areaChoices($account->getArea()), 'stored_kind' => $this->kinds->find($account->getKind()) === null ? $account->getKind() : null]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             [$name, $kind, $area, $balance, $date, $identifier] = $this->values($form);
@@ -87,11 +91,11 @@ final class AccountController extends AbstractController
     /**
      * @param FormInterface<mixed> $form
      *
-     * @return array{string, AccountKind, Area, int, DateTimeImmutable, ?string}
+     * @return array{string, string, Area, int, DateTimeImmutable, ?string}
      */
     private function values(FormInterface $form): array
     {
-        /** @var array{name: string, kind: AccountKind, area: Area, opening_balance: int, opening_date: DateTimeImmutable, identifier: ?string} $data */
+        /** @var array{name: string, kind: string, area: Area, opening_balance: int, opening_date: DateTimeImmutable, identifier: ?string} $data */
         $data = $form->getData();
 
         return [$data['name'], $data['kind'], $data['area'], $data['opening_balance'], $data['opening_date'], $data['identifier']];
@@ -109,6 +113,10 @@ final class AccountController extends AbstractController
             $change();
         } catch (InvalidNameException $e) {
             $form->get('name')->addError(new FormError($this->translator->trans($e->translationKey(), [], 'core')));
+
+            return false;
+        } catch (InputRefusedException $e) {
+            $this->rules->onto($form, $e);
 
             return false;
         } catch (OpeningDateException) {

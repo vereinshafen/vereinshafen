@@ -35,7 +35,7 @@ final class ImportController extends AbstractController
         $choices = [];
         foreach ($this->accounts->inAreas($this->access->readable()) as $account) {
             $bookable = array_filter($this->access->bookableAreas(), static fn($area): bool => $area->getId() === $account->getArea()->getId());
-            if ($bookable !== [] && $this->kinds->find($account->getKind()->value)?->importsFiles()) {
+            if ($bookable !== [] && $this->kinds->find($account->getKind())?->importsFiles()) {
                 $choices[$account->getName()] = (int) $account->getId();
             }
         }

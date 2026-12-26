@@ -2,12 +2,17 @@
 {% block title %}{{ (account ? 'account.edit' : 'account.new')|trans({}, 'finance') }}{% endblock %}
 {% block back %}<twig:Core:BackLink href="{{ path('finance_account_index') }}" label="{{ 'account.title'|trans({}, 'finance') }}" />{% endblock %}
 {% block content %}
-{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+{{ form_start(form, {attr: {novalidate: 'novalidate', 'data-controller': 'finance--account-kind'}}) }}
     <twig:Core:Card>
         <twig:Core:FormRow :field="form.name" />
         <twig:Core:FormRow :field="form.kind" />
         <twig:Core:FormRow :field="form.area" />
-        <twig:Core:FormRow :field="form.identifier" />
+        <div class="mb-3">
+            {{ form_label(form.identifier, null, {label_attr: {class: 'form-label'}}) }}
+            {{ form_widget(form.identifier, {attr: {class: ('form-control' ~ (form.identifier.vars.errors|length ? ' is-invalid' : ''))|trim}}) }}
+            {% if form.identifier.vars.errors|length %}<div class="invalid-feedback d-block">{% for error in form.identifier.vars.errors %}{{ error.message }}{% if not loop.last %} {% endif %}{% endfor %}</div>{% endif %}
+            {% if form.identifier.vars.help %}<div id="{{ form.identifier.vars.id }}_help" class="form-text">{{ form.identifier.vars.help }}</div>{% endif %}
+        </div>
         <twig:Core:FormRow :field="form.opening_balance" />
         <twig:Core:FormRow :field="form.opening_date" />
         {{ form_rest(form) }}

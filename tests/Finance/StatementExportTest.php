@@ -11,7 +11,7 @@ use Vereinshafen\Core\Settings\Settings;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Core\Tests\Support\PdfText;
 use Vereinshafen\Core\Tests\Support\SpreadsheetFile;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Booking\BookingKind;
 use Vereinshafen\Finance\Category\CategoryKind;
 
@@ -119,7 +119,7 @@ final class StatementExportTest extends FinanceTestCase
     public function EUR_09_AccountsInExports(string $format): void
     {
         $query = $this->fixture();
-        self::storeBooking(self::storeAccount('Festkasse', self::area('Sommerfest'), AccountKind::Cash, 300, '2025-03-15'), -100, '2025-04-01');
+        self::storeBooking(self::storeAccount('Festkasse', self::area('Sommerfest'), AccountKinds::CASH, 300, '2025-03-15'), -100, '2025-04-01');
 
         $this->client->request('GET', sprintf('/finance/statement/%s?%s', $format === 'pdf' ? 'pdf' : 'table', $query));
         self::assertResponseStatusCodeSame(200);

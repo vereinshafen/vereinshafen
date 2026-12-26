@@ -11,7 +11,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Vereinshafen\Core\Tests\Support\ActsAs;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Account\Account;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Account\AccountService;
 use Vereinshafen\Finance\Category\Category;
 use Vereinshafen\Finance\Category\CategoryKind;
@@ -35,9 +35,9 @@ final class FinanceConfigureRightsTest extends FinanceTestCase
         $accounts = static fn(): AccountService => self::service(AccountService::class);
         $categories = static fn(): CategoryService => self::service(CategoryService::class);
 
-        yield 'AccountService create' => [$nothing, static fn(): mixed => $accounts()->create('Hafenkasse', AccountKind::Cash, self::area(), 0, new DateTimeImmutable(self::OPENED)), true];
+        yield 'AccountService create' => [$nothing, static fn(): mixed => $accounts()->create('Hafenkasse', AccountKinds::CASH, self::area(), 0, new DateTimeImmutable(self::OPENED)), true];
         yield 'AccountService update' => [static fn(): mixed => self::storeAccount(), static function (Account $account) use ($accounts): mixed {
-            $accounts()->update(self::stored(Account::class, ['id' => $account->getId()]), 'Vereinskonto', AccountKind::Bank, self::area(), 1000, new DateTimeImmutable(self::OPENED));
+            $accounts()->update(self::stored(Account::class, ['id' => $account->getId()]), 'Vereinskonto', AccountKinds::BANK, self::area(), 1000, new DateTimeImmutable(self::OPENED));
 
             return null;
         }, false];

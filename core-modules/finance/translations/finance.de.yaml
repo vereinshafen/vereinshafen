@@ -30,8 +30,6 @@ account.identifier_unknown: Kennung
 account.area: Bereich
 account.opening_balance: Anfangsstand
 account.opening_balance_help: Der Stand zu Beginn des Tages, der unten steht.
-account.identifier: IBAN oder PayPal-Adresse
-account.identifier_help: Optional. Eine IBAN prüft der Import bei Bankdateien gegen die Datei; eine PayPal-Adresse dient nur der Übersicht und wird nicht geprüft.
 account.opening_date: Datum des Anfangsstands
 account.opening_date_taken: Es gibt Buchungen vor diesem Tag. Wähle ein früheres Datum.
 account.balance: Stand

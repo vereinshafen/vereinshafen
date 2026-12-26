@@ -20,7 +20,7 @@ use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
 use Vereinshafen\Finance\Account\Account;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Account\AccountService;
 use Vereinshafen\Finance\Booking\BookingInput;
 use Vereinshafen\Finance\Booking\BookingService;
@@ -127,8 +127,8 @@ final class LoginRolesTest extends LoginTestCase
         $hafen = AccessFixture::area(self::getContainer(), 'Hafen');
         $today = new DateTimeImmutable('today');
         $accounts = [
-            'Beitrag Verein' => self::service(AccountService::class)->create('Vereinskonto', AccountKind::Bank, self::stored(Area::class, ['id' => $verein->getId()]), 0, $today->modify('first day of january')),
-            'Standgeld Hafen' => self::service(AccountService::class)->create('Hafenkasse', AccountKind::Cash, self::stored(Area::class, ['id' => $hafen->getId()]), 0, $today->modify('first day of january')),
+            'Beitrag Verein' => self::service(AccountService::class)->create('Vereinskonto', AccountKinds::BANK, self::stored(Area::class, ['id' => $verein->getId()]), 0, $today->modify('first day of january')),
+            'Standgeld Hafen' => self::service(AccountService::class)->create('Hafenkasse', AccountKinds::CASH, self::stored(Area::class, ['id' => $hafen->getId()]), 0, $today->modify('first day of january')),
         ];
         self::service(EntityManagerInterface::class)->flush();
         $tokens = self::getContainer()->get('security.token_storage');

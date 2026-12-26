@@ -112,7 +112,7 @@ final readonly class ImportService
     private function importable(int $accountId): Account
     {
         $account = $this->entityManager->find(Account::class, $accountId);
-        if (!$account instanceof Account || !$this->kinds->find($account->getKind()->value)?->importsFiles()) {
+        if (!$account instanceof Account || !$this->kinds->find($account->getKind())?->importsFiles()) {
             throw new ImportRefusedException(ImportRefusal::NotImportable);
         }
 

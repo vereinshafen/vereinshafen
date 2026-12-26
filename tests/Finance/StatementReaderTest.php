@@ -5,7 +5,7 @@ namespace Vereinshafen\Core\Tests\Finance;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Import\ImportRefusal;
 use Vereinshafen\Finance\Import\StatementReader;
 use Vereinshafen\Finance\Import\UnreadableEntry;
@@ -35,25 +35,25 @@ final class StatementReaderTest extends FinanceTestCase
     /**
      * Each entry: name of the uploaded file (or of the ZIP entry), the fixture, and whether the IBAN of the account in it is replaced by another one.
      *
-     * @return iterable<string, array{AccountKind, string|null, list<array{string, string, bool}>, ImportRefusal|null}>
+     * @return iterable<string, array{string, string|null, list<array{string, string, bool}>, ImportRefusal|null}>
      */
     public static function accounts(): iterable
     {
-        yield 'camt file with another IBAN' => [AccountKind::Bank, self::OTHER_IBAN, [['umsaetze.xml', 'camt052-v08-synthetic.xml', false]], ImportRefusal::OtherAccount];
-        yield 'ZIP with one file of another IBAN among others' => [AccountKind::Bank, self::OWN_IBAN, [
+        yield 'camt file with another IBAN' => [AccountKinds::BANK, self::OTHER_IBAN, [['umsaetze.xml', 'camt052-v08-synthetic.xml', false]], ImportRefusal::OtherAccount];
+        yield 'ZIP with one file of another IBAN among others' => [AccountKinds::BANK, self::OWN_IBAN, [
             ['umsaetze-1.xml', 'camt052-v08-synthetic.xml', false],
             ['umsaetze-2.xml', 'camt052-v08-minimal.xml', true],
             ['umsaetze-3.xml', 'camt053-v08-synthetic.xml', false],
         ], ImportRefusal::OtherAccount];
-        yield 'PayPal file for a bank account' => [AccountKind::Bank, null, [['Download.CSV', 'paypal-de.csv', false]], ImportRefusal::WrongKind];
-        yield 'same IBAN in another spelling' => [AccountKind::Bank, 'de89 3704 0044 0532 0130 00', [['umsaetze.xml', 'camt052-v08-synthetic.xml', false]], null];
-        yield 'account without identifier' => [AccountKind::Bank, null, [['umsaetze.xml', 'camt052-v08-synthetic.xml', false]], null];
+        yield 'PayPal file for a bank account' => [AccountKinds::BANK, null, [['Download.CSV', 'paypal-de.csv', false]], ImportRefusal::WrongKind];
+        yield 'same IBAN in another spelling' => [AccountKinds::BANK, 'de89 3704 0044 0532 0130 00', [['umsaetze.xml', 'camt052-v08-synthetic.xml', false]], null];
+        yield 'account without identifier' => [AccountKinds::BANK, null, [['umsaetze.xml', 'camt052-v08-synthetic.xml', false]], null];
     }
 
     /** @param list<array{string, string, bool}> $files */
     #[Test]
     #[DataProvider('accounts')]
-    public function IMP_05_OtherAccount(AccountKind $kind, ?string $identifier, array $files, ?ImportRefusal $expected): void
+    public function IMP_05_OtherAccount(string $kind, ?string $identifier, array $files, ?ImportRefusal $expected): void
     {
         $account = self::storeAccount(kind: $kind, identifier: $identifier);
         $entries = [];

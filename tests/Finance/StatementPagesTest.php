@@ -8,7 +8,7 @@ use Vereinshafen\Core\Area\Area;
 use Vereinshafen\Core\Money\Euro;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Core\Tests\Support\TestPrincipal;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Booking\BookingService;
 use Vereinshafen\Finance\Category\Category;
 use Vereinshafen\Finance\Category\CategoryKind;
@@ -168,7 +168,7 @@ final class StatementPagesTest extends FinanceTestCase
     {
         $club = self::area();
         $giro = self::storeAccount(openingCents: 10000, openedOn: '2024-01-01');
-        $cash = self::storeAccount('Barkasse', $club, AccountKind::Cash, 500, '2024-01-01');
+        $cash = self::storeAccount('Barkasse', $club, AccountKinds::CASH, 500, '2024-01-01');
         $fees = self::storeCategory('Beiträge Test', CategoryKind::Income, 50);
         $stage = self::storeCategory('Bühne Test', CategoryKind::Expense, 51);
         self::storeBooking($giro, 1000, '2024-06-01', parts: [[$club, $fees, 1000]]);

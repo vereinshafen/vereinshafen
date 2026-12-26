@@ -10,7 +10,6 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Account\Account;
-use Vereinshafen\Finance\Account\AccountKind;
 
 final class LastImportTest extends FinanceTestCase
 {
@@ -99,7 +98,7 @@ final class LastImportTest extends FinanceTestCase
         $giro = self::storeAccount('Giro Nord');
         $earlier = self::storeIntake($giro);
         self::storeImportedBooking($giro, 'ref:A1', intake: $earlier);
-        $paypal = self::storeAccount('Onlinekasse', self::area('Sommerfest'), AccountKind::Paypal);
+        $paypal = self::storeAccount('Onlinekasse', self::area('Sommerfest'), 'paypal');
         $later = self::storeIntake($paypal);
         self::storeImportedBooking($paypal, 'ref:B1', intake: $later);
         self::storeImportedBooking($paypal, 'ref:B2', intake: $later);
