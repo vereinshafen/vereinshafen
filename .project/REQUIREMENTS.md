@@ -557,7 +557,7 @@ until a milestone takes it in.
 | FIN-24 | 50 | x |
 | FIN-25 | 50 | x |
 | IMP-15 | 50 | x |
-| IMP-16 | 51 | |
+| IMP-16 | 51 | x |
 | SEC-05 | 42 | x |
 | SEC-06 | 42 | x |
 | SEC-07 | 42 | x |

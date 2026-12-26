@@ -12,11 +12,11 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 50 A module can bring its own account kind: it appears in the account form with its own identifier field and check, and the list and dashboard name it; an account whose module is switched off stays visible as "Unbekannte Kontoart" with its bookings and takes no import, and import formats state by kind key which accounts they fit.
-- Next: 51 PayPal leaves the core (the last phase of milestone 1; its close runs all end-to-end tests)
-- Fast tests: 4:21 with `paratest -p 8` (1665 tests, phase 50; serial 16:41 at phase T1)
+- Last done: 51 A fresh installation offers bank account and cash box only and imports camt files only; a PayPal file is refused as an unknown format, a stored PayPal account shows as "Unbekannte Kontoart" until the PayPal module is switched on, and the CSV library is no longer shipped.
+- Next: all phases of milestone 1 are built
+- Fast tests: 4:15 with `paratest -p 8` (1665 tests, phase 51; serial 16:41 at phase T1)
 - Before the release, in this order (DECISIONS.md, 2026-12-22): with the user the move into the local folder `vereinshafen-dev` and the example module's planning documents; the demo module `vereinshafen/module-demo`; the manual checks; the full end-to-end run; the release.
-- End-to-end: all 28 green at the close of phase 45 (fd2a439).
+- End-to-end: all 28 green at the close of phase 51 (4df91fb), about 10 minutes.
 - Waiting for the release: the homepage commit in `../vereinshafen.github.io` is pushed only after `gh release view v0.1.0` lists the archive; an organisation owner may have to set the container package `vereinshafen` to public once; the profile picture and link preview (`.github/branding/`) are uploaded by hand in GitHub's settings, and the rest of REL-08 can only be checked then.
 - Offered to the user and not decided (2026-12-23), neither goals nor non-goals: showing the original text beside an adapted mail template, or marking templates whose original a module changed; removing the 83 test databases earlier worktrees left on the shared tools server (977 MB; a removed worktree drops its own since 2026-12-25); requiring both a code and a security key at every login; removing the server command that resets the administrator's second factor.
 

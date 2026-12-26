@@ -76,19 +76,7 @@
 - [x] 49 The services of finances and mass mail check rights and input themselves (SEC-27, SEC-28, SEC-29)
 - [x] 45 Services for modules in the developer handbook (DOC-10, DOC-11)
 - [x] 50 Account kinds from modules (FIN-24, FIN-25, IMP-15)
-- [ ] 51 PayPal leaves the core.
-      Requirements: IMP-16. Depends on: 50.
-      Affects: docs/user/index.md (accounts, import), docs/dev/index.md,
-      docs/dev/modules.md, docs/dev/security-review.md, README.md: none
-      of them names PayPal as a part of the application any more; the user
-      guide and README.md point to the PayPal module.
-      Success criteria:
-      1. A fresh installation offers bank account and cash box only, and
-         the import names camt files only.
-      2. A PayPal activity file is refused as an unknown format.
-      3. An account stored with the kind `paypal` is shown as
-         "Unbekannte Kontoart" until the PayPal module is switched on.
-      4. The application no longer ships the CSV library.
+- [x] 51 PayPal leaves the core (IMP-16)
 
 ## Later
 
