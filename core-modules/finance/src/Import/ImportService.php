@@ -10,7 +10,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Vereinshafen\Core\Access\Actor;
 use Vereinshafen\Core\File\FileStorage;
 use Vereinshafen\Finance\Account\Account;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Account\AccountService;
 use Vereinshafen\Finance\Account\BalanceService;
 use Vereinshafen\Finance\FinanceAccess;
@@ -28,6 +28,7 @@ final readonly class ImportService
         private BalanceService $balances,
         private FileStorage $files,
         private FinanceAccess $access,
+        private AccountKinds $kinds,
         private Actor $actor,
     ) {
     }
@@ -111,7 +112,7 @@ final readonly class ImportService
     private function importable(int $accountId): Account
     {
         $account = $this->entityManager->find(Account::class, $accountId);
-        if (!$account instanceof Account || !in_array($account->getKind(), [AccountKind::Bank, AccountKind::Paypal], true)) {
+        if (!$account instanceof Account || !$this->kinds->find($account->getKind()->value)?->importsFiles()) {
             throw new ImportRefusedException(ImportRefusal::NotImportable);
         }
 

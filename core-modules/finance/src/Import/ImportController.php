@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Account\AccountRepository;
 use Vereinshafen\Finance\Booking\BookingRefusedException;
 use Vereinshafen\Finance\FinanceAccess;
@@ -23,6 +23,7 @@ final class ImportController extends AbstractController
         private readonly ImportService $imports,
         private readonly AccountRepository $accounts,
         private readonly FinanceAccess $access,
+        private readonly AccountKinds $kinds,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -34,7 +35,7 @@ final class ImportController extends AbstractController
         $choices = [];
         foreach ($this->accounts->inAreas($this->access->readable()) as $account) {
             $bookable = array_filter($this->access->bookableAreas(), static fn($area): bool => $area->getId() === $account->getArea()->getId());
-            if ($bookable !== [] && in_array($account->getKind(), [AccountKind::Bank, AccountKind::Paypal], true)) {
+            if ($bookable !== [] && $this->kinds->find($account->getKind()->value)?->importsFiles()) {
                 $choices[$account->getName()] = (int) $account->getId();
             }
         }

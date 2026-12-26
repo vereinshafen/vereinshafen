@@ -61,9 +61,9 @@ abstract class FinanceTestCase extends MembersTestCase
      * @param Area|null   $area       null: "Verein"
      * @param string|null $identifier the IBAN or PayPal address as it is written, null: none
      */
-    protected static function storeAccount(string $name = 'Girokonto', ?Area $area = null, AccountKind $kind = AccountKind::Bank, int $openingCents = 0, string $openedOn = self::OPENED, ?string $identifier = null): Account
+    protected static function storeAccount(string $name = 'Girokonto', ?Area $area = null, AccountKind|string $kind = AccountKind::Bank, int $openingCents = 0, string $openedOn = self::OPENED, ?string $identifier = null): Account
     {
-        $account = new Account($name, $kind, self::current($area ?? self::area()), $openingCents, new DateTimeImmutable($openedOn));
+        $account = new Account($name, is_string($kind) ? AccountKind::from($kind) : $kind, self::current($area ?? self::area()), $openingCents, new DateTimeImmutable($openedOn));
         if ($identifier !== null) {
             $account->setIdentifier($identifier);
         }
@@ -416,5 +416,40 @@ abstract class FinanceTestCase extends MembersTestCase
         self::assertInstanceOf($entity::class, $found);
 
         return $found;
+    }
+
+    /**
+     * Sends the upload form, preselected with the account, with this file.
+     * With $forced every value of the form that names the account names this one instead, as a forged request would.
+     *
+     * @return array{Crawler, string} the answer and the name of the file field
+     */
+    protected function sendImportForm(Account $account, string $name, string $content, ?Account $forced = null): array
+    {
+        $page = $this->client->request('GET', '/finance/import?account=' . $account->getId());
+        self::assertResponseStatusCodeSame(200);
+        $form = $page->filter('form')->reduce(static fn(Crawler $form): bool => $form->filter('input[type="file"]')->count() === 1);
+        self::assertCount(1, $form, 'The page has not exactly one form with a file field.');
+        $field = (string) $form->filter('input[type="file"]')->attr('name');
+        $form = $form->form();
+        $values = $form->getPhpValues();
+        if ($forced !== null) {
+            $replaced = 0;
+            array_walk_recursive($values, static function (mixed &$value) use ($account, $forced, &$replaced): void {
+                if ($value === (string) $account->getId()) {
+                    $value = (string) $forced->getId();
+                    ++$replaced;
+                }
+            });
+            self::assertGreaterThan(0, $replaced, 'The form names the account nowhere.');
+        }
+
+        $upload = self::upload($name, $content);
+        parse_str(rawurlencode($field) . '=0', $files);
+        array_walk_recursive($files, static function (mixed &$value) use ($upload): void {
+            $value = $upload;
+        });
+
+        return [$this->client->request($form->getMethod(), $form->getUri(), $values, $files), $field];
     }
 }

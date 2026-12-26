@@ -13,7 +13,7 @@ use Genkgo\Camt\DTO\RecordWithBalances;
 use Genkgo\Camt\Exception\InvalidMessageException;
 use Genkgo\Camt\Reader;
 use Throwable;
-use Vereinshafen\Finance\Account\AccountKind;
+use Vereinshafen\Finance\Account\AccountKinds;
 use Vereinshafen\Finance\Intake\IncomingBooking;
 use Vereinshafen\Finance\Intake\StatementBalance;
 
@@ -46,9 +46,9 @@ final class CamtFormat implements FileFormatInterface
         return false;
     }
 
-    public function fits(AccountKind $kind): bool
+    public function fits(string $kind): bool
     {
-        return $kind === AccountKind::Bank;
+        return $kind === AccountKinds::BANK;
     }
 
     public function parse(string $path): ParsedStatement

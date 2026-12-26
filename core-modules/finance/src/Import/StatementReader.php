@@ -57,7 +57,7 @@ final readonly class StatementReader
 
                     continue;
                 }
-                if (!$format->fits($account->getKind())) {
+                if (!$format->fits($account->getKind()->value)) {
                     throw new ImportRefusedException(ImportRefusal::WrongKind);
                 }
                 $source ??= $format;

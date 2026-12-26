@@ -4,7 +4,6 @@ namespace Vereinshafen\Core\Tests\Finance;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Core\Tests\Support\FinanceTestCase;
 use Vereinshafen\Finance\Account\Account;
 use Vereinshafen\Finance\Import\ImportRefusal;
@@ -67,39 +66,12 @@ final class ImportKindsTest extends FinanceTestCase
         self::assertSame(ImportRefusal::NotImportable, $refusal);
 
         // The page: the form of the bank account, sent with the cash box as a forged request would.
-        $page = $this->uploadOnPage($bank, $cash, 'umsaetze.xml', $content);
+        [$page] = $this->sendImportForm($bank, 'umsaetze.xml', $content, $cash);
         self::assertResponseStatusCodeSame(422);
         self::assertStringContainsString('In dieses Konto kann nichts importiert werden.', $page->filter('main')->text());
 
         self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__booking'));
         self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__intake'));
         self::assertStorageHolds();
-    }
-
-    /** Sends the upload form of the import page preselected with $shown, every value naming $shown replaced by $target. */
-    private function uploadOnPage(Account $shown, Account $target, string $name, string $content): Crawler
-    {
-        $page = $this->client->request('GET', '/finance/import?account=' . $shown->getId());
-        self::assertResponseStatusCodeSame(200);
-        $form = $page->filter('form')->reduce(static fn(Crawler $form): bool => $form->filter('input[type="file"]')->count() === 1);
-        self::assertCount(1, $form, 'The page has not exactly one form with a file field.');
-        $field = (string) $form->filter('input[type="file"]')->attr('name');
-        $form = $form->form();
-        $values = $form->getPhpValues();
-        $replaced = 0;
-        array_walk_recursive($values, static function (mixed &$value) use ($shown, $target, &$replaced): void {
-            if ($value === (string) $shown->getId()) {
-                $value = (string) $target->getId();
-                ++$replaced;
-            }
-        });
-        self::assertGreaterThan(0, $replaced, 'The form names the account nowhere.');
-        $upload = self::upload($name, $content);
-        parse_str(rawurlencode($field) . '=0', $files);
-        array_walk_recursive($files, static function (mixed &$value) use ($upload): void {
-            $value = $upload;
-        });
-
-        return $this->client->request($form->getMethod(), $form->getUri(), $values, $files);
     }
 }

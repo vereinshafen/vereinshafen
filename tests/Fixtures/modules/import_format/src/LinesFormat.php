@@ -3,7 +3,6 @@
 namespace Vereinshafen\Fixture\ImportFormat;
 
 use DateTimeImmutable;
-use Vereinshafen\Finance\Account\AccountKind;
 use Vereinshafen\Finance\Import\FileFormatInterface;
 use Vereinshafen\Finance\Import\ParsedStatement;
 use Vereinshafen\Finance\Import\UnreadableFileException;
@@ -32,9 +31,9 @@ final class LinesFormat implements FileFormatInterface
         return str_starts_with($head, self::MARK);
     }
 
-    public function fits(AccountKind $kind): bool
+    public function fits(string $kind): bool
     {
-        return $kind === AccountKind::Bank;
+        return $kind === 'bank';
     }
 
     public function parse(string $path): ParsedStatement
