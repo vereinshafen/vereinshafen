@@ -12,9 +12,9 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 45 The developer handbook describes, per subject, the services a module writes data with, their methods and what they check, and warns to use the setup and password services from a server command only; receipts and mass mail attachments are now handed to the services as file paths, so a module's command can attach generated or downloaded files.
-- Next: 50 Account kinds from modules, then 51 PayPal leaves the core (planned on 2026-12-26 after the milestone was complete; the manual checks and the release wait for them)
-- Fast tests: 3:50 with `paratest -p 8` (1643 tests, phase 45; serial 16:41 at phase T1)
+- Last done: 50 A module can bring its own account kind: it appears in the account form with its own identifier field and check, and the list and dashboard name it; an account whose module is switched off stays visible as "Unbekannte Kontoart" with its bookings and takes no import, and import formats state by kind key which accounts they fit.
+- Next: 51 PayPal leaves the core (the last phase of milestone 1; its close runs all end-to-end tests)
+- Fast tests: 4:21 with `paratest -p 8` (1665 tests, phase 50; serial 16:41 at phase T1)
 - Before the release, in this order (DECISIONS.md, 2026-12-22): with the user the move into the local folder `vereinshafen-dev` and the example module's planning documents; the demo module `vereinshafen/module-demo`; the manual checks; the full end-to-end run; the release.
 - End-to-end: all 28 green at the close of phase 45 (fd2a439).
 - Waiting for the release: the homepage commit in `../vereinshafen.github.io` is pushed only after `gh release view v0.1.0` lists the archive; an organisation owner may have to set the container package `vereinshafen` to public once; the profile picture and link preview (`.github/branding/`) are uploaded by hand in GitHub's settings, and the rest of REL-08 can only be checked then.

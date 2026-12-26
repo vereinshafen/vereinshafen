@@ -554,9 +554,9 @@ until a milestone takes it in.
 | EUR-09 | 41 | x |
 | MASS-10 | 41 | x |
 | IMP-14 | 41 | x |
-| FIN-24 | 50 | |
-| FIN-25 | 50 | |
-| IMP-15 | 50 | |
+| FIN-24 | 50 | x |
+| FIN-25 | 50 | x |
+| IMP-15 | 50 | x |
 | IMP-16 | 51 | |
 | SEC-05 | 42 | x |
 | SEC-06 | 42 | x |

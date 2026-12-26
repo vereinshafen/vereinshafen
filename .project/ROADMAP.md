@@ -75,23 +75,7 @@
 - [x] 48 The services of members and login check rights and input themselves (SEC-25, SEC-26)
 - [x] 49 The services of finances and mass mail check rights and input themselves (SEC-27, SEC-28, SEC-29)
 - [x] 45 Services for modules in the developer handbook (DOC-10, DOC-11)
-- [ ] 50 Account kinds from modules.
-      Requirements: FIN-24, FIN-25, IMP-15. Depends on: 45.
-      Affects: docs/dev/modules.md (a section on account kinds, the
-      table "Wo im Beispielmodul", `fits()` of an import format),
-      docs/dev/index.md (the finance module), docs/user/index.md (an
-      account of an unknown kind).
-      Success criteria:
-      1. A module that brings an account kind makes it appear in the
-         account form; an account of it is listed with the name of the
-         kind and its own name for the identifier field.
-      2. With that module switched off, the account and its bookings stay
-         visible as "Unbekannte Kontoart", and the import is refused for
-         it.
-      3. An import format of a module that fits the kind of a module is
-         accepted for such an account and refused for others.
-      4. Bank account, cash box and, until phase 51, PayPal account work
-         as before, on the same stored data.
+- [x] 50 Account kinds from modules (FIN-24, FIN-25, IMP-15)
 - [ ] 51 PayPal leaves the core.
       Requirements: IMP-16. Depends on: 50.
       Affects: docs/user/index.md (accounts, import), docs/dev/index.md,
