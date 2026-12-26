@@ -47,8 +47,8 @@ Reasoning and sources are in DECISIONS.md and in
   Lock, driven by the command `vereinshafen:cron`.
 - Mail: Symfony Mailer.
 - Files and formats: Dompdf 3 (PDF), OpenSpout 5 (`.xlsx`), genkgo/camt 2
-  (camt.052 and camt.053, needs the PHP extension `bcmath`), league/csv 9 (PayPal
-  CSV).
+  (camt.052 and camt.053, needs the PHP extension `bcmath`). league/csv 9
+  (PayPal CSV) leaves with phase 51.
 - Runtime: in Docker FrankenPHP 1.14 in classic mode (image
   `dunglas/frankenphp:1.14-php8.5-trixie`), with a second service of the same image for cron; on bare
   metal PHP-FPM behind nginx or Apache and one crontab line; on shared
@@ -84,10 +84,13 @@ touches here instead of relying on memory.
   instead of `Stmt`; a closing balance is not guaranteed. That
   genkgo/camt 2 reads this version is not tried yet: phase 09 tries it
   with the files in `samples/private/` before it plans.
-- PayPal activity download (CSV): column list at
+- PayPal activity download (CSV), until phase 51 removes the format:
+  column list at
   https://developer.paypal.com/docs/reports/online-reports/activity-download/
   (English names). The German column names are not documented by PayPal;
-  they are taken from the user's sample file.
+  they are taken from the user's sample file. From then on the module
+  `module-finance-paypal` (https://github.com/vereinshafen/module-finance-paypal,
+  beside this checkout as `../module-finance-paypal`) reads the file.
 - Sample exports of the user's club: `samples/private/` in the project
   folder, ignored by git and never committed (real account data). Tests use
   anonymised files derived from them in `tests/fixtures/`.

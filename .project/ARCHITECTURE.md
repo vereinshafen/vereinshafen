@@ -1455,8 +1455,10 @@ where no command line exists.
 - Purpose: accounts, bookings, receipts and the income surplus statement.
 - Interface:
   - Tables:
-    - `finance__account(id, name, kind bank | paypal | cash, area_id,
-      identifier NULL (IBAN or PayPal address), opening_balance_cents,
+    - `finance__account(id, name, kind (string of 20, the key of an
+      account kind: `bank`, `cash`, or one a module adds; until phase 51
+      also `paypal` of the core), area_id,
+      identifier NULL (what the kind says it is: an IBAN for `bank`), opening_balance_cents,
       opening_date, archived_at)`
     - `finance__category(id, name, kind income | expense, sphere NULL,
       no_receipts, position, archived_at)`; bookings whose parts all lie
@@ -1572,6 +1574,33 @@ where no command line exists.
     `finance.close`, `finance.configure`. Receipts are delivered by a
     controller of this module after `finance.read` for an area of the
     booking (FIN-09).
+  - Account kinds (from phase 50, FIN-24, FIN-25):
+    `Account\AccountKindInterface` (tagged service,
+    `finance.account_kind`, set by autoconfiguration): `key(): string`
+    (lower-case letters, digits and `_`, at most 20 characters; stored in
+    `finance__account.kind` and never changed), `label(): string`,
+    `identifierLabel(): string`, `identifierHelp(): string` (translation
+    keys), `translationDomain(): string` (the domain of these keys),
+    `checkIdentifier(string $identifier): ?string` (null, or the
+    translation key of the reason the identifier is refused, in the same
+    domain; called only for an identifier that is not empty, with the
+    value as `AccountService` normalises and stores it),
+    `importsFiles(): bool`. The finance module registers `bank`
+    (the identifier is named as an IBAN and, as before, checked for its
+    length only; imports files) and `cash` (no identifier check,
+    no import; IMP-14), and until phase 51 `paypal`.
+    `Account\AccountKinds`: `all(): list<AccountKindInterface>` by label,
+    `find(string $key): ?AccountKindInterface`, constants `BANK` and
+    `CASH`; two services with one key fail the container build.
+    `Account::getKind(): string`; `AccountService::create()` and
+    `update()` take the key and refuse one `AccountKinds` does not find,
+    except that `update()` keeps the stored key of an account unchanged.
+    The enum `AccountKind` is removed. A kind `find()` does not know (its
+    module is off or gone) is shown as "Unbekannte Kontoart": the account
+    stays in every list, sum and statement, is booked on and edited
+    (the form names the identifier field "Kennung" and no identifier
+    check runs), and `ImportService` and the import button treat it like
+    a kind with `importsFiles()` false. `StatementAccount::$kind` is the key.
 - Depends on: core.
 
 ### File import (part of the core module `finance`)
@@ -1581,7 +1610,11 @@ where no command line exists.
 - Interface:
   - `FileFormatInterface` (tagged service): `key(): string`, `label():
     string`, `recognises(string $fileName, string $head): bool`,
-    `fits(AccountKind $kind): bool` (a file of a format that does not
+    `fits(string $kind): bool`, from phase 50 with the key of the
+    account kind instead of the enum `AccountKind`; the tag is
+    `finance.file_format`, `parse` throws `UnreadableFileException(reason,
+    parameters)` for a file it cannot read as a whole, and
+    `StatementBalance(cents, on)` is the closing balance (a file of a format that does not
     fit the kind of the account is refused with a reason of its own),
     `parse(string $path): ParsedStatement` with
     `ParsedStatement(accountIdentifier NULL, bookings:
@@ -1602,7 +1635,8 @@ where no command line exists.
     in upper case with all whitespace runs reduced to one space, joined
     by `|`. When several entries of one booking date in a file get the
     same id, the second and later ones get the suffix `#2`, `#3` in file
-    order. and `paypal_csv` (German and English column names; the
+    order. Until phase 51 removes it together with league/csv and
+    every text that names PayPal (IMP-16), `paypal_csv` is shipped as well (German and English column names; the
     external id is the transaction code; the fee becomes a second part
     with the category hint `fee`, so the booking amount is the net
     amount; rows in another currency are reported as unreadable).
@@ -1738,8 +1772,10 @@ where no command line exists.
   to `BookingsImported`, matches payments with `MemberDirectory`, keeps
   claims in its own tables, and sends through `MailService` from a
   `ScheduledTaskInterface`.
-- FinTS and PayPal connection: further extensions (FinTS in a repository
-  of its own) that fetch entries on a
+- FinTS and PayPal: modules in repositories of their own. The PayPal
+  module `finance_paypal` adds the account kind `paypal`
+  (`AccountKindInterface`) and the format `paypal_csv`
+  (`FileFormatInterface`); its retrieval and FinTS fetch entries on a
   schedule and hand them to `BookingIntake`, the same way the file import
   does; credentials go into secret settings.
 - Further file formats (MT940, bank CSV): one `FileFormatInterface` each.

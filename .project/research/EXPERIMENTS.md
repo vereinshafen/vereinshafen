@@ -3019,3 +3019,26 @@ Observed: all 8 BookingService findings go away; a planted method calling `asser
 - By: experiment (tried): `BookingLog::record`/`recordReceipt` and `MemberWriter::create`/`update` added to the collector's writes and to `UnaskedWriteRule::HELPERS`
 
 Observed: MemberWriter's own 2 findings go away and no new finding appears, since every caller today asks (BookingService, BookingIntake, MemberService, SelfService); planted callers that do not ask are reported, one with `Actor::require` first is not. BookingLog would stay unreported even without the HELPERS entry, because its private `persist()` calls `Actor::principal()`; MemberWriter needs the entry.
+
+## E222 Account kinds from modules need no change of the stored data
+
+- Result: confirmed
+- Checked on: 2026-12-26, by reading the code at commit 6fe304b
+- By: documentation
+- Status: valid
+
+How it was checked:
+
+```
+core-modules/finance: Account/Account.php (enumType), AccountType.php,
+AccountService.php, Import/ImportService.php:114, ImportController.php:37,
+Import/FileFormatInterface.php, CamtFormat.php, Statement/StatementAccount.php,
+Account/SetupAccountListener.php, config/services.yaml:10,
+templates/account/_kind, _dashboard_box, _actions;
+tests/Support/FinanceTestCase.php:64, tests/Fixtures/modules/import_format
+```
+
+Observed: `finance__account.kind` is a string of 20 characters without a constraint, so no migration is needed. The kind is bound to the enum `AccountKind` in the places above; removing a case while rows hold its value makes loading those accounts fail. The account templates translate `account.kinds.*` in the fixed domain `finance`, the form has one identifier label for all kinds, and `_actions` shows the import button for everything but `cash`. Services and translations of a switched-off module are not loaded, its rows stay.
+
+Consequence: phase 50 replaces the enum by keys in all these places before phase 51 removes `paypal`, gives the templates the domain of the kind and a fallback name, and treats an unknown kind like one without import. `StatementReader::domainOf()` already derives the domain of import texts from the namespace of a format.
+

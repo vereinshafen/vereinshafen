@@ -23,7 +23,7 @@
 - [x] 07 Finances (FIN-01, FIN-02, FIN-03, FIN-04, FIN-05, FIN-06, FIN-07, FIN-11, FIN-14, FIN-16)
 - [x] F2 Feedback fixes
 - [x] 08 Finances (FIN-08, FIN-09, FIN-10, FIN-12, FIN-13, FIN-15, FIN-17)
-- [x] 09 Import of account exports (IMP-01, IMP-02, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-12)
+- [x] 09 Import of account exports (IMP-01, IMP-03, IMP-04, IMP-05, IMP-06, IMP-07, IMP-08, IMP-12)
 - [x] 10 Income surplus statement (EUR-01, EUR-02, EUR-03, EUR-04, EUR-05, EUR-06, EUR-07, EUR-08)
 - [x] F3 Feedback fixes (FIN-18)
 - [x] 16 Member login (IAM-03, IAM-04, IAM-05, IAM-06, IAM-07, IAM-08, IAM-09, IAM-10, IAM-14, MEM-15, ROLE-06)
@@ -75,10 +75,40 @@
 - [x] 48 The services of members and login check rights and input themselves (SEC-25, SEC-26)
 - [x] 49 The services of finances and mass mail check rights and input themselves (SEC-27, SEC-28, SEC-29)
 - [x] 45 Services for modules in the developer handbook (DOC-10, DOC-11)
+- [ ] 50 Account kinds from modules.
+      Requirements: FIN-24, FIN-25, IMP-15. Depends on: 45.
+      Affects: docs/dev/modules.md (a section on account kinds, the
+      table "Wo im Beispielmodul", `fits()` of an import format),
+      docs/dev/index.md (the finance module), docs/user/index.md (an
+      account of an unknown kind).
+      Success criteria:
+      1. A module that brings an account kind makes it appear in the
+         account form; an account of it is listed with the name of the
+         kind and its own name for the identifier field.
+      2. With that module switched off, the account and its bookings stay
+         visible as "Unbekannte Kontoart", and the import is refused for
+         it.
+      3. An import format of a module that fits the kind of a module is
+         accepted for such an account and refused for others.
+      4. Bank account, cash box and, until phase 51, PayPal account work
+         as before, on the same stored data.
+- [ ] 51 PayPal leaves the core.
+      Requirements: IMP-16. Depends on: 50.
+      Affects: docs/user/index.md (accounts, import), docs/dev/index.md,
+      docs/dev/modules.md, docs/dev/security-review.md, README.md: none
+      of them names PayPal as a part of the application any more; the user
+      guide and README.md point to the PayPal module.
+      Success criteria:
+      1. A fresh installation offers bank account and cash box only, and
+         the import names camt files only.
+      2. A PayPal activity file is refused as an unknown format.
+      3. An account stored with the kind `paypal` is shown as
+         "Unbekannte Kontoart" until the PayPal module is switched on.
+      4. The application no longer ships the CSV library.
 
 ## Later
 
 - Fee reminder
-- FinTS (an extension in a repository of its own) and PayPal connection; further import formats
+- FinTS (an extension in a repository of its own); further import formats. The retrieval through the PayPal interface belongs to the module `module-finance-paypal`
 - The login providers (OIDC, LDAP, SAML, later SCIM) as modules in repositories of their own; roles passed as groups; a default role for all members
 - Inventory with QR labels, password manager, website builder: each a module in a repository of its own

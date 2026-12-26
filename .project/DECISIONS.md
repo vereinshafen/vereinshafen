@@ -29,6 +29,23 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-26 PayPal leaves the core; modules add account kinds
+
+- Type: change
+- Phase: change
+- What: Before the first release the account kind PayPal and the import of the PayPal activity file move out of the finance module into the module `module-finance-paypal` (repository of its own, id `finance_paypal`); for that the finance module takes account kinds from modules (phase 50, FIN-24, FIN-25, IMP-15) and then drops PayPal and league/csv (phase 51, IMP-16). The stored kind key `paypal` and the format key `paypal_csv` stay, so nothing is converted; an account of a kind without a running module stays visible as "Unbekannte Kontoart". The retrieval through the PayPal interface (IMP-10) becomes version 2 of that module.
+- Why: User on 2026-12-26: PayPal should be pulled out of the core completely, account kind and import, and the automatic import be made possible there; a club without PayPal gets nothing of it, and no installation is released yet.
+- Cost of change: high
+
+## 2026-12-26 Import formats of the core: camt XML only
+
+- Type: change
+- Phase: change
+- What: The application itself reads the banks' camt XML (camt.052 and camt.053); the PayPal activity CSV is read by the module `module-finance-paypal` from phase 51 on, and other formats come as extensions.
+- Why: User confirmed on 2026-12-19 that all three bank accounts offer the XML format, which alone carries a unique id per booking and the balance; on 2026-12-26 the user moved PayPal into a module.
+- Cost of change: low
+- Replaces: 2026-12-19 Import formats of milestone 1: camt XML and PayPal CSV
+
 ## 2026-12-26 Receipts and mail attachments are given to the services as file paths
 
 - Type: decision
@@ -2206,14 +2223,6 @@ in ARCHITECTURE.md or the plan.
 - Why: User: "Python is not my preferred language. I am more at home in PHP and JavaScript."
 - Cost of change: high
 - Replaces: 2026-12-19 No stack requirements from the user
-
-## 2026-12-19 Import formats of milestone 1: camt XML and PayPal CSV
-
-- Type: decision
-- Phase: spec
-- What: Milestone 1 reads the banks' camt XML (camt.052 and camt.053) and the PayPal activity CSV; other formats come later as extensions.
-- Why: User confirmed all three bank accounts offer the XML format; only it carries a unique id per booking and the balance.
-- Cost of change: low
 
 ## 2026-12-19 Euro only, administrator login by password
 

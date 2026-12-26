@@ -1,4 +1,4 @@
-STATUS: MANUAL_CHECK
+STATUS: READY
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -13,7 +13,7 @@ STATUS: MANUAL_CHECK
 - Phase: -
 - Base branch: wcc/milestone-1
 - Last done: 45 The developer handbook describes, per subject, the services a module writes data with, their methods and what they check, and warns to use the setup and password services from a server command only; receipts and mass mail attachments are now handed to the services as file paths, so a module's command can attach generated or downloaded files.
-- Next: all phases of milestone 1 are built
+- Next: 50 Account kinds from modules, then 51 PayPal leaves the core (planned on 2026-12-26 after the milestone was complete; the manual checks and the release wait for them)
 - Fast tests: 3:50 with `paratest -p 8` (1643 tests, phase 45; serial 16:41 at phase T1)
 - Before the release, in this order (DECISIONS.md, 2026-12-22): with the user the move into the local folder `vereinshafen-dev` and the example module's planning documents; the demo module `vereinshafen/module-demo`; the manual checks; the full end-to-end run; the release.
 - End-to-end: all 28 green at the close of phase 45 (fd2a439).

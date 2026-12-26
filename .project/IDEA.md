@@ -65,8 +65,11 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
   the official tax form.
 - Bookings are entered by hand or come from the file import of statements
   exported from online banking.
-- The file import also reads the export file PayPal offers; the PayPal
-  connection itself comes later.
+- PayPal is no part of the application itself: the account kind and the
+  import of the export file PayPal offers come from a module in a
+  repository of its own (`module-finance-paypal`), released with the
+  first version. A module can add an account kind beside bank account and
+  cash box.
 - Every booking carries a category; the statement shows sums per category.
   Categories are freely definable and come with a starter list. A
   switch, off by default, adds the four tax spheres of a non-profit club
@@ -134,7 +137,8 @@ maintained on its own; Bitwarden/Vaultwarden was tried and not liked.
 - No import of existing data: members are entered by hand; the finances
   are filled completely from the online banking exports, because the
   accounts are still young.
-- Not in the first version: fee reminder, FinTS, PayPal connection, the
+- Not in the first version: fee reminder, FinTS, the retrieval through
+  the PayPal interface (version 2 of the PayPal module), the
   login providers (OIDC, SAML, LDAP, SCIM) with roles passed as groups,
   and all later modules.
 
@@ -227,7 +231,8 @@ addition to "event team").
 - Import paths: file import of statements exported from online banking
   (first, works with every bank, always present with finances); FinTS/HBCI
   to the Sparkasse (optional, an extension in a repository of its own);
-  PayPal (optional).
+  PayPal (optional, the module `module-finance-paypal` in a repository of
+  its own: file import first, retrieval later).
 - Extension fee reminder (connects members, finances, mail): automatic
   reminder mail when the membership fee was not paid. **(proposal)** The
   rank creates an open claim per member, monthly or yearly; incoming
@@ -374,8 +379,8 @@ account exports (details and reasons: `decisions/success-criterion.md`):
 
 1. Installation with Docker succeeds following the installation guide alone.
 2. Test members are created, each with an e-mail address.
-3. The real exports of all accounts (3 bank accounts, the PayPal accounts
-   of club and 2 events) are imported for the first business year, April
+3. The real exports of all accounts (3 bank accounts, and with the PayPal
+   module installed the PayPal accounts of club and 2 events) are imported for the first business year, April
    2026 to 2026-12-31.
 4. For every account: opening balance plus income minus expenses, plus
    and minus the transfers from and to other own accounts, equals the

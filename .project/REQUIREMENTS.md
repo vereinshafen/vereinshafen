@@ -176,7 +176,7 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 
 ### Finances (`FIN`)
 
-- FIN-01 Accounts are created as bank account, PayPal account or cash box, each with an area, an opening balance and its date (goal 1) [unit]
+- FIN-01 Accounts are created as bank account or cash box, or as a kind a module adds, each with an area, an opening balance and its date (goal 1) [unit]
 - FIN-02 A booking is entered by hand with date, amount, other party and purpose (goal 1) [unit]
 - FIN-03 Categories are freely definable as income or expense and come with a starter list (goal 1) [unit]
 - FIN-04 A booking takes the area of its account by default (goal 1) [unit]
@@ -199,20 +199,23 @@ or a browser), `none` (wiring or configuration the tests around it cover),
 - FIN-21 In the bookings list, with any of its searches and filters (such as bookings without a category), several bookings are selected (single rows, all rows of the page, or all bookings that match the current search and filter, across pages) and given one category, one area or both in one step; each booking's change is logged like a single change; the bookings page of the statement has no selection (goal 1) [unit]
 - FIN-22 The mass change leaves out every booking a single change would refuse or that has no single category and area to set (split into several parts, a transfer, in a closed year, in an area the account may not change) and then says how many bookings were changed and how many were left out for which reason; a target area the account may not book in refuses the whole step and changes nothing (goal 1) [unit]
 - FIN-23 In the browser several bookings without a category are ticked in the list and get a category in one step (goal 1) [e2e]
+- FIN-24 A module adds an account kind with its name, the name and the help text of the identifier field, a check of the identifier and whether accounts of the kind take a file import; while the module is switched on, the account form offers the kind and the accounts list and the dashboard name it (goal 3) [unit]
+- FIN-25 An account whose kind no running module provides stays in the lists with its bookings and its balance under the name "Unbekannte Kontoart", is booked on by hand and edited like any account and keeps its kind, and takes no file import (goal 3) [unit]
 
 ### Import of account exports (`IMP`)
 
 - IMP-01 An export in the bank's XML format, as a statement (camt.053) or as an account report (camt.052), is read into bookings of an account, with its closing balance where the file states one (goal 1) [unit]
-- IMP-02 The activity download of PayPal (CSV) is read; the fee becomes its own part of the booking (goal 1) [unit]
 - IMP-03 Bookings read before are recognised and not imported twice (goal 1) [unit]
 - IMP-04 Before anything is saved a preview shows new, already known and unreadable entries (goal 1) [unit]
 - IMP-05 A file that belongs to another account is refused with a message (goal 1) [unit]
 - IMP-06 An extension adds a further file format without changing the finance module (goal 3) [unit]
 - IMP-07 In the browser a file is uploaded, previewed and imported (goal 1) [e2e]
-- IMP-08 The real exports of all accounts of the user's club are imported without errors (goal 1) [manual]
+- IMP-08 The real exports of all bank accounts of the user's club are imported without errors; those of its PayPal accounts are checked with the PayPal module (goal 1) [manual]
 - IMP-12 A ZIP archive from the bank with several statement files is read as one import (goal 1) [unit]
 - IMP-13 The bookings page shows the date of the last import, its account and the number of new bookings, leading to a new import; the dashboard has no card for it, and the balances on the dashboard name the date of the last import of each account (goal 1) [unit]
 - IMP-14 An import into a cash box is refused with a message; its bookings are entered by hand only (goal 1) [unit]
+- IMP-15 An import format says by the key of the account kind which accounts it fits, kinds of modules included; a file whose format does not fit the kind of the account, and an import into an account of a kind that takes none, are refused with a message (goal 3) [unit]
+- IMP-16 Without a module that adds it, the application offers no PayPal account kind and reads no PayPal file, and no page, message or help text of it names PayPal (goal 3) [unit]
 
 ### Income surplus statement (`EUR`)
 
@@ -319,7 +322,6 @@ until a milestone takes it in.
 
 - DUE-01 Fee reminder: claims from the rank, matching of payments, reminder mail. Conditions: a reminder or invoice is a business letter and is kept 6 years, so it is deleted neither with the member nor by the period for sent mails (MAIL-05); deleting a member removes the link between a booking and the member, never the booking
 - IMP-09 FinTS/HBCI retrieval from the bank, as an extension of finances in a repository of its own
-- IMP-10 Retrieval through the PayPal interface
 - IMP-11 Further file formats (MT940, bank CSV)
 - IAM-11 Roles are passed to connected software as groups
 - IAM-13 A default role every member holds, and invitations to all members at once
@@ -337,6 +339,7 @@ until a milestone takes it in.
 | Per-user encryption of password entries | Non-goal: a forgotten password must not be a problem |
 | Writable LDAP | Non-goal |
 | Sandbox for modules | Non-goal: installed modules are trusted |
+| PayPal in the application itself: the account kind, the import of the activity file (IMP-02, built in phase 09 and removed in phase 51) and the retrieval through the PayPal interface (IMP-10) | Decided on 2026-12-26: all of PayPal lives in the module `module-finance-paypal` in a repository of its own |
 | Official tax form (Anlage EÜR) | Possible later; milestone 1 has the plain statement |
 | Several clubs in one installation | Possible later |
 
@@ -436,7 +439,6 @@ until a milestone takes it in.
 | FIN-17 | 08 | x |
 | FIN-18 | F3 | x |
 | IMP-01 | 09 | x |
-| IMP-02 | 09 | x |
 | IMP-03 | 09 | x |
 | IMP-04 | 09 | x |
 | IMP-05 | 09 | x |
@@ -552,6 +554,10 @@ until a milestone takes it in.
 | EUR-09 | 41 | x |
 | MASS-10 | 41 | x |
 | IMP-14 | 41 | x |
+| FIN-24 | 50 | |
+| FIN-25 | 50 | |
+| IMP-15 | 50 | |
+| IMP-16 | 51 | |
 | SEC-05 | 42 | x |
 | SEC-06 | 42 | x |
 | SEC-07 | 42 | x |
