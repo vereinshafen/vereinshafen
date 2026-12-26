@@ -634,6 +634,30 @@ an die Dateien eines anderen. Fremdschlüssel auf `core__file` legt das
 Modul selbst an; Beispiele sind `core__mail_attachment` und
 `mass_mail__attachment`.
 
+### Uploads für Dienste mit Pfaden
+
+Dienste, die den Pfad einer Datei nehmen (`BookingService::attachReceipt()`,
+`MassMail\MailingAttachments::attach()`), legen sie unter dem Dateinamen des
+Pfades ab. Ein Upload hat vom Server einen Zufallsnamen; eine Seite oder
+Komponente eines Moduls gibt ihn deshalb mit `File\UploadFolder` (öffentlicher
+Dienst) weiter:
+
+```php
+$path = $this->uploads->place($uploadedFile);   // <Datenverzeichnis>/upload/<Zufall>/<Originalname>
+try {
+    $this->bookings->attachReceipt($id, $path);
+} finally {
+    $this->uploads->remove($path);
+}
+```
+
+`place()` verschiebt den Upload in einen eigenen Ordner und gibt den Pfad
+zurück; der Dateiname ist der bereinigte Originalname des Browsers. `remove()`
+löscht nur diesen Ordner und nichts anderes; rufe es in einem `finally` auf, wie
+`ReceiptController::add()` im Finanzmodul. Ordner, die älter als einen Tag sind,
+räumt `place()` beim nächsten Aufruf ab. Eine erzeugte Datei oder ein Download
+braucht das nicht: ihr Pfad geht unmittelbar an den Dienst.
+
 ## Nachrichten im Hintergrund
 
 Arbeit, die nicht in der Anfrage laufen soll, ist eine Symfony-Messenger-Nachricht
@@ -683,7 +707,7 @@ Nachrichten. Für längere Arbeit schickt sie besser eigene Nachrichten ab.
 Die Dienste der Finanzen, der Mitglieder und der Mailentwürfe fragen
 `Access\Actor`, wer gerade handelt, und nehmen den Namen für das Protokoll von
 dort; ein Modul reicht ihnen keinen Autor hinein. Auch die Dienste des
-Kerns, die eine Prüfung haben (siehe den nächsten Abschnitt), fragen
+Kerns, die eine Prüfung haben (siehe „Dienste zum Schreiben“), fragen
 `Actor`, etwa `Role\RoleGranting::grant()` und `revoke()`. Nur die lesenden Methoden `grantable($actor)` und
 `mayRevoke($actor, $grant)` nehmen einen Akteur vom Aufrufer entgegen. Wer
 handelt, hängt vom Weg ab:
@@ -701,7 +725,8 @@ und in den Listen als „System“. Niemand handelt nur in einer Anfrage ohne
 Anmeldung; dort verweigert ein Dienst die Änderung oder bricht ab (die
 Prüfungen mit Recht werfen `AccessDeniedException`, die Mailentwürfe und das
 Buchungsprotokoll eine `LogicException`). Eine Seite verlangt deshalb die
-Anmeldung, bevor sie schreibt.
+Anmeldung, bevor sie schreibt. Welche Dienste es gibt und was jeder selbst prüft,
+steht im Kapitel [Dienste zum Schreiben](#dienste-zum-schreiben).
 
 Eine Seite prüft das Recht, bevor sie Arbeit in die Warteschlange stellt:
 Die Nachricht läuft später als System, und der Handler fragt nicht mehr, ob
@@ -719,15 +744,17 @@ $this->actor->requireSystem();    // nur das System
 `SystemScope` ist nicht per Typ einbindbar und gehört nicht zur
 Schnittstelle der Module; ein Modul nutzt es nicht.
 
-## Was die Dienste des Kerns selbst prüfen
+## Dienste zum Schreiben
 
-Diese Dienste des Kerns verlassen sich nicht auf die Seite, die sie
-aufruft: Bereiche (`AreaService`), Rollen und ihre Vergabe (`RoleService`,
-`RoleGranting`), die Speicher der Mail-Einstellungen und des Rahmens
-(`MailSettingsStore`, `MailFrameStore`), die Mail-Vorlagen, Module einschalten,
-hochladen und deinstallieren, Sicherung, zweiter Faktor, Übersicht und das
-Passwort der Administration. Wer sie aufruft, ob Seite, Live-Komponente oder
-Modul, die Prüfung läuft im Dienst:
+Wer Daten des Kerns oder eines Kernmoduls schreiben will, ruft deren Dienste
+auf, nie die Tabellen. Diese Dienste verlassen sich nicht auf die Seite, die sie
+aufruft; wer sie aufruft, ob Seite, Live-Komponente, Serverbefehl oder Modul,
+die Prüfung läuft im Dienst. Sie sind wie die übrige Schnittstelle der Module
+vorläufig: Namen und Parameter können sich ändern. Die Dienste eines Kernmoduls
+braucht nur, wer es in `requires()` seines Manifests nennt (`members`, `finance`,
+`mass_mail`, `login`); die Dienste des Kerns stehen jedem Modul offen. Wer dabei
+als Akteur gilt, steht in „Wer handelt“ weiter oben; die Tabellen unten nennen je
+Dienst alle öffentlichen Methoden und was er selbst prüft.
 
 - Fehlt dem Akteur das Recht, das die Aktion braucht, wirft der Dienst
   `AccessDeniedException`. Gehört die Aktion zu einem Konto (das Passwort der
@@ -752,51 +779,11 @@ try {
 
 `Validation\InputRules::check()` prüft Werte gegen Constraints und wirft diese
 Ausnahme; `onto($form, $refusal)` hängt die Meldungen an die gleichnamigen
-Felder eines Formulars. Ein Modul kann beides für eigene Dienste nutzen. Ein
-Dienst, der nur als System läuft (die Einrichtung `AdminSetup::run()`, das
-Zurücksetzen des Passworts), verweigert einem angemeldeten Konto den Aufruf.
-
-Dasselbe gilt für die schreibenden Dienste der Kernmodule Mitglieder, Anmeldung,
-Finanzen und Massenmail:
-
-- Finanzen: `AccountService`, `CategoryService` und `TaxSpheres` verlangen
-  `finance.configure`, `YearClosing::close()` verlangt `finance.close`, die Buchungen,
-  der Import und die Belege `finance.book` für den Bereich. Die Dienste prüfen auch,
-  was sie speichern: Länge und Pflicht der Texte, den Typ eines Belegs, eine
-  unbekannte oder archivierte Kategorie und einen archivierten Bereich. Beim Import
-  gilt, was im Augenblick des Bestätigens zutrifft, nicht die Vorschau.
-- Massenmail: `MailingService` und `MailingAttachments` verlangen `mass_mail.send`,
-  `MailingSettings` `mass_mail.configure`. Beim Senden prüft `MailingService::send()`
-  den Entwurf neu wie das Formular (Betreff, Text, Platzhalter, Auswahl) und wirft
-  `InputRefusedException`, ohne etwas zu versenden. `MailingTracker::clearDeleted()`
-  und `align()` darf nur das System.
-
-- `MemberService` (`create`, `update`, `delete`), `StatusService`,
-  `RankService` und `FieldService` verlangen `members.write`, sonst wirft der
-  Dienst `AccessDeniedException`. Wer ohne Anmeldung und nicht als System
-  aufruft, wird ebenso abgewiesen.
-- Die Werte prüft der Dienst selbst: Pflichtangaben, Längen, das Format der
-  Adresse, Land, Zeiträume der Mitgliedschaft, Typ und Auswahl der eigenen
-  Felder, bei Rängen der Beitrag. Verletzt ein Wert eine Regel, wirft er
-  `InputRefusedException`, bevor etwas geschrieben wird; die Felder heißen wie im
-  Formular (`first_name`, `email`, `periods`, `custom.f<Id>`). Die Regeln stehen
-  in `MemberService::constraints()`, `SelfService::constraints()` und
-  `RankService::constraints()`; die Formulare nehmen sie von dort.
-- `SelfService::save()` speichert die eigenen Daten nur für das Konto
-  `member:<id>` des Mitglieds selbst und nur, solange der Schalter „Eigene Daten
-  bearbeiten“ an ist. Ein Wert für ein Feld, das das Mitglied nicht ändern darf,
-  wird verweigert, welcher Wert es auch ist; ein fehlender Pflichtwert in einem
-  solchen Feld hindert das Speichern nicht. `confirmEmail()` darf nur das System.
-- `MemberPasswords::set()` setzt das Passwort für das eigene Konto oder für
-  das System; es wirft `MemberNotFoundException` für ein unbekanntes Mitglied
-  und `InputRefusedException` (Feld `new_password`) unter 12 Zeichen.
-  `setHash()` und die Schritte von `LoginTokens` (Passwort per Link setzen,
-  offene Links beenden) darf nur das System. Das Passwort eines anderen
-  Mitglieds setzt also nur ein Serverbefehl, nie eine Seite.
-- `LoginLinks::invite()` verlangt `members.read` und mindestens eine
-  vergebbare Rolle; das Mitglied muss sich anmelden dürfen.
-  `LoginLinks::sendReset()` darf nur das System. Der Link verlässt das Modul
-  nur in der Mail; kein Dienst gibt ihn zurück.
+Felder eines Formulars. Ein Modul kann beides für eigene Dienste nutzen. Die
+Regeln stehen in der statischen Methode `constraints()` des Dienstes; das
+Formular nimmt sie von dort. Andere Verstöße melden eigene Ausnahmen des
+Dienstes (ein doppelter Name, ein Datensatz in Benutzung, eine abgelehnte
+Buchung); sie stehen in den Docblocks der Methoden.
 
 Ohne eigene Prüfung bleiben: Mails ablegen, abbrechen und vergessen
 (`MailService::send*`, `forget`, `cancel`, `forgetAddress`), der Versand samt
@@ -805,6 +792,96 @@ Kontingent, `Settings\Settings::set()` (die Speicher darüber prüfen),
 des zweiten Faktors, Neuberechnen des Passwort-Hashs) und die Schritte von
 Einrichtung, Update und Notfall, die ohne Anmeldung laufen. Die Seite oder das
 Modul, das sie aufruft, prüft das Recht vorher.
+
+### Bereiche
+
+| Dienst | Methoden | Prüft selbst |
+| --- | --- | --- |
+| `Core\Area\AreaService` | `create()`, `rename()`, `archive()`, `restore()` | Verlangt `core.roles.manage`. Der Name darf nicht leer, nicht zu lang und nicht schon vergeben sein, sonst wirft der Dienst `InvalidNameException`. |
+
+### Rollen und ihre Vergabe
+
+| Dienst | Methoden | Prüft selbst |
+| --- | --- | --- |
+| `Core\Role\RoleService` | `create()`, `createIfAbsent()`, `holderCount()`, `delete()`, `update()`, `grant()`, `revoke()` | Verlangt `core.roles.manage`; `grant()` und `revoke()` darf nur das System. Der Name wird wie bei Bereichen geprüft (`InvalidNameException`), ein unbekanntes Recht wirft `UnknownRightException`. `holderCount()` liest nur. |
+| `Core\Role\RoleGranting` | `grantable()`, `grant()`, `revoke()`, `mayRevoke()`, `grantsOf()`, `forget()` | `grant()` und `revoke()` fragen den Akteur und lassen nur zu, was er vergeben darf; sonst wirft der Dienst `RoleGrantRefusedException` (nicht erlaubt, Bereich fehlt oder unbekannt, doppelt, unbekannte Vergabe), ohne Akteur `AccessDeniedException`. `forget()` darf nur das System. `grantable()`, `mayRevoke()` und `grantsOf()` lesen nur und nehmen den Akteur vom Aufrufer. |
+
+### Mitglieder mit Status, Rang und eigenen Feldern
+
+| Dienst | Methoden | Prüft selbst |
+| --- | --- | --- |
+| `Members\Member\MemberService` | `constraints()`, `create()`, `update()`, `delete()` | Verlangt `members.write`. Pflichtangaben, Längen, Adresse, Land, Zeiträume der Mitgliedschaft und Typ und Auswahl der eigenen Felder: `InputRefusedException`, bevor etwas geschrieben wird; die Felder heißen wie im Formular (`first_name`, `email`, `periods`, `custom.f<Id>`). Eine schon vergebene Adresse wirft `MemberEmailTakenException`. Der Autor im Protokoll ist der Akteur. |
+| `Members\Status\StatusService` | `create()`, `update()`, `delete()` | Verlangt `members.write`. Der Name wird geprüft (`InvalidNameException`); ein Status, den Mitglieder tragen, lässt sich nicht löschen (`InUseException`). |
+| `Members\Rank\RankService` | `constraints()`, `create()`, `update()`, `delete()` | Verlangt `members.write`. Name (`InvalidNameException`) und Beitrag (`InputRefusedException`) werden geprüft; ein Rang in Benutzung lässt sich nicht löschen (`InUseException`). |
+| `Members\Field\FieldService` | `create()`, `update()`, `delete()` | Verlangt `members.write`. Bezeichnung (`InvalidNameException`), Auswahlwerte und die Zahl der Felder in der Liste (`InvalidFieldException`); ein Feld in Benutzung lässt sich nicht ändern, wo es Werte entwertet (`InUseException`). |
+
+### Bank- und Kassenkonten
+
+| Dienst | Methoden | Prüft selbst |
+| --- | --- | --- |
+| `Finance\Account\AccountService` | `constraints()`, `create()`, `update()`, `normalise()` | Verlangt `finance.configure`. Name (`InvalidNameException`), Länge der Kennung und ein bekannter, nicht archivierter Bereich (`InputRefusedException`); `update()` lehnt ein Eröffnungsdatum ab, das nach einer Buchung liegt (`OpeningDateException`). `normalise()` ändert nichts und bringt eine Kennung in die gespeicherte Form. |
+
+### Kategorien
+
+| Dienst | Methoden | Prüft selbst |
+| --- | --- | --- |
+| `Finance\Category\CategoryService` | `create()`, `update()`, `archive()`, `restore()` | Verlangt `finance.configure`. Der Name darf nicht leer, nicht zu lang und in der Art (Einnahme, Ausgabe) nicht schon vergeben sein (`InvalidNameException`). |
+| `Finance\Category\TaxSpheres` | `enabled()`, `save()` | `save()` verlangt `finance.configure`. `enabled()` liest nur. |
+
+### Buchungen mit Aufteilungen, Umbuchungen und Belegen
+
+| Dienst | Methoden | Prüft selbst |
+| --- | --- | --- |
+| `Finance\Booking\BookingService` | `constraints()`, `create()`, `update()`, `changeMany()`, `split()`, `attachReceipt()`, `markNoReceipt()`, `removeReceipt()`, `createAreaTransfer()`, `markTransfer()`, `unmarkTransfer()` | Verlangt `finance.book` für jeden betroffenen Bereich (`AccessDeniedException`). Die Eingabe wird geprüft (`InputRefusedException`; die Regeln in `constraints()`); eine Buchung, die der Dienst ablehnt, wirft `BookingRefusedException` mit dem Grund: unbekannte oder archivierte Kategorie oder Bereich, ein abgeschlossenes Jahr, eine Umbuchung zwischen Bereichen, die sich nicht ändern lässt, Teile, die nicht zur Summe passen. `attachReceipt()` nimmt den Pfad einer Datei (ein Upload über `UploadFolder`, eine erzeugte Datei oder ein Download; siehe [Uploads für Dienste mit Pfaden](#uploads-fur-dienste-mit-pfaden)), prüft ihren Typ am Inhalt, legt sie unter ihrem Dateinamen ab und lässt die Quelldatei an ihrem Platz; ein Pfad ohne lesbare Datei wird wie ein falscher Typ abgelehnt. `changeMany()` lässt abgelehnte Buchungen aus und zählt sie je Grund. |
+
+### Jahresabschluss
+
+| Dienst | Methoden | Prüft selbst |
+| --- | --- | --- |
+| `Finance\Year\YearClosing` | `years()`, `isClosed()`, `close()` | `close()` verlangt `finance.close`; ein Jahr, das noch nicht vorbei ist oder schon abgeschlossen ist, wirft `YearRefusedException`. `years()` und `isClosed()` lesen nur. |
+
+### Massenmails
+
+| Dienst | Methoden | Prüft selbst |
+| --- | --- | --- |
+| `MassMail\MailingService` | `constraints()`, `saveDraft()`, `keepDraft()`, `deleteDraft()`, `send()`, `stop()`, `delete()` | Verlangt `mass_mail.send`. `send()` prüft den gespeicherten Entwurf neu wie das Formular (Betreff, Text, Platzhalter, Auswahl) und wirft `InputRefusedException`, ohne etwas zu versenden. Der Autor des Entwurfs ist der Akteur; ohne Akteur wirft der Dienst `LogicException`. |
+| `MassMail\MailingAttachments` | `attach()`, `detach()`, `of()` | `attach()` und `detach()` verlangen `mass_mail.send`. `attach()` nimmt die Pfade einer oder mehrerer Dateien (ein Upload über `UploadFolder`, eine erzeugte Datei oder ein Download; siehe [Uploads für Dienste mit Pfaden](#uploads-fur-dienste-mit-pfaden)), legt jede unter ihrem Dateinamen ab und lässt die Quellen an ihrem Platz; es meldet je abgelehnte Datei den Grund (nicht lesbar, zu groß, leer, zu viele, kein Entwurf mehr) und wirft nicht. `of()` liest nur. |
+| `MassMail\MailingSettings` | `keepDays()`, `constraints()`, `saveKeepDays()` | `saveKeepDays()` verlangt `mass_mail.configure` und prüft den Wert (`InputRefusedException`). `keepDays()` liest nur. |
+
+### Kontoauszug aus einer Datei lesen
+
+| Dienst | Methoden | Prüft selbst |
+| --- | --- | --- |
+| `Finance\Import\ImportService` | `upload()`, `preview()`, `commit()`, `discard()` | Verlangt `finance.book` für den Bereich des Kontos. Der Dienst ist der Weg ohne Upload: `upload()` nimmt den Pfad einer Datei, also liest ein Serverbefehl einen Export direkt, ohne dass ihn jemand hochlädt, und gibt ein Token zurück. Mit dem Token zeigt `preview()` die Vorschau, `commit()` legt die Buchungen an und gibt ihre Zahl zurück, `discard()` verwirft den Stand. Ein Konto, das sich nicht importieren lässt, oder eine Datei, die sich nicht lesen lässt, wirft `ImportRefusedException`; ein unbekanntes Token `InvalidArgumentException`. Beim Bestätigen gilt, was in diesem Augenblick zutrifft, nicht die Vorschau. |
+
+### Mail-Einstellungen
+
+| Dienst | Methoden | Prüft selbst |
+| --- | --- | --- |
+| `Core\Mail\MailSettingsStore` | `constraints()`, `load()`, `loadWithoutPassword()`, `save()`, `limit()`, `saveLimit()`, `keepSentDays()`, `saveKeepSentDays()` | Die schreibenden Methoden verlangen `core.mail.manage` und prüfen den Wert (`InputRefusedException`). Die lesenden prüfen nichts; `load()` wirft `SecretUnreadableException`, wenn das gespeicherte Passwort nicht zu entschlüsseln ist. |
+
+### Hintergrundarbeit einmal laufen lassen
+
+| Dienst | Methoden | Prüft selbst |
+| --- | --- | --- |
+| `Core\Background\CronRunner` | `run()`, `stop()` | Fragt kein Recht, denn die Arbeit läuft als System. Ein Aufruf `run($seconds)` erledigt die fälligen geplanten Aufgaben und danach die Warteschlange einmal, höchstens `$seconds` Sekunden lang, und gibt `false` zurück, solange ein anderer Lauf die Sperre hält. `stop()` beendet den Lauf nach der Nachricht in Arbeit. |
+
+### Einrichtung und Passwörter
+
+::: warning
+Diese Dienste setzen Passwörter und legen die Administration an. Ruf sie nur aus
+einem Serverbefehl auf, nie hinter einem Formular und nie hinter einer Adresse des
+Moduls: Wer die Seite erreicht, könnte sonst ein fremdes Konto übernehmen.
+:::
+
+| Dienst | Methoden | Prüft selbst |
+| --- | --- | --- |
+| `Core\Setup\AdminSetup` | `constraints()`, `firstMemberConstraints()`, `run()`, `hashAdminPassword()`, `hashMemberPassword()` | `run()` legt den Verein und die Administration an, nur als System: ein angemeldetes Konto wird mit `AccessDeniedException` abgewiesen. Eingaben wie im Formular (`InputRefusedException`), eine zweite Einrichtung ebenso. Die `hash*()`-Methoden prüfen die Länge des Passworts. |
+| `Core\Security\AdminPassword` | `constraints()`, `change()`, `reset()` | `reset()` setzt das Passwort der Administration, nur als System: ein angemeldetes Konto wird abgewiesen (`AccessDeniedException`); vor der Einrichtung wirft es `NoAdministratorException`. `change()` darf nur die Administration selbst. Ein Passwort unter 12 Zeichen wirft `InputRefusedException` (Feld `new_password`). |
+| `Login\MemberPasswords` | `set()`, `setHash()` | `set()` setzt das Passwort eines Mitglieds nur für das eigene Konto (`member:<id>`) oder als System und wirft `MemberNotFoundException` für ein unbekanntes Mitglied und `InputRefusedException` (Feld `new_password`) unter 12 Zeichen. `setHash()` darf nur das System. |
+
+`Security\AdminRepository::exists()` sagt, ob schon ein Administrator angelegt
+ist.
 
 ## Importformate
 
@@ -971,33 +1048,39 @@ Vereinshafen\Core\Mail\MailTransportFactoryInterface: '@Vereinshafen\Example\MyT
 
 **Als System Daten schreiben, aus einem Serverbefehl.** Ein Befehl
 des Moduls (siehe „Befehle, Übersetzungen, Texte“) bekommt die Dienste des
-Kerns wie jeder andere. Der Befehl `vereinshafen:admin:reset-password` des Kerns
-ist das Vorbild: Er setzt das Passwort über `Security\AdminPassword::reset()`
-und meldet `NoAdministratorException`, solange die Einrichtung nicht gelaufen
-ist.
+Kerns wie jeder andere; im Befehl handelt das System (siehe „Wer handelt“).
+Das Beispiel legt über `Area\AreaService::create()` einen Bereich an und gibt
+seine Id aus; ein Name, den der Dienst ablehnt (`InvalidNameException`), meldet
+es als Fehler. Welche Dienste es gibt und was sie selbst prüfen, steht in
+[Dienste zum Schreiben](#dienste-zum-schreiben).
 
 ```php
-#[AsCommand(name: 'vereinshafen:example:set-password', description: 'Sets the administrator password')]
-final class SetPasswordCommand extends Command
+#[AsCommand(name: 'vereinshafen:example:create-area', description: 'Creates an area')]
+final class CreateAreaCommand extends Command
 {
-    public function __construct(private readonly AdminPassword $passwords) { parent::__construct(); }
+    public function __construct(private readonly AreaService $areas) { parent::__construct(); }
 
     protected function configure(): void
     {
-        $this->addArgument('password', InputArgument::REQUIRED);
+        $this->addArgument('name', InputArgument::REQUIRED);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->passwords->reset((string) $input->getArgument('password'));
+        try {
+            $area = $this->areas->create((string) $input->getArgument('name'));
+        } catch (InvalidNameException $refusal) {
+            $output->writeln(sprintf('<error>The name is refused: %s.</error>', $refusal->reason));
+
+            return Command::FAILURE;
+        }
+
+        $output->writeln((string) $area->getId());
 
         return Command::SUCCESS;
     }
 }
 ```
-
-`Security\AdminRepository::exists()` sagt, ob schon ein Administrator
-angelegt ist.
 
 ## Eigene Bibliotheken
 

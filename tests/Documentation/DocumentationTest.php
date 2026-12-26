@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ReflectionClass;
 use ReflectionMethod;
 use ReflectionParameter;
 use SplFileInfo;
@@ -23,6 +24,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\Access\CoreRights;
 use Vereinshafen\Core\Access\RightProviderInterface;
 use Vereinshafen\Core\Access\RightRegistry;
+use Vereinshafen\Core\Area\AreaService;
 use Vereinshafen\Core\Background\CronToken;
 use Vereinshafen\Core\Backup\BackupWriter;
 use Vereinshafen\Core\Environment\Setting;
@@ -34,14 +36,19 @@ use Vereinshafen\Core\Module\ModuleInterface;
 use Vereinshafen\Core\Module\ModuleState;
 use Vereinshafen\Core\Module\ModuleUpload;
 use Vereinshafen\Core\Security\AccountProviderInterface;
+use Vereinshafen\Core\Security\AdminPassword;
+use Vereinshafen\Core\Setup\AdminSetup;
 use Vereinshafen\Core\Tests\Support\AdminFixture;
 use Vereinshafen\Core\Tests\Support\ExtensionPointCensus;
 use Vereinshafen\Core\Tests\Support\LoginForm;
 use Vereinshafen\Core\Tests\Support\LoginTestCase;
 use Vereinshafen\Core\Tests\Support\ModulePlaces;
 use Vereinshafen\Core\Tests\Support\ModuleTestCase;
+use Vereinshafen\Core\Tests\Support\ServiceChapter;
 use Vereinshafen\Core\Tests\Support\SettingsCensus;
 use Vereinshafen\Core\Tests\Support\TestKernel;
+use Vereinshafen\Login\MemberPasswords;
+use Vereinshafen\Members\Rank\RankService;
 
 final class DocumentationTest extends KernelTestCase
 {
@@ -55,6 +62,21 @@ final class DocumentationTest extends KernelTestCase
 
     /** What docs/dev/ says for the files a module stores; their owner is the module. */
     private const string STORED_FILES_TERM = 'File\\FileStorage';
+
+    /** The subjects DOC-10 lists, as the headings of the subsections of the chapter "Dienste zum Schreiben". */
+    private const array SERVICE_SUBJECTS = [
+        'Bereiche',
+        'Rollen und ihre Vergabe',
+        'Mitglieder mit Status, Rang und eigenen Feldern',
+        'Bank- und Kassenkonten',
+        'Kategorien',
+        'Buchungen mit Aufteilungen, Umbuchungen und Belegen',
+        'Jahresabschluss',
+        'Massenmails',
+        'Kontoauszug aus einer Datei lesen',
+        'Mail-Einstellungen',
+        'Hintergrundarbeit einmal laufen lassen',
+    ];
 
     #[Test]
     public function DOC_01_CommandsAreDescribed(): void
@@ -465,6 +487,196 @@ final class DocumentationTest extends KernelTestCase
             }
         }
         self::assertDoesNotMatchRegularExpression('/(message:|\'invalid_message\'\s*=>)\s*\$[^,\n]*->trans\(/', $guide, 'An example in docs/dev/ still passes a finished text as a message.');
+    }
+
+    #[Test]
+    public function DOC_10_ServicesAreDescribed(): void
+    {
+        $chapter = ServiceChapter::cut(self::readGuide('dev'));
+
+        self::assertNotSame('', $chapter, sprintf('docs/dev/ has no chapter "%s".', ServiceChapter::HEADING));
+        $findings = ServiceChapter::findings($chapter, self::SERVICE_SUBJECTS);
+        self::assertSame([], $findings, implode("\n", $findings));
+    }
+
+    #[Test]
+    public function DOC_10_UnknownClassIsReported(): void
+    {
+        $chapter = self::plantedChapter('| `Core\Area\NoSuchService` | `create()` | Fragt das Recht. |');
+
+        self::assertFinding(['Core\Area\NoSuchService'], ServiceChapter::findings($chapter, ['Bereiche']));
+    }
+
+    #[Test]
+    public function DOC_10_UnknownMethodIsReported(): void
+    {
+        $chapter = self::plantedChapter(self::plantedRow(AreaService::class, null, 'vanish'));
+
+        self::assertFinding(['Core\Area\AreaService', 'vanish()'], ServiceChapter::findings($chapter, ['Bereiche']));
+    }
+
+    /** @return iterable<string, array{class-string, string}> */
+    public static function unnamedMethods(): iterable
+    {
+        yield 'AreaService without archive()' => [AreaService::class, 'archive'];
+        yield 'RankService without the static constraints()' => [RankService::class, 'constraints'];
+    }
+
+    /** @param class-string $class */
+    #[Test]
+    #[DataProvider('unnamedMethods')]
+    public function DOC_10_UnnamedMethodIsReported(string $class, string $left): void
+    {
+        self::assertTrue((new ReflectionMethod($class, $left))->isPublic(), sprintf('%s has no public method %s().', $class, $left));
+        $chapter = self::plantedChapter(self::plantedRow($class, $left, null));
+
+        self::assertFinding([substr($class, strlen('Vereinshafen\\')), $left . '()'], ServiceChapter::findings($chapter, ['Bereiche']));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function missingSubjects(): iterable
+    {
+        yield 'a missing subsection' => ["## Dienste zum Schreiben\n\n### Kategorien\n\nText.\n"];
+        yield 'a subsection without a service row' => ["## Dienste zum Schreiben\n\n### Bereiche\n\nNur Text, keine Tabelle.\n"];
+    }
+
+    #[Test]
+    #[DataProvider('missingSubjects')]
+    public function DOC_10_MissingSubjectIsReported(string $chapter): void
+    {
+        self::assertFinding(['"Bereiche"'], ServiceChapter::findings($chapter, ['Bereiche']));
+    }
+
+    #[Test]
+    public function DOC_11_PasswordServicesCarryWarning(): void
+    {
+        $heading = 'Einrichtung und Passwörter';
+        $chapter = ServiceChapter::cut(self::readGuide('dev'));
+        $pattern = '/^###[ \t]+' . preg_quote($heading, '/') . '[ \t]*(\{[^}\n]*\})?[ \t]*\n(.*?)(?=^#{2,3}[ \t]|\z)/msu';
+        self::assertSame(1, preg_match($pattern, $chapter, $section), sprintf('The chapter "%s" has no subsection "%s".', ServiceChapter::HEADING, $heading));
+
+        $described = ServiceChapter::classes($chapter)[$heading] ?? [];
+        $findings = ServiceChapter::findings($chapter, [$heading]);
+        foreach ([AdminSetup::class => 'run', AdminPassword::class => 'reset', MemberPasswords::class => 'set'] as $class => $method) {
+            self::assertTrue((new ReflectionMethod($class, $method))->isPublic(), sprintf('%s has no public method %s().', $class, $method));
+            self::assertContains($class, $described, sprintf('The subsection "%s" does not describe %s.', $heading, $class));
+            $name = substr($class, strlen('Vereinshafen\\'));
+            $own = array_filter($findings, static fn(string $finding): bool => str_contains($finding, $name));
+            self::assertSame([], array_values($own), implode("\n", $own));
+        }
+
+        preg_match_all('/^:::[ \t]*warning\b[^\n]*\n(.*?)^:::[ \t]*$/msu', $section[2] ?? '', $containers);
+        self::assertNotEmpty($containers[1], sprintf('The subsection "%s" has no warning container.', $heading));
+        $warned = array_filter($containers[1], static function (string $text): bool {
+            $text = (string) preg_replace('/\s+/u', ' ', $text);
+
+            return str_contains($text, 'nur aus einem Serverbefehl') && str_contains($text, 'nie hinter einem Formular') && str_contains($text, 'Adresse des Moduls');
+        });
+        self::assertNotEmpty($warned, sprintf('No warning container of "%s" says to use the services from a server command only, never behind a form or an address of the module.', $heading));
+    }
+
+    #[Test]
+    public function DOC_11_WhoActsIsDescribed(): void
+    {
+        $heading = 'Wer handelt';
+        $pattern = '/^##[ \t]+' . preg_quote($heading, '/') . '[ \t]*(\{[^}\n]*\})?[ \t]*\n(.*?)(?=^##[ \t]|\z)/msu';
+        self::assertSame(1, preg_match($pattern, self::readGuide('dev'), $section), sprintf('The developer handbook has no section "%s".', $heading));
+        $section = $section[2] ?? '';
+
+        /** @var list<list<string>> $rows the cells of each table row below the header */
+        $rows = [];
+        foreach (explode("\n", $section) as $line) {
+            $line = trim($line);
+            if (!str_starts_with($line, '|') || preg_match('/^\|[\s:|-]+\|$/', $line) === 1) {
+                continue;
+            }
+            $rows[] = array_map(trim(...), explode('|', trim($line, '|')));
+        }
+        self::assertNotEmpty($rows, sprintf('The section "%s" has no table.', $heading));
+        self::assertSame(['Weg', 'Wer handelt'], array_shift($rows), sprintf('The table of "%s" has other columns.', $heading));
+
+        // The way => who acts on it.
+        $ways = [
+            'Anfrage' => 'angemeldete Person',
+            'Serverbefehl' => 'System',
+            'geplante Aufgabe' => 'System',
+            'Warteschlange' => 'System',
+            'SetupCompleted' => 'System',
+        ];
+        foreach ($ways as $way => $actor) {
+            $matching = array_filter($rows, static fn(array $cells): bool => count($cells) === 2 && mb_stripos($cells[0], $way) !== false && str_contains($cells[1], $actor));
+            self::assertNotEmpty($matching, sprintf('The table of "%s" has no row saying that on "%s" %s acts.', $heading, $way, $actor));
+        }
+
+        $text = (string) preg_replace('/\s+/u', ' ', $section);
+        self::assertStringContainsString('Eine Seite prüft das Recht, bevor sie Arbeit in die Warteschlange stellt', $text, sprintf('The section "%s" does not say that a page checks the right before it queues work.', $heading));
+    }
+
+    #[Test]
+    public function DOC_11_ExampleCommandUsesNoPasswordService(): void
+    {
+        $guide = self::readGuide('dev');
+        $heading = 'Worauf sich ein Modul verlassen kann';
+        $pattern = '/^##[ \t]+' . preg_quote($heading, '/') . '[ \t]*(\{[^}\n]*\})?[ \t]*\n(.*?)(?=^##[ \t]|\z)/msu';
+        self::assertSame(1, preg_match($pattern, $guide, $section), sprintf('The developer handbook has no section "%s".', $heading));
+
+        preg_match_all('/^[ \t]*```[^\n]*\n(.*?)^[ \t]*```[ \t]*$/msu', $section[2] ?? '', $blocks);
+        $commands = array_values(array_filter($blocks[1], static fn(string $block): bool => str_contains($block, '#[AsCommand(')));
+        self::assertCount(1, $commands, sprintf('The section "%s" has not exactly one example command.', $heading));
+        self::assertMatchesRegularExpression('/(?<![A-Za-z0-9_])AreaService(?![A-Za-z0-9_])/', $commands[0], 'The example command does not use AreaService.');
+
+        $passwordServices = ServiceChapter::classes(ServiceChapter::cut($guide))['Einrichtung und Passwörter'] ?? [];
+        self::assertNotEmpty($passwordServices, 'The chapter describes no services in "Einrichtung und Passwörter".');
+        foreach ($passwordServices as $class) {
+            $short = substr($class, (int) strrpos($class, '\\') + 1);
+            self::assertDoesNotMatchRegularExpression('/(?<![A-Za-z0-9_])' . preg_quote($short, '/') . '(?![A-Za-z0-9_])/', $commands[0], sprintf('The example command uses %s.', $short));
+        }
+    }
+
+    /** A chapter "Dienste zum Schreiben" with the subsection "Bereiche" holding one service table with $rows. */
+    private static function plantedChapter(string $rows): string
+    {
+        return "## Dienste zum Schreiben\n\n### Bereiche\n\n| Dienst | Methoden | Prüft selbst |\n| --- | --- | --- |\n" . $rows . "\n\n## Danach\n";
+    }
+
+    /**
+     * A row of $class naming its public methods as the code has them, without $left and with $extra.
+     *
+     * @param class-string $class
+     */
+    private static function plantedRow(string $class, ?string $left, ?string $extra): string
+    {
+        $methods = [];
+        foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+            if (!str_starts_with($method->getName(), '__') && $method->getName() !== $left) {
+                $methods[] = '`' . $method->getName() . '()`';
+            }
+        }
+        if ($extra !== null) {
+            $methods[] = '`' . $extra . '()`';
+        }
+
+        return sprintf('| `%s` | %s | Fragt das Recht. |', substr($class, strlen('Vereinshafen\\')), implode(', ', $methods));
+    }
+
+    /**
+     * Asserts that one finding names every one of $needles.
+     *
+     * @param list<string> $needles
+     * @param list<string> $findings
+     */
+    private static function assertFinding(array $needles, array $findings): void
+    {
+        $matching = array_filter($findings, static function (string $finding) use ($needles): bool {
+            foreach ($needles as $needle) {
+                if (!str_contains($finding, $needle)) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+        self::assertNotEmpty($matching, sprintf("No finding names %s; the findings:\n%s", implode(' and ', $needles), implode("\n", $findings)));
     }
 
     /**

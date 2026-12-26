@@ -27,7 +27,7 @@ final class ReceiptServiceTest extends FinanceTestCase
         $receipt = (int) self::storeReceipt($booking)->getId();
         self::closeYear();
 
-        $file = self::upload('Nachtrag.pdf', self::receiptContent());
+        $file = self::file('Nachtrag.pdf', self::receiptContent());
         self::assertSame(BookingRefusal::YearClosed, self::refusalOf(static fn() => self::service(BookingService::class)->attachReceipt($id, $file)));
         self::resetEntityManager();
         self::assertSame(BookingRefusal::YearClosed, self::refusalOf(static fn() => self::service(BookingService::class)->removeReceipt($id, $receipt)));
@@ -43,7 +43,7 @@ final class ReceiptServiceTest extends FinanceTestCase
         $id = (int) self::storeBooking(self::storeAccount(), -5000)->getId();
         $bookings = self::service(BookingService::class);
 
-        $receipt = $bookings->attachReceipt($id, self::upload('Rechnung März.pdf', self::receiptContent()));
+        $receipt = $bookings->attachReceipt($id, self::file('Rechnung März.pdf', self::receiptContent()));
         $bookings->removeReceipt($id, (int) $receipt->getId());
 
         self::assertSame(
@@ -83,6 +83,44 @@ final class ReceiptServiceTest extends FinanceTestCase
         }
     }
 
+    /** @return iterable<string, array{bool}> whether the path is that of a file */
+    public static function receiptPaths(): iterable
+    {
+        yield 'the path of a PDF' => [true];
+        yield 'a path that is no file' => [false];
+    }
+
+    #[Test]
+    #[DataProvider('receiptPaths')]
+    public function FIN_08_ReceiptFromPathKeepsTheSource(bool $isFile): void
+    {
+        self::actAs();
+        $id = (int) self::storeBooking(self::storeAccount(), -5000)->getId();
+        $bookings = self::service(BookingService::class);
+
+        if (!$isFile) {
+            $shown = self::formErrors(ReceiptType::class, null, [], ['file' => self::upload('Beleg.html', "<!DOCTYPE html>\n<html><body><p>Beleg</p></body></html>\n")], 'file');
+            $missing = self::dataDir() . '/source-missing/Rechnung.pdf';
+            self::assertRefusedLikeForm('file', $shown, static fn(): mixed => $bookings->attachReceipt($id, $missing));
+            self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__receipt'), 'A receipt of a path that is no file was kept.');
+            self::assertStorageHolds();
+
+            return;
+        }
+
+        $content = self::receiptContent();
+        $source = self::file('Rechnung März.pdf', $content);
+        $bookings->attachReceipt($id, $source);
+
+        self::assertSame(1, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__receipt'), 'The file was not kept as a receipt.');
+        self::assertStorageHolds('Rechnung März.pdf');
+        $stored = glob(self::dataDir() . '/files/*/*') ?: [];
+        self::assertCount(1, $stored);
+        self::assertSame($content, file_get_contents($stored[0]), 'The stored receipt does not have the content of the file.');
+        self::assertFileExists($source, 'The source file was not left in place.');
+        self::assertSame($content, file_get_contents($source), 'The source file was changed.');
+    }
+
     /** @return iterable<string, array{string, string|null}> the name and the content of the file, null: a PDF, which is served */
     public static function receiptFiles(): iterable
     {
@@ -101,7 +139,7 @@ final class ReceiptServiceTest extends FinanceTestCase
         $bookings = self::service(BookingService::class);
 
         if ($content === null) {
-            $bookings->attachReceipt($id, self::upload($name, self::receiptContent()));
+            $bookings->attachReceipt($id, self::file($name, self::receiptContent()));
             self::assertSame(1, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__receipt'), 'The PDF was not kept as a receipt.');
             self::assertStorageHolds($name);
 
@@ -109,7 +147,7 @@ final class ReceiptServiceTest extends FinanceTestCase
         }
 
         $shown = self::formErrors(ReceiptType::class, null, [], ['file' => self::upload($name, $content)], 'file');
-        self::assertRefusedLikeForm('file', $shown, static fn(): mixed => $bookings->attachReceipt($id, self::upload($name, $content)));
+        self::assertRefusedLikeForm('file', $shown, static fn(): mixed => $bookings->attachReceipt($id, self::file($name, $content)));
         self::assertSame(0, (int) self::connection()->fetchOne('SELECT COUNT(*) FROM finance__receipt'), 'A receipt of the refused file was left.');
         self::assertStorageHolds();
     }

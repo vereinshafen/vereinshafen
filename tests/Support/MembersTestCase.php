@@ -436,6 +436,17 @@ abstract class MembersTestCase extends ModuleTestCase
         return new UploadedFile($path, $name, 'application/octet-stream', test: true);
     }
 
+    /** A file named exactly $name in a fresh folder below the data directory, as a service takes it; returns its path. */
+    protected static function file(string $name, string $content): string
+    {
+        $folder = self::dataDir() . '/source-' . bin2hex(random_bytes(6));
+        mkdir($folder, 0o777, true);
+        $path = $folder . '/' . $name;
+        file_put_contents($path, $content);
+
+        return $path;
+    }
+
     /** The storage holds exactly the files with these names, each with its content. */
     protected static function assertStorageHolds(string ...$names): void
     {

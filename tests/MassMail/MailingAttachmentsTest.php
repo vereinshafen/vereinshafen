@@ -40,8 +40,8 @@ final class MailingAttachmentsTest extends MassMailTestCase
         self::storeAddressee('Bert', 'Brandt', 'bert@example.org');
         $mailing = self::storeMailing(state: MailingState::Draft);
         $files = ['Einladung.txt' => "Moin,\nbis Sonnabend!\n", 'Törnplan.bin' => random_bytes(3000)];
-        $uploads = array_map(self::upload(...), array_keys($files), $files);
-        self::assertSame([], self::service(MailingAttachments::class)->attach((int) $mailing->getId(), $uploads));
+        $paths = array_map(self::file(...), array_keys($files), $files);
+        self::assertSame([], self::service(MailingAttachments::class)->attach((int) $mailing->getId(), $paths));
 
         self::assertSame(SendResult::Sent, self::service(MailingService::class)->send((int) $mailing->getId()));
         self::runCron();
@@ -56,10 +56,10 @@ final class MailingAttachmentsTest extends MassMailTestCase
         self::storeAddressee('Anna', 'Ankerberg', 'anna@example.org');
         $mailing = self::storeMailing(state: MailingState::Draft);
         $attachments = self::service(MailingAttachments::class);
-        self::assertSame([], $attachments->attach((int) $mailing->getId(), [self::upload('Einladung.txt', 'Moin')]));
+        self::assertSame([], $attachments->attach((int) $mailing->getId(), [self::file('Einladung.txt', 'Moin')]));
         self::assertSame(SendResult::Sent, self::service(MailingService::class)->send((int) $mailing->getId()));
 
-        $refused = $attachments->attach((int) $mailing->getId(), [self::upload('Nachtrag.txt', 'Zu spät')]);
+        $refused = $attachments->attach((int) $mailing->getId(), [self::file('Nachtrag.txt', 'Zu spät')]);
 
         self::assertEquals([new RefusedAttachment('Nachtrag.txt', AttachmentRefusal::NotADraft)], $refused);
         self::assertSame(['Einladung.txt'], self::attachedTo($mailing));
@@ -145,7 +145,7 @@ final class MailingAttachmentsTest extends MassMailTestCase
         $mailing = self::storeMailing('Sommerfest', state: MailingState::Draft);
         $content = random_bytes(3000);
         $attachments = self::service(MailingAttachments::class);
-        self::assertSame([], $attachments->attach((int) $mailing->getId(), [self::upload('Einladung.bin', $content)]));
+        self::assertSame([], $attachments->attach((int) $mailing->getId(), [self::file('Einladung.bin', $content)]));
         [$file] = $attachments->of((int) $mailing->getId());
         self::connection()->update('mass_mail__mailing', ['state' => MailingState::Done->value], ['id' => $mailing->getId()]);
         $other = self::storeMailing('Ansegeln', state: MailingState::Done);
@@ -168,6 +168,42 @@ final class MailingAttachmentsTest extends MassMailTestCase
         self::assertResponseStatusCodeSame(404, 'under another mass mail');
     }
 
+    /** @return iterable<string, array{bool}> whether all paths are those of files */
+    public static function attachmentPaths(): iterable
+    {
+        yield 'the paths of files' => [true];
+        yield 'a path that is no file' => [false];
+    }
+
+    #[Test]
+    #[DataProvider('attachmentPaths')]
+    public function MASS_06_AttachmentsFromPathsKeepTheSources(bool $allFiles): void
+    {
+        $mailing = self::storeMailing(state: MailingState::Draft);
+        $files = ['Törnplan.bin' => random_bytes(3000), 'Anfahrt.txt' => 'Am Steg', 'Einladung.txt' => "Moin,\nbis Sonnabend!\n"];
+        $sources = array_combine(array_keys($files), array_map(self::file(...), array_keys($files), $files));
+        $paths = array_values($sources);
+        $refused = [];
+        if (!$allFiles) {
+            array_splice($paths, 1, 0, [self::dataDir() . '/source-missing/Liste.pdf']);
+            $refused = [new RefusedAttachment('Liste.pdf', AttachmentRefusal::Failed)];
+        }
+
+        self::assertEquals($refused, self::service(MailingAttachments::class)->attach((int) $mailing->getId(), $paths));
+
+        self::assertSame(array_keys($files), self::attachedTo($mailing));
+        self::assertStorageHolds(...array_keys($files));
+        $stored = [];
+        foreach (self::connection()->fetchAllAssociative('SELECT owner, stored_name, original_name FROM core__file') as $file) {
+            $stored[$file['original_name']] = file_get_contents(sprintf('%s/files/%s/%s', self::dataDir(), $file['owner'], $file['stored_name']));
+        }
+        self::assertEqualsCanonicalizing($files, $stored, 'The stored files do not have the contents of the source files.');
+        foreach ($sources as $name => $path) {
+            self::assertFileExists($path, 'A source file was not left in place.');
+            self::assertSame($files[$name], file_get_contents($path), 'A source file was changed.');
+        }
+    }
+
     /** @return iterable<string, array{string, string, bool}> the method, the right of the account, whether it is served */
     public static function attachmentCallers(): iterable
     {
@@ -187,7 +223,7 @@ final class MailingAttachmentsTest extends MassMailTestCase
         $kept = [];
         if ($method === 'detach') {
             $container = self::getContainer();
-            self::assertSame([], ActsAs::bySystem($container, static fn(): array => $attachments->attach($id, [self::upload('Einladung.txt', 'Moin')])));
+            self::assertSame([], ActsAs::bySystem($container, static fn(): array => $attachments->attach($id, [self::file('Einladung.txt', 'Moin')])));
             $kept = ['Einladung.txt'];
         }
         ActsAs::account(self::getContainer(), 'konto', [$right]);
@@ -195,7 +231,7 @@ final class MailingAttachmentsTest extends MassMailTestCase
         $refused = false;
         try {
             if ($method === 'attach') {
-                $attachments->attach($id, [self::upload('Anfahrt.txt', 'Am Steg')]);
+                $attachments->attach($id, [self::file('Anfahrt.txt', 'Am Steg')]);
             } else {
                 [$file] = ActsAs::bySystem(self::getContainer(), static fn(): array => $attachments->of($id));
                 $attachments->detach($id, (int) $file->getId());

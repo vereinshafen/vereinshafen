@@ -303,7 +303,7 @@ Bisher gibt es:
   Einrichtung, die Wiederherstellung und die Listener von Schritten des
   Systems. Es ist nicht per Typ einbindbar und gehört nicht zur
   Schnittstelle der Module; ein Modul nutzt es nicht. Siehe „Wer handelt“ in
-  [Module bauen](./modules).
+  [Module bauen](./modules); die Dienste selbst stehen in [Dienste zum Schreiben](./modules#dienste-zum-schreiben).
 - **Zugriff** (`Access\`) und **Listen** (`Listing\`): die beiden
   Erweiterungspunkte weiter unten; dazu **Tabellen** (`Spreadsheet\`),
   **Beträge** (`Money\`) und **Kalendertage** (`Calendar\`), siehe die
@@ -931,7 +931,9 @@ erste Modul, auf dem andere aufbauen. Wer es nutzt, nennt `members` in
 `requires()` oder `optional()` (siehe „Optionale Module“ in [Module
 bauen](./modules#optionale-module)). Seine Rechte sind `members.read` und
 `members.write` (ohne Bereichsbezug); alle Seiten für Status, Ränge und Felder
-brauchen `members.write`.
+brauchen `members.write`. Zum Schreiben dienen `MemberService`, `StatusService`,
+`RankService` und `FieldService`; ihre Methoden und Prüfungen stehen in
+[Dienste zum Schreiben](./modules#dienste-zum-schreiben).
 
 - **`MemberDirectory`** (öffentlicher Dienst, Namensraum
   `Vereinshafen\Members\Member`): `get(int $id): MemberView` (eine unbekannte
@@ -1011,43 +1013,32 @@ Tabellen (Migrationen `Version20261225000000` und `Version20261226000000`):
 
 Dienste (Namensraum je Thema `Account\`, `Category\`, `Booking\`):
 
-- `BookingService`: `create`, `update`, `split`, `createAreaTransfer`,
-  `markTransfer`, `unmarkTransfer`. Er prüft Rechte, Summe der Teile und
-  Anfangsdatum und wirft `BookingRefusedException` mit einem `BookingRefusal`
-  (auch `UnknownCategory` für eine Kategorie, die es nicht gibt, sowie
-  `CategoryArchived` und `AreaArchived` für eine archivierte Kategorie oder einen
-  archivierten Bereich, den die Buchung nicht schon hat). Ein Text, der die Regeln von
-  `BookingService::constraints()` verletzt (gleiche Regeln wie im Formular:
-  Gegenseite höchstens 190 Zeichen, Zweck nicht leer), wirft `InputRefusedException`,
-  ebenso `attachReceipt` für einen Beleg, dessen Typ `ReceiptType::MIME_TYPES`
-  nicht enthält (Feld `file`);
-  Pärchen einer Umbuchung sperrt er mit einer Abfrage.
-  Dazu `attachReceipt` und `removeReceipt`. Jeder Schreiber geht in dieser
-  Reihenfolge vor: `YearLock::shared()`, dann `BookingRepository::lock()` (nicht
-  bei `create()` und `createAreaTransfer()`), dann `YearLock::assertOpen()` mit
-  dem Datum jeder gesperrten und der neuen Buchung, erst danach Lazy Loads,
-  Prüfungen und Schreiben. Ein abgeschlossenes Jahr wird vor dem Recht
-  abgewiesen (`BookingRefusal::YearClosed`). Wer eine weitere schreibende
-  Methode für Buchungen baut, hält diese Reihenfolge ein, damit der Abschluss
-  eines Jahres (`YearClosing::close()`, sperrt die Zeile exklusiv) nie mit
-  einem Schreiber zusammenläuft. Für Seiten gibt es `YearClosing::isClosed()`,
-  das keinen Schutz bietet.
+- Alle schreibenden Dienste (`BookingService`, `AccountService`,
+  `CategoryService`, `TaxSpheres`, `YearClosing`, `ImportService`) mit ihren
+  Methoden und Prüfungen stehen in [Dienste zum Schreiben](./modules#dienste-zum-schreiben). Hier nur, was
+  darüber hinaus gilt.
+- Rechte: `AccountService`, `CategoryService` und `TaxSpheres` verlangen
+  `finance.configure`, `YearClosing::close()` verlangt `finance.close`,
+  `ImportService` verlangt `finance.book` für den Bereich des Kontos.
+- `BookingService` wirft `BookingRefusedException` mit einem `BookingRefusal`.
+  Ein abgeschlossenes Jahr wird vor dem Recht abgewiesen
+  (`BookingRefusal::YearClosed`). Jeder Schreiber geht in dieser Reihenfolge
+  vor: `YearLock::shared()`, dann `BookingRepository::lock()` (nicht bei
+  `create()` und `createAreaTransfer()`), dann `YearLock::assertOpen()` mit dem
+  Datum jeder gesperrten und der neuen Buchung, erst danach Lazy Loads,
+  Prüfungen und Schreiben. Wer eine weitere schreibende Methode für Buchungen
+  baut, hält diese Reihenfolge ein, damit der Abschluss eines Jahres
+  (`YearClosing::close()`, sperrt die Zeile exklusiv) nie mit einem Schreiber
+  zusammenläuft. Für Seiten gibt es `YearClosing::isClosed()`, das keinen
+  Schutz bietet.
 - `BookingLog` (`snapshot`, `record`, `recordReceipt`) schreibt das
   Änderungsprotokoll im Aufruf des Dienstes, `BookingLogView` liest es für die
   Seite. `BookingHints` zählt und filtert Buchungen ohne Beleg oder Kategorie
   (`BookingHint`) für Liste und Übersicht.
-- `AccountService` und `CategoryService`: Anlegen, Ändern, Archivieren.
-  `TaxSpheres`: der Schalter (Einstellung) und die Zuordnung zusammen; gibt die
-  Kategorien ohne Bereich zurück, die das Einschalten verhindern. Alle drei
-  verlangen `finance.configure`. `AccountService` prüft die Kennung (höchstens
-  100 Zeichen, `AccountService::constraints()`) und weist einen archivierten Bereich
-  ab (`InputRefusedException`, Feld `area`), außer das Konto hat ihn schon.
-- `YearClosing::close()` verlangt `finance.close`, nicht nur `finance.configure`.
-  `ImportService` verlangt `finance.book` für den Bereich des Kontos; beim Bestätigen
-  ordnet er die Buchungen der Vorschau in der Transaktion neu ein und speichert
-  nur, was dann neu ist (nicht in einem abgeschlossenen Jahr, nicht vor dem
-  Anfangsdatum, nicht mit Betrag 0, Kennung höchstens 100 Zeichen:
-  `IntakeReason::ExternalIdTooLong`).
+- `ImportService` ordnet beim Bestätigen die Buchungen der Vorschau in der
+  Transaktion neu ein und speichert nur, was dann neu ist (nicht in einem
+  abgeschlossenen Jahr, nicht vor dem Anfangsdatum, nicht mit Betrag 0, Kennung
+  höchstens 100 Zeichen: `IntakeReason::ExternalIdTooLong`).
 - `BalanceService`: `balance` und `balances` bis zu einem Tag (heute:
   `BalanceService::today()`, Europe/Berlin); `latestChecks` vergleicht mit
   dem Schlussstand eines `Intake` (zeigt nichts, solange kein Import ihn anlegt).
