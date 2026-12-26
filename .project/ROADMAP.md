@@ -74,20 +74,7 @@
 - [x] 47 The services of the core check rights and input themselves (SEC-23, SEC-24)
 - [x] 48 The services of members and login check rights and input themselves (SEC-25, SEC-26)
 - [x] 49 The services of finances and mass mail check rights and input themselves (SEC-27, SEC-28, SEC-29)
-- [ ] 45 Services for modules in the developer handbook.
-      Requirements: DOC-10, DOC-11. Depends on: 49.
-      Affects: docs/dev/modules.md (the chapter "Worauf sich ein Modul
-      verlassen kann": its example of a module's command no longer sets
-      the administrator password), docs/dev/index.md.
-      Success criteria:
-      1. The developer handbook has a chapter that names, per subject, the
-         service a module writes data with, its methods and what it checks
-         by itself.
-      2. The services for the setup and for passwords stand there with the
-         warning to use them from a server command only.
-      3. The example of a module's command in the handbook creates an
-         area, not a password.
-      4. Renaming a described method makes the documentation test fail.
+- [x] 45 Services for modules in the developer handbook (DOC-10, DOC-11)
 
 ## Later
 
