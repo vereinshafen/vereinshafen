@@ -821,7 +821,7 @@ Modul, das sie aufruft, prüft das Recht vorher.
 | Dienst | Methoden | Prüft selbst |
 | --- | --- | --- |
 | `MassMail\MailingService` | `constraints()`, `saveDraft()`, `keepDraft()`, `deleteDraft()`, `send()`, `stop()`, `delete()` | Verlangt `mass_mail.send`. `send()` prüft den gespeicherten Entwurf neu wie das Formular (Betreff, Text, Platzhalter, Auswahl) und wirft `InputRefusedException`, ohne etwas zu versenden. Der Autor des Entwurfs ist der Akteur; ohne Akteur wirft der Dienst `LogicException`. |
-| `MassMail\MailingAttachments` | `attach()`, `detach()`, `of()` | `attach()` und `detach()` verlangen `mass_mail.send`. `attach()` nimmt hochgeladene Dateien (`UploadedFile`), also kommen Anhänge aus einer Seite, nicht aus einem Dateipfad; es meldet je abgelehnte Datei den Grund (zu groß, leer, zu viele, kein Entwurf mehr) und wirft nicht. `of()` liest nur. |
+| `MassMail\MailingAttachments` | `attach()`, `detach()`, `of()` | `attach()` und `detach()` verlangen `mass_mail.send`. `attach()` nimmt die Pfade einer oder mehrerer Dateien, gleich woher sie kommen, legt jede unter ihrem Dateinamen ab und lässt die Quellen an ihrem Platz; es meldet je abgelehnte Datei den Grund (nicht lesbar, zu groß, leer, zu viele, kein Entwurf mehr) und wirft nicht. `of()` liest nur. |
 | `MassMail\MailingSettings` | `keepDays()`, `constraints()`, `saveKeepDays()` | `saveKeepDays()` verlangt `mass_mail.configure` und prüft den Wert (`InputRefusedException`). `keepDays()` liest nur. |
 
 ### Kontoauszug aus einer Datei lesen

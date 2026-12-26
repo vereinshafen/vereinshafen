@@ -18,6 +18,7 @@ use Symfony\UX\LiveComponent\ComponentToolsTrait;
 use Symfony\UX\LiveComponent\ComponentWithFormTrait;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Vereinshafen\Core\File\StoredFile;
+use Vereinshafen\Core\File\UploadFolder;
 use Vereinshafen\Core\Mail\InvalidMailAddressException;
 use Vereinshafen\Core\Mail\MailAddress;
 use Vereinshafen\Core\Mail\MailService;
@@ -74,6 +75,7 @@ final class Compose
         private readonly MailService $mail,
         private readonly MailTester $tester,
         private readonly TranslatorInterface $translator,
+        private readonly UploadFolder $uploads,
     ) {
         $user = $security->getUser();
         $this->testRecipient = $user instanceof Admin ? $user->getEmail() : '';
@@ -148,7 +150,34 @@ final class Compose
             return;
         }
         $this->draftId = $id;
-        $this->refused = $this->attachments->attach($id, $files);
+        /** @var array<int, RefusedAttachment> $refused by the position of the file */
+        $refused = [];
+        /** @var array<int, string> $placed */
+        $placed = [];
+        try {
+            foreach ($files as $position => $file) {
+                if ($file->getError() === UPLOAD_ERR_INI_SIZE) {
+                    $refused[$position] = new RefusedAttachment($file->getClientOriginalName(), AttachmentRefusal::TooLarge);
+                } elseif (!$file->isValid()) {
+                    $refused[$position] = new RefusedAttachment($file->getClientOriginalName(), AttachmentRefusal::Failed);
+                } else {
+                    $placed[$position] = $this->uploads->place($file);
+                }
+            }
+            // The refusals of attach() come in the order of the paths.
+            $answers = $this->attachments->attach($id, array_values($placed));
+            foreach ($placed as $position => $path) {
+                if (isset($answers[0]) && $answers[0]->name === basename($path)) {
+                    $refused[$position] = array_shift($answers);
+                }
+            }
+        } finally {
+            foreach ($placed as $path) {
+                $this->uploads->remove($path);
+            }
+        }
+        ksort($refused);
+        $this->refused = array_values($refused);
     }
 
     #[LiveAction]
