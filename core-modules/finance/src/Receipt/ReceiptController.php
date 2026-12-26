@@ -16,6 +16,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Core\File\FileDownload;
 use Vereinshafen\Core\File\FileUnavailableException;
+use Vereinshafen\Core\File\UploadFolder;
 use Vereinshafen\Finance\Booking\Booking;
 use Vereinshafen\Finance\Booking\BookingHints;
 use Vereinshafen\Finance\Booking\BookingKind;
@@ -36,6 +37,7 @@ final class ReceiptController extends AbstractController
         private readonly FileDownload $downloads,
         private readonly TranslatorInterface $translator,
         private readonly BookingPage $page,
+        private readonly UploadFolder $uploads,
     ) {
     }
 
@@ -68,13 +70,16 @@ final class ReceiptController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var array{file: UploadedFile} $data */
             $data = $form->getData();
+            $path = $this->uploads->place($data['file']);
             try {
-                $this->bookings->attachReceipt($id, $data['file']);
+                $this->bookings->attachReceipt($id, $path);
                 $this->addFlash('success', $this->translator->trans('receipt.added', [], 'finance'));
 
                 return $this->redirectToRoute('finance_booking_show', ['id' => $id], Response::HTTP_SEE_OTHER);
             } catch (BookingRefusedException $e) {
                 $this->refuse($form, $this->translator->trans($e->translationKey(), [], 'finance'));
+            } finally {
+                $this->uploads->remove($path);
             }
         }
 

@@ -6,7 +6,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -232,12 +232,12 @@ final class BookingService
      * The file is stored first and deleted again when the booking refuses it.
      *
      * @throws BookingRefusedException
-     * @throws InputRefusedException   at `file`: not a type a receipt may have
+     * @throws InputRefusedException   at `file`: no readable file or not a type a receipt may have
      */
-    public function attachReceipt(int $bookingId, UploadedFile $file): Receipt
+    public function attachReceipt(int $bookingId, string $path): Receipt
     {
-        $this->checkReceiptType($file);
-        $stored = $this->storage->store(self::RECEIPT_OWNER, $file);
+        $this->checkReceiptType($path);
+        $stored = $this->storage->store(self::RECEIPT_OWNER, $path);
         try {
             return $this->entityManager->wrapInTransaction(function () use ($bookingId, $stored): Receipt {
                 $this->yearLock->shared();
@@ -499,10 +499,13 @@ final class BookingService
     }
 
     /** @throws InputRefusedException */
-    private function checkReceiptType(UploadedFile $file): void
+    private function checkReceiptType(string $path): void
     {
+        if (!is_file($path) || !is_readable($path)) {
+            throw new InputRefusedException(['file' => [new RefusedMessage('receipt.wrong_type', [], 'finance')]]);
+        }
         $messages = [];
-        foreach ($this->validator->validate($file, [new Assert\File(mimeTypes: ReceiptType::MIME_TYPES)]) as $violation) {
+        foreach ($this->validator->validate(new File($path), [new Assert\File(mimeTypes: ReceiptType::MIME_TYPES)]) as $violation) {
             $messages[] = $violation->getCode() === Assert\File::INVALID_MIME_TYPE_ERROR
                 ? new RefusedMessage('receipt.wrong_type', [], 'finance')
                 : new RefusedMessage((string) $violation->getMessageTemplate(), $violation->getParameters());
