@@ -15,8 +15,8 @@ STATUS: IN_PROGRESS
 - Last done: 02 and the feedback on it: the module page lists every module with its version, enables and disables it with a switch, also on a phone, takes a module as a ZIP upload and refuses an unusable or unfit one with the reason; app:module:disable <id> brings back an application a broken module stops.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run.
-- Next: 03 What a module can add; it starts only when the user says so. The
-  user has an installation of their own with the project name `vereinshafen`
+- Next: 03 What a module can add; the user has said to start it. Stop after it,
+  the user reads the code before 04. The user has an installation of their own with the project name `vereinshafen`
   and an `.env`: leave it alone, use another project name and remove all of it
   afterwards.
 

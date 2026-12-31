@@ -1,7 +1,7 @@
 # ROADMAP: Vereinshafen
 
 <!-- Every layer is a milestone. In layer 1 the work stops after phase 01 and
-     again after phase 02, then after each layer, so the user reads the code
+     again after phases 02 and 03, then after each layer, so the user reads the code
      and gives feedback; the next phase starts only when the user says so. In
      every pause the user gets the files in reading order, one sentence each,
      and how to see the result in the browser. -->
@@ -21,6 +21,11 @@ machine only (127.0.0.1).
       1. A module adds a menu entry and a block on the dashboard.
       2. A task of a module runs in the background, also after a restart.
       3. An edited template of a module in its own folder shows after a reload.
+      Wishes of the user: the interfaces in the `Api/` folders are as small and
+      simple as possible, because every later module builds on them; where
+      Symfony has an ordinary means, it is used instead of one of our own; the
+      developer handbook shows for each extension point (menu, page slots,
+      scheduled tasks, settings) a short example of a module using it.
 - [ ] 04 Direct mail with its settings.
       Requirements: MAIL-01, MAIL-02, MAIL-03, MAIL-04. Depends on: 03.
       Success criteria:
