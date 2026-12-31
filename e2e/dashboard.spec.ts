@@ -58,5 +58,8 @@ test('UI_19', async ({ page }) => {
 
         await expect(menuLink).toBeVisible({ timeout: 5_000 });
         expect(await content.boundingBox()).toEqual(contentBefore);
+
+        await menu.getByRole('button', { name: 'Menü schließen' }).click({ timeout: 5_000 });
+        await expect(menuLink).toBeHidden({ timeout: 5_000 });
     });
 });

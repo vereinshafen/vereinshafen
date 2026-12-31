@@ -2,6 +2,7 @@ app:
     name: Vereinshafen
 menu:
     toggle: Menü ein- oder ausblenden
+    close: Menü schließen
     dashboard: Dashboard
 dashboard:
     title: Willkommen im Vereinshafen
