@@ -22,7 +22,7 @@ module-example/
   config/services.yaml
   assets/
     controllers/example/
-  migrations/
+  migrations/Version20270104101500_CreateNote.php
   src/
     ExampleModule.php
     ExampleMenu.php
@@ -93,8 +93,8 @@ final class ExampleMenu implements MenuProvider
         return [
             new MenuItem(
                 label: new TranslatableMessage('menu.notes', domain: 'example'),
-                route: 'example_notes',
-            ),
+                route: 'example_notes'
+            )
         ];
     }
 }

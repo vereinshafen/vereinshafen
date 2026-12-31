@@ -18,8 +18,8 @@ STATUS: IN_PROGRESS
   without a command. The trial results are in ARCHITECTURE.md.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run.
-- Next: stop and wait for the user's word: they read the code of phase 01 and
-  get the trial result before 02 Module page starts (stop again after 02).
+- Next: phase F1 (feedback on phase 01), then stop; phase 02 starts only when
+  the user says so, and the work stops again after it
 
 ## Open manual checks
 
@@ -38,11 +38,7 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q4 (01, verifier): How shall the application know that a page was opened over HTTPS when a reverse proxy in front of it handles HTTPS, as the installation guide recommends?
-  - Context: The guide puts a proxy with HTTPS in front of the plain-HTTP port 127.0.0.1:8080, and the application does not trust the proxy's forwarded headers; so it sees every request as plain HTTP and the session cookie gets no Secure flag, which SEC-01 asks for over HTTPS.
-  - Options: 1. Trust the forwarded headers from private address ranges, as a fixed value (the port is reachable from the machine itself only). 2. A setting `TRUSTED_PROXIES`, described in the operation guide. 3. The guide lets FrankenPHP handle HTTPS itself with the domain as `SERVER_NAME`, without a proxy.
-  - Recommendation: 1, because it needs no setting and only the machine itself reaches the port.
-  - Affects: SEC-01, OPS-01, DOC-02, DOC-04
+- none
 
 ## If BLOCKED
 

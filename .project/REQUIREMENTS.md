@@ -15,14 +15,18 @@ others are what the user has agreed to and are planned when their layer starts.
 
 ### Installation and operation (`OPS`)
 
-- OPS-01 A fresh installation with Docker Compose, following the guide, shows the start page in the browser (from layer 2 on: the setup page) (goal 4) [e2e]
+- OPS-01 A fresh installation with Docker Compose, following the guide, shows the dashboard in the browser (from layer 2 on: the setup page) (goal 4) [e2e]
 - OPS-02 Settings come from environment variables; a missing or wrong one stops the start with a message naming it (goal 4) [unit]
 - OPS-03 Work that is due or takes long runs in the background through one scheduled command and is not lost by a restart; there is no message bus (goal 4) [unit]
+- OPS-13 A daily task in the background removes all cache folders but the current one (goal 4) [unit]
+- OPS-14 With the setting `TRUSTED_PROXIES` the application recognises a page opened over HTTPS behind a proxy; without it no proxy is trusted (goal 4) [none]
 
 ### Interface (`UI`)
 
 - UI-01 All texts of the interface are German and come from translation files, also those of modules (goal 1) [unit]
 - UI-02 The application shows the logo in the menu and as the symbol of the browser tab (from layer 2 on: on the login page too) (goal 1) [unit]
+- UI-18 The application is light or dark as the device is set, changes with it, and appears without a flash in the wrong variant, the error page included (goal 1) [manual]
+- UI-19 A bar at the top shows the name of the application (from layer 2 on: of the club) beside the menu on the left; on a phone there is only the bar, with a button that opens the menu over the page (goal 1) [e2e]
 
 ### Mail (`MAIL`)
 
@@ -40,11 +44,13 @@ others are what the user has agreed to and are planned when their layer starts.
 - MOD-07 A module under development is used from its own folder beside the application without copying it: its tests and checks run there, and a running local installation shows an edited template or class of the module after a reload (goal 3) [manual]
 - MOD-08 A module hands the messages of refused input to its forms as translation keys in its own translation domain, not as finished texts: the page shows the German text of the module's translation file, and the developer handbook names this as the practice for modules (goal 3) [unit]
 - MOD-09 A module is an ordinary Symfony bundle and brings what a bundle can bring: pages, menu entries, server commands, scheduled tasks, translations, tables of its own, templates and event listeners (from layer 2 on: rights) (goal 3) [unit]
-- MOD-10 A server command switches a module off without loading the modules, so an application that a broken module keeps from running works again (goal 3) [unit]
+- MOD-10 The command `app:module:switch-off <id>` switches a module off without loading the modules, so an application that a broken module keeps from running works again (goal 3) [unit]
 - MOD-11 A module adds to the pages of the core and of other modules through events and page slots (goal 3) [unit]
 - MOD-13 Switching a module on or updating it runs its pending migrations, once also when several requests come at the same time (goal 3) [unit]
 - MOD-14 A new version of a module that is switched on, uploaded or copied, is in use from the next request on, its migrations included, without any further step (goal 3) [e2e]
 - MOD-15 One content security policy, the same for every page and module, allows scripts of the installation only (goal 3) [unit]
+- MOD-27 A folder in the modules directory whose `composer.json` is missing, unreadable or incomplete is skipped and does not stop the application (goal 3) [unit]
+- MOD-28 The module page names a skipped folder with the reason (goal 3) [unit]
 
 ### Upload of modules (`HOST`)
 
@@ -53,7 +59,7 @@ others are what the user has agreed to and are planned when their layer starts.
 
 ### Security (`SEC`)
 
-- SEC-01 The session cookie is not readable by scripts, is not sent with changing requests from other sites and goes over HTTPS only where the page is opened over HTTPS, with the settings Symfony has for it (goal 1) [unit]
+- SEC-01 The session cookie is not readable by scripts, is not sent with changing requests from other sites and goes over HTTPS only where the page is opened over HTTPS, with the settings Symfony has for it (goal 1) [none]
 - SEC-06 The build fails when a library the application ships has a known vulnerability; the same check runs every week without a change, and GitHub proposes updates (goal 1) [none]
 
 ### Repository and CI (`REL`)
@@ -68,11 +74,11 @@ built so far, and belong to no single phase.
 
 - DOC-01 Every server command is described in the operation guide (goal 1) [unit]
 - DOC-02 Every setting is described in the operation guide (goal 1) [unit]
-- DOC-03 Every link in the documentation resolves (goal 1) [unit]
+- DOC-03 Every file the documentation links to exists (goal 1) [unit]
 - DOC-04 The guides can be followed without asking: installation and the way from the exports of the bank to the bookings (goal 1) [manual]
 - DOC-05 Users and roles, the access of members and the own data are described in the user guide (goal 1) [unit]
 - DOC-06 The developer handbook names every extension point (goal 1) [unit]
-- DOC-07 The developer handbook describes how a module in a repository of its own is built, tested, released and installed, and that the module interface may still change before 1.0 (goal 1) [unit]
+- DOC-07 The developer handbook describes how a module in a repository of its own is built, tested, released and installed, and that the module interface may still change before 1.0 (goal 1) [none]
 
 ## Later
 
@@ -110,10 +116,11 @@ with the user. Then, under "After this version", what comes after them.
 - IAM-02 "Forgotten password" on the login page mails a user that is not locked a link with which the user sets a new password; the text on the page does not reveal whether the address exists (goal 2) [unit]
 - IAM-03 Whoever holds the right for it locks and unlocks a user; a locked user cannot log in, and its open sessions end; every other user may log in, no right is needed for it (goal 2) [unit]
 - IAM-04 An e-mail address exists only once among the users, without regard to case; a second one is refused (goal 2) [unit]
-- IAM-05 A user sees only what the roles allow; without any right that is the start page with a greeting, changing the own password and logging out (goal 2) [unit]
+- IAM-05 A user sees only what the roles allow; without any right that is the dashboard with a greeting, changing the own password and logging out (goal 2) [unit]
 - IAM-06 A user changes the own password (goal 2) [unit]
 - IAM-07 The administrator is the user the setup creates: it always holds every right and cannot be deleted or locked (goal 2) [unit]
 - IAM-08 A user has an e-mail address and no name, and is shown by it; the user administration lists the users and creates, changes and deletes them for whoever holds the right for it (goal 2) [unit]
+- UI-20 A user chooses in the user menu between light, dark and as the device is set, and that is remembered for the user (goal 1) [unit]
 
 #### Mail (`MAIL`)
 
@@ -288,3 +295,9 @@ that continue the numbers here.
 | MAIL-02 | 04 | |
 | MAIL-03 | 04 | |
 | MAIL-04 | 04 | |
+| MOD-27 | F1 | |
+| OPS-14 | F1 | |
+| UI-18 | F1 | |
+| UI-19 | F1 | |
+| MOD-28 | 02 | |
+| OPS-13 | 03 | |

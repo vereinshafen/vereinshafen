@@ -18,7 +18,28 @@ These rules come before everything below.
 - Never commit data of a real club, credentials or real account exports, also
   not in planning documents.
 - No release and no published Docker image before the user asks for one.
-- Stop after each layer (milestone), so the user can read the code.
+- Stop after phase F1 and after phase 02, then after each layer (milestone), so
+  the user can read the code. The next phase starts only when the user says so.
+
+## Code style
+
+PHP-CS-Fixer sets what it can (`composer fix`), `composer lint` checks it. It
+holds for the core, the example module and every later module.
+
+- Spaces around the dot: `dirname(__DIR__) . '/modules'`
+- Comparisons in natural order: `$modules !== null`
+- No `\` before functions and constants of PHP itself
+- Arguments and parameters stand all in one line or each in a line of its own.
+- No comma after the last element, also not in arrays and `match`. Excepted
+  are files Symfony writes itself (`config/bundles.php`, `importmap.php`).
+- PHP lines have at most 120 characters. Long chains of methods break before
+  every `->`. A condition or text that is too long gets a well-named variable
+  rather than a break in the middle of the expression.
+- Migrations: `Version<timestamp>_<Content>`, file and class alike, one change
+  each (ARCHITECTURE.md, "Migrations").
+- A test is named after its requirement and what it checks:
+  `testUI_02_LogoInMenuAndTab`. `tests/` holds PHP tests only, in the folders of
+  subjects as in `src/`.
 
 # Project rules (wcc)
 
@@ -218,7 +239,7 @@ its own. In a command below `<php>` stands for
   `<php> vendor/bin/phpunit --filter <name>`
 - Linter: `docker compose -f compose.tools.yaml run --rm php composer lint`;
   repair the style: `<php> composer fix`
-- End-to-end tests: `bin/e2e`, about half a minute, in the Playwright image
+- End-to-end tests: `scripts/e2e`, about half a minute, in the Playwright image
 - Delivery build: `docker build --target app --tag vereinshafen-ci .`
-- CI run: `bin/ci`
+- CI run: `scripts/ci`
 - Installations: none

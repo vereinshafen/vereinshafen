@@ -13,48 +13,53 @@ folder `modules/` and use nothing of the core but the namespace
 ```
 vereinshafen/
   assets/          styles, scripts, logo
-  bin/             console; switch-off-module (works without Symfony)
+  bin/             console, nothing else
   config/          configuration of Symfony
   docs/            anwender/, betrieb/, entwickler/
+  e2e/             browser tests with their compose.yaml
   migrations/      tables of the core
   modules/         installed modules, one folder each; not in git
     enabled.json   the ids of the modules that are switched on
   public/          index.php
+  scripts/         ci, e2e: scripts for development, not in the image
   src/
     Kernel.php     loads the core and the modules that are switched on
     ModuleApi/     everything a module may use, nothing else
-    Module/        module page, upload, reading of a module's composer.json
-    Layout/        start page, menu and page slots
+    Module/        finding and reading modules, module page, upload
+    Dashboard/     the page at /
+    Layout/        frame of every page: menu, top bar, page slots
     Mail/          direct mail and its settings
     Schedule/      the scheduled command
     Settings/      stored settings of the core and the modules
   templates/       one folder per subject, as in src/
-  tests/           one folder per subject, as in src/; e2e/ for the browser
+  tests/           PHP tests only, one folder per subject, as in src/
   translations/    messages.de.yaml
-  compose.yaml, Dockerfile
+  compose.yaml, compose.tools.yaml, Dockerfile, .dockerignore
 ```
 
-Later layers add one folder each beside these: `User/` (2), `Dashboard/` (3),
-`Club/` (4), `Member/` (5), `Finance/` and `Storage/` (6), `MassMail/` (7).
+Later layers add one folder each beside these: `User/` (2), `Club/` (4),
+`Member/` (5), `Finance/` and `Storage/` (6), `MassMail/` (7).
 
 ### Inside a folder of src/
 
-Outside by subject, inside the usual folders of Symfony, the same in every
-subject:
+Outside by subject, inside fixed folders with the usual names of Symfony, the
+same in every subject:
 
 ```
 src/Finance/
+  Command/         ImportCommand.php
   Controller/      BookingController.php
   Entity/          Booking.php
+  EventListener/   BookingChangeListener.php
   Form/            BookingType.php
   Repository/      BookingRepository.php
   Import/          BookingImporter.php, CamtReader.php
   Balance.php
 ```
 
-- `Controller`, `Entity`, `Form` and `Repository` are used in every subject,
-  also when only one file lies in them. A folder comes into being with its
-  first file.
+- `Command`, `Controller`, `Entity`, `EventListener`, `Form` and `Repository`
+  are used in every subject, also when only one file lies in them. A folder
+  comes into being with its first file.
 - What fits none of them lies directly in the folder of the subject. Several
   such files that belong together get a folder named after their task, such as
   `Finance/Import`.
@@ -65,9 +70,18 @@ src/Finance/
 - A further class exists only where more happens than saving. It is named after
   its task (`BookingImporter`), never Service or Manager.
 - `templates/` and `tests/` have the same folders of subjects.
-- A module is built like one subject: `src/Controller`, `src/Entity` and so on.
+- A module is built like one subject, with the same fixed folders in its `src/`.
 - `ModuleApi/` is no subject; it holds only the interfaces and value objects
   below.
+
+### Migrations
+
+- File and class are named alike, after the timestamp and the content:
+  `Version20270104101500_CreateMailSettings`. The timestamp comes from
+  Doctrine and holds date and time. The English name is added before the
+  migration runs for the first time and never changed afterwards.
+- A migration changes one thing only.
+- Both hold for modules too.
 
 A folder holds about 12 files at most.
 
@@ -100,10 +114,9 @@ A folder holds about 12 files at most.
   parallel first requests build the container once (E11). The scheduler is one
   container that runs `app:run-scheduled` every minute and stops on SIGTERM
   through a `trap`; phase 03 builds it.
-- Old cache directories: `boot()` removes the other directories only when the
-  file `var/cache/<env>/current` (rewritten only when the hash changes) is
-  older than 3600 s, so a directory in use shortly before stays (E12). A CLI
-  run longer than that on an old cache is not covered.
+- Old cache directories: from phase 03 on a daily scheduled task removes all
+  but the current one; the kernel removes none. That a single request fails
+  because of it is accepted.
 - Migrations: `PendingMigrationRunner` runs on the main request (priority 64,
   before routing) and, in phase 03, from `app:run-scheduled`. It returns on the
   marker `migrations-done` in the cache directory, else takes a
@@ -112,6 +125,9 @@ A folder holds about 12 files at most.
   again, runs every available migration not yet executed (direction up, not the
   alias "latest", which fails when a switched-off module left executed
   versions) and touches the marker (E5). flock holds on one host only.
+- Behind a proxy: `compose.yaml` hands the setting `TRUSTED_PROXIES` on as
+  `SYMFONY_TRUSTED_PROXIES`, which Symfony reads by itself. Empty by default:
+  no proxy is trusted.
 - PHP: `opcache.revalidate_freq=0` in a conf.d file of the image, so a changed
   module file is in use from the next request (E8); two same-size edits within
   one second are not noticed.
@@ -127,7 +143,7 @@ A folder holds about 12 files at most.
   one or two requests fail (file by file: 500 for about 2 s); the next requests
   use the new state (E13, accepted, Q1).
 - Updates of Tabler and Stimulus in `assets/vendor/` are done by hand with
-  `importmap:update`; `importmap:audit` runs in `bin/ci` (Q3).
+  `importmap:update`; `importmap:audit` runs in `scripts/ci` (Q3).
 
 ### ModuleApi
 
@@ -170,8 +186,16 @@ of members (5), files (6).
   (the trial: 75 of 2363 over 50 replacements); the next requests work again
   without a step. This is accepted; there is no folder per version and no
   server command for updates.
-- `bin/switch-off-module <id>` removes the id from `enabled.json` with plain
-  PHP, so it works when a module keeps Symfony from starting.
+- One class in `src/Module/` finds and reads the modules (folders,
+  `composer.json`, `enabled.json`) and gives one small object per module. The
+  kernel and the module page use it.
+- A folder whose `composer.json` is missing, unreadable or incomplete never
+  stops the application: it is skipped, and the module page names it with the
+  reason (phase 02).
+- `app:module:switch-off <id>` (phase 02) removes the id from `enabled.json`.
+  `bin/console` starts the kernel without modules for this command, so it runs
+  too when a module keeps the application from working. By hand the same is
+  done by deleting the id from `modules/enabled.json`.
 
 ### Schedule
 
@@ -189,6 +213,11 @@ of members (5), files (6).
 
 - `templates/base.html.twig` with menu, messages and slots. Every page of the
   core and of a module extends it.
+- A bar at the top beside the menu on the left: the name of the application
+  (from layer 2 on: of the club), on the right the place for the user menu of
+  layer 2. On a phone the bar alone, with the button for the menu.
+- Light or dark follows the device. A small script sets `data-bs-theme` before
+  the page appears.
 - One content security policy for all pages, set at one place.
 
 ## Extension to the target vision
@@ -216,8 +245,6 @@ of members (5), files (6).
 - A module bundle's routes, Twig namespace, translations and mapping need no
   core config (E10).
 - Parallel first requests on an empty cache are safe; hashing is cheap (E11).
-- Old cache directories can be removed once the current one has been current
-  for 3600 s (E12; trial in one process with set-back mtimes, not concurrent).
 - Replacing a module under load fails one or two requests and heals (E13).
 - An application update gets a new cache through the classmap file (E14).
 - `docker compose up` starts after `cp .env.example .env`; the image no longer

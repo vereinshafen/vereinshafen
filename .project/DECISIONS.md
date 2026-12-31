@@ -33,6 +33,62 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2026-12-31 The work stops after F1, after phase 02 and after each layer
+
+- Type: change
+- Phase: feedback
+- What: After the feedback on phase 01 is built the work stops; phase 02 starts on the user's word, then the work stops after phase 02 and after each layer. In every pause the user gets the files in reading order with one sentence each and how to see the result in the browser.
+- Why: The user wants to look at the result.
+- Cost of change: low
+
+## 2026-12-31 A proxy is trusted through the setting TRUSTED_PROXIES
+
+- Type: change
+- Phase: feedback
+- What: `compose.yaml` hands it on as `SYMFONY_TRUSTED_PROXIES`; empty by default, then no proxy is trusted. `private_ranges` fits a proxy on the same server.
+- Why: The user's answer to Q4: a setting, not a fixed value.
+- Cost of change: medium
+
+## 2026-12-31 Old cache folders are removed by a daily task
+
+- Type: change
+- Phase: feedback
+- What: From phase 03 on; the kernel removes none. One failed request because of it is accepted.
+- Why: The kernel stays small.
+- Cost of change: low
+
+## 2026-12-31 A module is switched off by a Symfony command
+
+- Type: change
+- Phase: feedback
+- What: `app:module:switch-off <id>`; `bin/console` starts the kernel without modules for it. No script of our own beside `bin/console`.
+- Why: One way, the usual means of Symfony.
+- Cost of change: medium
+
+## 2026-12-31 A folder with a broken composer.json is skipped
+
+- Type: change
+- Phase: feedback
+- What: It never stops the application; the module page names it with the reason.
+- Why: The user's wish.
+- Cost of change: low
+
+## 2026-12-31 Names, folders and code style fixed by the user
+
+- Type: change
+- Phase: feedback
+- What: Fixed folders of a subject, Dashboard for the page at /, `scripts/`, `e2e/`, names of migrations and tests, and the code style; the rules are in ARCHITECTURE.md and CLAUDE.md.
+- Why: The user reads the code.
+- Cost of change: medium
+
+## 2026-12-31 Light and dark, and a bar at the top
+
+- Type: change
+- Phase: feedback
+- What: The variant follows the device; a switch remembered per user comes with layer 2. The bar carries the name and later the user menu.
+- Why: New requirements, both wanted by the user.
+- Cost of change: low
+
 ## 2026-12-31 The layout inside a folder of src/ is fixed
 
 - Type: decision
@@ -216,12 +272,4 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 01
 - What: Tabler and Stimulus in the importmap get no proposed updates; the weekly CI run fails on a known vulnerability in them (`importmap:audit`), and a developer updates them with `importmap:update` (Q3).
 - Why: Dependabot does not cover the importmap, two packages are concerned, and SEC-06's failing build holds; the user chose this.
-- Cost of change: low
-
-## 2026-12-31 The work stops after phase 01, after phase 02 and after each layer
-
-- Type: approval
-- Phase: phase 01
-- What: In layer 1 the work stops after phase 01 and again after phase 02, then after each layer; the next phase starts only when the user says so, and in every pause the user gets the files in reading order with one sentence each and how to see the result in the browser.
-- Why: The user's decision of 2026-12-31, so they can read the code and give feedback.
 - Cost of change: low
