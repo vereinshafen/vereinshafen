@@ -74,14 +74,19 @@ built so far, and belong to no single phase.
 - DOC-06 The developer handbook names every extension point (goal 1) [unit]
 - DOC-07 The developer handbook describes how a module in a repository of its own is built, tested, released and installed, and that the module interface may still change before 1.0 (goal 1) [unit]
 
-## Milestone 2: Users: login, areas and rights
+## Later
 
-### Installation and operation (`OPS`)
+First the layers 2 to 7 of this version, each a milestone of its own, as agreed
+with the user. Then, under "After this version", what comes after them.
+
+### Layer 2: Users: login, areas and rights
+
+#### Installation and operation (`OPS`)
 
 - OPS-04 The first start asks once for the name of the club and for the e-mail address and the password of the administrator, who is shown as "Administrator" everywhere, the greeting included, and creates the area "Verein"; afterwards the setup page is closed (goal 4) [unit]
 - OPS-05 A command on the server resets the administrator password (goal 4) [unit]
 
-### Areas, roles and rights (`ROLE`)
+#### Areas, roles and rights (`ROLE`)
 
 - ROLE-01 Whoever holds the right for it creates, renames and archives areas (goal 2) [unit]
 - ROLE-02 A role is granted to a user everywhere or limited to one area, several roles per user (goal 2) [unit]
@@ -94,12 +99,12 @@ built so far, and belong to no single phase.
 - ROLE-09 Every group of pages has one right that a role can carry (goal 2) [unit]
 - ROLE-10 Mail settings and modules are reached by the administrator only (goal 2) [unit]
 
-### Login (`AUTH`)
+#### Login (`AUTH`)
 
 - AUTH-01 A user logs in with the e-mail address and a password, and logs out (goal 2) [unit]
 - AUTH-02 Repeated wrong passwords are slowed down (goal 2) [unit]
 
-### Users (`IAM`)
+#### Users (`IAM`)
 
 - IAM-01 On the page of a user an invitation is sent: a mail with a link, valid 7 days, with which the user sets the password (goal 2) [unit]
 - IAM-02 "Forgotten password" on the login page mails a user that is not locked a link with which the user sets a new password; the text on the page does not reveal whether the address exists (goal 2) [unit]
@@ -110,19 +115,19 @@ built so far, and belong to no single phase.
 - IAM-07 The administrator is the user the setup creates: it always holds every right and cannot be deleted or locked (goal 2) [unit]
 - IAM-08 A user has an e-mail address and no name, and is shown by it; the user administration lists the users and creates, changes and deletes them for whoever holds the right for it (goal 2) [unit]
 
-### Mail (`MAIL`)
+#### Mail (`MAIL`)
 
 - MAIL-05 The confirmation of "forgotten password" always shows the same text, which also says what to do when nothing arrives within some minutes (try again or ask the club); a user gets up to 5 links within 15 minutes, so a mail that failed locks nobody out (goal 2) [unit]
 
-### Security (`SEC`)
+#### Security (`SEC`)
 
 - SEC-02 Every page, of the core or of a module, says who may open it: everybody (public), every logged-in user, or whoever holds a named right; a page that says nothing stays closed (goal 1) [unit]
 - SEC-03 A session that was not used for two hours has ended (goal 1) [unit]
 - SEC-04 The link of an invitation stops working after seven days and the link of a password reset after one hour (goal 1) [unit]
 
-## Milestone 3: Interface: pages, lists, dashboard
+### Layer 3: Interface: pages, lists, dashboard
 
-### Interface (`UI`)
+#### Interface (`UI`)
 
 - UI-03 Every page can be used at phone width without scrolling sideways (goal 1) [e2e]
 - UI-04 Lists share search, sorting and paging (goal 1) [unit]
@@ -136,21 +141,21 @@ built so far, and belong to no single phase.
 - UI-12 Every message after an action stands at the top of the page (goal 1) [e2e]
 - UI-13 A refused form says so with one sentence at the top and shows each error at its field (goal 1) [unit]
 
-### Modules (`MOD`)
+#### Modules (`MOD`)
 
 - MOD-16 A section gives its title, its content and the right it needs, and knows nothing of where or how the dashboard shows it (goal 3) [unit]
 
-## Milestone 4: Club data: ranks and ways of paying
+### Layer 4: Club data: ranks and ways of paying
 
-### Members (`MEM`)
+#### Members (`MEM`)
 
 - MEM-01 Statuses are freely definable (goal 2) [unit]
 - MEM-02 Ranks are freely definable, each with its fee per year (goal 2) [unit]
 - MEM-03 The ways of paying are a fixed list: yearly, half-yearly, quarterly, monthly (goal 2) [unit]
 
-## Milestone 5: Members
+### Layer 5: Members
 
-### Members (`MEM`)
+#### Members (`MEM`)
 
 - MEM-04 Every member has one of the ways of paying, yearly for a new one; it is shown at the member and on the own data (goal 2) [unit]
 - MEM-05 Whoever holds the right to edit members creates and edits a member with name, address, e-mail address and nickname (goal 2) [unit]
@@ -168,27 +173,27 @@ built so far, and belong to no single phase.
 - MEM-17 When the membership has ended the user of the member is locked; a new membership period unlocks it (goal 2) [unit]
 - MEM-18 The greeting of the dashboard shows the name of the member the user belongs to, and stays as in UI-10 for a user without a member; the members add this themselves, the dashboard does not know them (goal 2) [unit]
 
-### Modules (`MOD`)
+#### Modules (`MOD`)
 
 - MOD-17 A module asks the members which member the logged-in user belongs to and gets that member or none (goal 3) [unit]
 
-### Own data (`SELF`)
+#### Own data (`SELF`)
 
 - SELF-01 A user with a member sees the own data on "Meine Daten": name, address, e-mail address, nickname, status, rank with its fee, way of paying, membership periods and the custom fields members see (SELF-03); with the right "Eigene Daten bearbeiten" the member changes address, e-mail address, nickname and the custom fields released for it (goal 2) [unit]
 - SELF-02 A new e-mail address a member enters holds only after a click on a link mailed to it, valid 24 hours; the old address gets a notice; an address another member has is refused (goal 2) [unit]
 - SELF-03 A custom field says what the member does with it on the own data: does not see it, sees it, or may change it; a new field is seen, so a club hides an internal field itself (goal 2) [unit]
 
-## Milestone 6: Finances: bookings, import
+### Layer 6: Finances: bookings, import
 
-### Installation and operation (`OPS`)
+#### Installation and operation (`OPS`)
 
 - OPS-06 After the setup a bank account "Bankkonto" exists in the area "Verein", with an opening balance of 0 € on 1 January of the current year; it is changed like any other (goal 4) [unit]
 
-### Security (`SEC`)
+#### Security (`SEC`)
 
 - SEC-05 Nobody sees or changes finance data of an area without the right for that area, the preview of an import included (goal 1) [unit]
 
-### Finances (`FIN`)
+#### Finances (`FIN`)
 
 - FIN-01 Accounts are created as bank account or cash box, each with an area, an opening balance and its date, a bank account with its IBAN too (goal 2) [unit]
 - FIN-02 A booking is entered by hand with date, amount, other party and purpose (goal 2) [unit]
@@ -205,7 +210,7 @@ built so far, and belong to no single phase.
 - FIN-13 A section of the dashboard shows the balances of all accounts of the areas the user may read, with kind and area, and their sum; each account leads to its bookings (goal 2) [unit]
 - FIN-14 Every change to a booking is kept with time, user, old and new values and is shown at the booking (goal 2) [unit]
 
-### Import (`IMP`)
+#### Import (`IMP`)
 
 - IMP-01 An export in the bank's XML format, as a statement (camt.053) or as an account report (camt.052), is read into bookings of an account, with its closing balance where the file states one (goal 2) [unit]
 - IMP-02 Bookings read before are recognised and not imported twice (goal 2) [unit]
@@ -215,9 +220,9 @@ built so far, and belong to no single phase.
 - IMP-06 The real exports of all bank accounts of a club are imported without errors; the files stay out of the repository (goal 2) [manual]
 - IMP-07 A ZIP archive from the bank with several statement files is read as one import (goal 2) [unit]
 
-## Milestone 7: Mass mail: queue and mass mail
+### Layer 7: Mass mail: queue and mass mail
 
-### Mass mail (`MASS`)
+#### Mass mail (`MASS`)
 
 - MASS-01 A mail is written to all members or to a selection by status and rank, with a preview of the recipients (goal 2) [unit]
 - MASS-02 The text can address each member personally with name or nickname (goal 2) [unit]
@@ -227,13 +232,13 @@ built so far, and belong to no single phase.
 - MASS-06 A mass mail stays as a record with subject, text, attachments and every recipient with name, address and state: waiting, sent or failed (goal 2) [unit]
 - MASS-07 A mass mail is deleted after a confirmation, with its recipients, its attachments and its mails still waiting in the queue (goal 2) [unit]
 
-### Mail (`MAIL`)
+#### Mail (`MAIL`)
 
 - MAIL-06 The mail settings limit how many mails of the queue are sent per period; the others wait (goal 2) [unit]
 - MAIL-07 Mails to many wait in a queue beside the direct mail; the scheduled command sends them through it. Modules may use the queue too, and whoever put a mail in learns whether it was sent or has failed (goal 2) [unit]
 - MAIL-08 A mail of the queue that failed is tried again an hour later; after the fifth attempt it has failed for good and leaves the queue (goal 2) [unit]
 
-## Later
+### After this version
 
 What the target vision in IDEA.md will need. Not built now, and nothing is
 prepared for it. The lines are in `decisions/later-requirements.md`, with IDs
