@@ -4,6 +4,7 @@ menu:
     toggle: Menü ein- oder ausblenden
     close: Menü schließen
     dashboard: Dashboard
+    modules: Module
 dashboard:
     title: Willkommen im Vereinshafen
     welcome: Hier verwaltest du deinen Verein an einem Ort.
@@ -12,3 +13,43 @@ error:
     not_found: Diese Seite gibt es nicht. Prüfe die Adresse oder geh zurück zum Dashboard.
     other: Das hat nicht geklappt. Versuch es später noch einmal.
     back: Zum Dashboard
+module:
+    title: Module
+    id: Kennung
+    version: Version
+    description: Beschreibung
+    state: Zustand
+    enabled: Eingeschaltet
+    disabled: Ausgeschaltet
+    switch_on: Einschalten
+    switch_off: Ausschalten
+    switched_on: Das Modul ist eingeschaltet.
+    switched_off: Das Modul ist ausgeschaltet.
+    form_refused: Die Anfrage wurde abgelehnt. Lade die Seite neu und versuch es noch einmal.
+    upload:
+        title: Modul hochladen
+        archive: ZIP-Datei mit dem Modul
+        submit: Hochladen
+        no_file: Wähle eine ZIP-Datei aus.
+        done: Das Modul %id% ist hochgeladen.
+        refused: Das Modul wurde nicht hochgeladen.
+        no_zip: Die Datei ist keine ZIP-Datei.
+        not_one_folder: Die ZIP-Datei muss genau einen Modulordner enthalten.
+        path_leaves_folder: Ein Pfad in der ZIP-Datei führt aus dem Ordner hinaus.
+        folder_taken: Der Ordner "%folder%" gehört schon zu etwas anderem.
+    skipped_title: Übersprungene Ordner
+    folder: Ordner
+    reason: Grund
+    skipped:
+        no_composer_json: Die Datei composer.json fehlt.
+        unreadable: Die Datei composer.json lässt sich nicht lesen.
+        no_json: Die Datei composer.json enthält kein gültiges JSON.
+        wrong_type: Der "type" in der composer.json ist nicht "vereinshafen-module".
+        no_id: In der composer.json fehlt unter extra.vereinshafen.id eine gültige Kennung (Kleinbuchstaben, Ziffern und Bindestriche).
+        no_bundle: In der composer.json fehlt unter extra.vereinshafen.bundle die Bundle-Klasse.
+        no_psr4: In der composer.json fehlt autoload.psr-4.
+        id_used: Die Kennung "%id%" wird schon vom Ordner "%folder%" verwendet.
+    unfit:
+        no_version: Das Modul nennt in der composer.json keine passende Vereinshafen-Version (require "vereinshafen/vereinshafen").
+        no_constraint: 'Die Versionsangabe "%constraint%" des Moduls ist ungültig.'
+        version: 'Das Modul braucht Vereinshafen %constraint%, installiert ist %version%.'

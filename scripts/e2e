@@ -14,4 +14,8 @@ compose="docker compose -f compose.yaml -f e2e/compose.yaml"
 trap '$compose down --volumes' EXIT
 
 $compose up --build --detach --wait --wait-timeout 300 app
-$compose run --rm e2e sh -c 'npm ci --no-audit --no-fund && npx playwright test "$@"' sh "$@"
+$compose cp e2e/fixtures/copied app:/app/modules/copied
+# The tests tagged @after-restart run in a fresh container of the same image.
+$compose run --rm e2e sh -c 'npm ci --no-audit --no-fund && npx playwright test --project before "$@"' sh "$@"
+$compose up --detach --force-recreate --no-deps --no-build --wait --wait-timeout 120 app
+$compose run --rm e2e npx playwright test --project after --pass-with-no-tests "$@"

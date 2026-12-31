@@ -18,13 +18,37 @@ class Kernel extends BaseKernel
         registerBundles as private registerCoreBundles;
     }
 
+    /**
+     * The version modules state in their composer.json under require."vereinshafen/vereinshafen".
+     * Not Symfony's Kernel::VERSION.
+     */
+    public const string VEREINSHAFEN_VERSION = '0.1.0';
+
     /** @var list<InstalledModule>|null */
     private ?array $modules = null;
     private ?string $stateHash = null;
 
-    public function __construct(string $environment, bool $debug, private readonly string $modulesDirectory)
-    {
+    /**
+     * @param bool $loadModules false: no module bundle, class, route, migration or asset is registered
+     *                          (bin/console for app:module:switch-off)
+     */
+    public function __construct(
+        string $environment,
+        bool $debug,
+        private readonly string $modulesDirectory,
+        private readonly bool $loadModules = true
+    ) {
         parent::__construct($environment, $debug);
+    }
+
+    /**
+     * A kernel that boots again (the test client does so for every request) reads the modules again.
+     */
+    public function shutdown(): void
+    {
+        parent::shutdown();
+        $this->modules = null;
+        $this->stateHash = null;
     }
 
     public function getCacheDir(): string
@@ -63,6 +87,8 @@ class Kernel extends BaseKernel
     {
         $this->configureCore($container);
 
+        $container->parameters()->set('vereinshafen.modules_directory', $this->modulesDirectory);
+
         $migrationsPaths = [];
         $assetPaths = [];
         $controllerPaths = [];
@@ -87,9 +113,13 @@ class Kernel extends BaseKernel
      */
     private function modules(): array
     {
+        if (!$this->loadModules) {
+            return [];
+        }
+
         return $this->modules ??= array_values(array_filter(
             new ModuleReader($this->modulesDirectory)->modules(),
-            static fn (InstalledModule $module): bool => $module->enabled
+            static fn (InstalledModule $module): bool => $module->enabled && $module->unfit === null
         ));
     }
 
@@ -100,7 +130,9 @@ class Kernel extends BaseKernel
 
     private function computeStateHash(): string
     {
-        $parts = [is_file($file = $this->modulesDirectory . '/enabled.json') ? (string) file_get_contents($file) : ''];
+        $parts = [$this->modulesDirectory, $this->loadModules ? 'modules' : 'no modules'];
+        $enabledFile = $this->modulesDirectory . '/enabled.json';
+        $parts[] = is_file($enabledFile) ? (string) file_get_contents($enabledFile) : '';
         $files = [$this->getProjectDir() . '/vendor/composer/autoload_classmap.php'];
         foreach ($this->modules() as $module) {
             $moduleFiles = Finder::create()

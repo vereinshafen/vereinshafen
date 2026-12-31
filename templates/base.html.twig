@@ -23,6 +23,9 @@
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ path('dashboard') }}"><span class="nav-link-title">{{ 'menu.dashboard'|trans }}</span></a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('module_list') }}"><span class="nav-link-title">{{ 'menu.modules'|trans }}</span></a>
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -40,7 +43,7 @@
                     <div class="container-xl">
                         {% for type, messages in app.flashes %}
                             {% for message in messages %}
-                                <div class="alert alert-{{ type }}" role="alert">{{ message }}</div>
+                                <div class="alert alert-{{ type }}" role="alert">{{ message|trans }}</div>
                             {% endfor %}
                         {% endfor %}
                         {% block body %}{% endblock %}

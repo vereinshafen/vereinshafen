@@ -39,6 +39,9 @@ Die `composer.json` nennt die Kennung und die Bundle-Klasse:
 {
     "name": "vereinshafen/module-example",
     "type": "vereinshafen-module",
+    "version": "1.0.0",
+    "description": "Ein Beispiel",
+    "require": { "vereinshafen/vereinshafen": "^0.1" },
     "autoload": { "psr-4": { "Vereinshafen\\Example\\": "src/" } },
     "extra": {
         "vereinshafen": {
@@ -84,12 +87,18 @@ Konfiguration:
 - Ordner wie bei einem Fachgebiet des Kerns: `Command`, `Controller`, `Entity`,
   `EventListener`, `Form`, `Repository`.
 
+`version` und `description` erscheinen auf der Modulseite. `require` nennt unter
+`vereinshafen/vereinshafen` die Versionen des Kerns, zu denen das Modul passt
+(Composer-Schreibweise). Fehlt die Angabe oder passt die installierte Version nicht,
+lässt sich das Modul nicht einschalten; die Modulseite nennt den Grund.
+
 Ein Ordner in `modules/` ohne `composer.json`, mit unlesbarer oder unvollständiger
 (ohne Kennung, Bundle-Klasse oder `psr-4`) wird übersprungen.
 
-Das Modul liegt dann im Ordner `modules/<id>/` und steht mit seiner Kennung in
+Die Modulseite zeigt einen solchen Ordner als übersprungen, mit dem Grund. Ein
+Modul liegt im Ordner `modules/<id>/` und steht mit seiner Kennung in
 `modules/enabled.json`, einem JSON-Array. Fehlt die Datei, ist kein Modul
-eingeschaltet.
+eingeschaltet. Die Modulseite schreibt die Datei beim Ein- und Ausschalten.
 
 Die Erweiterungspunkte des Kerns (Schnittstellen im Namensraum
 `Vereinshafen\ModuleApi`) sind in diesem Stand noch nicht vorhanden; sie kommen
@@ -109,10 +118,15 @@ ZIP ist das, was andere installieren.
 
 ## Installieren
 
-Entpacke das ZIP in den Ordner `modules/` der Installation (im Compose-Aufbau
+Am einfachsten lädt der Administrator das ZIP auf der Modulseite (`/modules`)
+hoch: Ein neues Modul kommt ausgeschaltet an, ein vorhandenes wird in einem Schritt
+ersetzt. Die Seite lehnt ein ZIP ab, das kein brauchbares Modul ist, und ändert
+dann nichts.
+
+Von Hand geht es auch: Entpacke das ZIP in den Ordner `modules/` der Installation (im Compose-Aufbau
 das Volume `modules`, nach `/app/modules` im Container) und trage die Kennung in
 `modules/enabled.json` ein. Die nächste Anfrage baut den Zwischenspeicher neu
-auf und führt die Migrationen des Moduls aus.
+auf und führt die Migrationen des Moduls aus; das gilt auch für eine neue Version.
 
 Wer einen Ordner austauscht, während Anfragen eintreffen, muss mit ein bis zwei
 fehlgeschlagenen Anfragen rechnen; danach läuft die neue Version ohne Rest des

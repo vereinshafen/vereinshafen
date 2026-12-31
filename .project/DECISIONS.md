@@ -33,6 +33,30 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2026-12-31 Forms are Symfony forms, protected against forged requests in one place
+
+- Type: decision
+- Phase: phase 02
+- What: Forms use symfony/form and symfony/validator, and CSRF protection is on for every form in one place with Symfony's stateless same-origin token.
+- Why: These are the ordinary means of Symfony, and without them any website could post an upload to the application.
+- Cost of change: medium
+
+## 2026-12-31 The core version is a constant in the kernel
+
+- Type: decision
+- Phase: phase 02
+- What: The core version is `Kernel::VEREINSHAFEN_VERSION` (now `0.1.0`), checked against a module's constraint with composer/semver, which moves to `require`.
+- Why: Composer's root version is `dev-main` in a checkout and unusable in the image.
+- Cost of change: medium
+
+## 2026-12-31 The module page lives at /modules
+
+- Type: decision
+- Phase: phase 02
+- What: The module page is `/modules`, with `/modules/upload`, `/modules/{id}/switch-on` and `/modules/{id}/switch-off`, and the menu entry "Module".
+- Why: The simplest addresses for the page; there are no installations yet and the user reads the code after this phase.
+- Cost of change: medium
+
 ## 2026-12-31 The work stops after F1, after phase 02 and after each layer
 
 - Type: change

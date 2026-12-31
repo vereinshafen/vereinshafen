@@ -5,6 +5,9 @@ RUN install-php-extensions intl pdo_pgsql zip
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 # A changed module file is in use from the next request.
 RUN echo 'opcache.revalidate_freq=0' > "$PHP_INI_DIR/conf.d/zz-revalidate.ini"
+# Upload limit of a module archive (20 MB); errors go to the log, never into the page.
+RUN printf '%s\n' 'upload_max_filesize = 20M' 'post_max_size = 21M' 'display_errors = Off' 'log_errors = On' \
+    > "$PHP_INI_DIR/conf.d/zz-limits.ini"
 WORKDIR /app
 RUN mkdir -p var/lock
 

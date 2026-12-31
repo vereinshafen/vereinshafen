@@ -12,6 +12,7 @@ services:
       HOME: /tmp
     volumes:
       - ./e2e:/e2e
+      - ./tests/Module/fixtures:/fixtures:ro
     depends_on:
       app:
         condition: service_healthy

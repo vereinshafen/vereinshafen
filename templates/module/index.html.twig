@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'module.title'|trans }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <div class="card mb-3">
+        <div class="card-header">
+            <h2 class="card-title">{{ 'module.upload.title'|trans }}</h2>
+        </div>
+        <div class="card-body">
+            {{ form_start(uploadForm) }}
+                {{ form_errors(uploadForm) }}
+                {{ form_widget(uploadForm) }}
+            {{ form_end(uploadForm, {render_rest: false}) }}
+        </div>
+    </div>
+    <div class="card mb-3">
+        <div class="card-header">
+            <h1 class="card-title">{{ 'module.title'|trans }}</h1>
+        </div>
+        <div class="table-responsive">
+            <table class="table card-table">
+                <thead>
+                    <tr>
+                        <th>{{ 'module.id'|trans }}</th>
+                        <th>{{ 'module.version'|trans }}</th>
+                        <th>{{ 'module.description'|trans }}</th>
+                        <th>{{ 'module.state'|trans }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for module in modules %}
+                        <tr>
+                            <td>{{ module.id }}</td>
+                            <td>{{ module.version }}</td>
+                            <td>{{ module.description }}</td>
+                            <td>{{ (module.enabled and not module.unfit ? 'module.enabled' : 'module.disabled')|trans }}</td>
+                            <td>
+                                {% if module.unfit %}
+                                    {{ module.unfit|trans }}
+                                {% endif %}
+                                {% if module.enabled or not module.unfit %}
+                                    {{ form(switchForms[module.id]) }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% if skippedFolders %}
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">{{ 'module.skipped_title'|trans }}</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table card-table">
+                    <thead>
+                        <tr>
+                            <th>{{ 'module.folder'|trans }}</th>
+                            <th>{{ 'module.reason'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for folder, reason in skippedFolders %}
+                            <tr>
+                                <td>{{ folder }}</td>
+                                <td>{{ reason|trans }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

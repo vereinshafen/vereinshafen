@@ -169,3 +169,35 @@ Marks inside an entry: `tried` (run and observed) or `proposed, not tried`.
 - Result (tried, and the vendor source): no fixer removes trailing commas in multiline lists; they are removed once by hand and nothing enforces it afterwards.
 - Result (tried): `! LC_ALL=C.UTF-8 grep -rnE --include='*.php' --exclude=reference.php '.{121,}' src tests migrations public config` as a composer script prints `file:line:` and fails on a long line; without the locale grep counts bytes. A missing named folder makes grep exit 2, which `!` turns into a pass, so each folder must exist.
 - Repeat: a copy of `.php-cs-fixer.dist.php` with these rules and `fix --dry-run --diff` in the tools container; the grep line on a file with a 121-character line.
+
+## E22 Upload limits of the image and how Symfony 7.4 reports a too large upload
+
+- Status: valid (phase 02)
+- Result (tried): `dunglas/frankenphp:1.14.3-php8.5` without a php.ini of its own has `upload_max_filesize=2M`, `post_max_size=8M`; Caddy/FrankenPHP sets no body limit (60 MB reached PHP).
+- Result (tried): a file over `upload_max_filesize` arrives as `UploadedFile` with `UPLOAD_ERR_INI_SIZE`, other fields still arrive; the Form `FileType` puts a German error on the field.
+- Result (tried): a body over `post_max_size` arrives with empty POST and files; the Form request handler compares `CONTENT_LENGTH` with `post_max_size` and adds one error on the root form, so the template shows `form_errors(form)`.
+- Result (tried): the image has `display_errors=1`, `log_errors=0`; above `post_max_size` PHP prints its startup warning into the body and all headers Symfony sets are lost. A `conf.d` ini with `display_errors = Off` fixed it; `log_errors = On` beside it is proposed, not tried.
+- Result (tried): in a WebTestCase `new UploadedFile('/does/not/exist', 'modul.zip', 'application/zip', UPLOAD_ERR_INI_SIZE, true)` keeps its error; `request('POST', $url, [], [], ['CONTENT_LENGTH' => 9 * 1024 * 1024])` gives the root error (`HTTP_CONTENT_LENGTH` does not).
+- Repeat: `docker run` of the image with a small Symfony 7.4 form controller; `php -i | grep -E 'upload_max|post_max|display_errors'`; curl uploads of 3 MB and 9 MB.
+
+## E23 ZipArchive in the image refuses non-ZIP files and reports dangerous entry names unchanged
+
+- Status: valid (phase 02)
+- Setup: PHP 8.5.14, zip extension 1.22.8, libzip 1.11.3 in the delivery image.
+- Result (tried): `open($f, ZipArchive::RDONLY)` returns an error number for a text or empty file (19 `ER_NOZIP`), a half ZIP (35), a ZIP missing its last bytes (21); without `RDONLY` an empty file opens as a new archive and libzip removes it on destruct, so uploads are always opened `RDONLY`.
+- Result (tried): `getNameIndex()`/`statIndex()` give raw names; `extractTo` silently rewrites `../x` and `/tmp/x` into the target, keeps `\` as a character and makes a folder `C:`. Refusing names with a leading `/`, a `\`, a `..` segment or a drive letter before unpacking is proposed, not tried.
+- Result (tried): symlink entries become regular files holding the target text; recognisable by `getExternalAttributesIndex()` with opsys 3 and `(attr >> 16) & 0xF000 === 0xA000`. Refusing them is proposed, not tried.
+- Result (tried): folder entries end in `/`; a ZIP without folder entries unpacks with implicit folders; GitHub source ZIPs have the top folder entry. Top-level folders are counted from the part of each name before the first `/`.
+- Result (tried): unpacked files are 644, folders 755; the web process runs as root, a fresh `/app/modules` volume is root 755.
+- Result (tried): `rename()` within the volume works; onto a non-empty folder it fails ("Directory not empty"), from `/tmp` into the volume it fails ("Invalid cross-device link"). Unpack into a dot-folder inside `/app/modules`; module discovery skipping names starting with `.` is proposed, not tried.
+- Repeat: PHP scripts in the delivery image with ZIPs built by `ZipArchive::addFromString` and patched external attributes, run against a named volume mounted at `/app/modules`.
+
+## E24 The end-to-end run builds module ZIPs with jszip, copies modules with docker compose cp and restarts the app container
+
+- Status: valid (phase 02)
+- Result (tried): the Playwright image has neither `zip` nor `python3`; `jszip` 3.10.2 as devDependency builds the buffer (`generateAsync({type: 'nodebuffer', compression: 'DEFLATE'})`) passed to `setInputFiles({name, mimeType: 'application/zip', buffer})`; jszip adds an entry for every folder. The fixtures need a mount such as `./tests/Module/fixtures:/fixtures:ro`.
+- Result (tried): `docker compose cp` from `scripts/e2e` copies into the `modules` volume (owner 1000, 644/755, mtime in whole seconds); the root app reads and replaces them. Writing through a mounted volume from the e2e container fails with `EACCES`.
+- Result (tried): onto an existing folder `compose cp <dir>` nests the folder; `<dir>/.` overlays and leaves removed files. The cache hash sees path, size and mtime to the second.
+- Result (tried): `compose.yaml` has `pull_policy: build`; `up --detach --force-recreate --no-deps --no-build --wait --wait-timeout 120 app` gives a fresh container of the same image in 7.4 s, volumes and `enabled.json` kept, the module still answers.
+- Result (tried): a second Playwright run reaches the new container through `network_mode: service:app`; 9.2 s, mostly `npm ci`. Skipping `npm ci` in the second run and splitting the runs by a tag with `--grep` is proposed, not tried.
+- Repeat: `scripts/e2e` with its own compose project name; restart the app between two Playwright runs as above.

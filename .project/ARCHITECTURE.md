@@ -101,10 +101,17 @@ A folder holds about 12 files at most.
   migrations of the core and the modules have run, once, behind a lock.
 
 - The modules folder is a constructor argument of the kernel: `public/index.php`
-  and `bin/console` pass `modules/`, tests a temporary folder.
+  and `bin/console` pass `modules/`, tests a temporary folder. It is the
+  container parameter `vereinshafen.modules_directory`. A fourth argument
+  `$loadModules` (default true) starts the kernel without any module.
+- The core version is the constant `Kernel::VEREINSHAFEN_VERSION` (0.1.0), not
+  Composer's root version; a module's `require` of `vereinshafen/vereinshafen`
+  is checked against it with composer/semver.
+- The kernel loads only the modules that are switched on and fit the core
+  version; one that `enabled.json` names but does not fit is not loaded.
 - The cache directory is `var/cache/<env>/<hash>`; the hash (xxh128) covers
-  `enabled.json`, path, size and mtime of every file of the enabled modules and
-  of `vendor/composer/autoload_classmap.php`. A changed module or a new build
+  the modules folder, `$loadModules`, `enabled.json`, path, size and mtime of
+  every file of the enabled modules and of `vendor/composer/autoload_classmap.php`. A changed module or a new build
   of the application therefore gets a new directory (E1, E14); the classmap file
   gets the build time, `COPY` keeps the other mtimes. Hashing costs about 6 µs
   per file, 8 ms for 1000 files, once per request (E11); a module with its own
@@ -180,18 +187,28 @@ of members (5), files (6).
   and `translations/`. A module writes no other configuration.
 - A module can use the scripts the core ships (Stimulus, Tabler) and its own
   files by relative import; it cannot add entries to the core's importmap.
-- Upload: the ZIP is unpacked beside the target, checked, and takes the place
-  of the folder by renaming. Copying a folder over the old one works the same.
+- Upload: `ModuleInstaller::install()` checks the ZIP (opened read-only,
+  exactly one top folder, no entry name that leaves it, a usable
+  `composer.json`), unpacks it into `.upload-<random>` inside the modules
+  folder (a rename across file systems fails, E23), and the folder takes the
+  place of the folder that holds that id (under any name), or of
+  `modules/<id>` for a new module, by renaming; a refusal is a `RefusedArchive` with
+  its reason and changes nothing. A new id taken by another folder is refused. Copying a folder over the old one works the same.
   While a module is replaced under load, about one or two requests fail
   (the trial: 75 of 2363 over 50 replacements); the next requests work again
   without a step. This is accepted; there is no folder per version and no
   server command for updates.
-- One class in `src/Module/` finds and reads the modules (folders,
-  `composer.json`, `enabled.json`) and gives one small object per module. The
-  kernel and the module page use it.
-- A folder whose `composer.json` is missing, unreadable or incomplete never
-  stops the application: it is skipped, and the module page names it with the
-  reason (phase 02).
+- `ModuleReader` finds and reads the modules (folders, `composer.json`) and
+  gives one `InstalledModule` per module (id, version, description, whether it
+  is switched on, and why it does not fit the core version, if so) and the
+  skipped folders with their reasons; the kernel and the module page use it.
+  `EnabledModules` is the one class that reads and writes `enabled.json`; the
+  reader, the page and the switch-off command use it.
+- A folder whose `composer.json` is missing, unreadable or incomplete, whose
+  `type` is not `vereinshafen-module`, or whose id an earlier folder (sorted by
+  name) uses, never stops the application: it is skipped, and the module page
+  names it with the reason. Folders whose name starts with `.` (an upload being
+  unpacked) are not listed.
 - `app:module:switch-off <id>` (phase 02) removes the id from `enabled.json`.
   `bin/console` starts the kernel without modules for this command, so it runs
   too when a module keeps the application from working. By hand the same is

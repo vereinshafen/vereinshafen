@@ -2,6 +2,7 @@
 <?php
 
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Input\InputInterface;
 use Vereinshafen\Kernel;
 
 if (!is_dir(dirname(__DIR__) . '/vendor')) {
@@ -14,8 +15,10 @@ if (!is_file(dirname(__DIR__) . '/vendor/autoload_runtime.php')) {
 
 require_once dirname(__DIR__) . '/vendor/autoload_runtime.php';
 
-return function (array $context) {
-    $kernel = new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG'], dirname(__DIR__) . '/modules');
+return function (array $context, InputInterface $input) {
+    $loadModules = $input->getFirstArgument() !== 'app:module:switch-off';
+    $modulesDirectory = dirname(__DIR__) . '/modules';
+    $kernel = new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG'], $modulesDirectory, $loadModules);
 
     return new Application($kernel);
 };
