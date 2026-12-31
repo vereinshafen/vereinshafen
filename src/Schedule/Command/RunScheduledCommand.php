@@ -76,15 +76,13 @@ final class RunScheduledCommand extends Command
                 $succeeded = false;
                 // A database error closes the entity manager; the run is recorded with a new one.
                 $this->doctrine->resetManager();
-                $lastRun = $this->doctrine->getManager()->find(TaskRun::class, $name);
             }
 
+            // Read again: the task may have cleared the entity manager.
             $entityManager = $this->doctrine->getManager();
-            if ($lastRun === null) {
-                $entityManager->persist(new TaskRun($name, $start));
-            } else {
-                $lastRun->setLastRunAt($start);
-            }
+            $taskRun = $entityManager->find(TaskRun::class, $name) ?? new TaskRun($name, $start);
+            $taskRun->setLastRunAt($start);
+            $entityManager->persist($taskRun);
             $entityManager->flush();
 
             return $succeeded;
