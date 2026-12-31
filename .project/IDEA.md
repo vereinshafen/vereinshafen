@@ -70,6 +70,8 @@ rebuilt in a later version while the modules keep running.
 
 - MariaDB. It stays possible by leaving out what only PostgreSQL has;
   nothing is built or tested for it.
+- Dues: showing which member has paid, or collecting dues. This version only
+  shows the fee of the rank and the way of paying; a module can add it.
 - Turbo. Forms keep to the standard of Symfony, so it could be added.
 
 ## Constraints
@@ -97,13 +99,16 @@ rebuilt in a later version while the modules keep running.
 ## Documentation
 
 - End users: a user guide for whoever works with the application and an
-  operation guide for whoever runs it
+  operation guide for whoever runs it, both in German
 - Developers: a developer handbook for authors of modules, naming every
-  extension point
+  extension point, in German; code and comments are English
 
 ## Success criterion
 
-(open, see the question to the user)
+A real club works with it: its members are entered, the real exports of its
+bank accounts are imported without errors, and a mass mail has reached its
+members. Until then the database may be created anew at any time; from then on
+an update keeps the data.
 
 ## In clarification
 

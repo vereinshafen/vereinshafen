@@ -32,3 +32,27 @@ in ARCHITECTURE.md or the plan.
 
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
+
+## 2026-12-31 The first version is done when a real club works with it
+
+- Type: decision
+- Phase: idea
+- What: Done means members entered, real bank exports imported and a mass mail delivered in a real club; until then the database may be created anew, from then on updates keep the data.
+- Why: The user chose real use over a trial with test data.
+- Cost of change: medium
+
+## 2026-12-31 No tracking or collecting of dues in this version
+
+- Type: decision
+- Phase: idea
+- What: The fee of the rank and the way of paying are only shown; who has paid is seen in the bookings alone.
+- Why: The user keeps the first version small; a module can add it later.
+- Cost of change: low
+
+## 2026-12-31 The guides and the developer handbook are in German
+
+- Type: decision
+- Phase: idea
+- What: User guide, operation guide and developer handbook are German; code, comments and planning documents are English.
+- Why: The user chose German for the handbook, matching the interface and the other guides.
+- Cost of change: medium
