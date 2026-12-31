@@ -16,8 +16,11 @@ final class DisableModuleCommand extends Command
         parent::__construct();
     }
 
-    public function __invoke(OutputInterface $output, #[Argument('Id of the module')] string $id): int
-    {
+    public function __invoke(
+        OutputInterface $output,
+        #[Argument('Id of the module')]
+        string $id
+    ): int {
         if (!$this->enabledModulesFile->disable($id)) {
             $output->writeln('Das Modul ' . $id . ' ist nicht eingeschaltet.');
 

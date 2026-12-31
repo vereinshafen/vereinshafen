@@ -15,8 +15,8 @@ STATUS: IN_PROGRESS
 - Last done: 03 and the feedback on it: a module adds menu entries, blocks in page slots such as the dashboard, server commands, event listeners and scheduled tasks with a cron expression; a second container runs app:cron every minute and removes old cache folders daily at 3, and a module folder beside the application can be mounted for development.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run.
-- Next: 04 Direct mail, and settings of the core and the modules; the user reads
-  the code of 03 first and starts 04 with their word. The user has an installation of their own with the project name `vereinshafen`
+- Next: 04 Direct mail, and settings of the core and the modules; the user has
+  said to start it. Stop after it, the user reads the code. The user has an installation of their own with the project name `vereinshafen`
   and an `.env`: leave it alone, use another project name and remove all of it
   afterwards.
 
