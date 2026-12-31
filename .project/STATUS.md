@@ -1,4 +1,4 @@
-STATUS: IDEA_DONE
+STATUS: READY
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -9,11 +9,12 @@ STATUS: IDEA_DONE
      what waits for the user under "Open manual checks", what was agreed
      in DECISIONS.md. -->
 
-- Milestone: -
+- Milestone: 1
 - Phase: -
-- Base branch: -
+- Base branch: wcc/milestone-1
 - Last done: -
-- Next: -
+- Next: phase 01, then stop and tell the user the result of the module trial
+  before phase 02
 
 ## Open manual checks
 

@@ -155,6 +155,8 @@ of members (5), files (6).
 - Second factor: a setting of the firewall of Symfony and a table.
 - HTML mails: inside `Mailer::send`, the callers stay.
 - Change log, closing a year: a table and a service each.
+- First release, documentation site, homepage: workflows on GitHub and a tool
+  that builds a site from `docs/`; the application does not change.
 - MariaDB: no column type, index or function of PostgreSQL alone is used.
 
 ## Verified assumptions

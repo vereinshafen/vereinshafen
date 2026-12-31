@@ -194,6 +194,30 @@ conversation, ask when something is unclear.
   REQUIREMENTS.md, SPEC.md or ARCHITECTURE.md goes to "Open decisions" in STATUS.md. A
   backlog item needs a real consequence; most reviews have none.
 
+## Checkout setup
+
+```
+docker compose -f compose.tools.yaml build php
+docker compose -f compose.tools.yaml run --rm php composer install --no-progress
+```
+
+## Checkout cleanup
+
+```
+docker compose -f compose.tools.yaml down --volumes --rmi local
+```
+
 ## Build and test commands
 
-<filled in by the setup of /wcc:project>
+PHP and Composer run in containers only; each checkout has a test database of
+its own. In a command below `<php>` stands for
+`docker compose -f compose.tools.yaml run --rm php`.
+
+- Fast tests: `docker compose -f compose.tools.yaml run --rm php composer test`;
+  one folder or name: `<php> vendor/bin/phpunit tests/Mail` or
+  `<php> vendor/bin/phpunit --filter <name>`
+- Linter: `docker compose -f compose.tools.yaml run --rm php composer lint`;
+  repair the style: `<php> composer fix`
+- Delivery build: `docker build --target app --tag vereinshafen-ci .`
+- CI run: `bin/ci`
+- Installations: none

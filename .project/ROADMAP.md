@@ -11,7 +11,7 @@ machine only (127.0.0.1).
 - [ ] 01 Skeleton and trial of the modules: the application starts in Docker,
       and a small test module shows whether an update by copying works, before
       anything is built on it.
-      Requirements: MOD-13, MOD-14, MOD-15, OPS-01, OPS-02, REL-01,
+      Requirements: MOD-13, MOD-15, OPS-01, OPS-02, REL-01,
       REL-02, SEC-01, SEC-06, UI-01, UI-02.
       Success criteria:
       1. `docker compose up` on a fresh checkout shows the start page with the
@@ -35,7 +35,7 @@ machine only (127.0.0.1).
       everything worked.
 - [ ] 02 Module page: see, upload, switch on and off.
       Requirements: HOST-01, HOST-02, MOD-01, MOD-02, MOD-03, MOD-05,
-      MOD-10. Depends on: 01.
+      MOD-10, MOD-14. Depends on: 01.
       Success criteria:
       1. A module uploaded as a ZIP appears on the page, is switched on with
          one click and works.

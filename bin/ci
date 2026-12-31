@@ -1,0 +1,12 @@
+#!/bin/sh
+# Runs everything the CI checks, on GitHub and on a machine of your own.
+set -e
+cd "$(dirname "$0")/.."
+
+php="docker compose -f compose.tools.yaml run --rm php"
+
+$php composer install --no-progress
+$php composer lint
+$php composer test
+$php composer audit
+docker build --target app --tag vereinshafen-ci .

@@ -1,0 +1,11 @@
+.git
+.github
+.claude
+.project
+.env.local
+.env.*.local
+docs
+modules
+tests
+var
+vendor

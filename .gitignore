@@ -6,3 +6,21 @@
 .claude/worktrees/
 .project/HANDOVER.md
 .project/FEEDBACK.md
+.php-cs-fixer.cache
+.phpunit.cache/
+/config/reference.php
+/modules/
+/public/assets/
+/public/bundles/
+/var/
+/vendor/
+
+###> friendsofphp/php-cs-fixer ###
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+###< friendsofphp/php-cs-fixer ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

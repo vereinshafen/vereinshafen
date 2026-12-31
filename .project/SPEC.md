@@ -12,7 +12,7 @@ Versions as of 2026-12-31.
 - PostgreSQL 19
 - FrankenPHP 1.14 in Docker, in the classic mode without a worker, so that
   every request reads the current code
-- Twig, AssetMapper, Stimulus 3.2, Tabler 1.8 (delivered by the
+- Twig 3, AssetMapper, Stimulus 3.2, Tabler 1.8 (delivered by the
   installation, never by a foreign server)
 - Symfony Mailer, Symfony Lock
 - From layer 5 on OpenSpout 5 (.xlsx), from layer 6 on genkgo/camt 2.11
@@ -36,6 +36,8 @@ Versions as of 2026-12-31.
 
 - `APP_SECRET`: secret of Symfony, made up by whoever installs
 - `POSTGRES_PASSWORD`: password of the database in Docker Compose
+- SMTP server: entered on the page of the mail settings, needed by whoever
+  installs; tests use Mailpit
 - GitHub: login of `gh`, for the repositories
 
 ## Machine prerequisites
