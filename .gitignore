@@ -1,0 +1,8 @@
+.env
+.env.local
+.env.*.local
+.project/phases/
+.project/research/experiments/
+.claude/worktrees/
+.project/HANDOVER.md
+.project/FEEDBACK.md
