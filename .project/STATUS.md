@@ -12,7 +12,9 @@ STATUS: READY
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: -
+- Last done: set up, CI green on 2026-12-31. GitHub started no run for the
+  first pushes; if a push brings none within two minutes, start it with
+  `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run
 - Next: phase 01, then stop and tell the user the result of the module trial
   before phase 02
 
