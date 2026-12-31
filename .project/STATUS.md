@@ -12,7 +12,7 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 03 A module adds menu entries, blocks in page slots such as the dashboard, server commands, event listeners and scheduled tasks with a cron expression; a second container runs app:run-scheduled every minute and removes old cache folders daily at 3, and a module folder beside the application can be mounted for development.
+- Last done: 03 and the feedback on it: a module adds menu entries, blocks in page slots such as the dashboard, server commands, event listeners and scheduled tasks with a cron expression; a second container runs app:cron every minute and removes old cache folders daily at 3, and a module folder beside the application can be mounted for development.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run.
 - Next: 04 Direct mail, and settings of the core and the modules; the user reads
@@ -30,7 +30,7 @@ STATUS: IN_PROGRESS
 - DOC-04 (01): the installation guide can be followed without asking
 - UI-18 (F1): the application is light or dark as the device is set, changes with it, and appears without a flash, the error page included
 - MOD-07 (03): a module under development is used from its own folder beside the application, and an edited template or class shows after a reload
-- OPS-03 (03): a task runs in the background through the scheduler container and is not lost by a restart
+- OPS-03 (03): a task runs in the background through the cron container and is not lost by a restart
 
 ## Open decisions
 

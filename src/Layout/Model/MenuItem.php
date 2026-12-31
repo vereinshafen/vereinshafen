@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Layout\Api;
+namespace Vereinshafen\Layout\Model;
 
 use Symfony\Contracts\Translation\TranslatableInterface;
 

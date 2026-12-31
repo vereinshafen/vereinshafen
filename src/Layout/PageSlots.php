@@ -4,15 +4,17 @@ namespace Vereinshafen\Layout;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Twig\Attribute\AsTwigFunction;
-use Vereinshafen\Layout\Api\PageSlot;
+use Vereinshafen\Layout\Api\PageSlotInterface;
 
 final class PageSlots
 {
     /**
-     * @param iterable<PageSlot> $slots
+     * @param iterable<PageSlotInterface> $slots
      */
-    public function __construct(#[AutowireIterator(PageSlot::class)] private readonly iterable $slots)
-    {
+    public function __construct(
+        #[AutowireIterator(PageSlotInterface::class)]
+        private readonly iterable $slots
+    ) {
     }
 
     /**

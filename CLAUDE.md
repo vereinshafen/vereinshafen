@@ -33,6 +33,9 @@ holds for the core, the example module and every later module.
   also in tests and PHPDoc: `use RuntimeException;`, then
   `extends RuntimeException`.
 - Arguments and parameters stand all in one line or each in a line of its own.
+- When a parameter has an attribute, every parameter stands in a line of its own
+  and the attribute in the line above its parameter.
+- Names of interfaces end in `Interface`: `MenuProviderInterface`.
 - No comma after the last element, also not in arrays and `match`. Excepted
   are files Symfony writes itself (`config/bundles.php`, `importmap.php`).
 - PHP lines have at most 120 characters. Long chains of methods break before

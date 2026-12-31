@@ -86,7 +86,7 @@ The menu entry names the translation file of the module (`example.de.yaml`) with
 the ordinary `TranslatableMessage` of Symfony.
 
 ```php
-final class ExampleMenu implements MenuProvider
+final class ExampleMenu implements MenuProviderInterface
 {
     public function menuItems(): array
     {

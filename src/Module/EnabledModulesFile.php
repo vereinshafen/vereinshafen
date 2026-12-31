@@ -10,8 +10,10 @@ use Symfony\Component\Filesystem\Filesystem;
  */
 final readonly class EnabledModulesFile
 {
-    public function __construct(#[Autowire('%vereinshafen.modules_directory%')] private string $modulesDirectory)
-    {
+    public function __construct(
+        #[Autowire('%vereinshafen.modules_directory%')]
+        private string $modulesDirectory
+    ) {
     }
 
     /**

@@ -1,15 +1,14 @@
 <?php
 
-namespace Vereinshafen\Schedule\Entity;
+namespace Vereinshafen\Cron\Entity;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-/** The start of the last run of a scheduled task. */
+/** When a scheduled task last ran: its class name and the start of that run. */
 #[ORM\Entity]
-#[ORM\Table(name: 'scheduled_task')]
-class TaskRun
+class ScheduledTask
 {
     public function __construct(
         #[ORM\Id]

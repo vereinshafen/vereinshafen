@@ -5,8 +5,8 @@
 An ordinary Symfony application. The code is divided by subject, not by
 technical kind: whoever looks for the mail settings finds controller, form
 and template names under "Mail". Modules are ordinary Symfony bundles in the
-folder `modules/` and use of the core's PHP code only what lies in an `Api/`
-folder of a subject.
+folder `modules/`. They add to the core through the interfaces in the `Api/`
+folders of the subjects and may use every service of the core.
 
 ## Folders
 
@@ -25,10 +25,10 @@ vereinshafen/
   src/
     Kernel.php     loads the core and the modules that are enabled
     Module/        finding and reading modules, module page, upload
+    Cron/          the scheduled tasks and the command that runs them
     Dashboard/     the page at /
     Layout/        frame of every page: menu, top bar, page slots
     Mail/          direct mail and its settings
-    Schedule/      the scheduled command
     Settings/      stored settings of the core and the modules
   templates/       one folder per subject, as in src/
   tests/           PHP tests only, one folder per subject, as in src/
@@ -46,7 +46,7 @@ same in every subject:
 
 ```
 src/Finance/
-  Api/             what modules may use of it
+  Api/             interfaces modules implement
   Command/         ImportCommand.php
   Controller/      BookingController.php
   Entity/          Booking.php
@@ -65,8 +65,8 @@ src/Finance/
   nothing themselves (`InstalledModule`). What is stored in the database lies in
   `Entity`. A class that reads or writes a file says so in its name
   (`EnabledModulesFile`).
-- `Api` holds what modules may use, see "Extension points". A data object that
-  belongs to such an interface lies there too, not in `Model`.
+- `Api` holds only the interfaces a module implements and the core calls, see
+  "Extension points". A data object that belongs to one lies in `Model`.
 - What fits none of them lies directly in the folder of the subject. Several
   such files that belong together get a folder named after their task, such as
   `Finance/Import`.
@@ -136,10 +136,10 @@ A folder holds about 12 files at most.
   gets the build time, `COPY` keeps the other mtimes. Hashing costs about 6 µs
   per file, 8 ms for 1000 files, once per request (E11); a module with its own
   `vendor/` would cost more.
-- Web and scheduler containers (E17) run the same image and share `var` as one
+- Web and cron containers (E17) run the same image and share `var` as one
   volume, so they share one cache directory per state; Symfony's own lock makes
-  parallel first requests build the container once (E11). The scheduler is one
-  container that runs `app:run-scheduled` every minute and stops on SIGTERM
+  parallel first requests build the container once (E11). Cron is one
+  container that runs `app:cron` every minute and stops on SIGTERM
   through a `trap`; it gives a running task one minute to finish
   (`stop_grace_period: 1m`, E26) and has no healthcheck, since it serves no
   web request.
@@ -147,7 +147,7 @@ A folder holds about 12 files at most.
   but the current one; the kernel removes none. That a single request fails
   because of it is accepted.
 - Migrations: `PendingMigrationRunner` runs on the main request (priority 64,
-  before routing) and, in phase 03, from `app:run-scheduled`. It returns on the
+  before routing) and, in phase 03, from `app:cron`. It returns on the
   marker `migrations-done` in the cache directory, else takes a
   `FlockStore` lock in `var/lock` (holds across both containers, needs nothing
   of PostgreSQL, freed at once by a killed holder; E6, E7), checks the marker
@@ -176,23 +176,31 @@ A folder holds about 12 files at most.
 
 ### Extension points
 
-What a module may use lies at its subject in the fixed folder `Api/`; the
-namespace follows the folder (`Vereinshafen\Layout\Api\MenuProvider`). A module
-uses of the core's PHP code only what lies in an `Api/` folder; everything else
-may be rebuilt at any time. A class of the module that implements one of the
-interfaces is found by itself (autoconfiguration of Symfony).
+The core uses a module: the interfaces a module implements and the core calls
+lie at their subject in the fixed folder `Api/`, and nothing else lies there;
+the namespace follows the folder (`Vereinshafen\Layout\Api\MenuProviderInterface`).
+A class of the module that implements one of them is found by itself
+(autoconfiguration of Symfony).
 
-| Folder | Type | What for |
-|--------|------|----------|
-| `Layout/Api/` | `MenuProvider`, `MenuItem` | entries in the menu; the core's own come first, then the modules' in their order; the layout reads them with the Twig function `menu_items()` |
-| `Layout/Api/` | `PageSlot` | content on a page of the core or of another module: `slot()` gives the name of the slot, `html()` the finished HTML, which the module renders itself; a page shows its slot with the Twig function `page_slot(name)` |
-| `Schedule/Api/` | `ScheduledTask` | work that runs in the background at the times of a cron expression |
-| `Settings/Api/` | `Settings` | `get(name)` and `set(name, value)`: text values of the module, names starting with its id (phase 04) |
-| `Mail/Api/` | `Mailer`, `MailResult` | send a direct mail (phase 04) |
+| Folder | Interface | What for |
+|--------|-----------|----------|
+| `Layout/Api/` | `MenuProviderInterface` | entries in the menu, each a `MenuItem` of `Layout/Model/`; the core's own come first, then the modules' in their order; the layout reads them with the Twig function `menu_items()` |
+| `Layout/Api/` | `PageSlotInterface` | content on a page of the core or of another module: `slot()` gives the name of the slot, `html()` the finished HTML, which the module renders itself; a page shows its slot with the Twig function `page_slot(name)` |
+| `Cron/Api/` | `ScheduledTaskInterface` | work that runs in the background at the times of a cron expression |
 
 They grow with the layers, each at its subject: rights (2), list and dashboard
-section (3), events of members (5), files (6). The developer handbook lists all
-of them in one place; `DocumentationTest` finds them in the `Api/` folders.
+section (3), events of members (5). `DocumentationTest` finds them in the `Api/`
+folders and checks that the developer handbook names them.
+
+A module uses the core: it may use every service of the core. Such a class lies
+at its subject like any other, not in `Api/`, and needs no interface of its own.
+The handbook describes the services modules usually need; other classes of the
+core are more likely to change between versions. From phase 04 on these are:
+
+| Class | What for |
+|-------|----------|
+| `Vereinshafen\Mail\Mailer` | send a direct mail; returns a `MailResult` of `Mail/Model/` |
+| `Vereinshafen\Settings\Settings` | `get(name)` and `set(name, value)`: text values of the module, names starting with its id |
 
 ### Module
 
@@ -241,11 +249,12 @@ of them in one place; `DocumentationTest` finds them in the `Api/` folders.
   too when a module keeps the application from working. By hand the same is
   done by deleting the id from `modules/enabled.json`.
 
-### Schedule
+### Cron
 
-- One command, `app:run-scheduled`, started every minute by a second container
-  of the same image. The table `scheduled_task` holds when each task last ran.
-- `ScheduledTask` has two methods: `cronExpression(): string`, such as
+- One command, `app:cron`, started every minute by a second container
+  of the same image. The entity `ScheduledTask` (table
+  `scheduled_task`) holds when each task last ran.
+- `ScheduledTaskInterface` has two methods: `cronExpression(): string`, such as
   `0 3 * * *` for every day at 3, and `run(): void`. The package
   dragonmantank/cron-expression evaluates it.
 - A task is due when one of its times was reached since its last run. A time
@@ -253,7 +262,9 @@ of them in one place; `DocumentationTest` finds them in the `Api/` folders.
   ran runs at once.
 - Times are German time (`Europe/Berlin`), also in the container.
 - A task that ends with an error is logged and counts as run: it runs again at
-  its next time. Only a task that was cut off, for example by a restart, is not
+  its next time. A task with an invalid cron expression is logged in the same
+  way each minute and does not run. The other tasks run all the same, and the
+  command ends with status 1. Only a task that was cut off, for example by a restart, is not
   recorded and runs again the next minute.
 - Symfony Scheduler is not used: it needs the message bus, which is ruled out.
 
@@ -314,5 +325,5 @@ of them in one place; `DocumentationTest` finds them in the `Api/` folders.
   (linked with `asset()`) are served in prod; after a change the page carries
   new versioned URLs with the new content and the old ones answer 404 (close
   of phase 01).
-- Not tried: `docker compose down` with the scheduler's grace period (E26),
+- Not tried: `docker compose down` with the cron container's grace period (E26),
   MariaDB, two hosts, many simultaneous users, cold OPcache.

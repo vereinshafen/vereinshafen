@@ -17,8 +17,10 @@ final readonly class ModuleReader
 {
     private EnabledModulesFile $enabledModulesFile;
 
-    public function __construct(#[Autowire('%vereinshafen.modules_directory%')] private string $modulesDirectory)
-    {
+    public function __construct(
+        #[Autowire('%vereinshafen.modules_directory%')]
+        private string $modulesDirectory
+    ) {
         $this->enabledModulesFile = new EnabledModulesFile($modulesDirectory);
     }
 

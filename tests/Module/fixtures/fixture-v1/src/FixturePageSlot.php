@@ -2,9 +2,9 @@
 
 namespace Vereinshafen\Fixture;
 
-use Vereinshafen\Layout\Api\PageSlot;
+use Vereinshafen\Layout\Api\PageSlotInterface;
 
-final class FixturePageSlot implements PageSlot
+final class FixturePageSlot implements PageSlotInterface
 {
     public function slot(): string
     {

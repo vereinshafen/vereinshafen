@@ -4,16 +4,18 @@ namespace Vereinshafen\Layout;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Twig\Attribute\AsTwigFunction;
-use Vereinshafen\Layout\Api\MenuItem;
-use Vereinshafen\Layout\Api\MenuProvider;
+use Vereinshafen\Layout\Api\MenuProviderInterface;
+use Vereinshafen\Layout\Model\MenuItem;
 
 final class Menu
 {
     /**
-     * @param iterable<MenuProvider> $providers
+     * @param iterable<MenuProviderInterface> $providers
      */
-    public function __construct(#[AutowireIterator(MenuProvider::class)] private readonly iterable $providers)
-    {
+    public function __construct(
+        #[AutowireIterator(MenuProviderInterface::class)]
+        private readonly iterable $providers
+    ) {
     }
 
     /**

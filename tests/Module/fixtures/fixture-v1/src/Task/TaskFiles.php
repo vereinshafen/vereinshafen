@@ -4,8 +4,9 @@ namespace Vereinshafen\Fixture\Task;
 
 /**
  * The folder in which the tasks of the fixture module note their runs and
- * find what RunScheduledCommandTest asks of them: the file "fail" makes
- * FailingTask throw, the file "hold" keeps WaitingTask waiting.
+ * find what CronCommandTest asks of them: the file "fail" makes
+ * FailingTask throw, "invalid" gives it an invalid cron expression, "hold" keeps
+ * WaitingTask waiting.
  */
 final class TaskFiles
 {

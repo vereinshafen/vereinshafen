@@ -3,13 +3,13 @@
 namespace Vereinshafen\Fixture\Task;
 
 use RuntimeException;
-use Vereinshafen\Schedule\Api\ScheduledTask;
+use Vereinshafen\Cron\Api\ScheduledTaskInterface;
 
-final class FailingTask implements ScheduledTask
+final class FailingTask implements ScheduledTaskInterface
 {
     public function cronExpression(): string
     {
-        return '0 3 * * *';
+        return is_file(TaskFiles::folder() . '/invalid') ? 'every morning' : '0 3 * * *';
     }
 
     public function run(): void

@@ -2,9 +2,9 @@
 
 namespace Vereinshafen\Fixture\Task;
 
-use Vereinshafen\Schedule\Api\ScheduledTask;
+use Vereinshafen\Cron\Api\ScheduledTaskInterface;
 
-final class WaitingTask implements ScheduledTask
+final class WaitingTask implements ScheduledTaskInterface
 {
     public function cronExpression(): string
     {

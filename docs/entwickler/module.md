@@ -107,14 +107,17 @@ eingeschaltet. Die Modulseite schreibt die Datei beim Ein- und Ausschalten.
 
 ## Schnittstellen des Kerns
 
-Ein Modul benutzt vom PHP-Code des Kerns nur, was in einem `Api`-Ordner liegt,
-zum Beispiel `Vereinshafen\Layout\Api`. Alles andere kann sich jederzeit ändern.
+Es gibt zwei Richtungen:
 
-Die Schnittstellen sind Interfaces (`MenuProvider`, `PageSlot`, `ScheduledTask`)
-und ein Datenobjekt (`MenuItem`), das das Modul selbst erzeugt. Der Kern findet
-die Klassen, die ein Interface implementieren, nur, wenn das Modul seinen
-`src/`-Ordner als Services mit `autowire` und `autoconfigure` lädt, zum Beispiel
-in der `config/services.yaml`, die die Bundle-Klasse importiert:
+- **Der Kern nutzt das Modul:** Das Modul implementiert ein Interface, der Kern ruft
+  es auf. Diese Interfaces liegen beim jeweiligen Thema im Ordner `Api`:
+  `MenuProviderInterface`, `PageSlotInterface` und `ScheduledTaskInterface`.
+- **Das Modul nutzt den Kern:** Ein Modul darf jeden Service des Kerns benutzen, siehe
+  [Services benutzen](#services-benutzen).
+
+Der Kern findet die Klassen, die ein Interface implementieren, nur, wenn das Modul
+seinen `src/`-Ordner als Services mit `autowire` und `autoconfigure` lädt, zum
+Beispiel in der `config/services.yaml`, die die Bundle-Klasse importiert:
 
 ```yaml
 services:
@@ -132,15 +135,16 @@ gibt keine Fehlermeldung.
 
 ### Menü
 
-`MenuProvider` (`Vereinshafen\Layout\Api`) fügt Einträge zum Menü links hinzu.
-Ein `MenuItem` hat eine übersetzbare Beschriftung und den Namen einer Route:
+`MenuProviderInterface` (`Vereinshafen\Layout\Api`) fügt Einträge zum Menü links hinzu.
+Ein `MenuItem` (`Vereinshafen\Layout\Model`) ist ein Datenobjekt mit einer
+übersetzbaren Beschriftung und dem Namen einer Route:
 
 ```php
 use Symfony\Component\Translation\TranslatableMessage;
-use Vereinshafen\Layout\Api\MenuItem;
-use Vereinshafen\Layout\Api\MenuProvider;
+use Vereinshafen\Layout\Api\MenuProviderInterface;
+use Vereinshafen\Layout\Model\MenuItem;
 
-final class ExampleMenu implements MenuProvider
+final class ExampleMenu implements MenuProviderInterface
 {
     public function menuItems(): array
     {
@@ -153,15 +157,15 @@ final class ExampleMenu implements MenuProvider
 
 ### Blöcke auf Seiten
 
-`PageSlot` (`Vereinshafen\Layout\Api`) setzt einen Block in einen Platz einer Seite.
+`PageSlotInterface` (`Vereinshafen\Layout\Api`) setzt einen Block in einen Platz einer Seite.
 Der Platz des Dashboards heißt `dashboard`. Das Modul erzeugt das fertige HTML
 selbst, am einfachsten mit Twig:
 
 ```php
 use Twig\Environment;
-use Vereinshafen\Layout\Api\PageSlot;
+use Vereinshafen\Layout\Api\PageSlotInterface;
 
-final readonly class ExampleDashboardSlot implements PageSlot
+final readonly class ExampleDashboardSlot implements PageSlotInterface
 {
     public function __construct(private Environment $twig)
     {
@@ -184,13 +188,13 @@ Eine Seite, die Blöcke anderer aufnehmen soll, ruft in ihrem Template
 
 ### Geplante Aufgaben
 
-`ScheduledTask` (`Vereinshafen\Schedule\Api`) ist Arbeit im Hintergrund.
+`ScheduledTaskInterface` (`Vereinshafen\Cron\Api`) ist Arbeit im Hintergrund.
 `cronExpression()` nennt die Zeiten, `run()` die Arbeit:
 
 ```php
-use Vereinshafen\Schedule\Api\ScheduledTask;
+use Vereinshafen\Cron\Api\ScheduledTaskInterface;
 
-final class ExampleCleanupTask implements ScheduledTask
+final class ExampleCleanupTask implements ScheduledTaskInterface
 {
     public function cronExpression(): string
     {
@@ -214,13 +218,47 @@ des Monats, Monat, Wochentag):
 | `0 3 * * 1` | wöchentlich, montags um 3 Uhr |
 | `0 3 1 * *` | monatlich, am Ersten um 3 Uhr |
 
-Der Befehl `app:run-scheduled` startet die fälligen Aufgaben, der Container
-`scheduler` ruft ihn jede Minute auf (siehe [Betrieb](../betrieb/installation.md#hintergrundaufgaben)).
+Der Befehl `app:cron` startet die fälligen Aufgaben, der Container
+`cron` ruft ihn jede Minute auf (siehe [Betrieb](../betrieb/installation.md#hintergrundaufgaben)).
 Eine Aufgabe läuft höchstens einmal je Zeit; verpasste Zeiten, etwa nach einem
 Neustart, ergeben einen Lauf. Eine Aufgabe, die mit einem Fehler endet, wird
-protokolliert und läuft erst zu ihrer nächsten Zeit wieder. Eine Aufgabe, die
+protokolliert und läuft erst zu ihrer nächsten Zeit wieder. Ein ungültiger
+Ausdruck wird ebenso protokolliert, die Aufgabe läuft dann nicht. Eine Aufgabe, die
 mittendrin abgebrochen wird (der Container wird gestoppt), läuft in der nächsten
 Minute noch einmal; sie muss sich deshalb wiederholen lassen.
+
+### Services benutzen
+
+Einen Service nennst du als Parameter im Konstruktor, Symfony übergibt ihn. Das gilt
+für die Services von Symfony und Doctrine genauso wie für die des Kerns:
+
+```php
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
+
+final readonly class NoteCleanup
+{
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private LoggerInterface $logger
+    ) {
+    }
+}
+```
+
+Module brauchen üblicherweise diese Services:
+
+| Service | Wofür |
+|---------|-------|
+| `Doctrine\ORM\EntityManagerInterface` | Einträge lesen und speichern |
+| `Twig\Environment` | HTML aus einem Template erzeugen |
+| `Psr\Log\LoggerInterface` | etwas ins Protokoll schreiben |
+| `Symfony\Component\Clock\ClockInterface` | die aktuelle Zeit, in Tests einstellbar |
+
+Der Kern selbst bringt in diesem Stand noch keinen Service mit, den Module
+üblicherweise brauchen. Sobald es einen gibt, steht er hier mit Beispiel. Du darfst
+auch jede andere Klasse des Kerns benutzen; was hier nicht beschrieben ist, kann sich
+zwischen zwei Versionen aber eher ändern.
 
 ### Ereignisse
 
@@ -311,7 +349,7 @@ unverändert; das Modul bringt alles Nötige selbst mit.
 Der Ordner des Moduls liegt neben dem der Anwendung und wird in die laufende
 Installation eingehängt, ohne ihn zu kopieren. Lege neben `compose.yaml` eine
 `compose.override.yaml` an; Compose liest sie von selbst. Sie hängt den Ordner
-nach `/app/modules/<id>` ein, im Dienst `app` und im Dienst `scheduler`, damit
+nach `/app/modules/<id>` ein, im Dienst `app` und im Dienst `cron`, damit
 auch dessen Aufgaben das Modul sehen:
 
 ```yaml
@@ -319,7 +357,7 @@ services:
   app:
     volumes:
       - ../module-example:/app/modules/example
-  scheduler:
+  cron:
     volumes:
       - ../module-example:/app/modules/example
 ```

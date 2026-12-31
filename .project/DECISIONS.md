@@ -314,13 +314,14 @@ in ARCHITECTURE.md or the plan.
 - Why: Dependabot does not cover the importmap, two packages are concerned, and SEC-06's failing build holds; the user chose this.
 - Cost of change: low
 
-## 2026-12-31 What modules may use lies in the Api folder of its subject
+## 2026-12-31 Api holds the interfaces modules implement, and modules may use every service
 
 - Type: change
-- Phase: before phase 03
-- What: No shared folder for all extension points: each lies in `<subject>/Api/` with its data objects. A module uses only these of the core's PHP code; everything else may be rebuilt at any time.
-- Why: The user's wish; the code stays divided by subject.
+- Phase: feedback on phase 03
+- What: `<subject>/Api/` holds only the interfaces a module implements and the core calls; data objects lie in `Model/`. A module may use every service of the core, which lies at its subject without an interface of its own; the handbook describes the usual ones and says that others may rather change between versions.
+- Why: The user's wish after reading phase 03: one folder with one meaning, and no interfaces only for modules.
 - Cost of change: high (module authors rely on it)
+- Replaces: 2026-12-31 What modules may use lies in the Api folder of its subject
 
 ## 2026-12-31 Data and file access can be told apart
 
@@ -342,7 +343,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: approval
 - Phase: phase 03
-- What: `ScheduledTask` has `cronExpression()` and `run()`, evaluated by dragonmantank/cron-expression in German time; a task is due when one of its times was reached since its last run, and at once when it never ran (Q7).
+- What: `ScheduledTaskInterface` has `cronExpression()` and `run()`, evaluated by dragonmantank/cron-expression in German time; a task is due when one of its times was reached since its last run, and at once when it never ran (Q7).
 - Why: The user chose the usual notation over minutes or a fixed choice, and a package over a solution of our own.
 - Cost of change: high
 
@@ -350,7 +351,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: approval
 - Phase: phase 03
-- What: The table `scheduled_task` keeps the last run per task class name, also of a run that ended with an error, which is logged; only a task that was cut off is not recorded and runs again the next minute.
+- What: The table `scheduled_task` keeps the last run per task class name, also of a run that ended with an error, which is logged; an invalid cron expression is logged like such an error and stops no other task; only a task that was cut off is not recorded and runs again the next minute.
 - Why: The user's change: a task that keeps failing must not run every minute.
 - Cost of change: medium
 
@@ -358,7 +359,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: approval
 - Phase: phase 03
-- What: `PageSlot` gives the name of the slot and the HTML the module rendered itself; when a page needs to hand something over, such as the member shown, the interface is extended then (Q6).
+- What: `PageSlotInterface` gives the name of the slot and the HTML the module rendered itself; when a page needs to hand something over, such as the member shown, the interface is extended then (Q6).
 - Why: The smallest shape that shows data of the module.
 - Cost of change: high
 
@@ -386,11 +387,11 @@ in ARCHITECTURE.md or the plan.
 - Why: No further public interface.
 - Cost of change: low
 
-## 2026-12-31 The scheduler container gives a running task one minute to finish
+## 2026-12-31 The cron container gives a running task one minute to finish
 
 - Type: assumption
 - Phase: phase 03
-- What: compose.yaml gets the container `scheduler` with `stop_grace_period: 1m`; a longer task is cut off on a stop and runs again later.
+- What: compose.yaml gets the container `cron` with `stop_grace_period: 1m`; a longer task is cut off on a stop and runs again later.
 - Why: E26 showed it lets a running task finish; the operation guide says so.
 - Cost of change: medium
 
@@ -398,6 +399,22 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 03
-- What: `PageSlot` has `slot(): string` for the name of the slot and `html(): string` for the finished HTML; the shape is the user's answer to Q6, only the names are chosen here.
+- What: `PageSlotInterface` has `slot(): string` for the name of the slot and `html(): string` for the finished HTML; the shape is the user's answer to Q6, only the names are chosen here.
 - Why: The names say what each returns; the module interface may still change before 1.0.
 - Cost of change: medium
+
+## 2026-12-31 Everything around the scheduled tasks is called cron
+
+- Type: change
+- Phase: feedback on phase 03
+- What: Container `cron`, command `app:cron`, folder `src/Cron/`; the entity is `ScheduledTask`, the interface `ScheduledTaskInterface`. Names of interfaces end in `Interface`.
+- Why: The user's wish: one name.
+- Cost of change: medium
+
+## 2026-12-31 The containers start again by themselves
+
+- Type: change
+- Phase: feedback on phase 03
+- What: All three containers have `restart: unless-stopped`; a container stopped by hand stays stopped.
+- Why: After a restart of the server the application has to be there again.
+- Cost of change: low

@@ -3,10 +3,10 @@
 namespace Vereinshafen\Fixture;
 
 use Symfony\Component\Translation\TranslatableMessage;
-use Vereinshafen\Layout\Api\MenuItem;
-use Vereinshafen\Layout\Api\MenuProvider;
+use Vereinshafen\Layout\Api\MenuProviderInterface;
+use Vereinshafen\Layout\Model\MenuItem;
 
-final class FixtureMenu implements MenuProvider
+final class FixtureMenu implements MenuProviderInterface
 {
     public function menuItems(): array
     {

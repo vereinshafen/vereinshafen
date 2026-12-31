@@ -22,11 +22,12 @@ machine only (127.0.0.1).
       2. With a wrong server the page says in one sentence that the mail was
          not sent.
       3. A module keeps a setting of its own and reads it again.
-      Wishes of the user: `Settings` in `Settings/Api/` has `get(name)` and
-      `set(name, value)`, text values, names starting with the id of the
-      module, table `setting`; the mail settings use it too. The interfaces
-      stay as small as in 03, and the developer handbook shows a short example
-      for settings and for mail.
+      Wishes of the user: `Settings` lies in `src/Settings/` and has `get(name)`
+      and `set(name, value)`, text values, names starting with the id of the
+      module, table `setting`; the mail settings use it too. `Mailer` lies in
+      `src/Mail/`, `MailResult` in `src/Mail/Model/`. Both services are ordinary
+      classes without an interface and as small as possible; the developer
+      handbook describes them with a short example each.
 
 Beside it, after 04: the project `module-example`
 (`decisions/example-module.md`). The layer is finished when both are.

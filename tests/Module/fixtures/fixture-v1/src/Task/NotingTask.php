@@ -3,10 +3,10 @@
 namespace Vereinshafen\Fixture\Task;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Vereinshafen\Schedule\Api\ScheduledTask;
+use Vereinshafen\Cron\Api\ScheduledTaskInterface;
 
 /** Clears the entity manager, as an import in batches does. */
-final readonly class NotingTask implements ScheduledTask
+final readonly class NotingTask implements ScheduledTaskInterface
 {
     public function __construct(private EntityManagerInterface $entityManager)
     {

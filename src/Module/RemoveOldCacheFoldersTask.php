@@ -5,10 +5,10 @@ namespace Vereinshafen\Module;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
-use Vereinshafen\Schedule\Api\ScheduledTask;
+use Vereinshafen\Cron\Api\ScheduledTaskInterface;
 
 /** Removes the cache folders of earlier states of the application and the modules (OPS-13). */
-final readonly class RemoveOldCacheFoldersTask implements ScheduledTask
+final readonly class RemoveOldCacheFoldersTask implements ScheduledTaskInterface
 {
     public function __construct(
         #[Autowire('%kernel.cache_dir%')]

@@ -4,7 +4,7 @@ namespace Vereinshafen\Tests\Layout;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Vereinshafen\Layout\Api\PageSlot;
+use Vereinshafen\Layout\Api\PageSlotInterface;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class PageSlotTest extends WebTestCase
@@ -25,7 +25,7 @@ final class PageSlotTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         $slot = new $block();
-        self::assertInstanceOf(PageSlot::class, $slot);
+        self::assertInstanceOf(PageSlotInterface::class, $slot);
         $html = $slot->html();
         self::assertStringContainsString($html, (string) $client->getInternalResponse()->getContent());
         self::assertCount(1, $crawler->filter('.page-body .fixture-slot strong'));

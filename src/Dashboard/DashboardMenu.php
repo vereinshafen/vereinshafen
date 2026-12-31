@@ -3,10 +3,10 @@
 namespace Vereinshafen\Dashboard;
 
 use Symfony\Component\Translation\TranslatableMessage;
-use Vereinshafen\Layout\Api\MenuItem;
-use Vereinshafen\Layout\Api\MenuProvider;
+use Vereinshafen\Layout\Api\MenuProviderInterface;
+use Vereinshafen\Layout\Model\MenuItem;
 
-final class DashboardMenu implements MenuProvider
+final class DashboardMenu implements MenuProviderInterface
 {
     public function menuItems(): array
     {

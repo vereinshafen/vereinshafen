@@ -6,7 +6,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /** A block a module puts into a slot of a page of the core or of another module. */
 #[AutoconfigureTag]
-interface PageSlot
+interface PageSlotInterface
 {
     /** The name of the slot, such as "dashboard". */
     public function slot(): string;
