@@ -261,17 +261,17 @@ that continue the numbers here.
 
 | Requirement | Phase | Done |
 |-------------|-------|------|
-| MOD-13 | 01 | |
+| MOD-13 | 01 | x |
 | MOD-14 | 02 | |
-| MOD-15 | 01 | |
-| OPS-01 | 01 | |
-| OPS-02 | 01 | |
-| REL-01 | 01 | |
-| REL-02 | 01 | |
-| SEC-01 | 01 | |
-| SEC-06 | 01 | |
-| UI-01 | 01 | |
-| UI-02 | 01 | |
+| MOD-15 | 01 | x |
+| OPS-01 | 01 | x |
+| OPS-02 | 01 | x |
+| REL-01 | 01 | x |
+| REL-02 | 01 | x |
+| SEC-01 | 01 | x |
+| SEC-06 | 01 | x |
+| UI-01 | 01 | x |
+| UI-02 | 01 | x |
 | HOST-01 | 02 | |
 | HOST-02 | 02 | |
 | MOD-01 | 02 | |

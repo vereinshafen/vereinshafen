@@ -218,3 +218,11 @@ in ARCHITECTURE.md or the plan.
 - What: Tabler and Stimulus in the importmap get no proposed updates; the weekly CI run fails on a known vulnerability in them (`importmap:audit`), and a developer updates them with `importmap:update` (Q3).
 - Why: Dependabot does not cover the importmap, two packages are concerned, and SEC-06's failing build holds; the user chose this.
 - Cost of change: low
+
+## 2026-12-31 The work stops after phase 01, after phase 02 and after each layer
+
+- Type: approval
+- Phase: phase 01
+- What: In layer 1 the work stops after phase 01 and again after phase 02, then after each layer; the next phase starts only when the user says so, and in every pause the user gets the files in reading order with one sentence each and how to see the result in the browser.
+- Why: The user's decision of 2026-12-31, so they can read the code and give feedback.
+- Cost of change: low

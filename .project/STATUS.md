@@ -12,11 +12,14 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: set up, CI green on 2026-12-31. GitHub started no run for the
-  first pushes; if a push brings none within two minutes, start it with
-  `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run
-- Next: phase 01, then stop and tell the user the result of the module trial
-  before phase 02
+- Last done: 01 docker compose up shows the German start page with the logo;
+  modules copied into modules/ are in use with the next request, their
+  migrations run once behind a lock, and their scripts and styles are served
+  without a command. The trial results are in ARCHITECTURE.md.
+- CI: if a push brings no run within two minutes, start it with
+  `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run.
+- Next: stop and wait for the user's word: they read the code of phase 01 and
+  get the trial result before 02 Module page starts (stop again after 02).
 
 ## Open manual checks
 
