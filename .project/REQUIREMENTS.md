@@ -292,11 +292,11 @@ that continue the numbers here.
 | MOD-09 | 03 | x |
 | MOD-11 | 03 | x |
 | OPS-03 | 03 | x |
-| MAIL-01 | 04 | |
-| MAIL-02 | 04 | |
-| MAIL-03 | 04 | |
-| MAIL-04 | 04 | |
-| MOD-29 | 04 | |
+| MAIL-01 | 04 | x |
+| MAIL-02 | 04 | x |
+| MAIL-03 | 04 | x |
+| MAIL-04 | 04 | x |
+| MOD-29 | 04 | x |
 | MOD-27 | F1 | x |
 | OPS-14 | F1 | x |
 | UI-18 | F1 | x |

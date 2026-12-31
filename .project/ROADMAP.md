@@ -15,22 +15,7 @@ machine only (127.0.0.1).
 - [x] F1 Feedback on phase 01: names and folders, code style, simpler tests, (MOD-27, OPS-14, UI-18, UI-19)
 - [x] 02 Module page (HOST-01, HOST-02, MOD-01, MOD-02, MOD-03, MOD-05, MOD-10, MOD-14, UI-21)
 - [x] 03 What a module can add (MOD-07, MOD-08, MOD-09, MOD-11, OPS-03, OPS-13)
-- [ ] 04 Direct mail, and settings of the core and the modules.
-      Requirements: MAIL-01, MAIL-02, MAIL-03, MAIL-04, MOD-29. Depends on: 03.
-      Success criteria:
-      1. The SMTP settings are saved and a test mail arrives.
-      2. With a wrong server the page says in one sentence that the mail was
-         not sent.
-      3. A module keeps a setting of its own and reads it again.
-      Wishes of the user: `Settings` lies in `src/Settings/` and has `get(name)`
-      and `set(name, value)`, text values, names starting with the id of the
-      module, table `setting`; the mail settings use it too. `Mailer` lies in
-      `src/Mail/`, `MailResult` in `src/Mail/Model/`. Both services are ordinary
-      classes without an interface and as small as possible; the developer
-      handbook describes them with a short example each.
-
-Beside it, after 04: the project `module-example`
-(`decisions/example-module.md`). The layer is finished when both are.
+- [x] 04 Direct mail, and settings of the core and the modules (MAIL-01, MAIL-02, MAIL-03, MAIL-04, MOD-29)
 
 ## Later
 

@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: MANUAL_CHECK
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -12,13 +12,15 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 03 and the feedback on it: a module adds menu entries, blocks in page slots such as the dashboard, server commands, event listeners and scheduled tasks with a cron expression; a second container runs app:cron every minute and removes old cache folders daily at 3, and a module folder beside the application can be mounted for development.
+- Last done: 04 The SMTP settings are entered on the page Mail and a test mail shows whether they work, with one sentence when it was not sent; the core and modules send direct mails through Mailer, and a module keeps settings of its own through Settings.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run.
-- Next: 04 Direct mail, and settings of the core and the modules; the user has
-  said to start it. Stop after it, the user reads the code. The user has an installation of their own with the project name `vereinshafen`
-  and an `.env`: leave it alone, use another project name and remove all of it
-  afterwards.
+- Next: all phases of milestone 1 are built; the user reads the code of the
+  layer, and the project `module-example` finishes it. The user has an
+  installation of their own with the project name `vereinshafen` and an
+  `.env`: leave it alone, use another project name and remove all of it
+  afterwards. `compose.tools.yaml` has no `name:`, so in the main checkout it
+  also runs under `vereinshafen`; phase 04 ran its checks with `-p vereinshafen-p04`.
 
 ## Open manual checks
 
