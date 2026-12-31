@@ -1,0 +1,285 @@
+# REQUIREMENTS: Vereinshafen
+
+One line per requirement: one checkable capability, its goal in IDEA.md, its
+test level. IDs are a category prefix and a number; they never change and
+are not reused.
+
+Test levels: `unit` (checked in code), `e2e` (against the real environment
+or a browser), `none` (wiring or configuration the tests around it cover),
+`manual` (only what no test can judge; the user checks it).
+
+Every layer is a milestone. Milestone 1 is planned in detail; the lines of the
+others are what the user has agreed to and are planned when their layer starts.
+
+## Milestone 1: Foundation: kernel, modules, scheduled work, direct mail
+
+### Installation and operation (`OPS`)
+
+- OPS-01 A fresh installation with Docker Compose, following the guide, shows the start page in the browser (from layer 2 on: the setup page) (goal 4) [e2e]
+- OPS-02 Settings come from environment variables; a missing or wrong one stops the start with a message naming it (goal 4) [unit]
+- OPS-03 Work that is due or takes long runs in the background through one scheduled command and is not lost by a restart; there is no message bus (goal 4) [unit]
+
+### Interface (`UI`)
+
+- UI-01 All texts of the interface are German and come from translation files, also those of modules (goal 1) [unit]
+- UI-02 The application shows the logo in the menu and as the symbol of the browser tab (from layer 2 on: on the login page too) (goal 1) [unit]
+
+### Mail (`MAIL`)
+
+- MAIL-01 The SMTP settings are entered on the page of the mail settings and a test mail arrives (goal 2) [e2e]
+- MAIL-02 The certificate of the mail server is checked by default; a switch in the mail settings turns the check off (goal 2) [unit]
+- MAIL-03 The core and modules send a direct mail through one method: it is handed to the mail server of the settings while the page is loading, is given up after one fixed time limit, is stored nowhere, not written to the log and never repeated (goal 2) [unit]
+- MAIL-04 Every sending ends as sent or failed and brings one plain sentence for the page; the technical reason goes to the log of the server only, without the content of the mail (goal 2) [unit]
+
+### Modules (`MOD`)
+
+- MOD-01 A module, uploaded or copied into the modules directory, appears on the module page without any change to the core, is switched on there and works, its scripts and styles included (goal 3) [e2e]
+- MOD-02 A module is switched on and off on the module page; switched off it shows no pages or menu entries (from layer 2 on: no rights) (goal 3) [unit]
+- MOD-03 In Docker a module copied into the modules directory is there again, switched on as before, when a fresh container of the unchanged image starts, without any installation step (goal 3) [e2e]
+- MOD-05 A module states which Vereinshafen versions it fits; one that does not fit or states nothing cannot be switched on and shows the reason (goal 3) [unit]
+- MOD-07 A module under development is used from its own folder beside the application without copying it: its tests and checks run there, and a running local installation shows an edited template or class of the module after a reload (goal 3) [manual]
+- MOD-08 A module hands the messages of refused input to its forms as translation keys in its own translation domain, not as finished texts: the page shows the German text of the module's translation file, and the developer handbook names this as the practice for modules (goal 3) [unit]
+- MOD-09 A module is an ordinary Symfony bundle and brings what a bundle can bring: pages, menu entries, server commands, scheduled tasks, translations, tables of its own, templates and event listeners (from layer 2 on: rights) (goal 3) [unit]
+- MOD-10 A server command switches a module off without loading the modules, so an application that a broken module keeps from running works again (goal 3) [unit]
+- MOD-11 A module adds to the pages of the core and of other modules through events and page slots (goal 3) [unit]
+- MOD-13 Switching a module on or updating it runs its pending migrations, once also when several requests come at the same time (goal 3) [unit]
+- MOD-14 A new version of a module that is switched on, uploaded or copied, is in use from the next request on, its migrations included, without any further step (goal 3) [e2e]
+- MOD-15 One content security policy, the same for every page and module, allows scripts of the installation only (goal 3) [unit]
+
+### Upload of modules (`HOST`)
+
+- HOST-01 The administrator uploads a module as a ZIP on the module page; a new module arrives switched off, and the upload of one that is already there replaces its folder in one step (goal 3) [e2e]
+- HOST-02 An uploaded archive that is no usable module (no ZIP, more than one module folder, no usable `composer.json`, a file path that leaves the folder, larger than the server accepts) is refused with a message that says why, and nothing on the server changes (goal 3) [unit]
+
+### Security (`SEC`)
+
+- SEC-01 The session cookie is not readable by scripts, is not sent with changing requests from other sites and goes over HTTPS only where the page is opened over HTTPS, with the settings Symfony has for it (goal 1) [unit]
+- SEC-06 The build fails when a library the application ships has a known vulnerability; the same check runs every week without a change, and GitHub proposes updates (goal 1) [none]
+
+### Repository and CI (`REL`)
+
+- REL-01 Every push runs the linter and the fast tests on the host's CI (goal 4) [none]
+- REL-02 Application, example module, Docker image and Composer packages carry the organisation `vereinshafen` (`vereinshafen/vereinshafen`, `vereinshafen/module-example`, `ghcr.io/vereinshafen/vereinshafen`, packages `vereinshafen/module-<id>`) in code, documentation and the repository of the example module (goal 4) [none]
+
+### Documentation (`DOC`)
+
+They hold at the close of every phase of every milestone, measured against what is
+built so far, and belong to no single phase.
+
+- DOC-01 Every server command is described in the operation guide (goal 1) [unit]
+- DOC-02 Every setting is described in the operation guide (goal 1) [unit]
+- DOC-03 Every link in the documentation resolves (goal 1) [unit]
+- DOC-04 The guides can be followed without asking: installation and the way from the exports of the bank to the bookings (goal 1) [manual]
+- DOC-05 Users and roles, the access of members and the own data are described in the user guide (goal 1) [unit]
+- DOC-06 The developer handbook names every extension point (goal 1) [unit]
+- DOC-07 The developer handbook describes how a module in a repository of its own is built, tested, released and installed, and that the module interface may still change before 1.0 (goal 1) [unit]
+
+## Milestone 2: Users: login, areas and rights
+
+### Installation and operation (`OPS`)
+
+- OPS-04 The first start asks once for the name of the club and for the e-mail address and the password of the administrator, who is shown as "Administrator" everywhere, the greeting included, and creates the area "Verein"; afterwards the setup page is closed (goal 4) [unit]
+- OPS-05 A command on the server resets the administrator password (goal 4) [unit]
+
+### Areas, roles and rights (`ROLE`)
+
+- ROLE-01 Whoever holds the right for it creates, renames and archives areas (goal 2) [unit]
+- ROLE-02 A role is granted to a user everywhere or limited to one area, several roles per user (goal 2) [unit]
+- ROLE-03 Roles are granted and revoked on the page of a user; each time it is chosen whether the role holds everywhere or in one area. A right that knows no area holds only through a role granted everywhere (goal 2) [unit]
+- ROLE-04 Rights registered by a module appear when a role is edited (goal 2) [unit]
+- ROLE-05 Whoever holds the right for it creates and changes roles that bundle rights (goal 2) [unit]
+- ROLE-06 After the setup the role "Vorstand" with every right exists; it is changed and deleted like any other. The finances (layer 6) add "Finanzprüfer" with the right to see the finances (goal 2) [unit]
+- ROLE-07 Whoever may maintain roles deletes a role after a confirmation that names how many users hold it; its grants end with it (goal 2) [unit]
+- ROLE-08 A page checks the right and the area once, when it is entered; a list shows only what lies in the areas the user may read (goal 2) [unit]
+- ROLE-09 Every group of pages has one right that a role can carry (goal 2) [unit]
+- ROLE-10 Mail settings and modules are reached by the administrator only (goal 2) [unit]
+
+### Login (`AUTH`)
+
+- AUTH-01 A user logs in with the e-mail address and a password, and logs out (goal 2) [unit]
+- AUTH-02 Repeated wrong passwords are slowed down (goal 2) [unit]
+
+### Users (`IAM`)
+
+- IAM-01 On the page of a user an invitation is sent: a mail with a link, valid 7 days, with which the user sets the password (goal 2) [unit]
+- IAM-02 "Forgotten password" on the login page mails a user that is not locked a link with which the user sets a new password; the text on the page does not reveal whether the address exists (goal 2) [unit]
+- IAM-03 Whoever holds the right for it locks and unlocks a user; a locked user cannot log in, and its open sessions end; every other user may log in, no right is needed for it (goal 2) [unit]
+- IAM-04 An e-mail address exists only once among the users, without regard to case; a second one is refused (goal 2) [unit]
+- IAM-05 A user sees only what the roles allow; without any right that is the start page with a greeting, changing the own password and logging out (goal 2) [unit]
+- IAM-06 A user changes the own password (goal 2) [unit]
+- IAM-07 The administrator is the user the setup creates: it always holds every right and cannot be deleted or locked (goal 2) [unit]
+- IAM-08 A user has an e-mail address and no name, and is shown by it; the user administration lists the users and creates, changes and deletes them for whoever holds the right for it (goal 2) [unit]
+
+### Mail (`MAIL`)
+
+- MAIL-05 The confirmation of "forgotten password" always shows the same text, which also says what to do when nothing arrives within some minutes (try again or ask the club); a user gets up to 5 links within 15 minutes, so a mail that failed locks nobody out (goal 2) [unit]
+
+### Security (`SEC`)
+
+- SEC-02 Every page, of the core or of a module, says who may open it: everybody (public), every logged-in user, or whoever holds a named right; a page that says nothing stays closed (goal 1) [unit]
+- SEC-03 A session that was not used for two hours has ended (goal 1) [unit]
+- SEC-04 The link of an invitation stops working after seven days and the link of a password reset after one hour (goal 1) [unit]
+
+## Milestone 3: Interface: pages, lists, dashboard
+
+### Interface (`UI`)
+
+- UI-03 Every page can be used at phone width without scrolling sideways (goal 1) [e2e]
+- UI-04 Lists share search, sorting and paging (goal 1) [unit]
+- UI-05 The interface looks modern and consistent; pages load in the ordinary way (goal 1) [manual]
+- UI-06 The pages of a part of the core or of a module beside its main page are reached through a submenu under its entry in the menu on the left, which shows only the pages the user has the right for and is open and marks the current page while one of them is shown (goal 1) [unit]
+- UI-07 The dashboard is made of sections of full width, one below the other; the core and every module bring any number of them, and a user sees every section it holds the right for (goal 1) [unit]
+- UI-08 A form page or a detail page shows above its title a link back to the page it belongs to, named after that page, through the component `Core:BackLink` (goal 1) [unit]
+- UI-09 A user hides and shows sections and moves them up and down with buttons, and that is remembered for the user (goal 1) [unit]
+- UI-10 The dashboard greets the user with the e-mail address, the administrator as "Administrator" (members by name from layer 5 on, MEM-18) (goal 1) [unit]
+- UI-11 A date field is the date field of the browser (goal 1) [e2e]
+- UI-12 Every message after an action stands at the top of the page (goal 1) [e2e]
+- UI-13 A refused form says so with one sentence at the top and shows each error at its field (goal 1) [unit]
+
+### Modules (`MOD`)
+
+- MOD-16 A section gives its title, its content and the right it needs, and knows nothing of where or how the dashboard shows it (goal 3) [unit]
+
+## Milestone 4: Club data: ranks and ways of paying
+
+### Members (`MEM`)
+
+- MEM-01 Statuses are freely definable (goal 2) [unit]
+- MEM-02 Ranks are freely definable, each with its fee per year (goal 2) [unit]
+- MEM-03 The ways of paying are a fixed list: yearly, half-yearly, quarterly, monthly (goal 2) [unit]
+
+## Milestone 5: Members
+
+### Members (`MEM`)
+
+- MEM-04 Every member has one of the ways of paying, yearly for a new one; it is shown at the member and on the own data (goal 2) [unit]
+- MEM-05 Whoever holds the right to edit members creates and edits a member with name, address, e-mail address and nickname (goal 2) [unit]
+- MEM-06 Custom fields of the types text, number, date, yes/no and choice appear in the member form and list (goal 2) [unit]
+- MEM-07 The member list is searched and filtered by status and rank (goal 2) [unit]
+- MEM-08 The member list is exported as a table file (goal 2) [unit]
+- MEM-09 In the browser a member with a custom field is created and found again in the list (goal 2) [e2e]
+- MEM-10 A member has membership periods, each with the date joined and the date left; joining again adds a period, the earlier ones stay visible, and a member counts as left when the latest period has ended, and a member without a period has not left (goal 2) [unit]
+- MEM-11 A custom field can be set as required; the member form then does not save without a value for it (goal 2) [unit]
+- MEM-12 No two members have the same e-mail address, compared without regard to case; saving a second one is refused, an empty one stays allowed (goal 2) [unit]
+- MEM-13 A member who left stays on record; deleting a member removes the record with its custom values, its membership periods and its user (goal 2) [unit]
+- MEM-14 A section of the dashboard shows the number of members who have not left and leads to the member list (goal 2) [unit]
+- MEM-15 A tick "Zugang anlegen und Einladung senden" in the member form creates a user with the e-mail address of the member and sends the invitation; on the page of a member without a user a button does the same, and with one a link leads to the page of the user with its roles (goal 2) [unit]
+- MEM-16 The e-mail address is changed at the member, and the user of the member takes it over (goal 2) [unit]
+- MEM-17 When the membership has ended the user of the member is locked; a new membership period unlocks it (goal 2) [unit]
+- MEM-18 The greeting of the dashboard shows the name of the member the user belongs to, and stays as in UI-10 for a user without a member; the members add this themselves, the dashboard does not know them (goal 2) [unit]
+
+### Modules (`MOD`)
+
+- MOD-17 A module asks the members which member the logged-in user belongs to and gets that member or none (goal 3) [unit]
+
+### Own data (`SELF`)
+
+- SELF-01 A user with a member sees the own data on "Meine Daten": name, address, e-mail address, nickname, status, rank with its fee, way of paying, membership periods and the custom fields members see (SELF-03); with the right "Eigene Daten bearbeiten" the member changes address, e-mail address, nickname and the custom fields released for it (goal 2) [unit]
+- SELF-02 A new e-mail address a member enters holds only after a click on a link mailed to it, valid 24 hours; the old address gets a notice; an address another member has is refused (goal 2) [unit]
+- SELF-03 A custom field says what the member does with it on the own data: does not see it, sees it, or may change it; a new field is seen, so a club hides an internal field itself (goal 2) [unit]
+
+## Milestone 6: Finances: bookings, import
+
+### Installation and operation (`OPS`)
+
+- OPS-06 After the setup a bank account "Bankkonto" exists in the area "Verein", with an opening balance of 0 € on 1 January of the current year; it is changed like any other (goal 4) [unit]
+
+### Security (`SEC`)
+
+- SEC-05 Nobody sees or changes finance data of an area without the right for that area, the preview of an import included (goal 1) [unit]
+
+### Finances (`FIN`)
+
+- FIN-01 Accounts are created as bank account or cash box, each with an area, an opening balance and its date, a bank account with its IBAN too (goal 2) [unit]
+- FIN-02 A booking is entered by hand with date, amount, other party and purpose (goal 2) [unit]
+- FIN-03 Categories are freely definable as income or expense and come with a starter list (goal 2) [unit]
+- FIN-04 A booking takes the area of its account by default (goal 2) [unit]
+- FIN-05 A booking is split across several areas and categories; the parts must add up to its amount (goal 2) [unit]
+- FIN-06 A booking is marked as a transfer between own accounts and paired with its other side; it is neither income nor expense (goal 2) [unit]
+- FIN-07 Money is moved between areas without a bank movement, for the overhead share of an event (goal 2) [unit]
+- FIN-08 Files (PDF, image) are attached to a booking as receipts and can be opened again (goal 2) [unit]
+- FIN-09 Receipts are only delivered to a logged-in user with the finance right (goal 2) [unit]
+- FIN-10 Lists show the bookings without a receipt and without a category (goal 2) [unit]
+- FIN-11 For every account the computed balance is shown and compared with the closing balance of an import that states one (goal 2) [unit]
+- FIN-12 In the browser an account is created and a booking is entered, split and given a receipt (goal 2) [e2e]
+- FIN-13 A section of the dashboard shows the balances of all accounts of the areas the user may read, with kind and area, and their sum; each account leads to its bookings (goal 2) [unit]
+- FIN-14 Every change to a booking is kept with time, user, old and new values and is shown at the booking (goal 2) [unit]
+
+### Import (`IMP`)
+
+- IMP-01 An export in the bank's XML format, as a statement (camt.053) or as an account report (camt.052), is read into bookings of an account, with its closing balance where the file states one (goal 2) [unit]
+- IMP-02 Bookings read before are recognised and not imported twice (goal 2) [unit]
+- IMP-03 Before anything is saved a preview shows new, already known and unreadable entries (goal 2) [unit]
+- IMP-04 A file that belongs to another account is refused with a message (goal 2) [unit]
+- IMP-05 In the browser a file is uploaded, previewed and imported (goal 2) [e2e]
+- IMP-06 The real exports of all bank accounts of a club are imported without errors; the files stay out of the repository (goal 2) [manual]
+- IMP-07 A ZIP archive from the bank with several statement files is read as one import (goal 2) [unit]
+
+## Milestone 7: Mass mail: queue and mass mail
+
+### Mass mail (`MASS`)
+
+- MASS-01 A mail is written to all members or to a selection by status and rank, with a preview of the recipients (goal 2) [unit]
+- MASS-02 The text can address each member personally with name or nickname (goal 2) [unit]
+- MASS-03 In the browser a mass mail is sent and arrives once per member at the test mail server (goal 2) [e2e]
+- MASS-04 Files are attached to a mass mail and every recipient gets them (goal 2) [unit]
+- MASS-05 Every recipient gets the mail once; members without an address are listed instead (goal 2) [unit]
+- MASS-06 A mass mail stays as a record with subject, text, attachments and every recipient with name, address and state: waiting, sent or failed (goal 2) [unit]
+- MASS-07 A mass mail is deleted after a confirmation, with its recipients, its attachments and its mails still waiting in the queue (goal 2) [unit]
+
+### Mail (`MAIL`)
+
+- MAIL-06 The mail settings limit how many mails of the queue are sent per period; the others wait (goal 2) [unit]
+- MAIL-07 Mails to many wait in a queue beside the direct mail; the scheduled command sends them through it. Modules may use the queue too, and whoever put a mail in learns whether it was sent or has failed (goal 2) [unit]
+- MAIL-08 A mail of the queue that failed is tried again an hour later; after the fifth attempt it has failed for good and leaves the queue (goal 2) [unit]
+
+## Later
+
+What the target vision in IDEA.md will need. Not built now, and nothing is
+prepared for it. The lines are in `decisions/later-requirements.md`, with IDs
+that continue the numbers here.
+
+## Out of scope
+
+| What | Why |
+|------|-----|
+| Sandbox for modules, guards against a module | non-goal: what the administrator installs is trusted |
+| Taking over a new module version step by step, a container per module | the next request builds a new cache; simple enough to be read |
+| Dashboard as a grid with dragging | the dashboard has sections in an order each user sets |
+| Page of the waiting mails | deleting a mass mail takes its waiting mails along |
+| Second check of rights and input inside services | they are checked in one place |
+| Forms of a module inside a page slot | special case; a slot shows content and links |
+| Check that refuses another database | the operation guide names PostgreSQL |
+| Tracking or collecting dues | decided on 2026-12-31, possible later |
+
+## Coverage
+
+| Requirement | Phase | Done |
+|-------------|-------|------|
+| MOD-13 | 01 | |
+| MOD-14 | 01 | |
+| MOD-15 | 01 | |
+| OPS-01 | 01 | |
+| OPS-02 | 01 | |
+| REL-01 | 01 | |
+| REL-02 | 01 | |
+| SEC-01 | 01 | |
+| SEC-06 | 01 | |
+| UI-01 | 01 | |
+| UI-02 | 01 | |
+| HOST-01 | 02 | |
+| HOST-02 | 02 | |
+| MOD-01 | 02 | |
+| MOD-02 | 02 | |
+| MOD-03 | 02 | |
+| MOD-05 | 02 | |
+| MOD-10 | 02 | |
+| MOD-07 | 03 | |
+| MOD-08 | 03 | |
+| MOD-09 | 03 | |
+| MOD-11 | 03 | |
+| OPS-03 | 03 | |
+| MAIL-01 | 04 | |
+| MAIL-02 | 04 | |
+| MAIL-03 | 04 | |
+| MAIL-04 | 04 | |

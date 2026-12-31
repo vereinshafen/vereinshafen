@@ -33,6 +33,86 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2026-12-31 Modules are uploaded or copied, an update needs no further step
+
+- Type: decision
+- Phase: idea
+- What: A module is switched on once; its update is in use from the next request on. The core and all modules share one container and one cache.
+- Why: Simple to begin with, as in WordPress; accepted price: a broken module can stop the application until a server command switches it off.
+- Cost of change: medium
+
+## 2026-12-31 If copying does not work cleanly, it needs a server command
+
+- Type: decision
+- Phase: idea
+- What: Uploading stays as it is; the user is told the result of the trial.
+- Why: The user wants this tried before anything is built on it.
+- Cost of change: low
+
+## 2026-12-31 Roles can be limited to an area
+
+- Type: decision
+- Phase: idea
+- What: A role is granted everywhere or for one area.
+- Why: Very important for the user.
+- Cost of change: high
+
+## 2026-12-31 The dashboard is a list of sections each user arranges
+
+- Type: decision
+- Phase: idea
+- What: It starts small; only the core knows the layout, so it can be rebuilt without changing modules.
+- Why: The user wants a small start and keeps the own arrangement.
+- Cost of change: low
+
+## 2026-12-31 Direct mail and queue are two things
+
+- Type: decision
+- Phase: idea
+- What: A direct mail is sent at once and stored nowhere; mails to many wait in a queue that holds only what is still to be done. Sent means accepted by our own mail server.
+- Why: The user's decision for simple code.
+- Cost of change: medium
+
+## 2026-12-31 All mails are plain text
+
+- Type: decision
+- Phase: idea
+- What: Also those of modules. The texts are Twig text templates in the code; a mass mail is written with placeholders and without an editor.
+- Why: HTML mails come later as a whole.
+- Cost of change: low
+
+## 2026-12-31 Users and members are separate
+
+- Type: decision
+- Phase: idea
+- What: A user has an e-mail address and no name and knows no member; the member points to its user. In use it is one step from the member's form. A member may have no e-mail address and then cannot log in.
+- Why: A user can exist without a member, such as the administrator or an auditor.
+- Cost of change: high
+
+## 2026-12-31 Every user that is not locked may log in
+
+- Type: decision
+- Phase: idea
+- What: There is no right for logging in.
+- Why: The user's decision.
+- Cost of change: low
+
+## 2026-12-31 No Turbo and no Live Components
+
+- Type: decision
+- Phase: idea
+- What: Pages load in the ordinary way; Stimulus only where HTML alone is not enough. Forms redirect after saving and answer 422 when refused.
+- Why: Simpler; Turbo could still be added.
+- Cost of change: medium
+
+## 2026-12-31 PostgreSQL only, MariaDB stays possible
+
+- Type: decision
+- Phase: idea
+- What: Nothing is built or tested for MariaDB; what only PostgreSQL has is left out, in modules too.
+- Why: The user may want to connect it later.
+- Cost of change: high
+
 ## 2026-12-31 The first version is done when a real club works with it
 
 - Type: decision

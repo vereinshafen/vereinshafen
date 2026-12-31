@@ -65,6 +65,8 @@ when the plugin is newer.
 
 ## During a phase
 
+- Folder limit: 12 files
+
 Nobody watches a phase while it is built, and nobody can be asked. In a normal
 conversation, ask when something is unclear.
 
