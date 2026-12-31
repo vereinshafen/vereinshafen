@@ -2,4 +2,5 @@
 
 {% block body %}
     <p>{{ 'page.text'|trans({}, 'fixture') }}</p>
+    {{ page_slot('fixture') }}
 {% endblock %}

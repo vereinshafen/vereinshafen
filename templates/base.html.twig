@@ -20,12 +20,11 @@
                             <img src="{{ asset('images/logo.svg') }}" alt="{{ 'app.name'|trans }}" width="32" height="32">
                         </a>
                         <ul class="navbar-nav pt-3">
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ path('dashboard') }}"><span class="nav-link-title">{{ 'menu.dashboard'|trans }}</span></a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ path('module_list') }}"><span class="nav-link-title">{{ 'menu.modules'|trans }}</span></a>
-                            </li>
+                            {% for item in menu_items() %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ path(item.route) }}"><span class="nav-link-title">{{ item.label|trans }}</span></a>
+                                </li>
+                            {% endfor %}
                         </ul>
                     </div>
                 </div>

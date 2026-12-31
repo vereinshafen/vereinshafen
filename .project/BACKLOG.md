@@ -10,3 +10,4 @@ SPEC.md or ARCHITECTURE.md goes to "Open decisions" in STATUS.md. Items worked o
 are deleted.
 
 - [ ] <severity>: <component>: <what goes wrong for whom> (source: <phase> <plan> review)
+- [ ] bug: Operation: compose.yaml gives neither `app` nor `scheduler` a restart policy, so after a reboot of the server or of Docker the application stays down and no scheduled task runs until the operator runs `docker compose up -d` again (source: 03 verifier)

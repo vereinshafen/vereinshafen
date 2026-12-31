@@ -337,3 +337,67 @@ in ARCHITECTURE.md or the plan.
 - What: Commands of the core start with `app:`, commands of a module with its id (`example:import`); nothing checks it.
 - Why: The user's wish; no two modules collide.
 - Cost of change: low
+
+## 2026-12-31 A scheduled task runs at the times of a cron expression
+
+- Type: approval
+- Phase: phase 03
+- What: `ScheduledTask` has `cronExpression()` and `run()`, evaluated by dragonmantank/cron-expression in German time; a task is due when one of its times was reached since its last run, and at once when it never ran (Q7).
+- Why: The user chose the usual notation over minutes or a fixed choice, and a package over a solution of our own.
+- Cost of change: high
+
+## 2026-12-31 A failed scheduled task waits for its next time
+
+- Type: approval
+- Phase: phase 03
+- What: The table `scheduled_task` keeps the last run per task class name, also of a run that ended with an error, which is logged; only a task that was cut off is not recorded and runs again the next minute.
+- Why: The user's change: a task that keeps failing must not run every minute.
+- Cost of change: medium
+
+## 2026-12-31 A page slot gets finished HTML
+
+- Type: approval
+- Phase: phase 03
+- What: `PageSlot` gives the name of the slot and the HTML the module rendered itself; when a page needs to hand something over, such as the member shown, the interface is extended then (Q6).
+- Why: The smallest shape that shows data of the module.
+- Cost of change: high
+
+## 2026-12-31 Messages of refused input lie in the domain validators
+
+- Type: approval
+- Phase: phase 03
+- What: A module writes them into its own `translations/validators.de.yaml`, the keys starting with its id (Q5).
+- Why: Symfony's ordinary way.
+- Cost of change: medium
+
+## 2026-12-31 Settings come with the mail settings in phase 04
+
+- Type: approval
+- Phase: phase 03
+- What: `Settings` with `get(name)` and `set(name, value)`, text values, names starting with the module id, table `setting`; new requirement MOD-29 (Q8).
+- Why: The mail settings are the first to need them.
+- Cost of change: high
+
+## 2026-12-31 A module's tests run in its own repository
+
+- Type: approval
+- Phase: phase 03
+- What: The core offers no base class for tests of modules; `module-example` and its CI show how it is done (Q9).
+- Why: No further public interface.
+- Cost of change: low
+
+## 2026-12-31 The scheduler container gives a running task one minute to finish
+
+- Type: assumption
+- Phase: phase 03
+- What: compose.yaml gets the container `scheduler` with `stop_grace_period: 1m`; a longer task is cut off on a stop and runs again later.
+- Why: E26 showed it lets a running task finish; the operation guide says so.
+- Cost of change: medium
+
+## 2026-12-31 The methods of a page slot are slot() and html()
+
+- Type: decision
+- Phase: phase 03
+- What: `PageSlot` has `slot(): string` for the name of the slot and `html(): string` for the finished HTML; the shape is the user's answer to Q6, only the names are chosen here.
+- Why: The names say what each returns; the module interface may still change before 1.0.
+- Cost of change: medium

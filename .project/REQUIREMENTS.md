@@ -43,7 +43,7 @@ others are what the user has agreed to and are planned when their layer starts.
 - MOD-03 In Docker a module copied into the modules directory is there again, switched on as before, when a fresh container of the unchanged image starts, without any installation step (goal 3) [e2e]
 - MOD-05 A module states which Vereinshafen versions it fits; one that does not fit or states nothing is not loaded, its switch is off and locked, and the page shows the reason; its entry in `enabled.json` stays, so it runs again with a version that fits (goal 3) [unit]
 - MOD-07 A module under development is used from its own folder beside the application without copying it: its tests and checks run there, and a running local installation shows an edited template or class of the module after a reload (goal 3) [manual]
-- MOD-08 A module hands the messages of refused input to its forms as translation keys in its own translation domain, not as finished texts: the page shows the German text of the module's translation file, and the developer handbook names this as the practice for modules (goal 3) [unit]
+- MOD-08 A module hands the messages of refused input to its forms as translation keys that start with its id, not as finished texts; the German texts stand in its own file `translations/validators.de.yaml`, the domain Symfony uses for them: the page shows the German text, and the developer handbook names this as the practice for modules (goal 3) [unit]
 - MOD-09 A module is an ordinary Symfony bundle and brings what a bundle can bring: pages, menu entries, server commands, scheduled tasks, translations, tables of its own, templates and event listeners (from layer 2 on: rights) (goal 3) [unit]
 - MOD-10 The command `app:module:disable <id>` switches a module off without loading the modules, so an application that a broken module keeps from running works again (goal 3) [unit]
 - MOD-11 A module adds to the pages of the core and of other modules through events and page slots (goal 3) [unit]
@@ -51,6 +51,7 @@ others are what the user has agreed to and are planned when their layer starts.
 - MOD-14 A new version of a module that is switched on, uploaded or copied, is in use from the next request on, its migrations included, without any further step (goal 3) [e2e]
 - MOD-15 One content security policy, the same for every page and module, allows scripts of the installation only (goal 3) [unit]
 - MOD-27 A folder in the modules directory whose `composer.json` is missing, unreadable or incomplete is left out and does not stop the application (goal 3) [unit]
+- MOD-29 A module reads and writes settings of its own, kept in the database: text values under names that start with its id (goal 3) [unit]
 
 ### Upload of modules (`HOST`)
 
@@ -295,6 +296,7 @@ that continue the numbers here.
 | MAIL-02 | 04 | |
 | MAIL-03 | 04 | |
 | MAIL-04 | 04 | |
+| MOD-29 | 04 | |
 | MOD-27 | F1 | x |
 | OPS-14 | F1 | x |
 | UI-18 | F1 | x |

@@ -38,3 +38,19 @@ Das Modul example ist ausgeschaltet.
 Ist das Modul nicht eingeschaltet, schreibt der Befehl `Das Modul example ist
 nicht eingeschaltet.` und endet mit Status 1. Der Befehl nimmt die Kennung aus
 `modules/enabled.json`; eingeschaltet wird wieder auf der Modulseite.
+
+## app:run-scheduled
+
+Startet die geplanten Aufgaben des Kerns und der Module, die fällig sind, und
+führt vorher offene Migrationen aus. Du musst den Befehl nicht selbst aufrufen:
+der Container `scheduler` startet ihn jede Minute (siehe
+[Installation](installation.md#hintergrundaufgaben)). Von Hand:
+
+```bash
+docker compose exec app php bin/console app:run-scheduled
+```
+
+Bei Erfolg gibt der Befehl nichts aus und endet mit Status 0. Endet eine Aufgabe
+mit einem Fehler, wird er im Protokoll vermerkt, die übrigen Aufgaben laufen
+trotzdem, und der Befehl endet mit Status 1. Die fehlgeschlagene Aufgabe läuft
+erst zu ihrer nächsten Zeit wieder.

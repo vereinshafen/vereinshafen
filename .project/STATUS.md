@@ -10,7 +10,7 @@ STATUS: IN_PROGRESS
      in DECISIONS.md. -->
 
 - Milestone: 1
-- Phase: -
+- Phase: 03, on branch wcc/phase-03; plan 03-01 (menu) is merged there, Q5 to Q9 are answered (DECISIONS.md), plan 03-05 is dropped.
 - Base branch: wcc/milestone-1
 - Last done: 02 and the feedback on it: the module page lists every module with its version, enables and disables it with a switch, also on a phone, takes a module as a ZIP upload and refuses an unusable or unfit one with the reason; app:module:disable <id> brings back an application a broken module stops.
 - CI: if a push brings no run within two minutes, start it with
@@ -29,6 +29,8 @@ STATUS: IN_PROGRESS
 
 - DOC-04 (01): the installation guide can be followed without asking
 - UI-18 (F1): the application is light or dark as the device is set, changes with it, and appears without a flash, the error page included
+- MOD-07 (03): a module under development is used from its own folder beside the application, and an edited template or class shows after a reload
+- OPS-03 (03): a task runs in the background through the scheduler container and is not lost by a restart
 
 ## Open decisions
 

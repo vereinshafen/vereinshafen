@@ -14,8 +14,7 @@ machine only (127.0.0.1).
 - [x] 01 Skeleton and trial of the modules (MOD-13, MOD-15, OPS-01, OPS-02, REL-01, REL-02, SEC-01, SEC-06, UI-01, UI-02)
 - [x] F1 Feedback on phase 01: names and folders, code style, simpler tests, (MOD-27, OPS-14, UI-18, UI-19)
 - [x] 02 Module page (HOST-01, HOST-02, MOD-01, MOD-02, MOD-03, MOD-05, MOD-10, MOD-14, UI-21)
-- [ ] 03 What a module can add: menu, page slots, scheduled tasks and
-      settings.
+- [ ] 03 What a module can add: menu, page slots and scheduled tasks.
       Requirements: MOD-07, MOD-08, MOD-09, MOD-11, OPS-03, OPS-13. Depends on: 02.
       Success criteria:
       1. A module adds a menu entry and a block on the dashboard.
@@ -25,13 +24,19 @@ machine only (127.0.0.1).
       simple as possible, because every later module builds on them; where
       Symfony has an ordinary means, it is used instead of one of our own; the
       developer handbook shows for each extension point (menu, page slots,
-      scheduled tasks, settings) a short example of a module using it.
-- [ ] 04 Direct mail with its settings.
-      Requirements: MAIL-01, MAIL-02, MAIL-03, MAIL-04. Depends on: 03.
+      scheduled tasks) a short example of a module using it.
+- [ ] 04 Direct mail, and settings of the core and the modules.
+      Requirements: MAIL-01, MAIL-02, MAIL-03, MAIL-04, MOD-29. Depends on: 03.
       Success criteria:
       1. The SMTP settings are saved and a test mail arrives.
       2. With a wrong server the page says in one sentence that the mail was
          not sent.
+      3. A module keeps a setting of its own and reads it again.
+      Wishes of the user: `Settings` in `Settings/Api/` has `get(name)` and
+      `set(name, value)`, text values, names starting with the id of the
+      module, table `setting`; the mail settings use it too. The interfaces
+      stay as small as in 03, and the developer handbook shows a short example
+      for settings and for mail.
 
 Beside it, after 04: the project `module-example`
 (`decisions/example-module.md`). The layer is finished when both are.

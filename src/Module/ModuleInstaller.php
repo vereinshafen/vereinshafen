@@ -3,6 +3,7 @@
 namespace Vereinshafen\Module;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Translation\TranslatableMessage;
 use Vereinshafen\Module\Model\InstalledModule;
@@ -19,7 +20,8 @@ final readonly class ModuleInstaller
     public function __construct(
         #[Autowire('%vereinshafen.modules_directory%')]
         private string $modulesDirectory,
-        private ModuleReader $reader
+        private ModuleReader $reader,
+        private EventDispatcherInterface $eventDispatcher
     ) {
         $this->filesystem = new Filesystem();
     }
@@ -94,6 +96,9 @@ final readonly class ModuleInstaller
         }
 
         if ($target !== null) {
+            // This request still runs with the container of the old version: its event listeners are
+            // loaded now, while their class files are still there.
+            $this->eventDispatcher->getListeners();
             $replaced = $this->modulesDirectory . '/.replaced-' . bin2hex(random_bytes(8));
             $this->filesystem->rename($target, $replaced);
             $this->filesystem->rename($unpackedModule, $target);

@@ -32,8 +32,8 @@ Später stellst du dafür einen Reverse-Proxy mit HTTPS davor. Trage dann in `.e
 (siehe [Einstellungen](einstellungen.md)). Ohne diese Einstellung ist das
 Anmelde-Cookie hinter einem Proxy nicht geschützt.
 
-Compose legt drei Volumes an: `database` (die Datenbank), `var` (Zwischenspeicher
-und Sperren) und `modules` (die Module, siehe
+Compose startet die Container `app`, `scheduler` und `database` und legt drei
+Volumes an: `database` (die Datenbank), `var` (Zwischenspeicher und Sperren) und `modules` (die Module, siehe
 [Entwicklerhandbuch](../entwickler/module.md#installieren)). Mit
 `docker compose down` bleiben sie erhalten, mit `down --volumes` gehen sie
 verloren.
@@ -41,6 +41,16 @@ verloren.
 Beim Start prüft das Image die Einstellungen mit
 [`app:check-settings`](befehle.md) und startet den Webserver nur, wenn sie
 stimmen.
+
+## Hintergrundaufgaben
+
+Der Container `scheduler` startet jede Minute den Befehl
+[`app:run-scheduled`](befehle.md#apprun-scheduled), der die fälligen Aufgaben
+ausführt. Alle Zeiten sind deutsche Zeit. Beim Stoppen oder Neustarten
+(`docker compose stop`, `up --build`) gibt Compose einer laufenden Aufgabe eine
+Minute Zeit, fertig zu werden; was dann noch läuft, wird abgebrochen und beginnt
+in der nächsten Minute von vorn. Jede Nacht um 3 Uhr entfernt der Kern die
+Zwischenspeicher-Ordner früherer Stände von Anwendung und Modulen.
 
 ## Module
 

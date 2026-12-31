@@ -5,4 +5,5 @@
     <twig:Core:Card title="{{ 'dashboard.welcome_title'|trans }}">
         <div class="card-body">{{ 'dashboard.welcome'|trans }}</div>
     </twig:Core:Card>
+    {{ page_slot('dashboard') }}
 {% endblock %}

@@ -201,3 +201,23 @@ Marks inside an entry: `tried` (run and observed) or `proposed, not tried`.
 - Result (tried): `compose.yaml` has `pull_policy: build`; `up --detach --force-recreate --no-deps --no-build --wait --wait-timeout 120 app` gives a fresh container of the same image in 7.4 s, volumes and `enabled.json` kept, the module still answers.
 - Result (tried): a second Playwright run reaches the new container through `network_mode: service:app`; 9.2 s, mostly `npm ci`. Skipping `npm ci` in the second run and splitting the runs by a tag with `--grep` is proposed, not tried.
 - Repeat: `scripts/e2e` with its own compose project name; restart the app between two Playwright runs as above.
+
+## E25 A module folder beside the application, bind-mounted into the app container, is used without copying and edits show at the next reload
+
+- Status: valid (phase 03)
+- Setup: Docker Desktop on WSL2, Engine 29.10.2, Compose v5.8.1; delivery image (FrankenPHP 1.14.3, PHP 8.5) under an own project name and tag; override `services.app.volumes: ["./devmod:/app/modules/devmod"]` over the named `modules` and `var` volumes.
+- Result (tried): `/modules` lists the mounted module like a copied one; enabling it works; the host mtime arrives with nanoseconds.
+- Result (tried): an edited Twig template or PHP controller shows at the next request (about 0.4 s), with `sed -i` and with an in-place write; OPcache runs with `validate_timestamps=1`, `revalidate_freq=0`, `file_update_protection=2`.
+- Result (tried): a template saved twice within one second with the same size keeps the first edit until a later save, because the cache-dir hash uses `filesize` and `filemtime` in whole seconds; the handbook says "save again if a change does not show".
+- Result (tried): every edit leaves a new `var/cache/prod/<hash>` behind (11 after 10 edits); the daily cleanup removes them.
+- Result (tried): without the override an empty root-owned folder stays in the volume and `enabled.json` still names it; the page loads, the module's pages answer 404, `/modules` no longer lists it.
+- Repeat: copy a fixture module under a new id beside a compose override as above, enable it by POST with a matching `Origin`, edit files on the host and curl the page.
+
+## E26 The scheduler container lets a running job finish on `docker compose stop` with `stop_grace_period: 1m`
+
+- Status: valid (phase 03)
+- Setup: stand-in PHP script sleeping 20 s in place of `app:run-scheduled`; service `command: ["sh", "-c", "trap 'exit 0' TERM INT; while true; do php /app/standin.php; sleep 60 & wait $$!; done"]`.
+- Result (tried): with `stop_grace_period: 1m` the stop waits 17 s, the job writes its end, exit 0; with the default 10 s it is killed (137); `up --force-recreate` behaves like stop.
+- Result (tried): SIGTERM reaches only the shell as PID 1, which runs its trap after the foreground job ends; compose needs `$$!`; a job longer than the grace period is killed.
+- Proposed, not tried: `docker compose down` honours the same grace period.
+- Repeat: start the service, wait 3 s, `docker compose stop`, read the exit code with `docker inspect` and the job's log.

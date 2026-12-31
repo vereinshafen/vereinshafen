@@ -77,6 +77,7 @@ final class ModulePageTest extends WebTestCase
         $client->followRedirect();
         self::assertSelectorExists('input[role="switch"]:checked');
         self::assertSame(['fixture'], self::enabledIds());
+        self::assertSelectorExists('aside a[href="/fixture"]');
         $client->request('GET', '/fixture');
         self::assertResponseStatusCodeSame(200);
 
@@ -85,6 +86,7 @@ final class ModulePageTest extends WebTestCase
         $client->followRedirect();
         self::assertSelectorExists('input[role="switch"]:not(:checked)');
         self::assertSame([], self::enabledIds());
+        self::assertSelectorNotExists('aside a[href="/fixture"]');
         $client->request('GET', '/fixture');
         self::assertResponseStatusCodeSame(404);
     }

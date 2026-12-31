@@ -31,6 +31,7 @@ module-example/
   src/ExampleModule.php
   templates/
   translations/example.de.yaml
+  translations/validators.de.yaml
 ```
 
 Die `composer.json` nennt die Kennung und die Bundle-Klasse:
@@ -109,8 +110,153 @@ eingeschaltet. Die Modulseite schreibt die Datei beim Ein- und Ausschalten.
 Ein Modul benutzt vom PHP-Code des Kerns nur, was in einem `Api`-Ordner liegt,
 zum Beispiel `Vereinshafen\Layout\Api`. Alles andere kann sich jederzeit ändern.
 
-In diesem Stand gibt es noch keine Schnittstelle. Sobald es welche gibt, stehen
-hier alle an einer Stelle.
+Die Schnittstellen sind Interfaces (`MenuProvider`, `PageSlot`, `ScheduledTask`)
+und ein Datenobjekt (`MenuItem`), das das Modul selbst erzeugt. Der Kern findet
+die Klassen, die ein Interface implementieren, nur, wenn das Modul seinen
+`src/`-Ordner als Services mit `autowire` und `autoconfigure` lädt, zum Beispiel
+in der `config/services.yaml`, die die Bundle-Klasse importiert:
+
+```yaml
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Example\:
+        resource: '../src/'
+        exclude: '../src/ExampleModule.php'
+```
+
+Ohne das erscheint der Menüeintrag, der Block oder die Aufgabe nicht, und es
+gibt keine Fehlermeldung.
+
+### Menü
+
+`MenuProvider` (`Vereinshafen\Layout\Api`) fügt Einträge zum Menü links hinzu.
+Ein `MenuItem` hat eine übersetzbare Beschriftung und den Namen einer Route:
+
+```php
+use Symfony\Component\Translation\TranslatableMessage;
+use Vereinshafen\Layout\Api\MenuItem;
+use Vereinshafen\Layout\Api\MenuProvider;
+
+final class ExampleMenu implements MenuProvider
+{
+    public function menuItems(): array
+    {
+        return [
+            new MenuItem(new TranslatableMessage('menu.list', domain: 'example'), 'example_list')
+        ];
+    }
+}
+```
+
+### Blöcke auf Seiten
+
+`PageSlot` (`Vereinshafen\Layout\Api`) setzt einen Block in einen Platz einer Seite.
+Der Platz des Dashboards heißt `dashboard`. Das Modul erzeugt das fertige HTML
+selbst, am einfachsten mit Twig:
+
+```php
+use Twig\Environment;
+use Vereinshafen\Layout\Api\PageSlot;
+
+final readonly class ExampleDashboardSlot implements PageSlot
+{
+    public function __construct(private Environment $twig)
+    {
+    }
+
+    public function slot(): string
+    {
+        return 'dashboard';
+    }
+
+    public function html(): string
+    {
+        return $this->twig->render('@ExampleModule/dashboard_block.html.twig');
+    }
+}
+```
+
+Eine Seite, die Blöcke anderer aufnehmen soll, ruft in ihrem Template
+`{{ page_slot('name') }}` auf; der Name ist frei, das Modul legt ihn fest.
+
+### Geplante Aufgaben
+
+`ScheduledTask` (`Vereinshafen\Schedule\Api`) ist Arbeit im Hintergrund.
+`cronExpression()` nennt die Zeiten, `run()` die Arbeit:
+
+```php
+use Vereinshafen\Schedule\Api\ScheduledTask;
+
+final class ExampleCleanupTask implements ScheduledTask
+{
+    public function cronExpression(): string
+    {
+        return '0 3 * * *';
+    }
+
+    public function run(): void
+    {
+        // zum Beispiel alte Einträge löschen
+    }
+}
+```
+
+Die Zeiten sind deutsche Zeit. Beispiele für den Ausdruck (Minute, Stunde, Tag
+des Monats, Monat, Wochentag):
+
+| Ausdruck | Wann |
+|----------|------|
+| `*/5 * * * *` | alle 5 Minuten |
+| `0 3 * * *` | täglich um 3 Uhr |
+| `0 3 * * 1` | wöchentlich, montags um 3 Uhr |
+| `0 3 1 * *` | monatlich, am Ersten um 3 Uhr |
+
+Der Befehl `app:run-scheduled` startet die fälligen Aufgaben, der Container
+`scheduler` ruft ihn jede Minute auf (siehe [Betrieb](../betrieb/installation.md#hintergrundaufgaben)).
+Eine Aufgabe läuft höchstens einmal je Zeit; verpasste Zeiten, etwa nach einem
+Neustart, ergeben einen Lauf. Eine Aufgabe, die mit einem Fehler endet, wird
+protokolliert und läuft erst zu ihrer nächsten Zeit wieder. Eine Aufgabe, die
+mittendrin abgebrochen wird (der Container wird gestoppt), läuft in der nächsten
+Minute noch einmal; sie muss sich deshalb wiederholen lassen.
+
+### Ereignisse
+
+Ein Modul reagiert auf Ereignisse von Symfony mit
+`#[AsEventListener]` an einer Klasse:
+
+```php
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
+
+#[AsEventListener]
+final class ExampleHeaderListener
+{
+    public function __invoke(ResponseEvent $event): void
+    {
+        $event->getResponse()->headers->set('X-Example', 'ja');
+    }
+}
+```
+
+### Meldungen bei abgelehnten Eingaben
+
+Ein Formular eines Moduls übergibt die Meldung nicht als fertigen Text, sondern
+als Schlüssel, der mit der Kennung des Moduls beginnt. Den deutschen Text liefert
+die eigene Datei `translations/validators.de.yaml` des Moduls (die Domain
+`validators`, die Symfony für Meldungen nutzt):
+
+```php
+new NotBlank(message: 'example.note.empty')
+```
+
+```yaml
+example:
+    note:
+        empty: 'Schreib einen Text in die Notiz.'
+```
 
 ## Seiten und Formulare
 
@@ -153,10 +299,38 @@ bekommt es den Stimulus-Controller des Kerns:
 
 ## Bauen und testen
 
-Teste ein Modul gegen die unveränderte Anwendung: Richte den Kern wie oben ein,
-lege den Ordner des Moduls nach `modules/<id>/`, trage die Kennung in
+Die Tests eines Moduls laufen in dessen eigenem Repository, gegen die
+unveränderte Anwendung; eine Basisklasse für Tests gibt der Kern nicht vor. Das
+Repository `module-example` zeigt, wie es geht. Richte den Kern wie oben ein, lege
+den Ordner des Moduls nach `modules/<id>/`, trage die Kennung in
 `modules/enabled.json` ein und führe die Tests aus. Der Kern bleibt dabei
 unverändert; das Modul bringt alles Nötige selbst mit.
+
+## Ein Modul neben der Anwendung entwickeln
+
+Der Ordner des Moduls liegt neben dem der Anwendung und wird in die laufende
+Installation eingehängt, ohne ihn zu kopieren. Lege neben `compose.yaml` eine
+`compose.override.yaml` an; Compose liest sie von selbst. Sie hängt den Ordner
+nach `/app/modules/<id>` ein, im Dienst `app` und im Dienst `scheduler`, damit
+auch dessen Aufgaben das Modul sehen:
+
+```yaml
+services:
+  app:
+    volumes:
+      - ../module-example:/app/modules/example
+  scheduler:
+    volumes:
+      - ../module-example:/app/modules/example
+```
+
+Die Kennung schaltest du auf der Modulseite ein. Ein geändertes Template oder
+eine geänderte Klasse zeigt sich bei der nächsten Anfrage, ein Neuladen der Seite
+genügt. Zeigt sich eine
+Änderung nicht, speichere die Datei noch einmal: Erfolgte die zweite Änderung in
+derselben Sekunde und blieb die Dateigröße gleich, hält der Zwischenspeicher die
+erste Fassung. Jede Änderung hinterlässt einen alten Zwischenspeicher-Ordner; der
+Kern räumt sie jede Nacht auf.
 
 ## Veröffentlichen
 

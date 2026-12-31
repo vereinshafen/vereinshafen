@@ -140,8 +140,10 @@ A folder holds about 12 files at most.
   volume, so they share one cache directory per state; Symfony's own lock makes
   parallel first requests build the container once (E11). The scheduler is one
   container that runs `app:run-scheduled` every minute and stops on SIGTERM
-  through a `trap`; phase 03 builds it.
-- Old cache directories: from phase 03 on a daily scheduled task removes all
+  through a `trap`; it gives a running task one minute to finish
+  (`stop_grace_period: 1m`, E26) and has no healthcheck, since it serves no
+  web request.
+- Old cache directories: from phase 03 on a scheduled task, daily at 3, removes all
   but the current one; the kernel removes none. That a single request fails
   because of it is accepted.
 - Migrations: `PendingMigrationRunner` runs on the main request (priority 64,
@@ -182,10 +184,10 @@ interfaces is found by itself (autoconfiguration of Symfony).
 
 | Folder | Type | What for |
 |--------|------|----------|
-| `Layout/Api/` | `MenuProvider`, `MenuItem` | entries in the menu |
-| `Layout/Api/` | `PageSlot` | content on a page of the core or of another module |
-| `Schedule/Api/` | `ScheduledTask` | work that runs in the background every n minutes |
-| `Settings/Api/` | `Settings` | read and write settings of the module |
+| `Layout/Api/` | `MenuProvider`, `MenuItem` | entries in the menu; the core's own come first, then the modules' in their order; the layout reads them with the Twig function `menu_items()` |
+| `Layout/Api/` | `PageSlot` | content on a page of the core or of another module: `slot()` gives the name of the slot, `html()` the finished HTML, which the module renders itself; a page shows its slot with the Twig function `page_slot(name)` |
+| `Schedule/Api/` | `ScheduledTask` | work that runs in the background at the times of a cron expression |
+| `Settings/Api/` | `Settings` | `get(name)` and `set(name, value)`: text values of the module, names starting with its id (phase 04) |
 | `Mail/Api/` | `Mailer`, `MailResult` | send a direct mail (phase 04) |
 
 They grow with the layers, each at its subject: rights (2), list and dashboard
@@ -243,6 +245,16 @@ of them in one place; `DocumentationTest` finds them in the `Api/` folders.
 
 - One command, `app:run-scheduled`, started every minute by a second container
   of the same image. The table `scheduled_task` holds when each task last ran.
+- `ScheduledTask` has two methods: `cronExpression(): string`, such as
+  `0 3 * * *` for every day at 3, and `run(): void`. The package
+  dragonmantank/cron-expression evaluates it.
+- A task is due when one of its times was reached since its last run. A time
+  missed while the container stood still is made up for once; a task that never
+  ran runs at once.
+- Times are German time (`Europe/Berlin`), also in the container.
+- A task that ends with an error is logged and counts as run: it runs again at
+  its next time. Only a task that was cut off, for example by a restart, is not
+  recorded and runs again the next minute.
 - Symfony Scheduler is not used: it needs the message bus, which is ruled out.
 
 ### Mail
@@ -302,5 +314,5 @@ of them in one place; `DocumentationTest` finds them in the `Api/` folders.
   (linked with `asset()`) are served in prod; after a change the page carries
   new versioned URLs with the new content and the old ones answer 404 (close
   of phase 01).
-- Not tried in phase 01: the scheduler container with the real
-  `app:run-scheduled` (E17 used a stand-in command), MariaDB, two hosts, many simultaneous users, cold OPcache.
+- Not tried: `docker compose down` with the scheduler's grace period (E26),
+  MariaDB, two hosts, many simultaneous users, cold OPcache.

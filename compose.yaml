@@ -24,6 +24,31 @@ services:
       timeout: 5s
       retries: 30
 
+  scheduler:
+    image: ghcr.io/vereinshafen/vereinshafen:dev
+    pull_policy: build
+    build:
+      context: .
+      target: app
+    command:
+      - sh
+      - -c
+      - "trap 'exit 0' TERM INT; while true; do php bin/console app:run-scheduled; sleep 60 & wait $$!; done"
+    stop_grace_period: 1m
+    healthcheck:
+      disable: true
+    environment:
+      SERVER_NAME: ':80'
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env, see .env.example}
+      SYMFONY_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      DATABASE_URL: postgresql://vereinshafen:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, see .env.example}@database:5432/vereinshafen?serverVersion=19&charset=utf8
+    volumes:
+      - modules:/app/modules
+      - var:/app/var
+    depends_on:
+      database:
+        condition: service_healthy
+
   database:
     image: postgres:19-alpine
     environment:
