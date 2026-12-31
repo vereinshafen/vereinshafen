@@ -1,0 +1,3 @@
+# Messages of Symfony that would address the user with "Sie".
+'The uploaded file was too large. Please try to upload a smaller file.': Die Datei ist zu groß. Wähle eine kleinere Datei.
+'The CSRF token is invalid. Please try to resubmit the form.': Die Anfrage wurde abgelehnt. Lade die Seite neu und versuch es noch einmal.

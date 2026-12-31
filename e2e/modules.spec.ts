@@ -43,7 +43,7 @@ function collectBlockedScripts(page: Page): string[] {
     return blockedScripts;
 }
 
-test('HOST_01', async ({ page }) => {
+test('HOST_01 an upload installs a module and a second one replaces it', async ({ page }) => {
     await uploadModule(page, '/fixtures/fixture-v1');
 
     const row = moduleRow(page, 'fixture');
@@ -56,7 +56,7 @@ test('HOST_01', async ({ page }) => {
     await expect(row).toHaveCount(1, { timeout: 5_000 });
 });
 
-test('MOD_14', async ({ page }) => {
+test('MOD_14 an updated module is in use from the next request', async ({ page }) => {
     await uploadModule(page, '/fixtures/fixture-v1');
     const row = moduleRow(page, 'fixture');
     await expect(row).toContainText('1.0.0', { timeout: 10_000 });
@@ -75,7 +75,7 @@ test('MOD_14', async ({ page }) => {
     await expect(page.getByText('fixture_tag: 0')).toBeVisible({ timeout: 5_000 });
 });
 
-test('MOD_01', async ({ page }) => {
+test('MOD_01 a copied module works with its page, script and style', async ({ page }) => {
     const blockedScripts = collectBlockedScripts(page);
 
     await page.goto('/modules', { timeout: 15_000 });
@@ -105,7 +105,7 @@ test('MOD_01', async ({ page }) => {
     expect(blockedScripts).toEqual([]);
 });
 
-test('MOD_03', async ({ page }) => {
+test('MOD_03 a module is switched on', async ({ page }) => {
     await page.goto('/modules', { timeout: 15_000 });
     const row = moduleRow(page, 'copied');
     const switchOn = row.getByRole('button', { name: 'Einschalten' });
@@ -119,7 +119,7 @@ test('MOD_03', async ({ page }) => {
 
 // scripts/e2e runs this after it has started a fresh container of the unchanged image.
 test.describe('after the restart', { tag: '@after-restart' }, () => {
-    test('MOD_03', async ({ page }) => {
+    test('MOD_03 a module is still switched on', async ({ page }) => {
         await page.goto('/modules', { timeout: 15_000 });
         await expect(moduleRow(page, 'copied')).toContainText('Eingeschaltet', { timeout: 5_000 });
 
