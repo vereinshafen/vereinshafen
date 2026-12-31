@@ -6,6 +6,10 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\Form\Button;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Mail\Form\MailSettingsType;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class DocumentationTest extends KernelTestCase
@@ -44,6 +48,10 @@ final class DocumentationTest extends KernelTestCase
         self::assertNotEmpty($exampleVariables);
         foreach (array_unique([...$containerVariables, ...$exampleVariables]) as $variable) {
             self::assertTrue(self::names($guide, $variable), "docs/betrieb/ does not name the setting $variable.");
+        }
+
+        foreach (self::mailSettingLabels() as $label) {
+            self::assertTrue(self::names($guide, $label), "docs/betrieb/ does not name the mail setting $label.");
         }
     }
 
@@ -94,6 +102,30 @@ final class DocumentationTest extends KernelTestCase
         self::assertNotSame('', $text, "$folder has no Markdown file.");
 
         return $text;
+    }
+
+    /**
+     * The German labels of the fields of the mail settings form, as the form factory builds it.
+     *
+     * @return list<string>
+     */
+    private static function mailSettingLabels(): array
+    {
+        $form = self::getContainer()->get(FormFactoryInterface::class)->create(MailSettingsType::class);
+        $translator = self::getContainer()->get(TranslatorInterface::class);
+        $labels = [];
+        foreach ($form as $name => $field) {
+            if ($field instanceof Button) {
+                continue;
+            }
+            $label = $field->getConfig()->getOption('label');
+            self::assertIsString($label, "The field $name of the mail settings form has no label.");
+            $domain = $field->getConfig()->getOption('translation_domain') ?? 'messages';
+            $labels[] = $translator->trans($label, [], $domain, 'de');
+        }
+        self::assertNotEmpty($labels);
+
+        return $labels;
     }
 
     private static function names(string $text, string $name): bool

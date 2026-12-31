@@ -4,6 +4,8 @@ framework:
         cookie_secure: auto
         cookie_httponly: true
         cookie_samesite: lax
+    mailer:
+        enabled: false
 
 when@test:
     framework:

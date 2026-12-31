@@ -255,10 +255,60 @@ Module brauchen üblicherweise diese Services:
 | `Psr\Log\LoggerInterface` | etwas ins Protokoll schreiben |
 | `Symfony\Component\Clock\ClockInterface` | die aktuelle Zeit, in Tests einstellbar |
 
-Der Kern selbst bringt in diesem Stand noch keinen Service mit, den Module
-üblicherweise brauchen. Sobald es einen gibt, steht er hier mit Beispiel. Du darfst
-auch jede andere Klasse des Kerns benutzen; was hier nicht beschrieben ist, kann sich
-zwischen zwei Versionen aber eher ändern.
+Dazu kommen zwei Services des Kerns.
+
+**Einstellungen** (`Vereinshafen\Settings\Settings`) speichern Textwerte in der
+Datenbank. Der Name eines Moduls beginnt mit seiner Kennung und einem Punkt;
+`app.` gehört dem Kern. `get()` liefert `null`, wenn nichts gespeichert ist,
+`set()` speichert sofort und ersetzt einen vorhandenen Wert:
+
+```php
+use Vereinshafen\Settings\Settings;
+
+final readonly class NoteLimit
+{
+    public function __construct(private Settings $settings)
+    {
+    }
+
+    public function limit(): int
+    {
+        return (int) ($this->settings->get('example.limit') ?? 10);
+    }
+
+    public function change(int $limit): void
+    {
+        $this->settings->set('example.limit', (string) $limit);
+    }
+}
+```
+
+**Mail** (`Vereinshafen\Mail\Mailer`) verschickt eine Textmail über den Server,
+den der Administrator auf der Seite „Mail“ eingetragen hat. `send()` wirft bei
+einem Fehler nichts, sondern liefert ein `MailResult` mit `sent` und einem Satz
+für die Seite (`message`, eine `TranslatableMessage`); der Grund steht im
+Protokoll. Nichts wird gespeichert oder wiederholt:
+
+```php
+use Vereinshafen\Mail\Mailer;
+
+final readonly class NoteMailer
+{
+    public function __construct(private Mailer $mailer)
+    {
+    }
+
+    public function notify(string $to): bool
+    {
+        $result = $this->mailer->send($to, 'Neue Notiz', 'Es gibt eine neue Notiz.');
+
+        return $result->sent;
+    }
+}
+```
+
+Du darfst auch jede andere Klasse des Kerns benutzen; was hier nicht beschrieben ist,
+kann sich zwischen zwei Versionen aber eher ändern.
 
 ### Ereignisse
 

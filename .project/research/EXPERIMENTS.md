@@ -221,3 +221,44 @@ Marks inside an entry: `tried` (run and observed) or `proposed, not tried`.
 - Result (tried): SIGTERM reaches only the shell as PID 1, which runs its trap after the foreground job ends; compose needs `$$!`; a job longer than the grace period is killed.
 - Proposed, not tried: `docker compose down` honours the same grace period.
 - Repeat: start the service, wait 3 s, `docker compose stop`, read the exit code with `docker inspect` and the job's log.
+
+## E27 Mailpit v1.35.1 serves as test mail server with any login
+
+- Status: valid (phase 04)
+- Result (tried): image `axllent/mailpit:v1.35.1`, SMTP on 1025 and API on 8025 by default; health check `["CMD", "/mailpit", "readyz"]` healthy after about a second.
+- Result (tried): with `MP_SMTP_AUTH_ACCEPT_ANY=true` and `MP_SMTP_AUTH_ALLOW_INSECURE=true` mails with any login and with none arrive; the API shows the login in `Username`. `MP_SMTP_AUTH_ACCEPT_ANY` without TLS and without `MP_SMTP_AUTH_ALLOW_INSECURE` makes Mailpit exit at start.
+- Proposed, not tried: the service blocks for `compose.tools.yaml` and `e2e/compose.yaml`.
+- Repeat: compose service with the image and both variables; send with symfony/mailer 7.4.28 `EsmtpTransport` from the tools PHP image under another compose project name; read `GET /api/v1/messages`.
+
+## E28 Symfony Mailer's certificate check fails against Mailpit's self-signed STARTTLS certificate and can be switched off per transport
+
+- Status: valid (phase 04)
+- Result (tried): with `MP_SMTP_TLS_CERT` and `MP_SMTP_TLS_KEY` both set to `sans:<hostname>` Mailpit offers STARTTLS, and `EsmtpTransport` uses it on its own.
+- Result (tried): with the check on, sending fails with `TransportException: Unable to connect with STARTTLS: ... certificate verify failed`; with stream options `verify_peer` and `verify_peer_name` false (or `?verify_peer=0` in a DSN) the mail arrives.
+- Proposed, not tried: `sans:mailpit` for the project's service name; implicit TLS on port 465 with the same options (read in the code only).
+- Repeat: as E27 with both TLS variables, sending once with and once without the stream options.
+
+## E29 Mailpit's REST API lists, reads and clears mails from the PHP and the Playwright container
+
+- Status: valid (phase 04)
+- Result (tried): `http://mailpit:8025` is reachable from a container on the compose network and from one with `network_mode: service:<other>`.
+- Result (tried): `GET /api/v1/messages` lists newest first with `ID`, `To` (list of `{Name, Address}`), `Subject`, `Snippet`, `Username`; `GET /api/v1/message/{ID}` adds `Text` and `HTML`; `DELETE /api/v1/messages` clears; `GET /api/v1/search?query=to:<address>` finds by recipient.
+- Result (tried): `Text` has CRLF line ends and a trailing CRLF; compare with `str_contains` or normalise.
+- Repeat: curl the endpoints after sending as in E27.
+
+## E30 One time limit on the SMTP stream ends a sending to a silent server after that time
+
+- Status: valid (phase 04)
+- Result (tried): with `$transport->getStream()->setTimeout(n)`, a server that never accepts and one that accepts but never greets both fail after n seconds (3 s and 1 s measured) with `TransportException: Connection to "host:port" timed out.`; an unroutable address fails after n seconds with `(Connection timed out)`.
+- Result (tried): a refused port fails at once with `Connection could not be established ... (Connection refused)`; `mail.example.invalid` fails in 0.03 to 2.5 s with `getaddrinfo ... failed`. Messages span several lines.
+- Result (tried): a DSN in 7.4 has no timeout option; the limit is set on the stream in code. Without it the limit is `default_socket_timeout` (60 s, read in code).
+- Proposed, not tried: the limit holds for each connect and read, not the whole sending; a slow server could take longer, and name lookup is not bounded by it.
+- Repeat: `stream_socket_server` in a PHP script that never accepts or never writes; time `EsmtpTransport::send` with `setTimeout(1)`.
+
+## E31 A container on the compose network delivers to `mailpit:1025` and the API shows the mail
+
+- Status: valid (phase 04)
+- Result (tried): from the tools PHP container with a login, the mail is listed with recipient, subject and `Username`, read from a container sharing the network of another.
+- Result (tried): a container with `network_mode: service:X` needs X running; the tools image's default command exits as user 1000 (in e2e X is the running app).
+- Proposed, not tried: the same with the real app image.
+- Repeat: as E27, sending to `mailpit:1025`.

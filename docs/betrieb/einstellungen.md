@@ -15,3 +15,26 @@ gehört nicht ins Repository.
 
 `app:check-settings` prüft beim Start `APP_SECRET` und `DATABASE_URL`, siehe
 [Befehle](befehle.md).
+
+## Mail-Einstellungen
+
+Die Zugangsdaten des Mailservers (SMTP) stehen nicht in der `.env`, sondern
+werden in der Anwendung auf der Seite „Mail“ (`/mail`, Eintrag im Menü) eingetragen
+und in der Datenbank gespeichert. Das Passwort liegt dort unverschlüsselt.
+
+| Feld | Bedeutung |
+|------|-----------|
+| Server | Name des SMTP-Servers. Pflicht. |
+| Port | Port des Servers, 1 bis 65535. Vorgabe: 587. |
+| Benutzername | Anmeldename am Server. Leer: Die Anwendung meldet sich nicht an. |
+| Passwort | Passwort zum Benutzernamen. Leer lassen, um das gespeicherte Passwort zu behalten. |
+| Absender | Mailadresse, von der aus die Anwendung sendet. Pflicht. |
+| Zertifikat des Servers prüfen | Eingeschaltet (Vorgabe): Die Verbindung gilt nur mit einem gültigen Zertifikat. Ausschalten nur für einen Server mit selbst ausgestelltem Zertifikat. |
+
+Die Verbindung ist immer verschlüsselt: Port 465 nutzt TLS von Beginn an, jeder
+andere Port STARTTLS. Ein Server ohne Verschlüsselung wird abgelehnt. Der Server hat je 10 Sekunden zum Verbinden und für
+jede Antwort. Ist etwas nicht in Ordnung, steht der Grund im Protokoll der
+Anwendung (`docker compose logs app`).
+
+Unter den Einstellungen verschickt „Testmail senden“ eine Mail an die
+Adresse im Feld „Empfänger“, um die Einstellungen zu prüfen.

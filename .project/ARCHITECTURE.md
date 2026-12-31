@@ -273,6 +273,11 @@ core are more likely to change between versions. From phase 04 on these are:
 - `Mailer::send(to, subject, text)` returns a `MailResult`: sent or failed,
   with one sentence for the page. The SMTP settings are stored in the
   database, the password readable for whoever reads the database.
+- The SMTP settings are settings of `Settings` under `app.mail.*`; the core's
+  names start with `app.`, a module's with its id and a dot.
+- A server without TLS is refused before the login; port 465 is TLS from the
+  start, every other port STARTTLS. The time limit is a fixed 10 seconds for
+  the connect and each answer of the server.
 
 ### Layout
 

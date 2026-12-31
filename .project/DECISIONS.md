@@ -418,3 +418,19 @@ in ARCHITECTURE.md or the plan.
 - What: All three containers have `restart: unless-stopped`; a container stopped by hand stays stopped.
 - Why: After a restart of the server the application has to be there again.
 - Cost of change: low
+
+## 2026-12-31 A setting is saved the moment it is set
+
+- Type: decision
+- Phase: phase 04
+- What: `Settings::set(name, value)` writes at once, also flushing other unsaved changes of the caller, and `get(name)` returns null for a name with nothing stored.
+- Why: The smallest service; modules need no second step to save.
+- Cost of change: medium
+
+## 2026-12-31 The mail settings page lives at /mail
+
+- Type: decision
+- Phase: phase 04
+- What: The page of the mail settings is `/mail`, with `/mail/settings` to save and `/mail/test` to send a test mail to a typed address, and the menu entry "Mail".
+- Why: Built like `/modules`; there are no installations yet and the user reads the code after this phase.
+- Cost of change: medium

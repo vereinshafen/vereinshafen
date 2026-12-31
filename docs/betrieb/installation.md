@@ -46,6 +46,12 @@ stimmen. Stimmen sie nicht, versucht es der Container `app` immer wieder;
 Nach einem Neustart des Servers oder von Docker starten alle drei Container von
 selbst. Was du mit `docker compose stop` angehalten hast, bleibt aus.
 
+## Mail einrichten
+
+Nach dem ersten Start trägst du auf der Seite „Mail“ (`/mail`) den Mailserver
+ein und schickst eine Testmail; die Felder erklärt
+[Mail-Einstellungen](einstellungen.md#mail-einstellungen).
+
 ## Hintergrundaufgaben
 
 Der Container `cron` startet jede Minute den Befehl

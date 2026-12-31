@@ -35,4 +35,21 @@ Module hoch.
   z. B. „Das Modul braucht Vereinshafen ^2.0, installiert ist 0.1.0.“ War es
   eingeschaltet, läuft es wieder, sobald eine passende Version da ist.
 
+## Mail
+
+Der Eintrag „Mail“ im Menü öffnet die Seite `/mail`. Oben stehen die
+Mail-Einstellungen, darunter die Testmail.
+
+- **Einstellungen speichern:** Trage Server, Port, Benutzername, Passwort und
+  Absender ein und klicke „Speichern“. Oben steht dann „Die Mail-Einstellungen
+  sind gespeichert.“ Server und Absender sind Pflicht. Ist etwas falsch,
+  steht dort „Die Mail-Einstellungen wurden nicht gespeichert.“ und am Feld der
+  Grund. Das Passwort lässt du leer, um das gespeicherte zu behalten. Wozu jedes
+  Feld dient, steht in den [Einstellungen](../betrieb/einstellungen.md#mail-einstellungen).
+- **Testmail senden:** Trage im Feld „Empfänger“ eine Adresse ein und klicke
+  „Testmail senden“. Es klappt, wenn oben „Die Mail an <Adresse> ist
+  verschickt.“ steht. Sonst steht dort „Die Mail an <Adresse> wurde nicht
+  verschickt; der Grund steht im Protokoll des Servers.“ Dann prüfe die
+  Einstellungen oder bitte den Betreuer des Servers um einen Blick ins Protokoll.
+
 Mehr kann die Anwendung in diesem Stand noch nicht.
