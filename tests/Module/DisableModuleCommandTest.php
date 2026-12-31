@@ -6,6 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\HttpFoundation\Request;
+use Throwable;
 use Vereinshafen\Kernel;
 use Vereinshafen\Tests\ModulesDirectory;
 
@@ -25,7 +26,7 @@ final class DisableModuleCommandTest extends WebTestCase
         try {
             new Kernel('test', true, self::modulesDirectory())->handle(Request::create('/'), catch: false);
             self::fail('The application runs although the bundle class of an enabled module is missing.');
-        } catch (\Throwable $failure) {
+        } catch (Throwable $failure) {
             self::assertStringContainsString('MissingModule', $failure->getMessage());
         }
 

@@ -28,7 +28,10 @@ holds for the core, the example module and every later module.
 
 - Spaces around the dot: `dirname(__DIR__) . '/modules'`
 - Comparisons in natural order: `$modules !== null`
-- No `\` before functions and constants of PHP itself
+- No `\` before functions and constants of PHP itself, and no import for them
+- Classes and interfaces of PHP itself are imported with `use` like all others,
+  also in tests and PHPDoc: `use RuntimeException;`, then
+  `extends RuntimeException`.
 - Arguments and parameters stand all in one line or each in a line of its own.
 - No comma after the last element, also not in arrays and `match`. Excepted
   are files Symfony writes itself (`config/bundles.php`, `importmap.php`).

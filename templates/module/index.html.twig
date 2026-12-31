@@ -37,26 +37,6 @@
             </tbody>
         </table>
     </twig:Core:Card>
-    {% if skippedFolders %}
-        <twig:Core:Card title="{{ 'module.skipped_title'|trans }}">
-            <table class="table card-table">
-                <thead>
-                    <tr>
-                        <th>{{ 'module.folder'|trans }}</th>
-                        <th>{{ 'module.reason'|trans }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for folder, reason in skippedFolders %}
-                        <tr>
-                            <td class="text-break">{{ folder }}</td>
-                            <td class="text-break">{{ reason|trans }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </twig:Core:Card>
-    {% endif %}
     <twig:Core:Card title="{{ 'module.upload.title'|trans }}">
         <div class="card-body">
             {{ form(uploadForm) }}

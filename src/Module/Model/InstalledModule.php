@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Module;
+namespace Vereinshafen\Module\Model;
 
 use Symfony\Component\Translation\TranslatableMessage;
 

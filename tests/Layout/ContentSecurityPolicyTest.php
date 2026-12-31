@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Tests\Layout;
 
+use DOMElement;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Vereinshafen\Tests\ModulesDirectory;
@@ -46,7 +47,7 @@ final class ContentSecurityPolicyTest extends WebTestCase
         $scripts = $crawler->filter('script');
         self::assertGreaterThan(0, $scripts->count(), $path);
         foreach ($scripts as $script) {
-            self::assertInstanceOf(\DOMElement::class, $script);
+            self::assertInstanceOf(DOMElement::class, $script);
             self::assertSame($policy['nonce'], $script->getAttribute('nonce'), $path);
         }
 

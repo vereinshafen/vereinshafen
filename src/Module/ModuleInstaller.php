@@ -5,6 +5,8 @@ namespace Vereinshafen\Module;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Translation\TranslatableMessage;
+use Vereinshafen\Module\Model\InstalledModule;
+use ZipArchive;
 
 /**
  * Puts the module of an uploaded ZIP into the modules directory: a new module under its
@@ -27,8 +29,8 @@ final readonly class ModuleInstaller
      */
     public function install(string $archivePath): InstalledModule
     {
-        $zip = new \ZipArchive();
-        if ($zip->open($archivePath, \ZipArchive::RDONLY) !== true) {
+        $zip = new ZipArchive();
+        if ($zip->open($archivePath, ZipArchive::RDONLY) !== true) {
             throw new RefusedArchive(new TranslatableMessage('module.upload.no_zip'));
         }
 
@@ -50,7 +52,7 @@ final readonly class ModuleInstaller
     /**
      * @return string the one top folder, after every name is checked
      */
-    private function topFolder(\ZipArchive $zip): string
+    private function topFolder(ZipArchive $zip): string
     {
         $topFolders = [];
         for ($index = 0; $index < $zip->numFiles; ++$index) {

@@ -109,8 +109,8 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: feedback
-- What: It never stops the application; the module page names it with the reason.
-- Why: The user's wish.
+- What: It never stops the application and is left out of the module page, like a folder whose id is taken; only the upload of a ZIP names the reason.
+- Why: The user dropped the list of skipped folders again: the page stays simple.
 - Cost of change: low
 
 ## 2026-12-31 Names, folders and code style fixed by the user
@@ -312,4 +312,28 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 01
 - What: Tabler and Stimulus in the importmap get no proposed updates; the weekly CI run fails on a known vulnerability in them (`importmap:audit`), and a developer updates them with `importmap:update` (Q3).
 - Why: Dependabot does not cover the importmap, two packages are concerned, and SEC-06's failing build holds; the user chose this.
+- Cost of change: low
+
+## 2026-12-31 What modules may use lies in the Api folder of its subject
+
+- Type: change
+- Phase: before phase 03
+- What: No shared folder for all extension points: each lies in `<subject>/Api/` with its data objects. A module uses only these of the core's PHP code; everything else may be rebuilt at any time.
+- Why: The user's wish; the code stays divided by subject.
+- Cost of change: high (module authors rely on it)
+
+## 2026-12-31 Data and file access can be told apart
+
+- Type: change
+- Phase: before phase 03
+- What: `Model/` is a fixed folder for plain data objects that are not in the database; a class that reads or writes a file says so in its name (`EnabledModulesFile`).
+- Why: The user reads the code.
+- Cost of change: low
+
+## 2026-12-31 Commands of a module start with its id
+
+- Type: change
+- Phase: before phase 03
+- What: Commands of the core start with `app:`, commands of a module with its id (`example:import`); nothing checks it.
+- Why: The user's wish; no two modules collide.
 - Cost of change: low

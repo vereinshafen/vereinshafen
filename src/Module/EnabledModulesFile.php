@@ -8,7 +8,7 @@ use Symfony\Component\Filesystem\Filesystem;
 /**
  * The one place that reads and writes modules/enabled.json, a JSON array of ids.
  */
-final readonly class EnabledModules
+final readonly class EnabledModulesFile
 {
     public function __construct(#[Autowire('%vereinshafen.modules_directory%')] private string $modulesDirectory)
     {

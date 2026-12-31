@@ -8,6 +8,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Throwable;
 
 #[AsCommand(name: 'app:check-settings', description: 'Checks the settings that come from environment variables')]
 final class CheckSettingsCommand extends Command
@@ -32,7 +33,7 @@ final class CheckSettingsCommand extends Command
 
         try {
             $this->connection->executeQuery('SELECT 1');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             $output->writeln('DATABASE_URL ist nicht gesetzt oder die Datenbank ist damit nicht erreichbar.');
             $status = Command::FAILURE;
         }

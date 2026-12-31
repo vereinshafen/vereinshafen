@@ -2,18 +2,21 @@
 
 namespace Vereinshafen\Tests\Module;
 
+use Closure;
+use FilesystemIterator;
 use PHPUnit\Framework\Attributes\Before;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Field\FileFormField;
 use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vereinshafen\Module\ModuleReader;
 use Vereinshafen\Tests\ModulesDirectory;
+use ZipArchive;
 
 final class ModuleUploadTest extends WebTestCase
 {
@@ -23,6 +26,7 @@ final class ModuleUploadTest extends WebTestCase
     private const string NO_ZIP = 'Die Datei ist keine ZIP-Datei.';
     private const string NOT_ONE_FOLDER = 'Die ZIP-Datei muss genau einen Modulordner enthalten.';
     private const string PATH_LEAVES_FOLDER = 'Ein Pfad in der ZIP-Datei führt aus dem Ordner hinaus.';
+    private const string FOLDER_TAKEN = 'Der Ordner "fixture" gehört schon zu etwas anderem.';
 
     #[Before]
     protected function emptyUploadsDirectory(): void
@@ -64,7 +68,7 @@ final class ModuleUploadTest extends WebTestCase
     }
 
     /**
-     * @return iterable<string, array{\Closure(): string}>
+     * @return iterable<string, array{Closure(): string}>
      */
     public static function filesThatAreNoZip(): iterable
     {
@@ -78,10 +82,10 @@ final class ModuleUploadTest extends WebTestCase
     }
 
     /**
-     * @param \Closure(): string $content
+     * @param Closure(): string $content
      */
     #[DataProvider('filesThatAreNoZip')]
-    public function testHOST_02_NoZip(\Closure $content): void
+    public function testHOST_02_NoZip(Closure $content): void
     {
         $file = self::uploadsDirectory() . '/modul.zip';
         file_put_contents($file, $content());
@@ -110,60 +114,81 @@ final class ModuleUploadTest extends WebTestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, string>}>
+     * @return iterable<string, array{?string, string}>
      */
-    public static function foldersWithoutUsableComposerJson(): iterable
+    public static function unusableComposerJsons(): iterable
+    {
+        $usable = self::moduleEntries('fixture-v1', 'fixture')['fixture/composer.json'];
+        $changed = static function (array $change) use ($usable): string {
+            $composerJson = json_decode($usable, true, flags: JSON_THROW_ON_ERROR);
+
+            return json_encode(array_replace_recursive($composerJson, $change), JSON_THROW_ON_ERROR);
+        };
+
+        yield 'missing' => [null, 'Die Datei composer.json fehlt.'];
+        yield 'no JSON' => ['{"type": ', 'Die Datei composer.json enthält kein gültiges JSON.'];
+        yield 'another type' => [
+            $changed(['type' => 'library']),
+            'Der "type" in der composer.json ist nicht "vereinshafen-module".'
+        ];
+        yield 'no id' => [
+            $changed(['extra' => ['vereinshafen' => ['id' => null]]]),
+            'In der composer.json fehlt unter extra.vereinshafen.id eine gültige Kennung'
+        ];
+        yield 'no bundle' => [
+            $changed(['extra' => ['vereinshafen' => ['bundle' => null]]]),
+            'In der composer.json fehlt unter extra.vereinshafen.bundle die Bundle-Klasse.'
+        ];
+        yield 'no psr-4' => [
+            $changed(['autoload' => ['psr-4' => null]]),
+            'In der composer.json fehlt autoload.psr-4.'
+        ];
+    }
+
+    #[DataProvider('unusableComposerJsons')]
+    public function testHOST_02_NoUsableComposerJson(?string $composerJson, string $reason): void
     {
         $entries = self::moduleEntries('fixture-v1', 'fixture');
-        $withoutComposerJson = $entries;
-        unset($withoutComposerJson['fixture/composer.json']);
-        $composerJson = json_decode($entries['fixture/composer.json'], true, flags: JSON_THROW_ON_ERROR);
-        unset($composerJson['extra']['vereinshafen']['id']);
-        $withoutId = ['fixture/composer.json' => json_encode($composerJson, JSON_THROW_ON_ERROR)] + $entries;
-
-        yield 'no composer.json' => [$withoutComposerJson];
-        yield 'composer.json without id' => [$withoutId];
-    }
-
-    /**
-     * @param array<string, string> $entries
-     */
-    #[DataProvider('foldersWithoutUsableComposerJson')]
-    public function testHOST_02_NoUsableComposerJson(array $entries): void
-    {
-        $client = self::client();
-        $unpacked = self::uploadsDirectory() . '/unpacked';
-        foreach ($entries as $name => $content) {
-            new Filesystem()->dumpFile($unpacked . '/' . $name, $content);
+        if ($composerJson === null) {
+            unset($entries['fixture/composer.json']);
+        } else {
+            $entries['fixture/composer.json'] = $composerJson;
         }
-        $reason = new ModuleReader(self::modulesDirectory())->readFolder($unpacked . '/fixture');
-        self::assertInstanceOf(TranslatableMessage::class, $reason);
-        $translator = self::getContainer()->get(TranslatorInterface::class);
 
-        self::assertRefusedWithoutChange($client, self::zip($entries), $reason->trans($translator, 'de'));
+        self::assertRefusedWithoutChange(self::client(), self::zip($entries), $reason);
     }
 
     /**
-     * @return iterable<string, array{?string}>
+     * @return iterable<string, array{array<string, string>, string}>
      */
     public static function versionsThatDoNotFit(): iterable
     {
-        yield 'another version' => ['^1.0'];
-        yield 'no version' => [null];
+        yield 'another version' => [
+            ['vereinshafen/vereinshafen' => '^1.0'],
+            'Das Modul braucht Vereinshafen ^1.0, installiert ist'
+        ];
+        yield 'no version' => [
+            [],
+            'Das Modul nennt in der composer.json keine passende Vereinshafen-Version'
+        ];
+        yield 'no constraint' => [
+            ['vereinshafen/vereinshafen' => 'neueste'],
+            'Die Versionsangabe "neueste" des Moduls ist ungültig.'
+        ];
     }
 
+    /**
+     * @param array<string, string> $require
+     */
     #[DataProvider('versionsThatDoNotFit')]
-    public function testHOST_02_ModuleThatDoesNotFit(?string $constraint): void
+    public function testHOST_02_ModuleThatDoesNotFit(array $require, string $reason): void
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
         $entries = self::moduleEntries('fixture-v2', 'fixture');
         $composerJson = json_decode($entries['fixture/composer.json'], true, flags: JSON_THROW_ON_ERROR);
-        $composerJson['require'] = $constraint === null ? [] : ['vereinshafen/vereinshafen' => $constraint];
+        $composerJson['require'] = $require;
         $entries['fixture/composer.json'] = json_encode($composerJson, JSON_THROW_ON_ERROR);
-        $reason = $constraint === null
-            ? 'Das Modul nennt in der composer.json keine passende Vereinshafen-Version'
-            : 'Das Modul braucht Vereinshafen ^1.0, installiert ist';
 
         self::assertRefusedWithoutChange(self::client(), self::zip($entries), $reason);
     }
@@ -191,7 +216,7 @@ final class ModuleUploadTest extends WebTestCase
     }
 
     /**
-     * @return iterable<string, array{\Closure(KernelBrowser, Form): void, string}>
+     * @return iterable<string, array{Closure(KernelBrowser, Form): void, string}>
      */
     public static function uploadsLargerThanServerAccepts(): iterable
     {
@@ -212,10 +237,10 @@ final class ModuleUploadTest extends WebTestCase
     }
 
     /**
-     * @param \Closure(KernelBrowser, Form): void $post
+     * @param Closure(KernelBrowser, Form): void $post
      */
     #[DataProvider('uploadsLargerThanServerAccepts')]
-    public function testHOST_02_LargerThanServerAccepts(\Closure $post, string $message): void
+    public function testHOST_02_LargerThanServerAccepts(Closure $post, string $message): void
     {
         $client = self::client();
         $form = self::uploadForm($client);
@@ -235,8 +260,9 @@ final class ModuleUploadTest extends WebTestCase
     {
         mkdir(self::modulesDirectory() . '/fixture');
         file_put_contents(self::modulesDirectory() . '/fixture/notiz.txt', 'Kein Modul');
+        $archive = self::zip(self::moduleEntries('fixture-v1', 'fixture'));
 
-        self::assertRefusedWithoutChange(self::client(), self::zip(self::moduleEntries('fixture-v1', 'fixture')), null);
+        self::assertRefusedWithoutChange(self::client(), $archive, self::FOLDER_TAKEN);
     }
 
     /**
@@ -295,10 +321,10 @@ final class ModuleUploadTest extends WebTestCase
     }
 
     /**
-     * Uploads the file and checks it is refused with the reason, if one is given, and
-     * that the modules folder is as it was.
+     * Uploads the file and checks it is refused with the reason and that the modules
+     * folder is as it was.
      */
-    private static function assertRefusedWithoutChange(KernelBrowser $client, string $file, ?string $reason): void
+    private static function assertRefusedWithoutChange(KernelBrowser $client, string $file, string $reason): void
     {
         $form = self::uploadForm($client);
         self::attach($form, $file);
@@ -308,9 +334,7 @@ final class ModuleUploadTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('body', self::NOT_UPLOADED);
-        if ($reason !== null) {
-            self::assertSelectorTextContains('form[name="upload"]', $reason);
-        }
+        self::assertSelectorTextContains('form[name="upload"]', $reason);
         self::assertSame($before, self::modulesFolderContent());
     }
 
@@ -323,8 +347,8 @@ final class ModuleUploadTest extends WebTestCase
     {
         $folder = __DIR__ . '/fixtures/' . $fixture;
         $entries = [];
-        $directory = new \RecursiveDirectoryIterator($folder, \FilesystemIterator::SKIP_DOTS);
-        $files = new \RecursiveIteratorIterator($directory);
+        $directory = new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS);
+        $files = new RecursiveIteratorIterator($directory);
         foreach ($files as $file) {
             $name = $topFolder . substr((string) $file, strlen($folder));
             $entries[$name] = (string) file_get_contents((string) $file);
@@ -342,8 +366,8 @@ final class ModuleUploadTest extends WebTestCase
     private static function zip(array $entries): string
     {
         $path = self::uploadsDirectory() . '/' . bin2hex(random_bytes(8)) . '.zip';
-        $zip = new \ZipArchive();
-        self::assertTrue($zip->open($path, \ZipArchive::CREATE | \ZipArchive::EXCL));
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open($path, ZipArchive::CREATE | ZipArchive::EXCL));
         foreach ($entries as $name => $content) {
             self::assertTrue($zip->addFromString($name, $content));
         }
@@ -375,9 +399,9 @@ final class ModuleUploadTest extends WebTestCase
     {
         $root = self::modulesDirectory();
         $content = [];
-        $paths = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
-            \RecursiveIteratorIterator::SELF_FIRST
+        $paths = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::SELF_FIRST
         );
         foreach ($paths as $path) {
             $relative = substr((string) $path, strlen($root) + 1);

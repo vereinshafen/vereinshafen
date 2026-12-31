@@ -2,10 +2,11 @@
 
 namespace Vereinshafen\Tests\Module;
 
+use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\TranslatableMessage;
-use Vereinshafen\Module\InstalledModule;
+use Vereinshafen\Module\Model\InstalledModule;
 use Vereinshafen\Module\ModuleReader;
 use Vereinshafen\Tests\ModulesDirectory;
 
@@ -14,11 +15,11 @@ final class ModuleReaderTest extends TestCase
     use ModulesDirectory;
 
     /**
-     * Folders a module reader skips. Each case writes the folder it is given; its id
+     * Folders the module reader leaves out. Each case writes the folder it is given; its id
      * is "broken", which stands in enabled.json, or "fixture" for the folder that
      * repeats the id of the module fixture and so has to sort after "fixture".
      *
-     * @return array<string, array{\Closure(string): void}>
+     * @return array<string, array{Closure(string): void}>
      */
     public static function brokenFolders(): array
     {
@@ -71,9 +72,9 @@ final class ModuleReaderTest extends TestCase
     /**
      * Changes the composer.json of the module in the folder "fixture" of the modules folder.
      *
-     * @param \Closure(array<string, mixed>): array<string, mixed> $change
+     * @param Closure(array<string, mixed>): array<string, mixed> $change
      */
-    public static function changeFixtureComposerJson(\Closure $change): void
+    public static function changeFixtureComposerJson(Closure $change): void
     {
         $path = self::modulesDirectory() . '/fixture/composer.json';
         $composerJson = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
@@ -81,12 +82,12 @@ final class ModuleReaderTest extends TestCase
     }
 
     /**
-     * @param \Closure(string): void $writeBrokenFolder
+     * @param Closure(string): void $writeBrokenFolder
      */
     #[DataProvider('brokenFolders')]
-    public function testMOD_27_SkipsBrokenFolders(\Closure $writeBrokenFolder): void
+    public function testMOD_27_LeavesOutBrokenFolders(Closure $writeBrokenFolder): void
     {
-        $writeBrokenFolder(self::modulesDirectory() . '/skipped');
+        $writeBrokenFolder(self::modulesDirectory() . '/left-out');
         self::copyModule('fixture-v1');
         self::enableModules('broken', 'fixture');
 
@@ -103,23 +104,6 @@ final class ModuleReaderTest extends TestCase
             null
         );
         self::assertEquals([$fixture], $modules);
-    }
-
-    public function testMOD_28_ReasonPerSkippedFolder(): void
-    {
-        $folderNames = [];
-        foreach (self::brokenFolders() as $name => [$writeBrokenFolder]) {
-            $folderName = str_replace(' ', '-', $name);
-            $writeBrokenFolder(self::modulesDirectory() . '/' . $folderName);
-            $folderNames[] = $folderName;
-        }
-        self::copyModule('fixture-v1');
-
-        $skippedFolders = new ModuleReader(self::modulesDirectory())->skippedFolders();
-
-        self::assertEqualsCanonicalizing($folderNames, array_keys($skippedFolders));
-        $reasons = array_map(static fn (TranslatableMessage $reason): string => $reason->getMessage(), $skippedFolders);
-        self::assertSame(count($folderNames), count(array_unique($reasons)), print_r($reasons, true));
     }
 
     /**

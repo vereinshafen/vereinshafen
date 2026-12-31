@@ -34,19 +34,13 @@ module:
         no_zip: Die Datei ist keine ZIP-Datei.
         not_one_folder: Die ZIP-Datei muss genau einen Modulordner enthalten.
         path_leaves_folder: Ein Pfad in der ZIP-Datei führt aus dem Ordner hinaus.
-        folder_taken: Der Ordner "%folder%" gehört schon zu etwas anderem.
-    skipped_title: Übersprungene Ordner
-    folder: Ordner
-    reason: Grund
-    skipped:
         no_composer_json: Die Datei composer.json fehlt.
-        unreadable: Die Datei composer.json lässt sich nicht lesen.
         no_json: Die Datei composer.json enthält kein gültiges JSON.
         wrong_type: Der "type" in der composer.json ist nicht "vereinshafen-module".
         no_id: In der composer.json fehlt unter extra.vereinshafen.id eine gültige Kennung (Kleinbuchstaben, Ziffern und Bindestriche).
         no_bundle: In der composer.json fehlt unter extra.vereinshafen.bundle die Bundle-Klasse.
         no_psr4: In der composer.json fehlt autoload.psr-4.
-        id_used: Die Kennung "%id%" wird schon vom Ordner "%folder%" verwendet.
+        folder_taken: Der Ordner "%folder%" gehört schon zu etwas anderem.
     unfit:
         no_version: Das Modul nennt in der composer.json keine passende Vereinshafen-Version (require "vereinshafen/vereinshafen").
         no_constraint: 'Die Versionsangabe "%constraint%" des Moduls ist ungültig.'

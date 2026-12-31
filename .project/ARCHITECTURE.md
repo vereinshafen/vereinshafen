@@ -5,8 +5,8 @@
 An ordinary Symfony application. The code is divided by subject, not by
 technical kind: whoever looks for the mail settings finds controller, form
 and template names under "Mail". Modules are ordinary Symfony bundles in the
-folder `modules/` and use nothing of the core but the namespace
-`Vereinshafen\ModuleApi`.
+folder `modules/` and use of the core's PHP code only what lies in an `Api/`
+folder of a subject.
 
 ## Folders
 
@@ -24,7 +24,6 @@ vereinshafen/
   scripts/         ci, e2e: scripts for development, not in the image
   src/
     Kernel.php     loads the core and the modules that are enabled
-    ModuleApi/     everything a module may use, nothing else
     Module/        finding and reading modules, module page, upload
     Dashboard/     the page at /
     Layout/        frame of every page: menu, top bar, page slots
@@ -47,19 +46,27 @@ same in every subject:
 
 ```
 src/Finance/
+  Api/             what modules may use of it
   Command/         ImportCommand.php
   Controller/      BookingController.php
   Entity/          Booking.php
   EventListener/   BookingChangeListener.php
   Form/            BookingType.php
+  Model/           AccountBalance.php
   Repository/      BookingRepository.php
   Import/          BookingImporter.php, CamtReader.php
-  Balance.php
+  BalanceCalculator.php
 ```
 
-- `Command`, `Controller`, `Entity`, `EventListener`, `Form` and `Repository`
-  are used in every subject, also when only one file lies in them. A folder
-  comes into being with its first file.
+- `Api`, `Command`, `Controller`, `Entity`, `EventListener`, `Form`, `Model` and
+  `Repository` are used in every subject, also when only one file lies in them.
+  A folder comes into being with its first file.
+- `Model` holds plain data objects that are not in the database and read or write
+  nothing themselves (`InstalledModule`). What is stored in the database lies in
+  `Entity`. A class that reads or writes a file says so in its name
+  (`EnabledModulesFile`).
+- `Api` holds what modules may use, see "Extension points". A data object that
+  belongs to such an interface lies there too, not in `Model`.
 - What fits none of them lies directly in the folder of the subject. Several
   such files that belong together get a folder named after their task, such as
   `Finance/Import`.
@@ -74,8 +81,8 @@ src/Finance/
 - In the code modules are enabled and disabled (`enable()`, `disable()`), never
   "switched"; the German texts say "Einschalten" and "Ausschalten".
 - A module is built like one subject, with the same fixed folders in its `src/`.
-- `ModuleApi/` is no subject; it holds only the interfaces and value objects
-  below.
+- Commands of the core start with `app:`, commands of a module with its id
+  (`example:import`). Nothing checks this.
 
 ### Forms
 
@@ -165,22 +172,25 @@ A folder holds about 12 files at most.
 - Updates of Tabler and Stimulus in `assets/vendor/` are done by hand with
   `importmap:update`; `importmap:audit` runs in `scripts/ci` (Q3).
 
-### ModuleApi
+### Extension points
 
-Interfaces and value objects a module may use. A class of the module that
-implements one of the interfaces is found by itself (autoconfiguration of
-Symfony).
+What a module may use lies at its subject in the fixed folder `Api/`; the
+namespace follows the folder (`Vereinshafen\Layout\Api\MenuProvider`). A module
+uses of the core's PHP code only what lies in an `Api/` folder; everything else
+may be rebuilt at any time. A class of the module that implements one of the
+interfaces is found by itself (autoconfiguration of Symfony).
 
-| Type | What for |
-|------|----------|
-| `MenuProvider`, `MenuItem` | entries in the menu |
-| `PageSlot` | content on a page of the core or of another module |
-| `ScheduledTask` | work that runs in the background every n minutes |
-| `Mailer`, `MailResult` | send a direct mail |
-| `Settings` | read and write settings of the module |
+| Folder | Type | What for |
+|--------|------|----------|
+| `Layout/Api/` | `MenuProvider`, `MenuItem` | entries in the menu |
+| `Layout/Api/` | `PageSlot` | content on a page of the core or of another module |
+| `Schedule/Api/` | `ScheduledTask` | work that runs in the background every n minutes |
+| `Settings/Api/` | `Settings` | read and write settings of the module |
+| `Mail/Api/` | `Mailer`, `MailResult` | send a direct mail (phase 04) |
 
-It grows with the layers: rights (2), list and dashboard section (3), events
-of members (5), files (6).
+They grow with the layers, each at its subject: rights (2), list and dashboard
+section (3), events of members (5), files (6). The developer handbook lists all
+of them in one place; `DocumentationTest` finds them in the `Api/` folders.
 
 ### Module
 
@@ -213,14 +223,15 @@ of members (5), files (6).
   server command for updates.
 - `ModuleReader` finds and reads the modules (folders, `composer.json`) and
   gives one `InstalledModule` per module (id, version, description, whether it
-  is enabled, and why it does not fit the core version, if so) and the
-  skipped folders with their reasons; the kernel and the module page use it.
-  `EnabledModules` is the one class that reads and writes `enabled.json`; the
+  is enabled, and why it does not fit the core version, if so); the kernel and
+  the module page use it. For an unpacked upload it gives the reason why the
+  folder is no module.
+  `EnabledModulesFile` is the one class that reads and writes `enabled.json`; the
   reader, the page and the disable command use it.
 - A folder whose `composer.json` is missing, unreadable or incomplete, whose
   `type` is not `vereinshafen-module`, or whose id an earlier folder (sorted by
-  name) uses, never stops the application: it is skipped, and the module page
-  names it with the reason. A module that does not fit is listed with its reason
+  name) uses, never stops the application: it is left out, and no page
+  names it. Uploaded as a ZIP it is refused with the reason. A module that does not fit is listed with its reason
   and a locked switch; its id stays in `enabled.json`. Folders whose name starts with `.` (an upload being
   unpacked) are not listed.
 - `app:module:disable <id>` (phase 02) removes the id from `enabled.json`.
@@ -257,8 +268,8 @@ of members (5), files (6).
 
 ## Extension to the target vision
 
-- Modules by others, PayPal, EÜR: a new interface in `ModuleApi`, added with
-  the module that needs it.
+- Modules by others, PayPal, EÜR: a new interface in the `Api/` folder of its
+  subject, added with the module that needs it.
 - Backup, uninstalling, dependencies between modules: new classes in their own
   folder; nothing stored has to change.
 - Second factor: a setting of the firewall of Symfony and a table.

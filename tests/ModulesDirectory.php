@@ -2,7 +2,10 @@
 
 namespace Vereinshafen\Tests;
 
+use FilesystemIterator;
 use PHPUnit\Framework\Attributes\Before;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Vereinshafen\Kernel;
@@ -49,8 +52,8 @@ trait ModulesDirectory
         $filesystem->mirror(__DIR__ . '/Module/fixtures/' . $fixture, $target, null, ['override' => true]);
 
         self::$lastModuleTime = max(time(), self::$lastModuleTime + 1);
-        $directory = new \RecursiveDirectoryIterator($target, \FilesystemIterator::SKIP_DOTS);
-        $files = new \RecursiveIteratorIterator($directory);
+        $directory = new RecursiveDirectoryIterator($target, FilesystemIterator::SKIP_DOTS);
+        $files = new RecursiveIteratorIterator($directory);
         foreach ($files as $file) {
             $filesystem->touch((string) $file, self::$lastModuleTime);
         }

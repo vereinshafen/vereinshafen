@@ -50,8 +50,7 @@ others are what the user has agreed to and are planned when their layer starts.
 - MOD-13 Switching a module on or updating it runs its pending migrations, once also when several requests come at the same time (goal 3) [unit]
 - MOD-14 A new version of a module that is switched on, uploaded or copied, is in use from the next request on, its migrations included, without any further step (goal 3) [e2e]
 - MOD-15 One content security policy, the same for every page and module, allows scripts of the installation only (goal 3) [unit]
-- MOD-27 A folder in the modules directory whose `composer.json` is missing, unreadable or incomplete is skipped and does not stop the application (goal 3) [unit]
-- MOD-28 The module page names a skipped folder with the reason (goal 3) [unit]
+- MOD-27 A folder in the modules directory whose `composer.json` is missing, unreadable or incomplete is left out and does not stop the application (goal 3) [unit]
 
 ### Upload of modules (`HOST`)
 
@@ -301,5 +300,4 @@ that continue the numbers here.
 | UI-18 | F1 | x |
 | UI-19 | F1 | x |
 | UI-21 | 02 | x |
-| MOD-28 | 02 | x |
 | OPS-13 | 03 | |

@@ -13,9 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vereinshafen\Module\EnabledModules;
+use Vereinshafen\Module\EnabledModulesFile;
 use Vereinshafen\Module\Form\UploadType;
-use Vereinshafen\Module\InstalledModule;
+use Vereinshafen\Module\Model\InstalledModule;
 use Vereinshafen\Module\ModuleInstaller;
 use Vereinshafen\Module\ModuleReader;
 use Vereinshafen\Module\RefusedArchive;
@@ -24,7 +24,7 @@ final class ModuleController extends AbstractController
 {
     public function __construct(
         private readonly ModuleReader $reader,
-        private readonly EnabledModules $enabledModules,
+        private readonly EnabledModulesFile $enabledModulesFile,
         private readonly ModuleInstaller $installer,
         private readonly TranslatorInterface $translator,
         private readonly FormFactoryInterface $formFactory
@@ -67,7 +67,7 @@ final class ModuleController extends AbstractController
         } elseif ($module->unfit !== null) {
             $this->addFlash('danger', $module->unfit);
         } else {
-            $this->enabledModules->enable($id);
+            $this->enabledModulesFile->enable($id);
             $this->addFlash('success', new TranslatableMessage('module.enabled', ['%id%' => $id]));
         }
 
@@ -81,7 +81,7 @@ final class ModuleController extends AbstractController
         if (!$this->isCsrfTokenValid('submit', $request->getPayload()->getString('_token'))) {
             $this->addFlash('danger', 'module.form_refused');
         } else {
-            $this->enabledModules->disable($id);
+            $this->enabledModulesFile->disable($id);
             $this->addFlash('success', new TranslatableMessage('module.disabled', ['%id%' => $id]));
         }
 
@@ -95,8 +95,7 @@ final class ModuleController extends AbstractController
     {
         return $this->render('module/index.html.twig', [
             'uploadForm' => $uploadForm,
-            'modules' => $this->reader->modules(),
-            'skippedFolders' => $this->reader->skippedFolders()
+            'modules' => $this->reader->modules()
         ]);
     }
 

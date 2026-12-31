@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpKernel\Bundle\BundleInterface;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
-use Vereinshafen\Module\InstalledModule;
+use Vereinshafen\Module\Model\InstalledModule;
 use Vereinshafen\Module\ModuleReader;
 
 class Kernel extends BaseKernel

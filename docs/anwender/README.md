@@ -34,7 +34,5 @@ Module hoch.
   sein Schieber ist aus und gesperrt, und unter der Beschreibung steht der Grund,
   z. B. „Das Modul braucht Vereinshafen ^2.0, installiert ist 0.1.0.“ War es
   eingeschaltet, läuft es wieder, sobald eine passende Version da ist.
-- **Übersprungene Ordner:** Ein Ordner im Modulverzeichnis, der kein brauchbares
-  Modul ist, steht unter „Übersprungene Ordner“ mit dem Grund.
 
 Mehr kann die Anwendung in diesem Stand noch nicht.

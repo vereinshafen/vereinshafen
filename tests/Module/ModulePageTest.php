@@ -118,20 +118,6 @@ final class ModulePageTest extends WebTestCase
         self::assertSame($enabledIds, self::enabledIds());
     }
 
-    public function testMOD_28_SkippedFolderNamedWithReason(): void
-    {
-        mkdir(self::modulesDirectory() . '/leer');
-        $client = self::client();
-
-        $crawler = $client->request('GET', '/modules');
-
-        self::assertResponseIsSuccessful();
-        $reason = new ModuleReader(self::modulesDirectory())->skippedFolders()['leer'];
-        $row = $crawler->filter('tr')->reduce(static fn (Crawler $row): bool => str_contains($row->text(), 'leer'));
-        self::assertCount(1, $row);
-        self::assertStringContainsString($reason->trans(self::translator(), 'de'), $row->text());
-    }
-
     /**
      * A client that sends the origin of the page, as a browser does with a form.
      */

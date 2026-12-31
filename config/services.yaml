@@ -5,4 +5,4 @@ services:
 
     Vereinshafen\:
         resource: '../src/'
-        exclude: '../src/*/Entity/'
+        exclude: '../src/*/{Entity,Model}/'

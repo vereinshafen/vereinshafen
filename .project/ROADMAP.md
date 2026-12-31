@@ -13,7 +13,7 @@ machine only (127.0.0.1).
 
 - [x] 01 Skeleton and trial of the modules (MOD-13, MOD-15, OPS-01, OPS-02, REL-01, REL-02, SEC-01, SEC-06, UI-01, UI-02)
 - [x] F1 Feedback on phase 01: names and folders, code style, simpler tests, (MOD-27, OPS-14, UI-18, UI-19)
-- [x] 02 Module page (HOST-01, HOST-02, MOD-01, MOD-02, MOD-03, MOD-05, MOD-10, MOD-14, MOD-28, UI-21)
+- [x] 02 Module page (HOST-01, HOST-02, MOD-01, MOD-02, MOD-03, MOD-05, MOD-10, MOD-14, UI-21)
 - [ ] 03 What a module can add: menu, page slots, scheduled tasks and
       settings.
       Requirements: MOD-07, MOD-08, MOD-09, MOD-11, OPS-03, OPS-13. Depends on: 02.

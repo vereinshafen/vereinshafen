@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Tests\Documentation;
 
-use Composer\Autoload\ClassLoader;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -75,7 +74,7 @@ final class DocumentationTest extends KernelTestCase
     {
         $guide = self::guideText('docs/entwickler');
 
-        foreach (self::moduleApiTypes() as $type) {
+        foreach (self::apiTypes() as $type) {
             $shortName = substr($type, strrpos($type, '\\') + 1);
             $isNamed = self::names($guide, $shortName) || str_contains($guide, $type);
             self::assertTrue($isNamed, "docs/entwickler/ does not name $type.");
@@ -108,31 +107,17 @@ final class DocumentationTest extends KernelTestCase
     }
 
     /**
-     * The classes and interfaces under Vereinshafen\ModuleApi, by Composer's
-     * class map and its PSR-4 folders.
+     * The classes and interfaces in the Api folders of the subjects.
      *
      * @return list<string>
      */
-    private static function moduleApiTypes(): array
+    private static function apiTypes(): array
     {
-        $namespace = 'Vereinshafen\\ModuleApi\\';
         $types = [];
-        foreach (ClassLoader::getRegisteredLoaders() as $loader) {
-            $types = [...$types, ...array_keys($loader->getClassMap())];
-            foreach ($loader->getPrefixesPsr4()['Vereinshafen\\'] ?? [] as $directory) {
-                if (!is_dir($directory . '/ModuleApi')) {
-                    continue;
-                }
-                foreach ((new Finder())->files()->in($directory . '/ModuleApi')->name('*.php') as $file) {
-                    $types[] = $namespace . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
-                }
-            }
+        foreach ((new Finder())->files()->in(self::PROJECT . '/src')->path('#^[^/]+/Api/#')->name('*.php') as $file) {
+            $types[] = 'Vereinshafen\\' . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
         }
 
-        return array_values(array_filter(
-            array_unique($types),
-            static fn (string $type): bool => str_starts_with($type, $namespace)
-                && (class_exists($type) || interface_exists($type))
-        ));
+        return $types;
     }
 }

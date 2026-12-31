@@ -85,24 +85,32 @@ Konfiguration:
 - Eigene Stile nutzen die Farbvariablen von Tabler (`--tblr-*`) und keine festen
   Farbwerte, damit sie zu hell und dunkel passen.
 - Ordner wie bei einem Fachgebiet des Kerns: `Command`, `Controller`, `Entity`,
-  `EventListener`, `Form`, `Repository`.
+  `EventListener`, `Form`, `Model`, `Repository`. In `Model` liegen reine
+  Datenobjekte, die nicht in der Datenbank stehen und selbst nichts lesen oder
+  schreiben; was in der Datenbank steht, liegt in `Entity`.
+- Befehle beginnen mit der Kennung des Moduls, zum Beispiel `example:import`.
+  `app:` gehört dem Kern.
 
 `version` und `description` erscheinen auf der Modulseite. `require` nennt unter
 `vereinshafen/vereinshafen` die Versionen des Kerns, zu denen das Modul passt
 (Composer-Schreibweise). Fehlt die Angabe oder passt die installierte Version nicht,
 lässt sich das Modul nicht einschalten; die Modulseite nennt den Grund.
 
-Ein Ordner in `modules/` ohne `composer.json`, mit unlesbarer oder unvollständiger
-(ohne Kennung, Bundle-Klasse oder `psr-4`) wird übersprungen.
+Erscheint ein kopiertes Modul nicht in der Liste, ist seine `composer.json`
+unbrauchbar oder die Kennung schon vergeben. Bei einer unbrauchbaren
+`composer.json` nennt das Hochladen als ZIP den Grund.
 
-Die Modulseite zeigt einen solchen Ordner als übersprungen, mit dem Grund. Ein
-Modul liegt im Ordner `modules/<id>/` und steht mit seiner Kennung in
+Ein Modul liegt im Ordner `modules/<id>/` und steht mit seiner Kennung in
 `modules/enabled.json`, einem JSON-Array. Fehlt die Datei, ist kein Modul
 eingeschaltet. Die Modulseite schreibt die Datei beim Ein- und Ausschalten.
 
-Die Erweiterungspunkte des Kerns (Schnittstellen im Namensraum
-`Vereinshafen\ModuleApi`) sind in diesem Stand noch nicht vorhanden; sie kommen
-mit späteren Versionen und werden hier beschrieben, sobald es sie gibt.
+## Schnittstellen des Kerns
+
+Ein Modul benutzt vom PHP-Code des Kerns nur, was in einem `Api`-Ordner liegt,
+zum Beispiel `Vereinshafen\Layout\Api`. Alles andere kann sich jederzeit ändern.
+
+In diesem Stand gibt es noch keine Schnittstelle. Sobald es welche gibt, stehen
+hier alle an einer Stelle.
 
 ## Seiten und Formulare
 
