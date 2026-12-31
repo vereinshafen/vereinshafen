@@ -44,7 +44,7 @@ final class CheckSettingsCommandTest extends KernelTestCase
         // Nothing listens on port 1, so the connection is refused at once.
         yield 'DATABASE_URL to a host that does not answer' => [
             ['DATABASE_URL' => 'postgresql://test:test@127.0.0.1:1/test?serverVersion=19&charset=utf8'],
-            'DATABASE_URL',
+            'DATABASE_URL'
         ];
         yield 'both right' => [[], null];
     }
@@ -61,7 +61,7 @@ final class CheckSettingsCommandTest extends KernelTestCase
 
         $tester = $this->runCheck();
 
-        if (null === $wrongSetting) {
+        if ($wrongSetting === null) {
             self::assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
 
             return;
@@ -74,7 +74,7 @@ final class CheckSettingsCommandTest extends KernelTestCase
     {
         parent::tearDown();
         foreach ($this->originalSettings as $name => $value) {
-            $this->putSetting($name, false === $value ? null : $value);
+            $this->putSetting($name, $value === false ? null : $value);
         }
     }
 
@@ -99,13 +99,13 @@ final class CheckSettingsCommandTest extends KernelTestCase
 
     private function putSetting(string $name, ?string $value): void
     {
-        if (null === $value) {
+        if ($value === null) {
             unset($_ENV[$name], $_SERVER[$name]);
             putenv($name);
 
             return;
         }
         $_ENV[$name] = $_SERVER[$name] = $value;
-        putenv($name.'='.$value);
+        putenv($name . '=' . $value);
     }
 }

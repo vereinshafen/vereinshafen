@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs the end-to-end tests on a fresh compose project, outside bin/ci.
-# Arguments go to Playwright, e.g. bin/e2e -g OPS_01
+# Runs the end-to-end tests on a fresh compose project, outside scripts/ci.
+# Arguments go to Playwright, e.g. scripts/e2e -g OPS_01
 set -e
 cd "$(dirname "$0")/.."
 
@@ -9,7 +9,7 @@ export COMPOSE_PROJECT_NAME=vereinshafen-e2e
 export APP_SECRET=e2e-secret-not-used-anywhere-else
 export POSTGRES_PASSWORD=e2e-password-not-used-anywhere-else
 
-compose="docker compose -f compose.yaml -f compose.e2e.yaml"
+compose="docker compose -f compose.yaml -f e2e/compose.yaml"
 
 trap '$compose down --volumes' EXIT
 

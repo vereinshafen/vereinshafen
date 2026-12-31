@@ -27,7 +27,10 @@ Namen der Variable ab.
 
 Der Port ist nur auf dem Server selbst offen und spricht reines HTTP. Mach
 Vereinshafen noch nicht von außen erreichbar: Es gibt noch keine Anmeldung.
-Später stellst du dafür einen Reverse-Proxy mit HTTPS davor.
+Später stellst du dafür einen Reverse-Proxy mit HTTPS davor. Trage dann in `.env`
+`TRUSTED_PROXIES=private_ranges` ein, wenn der Proxy auf demselben Server läuft
+(siehe [Einstellungen](einstellungen.md)). Ohne diese Einstellung ist das
+Anmelde-Cookie hinter einem Proxy nicht geschützt.
 
 Compose legt drei Volumes an: `database` (die Datenbank), `var` (Zwischenspeicher
 und Sperren) und `modules` (die Module, siehe

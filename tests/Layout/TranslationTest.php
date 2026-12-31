@@ -11,7 +11,7 @@ final class TranslationTest extends KernelTestCase
 {
     use ModulesDirectory;
 
-    public function testUI_01(): void
+    public function testUI_01_TextsOfCoreAndModulesTranslated(): void
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
@@ -22,7 +22,7 @@ final class TranslationTest extends KernelTestCase
             $tester = new CommandTester($command);
             $tester->execute(['locale' => 'de', '--domain' => $domain, '--only-missing' => true] + $bundle);
 
-            self::assertSame(0, $tester->getStatusCode(), $domain.":\n".$tester->getDisplay());
+            self::assertSame(0, $tester->getStatusCode(), $domain . ":\n" . $tester->getDisplay());
         }
     }
 }

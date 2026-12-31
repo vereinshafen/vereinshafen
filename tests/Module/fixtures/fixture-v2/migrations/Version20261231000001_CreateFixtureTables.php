@@ -6,7 +6,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Migrations\AbstractMigration;
 
-final class Version20261231000001 extends AbstractMigration
+final class Version20261231000001_CreateFixtureTables extends AbstractMigration
 {
     public function up(Schema $schema): void
     {

@@ -4,6 +4,7 @@ namespace Vereinshafen\Tests\Module;
 
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 use Vereinshafen\Tests\ModulesDirectory;
 
@@ -13,10 +14,13 @@ final class PendingMigrationRunnerTest extends WebTestCase
 
     private const string MIGRATIONS = 'Vereinshafen\\Fixture\\Migrations\\';
 
-    // Removes what earlier runs of the fixture module left in the database.
+    // Removes what earlier runs of the fixture module left in the database,
+    // and the cache folders: their marker "migrations-done" would skip the
+    // migrations of a module state an earlier test class has used already.
     protected function setUp(): void
     {
-        self::bootKernel();
+        $kernel = self::bootKernel();
+        $stateCacheFolders = dirname($kernel->getCacheDir());
         $connection = self::connection();
         $schemaManager = $connection->createSchemaManager();
         foreach (['fixture_note', 'fixture_tag', 'fixture_run_log'] as $table) {
@@ -25,7 +29,10 @@ final class PendingMigrationRunnerTest extends WebTestCase
             }
         }
         if ($schemaManager->tablesExist(['doctrine_migration_versions'])) {
-            $versions = $connection->createQueryBuilder()->select('version')->from('doctrine_migration_versions')->fetchFirstColumn();
+            $versions = $connection->createQueryBuilder()
+                ->select('version')
+                ->from('doctrine_migration_versions')
+                ->fetchFirstColumn();
             foreach ($versions as $version) {
                 if (str_starts_with((string) $version, self::MIGRATIONS)) {
                     $connection->delete('doctrine_migration_versions', ['version' => $version]);
@@ -33,6 +40,7 @@ final class PendingMigrationRunnerTest extends WebTestCase
             }
         }
         self::ensureKernelShutdown();
+        new Filesystem()->remove($stateCacheFolders);
     }
 
     public function testMOD_13_SwitchOn(): void
@@ -70,7 +78,7 @@ final class PendingMigrationRunnerTest extends WebTestCase
 
         $processes = [];
         for ($i = 0; $i < 6; ++$i) {
-            $process = new Process(['php', __DIR__.'/request.php', self::modulesDirectory()], timeout: 60);
+            $process = new Process(['php', __DIR__ . '/request.php', self::modulesDirectory()], timeout: 60);
             $process->start();
             $processes[] = $process;
         }
@@ -87,8 +95,8 @@ final class PendingMigrationRunnerTest extends WebTestCase
             ->orderBy('version')
             ->fetchAllKeyValue();
         self::assertSame([
-            self::MIGRATIONS.'Version20261231000001' => 1,
-            self::MIGRATIONS.'Version20261231000002' => 1,
+            self::MIGRATIONS . 'Version20261231000001_CreateFixtureTables' => 1,
+            self::MIGRATIONS . 'Version20261231000002_CreateFixtureTag' => 1
         ], array_map(intval(...), $runs));
     }
 

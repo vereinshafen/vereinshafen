@@ -146,3 +146,26 @@ Marks inside an entry: `tried` (run and observed) or `proposed, not tried`.
 - Result (tried): the current `.dockerignore` does not exclude `.env`, so `COPY . .` puts it into the image.
 - Limit: a password with `@ : / ? #` breaks the `DATABASE_URL` built from it (proposed, not tried).
 - Repeat: `docker compose up` without `.env`, then with one copied from `.env.example`; `ls -a /app` in the container.
+
+## E19 Symfony trusts a proxy through `SYMFONY_TRUSTED_PROXIES` alone, and the session cookie follows
+
+- Status: valid (phase F1)
+- Setup: image of the Dockerfile target `app` (FrankenPHP 1.14.3 classic mode, PHP 8.5.14, Symfony 7.4.28), own compose project, no host port, PostgreSQL 19 beside it; a probe in `public/` boots the real kernel in prod and writes to the session.
+- Result (tried): FrameworkBundle reads `SYMFONY_TRUSTED_PROXIES` and `SYMFONY_TRUSTED_HEADERS` without any configuration; unset headers mean X-Forwarded-For, -Port and -Proto (not -Host, not `Forwarded`); `private_ranges` and `REMOTE_ADDR` are accepted; unset and empty both trust no proxy.
+- Result (tried): a request with `X-Forwarded-Proto: https` from another container reaches PHP unchanged with REMOTE_ADDR the network address; `isSecure()` is true and the session cookie carries `secure` (with `cookie_secure: auto`) only with `private_ranges`, not without the setting.
+- Limit (read): `private_ranges` trusts every private address, the docker host included.
+- Repeat: run the image with and without `SYMFONY_TRUSTED_PROXIES=private_ranges`, curl it from a second container with `-H 'X-Forwarded-Proto: https'`, compare `Set-Cookie`.
+
+## E20 Relative paths in a second compose file resolve against the folder of the first
+
+- Status: valid (phase F1)
+- Result (tried): with `docker compose -f compose.yaml -f e2e/compose.yaml config`, `./e2e` in `e2e/compose.yaml` becomes `<root>/e2e`, and the project name defaults to the root folder's name.
+- Repeat: `docker compose -f compose.yaml -f e2e/compose.yaml config`.
+
+## E21 PHP-CS-Fixer 3.95 sets the agreed style except removing trailing commas; grep checks the line length
+
+- Status: valid (phase F1)
+- Result (tried): after `@Symfony`, the rules `concat_space: {spacing: one}`, `yoda_style` with `equal`, `identical`, `less_and_greater` false, `native_function_invocation: {include: []}`, `native_constant_invocation: {fix_built_in: false, include: []}`, `method_argument_space: {on_multiline: ensure_fully_multiline}` and `trailing_comma_in_multiline: false` turn Yoda comparisons around and remove backslashes; they are risky and need `setRiskyAllowed(true)`.
+- Result (tried, and the vendor source): no fixer removes trailing commas in multiline lists; they are removed once by hand and nothing enforces it afterwards.
+- Result (tried): `! LC_ALL=C.UTF-8 grep -rnE --include='*.php' --exclude=reference.php '.{121,}' src tests migrations public config` as a composer script prints `file:line:` and fails on a long line; without the locale grep counts bytes. A missing named folder makes grep exit 2, which `!` turns into a pass, so each folder must exist.
+- Repeat: a copy of `.php-cs-fixer.dist.php` with these rules and `fix --dry-run --diff` in the tools container; the grep line on a file with a 121-character line.

@@ -16,8 +16,8 @@ docker compose -f compose.tools.yaml run --rm php composer test
 docker compose -f compose.tools.yaml run --rm php composer lint
 ```
 
-`bin/ci` führt aus, was auch GitHub prüft: Linter, Tests, Paketprüfung
-(`composer audit`, `importmap:audit`) und den Bau des Images. `bin/e2e` startet
+`scripts/ci` führt aus, was auch GitHub prüft: Linter, Tests, Paketprüfung
+(`composer audit`, `importmap:audit`) und den Bau des Images. `scripts/e2e` startet
 die Anwendung und lässt die Browser-Tests laufen (nur lokal).
 
 ## Aufbau eines Moduls
@@ -66,7 +66,10 @@ Konfiguration:
 
 - Klassen aus den `psr-4`-Angaben der `composer.json`.
 - Migrationen aus `migrations/` im Namensraum des ersten PSR-4-Präfixes plus
-  `Migrations`, hier `Vereinshafen\Example\Migrations`. Offene Migrationen laufen
+  `Migrations`, hier `Vereinshafen\Example\Migrations`. Datei und Klasse heißen
+  `Version<Zeitstempel>_<Inhalt>`, eine Änderung je Migration.
+  `doctrine:migrations:generate` schreibt nur `Version<Zeitstempel>`; den Namen
+  hängst du vor dem ersten Lauf an und änderst ihn nie mehr. Offene Migrationen laufen
   bei der ersten Anfrage nach einer Änderung.
 - `assets/` unter der Adresse `modules/<id>/`; Stimulus-Controller in
   `assets/controllers/<id>/` heißen `<id>--<name>`. Ein Modul kann keine
@@ -75,6 +78,14 @@ Konfiguration:
 - Routen, Übersetzungen (`translations/`) und die Doctrine-Zuordnung nach den
   Regeln von Symfony. Der Twig-Namensraum folgt dem Namen der Bundle-Klasse, hier
   `@ExampleModule`.
+
+- Eigene Stile nutzen die Farbvariablen von Tabler (`--tblr-*`) und keine festen
+  Farbwerte, damit sie zu hell und dunkel passen.
+- Ordner wie bei einem Fachgebiet des Kerns: `Command`, `Controller`, `Entity`,
+  `EventListener`, `Form`, `Repository`.
+
+Ein Ordner in `modules/` ohne `composer.json`, mit unlesbarer oder unvollständiger
+(ohne Kennung, Bundle-Klasse oder `psr-4`) wird übersprungen.
 
 Das Modul liegt dann im Ordner `modules/<id>/` und steht mit seiner Kennung in
 `modules/enabled.json`, einem JSON-Array. Fehlt die Datei, ist kein Modul

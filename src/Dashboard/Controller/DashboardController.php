@@ -1,16 +1,16 @@
 <?php
 
-namespace Vereinshafen\Layout\Controller;
+namespace Vereinshafen\Dashboard\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class StartController extends AbstractController
+final class DashboardController extends AbstractController
 {
-    #[Route('/', name: 'start')]
+    #[Route('/', name: 'dashboard')]
     public function __invoke(): Response
     {
-        return $this->render('layout/start.html.twig');
+        return $this->render('dashboard/index.html.twig');
     }
 }

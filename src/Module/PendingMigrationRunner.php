@@ -22,7 +22,7 @@ final readonly class PendingMigrationRunner
         private DependencyFactory $migrations,
         private LockFactory $lockFactory,
         #[Autowire('%kernel.cache_dir%/migrations-done')]
-        private string $marker,
+        private string $marker
     ) {
     }
 

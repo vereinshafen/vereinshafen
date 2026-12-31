@@ -9,7 +9,8 @@ use Vereinshafen\Kernel;
 
 /**
  * For KernelTestCase and WebTestCase: the Kernel runs on one modules folder for all
- * test classes (the class of a module is loaded from the folder where it was first seen), which is empty at the start of every test.
+ * test classes (the class of a module is loaded from the folder where it was first seen), which is empty at the
+ * start of every test.
  */
 trait ModulesDirectory
 {
@@ -25,7 +26,7 @@ trait ModulesDirectory
 
     protected static function modulesDirectory(): string
     {
-        return sys_get_temp_dir().'/vereinshafen-modules';
+        return sys_get_temp_dir() . '/vereinshafen-modules';
     }
 
     #[Before]
@@ -43,12 +44,13 @@ trait ModulesDirectory
      */
     protected static function copyModule(string $fixture): void
     {
-        $target = self::modulesDirectory().'/fixture';
+        $target = self::modulesDirectory() . '/fixture';
         $filesystem = new Filesystem();
-        $filesystem->mirror(__DIR__.'/Module/fixtures/'.$fixture, $target, null, ['override' => true]);
+        $filesystem->mirror(__DIR__ . '/Module/fixtures/' . $fixture, $target, null, ['override' => true]);
 
         self::$lastModuleTime = max(time(), self::$lastModuleTime + 1);
-        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($target, \FilesystemIterator::SKIP_DOTS));
+        $directory = new \RecursiveDirectoryIterator($target, \FilesystemIterator::SKIP_DOTS);
+        $files = new \RecursiveIteratorIterator($directory);
         foreach ($files as $file) {
             $filesystem->touch((string) $file, self::$lastModuleTime);
         }
@@ -59,6 +61,7 @@ trait ModulesDirectory
      */
     protected static function enableModules(string ...$ids): void
     {
-        file_put_contents(self::modulesDirectory().'/enabled.json', json_encode(array_values($ids), \JSON_THROW_ON_ERROR));
+        $enabledJson = json_encode(array_values($ids), JSON_THROW_ON_ERROR);
+        file_put_contents(self::modulesDirectory() . '/enabled.json', $enabledJson);
     }
 }

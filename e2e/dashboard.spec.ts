@@ -1,0 +1,62 @@
+import { expect, test } from '@playwright/test';
+
+test('OPS_01 dashboard with logo and no blocked script', async ({ page }) => {
+    const blockedScripts: string[] = [];
+    page.on('console', (message) => {
+        if (message.type() === 'error' && /Content Security Policy/i.test(message.text())) {
+            blockedScripts.push(message.text());
+        }
+    });
+
+    const response = await page.goto('/', { timeout: 15_000 });
+
+    expect(response?.status()).toBe(200);
+    await expect(page.locator(':is(aside, nav) img[src*="logo"]').first()).toBeVisible({ timeout: 5_000 });
+    expect(blockedScripts).toEqual([]);
+});
+
+test('UI_19', async ({ page }) => {
+    const menu = page.locator('aside').first();
+    const menuLink = menu.getByRole('link', { name: 'Dashboard', exact: true });
+    const bar = page.locator('header').first();
+    const content = page.getByRole('heading', { name: 'Willkommen im Vereinshafen' });
+
+    await test.step('wide screen: bar with the name to the right of the visible menu', async () => {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await page.goto('/', { timeout: 15_000 });
+
+        const name = bar.getByText('Vereinshafen', { exact: true });
+        await expect(name).toBeVisible({ timeout: 5_000 });
+        await expect(menuLink).toBeVisible({ timeout: 5_000 });
+
+        const menuBox = await menu.boundingBox();
+        const nameBox = await name.boundingBox();
+        expect(menuBox).not.toBeNull();
+        expect(nameBox).not.toBeNull();
+        expect(nameBox!.x).toBeGreaterThanOrEqual(menuBox!.x + menuBox!.width);
+    });
+
+    await test.step('phone: only the bar, its button opens the menu over the page', async () => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/', { timeout: 15_000 });
+
+        const button = bar.getByRole('button');
+        await expect(button).toBeVisible({ timeout: 5_000 });
+        await expect(menuLink).toBeHidden({ timeout: 5_000 });
+        await expect(menu.locator('img').first()).toBeHidden({ timeout: 5_000 });
+
+        const barBox = await bar.boundingBox();
+        expect(barBox).not.toBeNull();
+        expect(barBox!.y).toBe(0);
+        const menuBox = await menu.boundingBox();
+        expect(menuBox === null || menuBox.height === 0).toBe(true);
+
+        await expect(content).toBeVisible({ timeout: 5_000 });
+        const contentBefore = await content.boundingBox();
+
+        await button.click({ timeout: 5_000 });
+
+        await expect(menuLink).toBeVisible({ timeout: 5_000 });
+        expect(await content.boundingBox()).toEqual(contentBefore);
+    });
+});

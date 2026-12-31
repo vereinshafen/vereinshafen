@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Settings;
+namespace Vereinshafen\Settings\Command;
 
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -16,7 +16,7 @@ final class CheckSettingsCommand extends Command
     public function __construct(
         #[Autowire(env: 'APP_SECRET')]
         private readonly string $appSecret,
-        private readonly Connection $connection,
+        private readonly Connection $connection
     ) {
         parent::__construct();
     }
@@ -25,7 +25,7 @@ final class CheckSettingsCommand extends Command
     {
         $status = Command::SUCCESS;
 
-        if ('' === $this->appSecret) {
+        if ($this->appSecret === '') {
             $output->writeln('APP_SECRET ist leer.');
             $status = Command::FAILURE;
         }

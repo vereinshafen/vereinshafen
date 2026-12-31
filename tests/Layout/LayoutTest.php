@@ -9,7 +9,7 @@ final class LayoutTest extends WebTestCase
 {
     use ModulesDirectory;
 
-    public function testUI_02(): void
+    public function testUI_02_LogoInMenuAndTab(): void
     {
         $client = self::createClient();
         $crawler = $client->request('GET', '/');
@@ -17,7 +17,7 @@ final class LayoutTest extends WebTestCase
 
         $menuLogo = $crawler->filter('aside')->first()->filter('img')->first()->attr('src');
         $icon = $crawler->filter('link[rel="icon"]')->attr('href');
-        $logo = (string) file_get_contents($client->getKernel()->getProjectDir().'/assets/images/logo.svg');
+        $logo = (string) file_get_contents($client->getKernel()->getProjectDir() . '/assets/images/logo.svg');
 
         foreach (['menu' => $menuLogo, 'icon' => $icon] as $place => $url) {
             self::assertNotNull($url, $place);

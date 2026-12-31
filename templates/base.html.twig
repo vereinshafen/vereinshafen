@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-bs-navbar-position="combined">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,27 +7,33 @@
         <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
         <link rel="stylesheet" href="{{ asset('vendor/@tabler/core/dist/css/tabler.min.css') }}">
         <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        <script src="{{ asset('theme.js') }}" nonce="{{ app.request.attributes.get('csp_nonce') }}"></script>
         {{ importmap('app', {nonce: app.request.attributes.get('csp_nonce')}) }}
     </head>
     <body>
         <div class="page">
-            <aside class="navbar navbar-vertical navbar-expand-lg">
-                <div class="container-fluid">
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="{{ 'menu.toggle'|trans }}">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-                    <a class="navbar-brand" href="{{ path('start') }}">
-                        <img src="{{ asset('images/logo.svg') }}" alt="{{ 'app.name'|trans }}" width="32" height="32">
-                    </a>
-                    <div class="collapse navbar-collapse" id="menu">
-                        <ul class="navbar-nav pt-lg-3">
+            <aside class="navbar navbar-vertical navbar-expand-lg min-h-0 p-0">
+                <div class="offcanvas offcanvas-start" id="menu" tabindex="-1">
+                    <div class="offcanvas-body d-block p-3">
+                        <a class="navbar-brand" href="{{ path('dashboard') }}">
+                            <img src="{{ asset('images/logo.svg') }}" alt="{{ 'app.name'|trans }}" width="32" height="32">
+                        </a>
+                        <ul class="navbar-nav pt-3">
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ path('start') }}"><span class="nav-link-title">{{ 'menu.start'|trans }}</span></a>
+                                <a class="nav-link" href="{{ path('dashboard') }}"><span class="nav-link-title">{{ 'menu.dashboard'|trans }}</span></a>
                             </li>
                         </ul>
                     </div>
                 </div>
             </aside>
+            <header class="navbar navbar-expand-md">
+                <div class="container-fluid">
+                    <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="{{ 'menu.toggle'|trans }}">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <span class="navbar-brand me-auto">{{ 'app.name'|trans }}</span>
+                </div>
+            </header>
             <div class="page-wrapper">
                 <div class="page-body">
                     <div class="container-xl">

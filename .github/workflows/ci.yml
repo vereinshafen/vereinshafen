@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - run: bin/ci
+      - run: scripts/ci
         env:
           UID: 1001
           GID: 1001

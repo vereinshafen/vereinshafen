@@ -15,6 +15,6 @@ final class FixtureModule extends AbstractBundle
     {
         $container->services()
             ->defaults()->autowire()->autoconfigure()
-            ->load('Vereinshafen\\Fixture\\Controller\\', __DIR__.'/Controller/');
+            ->load('Vereinshafen\\Fixture\\Controller\\', __DIR__ . '/Controller/');
     }
 }

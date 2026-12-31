@@ -8,6 +8,7 @@ services:
     environment:
       SERVER_NAME: ':80'
       APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env, see .env.example}
+      SYMFONY_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       DATABASE_URL: postgresql://vereinshafen:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, see .env.example}@database:5432/vereinshafen?serverVersion=19&charset=utf8
     ports:
       - "127.0.0.1:8080:80"

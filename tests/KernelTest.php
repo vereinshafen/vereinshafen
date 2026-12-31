@@ -2,17 +2,25 @@
 
 namespace Vereinshafen\Tests;
 
-use Doctrine\DBAL\Connection;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Vereinshafen\Tests\Module\ModuleReaderTest;
 
-final class KernelTest extends KernelTestCase
+final class KernelTest extends WebTestCase
 {
     use ModulesDirectory;
 
-    public function testTheApplicationReachesItsDatabase(): void
+    public function testMOD_27_BrokenFolderDoesNotStopApplication(): void
     {
-        $connection = self::getContainer()->get(Connection::class);
+        foreach (ModuleReaderTest::brokenFolders() as $name => [$writeBrokenFolder]) {
+            $writeBrokenFolder(self::modulesDirectory() . '/' . str_replace(' ', '-', $name));
+        }
+        self::copyModule('fixture-v1');
+        self::enableModules('broken', 'fixture');
+        $client = self::createClient();
 
-        self::assertSame(1, $connection->fetchOne('SELECT 1'));
+        $client->request('GET', '/');
+        self::assertResponseStatusCodeSame(200);
+        $client->request('GET', '/fixture');
+        self::assertResponseStatusCodeSame(200);
     }
 }

@@ -7,7 +7,7 @@
 use Symfony\Component\HttpFoundation\Request;
 use Vereinshafen\Kernel;
 
-require dirname(__DIR__, 2).'/vendor/autoload.php';
+require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 $kernel = new Kernel('test', true, $_SERVER['argv'][1]);
 $request = Request::create('/');

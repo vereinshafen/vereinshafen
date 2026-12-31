@@ -2,12 +2,12 @@ app:
     name: Vereinshafen
 menu:
     toggle: Menü ein- oder ausblenden
-    start: Start
-start:
+    dashboard: Dashboard
+dashboard:
     title: Willkommen im Vereinshafen
     welcome: Hier verwaltest du deinen Verein an einem Ort.
 error:
     title: Hier ist etwas schiefgelaufen
-    not_found: Diese Seite gibt es nicht. Prüfe die Adresse oder geh zurück zum Start.
+    not_found: Diese Seite gibt es nicht. Prüfe die Adresse oder geh zurück zum Dashboard.
     other: Das hat nicht geklappt. Versuch es später noch einmal.
-    back: Zum Start
+    back: Zum Dashboard

@@ -2,3 +2,8 @@
     --tblr-primary: #0f5e9c;
     --tblr-primary-rgb: 15, 94, 156;
 }
+
+html[data-bs-theme=dark] {
+    --tblr-primary: #5aa9f0;
+    --tblr-primary-rgb: 90, 169, 240;
+}

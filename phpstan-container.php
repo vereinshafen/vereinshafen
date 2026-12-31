@@ -4,14 +4,14 @@
 
 use Vereinshafen\Kernel;
 
-require_once __DIR__.'/vendor/autoload.php';
+require_once __DIR__ . '/vendor/autoload.php';
 
-$kernel = new Kernel('dev', true, __DIR__.'/modules');
+$kernel = new Kernel('dev', true, __DIR__ . '/modules');
 
 return [
     'parameters' => [
         'symfony' => [
-            'containerXmlPath' => $kernel->getBuildDir().'/Vereinshafen_KernelDevDebugContainer.xml',
-        ],
-    ],
+            'containerXmlPath' => $kernel->getBuildDir() . '/Vereinshafen_KernelDevDebugContainer.xml'
+        ]
+    ]
 ];

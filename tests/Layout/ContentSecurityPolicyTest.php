@@ -10,7 +10,7 @@ final class ContentSecurityPolicyTest extends WebTestCase
 {
     use ModulesDirectory;
 
-    public function testMOD_15(): void
+    public function testMOD_15_OnePolicyWithNoncePerRequest(): void
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
@@ -18,7 +18,7 @@ final class ContentSecurityPolicyTest extends WebTestCase
 
         $policies = [
             'start' => self::requestPageWithScripts($client, '/'),
-            'fixture' => self::requestPageWithScripts($client, '/fixture'),
+            'fixture' => self::requestPageWithScripts($client, '/fixture')
         ];
         $client->request('GET', '/page-that-does-not-exist');
         self::assertResponseStatusCodeSame(404);
@@ -26,8 +26,9 @@ final class ContentSecurityPolicyTest extends WebTestCase
         $policies['start again'] = self::requestPageWithScripts($client, '/');
 
         $nonces = array_column($policies, 'nonce');
-        self::assertCount(\count($policies), array_unique($nonces), 'Every request gets a nonce of its own.');
-        self::assertCount(1, array_unique(array_column($policies, 'withoutNonce')), 'Every page carries the same policy.');
+        self::assertCount(count($policies), array_unique($nonces), 'Every request gets a nonce of its own.');
+        $distinctPolicies = array_unique(array_column($policies, 'withoutNonce'));
+        self::assertCount(1, $distinctPolicies, 'Every page carries the same policy.');
     }
 
     /**
@@ -61,15 +62,16 @@ final class ContentSecurityPolicyTest extends WebTestCase
     private static function policy(KernelBrowser $client): array
     {
         $policy = (string) $client->getResponse()->headers->get('Content-Security-Policy');
-        if (1 !== preg_match("~(?:^|;)\\s*script-src 'self' 'nonce-([A-Za-z0-9+/]+={0,2})'\\s*(?:;|$)~", $policy, $match)) {
-            self::fail('No script-src with the installation and a nonce: '.$policy);
+        $scriptSrc = "~(?:^|;)\\s*script-src 'self' 'nonce-([A-Za-z0-9+/]+={0,2})'\\s*(?:;|$)~";
+        if (preg_match($scriptSrc, $policy, $match) !== 1) {
+            self::fail('No script-src with the installation and a nonce: ' . $policy);
         }
 
         foreach (explode(';', $policy) as $directive) {
-            $sources = preg_split('/\s+/', trim($directive), -1, \PREG_SPLIT_NO_EMPTY) ?: [];
+            $sources = preg_split('/\s+/', trim($directive), -1, PREG_SPLIT_NO_EMPTY) ?: [];
             array_shift($sources);
             foreach ($sources as $source) {
-                self::assertMatchesRegularExpression("/^'[^']+'$/", $source, 'A host in the policy: '.$policy);
+                self::assertMatchesRegularExpression("/^'[^']+'$/", $source, 'A host in the policy: ' . $policy);
             }
         }
 

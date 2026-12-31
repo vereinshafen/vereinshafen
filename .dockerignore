@@ -10,3 +10,5 @@ tests
 var
 vendor
 .env
+scripts
+e2e
