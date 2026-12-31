@@ -17,6 +17,9 @@ machine only (127.0.0.1).
 - [x] 03 What a module can add (MOD-07, MOD-08, MOD-09, MOD-11, OPS-03, OPS-13)
 - [x] 04 Direct mail, and settings of the core and the modules (MAIL-01, MAIL-02, MAIL-03, MAIL-04, MOD-29)
 
+Beside it, after 04: the project `module-example`
+(`decisions/example-module.md`). The layer is finished when both are.
+
 ## Later
 
 Rough, planned when the layer before is finished. The requirements of each are
