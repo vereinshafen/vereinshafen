@@ -218,6 +218,7 @@ its own. In a command below `<php>` stands for
   `<php> vendor/bin/phpunit --filter <name>`
 - Linter: `docker compose -f compose.tools.yaml run --rm php composer lint`;
   repair the style: `<php> composer fix`
+- End-to-end tests: `bin/e2e`, about half a minute, in the Playwright image
 - Delivery build: `docker build --target app --tag vereinshafen-ci .`
 - CI run: `bin/ci`
 - Installations: none

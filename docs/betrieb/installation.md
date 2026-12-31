@@ -25,8 +25,9 @@ Beim ersten Mal baut Compose das Image. Danach läuft Vereinshafen unter
 `http://127.0.0.1:8080`. Fehlt einer der beiden Werte, bricht Compose mit dem
 Namen der Variable ab.
 
-Der Port ist nur auf dem Server selbst offen und spricht reines HTTP. Für den
-Zugriff von außen stellst du einen Reverse-Proxy mit HTTPS davor.
+Der Port ist nur auf dem Server selbst offen und spricht reines HTTP. Mach
+Vereinshafen noch nicht von außen erreichbar: Es gibt noch keine Anmeldung.
+Später stellst du dafür einen Reverse-Proxy mit HTTPS davor.
 
 Compose legt drei Volumes an: `database` (die Datenbank), `var` (Zwischenspeicher
 und Sperren) und `modules` (die Module, siehe
