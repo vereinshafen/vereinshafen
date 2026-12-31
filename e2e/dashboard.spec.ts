@@ -15,7 +15,7 @@ test('OPS_01 dashboard with logo and no blocked script', async ({ page }) => {
     expect(blockedScripts).toEqual([]);
 });
 
-test('UI_19', async ({ page }) => {
+test('UI_19 bar at the top and menu on a phone', async ({ page }) => {
     const menu = page.locator('aside').first();
     const menuLink = menu.getByRole('link', { name: 'Dashboard', exact: true });
     const bar = page.locator('header').first();

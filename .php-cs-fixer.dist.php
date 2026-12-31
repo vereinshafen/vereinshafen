@@ -3,6 +3,7 @@
 $finder = (new PhpCsFixer\Finder())
     ->in(__DIR__)
     ->exclude(['.claude', '.project', 'modules', 'var'])
+    ->append([__DIR__ . '/bin/console'])
     ->notPath(['config/bundles.php', 'config/reference.php', 'importmap.php']);
 
 return (new PhpCsFixer\Config())
