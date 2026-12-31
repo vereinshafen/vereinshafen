@@ -1,0 +1,47 @@
+# Installation
+
+Du brauchst einen Server mit Git und Docker samt Compose.
+
+```bash
+git clone https://github.com/vereinshafen/vereinshafen.git
+cd vereinshafen
+cp .env.example .env
+```
+
+Trage in `.env` die beiden Werte ein (siehe [Einstellungen](einstellungen.md)):
+
+```
+APP_SECRET=<lange Zufallszeichenfolge, z. B. aus: openssl rand -hex 32>
+POSTGRES_PASSWORD=<Passwort der Datenbank>
+```
+
+Dann starte alles:
+
+```bash
+docker compose up -d --wait
+```
+
+Beim ersten Mal baut Compose das Image. Danach läuft Vereinshafen unter
+`http://127.0.0.1:8080`. Fehlt einer der beiden Werte, bricht Compose mit dem
+Namen der Variable ab.
+
+Der Port ist nur auf dem Server selbst offen und spricht reines HTTP. Für den
+Zugriff von außen stellst du einen Reverse-Proxy mit HTTPS davor.
+
+Compose legt drei Volumes an: `database` (die Datenbank), `var` (Zwischenspeicher
+und Sperren) und `modules` (die Module, siehe
+[Entwicklerhandbuch](../entwickler/module.md#installieren)). Mit
+`docker compose down` bleiben sie erhalten, mit `down --volumes` gehen sie
+verloren.
+
+Beim Start prüft das Image die Einstellungen mit
+[`app:check-settings`](befehle.md) und startet den Webserver nur, wenn sie
+stimmen.
+
+## Updates
+
+Eine neue Version holst du mit `git pull` und `docker compose up -d --wait --build`.
+Offene Datenbankänderungen führt Vereinshafen bei der ersten Anfrage danach
+selbst aus. Die JavaScript-Pakete im Ordner `assets/vendor/` (Tabler, Stimulus)
+aktualisieren Entwickler mit `php bin/console importmap:update`; Dependabot
+schlägt sie nicht vor.

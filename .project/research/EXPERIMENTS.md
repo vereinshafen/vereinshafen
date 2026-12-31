@@ -1,0 +1,148 @@
+# Experiments
+
+Checked technical assumptions. Status: `valid`, `refuted` or `superseded`.
+Marks inside an entry: `tried` (run and observed) or `proposed, not tried`.
+
+## E1 AssetMapper's dev server delivers module scripts and styles in prod without a command
+
+- Status: valid (phase 01)
+- Setup: FrankenPHP 1.14.3 classic mode, PHP 8.5, Symfony 7.4, APP_ENV=prod, APP_DEBUG=0; `framework.asset_mapper.server: true`, `importmap_polyfill: false`; kernel with cache dir `var/cache/prod/<xxh128 of module ids + path, size, mtime of module files>`.
+- Result (tried): versioned URLs answer 200, unknown digest 404, `Cache-Control: immutable`; after a module edit the first request (332 ms) builds a new cache dir and the page carries new URLs, the old URL answers 404.
+- Result (tried): with a fixed cache dir the URL stays the same while the content changes (browsers keep the old immutable file) - the cache-dir hash is required, and must also change with the core's `assets/`.
+- Result (tried): an existing `public/assets/` (after `asset-map:compile`) takes precedence and freezes module assets; it must never exist in the image or volume.
+- Result (tried): the default polyfill loads from ga.jspm.io; `importmap_polyfill: false` removes it. `importmap('app', {nonce: ...})` puts the nonce on both inline scripts.
+- Proposed, not tried: CSS imported from JavaScript becomes a `data:` importmap entry that a strict CSP blocks; link CSS with `asset()` in templates instead (links tried, browser effect not tried).
+- Repeat: `docker run` of the tools image with the env above, `-p 127.0.0.1:18080:8080 -e SERVER_NAME=:8080`; curl the page and asset URLs before and after editing a module file.
+
+## E2 A bundle's `assets/` folder is not registered with AssetMapper by itself
+
+- Status: valid (phase 01)
+- Result (tried): only `<bundle>/public` or `Resources/public` is registered on its own. A module prepends `framework.asset_mapper.paths: {<path>/assets: modules/<id>}` and `stimulus.controller_paths: [<path>/assets/controllers]` in `prependExtension`; `debug:asset-map` then lists it.
+- Result (tried): controllers under `assets/controllers/<id>/x_controller.js` are named `<id>--x` in the generated `controllers.js`; `controllers.json` is not usable for modules (StimulusBundle 3.9 reads only `vendor/`).
+- Result (tried): once a module prepends `controller_paths`, the default path is lost; the core sets `stimulus.controller_paths: ['%kernel.project_dir%/assets/controllers']` in `config/packages/stimulus.yaml`.
+- Limit (read): a module cannot add importmap entries; it uses the core's packages and relative imports of its own files.
+- Repeat: `bin/console debug:asset-map` and `debug:config stimulus` with and without the prepend.
+
+## E3 Tabler 1.8 and Stimulus 3.2 install through importmap into `assets/vendor` and load nothing from a foreign server
+
+- Status: valid (phase 01)
+- Result (tried): `importmap:require @hotwired/stimulus@^3.2` and `importmap:require @tabler/core@^1.8 @tabler/core/dist/css/tabler.min.css` pin 3.2.2 and 1.8.8, about 1 MB in `assets/vendor`; no foreign `url()`, `@import` or source map in the files.
+- Result (tried): `importmap:install` downloads them again from jsDelivr byte-identical today; jsDelivr's `+esm` files are generated, so identity later is not guaranteed.
+- Proposed, not tried: commit `assets/vendor/` (files came out with mode 666, fix before committing).
+- Repeat: the two commands above in the tools container, then `sha256sum assets/vendor/**`.
+
+## E4 The AssetMapper dev server is fast enough per asset request in prod
+
+- Status: valid (phase 01)
+- Result (tried, WSL2, warm cache, 50 requests): page 8.4 ms median; asset through the dev server 5.6-9.8 ms median against 1.5-2.9 ms for a static file; all 11 assets of a page in parallel 38-52 ms. `If-None-Match` still gets 200, harmless for immutable URLs.
+- Not measured: many simultaneous users, cold OPcache.
+- Repeat: `curl -w '%{time_total}'` 50 times per URL against the prod container of E1.
+
+## E5 Pending migrations of the core and the enabled modules run from code with one metadata table
+
+- Status: valid (phase 01)
+- Setup: doctrine/migrations 3.10, doctrine-migrations-bundle 4.0.1, PostgreSQL 19; `migrations_paths` from two config files (core and one module namespace) merge into one list.
+- Result (tried): `DependencyFactory` -> `getMetadataStorage()->ensureInitialized()`, plan until alias `latest`, `getMigrator()->migrate()` runs core and module migrations into one `doctrine_migration_versions`; a switched-off module's rows count as "executed unavailable" and are ignored by the Migrator (the console command would ask about them).
+- Result (tried): order across namespaces is alphabetical by class name (`Core\...` before `Module\...`), not by date.
+- Read (http-kernel 7.4.28): cache warmers run after the container is dumped and the build lock released, and not again after a failure - not a place for migrations. Proposed, not tried: a listener on the main `kernel.request` and `console.command` that returns on a marker file in the cache dir, else takes the lock, checks again, migrates, writes the marker.
+- `doctrine.migrations.dependency_factory` is private; inject it with `#[Autowire(service: ...)]` (proposed, not tried).
+- Repeat: `.project/research/experiments/migrations-lock` was scratch; recreate with three core test migrations that `sleep(2)` and insert into a `run_log` table, and one module migration.
+
+## E6 A flock lock on a folder both containers share holds across them; DoctrineDbalStore works but expires
+
+- Status: valid (phase 01)
+- Result (tried): `FlockStore` on a shared host folder serialises processes in two containers; a holder killed with `kill -9` frees the lock at once.
+- Result (tried): `DoctrineDbalStore` needs no own retry loop (`acquire(true)` polls), but its TTL (default 300 s) always applies: a run past the TTL let a second process in, and a crashed holder blocked others until the TTL ran out. It also makes `doctrine:migrations:diff` add a `lock_keys` table.
+- Result (tried): a Docker named volume is owned by root, so `FlockStore` as uid 1000 fails with "directory is not writable"; the folder must be created with the app user as owner in the image (proposed, not tried). flock holds only on one host with a local file system.
+- Not tried: MariaDB (no image, no pdo_mysql); not needed with flock.
+- Repeat: `new FlockStore('/shared')` and `new DoctrineDbalStore($conn, [], 0.01, $ttl)`, `createLock('migrations', $ttl)->acquire(true)` from processes in two containers sharing `/shared`.
+
+## E7 Migrations run exactly once when several requests and the scheduled command start at once
+
+- Status: valid (phase 01)
+- Result (tried): 8 processes (4 per container) started together: without a lock 7 died with unique violations; with flock (or DoctrineDbalStore within its TTL) each migration ran once, 7 processes found the marker or an empty plan, no errors.
+- Not tried: inside a real HTTP request, MariaDB, two hosts.
+- Repeat: start the migrate script of E5 eight times in the background in two containers, then `SELECT version, count(*) FROM run_log GROUP BY version`.
+
+## E8 A changed module is in use from the next request only with `opcache.revalidate_freq=0`
+
+- Status: valid (phase 01)
+- Setup: FrankenPHP 1.14.3 classic mode, image without php.ini: opcache on, `validate_timestamps=1`, `revalidate_freq=2`.
+- Result (tried): with the default, 2-3 of 5 module edits gave the old route on the next request, and the stale state was cached under the new hash for good; with `opcache.revalidate_freq=0` in a conf.d file, 5 of 5 were right.
+- Limit: mtime has second resolution; two same-size edits within one second are not noticed.
+- Proposed, not tried: `opcache.revalidate_freq=0` in `$PHP_INI_DIR/conf.d/` of the image's base stage.
+- Repeat: edit a module controller's `#[Route]` path with `sed -i`, request old and new path at once, five rounds, with and without the ini file.
+
+## E9 Module namespaces need an own Composer ClassLoader under `--classmap-authoritative`
+
+- Status: valid (phase 01)
+- Result (tried): `addPsr4` on Composer's main loader fails under `--classmap-authoritative` (class not found); a `new \Composer\Autoload\ClassLoader()` with `addPsr4()` and `register()` works; with `--optimize` (not authoritative) the main loader works too.
+- Repeat: `composer dump-autoload --no-dev --classmap-authoritative`, then `bin/console debug:router example_notes`.
+
+## E10 A module bundle's routes, Twig namespace, translations and Doctrine mapping need no core config entry
+
+- Status: valid (phase 01)
+- Result (tried): with `routing.controllers`, Doctrine `auto_mapping: true` and an `AbstractBundle` at the module root, `debug:router`, `debug:twig` (`@ExampleModule`), `debug:translation` and `doctrine:mapping:info` list the module's parts; `cache:clear` works with the hashed cache dir.
+- Repeat: the debug commands above in the tools container with one module in `modules/enabled.json`.
+
+## E11 Several requests on a new, empty cache dir are safe; hashing the module files is cheap
+
+- Status: valid (phase 01)
+- Result (tried): 40 parallel requests on an empty cache, five rounds, and three rounds right after a module edit: all 200, one container build (Symfony's flock in `initializeContainer`). First request 0.22-0.29 s, warm 10-13 ms.
+- Result (tried): hashing path, size and mtime costs about 6 µs per file (9 files 0.23 ms, 1082 files 7.9 ms median); a module shipping its own `vendor/` would cost much more.
+- Repeat: 40 parallel curls after `rm -rf var/cache`; time the hash function over 60 requests.
+
+## E12 Old cache dirs can be removed by the web kernel once they are old enough
+
+- Status: valid (phase 01)
+- Result (tried): removing a cache dir while a request still runs on it gives 500 (services and templates load lazily). Removing the others on `boot()` once the current dir's container is older than a limit worked under load (40 parallel requests, all 200).
+- Result (tried): flaw: when an old dir becomes current again (module switched back), others removed it while in use. Proposed, not tried: remove a dir only when both it and the current dir are older than the limit (3600 s); a CLI run longer than the limit on an old cache stays unchecked.
+- Repeat: a 4 s request on the old dir while the cleanup runs; the v1/v2 swap of E13.
+
+## E13 Replacing a module while requests come in heals itself, but some requests fail
+
+- Status: valid (phase 01)
+- Result (tried): copying file by file gave 500 for about 2 s, then the new version, no stale state. A copy that stops part-way gives 500 on the module's pages (all pages if the bundle class is missing) until the file is complete.
+- Result (tried): replacing the folder by two renames, 50 times under four parallel request loops: 2288 × 200, 75 × 500, about 1.5 failed requests per replacement (requests that began before the swap load files lazily from the moved path).
+- Proposed, not tried: one folder per version and an atomic switch of `enabled.json` or a link, old folders removed later like old caches.
+- Repeat: `mv example .example-old && mv .example-new example` in a loop while four curl loops run.
+
+## E14 An update of the application itself gets a new cache
+
+- Status: valid (phase 01)
+- Result (observed): `COPY` keeps the source mtimes, `vendor/composer/autoload_classmap.php` gets the build time; `var/` is not in the image, so a new container starts with an empty cache unless `var/cache` is a volume.
+- Proposed, not tried: where `var/cache` is shared, add path, size and mtime of `vendor/composer/autoload_classmap.php` to the hash.
+
+## E15 A Playwright container reaches the compose stack at `https://localhost` by sharing the app's network
+
+- Status: valid (phase 01)
+- Result (tried, curl stand-in in the frankenphp image): an overlay `compose.e2e.yaml` with `network_mode: service:app` reaches the app at `https://localhost` (200, with `-k` for Caddy's internal CA); by service name `https://app` the TLS handshake fails and `http://app` redirects to the `SERVER_NAME`. `ports: !reset []` in the overlay removes host ports; files written as `${UID}:${GID}` belong to the user.
+- Read: `@playwright/test` must be pinned to the image version exactly; tags v1.66.0-noble and v1.66.1-noble exist (npm latest 1.66.1).
+- Proposed, not tried: the Playwright run itself (image not present: `docker pull mcr.microsoft.com/playwright:v1.66.1-noble`), Chromium under a non-root UID, `baseURL: 'https://localhost'` with `ignoreHTTPSErrors: true`, a separate `bin/e2e` outside `bin/ci`, `depends_on: service_healthy` with a healthcheck on the app.
+- Repeat: `docker compose -p <name> -f compose.app.yaml -f compose.e2e.yaml run --rm e2e 'curl -sk https://localhost/'`.
+
+## E16 compose.yaml with FrankenPHP in classic mode serves plain HTTP on 127.0.0.1 with PostgreSQL 19 and named volumes
+
+- Status: valid (phase 01)
+- Result (tried): the image's default Caddyfile is classic mode; `SERVER_NAME: ':80'` serves plain HTTP (`isSecure()` false, so `cookie_secure: auto` sets no Secure flag); port `127.0.0.1:<port>:80`; volumes `modules`, `var`, and `database` at `/var/lib/postgresql`; files in the volumes survive `--force-recreate`.
+- Result (tried): local automatic HTTPS does not fit (untrusted CA, certificate for `localhost` only, redirect drops a remapped port).
+- Result (tried): with one image shared by web and scheduler, `pull_policy: build` on web and `pull_policy: never` on the scheduler stop Compose from trying to pull the image.
+- Result (tried): the image runs as root; named volumes are owned by root; no cron or `ps`, `sleep` is there; the clock is UTC.
+- Repeat: `docker compose -p <name> up -d --wait`, `curl http://127.0.0.1:<port>/`.
+
+## E17 A second container of the same image runs `app:run-scheduled` every minute and shares the cache through the `var` volume
+
+- Status: valid (phase 01)
+- Result (tried): `command: ["sh", "-c", "trap 'exit 0' TERM INT; while true; do php bin/console app:run-scheduled; sleep 60 & wait $$!; done"]` ran each minute and stopped in 0.5 s with exit 0; without the trap the shell ignored SIGTERM and was killed (137). A running command finishes before the trap exits; `stop_grace_period` must be longer than a job (proposed, not tried).
+- Result (tried, once): web and scheduler built an empty shared cache at the same time without error.
+- Result (tried): with `var` a volume, a rebuilt image kept the old `var/cache/prod` and ignored the new config - the cache dir name must change with every build of the application (see E14).
+- Repeat: `docker compose logs scheduler` with a stand-in command that prints the time.
+
+## E18 `docker compose up` needs a `.env` copied from `.env.example`, and stops with the variable's name without it
+
+- Status: valid (phase 01)
+- Result (tried): `${APP_SECRET:?...}` and `${POSTGRES_PASSWORD:?...}` in compose.yaml make every compose command stop with a message naming the variable, also for empty values; after `cp .env.example .env` with two values, `up -d --wait` started all three containers in 40 s, the first request built the cache in 0.24-0.67 s.
+- Result (tried): without `framework.asset_mapper.server: true` the logo is 404 in prod (see E1).
+- Result (tried): the current `.dockerignore` does not exclude `.env`, so `COPY . .` puts it into the image.
+- Limit: a password with `@ : / ? #` breaks the `DATABASE_URL` built from it (proposed, not tried).
+- Repeat: `docker compose up` without `.env`, then with one copied from `.env.example`; `ls -a /app` in the container.

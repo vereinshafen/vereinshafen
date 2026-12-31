@@ -7,6 +7,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 final class KernelTest extends KernelTestCase
 {
+    use ModulesDirectory;
+
     public function testTheApplicationReachesItsDatabase(): void
     {
         $connection = self::getContainer()->get(Connection::class);

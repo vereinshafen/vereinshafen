@@ -20,6 +20,8 @@ Agreed with the user on 2026-12-31.
 module-example/
   composer.json
   config/services.yaml
+  assets/
+    controllers/example/
   migrations/
   src/
     ExampleModule.php
@@ -56,6 +58,13 @@ final class ExampleModule extends AbstractBundle
     }
 }
 ```
+
+Agreed with the user on 2026-12-31 (phase 01): `migrations/` uses the
+namespace `Vereinshafen\Example\Migrations` (the PSR-4 prefix plus
+`Migrations`), `assets/` is served as `modules/example/`, and its Stimulus
+controllers lie in `assets/controllers/example/` and are named
+`example--<name>`. The kernel registers all of it; the module writes no
+configuration for it.
 
 Symfony names the Twig namespace after the bundle class, here `@ExampleModule`
 (only the ending "Bundle" would be cut off).

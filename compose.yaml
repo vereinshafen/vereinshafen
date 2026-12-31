@@ -1,0 +1,43 @@
+services:
+  app:
+    image: ghcr.io/vereinshafen/vereinshafen:dev
+    pull_policy: build
+    build:
+      context: .
+      target: app
+    environment:
+      SERVER_NAME: ':80'
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env, see .env.example}
+      DATABASE_URL: postgresql://vereinshafen:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, see .env.example}@database:5432/vereinshafen?serverVersion=19&charset=utf8
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - modules:/app/modules
+      - var:/app/var
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: curl -fsS -o /dev/null http://localhost/
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  database:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: vereinshafen
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, see .env.example}
+      POSTGRES_DB: vereinshafen
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U vereinshafen
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  modules:
+  var:
+  database:

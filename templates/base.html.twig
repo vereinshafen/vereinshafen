@@ -3,9 +3,43 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Vereinshafen{% endblock %}</title>
+        <title>{% block title %}{{ 'app.name'|trans }}{% endblock %}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
+        <link rel="stylesheet" href="{{ asset('vendor/@tabler/core/dist/css/tabler.min.css') }}">
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        {{ importmap('app', {nonce: app.request.attributes.get('csp_nonce')}) }}
     </head>
     <body>
-        {% block body %}{% endblock %}
+        <div class="page">
+            <aside class="navbar navbar-vertical navbar-expand-lg">
+                <div class="container-fluid">
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="{{ 'menu.toggle'|trans }}">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <a class="navbar-brand" href="{{ path('start') }}">
+                        <img src="{{ asset('images/logo.svg') }}" alt="{{ 'app.name'|trans }}" width="32" height="32">
+                    </a>
+                    <div class="collapse navbar-collapse" id="menu">
+                        <ul class="navbar-nav pt-lg-3">
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('start') }}"><span class="nav-link-title">{{ 'menu.start'|trans }}</span></a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+            <div class="page-wrapper">
+                <div class="page-body">
+                    <div class="container-xl">
+                        {% for type, messages in app.flashes %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ type }}" role="alert">{{ message }}</div>
+                            {% endfor %}
+                        {% endfor %}
+                        {% block body %}{% endblock %}
+                    </div>
+                </div>
+            </div>
+        </div>
     </body>
 </html>

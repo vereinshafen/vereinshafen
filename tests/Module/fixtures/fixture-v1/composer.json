@@ -1,0 +1,16 @@
+{
+    "name": "vereinshafen/module-fixture",
+    "type": "vereinshafen-module",
+    "license": "AGPL-3.0-only",
+    "autoload": {
+        "psr-4": {
+            "Vereinshafen\\Fixture\\": "src/"
+        }
+    },
+    "extra": {
+        "vereinshafen": {
+            "id": "fixture",
+            "bundle": "Vereinshafen\\Fixture\\FixtureModule"
+        }
+    }
+}

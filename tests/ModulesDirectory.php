@@ -1,0 +1,64 @@
+<?php
+
+namespace Vereinshafen\Tests;
+
+use PHPUnit\Framework\Attributes\Before;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpKernel\KernelInterface;
+use Vereinshafen\Kernel;
+
+/**
+ * For KernelTestCase and WebTestCase: the Kernel runs on one modules folder for all
+ * test classes (the class of a module is loaded from the folder where it was first seen), which is empty at the start of every test.
+ */
+trait ModulesDirectory
+{
+    private static int $lastModuleTime = 0;
+
+    /**
+     * @param array{environment?: string, debug?: bool} $options
+     */
+    protected static function createKernel(array $options = []): KernelInterface
+    {
+        return new Kernel($options['environment'] ?? 'test', $options['debug'] ?? true, self::modulesDirectory());
+    }
+
+    protected static function modulesDirectory(): string
+    {
+        return sys_get_temp_dir().'/vereinshafen-modules';
+    }
+
+    #[Before]
+    protected function emptyModulesDirectory(): void
+    {
+        $filesystem = new Filesystem();
+        $filesystem->remove(self::modulesDirectory());
+        $filesystem->mkdir(self::modulesDirectory());
+    }
+
+    /**
+     * Copies a module of tests/Module/fixtures (fixture-v1, fixture-v2) into
+     * the folder "fixture" of the modules folder, over what lies there. Its
+     * files get a modification time later than the copy before.
+     */
+    protected static function copyModule(string $fixture): void
+    {
+        $target = self::modulesDirectory().'/fixture';
+        $filesystem = new Filesystem();
+        $filesystem->mirror(__DIR__.'/Module/fixtures/'.$fixture, $target, null, ['override' => true]);
+
+        self::$lastModuleTime = max(time(), self::$lastModuleTime + 1);
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($target, \FilesystemIterator::SKIP_DOTS));
+        foreach ($files as $file) {
+            $filesystem->touch((string) $file, self::$lastModuleTime);
+        }
+    }
+
+    /**
+     * Writes enabled.json: these modules are switched on, all others off.
+     */
+    protected static function enableModules(string ...$ids): void
+    {
+        file_put_contents(self::modulesDirectory().'/enabled.json', json_encode(array_values($ids), \JSON_THROW_ON_ERROR));
+    }
+}

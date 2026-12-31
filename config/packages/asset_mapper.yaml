@@ -2,3 +2,5 @@ framework:
     asset_mapper:
         paths:
             - assets/
+        server: true
+        importmap_polyfill: false

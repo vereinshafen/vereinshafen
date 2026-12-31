@@ -97,14 +97,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Simple to begin with, as in WordPress; accepted price: a broken module can stop the application until a server command switches it off.
 - Cost of change: medium
 
-## 2026-12-31 If copying does not work cleanly, it needs a server command
-
-- Type: decision
-- Phase: idea
-- What: Uploading stays as it is; the user is told the result of the trial.
-- Why: The user wants this tried before anything is built on it.
-- Cost of change: low
-
 ## 2026-12-31 Roles can be limited to an area
 
 - Type: decision
@@ -192,3 +184,37 @@ in ARCHITECTURE.md or the plan.
 - What: User guide, operation guide and developer handbook are German; code, comments and planning documents are English.
 - Why: The user chose German for the handbook, matching the interface and the other guides.
 - Cost of change: medium
+
+## 2026-12-31 The start checks its settings with a command
+
+- Type: decision
+- Phase: phase 01
+- What: The image runs `app:check-settings` before FrankenPHP starts; it names a missing or empty `APP_SECRET` and a `DATABASE_URL` that does not answer `SELECT 1`, from a list of settings kept in the command.
+- Why: Symfony resolves environment variables only when they are first used and has no ordinary check of wrong values.
+- Cost of change: medium (the command name is public; a new setting has to be added to its list)
+
+## 2026-12-31 A module is updated by copying, also under load
+
+- Type: approval
+- Phase: phase 01
+- What: Uploading and copying a module stay as they are, without a folder per version or a server command; that about one or two requests fail while a module is replaced under load is accepted (Q1).
+- Why: The trial (E13) showed the failures last under a second and heal themselves; the user chose this.
+- Cost of change: medium
+- Replaces: 2026-12-31 If copying does not work cleanly, it needs a server command
+
+## 2026-12-31 Where a module keeps its migrations, scripts and styles
+
+- Type: approval
+- Phase: phase 01
+- What: `modules/enabled.json` is a JSON array of module ids; a module's `migrations/` folder uses the namespace `<its psr-4 prefix>Migrations`, its `assets/` folder is served as `modules/<id>`, its Stimulus controllers lie in `assets/controllers/<id>/`, and the kernel registers all of it without configuration in the module; this is part of the fixed module shape (Q2).
+- Why: The simplest layout the trial (E2, E5) showed to work; the user approved it.
+- Cost of change: high (module authors rely on it)
+- Replaces: 2026-12-31 Where a module keeps its migrations, scripts and styles
+
+## 2026-12-31 The shipped scripts are checked weekly and updated by hand
+
+- Type: approval
+- Phase: phase 01
+- What: Tabler and Stimulus in the importmap get no proposed updates; the weekly CI run fails on a known vulnerability in them (`importmap:audit`), and a developer updates them with `importmap:update` (Q3).
+- Why: Dependabot does not cover the importmap, two packages are concerned, and SEC-06's failing build holds; the user chose this.
+- Cost of change: low

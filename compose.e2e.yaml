@@ -1,0 +1,18 @@
+# Overlay for bin/e2e: a Playwright container that shares the network of the app.
+services:
+  app:
+    ports: !reset []
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    pull_policy: never
+    network_mode: service:app
+    user: ${E2E_UID:?Run bin/e2e}:${E2E_GID:?Run bin/e2e}
+    working_dir: /e2e
+    environment:
+      HOME: /tmp
+    volumes:
+      - ./tests/e2e:/e2e
+    depends_on:
+      app:
+        condition: service_healthy
+    command: "true"

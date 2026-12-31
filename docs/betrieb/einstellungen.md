@@ -1,0 +1,16 @@
+# Einstellungen
+
+Alle Einstellungen sind Umgebungsvariablen. Die ersten beiden stehen in der
+Datei `.env` (Vorlage: `.env.example`), die Compose beim Start liest. Die Datei
+gehört nicht ins Repository.
+
+| Variable | Pflicht | Bedeutung |
+|----------|---------|-----------|
+| `APP_SECRET` | ja | Geheimnis von Symfony für Sitzungen und Signaturen: eine lange Zufallszeichenfolge, z. B. aus `openssl rand -hex 32`. Nicht leer. |
+| `POSTGRES_PASSWORD` | ja | Passwort der Datenbank. Darf kein `@`, `:`, `/`, `?` oder `#` enthalten, weil Compose daraus die `DATABASE_URL` baut. |
+| `DATABASE_URL` | ja | Adresse der PostgreSQL-Datenbank. `compose.yaml` setzt sie aus `POSTGRES_PASSWORD`; ändere sie nur, wenn du eine andere Datenbank nutzt. |
+| `SERVER_NAME` | nein | Adresse, auf der der Webserver lauscht. `compose.yaml` setzt `:80` (reines HTTP im Container). |
+| `APP_ENV` | nein | Das Image setzt `prod`; nicht ändern. |
+
+`app:check-settings` prüft beim Start `APP_SECRET` und `DATABASE_URL`, siehe
+[Befehle](befehle.md).

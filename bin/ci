@@ -9,4 +9,5 @@ $php composer install --no-progress
 $php composer lint
 $php composer test
 $php composer audit
+$php php bin/console importmap:audit
 docker build --target app --tag vereinshafen-ci .

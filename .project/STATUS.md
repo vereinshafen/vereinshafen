@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: IN_PROGRESS
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -25,7 +25,7 @@ STATUS: READY
      phases/<id>/CHECKS.md. /wcc:project walks through them at the end of the
      milestone. -->
 
-- none
+- DOC-04 (01): the installation guide can be followed without asking
 
 ## Open decisions
 
@@ -35,7 +35,11 @@ STATUS: READY
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q4 (01, verifier): How shall the application know that a page was opened over HTTPS when a reverse proxy in front of it handles HTTPS, as the installation guide recommends?
+  - Context: The guide puts a proxy with HTTPS in front of the plain-HTTP port 127.0.0.1:8080, and the application does not trust the proxy's forwarded headers; so it sees every request as plain HTTP and the session cookie gets no Secure flag, which SEC-01 asks for over HTTPS.
+  - Options: 1. Trust the forwarded headers from private address ranges, as a fixed value (the port is reachable from the machine itself only). 2. A setting `TRUSTED_PROXIES`, described in the operation guide. 3. The guide lets FrankenPHP handle HTTPS itself with the domain as `SERVER_NAME`, without a proxy.
+  - Recommendation: 1, because it needs no setting and only the machine itself reaches the port.
+  - Affects: SEC-01, OPS-01, DOC-02, DOC-04
 
 ## If BLOCKED
 

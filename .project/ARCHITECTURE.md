@@ -86,17 +86,48 @@ A folder holds about 12 files at most.
 - Before a request is answered on a new cache directory, the pending
   migrations of the core and the modules have run, once, behind a lock.
 
-Phase 01 tries the following in Docker and writes the simplest answer that
-works in place of this list:
-
-- How the web server and the scheduled command, in two containers, share the
-  work: one cache directory for both or one each
-- Who removes old cache directories, without taking one that is in use
-- The lock for the migrations: it holds for both containers and is also
-  possible with MariaDB, so no lock of PostgreSQL alone
-- A new cache after an update of the application itself
-- How the scripts and styles of a module are delivered in the normal mode
-  (prod) without a command, also after an update of the module
+- The modules folder is a constructor argument of the kernel: `public/index.php`
+  and `bin/console` pass `modules/`, tests a temporary folder.
+- The cache directory is `var/cache/<env>/<hash>`; the hash (xxh128) covers
+  `enabled.json`, path, size and mtime of every file of the enabled modules and
+  of `vendor/composer/autoload_classmap.php`. A changed module or a new build
+  of the application therefore gets a new directory (E1, E14); the classmap file
+  gets the build time, `COPY` keeps the other mtimes. Hashing costs about 6 µs
+  per file, 8 ms for 1000 files, once per request (E11); a module with its own
+  `vendor/` would cost more.
+- Web and scheduler containers (E17) run the same image and share `var` as one
+  volume, so they share one cache directory per state; Symfony's own lock makes
+  parallel first requests build the container once (E11). The scheduler is one
+  container that runs `app:run-scheduled` every minute and stops on SIGTERM
+  through a `trap`; phase 03 builds it.
+- Old cache directories: `boot()` removes the other directories only when the
+  file `var/cache/<env>/current` (rewritten only when the hash changes) is
+  older than 3600 s, so a directory in use shortly before stays (E12). A CLI
+  run longer than that on an old cache is not covered.
+- Migrations: `PendingMigrationRunner` runs on the main request (priority 64,
+  before routing) and, in phase 03, from `app:run-scheduled`. It returns on the
+  marker `migrations-done` in the cache directory, else takes a
+  `FlockStore` lock in `var/lock` (holds across both containers, needs nothing
+  of PostgreSQL, freed at once by a killed holder; E6, E7), checks the marker
+  again, runs every available migration not yet executed (direction up, not the
+  alias "latest", which fails when a switched-off module left executed
+  versions) and touches the marker (E5). flock holds on one host only.
+- PHP: `opcache.revalidate_freq=0` in a conf.d file of the image, so a changed
+  module file is in use from the next request (E8); two same-size edits within
+  one second are not noticed.
+- Module classes: the kernel registers its own Composer `ClassLoader` with the
+  PSR-4 prefixes of the modules, because the main loader is classmap-authoritative
+  in the image (E9).
+- Scripts and styles of modules: AssetMapper's server runs in prod
+  (`asset_mapper.server: true`, `importmap_polyfill: false`); the kernel
+  registers `assets/` as `modules/<id>` and `assets/controllers` as Stimulus
+  controller path (E1, E2, E4: 6-10 ms per asset). `public/assets/` must never
+  exist, it would freeze module assets. A module cannot add importmap entries.
+- Updating a module by copying: a replaced folder or a partial copy makes about
+  one or two requests fail (file by file: 500 for about 2 s); the next requests
+  use the new state (E13, accepted, Q1).
+- Updates of Tabler and Stimulus in `assets/vendor/` are done by hand with
+  `importmap:update`; `importmap:audit` runs in `bin/ci` (Q3).
 
 ### ModuleApi
 
@@ -123,8 +154,22 @@ of members (5), files (6).
   bundle class, its `extra.vereinshafen.id` the id: small letters, digits and
   hyphens. The id is always stated, for every vendor alike, and never derived
   from the name of the package or the folder.
+- Its folders, fixed for every module: `src/` (its PSR-4 prefix),
+  `migrations/` in the namespace `<its PSR-4 prefix>Migrations`, `assets/`
+  served as `modules/<id>/`, with its Stimulus controllers in
+  `assets/controllers/<id>/` (named `<id>--<name>`), `templates/`,
+  `translations/` and `config/services.yaml`. The kernel registers its
+  classes, bundle, `migrations/` and `assets/`; the module's bundle imports
+  `config/services.yaml`, and Symfony's bundle conventions find `templates/`
+  and `translations/`. A module writes no other configuration.
+- A module can use the scripts the core ships (Stimulus, Tabler) and its own
+  files by relative import; it cannot add entries to the core's importmap.
 - Upload: the ZIP is unpacked beside the target, checked, and takes the place
-  of the folder by renaming.
+  of the folder by renaming. Copying a folder over the old one works the same.
+  While a module is replaced under load, about one or two requests fail
+  (the trial: 75 of 2363 over 50 replacements); the next requests work again
+  without a step. This is accepted; there is no folder per version and no
+  server command for updates.
 - `bin/switch-off-module <id>` removes the id from `enabled.json` with plain
   PHP, so it works when a module keeps Symfony from starting.
 
@@ -161,4 +206,28 @@ of members (5), files (6).
 
 ## Verified assumptions
 
-- none yet; the module trial in phase 01 comes first
+- Module scripts and styles are delivered in prod by AssetMapper's server, with
+  a cache-dir hash that changes the URLs (E1, E2, E4).
+- A flock lock in `var/lock` serialises migrations across both containers; each
+  migration runs once (E6, E7).
+- A changed module is in use from the next request with
+  `opcache.revalidate_freq=0` (E8).
+- Modules need their own `ClassLoader` under classmap-authoritative (E9).
+- A module bundle's routes, Twig namespace, translations and mapping need no
+  core config (E10).
+- Parallel first requests on an empty cache are safe; hashing is cheap (E11).
+- Old cache directories can be removed once the current one has been current
+  for 3600 s (E12; trial in one process with set-back mtimes, not concurrent).
+- Replacing a module under load fails one or two requests and heals (E13).
+- An application update gets a new cache through the classmap file (E14).
+- `docker compose up` starts after `cp .env.example .env`; the image no longer
+  contains `.env` (E16, E18).
+- In a running installation a module copied in and switched on is served on
+  the next request, a newer version copied over it with its new table too, and
+  a changed route is in use from the next request (close of phase 01).
+- In a running installation a module's Stimulus controller and its CSS
+  (linked with `asset()`) are served in prod; after a change the page carries
+  new versioned URLs with the new content and the old ones answer 404 (close
+  of phase 01).
+- Not tried in phase 01: the scheduler container with the real
+  `app:run-scheduled` (E17 used a stand-in command), MariaDB, two hosts, many simultaneous users, cold OPcache.
