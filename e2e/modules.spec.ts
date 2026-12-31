@@ -29,7 +29,11 @@ async function uploadModule(page: Page, folder: string): Promise<void> {
 }
 
 function moduleRow(page: Page, id: string): Locator {
-    return page.getByRole('row').filter({ has: page.getByRole('cell', { name: id, exact: true }) });
+    return page.getByRole('row').filter({ has: moduleSwitch(page, id) });
+}
+
+function moduleSwitch(page: Page, id: string): Locator {
+    return page.getByRole('switch', { name: 'Modul ' + id, exact: true });
 }
 
 function collectBlockedScripts(page: Page): string[] {
@@ -43,25 +47,12 @@ function collectBlockedScripts(page: Page): string[] {
     return blockedScripts;
 }
 
-test('HOST_01 an upload installs a module and a second one replaces it', async ({ page }) => {
-    await uploadModule(page, '/fixtures/fixture-v1');
-
-    const row = moduleRow(page, 'fixture');
-    await expect(row).toContainText('1.0.0', { timeout: 10_000 });
-    await expect(row).toContainText('Ausgeschaltet', { timeout: 5_000 });
-
-    await uploadModule(page, '/fixtures/fixture-v2');
-
-    await expect(row).toContainText('2.0.0', { timeout: 10_000 });
-    await expect(row).toHaveCount(1, { timeout: 5_000 });
-});
-
 test('MOD_14 an updated module is in use from the next request', async ({ page }) => {
     await uploadModule(page, '/fixtures/fixture-v1');
     const row = moduleRow(page, 'fixture');
     await expect(row).toContainText('1.0.0', { timeout: 10_000 });
-    await row.getByRole('button', { name: 'Einschalten' }).click({ timeout: 5_000 });
-    await expect(row).toContainText('Eingeschaltet', { timeout: 10_000 });
+    await moduleSwitch(page, 'fixture').click({ timeout: 5_000 });
+    await expect(page.getByText('Das Modul fixture ist eingeschaltet.')).toBeVisible({ timeout: 10_000 });
 
     await page.goto('/fixture', { timeout: 15_000 });
     await expect(page.getByText('Fassung 1')).toBeVisible({ timeout: 5_000 });
@@ -79,10 +70,9 @@ test('MOD_01 a copied module works with its page, script and style', async ({ pa
     const blockedScripts = collectBlockedScripts(page);
 
     await page.goto('/modules', { timeout: 15_000 });
-    const row = moduleRow(page, 'copied');
-    await expect(row).toContainText('Ausgeschaltet', { timeout: 5_000 });
-    await row.getByRole('button', { name: 'Einschalten' }).click({ timeout: 5_000 });
-    await expect(row).toContainText('Eingeschaltet', { timeout: 10_000 });
+    await expect(moduleSwitch(page, 'copied')).not.toBeChecked({ timeout: 5_000 });
+    await moduleSwitch(page, 'copied').click({ timeout: 5_000 });
+    await expect(page.getByText('Das Modul copied ist eingeschaltet.')).toBeVisible({ timeout: 10_000 });
 
     const response = await page.goto('/copied', { timeout: 15_000 });
     expect(response?.status()).toBe(200);
@@ -105,23 +95,38 @@ test('MOD_01 a copied module works with its page, script and style', async ({ pa
     expect(blockedScripts).toEqual([]);
 });
 
-test('MOD_03 a module is switched on', async ({ page }) => {
+test('UI_21 module page on a phone without scrolling sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/modules', { timeout: 15_000 });
-    const row = moduleRow(page, 'copied');
-    const switchOn = row.getByRole('button', { name: 'Einschalten' });
-    await expect(row).toBeVisible({ timeout: 5_000 });
-    if (await switchOn.count() > 0) {
-        await switchOn.click({ timeout: 5_000 });
+
+    for (const id of ['copied', 'fixture']) {
+        await expect(moduleSwitch(page, id)).toBeInViewport({ ratio: 1, timeout: 5_000 });
+    }
+    const widths = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+    expect(widths[0]).toBeLessThanOrEqual(widths[1]);
+
+    await moduleSwitch(page, 'fixture').click({ timeout: 5_000 });
+    await expect(page.getByText('Das Modul fixture ist ausgeschaltet.')).toBeVisible({ timeout: 10_000 });
+    await expect(moduleSwitch(page, 'fixture')).not.toBeChecked({ timeout: 5_000 });
+});
+
+test('MOD_03 a module is enabled', async ({ page }) => {
+    await page.goto('/modules', { timeout: 15_000 });
+    const copied = moduleSwitch(page, 'copied');
+    await expect(copied).toBeVisible({ timeout: 5_000 });
+    if (!await copied.isChecked()) {
+        await copied.click({ timeout: 5_000 });
+        await expect(page.getByText('Das Modul copied ist eingeschaltet.')).toBeVisible({ timeout: 10_000 });
     }
 
-    await expect(row).toContainText('Eingeschaltet', { timeout: 10_000 });
+    await expect(copied).toBeChecked({ timeout: 10_000 });
 });
 
 // scripts/e2e runs this after it has started a fresh container of the unchanged image.
 test.describe('after the restart', { tag: '@after-restart' }, () => {
-    test('MOD_03 a module is still switched on', async ({ page }) => {
+    test('MOD_03 a module is still enabled', async ({ page }) => {
         await page.goto('/modules', { timeout: 15_000 });
-        await expect(moduleRow(page, 'copied')).toContainText('Eingeschaltet', { timeout: 5_000 });
+        await expect(moduleSwitch(page, 'copied')).toBeChecked({ timeout: 5_000 });
 
         const response = await page.goto('/copied', { timeout: 15_000 });
         expect(response?.status()).toBe(200);

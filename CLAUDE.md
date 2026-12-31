@@ -38,9 +38,9 @@ holds for the core, the example module and every later module.
 - Migrations: `Version<timestamp>_<Content>`, file and class alike, one change
   each (ARCHITECTURE.md, "Migrations").
 - A test is named after its requirement and what it checks:
-  `testUI_02_LogoInMenuAndTab`.
-  A browser test adds a few words as well: `UI_19 bar at the top and menu on a phone`. `tests/` holds PHP tests only, in the folders of
-  subjects as in `src/`.
+  `testUI_02_LogoInMenuAndTab`. A browser test adds a few words as well:
+  `UI_19 bar at the top and menu on a phone`. `tests/` holds PHP tests only, in
+  the folders of subjects as in `src/`.
 
 # Project rules (wcc)
 

@@ -49,7 +49,7 @@ final readonly class PendingMigrationRunner
             $storage = $this->migrations->getMetadataStorage();
             $storage->ensureInitialized();
             $calculator = $this->migrations->getMigrationPlanCalculator();
-            // Not the alias "latest": it fails when only migrations of switched-off modules were executed.
+            // Not the alias "latest": it fails when only migrations of disabled modules were executed.
             $executed = $storage->getExecutedMigrations();
             $pending = [];
             foreach ($calculator->getMigrations()->getItems() as $migration) {

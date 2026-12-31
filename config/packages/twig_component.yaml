@@ -1,0 +1,4 @@
+twig_component:
+    # <twig:Core:Card> is the template templates/components/Core/Card.html.twig, without a PHP class.
+    anonymous_template_directory: 'components/'
+    defaults: []

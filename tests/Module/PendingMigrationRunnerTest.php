@@ -43,7 +43,7 @@ final class PendingMigrationRunnerTest extends WebTestCase
         new Filesystem()->remove($stateCacheFolders);
     }
 
-    public function testMOD_13_SwitchOn(): void
+    public function testMOD_13_Enable(): void
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');

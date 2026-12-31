@@ -33,12 +33,28 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
-## 2026-12-31 Forms are Symfony forms, protected against forged requests in one place
+## 2026-12-31 Recurring markup of Tabler becomes a Twig component
 
-- Type: decision
-- Phase: phase 02
-- What: Forms use symfony/form and symfony/validator, and CSRF protection is on for every form in one place with Symfony's stateless same-origin token.
-- Why: These are the ordinary means of Symfony, and without them any website could post an upload to the application.
+- Type: change
+- Phase: feedback
+- What: symfony/ux-twig-component, with `Core:Card` as the only component so far, a template without a PHP class; a further one only when the same markup is there several times.
+- Why: The same card stood four times in two templates, and modules need it too.
+- Cost of change: medium
+
+## 2026-12-31 An upload that does not fit the core version is refused
+
+- Type: change
+- Phase: feedback
+- What: The upload is refused with the reason and the version that is there stays; a copied module that does not fit is listed, not loaded, and keeps its entry in `enabled.json`.
+- Why: An upload must not replace a running version by one that cannot run.
+- Cost of change: low
+
+## 2026-12-31 Forms with input are Symfony forms, actions without input plain forms
+
+- Type: change
+- Phase: feedback
+- What: Forms with input fields use symfony/form and symfony/validator; an action without input is a plain post form with `csrf_token('submit')`. Both use Symfony's stateless same-origin token.
+- Why: A form class for a single button is more than it needs, and without the token any website could post to the application.
 - Cost of change: medium
 
 ## 2026-12-31 The core version is a constant in the kernel
@@ -53,7 +69,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 02
-- What: The module page is `/modules`, with `/modules/upload`, `/modules/{id}/switch-on` and `/modules/{id}/switch-off`, and the menu entry "Module".
+- What: The module page is `/modules`, with `/modules/upload`, `/modules/{id}/enable` and `/modules/{id}/disable`, and the menu entry "Module".
 - Why: The simplest addresses for the page; there are no installations yet and the user reads the code after this phase.
 - Cost of change: medium
 
@@ -85,7 +101,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: feedback
-- What: `app:module:switch-off <id>`; `bin/console` starts the kernel without modules for it. No script of our own beside `bin/console`.
+- What: `app:module:disable <id>`; `bin/console` starts the kernel without modules for it. No script of our own beside `bin/console`.
 - Why: One way, the usual means of Symfony.
 - Cost of change: medium
 

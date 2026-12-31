@@ -6,7 +6,8 @@ menu:
     dashboard: Dashboard
     modules: Module
 dashboard:
-    title: Willkommen im Vereinshafen
+    title: Dashboard
+    welcome_title: Willkommen im Vereinshafen
     welcome: Hier verwaltest du deinen Verein an einem Ort.
 error:
     title: Hier ist etwas schiefgelaufen
@@ -15,16 +16,13 @@ error:
     back: Zum Dashboard
 module:
     title: Module
-    id: Kennung
+    installed_title: Installierte Module
+    module: Modul
     version: Version
-    description: Beschreibung
-    state: Zustand
-    enabled: Eingeschaltet
-    disabled: Ausgeschaltet
-    switch_on: Einschalten
-    switch_off: Ausschalten
-    switched_on: Das Modul ist eingeschaltet.
-    switched_off: Das Modul ist ausgeschaltet.
+    state: Ein oder aus
+    switch: Modul %id%
+    enabled: Das Modul %id% ist eingeschaltet.
+    disabled: Das Modul %id% ist ausgeschaltet.
     form_refused: Die Anfrage wurde abgelehnt. Lade die Seite neu und versuch es noch einmal.
     upload:
         title: Modul hochladen

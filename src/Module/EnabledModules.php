@@ -24,7 +24,7 @@ final readonly class EnabledModules
         return $json === false ? [] : json_decode($json, true, flags: JSON_THROW_ON_ERROR);
     }
 
-    public function switchOn(string $id): void
+    public function enable(string $id): void
     {
         $ids = $this->ids();
         if (!in_array($id, $ids, true)) {
@@ -34,9 +34,9 @@ final readonly class EnabledModules
     }
 
     /**
-     * @return bool false: the id was not switched on
+     * @return bool false: the id was not enabled
      */
-    public function switchOff(string $id): bool
+    public function disable(string $id): bool
     {
         $ids = $this->ids();
         if (!in_array($id, $ids, true)) {

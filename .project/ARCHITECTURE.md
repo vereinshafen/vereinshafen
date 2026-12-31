@@ -19,11 +19,11 @@ vereinshafen/
   e2e/             browser tests with their compose.yaml
   migrations/      tables of the core
   modules/         installed modules, one folder each; not in git
-    enabled.json   the ids of the modules that are switched on
+    enabled.json   the ids of the modules that are enabled
   public/          index.php
   scripts/         ci, e2e: scripts for development, not in the image
   src/
-    Kernel.php     loads the core and the modules that are switched on
+    Kernel.php     loads the core and the modules that are enabled
     ModuleApi/     everything a module may use, nothing else
     Module/        finding and reading modules, module page, upload
     Dashboard/     the page at /
@@ -69,10 +69,23 @@ src/Finance/
 - A repository exists only for queries of our own.
 - A further class exists only where more happens than saving. It is named after
   its task (`BookingImporter`), never Service or Manager.
-- `templates/` and `tests/` have the same folders of subjects.
+- `templates/` and `tests/` have the same folders of subjects; components of
+  Twig lie in `templates/components/Core/`.
+- In the code modules are enabled and disabled (`enable()`, `disable()`), never
+  "switched"; the German texts say "Einschalten" and "Ausschalten".
 - A module is built like one subject, with the same fixed folders in its `src/`.
 - `ModuleApi/` is no subject; it holds only the interfaces and value objects
   below.
+
+### Forms
+
+- A form with input fields is a Symfony form (`Form/`). An action without input
+  (enable, disable, later delete) is a plain `<form method="post">` in the
+  template with a hidden `_token` of `csrf_token('submit')`, and the controller
+  checks it with `isCsrfTokenValid('submit', …)`.
+- `submit` is a stateless token of Symfony: it checks that the request comes
+  from the own site and needs no session.
+- Both hold for modules too.
 
 ### Migrations
 
@@ -89,7 +102,7 @@ A folder holds about 12 files at most.
 
 ### Kernel
 
-- Purpose: starts the core together with the modules that are switched on
+- Purpose: starts the core together with the modules that are enabled
 - Reads `modules/enabled.json` and the `composer.json` of these modules,
   registers their classes, bundles, routes and migrations.
 - `getCacheDir()` ends in a hash made of the list and of path, size and time of
@@ -107,7 +120,7 @@ A folder holds about 12 files at most.
 - The core version is the constant `Kernel::VEREINSHAFEN_VERSION` (0.1.0), not
   Composer's root version; a module's `require` of `vereinshafen/vereinshafen`
   is checked against it with composer/semver.
-- The kernel loads only the modules that are switched on and fit the core
+- The kernel loads only the modules that are enabled and fit the core
   version; one that `enabled.json` names but does not fit is not loaded.
 - The cache directory is `var/cache/<env>/<hash>`; the hash (xxh128) covers
   the modules folder, `$loadModules`, `enabled.json`, path, size and mtime of
@@ -130,7 +143,7 @@ A folder holds about 12 files at most.
   `FlockStore` lock in `var/lock` (holds across both containers, needs nothing
   of PostgreSQL, freed at once by a killed holder; E6, E7), checks the marker
   again, runs every available migration not yet executed (direction up, not the
-  alias "latest", which fails when a switched-off module left executed
+  alias "latest", which fails when a disabled module left executed
   versions) and touches the marker (E5). flock holds on one host only.
 - Behind a proxy: `compose.yaml` hands the setting `TRUSTED_PROXIES` on as
   `SYMFONY_TRUSTED_PROXIES`, which Symfony reads by itself. Empty by default:
@@ -189,7 +202,7 @@ of members (5), files (6).
   files by relative import; it cannot add entries to the core's importmap.
 - Upload: `ModuleInstaller::install()` checks the ZIP (opened read-only,
   exactly one top folder, no entry name that leaves it, a usable
-  `composer.json`), unpacks it into `.upload-<random>` inside the modules
+  `composer.json`, a version that fits the core), unpacks it into `.upload-<random>` inside the modules
   folder (a rename across file systems fails, E23), and the folder takes the
   place of the folder that holds that id (under any name), or of
   `modules/<id>` for a new module, by renaming; a refusal is a `RefusedArchive` with
@@ -200,16 +213,17 @@ of members (5), files (6).
   server command for updates.
 - `ModuleReader` finds and reads the modules (folders, `composer.json`) and
   gives one `InstalledModule` per module (id, version, description, whether it
-  is switched on, and why it does not fit the core version, if so) and the
+  is enabled, and why it does not fit the core version, if so) and the
   skipped folders with their reasons; the kernel and the module page use it.
   `EnabledModules` is the one class that reads and writes `enabled.json`; the
-  reader, the page and the switch-off command use it.
+  reader, the page and the disable command use it.
 - A folder whose `composer.json` is missing, unreadable or incomplete, whose
   `type` is not `vereinshafen-module`, or whose id an earlier folder (sorted by
   name) uses, never stops the application: it is skipped, and the module page
-  names it with the reason. Folders whose name starts with `.` (an upload being
+  names it with the reason. A module that does not fit is listed with its reason
+  and a locked switch; its id stays in `enabled.json`. Folders whose name starts with `.` (an upload being
   unpacked) are not listed.
-- `app:module:switch-off <id>` (phase 02) removes the id from `enabled.json`.
+- `app:module:disable <id>` (phase 02) removes the id from `enabled.json`.
   `bin/console` starts the kernel without modules for this command, so it runs
   too when a module keeps the application from working. By hand the same is
   done by deleting the id from `modules/enabled.json`.
@@ -236,6 +250,10 @@ of members (5), files (6).
 - Light or dark follows the device. A small script sets `data-bs-theme` before
   the page appears.
 - One content security policy for all pages, set at one place.
+- `Core:Card` (symfony/ux-twig-component) is a template alone,
+  `templates/components/Core/Card.html.twig`, without a PHP class.
+- The Stimulus controller `submit-on-change` of the core sends a form when one
+  of its fields changes; without JavaScript the switches do nothing.
 
 ## Extension to the target vision
 
@@ -266,7 +284,7 @@ of members (5), files (6).
 - An application update gets a new cache through the classmap file (E14).
 - `docker compose up` starts after `cp .env.example .env`; the image no longer
   contains `.env` (E16, E18).
-- In a running installation a module copied in and switched on is served on
+- In a running installation a module copied in and enabled is served on
   the next request, a newer version copied over it with its new table too, and
   a changed route is in use from the next request (close of phase 01).
 - In a running installation a module's Stimulus controller and its CSS

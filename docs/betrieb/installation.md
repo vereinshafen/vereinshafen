@@ -48,7 +48,7 @@ Module lädt der Administrator auf der Seite „Module“ als ZIP-Datei hoch (bi
 20 MB, das Image setzt `upload_max_filesize = 20M` und `post_max_size = 21M`). Sie
 liegen im Volume `modules` und sind nach einem Neustart des Containers wieder da,
 mit demselben Zustand. Bringt ein Modul die Anwendung zum Absturz, schaltest du es
-mit [`app:module:switch-off`](befehle.md#appmoduleswitch-off) aus.
+mit [`app:module:disable`](befehle.md#appmoduledisable) aus.
 
 ## Updates
 

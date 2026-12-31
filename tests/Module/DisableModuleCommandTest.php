@@ -9,11 +9,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Vereinshafen\Kernel;
 use Vereinshafen\Tests\ModulesDirectory;
 
-final class SwitchOffCommandTest extends WebTestCase
+final class DisableModuleCommandTest extends WebTestCase
 {
     use ModulesDirectory;
 
-    public function testMOD_10_SwitchesOffWithoutLoadingModules(): void
+    public function testMOD_10_DisablesWithoutLoadingModules(): void
     {
         self::copyModule('fixture-v1');
         ModuleReaderTest::changeFixtureComposerJson(static function (array $composerJson): array {
@@ -24,7 +24,7 @@ final class SwitchOffCommandTest extends WebTestCase
         self::enableModules('fixture');
         try {
             new Kernel('test', true, self::modulesDirectory())->handle(Request::create('/'), catch: false);
-            self::fail('The application runs although the bundle class of a switched-on module is missing.');
+            self::fail('The application runs although the bundle class of an enabled module is missing.');
         } catch (\Throwable $failure) {
             self::assertStringContainsString('MissingModule', $failure->getMessage());
         }
@@ -32,7 +32,7 @@ final class SwitchOffCommandTest extends WebTestCase
         $application = new Application(new Kernel('test', true, self::modulesDirectory(), false));
         $application->setAutoExit(false);
         $tester = new ApplicationTester($application);
-        $tester->run(['command' => 'app:module:switch-off', 'id' => 'fixture']);
+        $tester->run(['command' => 'app:module:disable', 'id' => 'fixture']);
 
         self::assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
         self::assertStringContainsString('Das Modul fixture ist ausgeschaltet.', $tester->getDisplay());

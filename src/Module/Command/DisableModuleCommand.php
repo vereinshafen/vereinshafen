@@ -8,8 +8,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Vereinshafen\Module\EnabledModules;
 
-#[AsCommand(name: 'app:module:switch-off', description: 'Switches a module off without loading the modules')]
-final class SwitchOffCommand extends Command
+#[AsCommand(name: 'app:module:disable', description: 'Disables a module without loading the modules')]
+final class DisableModuleCommand extends Command
 {
     public function __construct(private readonly EnabledModules $enabledModules)
     {
@@ -18,7 +18,7 @@ final class SwitchOffCommand extends Command
 
     public function __invoke(OutputInterface $output, #[Argument('Id of the module')] string $id): int
     {
-        if (!$this->enabledModules->switchOff($id)) {
+        if (!$this->enabledModules->disable($id)) {
             $output->writeln('Das Modul ' . $id . ' ist nicht eingeschaltet.');
 
             return Command::FAILURE;

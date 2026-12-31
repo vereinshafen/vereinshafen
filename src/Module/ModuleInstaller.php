@@ -12,13 +12,13 @@ use Symfony\Component\Translation\TranslatableMessage;
  */
 final readonly class ModuleInstaller
 {
-    private ModuleReader $reader;
-
     private Filesystem $filesystem;
 
-    public function __construct(#[Autowire('%vereinshafen.modules_directory%')] private string $modulesDirectory)
-    {
-        $this->reader = new ModuleReader($modulesDirectory);
+    public function __construct(
+        #[Autowire('%vereinshafen.modules_directory%')]
+        private string $modulesDirectory,
+        private ModuleReader $reader
+    ) {
         $this->filesystem = new Filesystem();
     }
 
@@ -79,6 +79,9 @@ final readonly class ModuleInstaller
         $module = $this->reader->readFolder($unpackedModule);
         if ($module instanceof TranslatableMessage) {
             throw new RefusedArchive($module);
+        }
+        if ($module->unfit !== null) {
+            throw new RefusedArchive($module->unfit);
         }
 
         $target = null;

@@ -3,75 +3,63 @@
 {% block title %}{{ 'module.title'|trans }} - {{ parent() }}{% endblock %}
 
 {% block body %}
-    <div class="card mb-3">
-        <div class="card-header">
-            <h2 class="card-title">{{ 'module.upload.title'|trans }}</h2>
-        </div>
-        <div class="card-body">
-            {{ form_start(uploadForm) }}
-                {{ form_widget(uploadForm) }}
-            {{ form_end(uploadForm, {render_rest: false}) }}
-        </div>
-    </div>
-    <div class="card mb-3">
-        <div class="card-header">
-            <h1 class="card-title">{{ 'module.title'|trans }}</h1>
-        </div>
-        <div class="table-responsive">
+    <h1 class="page-title mb-3">{{ 'module.title'|trans }}</h1>
+    <twig:Core:Card title="{{ 'module.installed_title'|trans }}">
+        <table class="table card-table">
+            <thead>
+                <tr>
+                    <th>{{ 'module.module'|trans }}</th>
+                    <th>{{ 'module.version'|trans }}</th>
+                    <th><span class="visually-hidden">{{ 'module.state'|trans }}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for module in modules %}
+                    <tr>
+                        <td class="text-break">
+                            {{ module.id }}
+                            <div class="text-secondary small">{{ module.description }}</div>
+                            {% if module.unfit %}
+                                <div class="text-danger small">{{ module.unfit|trans }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="text-break">{{ module.version }}</td>
+                        <td class="w-1">
+                            <form method="post" action="{{ path(module.enabled ? 'module_disable' : 'module_enable', {id: module.id}) }}" data-controller="submit-on-change" data-action="change->submit-on-change#submit">
+                                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                <div class="form-check form-switch m-0">
+                                    <input class="form-check-input" type="checkbox" role="switch" autocomplete="off" aria-label="{{ 'module.switch'|trans({'%id%': module.id}) }}" {{ module.enabled and not module.unfit ? 'checked' }} {{ module.unfit ? 'disabled' }}>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </twig:Core:Card>
+    {% if skippedFolders %}
+        <twig:Core:Card title="{{ 'module.skipped_title'|trans }}">
             <table class="table card-table">
                 <thead>
                     <tr>
-                        <th>{{ 'module.id'|trans }}</th>
-                        <th>{{ 'module.version'|trans }}</th>
-                        <th>{{ 'module.description'|trans }}</th>
-                        <th>{{ 'module.state'|trans }}</th>
-                        <th></th>
+                        <th>{{ 'module.folder'|trans }}</th>
+                        <th>{{ 'module.reason'|trans }}</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for module in modules %}
+                    {% for folder, reason in skippedFolders %}
                         <tr>
-                            <td>{{ module.id }}</td>
-                            <td>{{ module.version }}</td>
-                            <td>{{ module.description }}</td>
-                            <td>{{ (module.enabled and not module.unfit ? 'module.enabled' : 'module.disabled')|trans }}</td>
-                            <td>
-                                {% if module.unfit %}
-                                    {{ module.unfit|trans }}
-                                {% endif %}
-                                {% if module.enabled or not module.unfit %}
-                                    {{ form(switchForms[module.id]) }}
-                                {% endif %}
-                            </td>
+                            <td class="text-break">{{ folder }}</td>
+                            <td class="text-break">{{ reason|trans }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
-        </div>
-    </div>
-    {% if skippedFolders %}
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title">{{ 'module.skipped_title'|trans }}</h2>
-            </div>
-            <div class="table-responsive">
-                <table class="table card-table">
-                    <thead>
-                        <tr>
-                            <th>{{ 'module.folder'|trans }}</th>
-                            <th>{{ 'module.reason'|trans }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for folder, reason in skippedFolders %}
-                            <tr>
-                                <td>{{ folder }}</td>
-                                <td>{{ reason|trans }}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        </twig:Core:Card>
     {% endif %}
+    <twig:Core:Card title="{{ 'module.upload.title'|trans }}">
+        <div class="card-body">
+            {{ form(uploadForm) }}
+        </div>
+    </twig:Core:Card>
 {% endblock %}

@@ -3,7 +3,11 @@
 Binding rules for everything the user sees.
 
 - Foundation: Tabler 1.8 with its own components, spacing and typography. No
-  components of our own where Tabler has one.
+  components of our own where Tabler has one. Markup of Tabler that recurs may
+  become a Twig component when it brings no look of its own; a component comes
+  into being only when the same markup is there several times.
+- `Core:Card` is such a component: frame, title as `h2` and space below; its
+  content is free. Every card of the core uses it, modules may.
 - Colour: the harbour blue of the logo, `#0f5e9c`, as primary colour. In
   the dark a lighter shade of it, with a contrast of at least 4.5:1 for links
   on the background and for the text on buttons.
@@ -17,8 +21,13 @@ Binding rules for everything the user sees.
   the user menu (layer 2: e-mail address, change password, light/dark/as the
   device, log out) and stays empty until then. On a phone there is only the bar,
   with the button for the menu, which folds out over the page.
-- The title of a page stands in the content, not in the bar. The content is one
-  column of cards.
+- The title of a page stands in the content as `h1` above the cards, not in the
+  bar. The content is one column of cards.
+- Something that is on or off and takes effect at once is a switch of Tabler
+  (`form-check form-switch`): a checkbox with `role="switch"`,
+  `autocomplete="off"` and a label for screen readers that names the thing. It
+  sends its form when changed. What cannot be switched is locked, and the reason
+  stands beside it as text.
 - Messages after an action stand at the top of the page. A refused form says so
   in one sentence at the top and shows each error at its field.
 - Buttons: one primary button per form, others plain, deleting in red.

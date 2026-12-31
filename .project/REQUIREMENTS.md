@@ -27,6 +27,7 @@ others are what the user has agreed to and are planned when their layer starts.
 - UI-02 The application shows the logo in the menu and as the symbol of the browser tab (from layer 2 on: on the login page too) (goal 1) [unit]
 - UI-18 The application is light or dark as the device is set, changes with it, and appears without a flash in the wrong variant, the error page included (goal 1) [manual]
 - UI-19 A bar at the top shows the name of the application (from layer 2 on: of the club) beside the menu on the left; on a phone there is only the bar, with a button that opens the menu over the page (goal 1) [e2e]
+- UI-21 The module page is used on a phone without scrolling sideways, its switches included (goal 1) [e2e]
 
 ### Mail (`MAIL`)
 
@@ -38,13 +39,13 @@ others are what the user has agreed to and are planned when their layer starts.
 ### Modules (`MOD`)
 
 - MOD-01 A module, uploaded or copied into the modules directory, appears on the module page without any change to the core, is switched on there and works, its scripts and styles included (goal 3) [e2e]
-- MOD-02 A module is switched on and off on the module page; switched off it shows no pages or menu entries (from layer 2 on: no rights) (goal 3) [unit]
+- MOD-02 A module is switched on and off on the module page with a switch; a request from another website changes nothing; switched off it shows no pages or menu entries (from layer 2 on: no rights) (goal 3) [unit]
 - MOD-03 In Docker a module copied into the modules directory is there again, switched on as before, when a fresh container of the unchanged image starts, without any installation step (goal 3) [e2e]
-- MOD-05 A module states which Vereinshafen versions it fits; one that does not fit or states nothing cannot be switched on and shows the reason (goal 3) [unit]
+- MOD-05 A module states which Vereinshafen versions it fits; one that does not fit or states nothing is not loaded, its switch is off and locked, and the page shows the reason; its entry in `enabled.json` stays, so it runs again with a version that fits (goal 3) [unit]
 - MOD-07 A module under development is used from its own folder beside the application without copying it: its tests and checks run there, and a running local installation shows an edited template or class of the module after a reload (goal 3) [manual]
 - MOD-08 A module hands the messages of refused input to its forms as translation keys in its own translation domain, not as finished texts: the page shows the German text of the module's translation file, and the developer handbook names this as the practice for modules (goal 3) [unit]
 - MOD-09 A module is an ordinary Symfony bundle and brings what a bundle can bring: pages, menu entries, server commands, scheduled tasks, translations, tables of its own, templates and event listeners (from layer 2 on: rights) (goal 3) [unit]
-- MOD-10 The command `app:module:switch-off <id>` switches a module off without loading the modules, so an application that a broken module keeps from running works again (goal 3) [unit]
+- MOD-10 The command `app:module:disable <id>` switches a module off without loading the modules, so an application that a broken module keeps from running works again (goal 3) [unit]
 - MOD-11 A module adds to the pages of the core and of other modules through events and page slots (goal 3) [unit]
 - MOD-13 Switching a module on or updating it runs its pending migrations, once also when several requests come at the same time (goal 3) [unit]
 - MOD-14 A new version of a module that is switched on, uploaded or copied, is in use from the next request on, its migrations included, without any further step (goal 3) [e2e]
@@ -54,8 +55,8 @@ others are what the user has agreed to and are planned when their layer starts.
 
 ### Upload of modules (`HOST`)
 
-- HOST-01 The administrator uploads a module as a ZIP on the module page; a new module arrives switched off, and the upload of one that is already there replaces its folder in one step (goal 3) [e2e]
-- HOST-02 An uploaded archive that is no usable module (no ZIP, more than one module folder, no usable `composer.json`, a file path that leaves the folder, larger than the server accepts) is refused with a message that says why, and nothing on the server changes (goal 3) [unit]
+- HOST-01 The administrator uploads a module as a ZIP on the module page; a new module arrives switched off, and the upload of one that is already there replaces its folder in one step (goal 3) [unit]
+- HOST-02 An uploaded archive that is no usable module (no ZIP, more than one module folder, no usable `composer.json`, a file path that leaves the folder, larger than the server accepts) or a module that does not fit the installed Vereinshafen version or names none is refused with a message that says why, and nothing on the server changes (goal 3) [unit]
 
 ### Security (`SEC`)
 
@@ -299,5 +300,6 @@ that continue the numbers here.
 | OPS-14 | F1 | x |
 | UI-18 | F1 | x |
 | UI-19 | F1 | x |
+| UI-21 | 02 | x |
 | MOD-28 | 02 | x |
 | OPS-13 | 03 | |

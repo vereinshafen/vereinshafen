@@ -17,7 +17,7 @@ final readonly class InstalledModule
      * @param bool                  $enabled     its id stands in enabled.json
      * @param ?string               $version     "version" of its composer.json, shown on the page
      * @param ?string               $description "description" of its composer.json, shown on the page
-     * @param ?TranslatableMessage  $unfit       why it cannot be switched on (MOD-05); null when it fits
+     * @param ?TranslatableMessage  $unfit       why it cannot be enabled (MOD-05); null when it fits
      */
     public function __construct(
         public string $id,

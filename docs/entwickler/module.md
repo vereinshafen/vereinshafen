@@ -104,6 +104,45 @@ Die Erweiterungspunkte des Kerns (Schnittstellen im Namensraum
 `Vereinshafen\ModuleApi`) sind in diesem Stand noch nicht vorhanden; sie kommen
 mit späteren Versionen und werden hier beschrieben, sobald es sie gibt.
 
+## Seiten und Formulare
+
+Eine Seite erweitert `base.html.twig`. Der Seitentitel steht als `h1` über den
+Cards.
+
+**Card:** `Core:Card` bringt Rahmen, Titel (`h2`) und Abstand nach unten mit. Der
+Inhalt ist frei: Text und Formulare stehen in `card-body`, eine Tabelle steht direkt
+in der Card und reicht so bis zum Rand.
+
+```twig
+<h1 class="page-title mb-3">{{ 'example.title'|trans({}, 'example') }}</h1>
+<twig:Core:Card title="{{ 'example.list_title'|trans({}, 'example') }}">
+    <div class="card-body">Inhalt</div>
+</twig:Core:Card>
+```
+
+**Formulare mit Eingabefeldern** sind Symfony-Formulare. Der Schutz vor Anfragen
+fremder Websites ist für sie schon eingeschaltet.
+
+**Aktionen ohne Eingabefelder**, etwa Löschen, sind ein einfaches Formular im
+Template:
+
+```twig
+<form method="post" action="{{ path('example_delete', {id: entry.id}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+    <button class="btn btn-danger">{{ 'example.delete'|trans({}, 'example') }}</button>
+</form>
+```
+
+Der Controller prüft das Token, bevor er etwas ändert:
+
+```php
+if (!$this->isCsrfTokenValid('submit', $request->getPayload()->getString('_token'))) {
+```
+
+**Schieber:** Soll ein Formular schon beim Ändern eines Felds abgeschickt werden,
+bekommt es den Stimulus-Controller des Kerns:
+`data-controller="submit-on-change" data-action="change->submit-on-change#submit"`.
+
 ## Bauen und testen
 
 Teste ein Modul gegen die unveränderte Anwendung: Richte den Kern wie oben ein,

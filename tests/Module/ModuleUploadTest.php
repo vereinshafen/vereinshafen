@@ -32,7 +32,7 @@ final class ModuleUploadTest extends WebTestCase
         $filesystem->mkdir(self::uploadsDirectory());
     }
 
-    public function testHOST_01_NewModuleArrivesSwitchedOff(): void
+    public function testHOST_01_NewModuleArrivesDisabled(): void
     {
         self::enableModules();
         $client = self::client();
@@ -42,7 +42,7 @@ final class ModuleUploadTest extends WebTestCase
         self::assertResponseRedirects('/modules');
         $client->followRedirect();
         self::assertSelectorTextContains('table', 'fixture');
-        self::assertSelectorTextContains('table', 'Ausgeschaltet');
+        self::assertSelectorExists('input[role="switch"]:not(:checked)');
         self::assertSame(self::moduleEntries('fixture-v1', 'fixture'), self::filesIn('fixture'));
         self::assertSame('[]', file_get_contents(self::modulesDirectory() . '/enabled.json'));
     }
@@ -141,6 +141,31 @@ final class ModuleUploadTest extends WebTestCase
         $translator = self::getContainer()->get(TranslatorInterface::class);
 
         self::assertRefusedWithoutChange($client, self::zip($entries), $reason->trans($translator, 'de'));
+    }
+
+    /**
+     * @return iterable<string, array{?string}>
+     */
+    public static function versionsThatDoNotFit(): iterable
+    {
+        yield 'another version' => ['^1.0'];
+        yield 'no version' => [null];
+    }
+
+    #[DataProvider('versionsThatDoNotFit')]
+    public function testHOST_02_ModuleThatDoesNotFit(?string $constraint): void
+    {
+        self::copyModule('fixture-v1');
+        self::enableModules('fixture');
+        $entries = self::moduleEntries('fixture-v2', 'fixture');
+        $composerJson = json_decode($entries['fixture/composer.json'], true, flags: JSON_THROW_ON_ERROR);
+        $composerJson['require'] = $constraint === null ? [] : ['vereinshafen/vereinshafen' => $constraint];
+        $entries['fixture/composer.json'] = json_encode($composerJson, JSON_THROW_ON_ERROR);
+        $reason = $constraint === null
+            ? 'Das Modul nennt in der composer.json keine passende Vereinshafen-Version'
+            : 'Das Modul braucht Vereinshafen ^1.0, installiert ist';
+
+        self::assertRefusedWithoutChange(self::client(), self::zip($entries), $reason);
     }
 
     /**

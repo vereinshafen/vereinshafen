@@ -30,7 +30,7 @@ class Kernel extends BaseKernel
 
     /**
      * @param bool $loadModules false: no module bundle, class, route, migration or asset is registered
-     *                          (bin/console for app:module:switch-off)
+     *                          (bin/console for app:module:disable)
      */
     public function __construct(
         string $environment,

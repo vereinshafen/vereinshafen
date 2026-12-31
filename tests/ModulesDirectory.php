@@ -57,7 +57,7 @@ trait ModulesDirectory
     }
 
     /**
-     * Writes enabled.json: these modules are switched on, all others off.
+     * Writes enabled.json: these modules are enabled, all others disabled.
      */
     protected static function enableModules(string ...$ids): void
     {

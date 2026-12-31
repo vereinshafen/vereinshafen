@@ -24,7 +24,7 @@ final class KernelTest extends WebTestCase
         self::assertResponseStatusCodeSame(200);
     }
 
-    public function testMOD_05_SwitchedOnModuleThatDoesNotFitIsNotLoaded(): void
+    public function testMOD_05_EnabledModuleThatDoesNotFitIsNotLoaded(): void
     {
         self::copyModule('fixture-v1');
         ModuleReaderTest::changeFixtureComposerJson(static function (array $composerJson): array {

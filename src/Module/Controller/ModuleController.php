@@ -14,7 +14,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Module\EnabledModules;
-use Vereinshafen\Module\Form\SwitchType;
 use Vereinshafen\Module\Form\UploadType;
 use Vereinshafen\Module\InstalledModule;
 use Vereinshafen\Module\ModuleInstaller;
@@ -59,32 +58,31 @@ final class ModuleController extends AbstractController
         return $this->page($form);
     }
 
-    #[Route('/modules/{id}/switch-on', name: 'module_switch_on', methods: 'POST')]
-    public function switchOn(string $id, Request $request): RedirectResponse
+    #[Route('/modules/{id}/enable', name: 'module_enable', methods: 'POST')]
+    public function enable(string $id, Request $request): RedirectResponse
     {
         $module = $this->module($id);
-        $form = $this->switchForm($module)->handleRequest($request);
-        if (!$form->isSubmitted() || !$form->isValid()) {
+        if (!$this->isCsrfTokenValid('submit', $request->getPayload()->getString('_token'))) {
             $this->addFlash('danger', 'module.form_refused');
         } elseif ($module->unfit !== null) {
             $this->addFlash('danger', $module->unfit);
         } else {
-            $this->enabledModules->switchOn($id);
-            $this->addFlash('success', 'module.switched_on');
+            $this->enabledModules->enable($id);
+            $this->addFlash('success', new TranslatableMessage('module.enabled', ['%id%' => $id]));
         }
 
         return $this->redirectToRoute('module_list');
     }
 
-    #[Route('/modules/{id}/switch-off', name: 'module_switch_off', methods: 'POST')]
-    public function switchOff(string $id, Request $request): RedirectResponse
+    #[Route('/modules/{id}/disable', name: 'module_disable', methods: 'POST')]
+    public function disable(string $id, Request $request): RedirectResponse
     {
-        $form = $this->switchForm($this->module($id))->handleRequest($request);
-        if (!$form->isSubmitted() || !$form->isValid()) {
+        $this->module($id);
+        if (!$this->isCsrfTokenValid('submit', $request->getPayload()->getString('_token'))) {
             $this->addFlash('danger', 'module.form_refused');
         } else {
-            $this->enabledModules->switchOff($id);
-            $this->addFlash('success', 'module.switched_off');
+            $this->enabledModules->disable($id);
+            $this->addFlash('success', new TranslatableMessage('module.disabled', ['%id%' => $id]));
         }
 
         return $this->redirectToRoute('module_list');
@@ -95,15 +93,9 @@ final class ModuleController extends AbstractController
      */
     private function page(FormInterface $uploadForm): Response
     {
-        $switchForms = [];
-        foreach ($this->reader->modules() as $module) {
-            $switchForms[$module->id] = $this->switchForm($module)->createView();
-        }
-
         return $this->render('module/index.html.twig', [
             'uploadForm' => $uploadForm,
             'modules' => $this->reader->modules(),
-            'switchForms' => $switchForms,
             'skippedFolders' => $this->reader->skippedFolders()
         ]);
     }
@@ -127,20 +119,5 @@ final class ModuleController extends AbstractController
         }
 
         throw $this->createNotFoundException();
-    }
-
-    /**
-     * The button that switches the module on or, when it is on, off.
-     *
-     * @return FormInterface<null>
-     */
-    private function switchForm(InstalledModule $module): FormInterface
-    {
-        $route = $module->enabled ? 'module_switch_off' : 'module_switch_on';
-
-        return $this->formFactory->createNamed('switch_' . $module->id, SwitchType::class, null, [
-            'action' => $this->generateUrl($route, ['id' => $module->id]),
-            'on' => $module->enabled
-        ]);
     }
 }

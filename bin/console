@@ -16,7 +16,7 @@ if (!is_file(dirname(__DIR__) . '/vendor/autoload_runtime.php')) {
 require_once dirname(__DIR__) . '/vendor/autoload_runtime.php';
 
 return function (array $context, InputInterface $input) {
-    $loadModules = $input->getFirstArgument() !== 'app:module:switch-off';
+    $loadModules = $input->getFirstArgument() !== 'app:module:disable';
     $modulesDirectory = dirname(__DIR__) . '/modules';
     $kernel = new Kernel($context['APP_ENV'], (bool) $context['APP_DEBUG'], $modulesDirectory, $loadModules);
 

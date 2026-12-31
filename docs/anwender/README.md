@@ -1,8 +1,8 @@
 # Anwenderhandbuch
 
 Nach der [Installation](../betrieb/installation.md) öffnest du Vereinshafen im
-Browser. Die Adresse `/` zeigt das Dashboard: die Überschrift, einen Willkommenstext
-und das Logo.
+Browser. Die Adresse `/` zeigt das Dashboard: einen Willkommenstext und
+das Logo.
 
 - Oben läuft eine Leiste mit dem Namen der Anwendung, daneben steht das Menü.
 - Auf einem Telefon bleibt nur die Leiste. Ihre Schaltfläche öffnet das Menü über
@@ -11,26 +11,29 @@ und das Logo.
 
 ## Module
 
-Im Menü öffnet der Eintrag „Module“ die Seite `/modules`. Sie zeigt jedes
-installierte Modul mit Kennung, Version, Beschreibung und Zustand
-(„Eingeschaltet“ oder „Ausgeschaltet“).
+Im Menü öffnet der Eintrag „Module“ die Seite `/modules`. Oben stehen die
+installierten Module mit Kennung, Beschreibung und Version, darunter lädst du
+Module hoch.
 
-- **Einschalten, Ausschalten:** Die Schaltfläche neben dem Modul wechselt den
-  Zustand. Ein ausgeschaltetes Modul zeigt keine Seiten und keine Menüeinträge.
+- **Einschalten, Ausschalten:** Der Schieber neben dem Modul schaltet es sofort
+  ein oder aus, die Rückmeldung steht oben auf der Seite. Ein ausgeschaltetes Modul
+  zeigt keine Seiten und keine Menüeinträge.
 - **Hochladen:** Im Kasten „Modul hochladen“ wählst du eine ZIP-Datei (bis 20 MB)
   und klickst „Hochladen“. Ein neues Modul kommt ausgeschaltet an; schalte es
   dann ein. Lädst du ein Modul hoch, das schon da ist, ersetzt die neue Version den
-  alten Ordner; der Zustand bleibt. Sie gilt ab der nächsten Anfrage.
-- **Passt nicht:** Ein Modul, das nicht zur installierten Vereinshafen-Version
-  passt oder keine Version nennt, lässt sich nicht einschalten. Statt der
-  Schaltfläche steht der Grund da, z. B. „Das Modul braucht Vereinshafen ^2.0,
-  installiert ist 0.1.0.“ War es schon eingeschaltet, etwa vor einer neuen
-  Version, gilt es als ausgeschaltet und wird nicht geladen; der Grund steht da,
-  und „Ausschalten“ nimmt es aus der Liste der eingeschalteten Module.
+  alten Ordner, und das Modul bleibt ein- oder ausgeschaltet. Sie gilt ab der
+  nächsten Anfrage.
 - **Abgelehnter Upload:** Die Seite nennt den Grund in einem Satz: keine
   ZIP-Datei, nicht genau ein Modulordner in der ZIP-Datei, ein Pfad, der aus dem
-  Ordner hinausführt, eine unbrauchbare `composer.json` oder eine Datei, die
-  größer ist, als der Server annimmt. Auf dem Server ändert sich dabei nichts.
+  Ordner hinausführt, eine unbrauchbare `composer.json`, ein Modul, das nicht zur
+  installierten Vereinshafen-Version passt oder keine nennt, oder eine Datei, die
+  größer ist, als der Server annimmt. Auf dem Server ändert sich dabei nichts, eine
+  vorhandene Version des Moduls bleibt.
+- **Passt nicht:** Ein installiertes Modul kann nicht mehr passen, etwa nach einem
+  Update von Vereinshafen oder wenn es von Hand kopiert wurde. Dann läuft es nicht,
+  sein Schieber ist aus und gesperrt, und unter der Beschreibung steht der Grund,
+  z. B. „Das Modul braucht Vereinshafen ^2.0, installiert ist 0.1.0.“ War es
+  eingeschaltet, läuft es wieder, sobald eine passende Version da ist.
 - **Übersprungene Ordner:** Ein Ordner im Modulverzeichnis, der kein brauchbares
   Modul ist, steht unter „Übersprungene Ordner“ mit dem Grund.
 

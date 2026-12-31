@@ -12,7 +12,7 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 02 The module page at /modules lists every module with version, description and state, switches it on and off with one click, takes a module as a ZIP upload and refuses an unusable file with one sentence why, names skipped folders and modules that do not fit the core version with the reason; app:module:switch-off <id> brings back an application a broken module stops.
+- Last done: 02 and the feedback on it: the module page lists every module with its version, enables and disables it with a switch, also on a phone, takes a module as a ZIP upload and refuses an unusable or unfit one with the reason; app:module:disable <id> brings back an application a broken module stops.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run.
 - Next: 03 What a module can add; it starts only when the user says so. The

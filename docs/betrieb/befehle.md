@@ -21,14 +21,14 @@ DATABASE_URL ist nicht gesetzt oder die Datenbank ist damit nicht erreichbar.
 
 Ist `APP_SECRET` gar nicht gesetzt, nennt Symfony die Variable selbst.
 
-## app:module:switch-off
+## app:module:disable
 
 Schaltet ein Modul aus, ohne die Module zu laden. Damit läuft eine Anwendung
 wieder, die ein defektes Modul am Starten hindert und deren Modulseite deshalb
 nicht mehr zu erreichen ist. Das Argument ist die Kennung des Moduls:
 
 ```bash
-docker compose exec app php bin/console app:module:switch-off example
+docker compose exec app php bin/console app:module:disable example
 ```
 
 ```
