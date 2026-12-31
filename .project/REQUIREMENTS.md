@@ -287,11 +287,11 @@ that continue the numbers here.
 | MOD-03 | 02 | x |
 | MOD-05 | 02 | x |
 | MOD-10 | 02 | x |
-| MOD-07 | 03 | |
-| MOD-08 | 03 | |
-| MOD-09 | 03 | |
-| MOD-11 | 03 | |
-| OPS-03 | 03 | |
+| MOD-07 | 03 | x |
+| MOD-08 | 03 | x |
+| MOD-09 | 03 | x |
+| MOD-11 | 03 | x |
+| OPS-03 | 03 | x |
 | MAIL-01 | 04 | |
 | MAIL-02 | 04 | |
 | MAIL-03 | 04 | |
@@ -302,4 +302,4 @@ that continue the numbers here.
 | UI-18 | F1 | x |
 | UI-19 | F1 | x |
 | UI-21 | 02 | x |
-| OPS-13 | 03 | |
+| OPS-13 | 03 | x |

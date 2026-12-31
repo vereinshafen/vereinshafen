@@ -14,17 +14,7 @@ machine only (127.0.0.1).
 - [x] 01 Skeleton and trial of the modules (MOD-13, MOD-15, OPS-01, OPS-02, REL-01, REL-02, SEC-01, SEC-06, UI-01, UI-02)
 - [x] F1 Feedback on phase 01: names and folders, code style, simpler tests, (MOD-27, OPS-14, UI-18, UI-19)
 - [x] 02 Module page (HOST-01, HOST-02, MOD-01, MOD-02, MOD-03, MOD-05, MOD-10, MOD-14, UI-21)
-- [ ] 03 What a module can add: menu, page slots and scheduled tasks.
-      Requirements: MOD-07, MOD-08, MOD-09, MOD-11, OPS-03, OPS-13. Depends on: 02.
-      Success criteria:
-      1. A module adds a menu entry and a block on the dashboard.
-      2. A task of a module runs in the background, also after a restart.
-      3. An edited template of a module in its own folder shows after a reload.
-      Wishes of the user: the interfaces in the `Api/` folders are as small and
-      simple as possible, because every later module builds on them; where
-      Symfony has an ordinary means, it is used instead of one of our own; the
-      developer handbook shows for each extension point (menu, page slots,
-      scheduled tasks) a short example of a module using it.
+- [x] 03 What a module can add (MOD-07, MOD-08, MOD-09, MOD-11, OPS-03, OPS-13)
 - [ ] 04 Direct mail, and settings of the core and the modules.
       Requirements: MAIL-01, MAIL-02, MAIL-03, MAIL-04, MOD-29. Depends on: 03.
       Success criteria:

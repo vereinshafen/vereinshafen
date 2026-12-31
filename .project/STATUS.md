@@ -10,13 +10,13 @@ STATUS: IN_PROGRESS
      in DECISIONS.md. -->
 
 - Milestone: 1
-- Phase: 03, on branch wcc/phase-03; plan 03-01 (menu) is merged there, Q5 to Q9 are answered (DECISIONS.md), plan 03-05 is dropped.
+- Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 02 and the feedback on it: the module page lists every module with its version, enables and disables it with a switch, also on a phone, takes a module as a ZIP upload and refuses an unusable or unfit one with the reason; app:module:disable <id> brings back an application a broken module stops.
+- Last done: 03 A module adds menu entries, blocks in page slots such as the dashboard, server commands, event listeners and scheduled tasks with a cron expression; a second container runs app:run-scheduled every minute and removes old cache folders daily at 3, and a module folder beside the application can be mounted for development.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run.
-- Next: 03 What a module can add; the user has said to start it. Stop after it,
-  the user reads the code before 04. The user has an installation of their own with the project name `vereinshafen`
+- Next: 04 Direct mail, and settings of the core and the modules; the user reads
+  the code of 03 first and starts 04 with their word. The user has an installation of their own with the project name `vereinshafen`
   and an `.env`: leave it alone, use another project name and remove all of it
   afterwards.
 
