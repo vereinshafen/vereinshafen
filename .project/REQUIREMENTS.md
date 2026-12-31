@@ -269,7 +269,7 @@ that continue the numbers here.
 | Requirement | Phase | Done |
 |-------------|-------|------|
 | MOD-13 | 01 | x |
-| MOD-14 | 02 | |
+| MOD-14 | 02 | x |
 | MOD-15 | 01 | x |
 | OPS-01 | 01 | x |
 | OPS-02 | 01 | x |
@@ -279,13 +279,13 @@ that continue the numbers here.
 | SEC-06 | 01 | x |
 | UI-01 | 01 | x |
 | UI-02 | 01 | x |
-| HOST-01 | 02 | |
-| HOST-02 | 02 | |
-| MOD-01 | 02 | |
-| MOD-02 | 02 | |
-| MOD-03 | 02 | |
-| MOD-05 | 02 | |
-| MOD-10 | 02 | |
+| HOST-01 | 02 | x |
+| HOST-02 | 02 | x |
+| MOD-01 | 02 | x |
+| MOD-02 | 02 | x |
+| MOD-03 | 02 | x |
+| MOD-05 | 02 | x |
+| MOD-10 | 02 | x |
 | MOD-07 | 03 | |
 | MOD-08 | 03 | |
 | MOD-09 | 03 | |
@@ -299,5 +299,5 @@ that continue the numbers here.
 | OPS-14 | F1 | x |
 | UI-18 | F1 | x |
 | UI-19 | F1 | x |
-| MOD-28 | 02 | |
+| MOD-28 | 02 | x |
 | OPS-13 | 03 | |
