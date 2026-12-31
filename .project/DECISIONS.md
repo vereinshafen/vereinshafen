@@ -209,7 +209,6 @@ in ARCHITECTURE.md or the plan.
 - What: `modules/enabled.json` is a JSON array of module ids; a module's `migrations/` folder uses the namespace `<its psr-4 prefix>Migrations`, its `assets/` folder is served as `modules/<id>`, its Stimulus controllers lie in `assets/controllers/<id>/`, and the kernel registers all of it without configuration in the module; this is part of the fixed module shape (Q2).
 - Why: The simplest layout the trial (E2, E5) showed to work; the user approved it.
 - Cost of change: high (module authors rely on it)
-- Replaces: 2026-12-31 Where a module keeps its migrations, scripts and styles
 
 ## 2026-12-31 The shipped scripts are checked weekly and updated by hand
 
