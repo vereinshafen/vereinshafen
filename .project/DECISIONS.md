@@ -33,6 +33,62 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2026-12-31 The layout inside a folder of src/ is fixed
+
+- Type: decision
+- Phase: spec
+- What: Outside by subject, inside Controller, Entity, Form and Repository as in every Symfony project; the rules are in ARCHITECTURE.md. Modules are built like one subject.
+- Why: The user reads the code and wants every folder to look the same.
+- Cost of change: medium
+
+## 2026-12-31 A module states its id in composer.json
+
+- Type: decision
+- Phase: spec
+- What: `extra.vereinshafen.id`, for every vendor alike, never derived from a package or folder name.
+- Why: One way instead of two, asked for by the user.
+- Cost of change: high
+
+## 2026-12-31 The file storage comes with layer 6
+
+- Type: decision
+- Phase: spec
+- What: Storage and FileStorage are built when the receipts need them.
+- Why: Nothing in advance, asked for by the user.
+- Cost of change: low
+
+## 2026-12-31 The user sees the result of the trial before phase 02
+
+- Type: decision
+- Phase: spec
+- What: After phase 01 the work stops, also when everything worked.
+- Why: The user's wish; the module system rests on it.
+- Cost of change: low
+
+## 2026-12-31 Commits carry the anonymous GitHub address
+
+- Type: decision
+- Phase: spec
+- What: The checkout is set to the noreply address of the account; no other address goes into the public history.
+- Why: The user's wish.
+- Cost of change: low
+
+## 2026-12-31 Plan of layer 1 approved
+
+- Type: approval
+- Phase: spec
+- What: The user approved the plan of layer 1 with these changes, and creating and pushing the public repositories `vereinshafen/vereinshafen` and `vereinshafen/module-example`.
+- Why: Said on 2026-12-31.
+- Cost of change: low
+
+## 2026-12-31 Stack: PHP 8.5, Symfony 7.4 LTS, Doctrine ORM 3.8, PostgreSQL 19
+
+- Type: decision
+- Phase: spec
+- What: Rejected: PHP 8.6 (weeks old), Symfony 8.2 (support ends in July 2027), FrankenPHP worker mode (keeps old code in memory).
+- Why: Versions looked up at Packagist, npm, Docker Hub and endoflife.date on 2026-12-31.
+- Cost of change: medium
+
 ## 2026-12-31 Modules are uploaded or copied, an update needs no further step
 
 - Type: decision

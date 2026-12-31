@@ -24,20 +24,52 @@ vereinshafen/
     Kernel.php     loads the core and the modules that are switched on
     ModuleApi/     everything a module may use, nothing else
     Module/        module page, upload, reading of a module's composer.json
-    Layout/        menu and page slots
+    Layout/        start page, menu and page slots
     Mail/          direct mail and its settings
     Schedule/      the scheduled command
     Settings/      stored settings of the core and the modules
-    Storage/       stored files of the core and the modules
-  templates/       one folder per folder of src/
-  tests/           same folders as src/; e2e/ for the browser
+  templates/       one folder per subject, as in src/
+  tests/           one folder per subject, as in src/; e2e/ for the browser
   translations/    messages.de.yaml
   compose.yaml, Dockerfile
 ```
 
-Later layers add one folder each beside these: `User/`, `Dashboard/`,
-`Club/`, `Member/`, `Finance/`, `MassMail/`. A folder holds about 12 files at
-most; beyond that it is divided by subject.
+Later layers add one folder each beside these: `User/` (2), `Dashboard/` (3),
+`Club/` (4), `Member/` (5), `Finance/` and `Storage/` (6), `MassMail/` (7).
+
+### Inside a folder of src/
+
+Outside by subject, inside the usual folders of Symfony, the same in every
+subject:
+
+```
+src/Finance/
+  Controller/      BookingController.php
+  Entity/          Booking.php
+  Form/            BookingType.php
+  Repository/      BookingRepository.php
+  Import/          BookingImporter.php, CamtReader.php
+  Balance.php
+```
+
+- `Controller`, `Entity`, `Form` and `Repository` are used in every subject,
+  also when only one file lies in them. A folder comes into being with its
+  first file.
+- What fits none of them lies directly in the folder of the subject. Several
+  such files that belong together get a folder named after their task, such as
+  `Finance/Import`.
+- A controller takes the request, checks the right and shows the page. It holds
+  no logic of the subject.
+- The rules for input stand at the entity.
+- A repository exists only for queries of our own.
+- A further class exists only where more happens than saving. It is named after
+  its task (`BookingImporter`), never Service or Manager.
+- `templates/` and `tests/` have the same folders of subjects.
+- A module is built like one subject: `src/Controller`, `src/Entity` and so on.
+- `ModuleApi/` is no subject; it holds only the interfaces and value objects
+  below.
+
+A folder holds about 12 files at most.
 
 ## Components
 
@@ -49,11 +81,22 @@ most; beyond that it is divided by subject.
 - `getCacheDir()` ends in a hash made of the list and of path, size and time of
   the module files. A changed module therefore gets a new cache directory,
   which Symfony builds with the next request.
-- A new cache directory holds no mark that its migrations have run. The first
-  request takes a lock, runs the pending migrations of the core and the
-  modules and sets the mark. An update of the application itself
-  takes the same way; there is no second one.
-- The scheduled command removes old cache directories.
+- An update of the application itself gets a new cache directory too, also when
+  its version number is still the same.
+- Before a request is answered on a new cache directory, the pending
+  migrations of the core and the modules have run, once, behind a lock.
+
+Phase 01 tries the following in Docker and writes the simplest answer that
+works in place of this list:
+
+- How the web server and the scheduled command, in two containers, share the
+  work: one cache directory for both or one each
+- Who removes old cache directories, without taking one that is in use
+- The lock for the migrations: it holds for both containers and is also
+  possible with MariaDB, so no lock of PostgreSQL alone
+- A new cache after an update of the application itself
+- How the scripts and styles of a module are delivered in the normal mode
+  (prod) without a command, also after an update of the module
 
 ### ModuleApi
 
@@ -68,18 +111,18 @@ Symfony).
 | `ScheduledTask` | work that runs in the background every n minutes |
 | `Mailer`, `MailResult` | send a direct mail |
 | `Settings` | read and write settings of the module |
-| `FileStorage` | keep files of the module |
 
 It grows with the layers: rights (2), list and dashboard section (3), events
-of members (5).
+of members (5), files (6).
 
 ### Module
 
 - A module is one folder with a `composer.json` of the type
   `vereinshafen-module`. Its `require` names the versions of
   `vereinshafen/vereinshafen` it fits, its `extra.vereinshafen.bundle` the
-  bundle class. The id is the package name without `vereinshafen/module-`
-  (or, for other vendors, the name of the folder).
+  bundle class, its `extra.vereinshafen.id` the id: small letters, digits and
+  hyphens. The id is always stated, for every vendor alike, and never derived
+  from the name of the package or the folder.
 - Upload: the ZIP is unpacked beside the target, checked, and takes the place
   of the folder by renaming.
 - `bin/switch-off-module <id>` removes the id from `enabled.json` with plain
