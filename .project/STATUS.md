@@ -12,14 +12,11 @@ STATUS: IN_PROGRESS
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 01 docker compose up shows the German start page with the logo;
-  modules copied into modules/ are in use with the next request, their
-  migrations run once behind a lock, and their scripts and styles are served
-  without a command. The trial results are in ARCHITECTURE.md.
+- Last done: F1 The page at / is the dashboard with the menu on the left and a bar at the top (on a phone only the bar, whose button opens the menu over the page), light or dark as the device is set; a module folder with a broken composer.json is skipped, TRUSTED_PROXIES lets the application run behind an HTTPS proxy, and composer lint checks the agreed style and the 120-character lines.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run.
-- Next: phase F1 (feedback on phase 01), then stop; phase 02 starts only when
-  the user says so, and the work stops again after it
+- Next: 02 Module page, only when the user says so; the work stops again
+  after it
 
 ## Open manual checks
 
@@ -29,6 +26,7 @@ STATUS: IN_PROGRESS
      milestone. -->
 
 - DOC-04 (01): the installation guide can be followed without asking
+- UI-18 (F1): the application is light or dark as the device is set, changes with it, and appears without a flash, the error page included
 
 ## Open decisions
 

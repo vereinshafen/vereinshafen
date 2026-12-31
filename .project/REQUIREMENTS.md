@@ -295,9 +295,9 @@ that continue the numbers here.
 | MAIL-02 | 04 | |
 | MAIL-03 | 04 | |
 | MAIL-04 | 04 | |
-| MOD-27 | F1 | |
-| OPS-14 | F1 | |
-| UI-18 | F1 | |
-| UI-19 | F1 | |
+| MOD-27 | F1 | x |
+| OPS-14 | F1 | x |
+| UI-18 | F1 | x |
+| UI-19 | F1 | x |
 | MOD-28 | 02 | |
 | OPS-13 | 03 | |
