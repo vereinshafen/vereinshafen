@@ -26,6 +26,11 @@ the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`
       5. Light or dark is the same again after logging in on another browser.
       The documentation plan adds `APP_URL` to `.env.example`, the settings and the
       installation guide, in the style of the entries there.
+      Also part of this phase, the user's request: the Twig function `user_name(user)` decides
+      between "Administrator" and the e-mail address and returns plain text; the bar, the
+      dashboard and the list of users use it. `templates/user/name.html.twig` and the `|raw` in the
+      dashboard go, the test with the apostrophe stays. New columns of the users go into the
+      migration that creates their table.
 - [ ] 07 Roles and rights, granted everywhere. Requirements: IAM-05, ROLE-03, ROLE-04, ROLE-05, ROLE-06, ROLE-07, ROLE-13, ROLE-15. Depends on: 06.
       Success criteria:
       1. A user with a role sees exactly the pages and menu entries of its rights, a user without one only the dashboard and the user menu.

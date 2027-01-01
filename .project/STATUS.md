@@ -16,7 +16,7 @@ STATUS: IN_PROGRESS
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
-- Next: 06 Users and passwords, only when the user says so.
+- Next: 06 Users and passwords; then the work stops, 07 only when the user says so.
 
 ## Open manual checks
 

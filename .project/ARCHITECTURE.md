@@ -107,7 +107,9 @@ src/Finance/
   Doctrine and holds date and time. The English name is added before the
   migration runs for the first time and never changed afterwards.
 - A migration changes one thing only.
-- Both hold for modules too.
+- A column is changed with the schema API (`Table::modifyColumn`) although it is marked
+  as deprecated; DECISIONS.md says until when.
+- All of it holds for modules too.
 
 A folder holds about 12 files at most.
 
@@ -368,8 +370,8 @@ core are more likely to change between versions. From phase 04 on these are:
   `NewPassword`, which extends Symfony's `Compound`; the forms and the server command use
   `new NewPassword()`. Its message lies in `translations/validators.de.yaml`; message and hint at
   the field take the number from `NewPassword::MIN_LENGTH`. The pages of phase 06 use the same.
-- How a user is shown ("Administrator" or the e-mail address) is decided in one place, for the
-  bar, the dashboard and the list of users.
+- How a user is shown ("Administrator" or the e-mail address) is decided by the Twig function
+  `user_name(user)`, which returns plain text, for the bar, the dashboard and the list of users.
 - `Setup/` is a subject of its own. `/setup` is open while there is no user; the login page leads there then. It stores the
   name of the club as `app.club_name` in `Settings`, from phase 07 on creates the role
   "Vorstand", from phase 08 on the area "Verein".

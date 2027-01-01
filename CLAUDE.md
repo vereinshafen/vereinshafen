@@ -248,6 +248,10 @@ PHP and Composer run in containers only; each checkout has a test database of
 its own. In a command below `<php>` stands for
 `scripts/php`.
 
+- The output of a run of the whole suite goes into a file, and whoever checks the
+  result reads that file. The suite runs again only when something it checks has
+  changed since the last green run. Documents count only when a test reads them,
+  as `DocumentationTest` does; then that test alone is enough.
 - Fast tests: `scripts/php composer test`;
   one folder or name: `<php> vendor/bin/phpunit tests/Mail` or
   `<php> vendor/bin/phpunit --filter <name>`

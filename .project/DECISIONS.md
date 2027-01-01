@@ -33,12 +33,36 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
-## 2027-01-01 Changes after reading phase 05 are released for building, phase 06 is not
+## 2027-01-01 Phase 06 is released for building, phase 07 is not
 
 - Type: approval
 - Phase: change
-- What: T1 and F2 here, then the feedback phase of module-example; both branches `wcc/milestone-2` are pushed and their CI must be green; then the work stops. Nothing is built against two setups sent in the same instant.
-- Why: The user has read and tried phase 05; the reading goes on before phase 06.
+- What: Phase 06 is built with the Twig function `user_name(user)`; the branch is pushed and its CI must be green; then the work stops.
+- Why: The user has checked the changes after phase 05 and reads phase 06 before more is built.
+- Cost of change: low
+
+## 2027-01-01 No installation has to keep its data yet
+
+- Type: approval
+- Phase: change
+- What: `Installations: none` stays; phase 06 may change the migration that creates the table of the users. The second migration of module-example stays as the example.
+- Why: The user sets up anew for testing; there is no installation that matters.
+- Cost of change: low
+
+## 2027-01-01 Migrations keep the deprecated schema API for now
+
+- Type: approval
+- Phase: change
+- What: Migrations change columns with `Table::modifyColumn`. They move to its successor (`Schema::edit()`, `Table::edit()`) as soon as Doctrine Migrations supports that directly, at the latest before DBAL 5. No helper of our own.
+- Why: The successor makes a copy that a migration of Doctrine Migrations 3.10 cannot hand back, and SQL by hand would tie the project to PostgreSQL.
+- Cost of change: low
+
+## 2027-01-01 Tests hash passwords at the lowest cost
+
+- Type: change
+- Phase: change
+- What: `when@test` in `config/packages/security.yaml` sets the lowest cost, as the template of Symfony does; production is untouched.
+- Why: Almost every test of a page creates a user with a hashed password, and the suite had doubled in time.
 - Cost of change: low
 
 ## 2027-01-01 Priorities far apart set the order of menu and settings cards
