@@ -61,7 +61,7 @@ others are what the user has agreed to and are planned when their layer starts.
 
 ### Upload of modules (`HOST`)
 
-- HOST-01 The administrator uploads a module as a ZIP on the module page; a new module arrives switched off, and the upload of one that is already there replaces its folder in one step (goal 3) [unit]
+- HOST-01 The administrator uploads a module as a ZIP on the module page, which says so while no module is installed; a new module arrives switched off, and the upload of one that is already there replaces its folder in one step (goal 3) [unit]
 - HOST-02 An uploaded archive that is no usable module (no ZIP, more than one module folder, no usable `composer.json`, a file path that leaves the folder, larger than the server accepts) or a module that does not fit the installed Vereinshafen version or names none is refused with a message that says why, and nothing on the server changes (goal 3) [unit]
 
 ### Security (`SEC`)

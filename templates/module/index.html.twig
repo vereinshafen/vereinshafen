@@ -5,37 +5,41 @@
 {% block body %}
     <h1 class="page-title mb-3">{{ 'module.title'|trans }}</h1>
     <twig:Core:Card title="{{ 'module.installed_title'|trans }}">
-        <table class="table card-table">
-            <thead>
-                <tr>
-                    <th>{{ 'module.module'|trans }}</th>
-                    <th>{{ 'module.version'|trans }}</th>
-                    <th><span class="visually-hidden">{{ 'module.state'|trans }}</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for module in modules %}
+        {% if modules %}
+            <table class="table card-table">
+                <thead>
                     <tr>
-                        <td class="text-break">
-                            {{ module.id }}
-                            <div class="text-secondary small">{{ module.description }}</div>
-                            {% if module.unfit %}
-                                <div class="text-danger small">{{ module.unfit|trans }}</div>
-                            {% endif %}
-                        </td>
-                        <td class="text-break">{{ module.version }}</td>
-                        <td class="w-1">
-                            <form method="post" action="{{ path(module.enabled ? 'module_disable' : 'module_enable', {id: module.id}) }}" data-controller="submit-on-change" data-action="change->submit-on-change#submit">
-                                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
-                                <div class="form-check form-switch m-0">
-                                    <input class="form-check-input" type="checkbox" role="switch" autocomplete="off" aria-label="{{ 'module.switch'|trans({'%id%': module.id}) }}" {{ module.enabled and not module.unfit ? 'checked' }} {{ module.unfit ? 'disabled' }}>
-                                </div>
-                            </form>
-                        </td>
+                        <th>{{ 'module.module'|trans }}</th>
+                        <th>{{ 'module.version'|trans }}</th>
+                        <th><span class="visually-hidden">{{ 'module.state'|trans }}</span></th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for module in modules %}
+                        <tr>
+                            <td class="text-break">
+                                {{ module.id }}
+                                <div class="text-secondary small">{{ module.description }}</div>
+                                {% if module.unfit %}
+                                    <div class="text-danger small">{{ module.unfit|trans }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="text-break">{{ module.version }}</td>
+                            <td class="w-1">
+                                <form method="post" action="{{ path(module.enabled ? 'module_disable' : 'module_enable', {id: module.id}) }}" data-controller="submit-on-change" data-action="change->submit-on-change#submit">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" role="switch" autocomplete="off" aria-label="{{ 'module.switch'|trans({'%id%': module.id}) }}" {{ module.enabled and not module.unfit ? 'checked' }} {{ module.unfit ? 'disabled' }}>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="card-body">{{ 'module.none'|trans }}</div>
+        {% endif %}
     </twig:Core:Card>
     <twig:Core:Card title="{{ 'module.upload.title'|trans }}">
         <div class="card-body">

@@ -19,6 +19,7 @@ error:
 module:
     title: Module
     installed_title: Installierte Module
+    none: Es ist noch kein Modul installiert.
     module: Modul
     version: Version
     state: Ein oder aus

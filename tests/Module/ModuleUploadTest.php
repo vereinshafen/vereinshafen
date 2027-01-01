@@ -40,6 +40,9 @@ final class ModuleUploadTest extends WebTestCase
     {
         self::enableModules();
         $client = self::client();
+        $client->request('GET', '/settings/modules');
+        self::assertSelectorTextContains('.page-body', 'Es ist noch kein Modul installiert.');
+        self::assertSelectorNotExists('table');
 
         self::upload($client, self::zip(self::moduleEntries('fixture-v1', 'module-fixture-1.0.0')));
 
