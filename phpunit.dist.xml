@@ -8,6 +8,7 @@
          failOnNotice="true"
          failOnWarning="true">
     <php>
+        <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="test" force="true"/>
         <server name="KERNEL_CLASS" value="Vereinshafen\Kernel"/>
     </php>
