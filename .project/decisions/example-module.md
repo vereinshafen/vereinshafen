@@ -128,8 +128,8 @@ hold what applies from now on.
 - No Stimulus controller: the user's list does not name one.
 - No class of its own for the mail: the controller reads the address and calls
   `Mailer::send()`.
-- Linter and tests run against the branch `wcc/milestone-1` of the core, because
-  `main` has no code yet. The name stands in one place, `scripts/ci` of
+- Linter and tests run against the branch `main` of the core, because it has no
+  release yet. The name stands in one place, `scripts/ci` of
   `module-example`; it changes to the released version after the first release.
 - The core became simpler before the module was built: it loads the classes of a
   module itself, has the modules folder as default, shows PHPStan the entities, and

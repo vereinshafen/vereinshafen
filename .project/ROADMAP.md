@@ -8,17 +8,7 @@
 
 ## Milestone 1: Foundation
 
-There is no login before layer 2. Until then the application answers on this
-machine only (127.0.0.1).
-
-The project `module-example` (`decisions/example-module.md`) follows after 04.
-The layer is finished when both are.
-
-- [x] 01 Skeleton and trial of the modules (MOD-13, MOD-15, OPS-01, OPS-02, REL-01, REL-02, SEC-01, SEC-06, UI-01, UI-02)
-- [x] F1 Feedback on phase 01: names and folders, code style, simpler tests, (MOD-27, OPS-14, UI-18, UI-19)
-- [x] 02 Module page (HOST-01, HOST-02, MOD-01, MOD-02, MOD-03, MOD-05, MOD-10, MOD-14, UI-21)
-- [x] 03 What a module can add (MOD-07, MOD-08, MOD-09, MOD-11, OPS-03, OPS-13)
-- [x] 04 Direct mail, and settings of the core and the modules (MAIL-01, MAIL-02, MAIL-03, MAIL-04, MOD-29, MOD-30, MOD-31, MOD-32, MOD-33, UI-22, UI-23)
+Done: phases 01–04, F1; tag wcc-milestone-1
 
 ## Later
 
