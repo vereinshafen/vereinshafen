@@ -18,23 +18,22 @@ Binding rules for everything the user sees.
 - Layout: Tabler's layout with a menu on the left and a bar at the top. The
   menu carries the logo at its top. The bar shows the name of the application
   on the left (from milestone 2 on: of the club), on its right the user menu: e-mail
-  address (the administrator: "Administrator"), "Passwort ändern", light/dark/as the device, "Abmelden". On a phone there is only the bar,
+  address (the administrator: "Administrator"), "Passwort ändern", then between dividing lines the group "Darstellung" with "Hell", "Dunkel" and "Automatisch" (tooltip "Folgt der Einstellung deines Geräts"), each with an icon and the current one with a tick, then "Abmelden". On a phone there is only the bar,
   with the button for the menu, which folds out over the page.
 - The menu has at most one level below the top, indented. All of this holds for
   every entry alike, those of modules included, and on a phone too:
-  - A submenu is folded in. Only the one of the area the open page lies in is
-    unfolded when the page loads: on the page of the entry itself and on those
-    under it. The state is not remembered.
-  - An entry with a submenu has an arrow on its right, a button of its own: the
-    text opens the page, the arrow only folds the submenu out or in (collapse of
-    Bootstrap) and shows whether it is open. The button works with the keyboard
-    and has a label for screen readers that names the entry.
+  - An entry either opens a page or folds a submenu out and in, never both. One with a
+    submenu is a button over the whole row with an arrow at its right (collapse of
+    Bootstrap) that works with the keyboard and tells a screen reader whether it is open.
+  - A submenu is folded in unless the open page lies in it. The state is not remembered.
+  - An entry with a submenu has no right of its own and shows only when at least one
+    entry under it does.
   - The entry of the open page has a light blue tinted surface with round corners
     and blue text (`bg-primary-lt`), no line below it. When it stands in a
     submenu, only it is tinted and the entry above it is bold.
-- Settings have one place: a page with one card per subject, each with its own
-  form and save button. A subject with many settings gets a page of its own under
-  "Einstellungen" in the menu.
+- Settings have one place, the entry "Einstellungen" with a submenu. "Allgemein" is a page
+  with one card per subject, each with its own form and save button. A subject with many
+  settings gets a page of its own beside it.
 - The title of a page stands in the content as `h1` above the cards, not in the
   bar. The content is one column of cards.
 - Something that is on or off and takes effect at once is a switch of Tabler
@@ -42,8 +41,11 @@ Binding rules for everything the user sees.
   `autocomplete="off"` and a label for screen readers that names the thing. It
   sends its form when changed. What cannot be switched is locked, and the reason
   stands beside it as text.
-- Messages after an action stand at the top of the page. A refused form says so
-  in one sentence at the top and shows each error at its field.
+- Messages after an action stand at the top of the page. A refused form says so once above
+  its own fields, not at the top of the page, and shows each error at its field: "Das hat
+  nicht geklappt. Bitte prüfe die markierten Felder." This comes from one form theme on top of
+  Symfony's for Bootstrap 5, for the forms of modules too.
+- A new password is entered twice, the current one once.
 - Buttons: one primary button per form, others plain, deleting in red.
 - Every page works at phone width without scrolling sideways and with the
   keyboard.
@@ -63,13 +65,22 @@ Binding rules for everything the user sees.
   | Benutzer (phase 06) | -900 |
   | Einstellungen | -1000 |
 
+  | Under Einstellungen | Priority |
+  |---------------------|----------|
+  | Allgemein | 1000 |
+  | Rollen (phase 07) | 900 |
+  | Bereiche (phase 08) | 800 |
+  | Module | 700 |
+  | a module that names none | 0 |
+
   | Settings card | Priority |
   |---------------|----------|
   | Verein | 1000 |
   | Mail | 900 |
   | a module that names none | 0 |
-- Menu: "Benutzer" with "Rollen" and "Bereiche" under it. The page of a user has one card
-  per subject: e-mail address, roles, invitation, lock and delete.
+- "Benutzer" is a plain entry of the menu until the members come (layer 5). The page of a user
+  has one card per subject: e-mail address, roles, invitation, lock and delete. The administrator
+  has no such page and stands in the list without a link.
 - The error page has a sentence of its own for 403, "Für diese Seite fehlt dir das Recht.",
   beside those for 404 and for everything else.
 - Deleting asks first in a dialog of Tabler that says what goes with it.

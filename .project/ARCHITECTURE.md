@@ -60,8 +60,8 @@ src/Finance/
   BalanceCalculator.php
 ```
 
-- `Api`, `Command`, `Controller`, `Entity`, `EventListener`, `Form`, `Model` and
-  `Repository` are used in every subject, also when only one file lies in them.
+- `Api`, `Command`, `Controller`, `Entity`, `EventListener`, `Form`, `Model`,
+  `Repository` and `Validator` are used in every subject, also when only one file lies in them.
   A folder comes into being with its first file.
 - `Model` holds plain data objects that are not in the database and read or write
   nothing themselves (`InstalledModule`). What is stored in the database lies in
@@ -69,6 +69,14 @@ src/Finance/
   (`EnabledModulesFile`).
 - `Api` holds only the interfaces a module implements and the core calls, see
   "Extension points". A data object that belongs to one lies in `Model`.
+- Checks of our own for input lie in `Validator/` and end in `Constraint`
+  (`User/Validator/NewPasswordConstraint`).
+- Twig functions, filters and tests that exist for templates only stand together in one class
+  per subject, `<Subject>TwigExtension`, with Twig's attributes and without
+  `AbstractExtension`. When a class can do the thing anyway and PHP code uses it too, the
+  attribute stays at its method (`Settings::get()`, `Menu`, `PageSlots`).
+- Templates of mails lie in `mail/` of their subject (`templates/user/mail/`), in a module in
+  `templates/mail/`.
 - What fits none of them lies directly in the folder of the subject. Several
   such files that belong together get a folder named after their task, such as
   `Finance/Import`.
@@ -98,7 +106,10 @@ src/Finance/
   checks it with `isCsrfTokenValid('submit', …)`.
 - `submit` is a stateless token of Symfony: it checks that the request comes
   from the own site and needs no session.
-- Both hold for modules too.
+- One form theme, on top of Symfony's `bootstrap_5_layout.html.twig`, holds for every form, those
+  of modules included, and shows the message of a refused form (UI-13). Controllers set no
+  message and no status for it: `render()` answers 422 for a refused form by itself.
+- All of it holds for modules too.
 
 ### Migrations
 
@@ -194,7 +205,7 @@ A class of the module that implements one of them is found by itself
 
 | Folder | Interface | What for |
 |--------|-----------|----------|
-| `Layout/Api/` | `MenuProviderInterface` | entries in the menu, each a `MenuItem(label, route, right, parent = null)` of `Layout/Model/`; `right` names the right of its page, or null for every user, and must be stated; `parent` names the route of the entry it stands under (one level; an unknown or hidden parent means the top level); the route `settings` is fixed for modules; the layout reads them with the Twig function `menu_items()` |
+| `Layout/Api/` | `MenuProviderInterface` | entries in the menu, each a `MenuItem` of `Layout/Model/`. It either names the route of a page and the right of that page (null for every user; it must be stated), or it has a submenu and neither page nor right; then it shows when an entry under it does. `parent` names the entry it stands under (one level; one that does not exist or has no submenu means the top level). Modules put their pages under `settings`, which stays fixed, and may bring an entry with a submenu of their own; the layout reads them with the Twig function `menu_items()` |
 | `Layout/Api/` | `PageSlotInterface` | content on a page of the core or of another module: `slot()` gives the name of the slot, `html()` the finished HTML, which the module renders itself; a page shows its slot with the Twig function `page_slot(name)` |
 | `Settings/Api/` | `SettingsCardInterface` | a card on the settings page: `name()` (the subject in the core, the id in a module), `title()`, `formType()`, `load()`, `save()`; below its form lies the page slot `settings.<name>` |
 | `Cron/Api/` | `ScheduledTaskInterface` | work that runs in the background at the times of a cron expression |
@@ -299,7 +310,8 @@ core are more likely to change between versions. From phase 04 on these are:
   the one sent is submitted. It checks the input, calls `save()` of the card and
   adds the save button. The cards store nothing themselves but call their service
   (`MailCard` calls `Mailer`).
-- A subject with many settings has an ordinary page of its own with a menu entry
+- `/settings` stands as "Allgemein" under the entry "Einstellungen", which has no page itself.
+  A subject with many settings has an ordinary page of its own with a menu entry
   under `settings`; the core offers nothing further for it. The module page
   `/settings/modules` is one.
 
@@ -354,24 +366,29 @@ core are more likely to change between versions. From phase 04 on these are:
   registered at the moment (ROLE-13).
 - `UserAreas::active()` filters `all()`; `all()` asks the grants. Where no area is
   concerned, as at granting a role, all active areas are offered by the same method.
-- The administrator is a column of `User`, not a role. Its page opens for nobody else and
-  offers only the e-mail address; role, lock, invitation and deletion refuse it. This is
-  checked in one place, where the controller loads the user of the address.
-- `PasswordLink` makes and reads the links of the invitation and of the forgotten
-  password. It uses Symfony's `LoginLinkHandler` as a service of its own in
+- The administrator is a column of `User`, not a role. It has no page: the one place where the
+  controller loads the user of the address refuses it to everybody. Its e-mail address is changed
+  with `app:admin:email`, which checks it with the rules of the entity as the form does.
+- `PasswordMailer` makes the link of the invitation (7 days) and of the forgotten password (1 hour)
+  and sends its mail, `sendInvitation(User)` and `sendForgotten(User)`; both return the
+  `MailResult`. The links come from Symfony's `LoginLinkHandler` as a service of its own in
   `config/services.yaml`, signed over id and password (E32), without `login_link` in the
-  firewall: `createLoginLink($user, Request::create($appUrl), $lifetime)` and
-  `consumeLoginLink($request)`. The public page `/password/new` reads the link when it is
+  firewall: `createLoginLink($user, Request::create($appUrl), $lifetime)`. The public page
+  `/password/new` checks the link itself with `consumeLoginLink($request)` when it is
   shown and again when it is sent, saves the password and leads to the login. So the
   link itself is the key to the page, nobody is logged in by it, and no session has to
   remember that somebody came from a mail. `/password` asks for the current one with the
   constraint `UserPassword`.
 - The rule for a new password (at least 10 characters, nothing else) is the constraint
-  `NewPassword`, which extends Symfony's `Compound`; the forms and the server command use
-  `new NewPassword()`. Its message lies in `translations/validators.de.yaml`; message and hint at
-  the field take the number from `NewPassword::MIN_LENGTH`. The pages of phase 06 use the same.
+  `NewPasswordConstraint`, which extends Symfony's `Compound`. One field type on top of Symfony's
+  `RepeatedType` brings it together with the repetition and the hint; setup, "Neues
+  Passwort" and "Passwort ändern" use that type, the server command the constraint alone. Message
+  and hint take the number from `NewPasswordConstraint::MIN_LENGTH`.
+- From layer 5 on every user but the administrator belongs to one member, and `Member/` manages
+  the access: inviting, locking, roles. Whether somebody may log in is then asked of the lock and
+  of the status of the member; the page and list of users go.
 - How a user is shown ("Administrator" or the e-mail address) is decided by the Twig function
-  `user_name(user)`, which returns plain text, for the bar, the dashboard and the list of users.
+  `user_name(user)` of `UserTwigExtension`, which returns plain text, for the bar, the dashboard and the list of users.
 - `Setup/` is a subject of its own. `/setup` is open while there is no user; the login page leads there then. It stores the
   name of the club as `app.club_name` in `Settings`, from phase 07 on creates the role
   "Vorstand", from phase 08 on the area "Verein".

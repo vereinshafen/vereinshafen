@@ -28,8 +28,8 @@ others are what the user has agreed to and are planned when their layer starts.
 - UI-18 The application is light or dark as the device is set (from layer 2 on: unless the user chose one, UI-20), changes with it, and appears without a flash in the wrong variant, the error page included (goal 1) [manual]
 - UI-19 A bar at the top shows the name of the application (from layer 2 on: of the club) beside the menu on the left; on a phone there is only the bar, with a button that opens the menu over the page (goal 1) [e2e]
 - UI-21 The module page is used on a phone without scrolling sideways, its switches included (goal 1) [e2e]
-- UI-22 An entry of the menu can stand indented under another one, one level deep; an entry whose parent does not exist stands at the top level. A submenu is folded in unless the page of its entry or one under it is open; an arrow beside the entry, a button of its own, folds it out and in, and the text of the entry opens its page. The entry of the open page is highlighted; while a page of a submenu is open, the entry above it is bold (goal 1) [e2e]
-- UI-23 All settings have one place, the menu entry "Einstellungen": a page with one card per subject, each with its own form and save button, and under it in the menu the module page and pages of modules; refused input keeps the page and shows the error at its field (goal 1) [unit]
+- UI-22 An entry of the menu either opens a page or folds a submenu out and in, never both. An entry with a submenu is one button with an arrow over the whole row, also for the keyboard; its submenu is unfolded when the open page lies in it. There is one level below the top; an entry whose parent does not exist or has no submenu stands at the top level. The entry of the open page is highlighted, and the entry above it is bold (goal 1) [e2e]
+- UI-23 All settings have one place, the menu entry "Einstellungen", which has a submenu and no page: "Allgemein" with one card per subject, each with its own form and save button, then the roles, the areas, the modules and pages of modules; refused input keeps the page and shows the error at its field (goal 1) [unit]
 
 ### Mail (`MAIL`)
 
@@ -108,14 +108,16 @@ them knows an area. "Administrator" means the one fixed account of IAM-07.
 - SEC-02 Every page, of the core or of a module, says who may open it: everybody, every logged-in user, or whoever holds a named right; a page that says nothing stays closed (goal 1) [unit]
 - SEC-03 A session that was not used for two hours has ended (goal 1) [unit]
 - SEC-11 A new password has at least 10 characters and no other rule, the same at the setup, "Neues Passwort", "Passwort ändern" and the server command; the field says the minimum length as a hint, and one that is too short is refused with "Das Passwort muss mindestens 10 Zeichen haben." (goal 1) [unit]
+- SEC-12 A new password is entered twice at the setup, "Neues Passwort" and "Passwort ändern"; two different ones are refused with "Die beiden Passwörter stimmen nicht überein." The server command asks once (goal 1) [unit]
 - SEC-10 The page that sets a new password without asking for the current one opens only with a valid link from a mail; the link does not log in and stops working once the password or the e-mail address has changed (goal 1) [unit]
 
 ### Interface (`UI`)
 
-- UI-06 The menu shows an entry only to whoever may open its page; an entry whose parent is hidden stands at the top level (goal 1) [unit]
+- UI-06 The menu shows an entry only to whoever may open its page, and an entry with a submenu only to whoever sees at least one entry under it (goal 1) [unit]
 - UI-10 The dashboard greets the user with the e-mail address, the administrator as "Administrator" (members by name from layer 5 on, MEM-18) (goal 1) [unit]
 - UI-25 Whoever opens a page without the right for it reads on the error page "Für diese Seite fehlt dir das Recht." (goal 1) [unit]
-- UI-20 A user chooses in the user menu between light, dark and as the device is set, and that is remembered for the user (goal 1) [unit]
+- UI-20 A user chooses in the user menu under "Darstellung" between "Hell", "Dunkel" and "Automatisch" (as the device is set); the current choice carries a tick and is remembered for the user (goal 1) [unit]
+- UI-13 A refused form says so once, above its fields, and shows each error at its field: "Das hat nicht geklappt. Bitte prüfe die markierten Felder.", or the message itself when it belongs to no field. This comes from one place for every form, those of modules included, and on a page with several forms only the refused one shows it (goal 1) [unit]
 - UI-26 The entries of the menu and the cards of the settings page stand in the order of their priorities, the largest first; a module that names none stands between "Dashboard" and "Einstellungen" and below the cards of the core, and one that names a priority stands where that number puts it (goal 1) [unit]
 - UI-24 The card "Verein" of the settings page changes the name of the club, which the bar at the top shows (goal 1) [unit]
 
@@ -127,8 +129,9 @@ them knows an area. "Administrator" means the one fixed account of IAM-07.
 - IAM-04 An e-mail address exists only once among the users, without regard to case; a second one is refused (goal 2) [unit]
 - IAM-05 A user sees only what the roles allow; without any right that is the dashboard with a greeting, changing the own password, light or dark and logging out (goal 2) [unit]
 - IAM-06 A user changes the own password in the user menu and enters the current one for it (goal 2) [unit]
-- IAM-07 The administrator is the user the setup creates: it always holds every right, cannot be locked or deleted, and nobody else changes it, its e-mail address included (goal 2) [unit]
-- IAM-08 A user has an e-mail address and no name, and is shown by it; the user administration lists the users and creates, changes and deletes them for whoever holds `app.users` (goal 2) [unit]
+- IAM-07 The administrator is the user the setup creates: it always holds every right, cannot be locked or deleted, and has no page; in the list it stands without a link, and its address is refused to everybody, itself included (goal 2) [unit]
+- IAM-18 The command `app:admin:email` changes the e-mail address of the administrator and refuses one that is invalid, too long or taken; there is no other way (goal 2) [unit]
+- IAM-08 A user has an e-mail address and no name, and is shown by it; the user administration lists the users and creates, changes and deletes them for whoever holds `app.users`; an address with more than 255 characters is refused at the field, and after a refused change the page still shows the stored address (goal 2) [unit]
 
 ### Mail (`MAIL`)
 
@@ -171,7 +174,6 @@ with the user. Then, under "After this version", what comes after them.
 - UI-09 A user hides and shows sections and moves them up and down with buttons, and that is remembered for the user (goal 1) [unit]
 - UI-11 A date field is the date field of the browser (goal 1) [e2e]
 - UI-12 Every message after an action stands at the top of the page (goal 1) [e2e]
-- UI-13 A refused form says so with one sentence at the top and shows each error at its field (goal 1) [unit]
 
 #### Modules (`MOD`)
 
@@ -181,7 +183,7 @@ with the user. Then, under "After this version", what comes after them.
 
 #### Members (`MEM`)
 
-- MEM-01 Statuses are freely definable (goal 2) [unit]
+- MEM-01 Statuses are freely definable, each with two switches, "Zählt als Mitglied" and "Darf sich anmelden" (goal 2) [unit]
 - MEM-02 Ranks are freely definable, each with its fee per year (goal 2) [unit]
 - MEM-03 The ways of paying are a fixed list: yearly, half-yearly, quarterly, monthly (goal 2) [unit]
 
@@ -195,23 +197,24 @@ with the user. Then, under "After this version", what comes after them.
 - MEM-07 The member list is searched and filtered by status and rank (goal 2) [unit]
 - MEM-08 The member list is exported as a table file (goal 2) [unit]
 - MEM-09 In the browser a member with a custom field is created and found again in the list (goal 2) [e2e]
-- MEM-10 A member has membership periods, each with the date joined and the date left; joining again adds a period, the earlier ones stay visible, and a member counts as left when the latest period has ended, and a member without a period has not left (goal 2) [unit]
+- MEM-10 Every member has exactly one status, changed only by hand by whoever may edit members and never automatically. Each one is kept with "von" and "bis"; the current one is the last. A change ends the old one and begins the new one on a date that is today by default, may lie earlier but not in the future, and can be corrected later. The length of membership is the sum of the times whose status counts as a member (goal 2) [unit]
 - MEM-11 A custom field can be set as required; the member form then does not save without a value for it (goal 2) [unit]
 - MEM-12 No two members have the same e-mail address, compared without regard to case; saving a second one is refused, an empty one stays allowed (goal 2) [unit]
-- MEM-13 A member who left stays on record; deleting a member removes the record with its custom values, its membership periods and its user (goal 2) [unit]
-- MEM-14 A section of the dashboard shows the number of members who have not left and leads to the member list (goal 2) [unit]
-- MEM-15 A tick "Zugang anlegen und Einladung senden" in the member form creates a user with the e-mail address of the member and sends the invitation; on the page of a member without a user a button does the same, and with one a link leads to the page of the user with its roles (goal 2) [unit]
+- MEM-13 A member stays on record whatever the status; deleting a member removes the record with its custom values, its history of statuses and its user (goal 2) [unit]
+- MEM-14 A section of the dashboard shows the number of members whose status counts as a member and leads to the member list (goal 2) [unit]
+- MEM-15 A tick "Zugang anlegen und Einladung senden" in the member form creates a user with the e-mail address of the member and sends the invitation; on the page of a member without a user a button does the same. A member has at most one user, and apart from the administrator every user belongs to a member (goal 2) [unit]
+- MEM-24 Inviting, locking by hand, granting roles and removing the access stand on the page of the member, and the member list shows who has access; the menu entry "Benutzer" and its pages are gone (goal 2) [unit]
 - MEM-16 The e-mail address is changed at the member, and the user of the member takes it over (goal 2) [unit]
-- MEM-17 When the membership has ended the user of the member is locked; a new membership period unlocks it (goal 2) [unit]
-- MEM-18 The greeting of the dashboard shows the name of the member the user belongs to, and stays as in UI-10 for a user without a member; the members add this themselves, the dashboard does not know them (goal 2) [unit]
+- MEM-17 A user may log in only while the status of its member allows it and it is not locked by hand; changing to a status that does not allow it ends the open sessions too (goal 2) [unit]
+- MEM-18 The greeting of the dashboard shows the name of the member the user belongs to, and stays "Administrator" for the administrator; the members add this themselves, the dashboard does not know them (goal 2) [unit]
 
 #### Modules (`MOD`)
 
-- MOD-17 A module asks the members which member the logged-in user belongs to and gets that member or none (goal 3) [unit]
+- MOD-17 A module asks the members which member the logged-in user belongs to and gets that member, or none for the administrator (goal 3) [unit]
 
 #### Own data (`SELF`)
 
-- SELF-01 A user with a member sees the own data on "Meine Daten": name, address, e-mail address, nickname, status, rank with its fee, way of paying, membership periods and the custom fields members see (SELF-03); with the right "Eigene Daten bearbeiten" the member changes address, e-mail address, nickname and the custom fields released for it (goal 2) [unit]
+- SELF-01 The user of a member sees the own data on "Meine Daten": name, address, e-mail address, nickname, status, rank with its fee, way of paying, history of statuses and the custom fields members see (SELF-03); with the right "Eigene Daten bearbeiten" the member changes address, e-mail address, nickname and the custom fields released for it (goal 2) [unit]
 - SELF-02 A new e-mail address a member enters holds only after a click on a link mailed to it, valid 24 hours; the old address gets a notice; an address another member has is refused (goal 2) [unit]
 - SELF-03 A custom field says what the member does with it on the own data: does not see it, sees it, or may change it; a new field is seen, so a club hides an internal field itself (goal 2) [unit]
 
@@ -345,6 +348,9 @@ that continue the numbers here.
 | UI-10 | 05 | x |
 | UI-24 | 05 | x |
 | UI-26 | F2 | x |
+| UI-13 | F3 | |
+| IAM-18 | F3 | |
+| SEC-12 | F3 | |
 | ROLE-09 | 05 | x |
 | ROLE-10 | 05 | x |
 | IAM-01 | 06 | x |

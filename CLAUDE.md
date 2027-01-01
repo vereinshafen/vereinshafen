@@ -43,6 +43,12 @@ holds for the core, the example module and every later module.
 - A parameter gets a PHPDoc comment only when its name and type do not explain
   it: a special meaning of null, a unit, a limit, what an array holds.
 - Names of interfaces end in `Interface`: `MenuProviderInterface`.
+- Checks of our own for input lie in `Validator/` of their subject and end in
+  `Constraint`: `NewPasswordConstraint`.
+- Twig functions, filters and tests only for templates stand together per subject
+  in `<Subject>TwigExtension`, with Twig's attributes and without
+  `AbstractExtension`. What a class can do anyway and PHP code uses too keeps the
+  attribute at its method, as `Settings::get()` does.
 - No comma after the last element, also not in arrays and `match`. Excepted
   are files Symfony writes itself (`config/bundles.php`, `importmap.php`).
 - PHP lines have at most 120 characters. Long chains of methods break before
@@ -249,10 +255,11 @@ PHP and Composer run in containers only; each checkout has a test database of
 its own. In a command below `<php>` stands for
 `scripts/php`.
 
-- The output of a run of the whole suite goes into a file, and whoever checks the
-  result reads that file. The suite runs again only when something it checks has
-  changed since the last green run. Documents count only when a test reads them,
-  as `DocumentationTest` does; then that test alone is enough.
+- The output of a test run, of the whole suite or of single folders, goes into a
+  file, and whoever checks a plan reads the file of the last run. Tests run again
+  only when something they check has changed since. Documents count only when a
+  test reads them, as `DocumentationTest` does; then that test alone is enough.
+  At the end of a phase everything runs once.
 - Fast tests: `scripts/php composer test`;
   one folder or name: `<php> vendor/bin/phpunit tests/Mail` or
   `<php> vendor/bin/phpunit --filter <name>`

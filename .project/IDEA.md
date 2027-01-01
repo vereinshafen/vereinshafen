@@ -34,8 +34,9 @@ of its own; after each the work stops and the user reads the code.
    The example module is built with it and grows with every layer.
 2. Users: login, areas, roles and rights; a role can be limited to one area
 3. Interface: lists, and a dashboard made of sections each user arranges
-4. Club data: ranks with their fee, statuses, ways of paying
-5. Members: administration, custom fields, "Meine Daten" for the members
+4. Club data: ranks with their fee, ways of paying, and statuses that say who counts as a
+   member and who may log in
+5. Members: administration with the history of statuses and the access of each, custom fields, "Meine Daten" for the members
 6. Finances: accounts, bookings with receipts, import of bank exports
 7. Mass mail: a queue and mails to all or selected members
 

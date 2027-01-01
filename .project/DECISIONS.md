@@ -33,13 +33,69 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
-## 2027-01-01 Phase 06 is released for building, phase 07 is not
+## 2027-01-01 F3 and phase 07 are released for building, phase 08 is not
 
 - Type: approval
 - Phase: change
-- What: Phase 06 is built with the Twig function `user_name(user)`; the branch is pushed and its CI must be green; then the work stops.
-- Why: The user has checked the changes after phase 05 and reads phase 06 before more is built.
+- What: F3, then phase 07; the branch is pushed and its CI must be green after each; then the work stops.
+- Why: The user has read and tried phase 06.
 - Cost of change: low
+
+## 2027-01-01 A menu entry opens a page or has a submenu, never both
+
+- Type: change
+- Phase: change
+- What: "Einstellungen" has a submenu and no page; the page with the cards is "Allgemein" under it, with roles, areas and modules beside it. An entry with a submenu has no right and shows when an entry under it does.
+- Why: The user's wish after trying the menu: one row does one thing.
+- Cost of change: medium (module authors rely on it)
+
+## 2027-01-01 The administrator has no page, its address is changed on the server
+
+- Type: change
+- Phase: change
+- What: `app:admin:email` is the only way; `/users/{id}` of the administrator is refused to everybody.
+- Why: The user's wish: no exception in the pages for one account.
+- Cost of change: low
+
+## 2027-01-01 One form theme tells of a refused form
+
+- Type: change
+- Phase: change
+- What: The message stands above the fields of the form, for every form alike; controllers set none.
+- Why: Every controller repeated it, and modules had to know it.
+- Cost of change: medium
+
+## 2027-01-01 "Passwort vergessen" stays as it is
+
+- Type: approval
+- Phase: change
+- What: The mail is sent during the request, although the answer may take longer for an address that exists.
+- Why: The user accepts it.
+- Cost of change: low
+
+## 2027-01-01 The status decides who is a member and who may log in
+
+- Type: approval
+- Phase: change
+- What: Every status has the switches "Zählt als Mitglied" and "Darf sich anmelden" (Aktiv and Passiv both, Extern only the second, Ausgetreten none). A member has exactly one, changed by hand only, by whoever may edit members; a single person can also be locked by hand. Mass mails are chosen by status and need no switch.
+- Why: The user's decision for layers 4 and 5; nothing of it is built before.
+- Cost of change: high
+
+## 2027-01-01 The history of statuses takes the place of membership periods
+
+- Type: approval
+- Phase: change
+- What: Each status is kept with "von" and "bis", the last is the current one; the length of membership is the sum of the times whose status counts as a member.
+- Why: One history instead of two that can contradict each other.
+- Cost of change: high
+
+## 2027-01-01 Apart from the administrator every user belongs to a member
+
+- Type: approval
+- Phase: change
+- What: A member has at most one user. Whoever is no member, such as an external auditor, is entered with a status like "Extern". From layer 5 on the menu entry "Benutzer" and its list are gone, and access and roles stand on the page of the member. A member may have no e-mail address and then cannot log in.
+- Why: The user wants one place for a person; until layer 5 users stand alone.
+- Cost of change: high
 
 ## 2027-01-01 No installation has to keep its data yet
 
@@ -194,14 +250,6 @@ in ARCHITECTURE.md or the plan.
 - Why: The project stays on Symfony 7.4 LTS, and single packages of 8.2 do not fit it.
 - Cost of change: low
 
-## 2027-01-01 Submenus are folded in and open with an arrow
-
-- Type: change
-- Phase: feedback on the manual checks of milestone 1
-- What: Only the submenu of the area of the open page is unfolded; an arrow of its own beside the entry folds it with Bootstrap's collapse, nothing is remembered; the open page is tinted with `bg-primary-lt`, the entry above it bold.
-- Why: The user's wish after seeing the menu: it stays short, and the open page is recognised at a glance.
-- Cost of change: low
-
 ## 2027-01-01 The password of the database is called DATABASE_PASSWORD
 
 - Type: change
@@ -262,7 +310,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: feedback on phase 04
-- What: The page `/settings` shows one card per subject (`SettingsCardInterface`), the module page lies at `/settings/modules` with `/upload`, `/{id}/enable` and `/{id}/disable` below it, the test mail is sent to `/settings/mail/test`; no redirect from the addresses before. A module with many settings has a page of its own with a menu entry under the fixed route `settings`.
+- What: The page `/settings` shows one card per subject (`SettingsCardInterface`), the module page lies at `/settings/modules` with `/upload`, `/{id}/enable` and `/{id}/disable` below it, the test mail is sent to `/settings/mail/test`; no redirect from the addresses before. A module with many settings has a page of its own with a menu entry under the fixed entry `settings`.
 - Why: The user's wish: one place for settings, and the same way for the core and modules.
 - Cost of change: high (module authors rely on the interface and the route name)
 
@@ -408,22 +456,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: idea
 - What: Also those of modules. The texts are Twig text templates in the code; a mass mail is written with placeholders and without an editor.
 - Why: HTML mails come later as a whole.
-- Cost of change: low
-
-## 2026-12-31 Users and members are separate
-
-- Type: decision
-- Phase: idea
-- What: A user has an e-mail address and no name and knows no member; the member points to its user. In use it is one step from the member's form. A member may have no e-mail address and then cannot log in.
-- Why: A user can exist without a member, such as the administrator or an auditor.
-- Cost of change: high
-
-## 2026-12-31 Every user that is not locked may log in
-
-- Type: decision
-- Phase: idea
-- What: There is no right for logging in.
-- Why: The user's decision.
 - Cost of change: low
 
 ## 2026-12-31 No Turbo and no Live Components
