@@ -332,3 +332,29 @@ FrankenPHP in prod for E34 and E37.
 - Result (tried): rows accumulate in the shared `sessions` table of the test database; a test that counts rows deletes them first. Native storage sets PHP's session ini values process-wide after the first request.
 - Proposed, not tried: with the entity user provider, autowiring `UserProviderInterface` may need `#[Autowire(service: 'security.user.provider.concrete.<name>')]`.
 - Repeat: as E39, plus `form_login`, `login_throttling: ~`, `logout`; the ageing UPDATE through `Connection::executeStatement`.
+
+## E41 `image: !reset null` in an overlay drops an image set through a merge key
+
+- Status: valid (phase T1)
+- Result (tried): with `image: !reset null` on `app` and `cron` in the overlay, Compose 5.8.1 builds `<project>-app` and `<project>-cron`; `pull_policy: build` and a later `up --no-build --force-recreate app` still work, and `down --volumes --rmi local` removes both images and nothing else (postgres, Mailpit and Playwright images stay).
+- Repeat: dummy copies of `compose.yaml` and `e2e/compose.yaml`, `-p wccexp-a`, compare `docker images` before and after.
+
+## E42 `down --rmi local` removes every image the project built, whatever its tag
+
+- Status: valid (phase T1)
+- Result (tried): in Compose 5.8.1 `--rmi local` also removes custom-tagged images (even `ghcr.io/...:dev`) when they carry the label `com.docker.compose.project=<project>` of their build; a project that only ran an image with `--no-build` leaves it alone. A build under another project that writes an existing tag takes that tag over.
+- Repeat: build a tagged image under `-p wccexp-b`, then `down --rmi local`; inspect the label with `docker image inspect`.
+
+## E43 Without `name:` the tools image is `<project>-php`, and checkouts stay apart
+
+- Status: valid (phase T1)
+- Result (tried): `compose.tools.yaml` without `name:` and with `-p <name>` builds `<name>-php`; two parallel `build php` under different names both succeed; `down --volumes --rmi local` of one removes only its containers, network, volumes and image. `run --rm php` leaves test-database, mailpit and the network running until `down`.
+- Repeat: `-p wccexp-t1` and `-p wccexp-t2`, build at once, down one, list the other.
+
+## E44 Compose refuses an invalid project name given with `-p`
+
+- Status: valid (phase T1)
+- Result (tried): allowed are `[a-z0-9_-]`, starting with a letter or digit; `-p` or `COMPOSE_PROJECT_NAME` outside that exits 1 with `invalid project name` and creates nothing; only `name:` and the folder name are lowercased and cleaned silently.
+- Result (tried, T1-01): `scripts/name` lowercases the folder name and replaces every other character with `-`; names from `06-01`, `Ab.C`, `x y`, `ä_b` and `vereinshafen` are all accepted.
+- Result (tried): an image with a `VOLUME` leaves one anonymous volume after `up`, `--force-recreate` and `down --volumes`; the app image declares none.
+- Repeat: `docker compose -p 'Ab.c' config`, and the same with a leading `_`, a space, `ä`.

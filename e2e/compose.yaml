@@ -1,7 +1,11 @@
 # Overlay for scripts/e2e: a Playwright container that shares the network of the app.
 services:
+  # No image name, so the run builds <project>-app and never retags ghcr.io/vereinshafen/vereinshafen:dev.
   app:
+    image: !reset null
     ports: !reset []
+  cron:
+    image: !reset null
   # Test mail server with STARTTLS and a self-signed certificate.
   mailpit:
     image: axllent/mailpit:v1.35.1

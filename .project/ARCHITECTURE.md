@@ -21,7 +21,7 @@ vereinshafen/
   modules/         installed modules, one folder each; not in git
     enabled.json   the ids of the modules that are enabled
   public/          index.php
-  scripts/         php, ci, e2e, lint, check-module: for development, not in the image
+  scripts/         php, name, ci, e2e, lint, check-module: for development, not in the image
   src/
     Kernel.php     loads the core and the modules that are enabled
     Module/        finding and reading modules, module page, upload

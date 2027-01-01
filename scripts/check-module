@@ -8,8 +8,8 @@ cd "$(dirname "$0")/.."
 # A modules folder of its own, in which only this module lies and is enabled.
 modules=$(mktemp -d)
 mkdir -p modules "$modules/module"
-compose="docker compose -p vereinshafen-module -f compose.tools.yaml"
-trap '$compose down --volumes; rm -r "$modules"' EXIT
+compose="docker compose -p $(scripts/name "module-$(basename "$module")") -f compose.tools.yaml"
+trap '$compose down --volumes --rmi local; rm -r "$modules"' EXIT
 php="$compose run --rm -v $modules:/app/modules -v $module:/app/modules/module php"
 
 $php php -r '

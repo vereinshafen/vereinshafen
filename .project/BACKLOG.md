@@ -10,4 +10,3 @@ SPEC.md or ARCHITECTURE.md goes to "Open decisions" in STATUS.md. Items worked o
 are deleted.
 
 - [ ] <severity>: <component>: <what goes wrong for whom> (source: <phase> <plan> review)
-- [ ] bug: tooling: `compose.tools.yaml` fixes the project name `vereinshafen-tools`, so every checkout and worktree shares one test database, and plans whose tests run at the same time break each other (duplicate users, lost database host); phase 05 worked around it with `-p vereinshafen-<plan>` (source: 05 05-03 and 05-04)

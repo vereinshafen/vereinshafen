@@ -1,7 +1,5 @@
 # Tools for development: PHP, Composer, the test database and the test mail servers.
-# docker compose -f compose.tools.yaml run --rm php composer test
-name: vereinshafen-tools
-
+# scripts/php composer test
 services:
   php:
     build:

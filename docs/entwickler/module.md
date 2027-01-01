@@ -8,12 +8,12 @@ einem eigenen Repository.
 
 ## Entwicklung einrichten
 
-Du brauchst nur Git und Docker mit Compose. Alle Befehle laufen im Container:
+Du brauchst nur Git und Docker mit Compose. Alle Befehle laufen im Container; jeder Checkout bekommt eigene Container und eine eigene Testdatenbank:
 
 ```bash
-docker compose -f compose.tools.yaml run --rm php composer install
-docker compose -f compose.tools.yaml run --rm php composer test
-docker compose -f compose.tools.yaml run --rm php composer lint
+scripts/php composer install
+scripts/php composer test
+scripts/php composer lint
 ```
 
 `scripts/ci` führt aus, was auch GitHub prüft: Linter, Tests, Paketprüfung
