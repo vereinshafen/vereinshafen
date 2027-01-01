@@ -12,14 +12,14 @@ STATUS: IN_PROGRESS
 - Milestone: 2
 - Phase: -
 - Base branch: wcc/milestone-2
-- Last done: F3 New passwords are entered twice; a refused form says so once above its fields; the administrator's address is changed only with app:admin:email and the administrator has no page; Einstellungen is a submenu with Allgemein and Module; the user menu groups Hell, Dunkel and Automatisch under Darstellung.
+- Last done: 07 Whoever holds "Benutzer und Rollen verwalten" creates, changes and deletes roles under Einstellungen > Rollen and grants them on the page of a user; each user sees exactly the pages and menu entries of their roles, and the setup creates "Vorstand" with every right. A refused test mail stays on the settings page with the error at its field.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
 - The user's application runs on this machine with data: containers `vereinshafen-*-1` and
   `mailtest`, volumes and network `vereinshafen_*`, ports 8080 and 8025, image
   `ghcr.io/vereinshafen/vereinshafen:dev`. Never stop, rebuild, retag or remove any of it.
-- Next: 07 Roles and rights, granted everywhere; then the work stops, 08 only when the user says so.
+- Next: 08 Areas; the work stops here, 08 only when the user says so.
 
 ## Open manual checks
 

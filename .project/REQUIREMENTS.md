@@ -366,14 +366,14 @@ that continue the numbers here.
 | MAIL-18 | 06 | x |
 | SEC-10 | 06 | x |
 | UI-20 | 06 | x |
-| IAM-05 | 07 | |
-| ROLE-03 | 07 | |
-| ROLE-04 | 07 | |
-| ROLE-05 | 07 | |
-| ROLE-06 | 07 | |
-| ROLE-07 | 07 | |
-| ROLE-13 | 07 | |
-| ROLE-15 | 07 | |
+| IAM-05 | 07 | x |
+| ROLE-03 | 07 | x |
+| ROLE-04 | 07 | x |
+| ROLE-05 | 07 | x |
+| ROLE-06 | 07 | x |
+| ROLE-07 | 07 | x |
+| ROLE-13 | 07 | x |
+| ROLE-15 | 07 | x |
 | ROLE-01 | 08 | |
 | ROLE-02 | 08 | |
 | ROLE-08 | 08 | |

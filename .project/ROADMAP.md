@@ -19,15 +19,7 @@ the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`
 - [x] F2 Feedback on phase 05 (UI-26)
 - [x] 06 Users and passwords (IAM-01, IAM-02, IAM-03, IAM-04, IAM-06, IAM-07, IAM-08, MAIL-05, MAIL-18, SEC-10, UI-20)
 - [x] F3 Feedback on phase 06 (UI-13, IAM-18, SEC-12)
-- [ ] 07 Roles and rights, granted everywhere. Requirements: IAM-05, ROLE-03, ROLE-04, ROLE-05, ROLE-06, ROLE-07, ROLE-13, ROLE-15. Depends on: F3.
-      Success criteria:
-      1. A user with a role sees exactly the pages and menu entries of its rights, a user without one only the dashboard and the user menu.
-      2. The role form lists the rights of the core and of the enabled modules, with the warning at "Einstellungen und Module verwalten".
-      3. A role saved while a module is switched off has the rights of that module again once it is switched on.
-      "Rollen" stands under "Einstellungen" with the priority 900 and needs `app.users`, so a user
-      with that right alone sees "Einstellungen" with "Rollen" only.
-      4. A refused test mail (the form "Empfänger" in the card "Mail") follows UI-13 like every other form:
-      the settings page is shown again with the message above its field and the error at it (left over from F3).
+- [x] 07 Roles and rights, granted everywhere (IAM-05, ROLE-03, ROLE-04, ROLE-05, ROLE-06, ROLE-07, ROLE-13, ROLE-15)
 - [ ] 08 Areas: a role holds everywhere or in one area. Requirements: ROLE-01, ROLE-02, ROLE-08, ROLE-14. Depends on: 07.
       Success criteria:
       1. A user with a role in one area sees in a list only the entries of that area and is refused an entry of another one by its address.
