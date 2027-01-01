@@ -56,11 +56,12 @@ final class ModuleBundleTest extends WebTestCase
     public function testMOD_32_EntityAndModelAreNoServices(): void
     {
         self::copyModule('fixture-v1');
-        foreach (['Entity', 'Model', 'Extra'] as $folder) {
+        foreach (['Entity', 'Model', 'Booking/Entity', 'Booking/Model', 'Booking/Extra'] as $folder) {
+            $namespace = str_replace('/', '\\', $folder);
             self::writeModuleFile("src/$folder/Block.php", <<<PHP
                 <?php
 
-                namespace Vereinshafen\Fixture\\$folder;
+                namespace Vereinshafen\Fixture\\$namespace;
 
                 use Vereinshafen\Layout\Api\PageSlotInterface;
 
@@ -83,7 +84,7 @@ final class ModuleBundleTest extends WebTestCase
         $crawler = self::createClient()->request('GET', '/');
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['Extra'], $crawler->filter('.extra-block')->extract(['_text']));
+        self::assertSame(['Booking/Extra'], $crawler->filter('.extra-block')->extract(['_text']));
     }
 
     private static function writeModuleFile(string $name, string $content): void

@@ -113,7 +113,8 @@ Es gibt zwei Richtungen:
   [Services benutzen](#services-benutzen).
 
 Der Kern lädt alle Klassen aus `src/` als Services, mit `autowire` und `autoconfigure`.
-Ausgenommen sind die Ordner `Entity` und `Model`. Ein Menüeintrag, ein Block oder eine
+Ausgenommen sind die Ordner `Entity` und `Model`, auch in Themenordnern wie
+`src/Booking/Entity/`. Ein Menüeintrag, ein Block oder eine
 Aufgabe erscheint deshalb von selbst, sobald die Klasse da ist.
 
 Braucht ein Service eine besondere Angabe, zum Beispiel einen festen Wert im
@@ -467,13 +468,20 @@ bekommt es den Stimulus-Controller des Kerns:
 
 ## Bauen und testen
 
-Die Tests eines Moduls laufen in dessen eigenem Repository, gegen die unveränderte
-Anwendung. Das Repository
-[module-example](https://github.com/vereinshafen/module-example) zeigt, wie es geht:
-`scripts/ci` holt den Kern, hängt den Ordner des Moduls nach `modules/<id>/` ein, trägt
-die Kennung in `modules/enabled.json` ein und führt dort Linter und Tests aus. Die Tests
-erweitern `KernelTestCase` oder `WebTestCase` von Symfony; das Modul ist darin
-eingeschaltet. Es ist auch die Vorlage für ein eigenes Modul.
+`scripts/check-module` im Repository des Kerns prüft ein Modul. Es bekommt den Ordner
+des Moduls:
+
+```bash
+scripts/check-module ../module-example
+```
+
+Das Skript schaltet nur dieses Modul ein, lässt den Linter des Kerns darüber laufen,
+vergleicht die Migrationen mit den Entities und führt die Tests in `tests/` aus. Das
+Modul braucht dafür keine eigene Konfiguration, und am Kern ändert sich nichts. Die
+Tests erweitern `KernelTestCase` oder `WebTestCase` von Symfony.
+
+Das Repository [module-example](https://github.com/vereinshafen/module-example) ist die
+Vorlage für ein eigenes Modul. Sein `scripts/ci` holt den Kern und ruft das Skript auf.
 
 ## Ein Modul neben der Anwendung entwickeln
 

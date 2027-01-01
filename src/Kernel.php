@@ -117,7 +117,8 @@ class Kernel extends BaseKernel
         $services = $container->services()->defaults()->autowire()->autoconfigure();
         foreach ($module->psr4 as $prefix => $path) {
             $folder = $module->folder . '/' . rtrim($path, '/');
-            $services->load($prefix, $folder . '/')->exclude($folder . '/{Entity,Model}/');
+            $services->load($prefix, $folder . '/')
+                ->exclude([$folder . '/{Entity,Model}/', $folder . '/*/{Entity,Model}/']);
         }
         if (is_file($module->folder . '/config/services.yaml')) {
             $container->import($module->folder . '/config/services.yaml');

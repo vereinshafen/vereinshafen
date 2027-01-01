@@ -74,14 +74,7 @@
         "post-update-cmd": [
             "@auto-scripts"
         ],
-        "lint": [
-            "php-cs-fixer check",
-            "! LC_ALL=C.UTF-8 grep -rnE --include='*.php' --include=console --exclude=reference.php '.{121,}' bin src tests migrations public config",
-            "phpstan analyse --memory-limit=512M",
-            "bin/console lint:container",
-            "bin/console lint:yaml config translations",
-            "bin/console lint:twig templates"
-        ],
+        "lint": "scripts/lint",
         "fix": "php-cs-fixer fix",
         "test": "phpunit"
     },

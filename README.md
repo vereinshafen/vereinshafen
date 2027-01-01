@@ -25,6 +25,7 @@ docker compose -f compose.tools.yaml run --rm php composer install
 | `docker compose -f compose.tools.yaml run --rm php composer lint` | Stil und statische Prüfung |
 | `docker compose -f compose.tools.yaml run --rm php composer fix` | Stil in Ordnung bringen |
 | `scripts/ci` | alles, was auch GitHub prüft |
+| `scripts/check-module <Ordner>` | Linter und Tests eines Moduls |
 
 ## Dokumentation
 

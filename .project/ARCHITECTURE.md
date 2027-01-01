@@ -21,7 +21,7 @@ vereinshafen/
   modules/         installed modules, one folder each; not in git
     enabled.json   the ids of the modules that are enabled
   public/          index.php
-  scripts/         ci, e2e: scripts for development, not in the image
+  scripts/         ci, e2e, lint, check-module: for development, not in the image
   src/
     Kernel.php     loads the core and the modules that are enabled
     Module/        finding and reading modules, module page, upload
@@ -219,10 +219,14 @@ core are more likely to change between versions. From phase 04 on these are:
   served as `modules/<id>/`, with its Stimulus controllers in
   `assets/controllers/<id>/` (named `<id>--<name>`), `templates/`,
   `translations/`. The kernel registers its classes (as services with autowire
-  and autoconfigure, all but the folders `Entity` and `Model`), bundle,
+  and autoconfigure, all but the folders `Entity` and `Model`, also in
+  folders of a subject), bundle,
   `migrations/` and `assets/`. A `config/services.yaml`, for the rare service
   that needs more, is loaded afterwards, so its entries win. Symfony's bundle conventions find `templates/`
   and `translations/`. The bundle class is empty.
+- `scripts/check-module <folder>` checks a module inside the core: linter,
+  migrations against entities, tests. `scripts/lint` is the one linter for both, run
+  by `composer lint` with or without the folder of a module.
 - A module can use the scripts the core ships (Stimulus, Tabler) and its own
   files by relative import; it cannot add entries to the core's importmap.
 - Upload: `ModuleInstaller::install()` checks the ZIP (opened read-only,

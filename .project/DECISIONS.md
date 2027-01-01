@@ -65,6 +65,14 @@ in ARCHITECTURE.md or the plan.
 - Why: Composer's root version is `dev-main` in a checkout and unusable in the image.
 - Cost of change: medium
 
+## 2027-01-01 The core checks a module
+
+- Type: change
+- Phase: feedback on module-example
+- What: `scripts/check-module <folder>` in the core runs linter and tests of a module; the module holds neither the commands nor a configuration. The commands of the linter stand once, in `scripts/lint`.
+- Why: Every module would have copied the commands, and they would have drifted apart.
+- Cost of change: medium
+
 ## 2027-01-01 The core loads the classes of a module itself
 
 - Type: change
