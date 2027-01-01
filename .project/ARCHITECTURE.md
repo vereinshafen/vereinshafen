@@ -21,7 +21,7 @@ vereinshafen/
   modules/         installed modules, one folder each; not in git
     enabled.json   the ids of the modules that are enabled
   public/          index.php
-  scripts/         ci, e2e, lint, check-module: for development, not in the image
+  scripts/         php, ci, e2e, lint, check-module: for development, not in the image
   src/
     Kernel.php     loads the core and the modules that are enabled
     Module/        finding and reading modules, module page, upload
@@ -30,8 +30,9 @@ vereinshafen/
     Layout/        frame of every page: menu, top bar, page slots
     Mail/          direct mail and its settings
     Settings/      stored settings of the core and the modules
-    User/          setup, login, users, roles, rights and areas (milestone 2)
-  templates/       one folder per subject, as in src/
+    Setup/         the page of the first start
+    User/          login, users, roles, rights and areas (milestone 2)
+  templates/       base, narrow and the head they share with the error page; one folder per subject, as in src/
   tests/           PHP tests only, one folder per subject, as in src/
   translations/    messages.de.yaml
   compose.yaml, compose.tools.yaml, Dockerfile, .dockerignore
@@ -74,9 +75,13 @@ src/Finance/
 - A controller takes the request, checks the right and shows the page. It holds
   no logic of the subject.
 - The rules for input stand at the entity.
+- What is created, renamed or linked to has an id of its own. A pure lookup table with
+  fixed names takes the name as its key (`ScheduledTask`, `Setting`).
 - A repository exists only for queries of our own.
 - A further class exists only where more happens than saving. It is named after
   its task (`BookingImporter`), never Service or Manager.
+- A class of our own exists only when it does something itself, never just to hand a call
+  on to another service.
 - `templates/` and `tests/` have the same folders of subjects; components of
   Twig lie in `templates/components/Core/`.
 - In the code modules are enabled and disabled (`enable()`, `disable()`), never
@@ -194,8 +199,10 @@ A class of the module that implements one of them is found by itself
 | `User/Api/` | `RightProviderInterface` | `rights()`: the rights a subject or a module brings, each a `Right` of `User/Model/` (from phase 05 on) |
 | `User/Api/` | `BelongsToAreaInterface` | `getArea()`: an entity that lies in an area; the subject of a check (from phase 08 on) |
 
-Everywhere the core comes first, then the modules. What has to stand higher gets
-Symfony's `#[AsTaggedItem(priority: …)]`.
+The order of menu entries and settings cards comes from Symfony's
+`#[AsTaggedItem(priority: …)]` at the class, the largest number first; a class without it
+has 0. The numbers of the core are in UI-SPEC.md, far apart, so a module can stand between
+two entries. Everywhere else the core comes first, then the modules.
 
 They grow with the layers, each at its subject: list and dashboard
 section (3), events of members (5). `DocumentationTest` finds them in the `Api/`
@@ -209,7 +216,7 @@ core are more likely to change between versions. From phase 04 on these are:
 | Class | What for |
 |-------|----------|
 | `Vereinshafen\Mail\Mailer` | send a direct mail; returns a `MailResult` of `Mail/Model/` |
-| `Vereinshafen\Settings\Settings` | `get(name)` and `set(name, value)`: text values of the module, names starting with its id; `set` with null deletes |
+| `Vereinshafen\Settings\Settings` | `get(name)` and `set(name, value)`: text values of the module, names starting with its id; `set` with null deletes; `get` is the Twig function `setting(name)` |
 | `Vereinshafen\User\UserAreas` | `all(right)`: the areas the user has the right for, archived ones included, for lists; `active(right)`: the same without the archived ones, for the choices of a form (from phase 08 on) |
 
 ### Module
@@ -329,9 +336,11 @@ core are more likely to change between versions. From phase 04 on these are:
   address with a slash too many (`/settings/`) is refused instead of redirected, and the
   handbook says that `#[IsGranted]` is used without `methods`, which would leave the
   other methods open.
-- `Right(name, label, perArea = false, hint = null)`, label and hint as `TranslatableInterface`: the name starts with `app.` or the
-  id of the module; `perArea` comes with phase 08; `hint` is a sentence the role form
-  shows beside it. `Settings/SettingsRights` brings `app.settings`, `User/UserRights`
+- `Right(name, label)`, the label as `TranslatableInterface`: the name starts with `app.` or the
+  id of the module. Phase 07 adds `hint = null`, a sentence the role form shows beside it, phase
+  08 `perArea = false`. The texts lie at their subject: `settings.right` for `app.settings`, later
+  `settings.right_help` for its hint, `user.right` and `area.right`; in a module likewise (`note.right`).
+  `Settings/SettingsRights` brings `app.settings`, `User/UserRights`
   brings `app.users` and `app.areas`, each with the phase that builds its pages.
 - `RightVoter` is the only place that decides on a right. It knows the registered
   rights only, so a misspelt one is refused. The administrator holds every one. For others
@@ -355,10 +364,13 @@ core are more likely to change between versions. From phase 04 on these are:
   link itself is the key to the page, nobody is logged in by it, and no session has to
   remember that somebody came from a mail. `/password` asks for the current one with the
   constraint `UserPassword`.
-- The rule for a new password (at least 10 characters, nothing else) stands in one class,
-  which the forms and the server command use alike; the hint at the field takes the number
-  from there. The pages of phase 06 use the same.
-- `/setup` is open while there is no user; the login page leads there then. It stores the
+- The rule for a new password (at least 10 characters, nothing else) is the constraint
+  `NewPassword`, which extends Symfony's `Compound`; the forms and the server command use
+  `new NewPassword()`. Its message lies in `translations/validators.de.yaml`; message and hint at
+  the field take the number from `NewPassword::MIN_LENGTH`. The pages of phase 06 use the same.
+- How a user is shown ("Administrator" or the e-mail address) is decided in one place, for the
+  bar, the dashboard and the list of users.
+- `Setup/` is a subject of its own. `/setup` is open while there is no user; the login page leads there then. It stores the
   name of the club as `app.club_name` in `Settings`, from phase 07 on creates the role
   "Vorstand", from phase 08 on the area "Verein".
 - Accepted: the counters of wrong passwords and of links lie in the cache folder, so they
@@ -380,7 +392,9 @@ core are more likely to change between versions. From phase 04 on these are:
 ### Layout
 
 - `templates/base.html.twig` with menu, messages and slots. Every page of the
-  core and of a module extends it.
+  core and of a module extends it. Setup and login extend `templates/narrow.html.twig`
+  beside it. The part of the `<head>` all three of base, narrow and the error page have is one
+  template they include; it needs no database, since the error page must work without one.
 - A bar at the top beside the menu on the left: the name of the application
   (from milestone 2 on: of the club), on the right the user menu. On a phone the bar alone, with the button for the menu.
 - Light or dark follows the device or the choice of the user (phase 06). A small script sets `data-bs-theme` before

@@ -10,6 +10,8 @@ These rules come before everything below.
 - One way instead of two, a fixed value instead of a setting.
 - No special rule for a single case and nothing in advance. Name a rare case
   to the user instead of building it in.
+- A class of our own exists only when it does something itself, not just to hand
+  a call on to another service.
 - Rights and input are checked in one place, not again in every service.
 - A new requirement needs the user's yes.
 - Queries go through Doctrine (ORM, DQL, query builder). No column type, index
@@ -38,6 +40,8 @@ holds for the core, the example module and every later module.
 - Arguments and parameters stand all in one line or each in a line of its own.
 - When a parameter has an attribute, every parameter stands in a line of its own
   and the attribute in the line above its parameter.
+- A parameter gets a PHPDoc comment only when its name and type do not explain
+  it: a special meaning of null, a unit, a limit, what an array holds.
 - Names of interfaces end in `Interface`: `MenuProviderInterface`.
 - No comma after the last element, also not in arrays and `match`. Excepted
   are files Symfony writes itself (`config/bundles.php`, `importmap.php`).

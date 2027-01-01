@@ -50,6 +50,24 @@ Binding rules for everything the user sees.
 - Language: German, plain, addressing the user with "du".
 - Setup, login, forgotten and new password are one narrow card with the logo above it,
   without menu and bar.
+- Order of the menu and of the settings cards: by priority, the largest number first, with
+  wide gaps so that modules fit in between. Without a number a module has 0.
+
+  | Menu entry | Priority |
+  |------------|----------|
+  | Dashboard | 1000 |
+  | Members (layer 5) | 800 |
+  | Finances (layer 6) | 700 |
+  | Mass mail (layer 7) | 600 |
+  | a module that names none | 0 |
+  | Benutzer (phase 06) | -900 |
+  | Einstellungen | -1000 |
+
+  | Settings card | Priority |
+  |---------------|----------|
+  | Verein | 1000 |
+  | Mail | 900 |
+  | a module that names none | 0 |
 - Menu: "Benutzer" with "Rollen" and "Bereiche" under it. The page of a user has one card
   per subject: e-mail address, roles, invitation, lock and delete.
 - The error page has a sentence of its own for 403, "Für diese Seite fehlt dir das Recht.",

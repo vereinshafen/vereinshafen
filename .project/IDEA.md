@@ -48,7 +48,8 @@ rebuilt in a later version while the modules keep running.
 
 - Modules in repositories of their own, by the project and by others. The
   first after this version: PayPal, and the income surplus statement (EÜR)
-  with the settlement per area, for example per event.
+  with the settlement per area, for example per event. Later also finding a
+  date: members vote on proposed dates.
 - Backup and restore, uninstalling modules, modules that need other modules
 - A second factor for the login
 - HTML mails with editable templates

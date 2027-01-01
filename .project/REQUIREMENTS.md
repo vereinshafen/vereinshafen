@@ -53,7 +53,7 @@ others are what the user has agreed to and are planned when their layer starts.
 - MOD-14 A new version of a module that is switched on, uploaded or copied, is in use from the next request on, its migrations included, without any further step (goal 3) [e2e]
 - MOD-15 One content security policy, the same for every page and module, allows scripts of the installation only (goal 3) [unit]
 - MOD-27 A folder in the modules directory whose `composer.json` is missing, unreadable or incomplete is left out and does not stop the application (goal 3) [unit]
-- MOD-29 A module reads and writes settings of its own, kept in the database: text values under names that start with its id (goal 3) [unit]
+- MOD-29 A module reads and writes settings of its own, kept in the database: text values under names that start with its id; a template reads one with the Twig function `setting(name)` (goal 3) [unit]
 - MOD-30 A module adds a card to the settings page with a form of its own, without a controller, route or template; the core checks the input, has it saved and says so (goal 3) [unit]
 - MOD-31 A module adds a page of its own under "Einstellungen" in the menu (goal 3) [unit]
 - MOD-32 The classes of a module are services without any configuration, all but those in `Entity` and `Model`, also in folders of a subject; entries of a `config/services.yaml` of the module win (goal 3) [unit]
@@ -107,7 +107,7 @@ them knows an area. "Administrator" means the one fixed account of IAM-07.
 
 - SEC-02 Every page, of the core or of a module, says who may open it: everybody, every logged-in user, or whoever holds a named right; a page that says nothing stays closed (goal 1) [unit]
 - SEC-03 A session that was not used for two hours has ended (goal 1) [unit]
-- SEC-11 A new password has at least 10 characters and no other rule, the same at the setup, "Neues Passwort", "Passwort ändern" and the server command; the field says the minimum length as a hint (goal 1) [unit]
+- SEC-11 A new password has at least 10 characters and no other rule, the same at the setup, "Neues Passwort", "Passwort ändern" and the server command; the field says the minimum length as a hint, and one that is too short is refused with "Das Passwort muss mindestens 10 Zeichen haben." (goal 1) [unit]
 - SEC-10 The page that sets a new password without asking for the current one opens only with a valid link from a mail; the link does not log in and stops working once the password or the e-mail address has changed (goal 1) [unit]
 
 ### Interface (`UI`)
@@ -116,6 +116,7 @@ them knows an area. "Administrator" means the one fixed account of IAM-07.
 - UI-10 The dashboard greets the user with the e-mail address, the administrator as "Administrator" (members by name from layer 5 on, MEM-18) (goal 1) [unit]
 - UI-25 Whoever opens a page without the right for it reads on the error page "Für diese Seite fehlt dir das Recht." (goal 1) [unit]
 - UI-20 A user chooses in the user menu between light, dark and as the device is set, and that is remembered for the user (goal 1) [unit]
+- UI-26 The entries of the menu and the cards of the settings page stand in the order of their priorities, the largest first; a module that names none stands between "Dashboard" and "Einstellungen" and below the cards of the core, and one that names a priority stands where that number puts it (goal 1) [unit]
 - UI-24 The card "Verein" of the settings page changes the name of the club, which the bar at the top shows (goal 1) [unit]
 
 ### Users (`IAM`)
@@ -343,6 +344,7 @@ that continue the numbers here.
 | UI-06 | 05 | x |
 | UI-10 | 05 | x |
 | UI-24 | 05 | x |
+| UI-26 | F2 | |
 | ROLE-09 | 05 | x |
 | ROLE-10 | 05 | x |
 | IAM-01 | 06 | |

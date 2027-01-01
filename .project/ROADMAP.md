@@ -11,10 +11,12 @@ Done: phases 01–04, F1; tag wcc-milestone-1
 
 ## Milestone 2: Users
 
-After phases 05 and 08 the example module follows with its phases 02 and 03, before
+After phases 05, F2 and 08 the example module follows with its phases 02, F1 and 03, before
 the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`.
 
 - [x] 05 Setup and login (OPS-04, OPS-05, AUTH-01, AUTH-02, SEC-02, SEC-03, SEC-11, UI-06, UI-10, UI-24, UI-25, ROLE-09, ROLE-10)
+- [ ] T1 Tooling: every checkout on its own. Depends on: 05.
+- [ ] F2 Feedback on phase 05. Requirements: UI-26. Depends on: T1.
 - [ ] 06 Users and passwords: the administrator manages users, who set their passwords themselves. Requirements: IAM-01, IAM-02, IAM-03, IAM-04, IAM-06, IAM-07, IAM-08, MAIL-05, MAIL-18, SEC-10, UI-20. Depends on: 05.
       Success criteria:
       1. An invited user sets a password with the link of the mail and then logs in with it; the same link does not work a second time.

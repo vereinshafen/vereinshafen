@@ -16,7 +16,8 @@ STATUS: IN_PROGRESS
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
-- Next: 06 Users and passwords, when the user says so.
+- Next: T1 and F2 with the user's changes after reading phase 05; then the work
+  stops, 06 only when the user says so.
 
 ## Open manual checks
 
@@ -25,7 +26,7 @@ STATUS: IN_PROGRESS
      phases/<id>/CHECKS.md. /wcc:project walks through them at the end of the
      milestone. -->
 
-- DOC-04 (05): the installation guide can be followed without asking, up to the setup and the first login
+- none
 
 ## Open decisions
 

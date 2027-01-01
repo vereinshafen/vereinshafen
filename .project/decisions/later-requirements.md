@@ -107,6 +107,18 @@ a settlement per area, for example per event, and the library for its PDF.
 - FIN-24 A switch, off by default, assigns every category to one of the four tax spheres; it is a card of the system settings page [unit]
 - FIN-25 A section of the dashboard shows the income, the expenses and the surplus of the current year over the areas the user may read and leads to the statement, to whoever may view the statement [unit]
 
+## A module of its own: finding a date
+
+Built after this version, in a repository of its own. It needs the members (milestone 5),
+and the queue (milestone 7) only for the mail with the result. Open: who is invited, and
+whether people without a login can vote through a link.
+- POLL-01 Whoever holds the right for it creates a poll with a title, a description and several proposed dates [unit]
+- POLL-02 A participant answers each proposed date with "Ja", "Zur Not" or "Nein" and can change the answers while the poll is running [unit]
+- POLL-03 An overview shows all answers and which date fits best [unit]
+- POLL-04 Whoever created the poll sets the date and thereby ends the poll; the result stands in the poll [unit]
+- POLL-05 A switch of each poll, off at first, sends the result by mail [unit]
+- POLL-06 The dashboard shows a user the running polls that the user has not answered yet [unit]
+
 ## 7 Mass mail: queue and mass mail
 
 - MASS-08 A confirmed mass mail can be stopped; the mails not sent yet stay unsent and are shown as such [unit]

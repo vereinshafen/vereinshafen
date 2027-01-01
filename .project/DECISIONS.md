@@ -33,20 +33,44 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2027-01-01 Changes after reading phase 05 are released for building, phase 06 is not
+
+- Type: approval
+- Phase: change
+- What: T1 and F2 here, then the feedback phase of module-example; both branches `wcc/milestone-2` are pushed and their CI must be green; then the work stops. Nothing is built against two setups sent in the same instant.
+- Why: The user has read and tried phase 05; the reading goes on before phase 06.
+- Cost of change: low
+
+## 2027-01-01 Priorities far apart set the order of menu and settings cards
+
+- Type: change
+- Phase: feedback on phase 05
+- What: `#[AsTaggedItem(priority: …)]` with the numbers in UI-SPEC.md; a module without one has 0 and stands between Dashboard and Einstellungen.
+- Why: Modules can put themselves between two entries of the core.
+- Cost of change: medium (module authors rely on the numbers)
+
+## 2027-01-01 Names and places of the user's feedback on phase 05
+
+- Type: change
+- Phase: feedback on phase 05
+- What: The setup is a subject of its own; `ClubName` is gone, `Settings::get()` is the Twig function `setting`; `Right` holds only what is used; texts of rights lie at their subject; `NewPassword` is a compound constraint.
+- Why: The user reads the code: no class that only hands on, nothing in advance, everything at its subject.
+- Cost of change: medium
+
+## 2027-01-01 Every checkout has compose names of its own
+
+- Type: change
+- Phase: feedback on phase 05
+- What: `scripts/php` and `scripts/e2e` form the project name from the folder of the checkout; it is never that of a running application, and cleaning up touches the own checkout only.
+- Why: Checkouts shared one test database and broke each other's tests.
+- Cost of change: low
+
 ## 2027-01-01 A password has at least 10 characters and no other rule
 
 - Type: approval
 - Phase: change
 - What: The same rule for every place a password is set, in the code once; the field names the minimum length.
 - Why: The user's addition when approving the plan of milestone 2.
-- Cost of change: low
-
-## 2027-01-01 Phase 05 is released for building, phase 06 is not
-
-- Type: approval
-- Phase: change
-- What: Phase 05, then phase 02 of module-example; both branches `wcc/milestone-2` are pushed and their CI must be green; then the work stops.
-- Why: The user reads the code before phase 06.
 - Cost of change: low
 
 ## 2027-01-01 Draft of milestone 2 approved
