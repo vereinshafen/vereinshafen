@@ -8,11 +8,17 @@ cd vereinshafen
 cp .env.example .env
 ```
 
-Trage in `.env` die beiden Werte ein (siehe [Einstellungen](einstellungen.md)):
+Trage in `.env` die beiden Pflichtwerte ein (siehe [Einstellungen](einstellungen.md)):
 
 ```
-APP_SECRET=<lange Zufallszeichenfolge, z. B. aus: openssl rand -hex 32>
-POSTGRES_PASSWORD=<Passwort der Datenbank>
+APP_SECRET=<geheimer Schlüssel>
+DATABASE_PASSWORD=<Passwort der Datenbank>
+```
+
+Erzeuge jeden der beiden Werte mit einem eigenen Aufruf von:
+
+```bash
+openssl rand -hex 32
 ```
 
 Dann starte alles:

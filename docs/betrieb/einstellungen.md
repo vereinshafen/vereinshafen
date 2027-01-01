@@ -1,17 +1,17 @@
 # Einstellungen
 
-Alle Einstellungen sind Umgebungsvariablen. Die ersten beiden stehen in der
-Datei `.env` (Vorlage: `.env.example`), die Compose beim Start liest. Die Datei
-gehört nicht ins Repository.
+Die ersten drei Einstellungen trägst du in die Datei `.env` ein (Vorlage:
+`.env.example`). Die übrigen setzen `compose.yaml` und das Image schon passend. Die
+Datei `.env` enthält Geheimnisse und gehört nicht ins Repository.
 
 | Variable | Pflicht | Bedeutung |
 |----------|---------|-----------|
-| `APP_SECRET` | ja | Geheimnis von Symfony für Sitzungen und Signaturen: eine lange Zufallszeichenfolge, z. B. aus `openssl rand -hex 32`. Nicht leer. |
-| `POSTGRES_PASSWORD` | ja | Passwort der Datenbank. Darf kein `@`, `:`, `/`, `?` oder `#` enthalten, weil Compose daraus die `DATABASE_URL` baut. |
-| `DATABASE_URL` | ja | Adresse der PostgreSQL-Datenbank. `compose.yaml` setzt sie aus `POSTGRES_PASSWORD`; ändere sie nur, wenn du eine andere Datenbank nutzt. |
-| `SERVER_NAME` | nein | Adresse, auf der der Webserver lauscht. `compose.yaml` setzt `:80` (reines HTTP im Container). |
-| `TRUSTED_PROXIES` | nein | Welchen Proxys die Anwendung glaubt, dass eine Seite über HTTPS geöffnet wurde. Leer (Standard): kein Proxy wird vertraut. `private_ranges` passt zu einem Proxy auf demselben Server und vertraut jeder privaten Adresse. `compose.yaml` reicht den Wert als `SYMFONY_TRUSTED_PROXIES` an die Anwendung weiter. |
-| `APP_ENV` | nein | Das Image setzt `prod`; nicht ändern. |
+| `APP_SECRET` | ja | Geheimer Schlüssel, mit dem Vereinshafen Anmeldungen schützt. Erzeuge ihn mit `openssl rand -hex 32` und gib ihn nicht weiter. |
+| `DATABASE_PASSWORD` | ja | Passwort der Datenbank, in der Vereinshafen alle Daten speichert. Nur Buchstaben und Ziffern verwenden, z. B. aus `openssl rand -hex 32`. Es gilt ab dem ersten Start; ein später geänderter Wert passt nicht mehr zur vorhandenen Datenbank. |
+| `TRUSTED_PROXIES` | nein | Nur nötig, wenn ein Reverse-Proxy mit HTTPS vor Vereinshafen steht: Damit erkennt Vereinshafen, dass eine Seite über HTTPS geöffnet wurde, und schützt das Anmelde-Cookie. `private_ranges` passt zu einem Proxy auf demselben Server und vertraut jeder privaten Adresse. Leer (Standard) wird keinem Proxy vertraut. Die Anwendung bekommt den Wert als `SYMFONY_TRUSTED_PROXIES`. |
+| `DATABASE_URL` | ja | Adresse der Datenbank, mit der sich Vereinshafen verbindet. `compose.yaml` setzt sie mit `DATABASE_PASSWORD` zusammen; ändere sie dort nur, wenn du eine andere PostgreSQL-Datenbank nutzt. |
+| `SERVER_NAME` | nein | Adresse, auf der Vereinshafen im Container antwortet. `compose.yaml` setzt `:80` (reines HTTP). |
+| `APP_ENV` | nein | Betriebsart der Anwendung. Das Image setzt `prod`; nicht ändern. |
 
 `app:check-settings` prüft beim Start `APP_SECRET` und `DATABASE_URL`, siehe
 [Befehle](befehle.md).

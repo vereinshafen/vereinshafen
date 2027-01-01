@@ -10,7 +10,7 @@ x-app: &app
     SERVER_NAME: ':80'
     APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env, see .env.example}
     SYMFONY_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
-    DATABASE_URL: postgresql://vereinshafen:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, see .env.example}@database:5432/vereinshafen?serverVersion=19&charset=utf8
+    DATABASE_URL: postgresql://vereinshafen:${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env, see .env.example}@database:5432/vereinshafen?serverVersion=19&charset=utf8
   volumes:
     - modules:/app/modules
     - var:/app/var
@@ -44,7 +44,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: vereinshafen
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, see .env.example}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env, see .env.example}
       POSTGRES_DB: vereinshafen
     volumes:
       - database:/var/lib/postgresql

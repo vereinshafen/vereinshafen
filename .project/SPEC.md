@@ -35,7 +35,8 @@ Versions as of 2026-12-31.
 ## Accounts and secrets
 
 - `APP_SECRET`: secret of Symfony, made up by whoever installs
-- `POSTGRES_PASSWORD`: password of the database in Docker Compose
+- `DATABASE_PASSWORD`: password of the database, letters and digits only, made
+  up by whoever installs; the database container gets it as `POSTGRES_PASSWORD`
 - SMTP server: entered on the settings page, needed by whoever
   installs; tests use Mailpit
 - GitHub: login of `gh`, for the repositories
