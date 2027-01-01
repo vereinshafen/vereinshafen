@@ -152,8 +152,9 @@ final class ExampleMenu implements MenuProviderInterface
 ```
 
 Der dritte Wert `parent` stellt einen Eintrag eingerückt unter einen anderen: Er nennt
-die Route des übergeordneten Eintrags. Es gibt nur diese eine Unterebene, und sie ist
-immer offen. Gibt es den übergeordneten Eintrag nicht, steht der Eintrag auf der
+die Route des übergeordneten Eintrags. Es gibt nur diese eine Unterebene. Sie ist
+aufgeklappt, solange eine ihrer Seiten oder die Seite des übergeordneten Eintrags offen
+ist; sonst öffnet sie der Pfeil neben dem Eintrag. Gibt es den übergeordneten Eintrag nicht, steht der Eintrag auf der
 obersten Ebene. Die Route `settings` des Eintrags „Einstellungen“ bleibt, darauf
 kannst du dich verlassen.
 

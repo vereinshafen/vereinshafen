@@ -32,19 +32,24 @@ final class MenuTest extends WebTestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string, list<string>, list<string>}> page, open submenus, bold entries
      */
     public static function pages(): array
     {
         return [
-            'entry' => ['/settings'],
-            'entry under another' => ['/settings/modules'],
-            'page of a module' => ['/settings/fixture']
+            'entry without others under it' => ['/', [], []],
+            'entry' => ['/settings', ['#menu-settings'], []],
+            'entry under another' => ['/settings/modules', ['#menu-settings'], ['/settings']],
+            'page of a module' => ['/settings/fixture', ['#menu-settings'], ['/settings']]
         ];
     }
 
+    /**
+     * @param list<string> $open
+     * @param list<string> $bold
+     */
     #[DataProvider('pages')]
-    public function testUI_22_CurrentEntryHighlighted(string $url): void
+    public function testUI_22_CurrentEntryHighlightedAndItsSubmenuOpen(string $url, array $open, array $bold): void
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
@@ -52,8 +57,21 @@ final class MenuTest extends WebTestCase
         $crawler = self::createClient()->request('GET', $url);
 
         self::assertResponseIsSuccessful();
-        self::assertSame([$url], $crawler->filter('aside .nav-item.active > a')->extract(['href']));
+        self::assertSame([$url], $crawler->filter('aside a.bg-primary-lt')->extract(['href']));
         self::assertSame([$url], $crawler->filter('aside [aria-current="page"]')->extract(['href']));
+        self::assertSame($bold, $crawler->filter('aside a.fw-bold')->extract(['href']));
+
+        $openButtons = $crawler->filter('aside button[aria-expanded="true"]');
+        self::assertSame($open, $openButtons->extract(['data-bs-target']));
+        self::assertCount(count($open), $crawler->filter('aside .collapse.show'));
+    }
+
+    public function testUI_22_ArrowOnlyWithSubmenuAndNamesItsEntry(): void
+    {
+        $crawler = self::createClient()->request('GET', '/');
+
+        $arrows = $crawler->filter('aside button[data-bs-toggle="collapse"]');
+        self::assertSame(['Untermenü von Einstellungen'], $arrows->extract(['aria-label']));
     }
 
     public function testUI_22_OneLevelAndUnknownParent(): void

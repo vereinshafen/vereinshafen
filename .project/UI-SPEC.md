@@ -21,8 +21,18 @@ Binding rules for everything the user sees.
   the user menu (layer 2: e-mail address, change password, light/dark/as the
   device, log out) and stays empty until then. On a phone there is only the bar,
   with the button for the menu, which folds out over the page.
-- The menu has at most one level below the top, indented and always open, on a
-  phone too. The entry of the open page is highlighted.
+- The menu has at most one level below the top, indented. All of this holds for
+  every entry alike, those of modules included, and on a phone too:
+  - A submenu is folded in. Only the one of the area the open page lies in is
+    unfolded when the page loads: on the page of the entry itself and on those
+    under it. The state is not remembered.
+  - An entry with a submenu has an arrow on its right, a button of its own: the
+    text opens the page, the arrow only folds the submenu out or in (collapse of
+    Bootstrap) and shows whether it is open. The button works with the keyboard
+    and has a label for screen readers that names the entry.
+  - The entry of the open page has a light blue tinted surface with round corners
+    and blue text (`bg-primary-lt`), no line below it. When it stands in a
+    submenu, only it is tinted and the entry above it is bold.
 - Settings have one place: a page with one card per subject, each with its own
   form and save button. A subject with many settings gets a page of its own under
   "Einstellungen" in the menu.

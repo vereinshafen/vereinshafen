@@ -1,12 +1,23 @@
 {% macro menu_item(item) %}
     {% set current = app.current_route == item.route %}
     {% set children = menu_items(item.route) %}
-    <li class="nav-item {{ current ? 'active' }}">
-        <a class="nav-link" href="{{ path(item.route) }}" {{ current ? 'aria-current="page"' }}><span class="nav-link-title">{{ item.label|trans }}</span></a>
+    {% set child_current = app.current_route in children|column('route') %}
+    {% set open = current or child_current %}
+    <li class="nav-item">
+        <div class="position-relative">
+            <a class="nav-link {{ current ? 'bg-primary-lt' }} {{ child_current ? 'fw-bold' }} {{ children ? 'pe-5' }}" href="{{ path(item.route) }}" {{ current ? 'aria-current="page"' }}><span class="nav-link-title">{{ item.label|trans }}</span></a>
+            {% if children %}
+                <button class="nav-link position-absolute top-0 end-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu-{{ item.route }}" aria-controls="menu-{{ item.route }}" aria-expanded="{{ open ? 'true' : 'false' }}" aria-label="{{ 'menu.submenu'|trans({'%entry%': item.label|trans}) }}">
+                    <span class="nav-link-toggle"></span>
+                </button>
+            {% endif %}
+        </div>
         {% if children %}
-            <ul class="navbar-nav ps-3">
-                {% for child in children %}{{ _self.menu_item(child) }}{% endfor %}
-            </ul>
+            <div class="collapse {{ open ? 'show' }}" id="menu-{{ item.route }}">
+                <ul class="navbar-nav ps-3">
+                    {% for child in children %}{{ _self.menu_item(child) }}{% endfor %}
+                </ul>
+            </div>
         {% endif %}
     </li>
 {% endmacro %}

@@ -7,8 +7,9 @@ das Logo.
 - Oben läuft eine Leiste mit dem Namen der Anwendung, daneben steht das Menü.
 - Auf einem Telefon bleibt nur die Leiste. Ihre Schaltfläche öffnet das Menü über
   der Seite; ein Tipp außerhalb schließt es wieder.
-- Der Menüeintrag der offenen Seite ist hervorgehoben. Eingerückte Einträge gehören zu
-  dem Eintrag darüber.
+- Der Menüeintrag der offenen Seite ist blau hinterlegt.
+- Ein Pfeil neben einem Eintrag klappt sein Untermenü auf und zu. Ein Klick auf den
+  Eintrag selbst öffnet seine Seite.
 - Hell oder dunkel folgt der Einstellung deines Geräts.
 
 ## Module

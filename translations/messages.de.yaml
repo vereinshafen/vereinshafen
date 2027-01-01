@@ -3,6 +3,7 @@ app:
 menu:
     toggle: Menü ein- oder ausblenden
     close: Menü schließen
+    submenu: Untermenü von %entry%
     dashboard: Dashboard
     settings: Einstellungen
     modules: Module

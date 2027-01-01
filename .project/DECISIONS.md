@@ -33,6 +33,22 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2027-01-01 Submenus are folded in and open with an arrow
+
+- Type: change
+- Phase: feedback on the manual checks of milestone 1
+- What: Only the submenu of the area of the open page is unfolded; an arrow of its own beside the entry folds it with Bootstrap's collapse, nothing is remembered; the open page is tinted with `bg-primary-lt`, the entry above it bold.
+- Why: The user's wish after seeing the menu: it stays short, and the open page is recognised at a glance.
+- Cost of change: low
+
+## 2027-01-01 The password of the database is called DATABASE_PASSWORD
+
+- Type: change
+- Phase: feedback on the manual checks of milestone 1
+- What: `.env` names it `DATABASE_PASSWORD`, without a transition for `POSTGRES_PASSWORD`; the database container still gets it under that name, because its image expects it. `.env.example` is German and says first what a value is for.
+- Why: The user found the template too dense and too close to the technology behind it.
+- Cost of change: medium (every `.env` has to be changed)
+
 ## 2026-12-31 Recurring markup of Tabler becomes a Twig component
 
 - Type: change

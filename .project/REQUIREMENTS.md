@@ -28,7 +28,7 @@ others are what the user has agreed to and are planned when their layer starts.
 - UI-18 The application is light or dark as the device is set, changes with it, and appears without a flash in the wrong variant, the error page included (goal 1) [manual]
 - UI-19 A bar at the top shows the name of the application (from layer 2 on: of the club) beside the menu on the left; on a phone there is only the bar, with a button that opens the menu over the page (goal 1) [e2e]
 - UI-21 The module page is used on a phone without scrolling sideways, its switches included (goal 1) [e2e]
-- UI-22 An entry of the menu can stand indented under another one, one level deep and always open; an entry whose parent does not exist stands at the top level; the entry of the open page is highlighted (goal 1) [unit]
+- UI-22 An entry of the menu can stand indented under another one, one level deep; an entry whose parent does not exist stands at the top level. A submenu is folded in unless the page of its entry or one under it is open; an arrow beside the entry, a button of its own, folds it out and in, and the text of the entry opens its page. The entry of the open page is highlighted; while a page of a submenu is open, the entry above it is bold (goal 1) [e2e]
 - UI-23 All settings have one place, the menu entry "Einstellungen": a page with one card per subject, each with its own form and save button, and under it in the menu the module page and pages of modules; refused input keeps the page and shows the error at its field (goal 1) [unit]
 
 ### Mail (`MAIL`)
