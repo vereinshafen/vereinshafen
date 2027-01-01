@@ -1,9 +1,16 @@
 version: 2
 updates:
+  # Symfony stays at 7.4 LTS. Everything else Composer has comes in one pull request.
   - package-ecosystem: composer
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: 'symfony/*'
+        update-types: ['version-update:semver-major']
+    groups:
+      composer:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:
