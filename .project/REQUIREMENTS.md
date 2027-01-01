@@ -344,7 +344,7 @@ that continue the numbers here.
 | UI-06 | 05 | x |
 | UI-10 | 05 | x |
 | UI-24 | 05 | x |
-| UI-26 | F2 | |
+| UI-26 | F2 | x |
 | ROLE-09 | 05 | x |
 | ROLE-10 | 05 | x |
 | IAM-01 | 06 | |
