@@ -15,9 +15,8 @@ STATUS: MANUAL_CHECK
 - Last done: 04 and the feedback on it: all settings have one place, a page with one card per subject, which modules add to; the SMTP settings are entered there and a test mail shows whether they work, with one sentence when it was not sent; the core and modules send direct mails through Mailer, and a module keeps settings of its own through Settings.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run.
-- Next: all phases of milestone 1 are built and read by the user. The draft of
-  `module-example` (`decisions/example-module.md`, last section) waits for the
-  user's approval; nothing of it is built before. The user has an
+- Next: all phases of milestone 1 are built, and the project `module-example` too.
+  The user reads its code; then the manual checks below. The user has an
   installation of their own with the project name `vereinshafen` and an
   `.env`: leave it alone, use another project name and remove all of it
   afterwards.

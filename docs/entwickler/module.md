@@ -427,21 +427,17 @@ example:
 Eine Seite erweitert `base.html.twig`. Der Seitentitel steht als `h1` über den
 Cards.
 
-**Texte:** Nenne die Übersetzungsdatei deines Moduls einmal oben im Template, dann genügt
-danach `|trans`. In PHP gibst du `domain: 'example'` an.
-
-```twig
-{% extends 'base.html.twig' %}
-{% trans_default_domain 'example' %}
-```
+**Texte:** Nenne bei jedem Text die Übersetzungsdatei deines Moduls, im Template wie in
+PHP mit `domain: 'example'`. Symfonys `trans_default_domain` hilft nicht: Es gilt nicht
+im Inhalt einer Card.
 
 **Card:** `Core:Card` bringt Rahmen, Titel (`h2`) und Abstand nach unten mit. Der
 Inhalt ist frei: Text und Formulare stehen in `card-body`, eine Tabelle steht direkt
 in der Card und reicht so bis zum Rand.
 
 ```twig
-<h1 class="page-title mb-3">{{ 'note.title'|trans }}</h1>
-<twig:Core:Card title="{{ 'note.list'|trans }}">
+<h1 class="page-title mb-3">{{ 'note.title'|trans(domain: 'example') }}</h1>
+<twig:Core:Card title="{{ 'note.list'|trans(domain: 'example') }}">
     <div class="card-body">Inhalt</div>
 </twig:Core:Card>
 ```
@@ -455,7 +451,7 @@ Template:
 ```twig
 <form method="post" action="{{ path('example_delete', {id: entry.id}) }}">
     <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
-    <button class="btn btn-danger">{{ 'note.delete'|trans }}</button>
+    <button class="btn btn-danger">{{ 'note.delete'|trans(domain: 'example') }}</button>
 </form>
 ```
 
@@ -471,12 +467,13 @@ bekommt es den Stimulus-Controller des Kerns:
 
 ## Bauen und testen
 
-Die Tests eines Moduls laufen in dessen eigenem Repository, gegen die
-unveränderte Anwendung; eine Basisklasse für Tests gibt der Kern nicht vor. Das
-Repository `module-example` zeigt, wie es geht. Richte den Kern wie oben ein, lege
-den Ordner des Moduls nach `modules/<id>/`, trage die Kennung in
-`modules/enabled.json` ein und führe die Tests aus. Der Kern bleibt dabei
-unverändert; das Modul bringt alles Nötige selbst mit.
+Die Tests eines Moduls laufen in dessen eigenem Repository, gegen die unveränderte
+Anwendung. Das Repository
+[module-example](https://github.com/vereinshafen/module-example) zeigt, wie es geht:
+`scripts/ci` holt den Kern, hängt den Ordner des Moduls nach `modules/<id>/` ein, trägt
+die Kennung in `modules/enabled.json` ein und führt dort Linter und Tests aus. Die Tests
+erweitern `KernelTestCase` oder `WebTestCase` von Symfony; das Modul ist darin
+eingeschaltet. Es ist auch die Vorlage für ein eigenes Modul.
 
 ## Ein Modul neben der Anwendung entwickeln
 
