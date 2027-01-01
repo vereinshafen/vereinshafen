@@ -11,15 +11,14 @@ Binding rules for everything the user sees.
 - Colour: the harbour blue of the logo, `#0f5e9c`, as primary colour. In
   the dark a lighter shade of it, with a contrast of at least 4.5:1 for links
   on the background and for the text on buttons.
-- Light and dark: both, as the device is set, changing with it while a page is
+- Light and dark: both, as the device is set unless the user chose one, changing with it while a page is
   open. The dark variant is Tabler's (`data-bs-theme`), the error page has both
   too. Styles of the core and of modules use the colour variables of Tabler,
   never fixed colour values.
 - Layout: Tabler's layout with a menu on the left and a bar at the top. The
   menu carries the logo at its top. The bar shows the name of the application
-  on the left (from layer 2 on: of the club); its right side is the place of
-  the user menu (layer 2: e-mail address, change password, light/dark/as the
-  device, log out) and stays empty until then. On a phone there is only the bar,
+  on the left (from milestone 2 on: of the club), on its right the user menu: e-mail
+  address (the administrator: "Administrator"), "Passwort ändern", light/dark/as the device, "Abmelden". On a phone there is only the bar,
   with the button for the menu, which folds out over the page.
 - The menu has at most one level below the top, indented. All of this holds for
   every entry alike, those of modules included, and on a phone too:
@@ -49,3 +48,10 @@ Binding rules for everything the user sees.
 - Every page works at phone width without scrolling sideways and with the
   keyboard.
 - Language: German, plain, addressing the user with "du".
+- Setup, login, forgotten and new password are one narrow card with the logo above it,
+  without menu and bar.
+- Menu: "Benutzer" with "Rollen" and "Bereiche" under it. The page of a user has one card
+  per subject: e-mail address, roles, invitation, lock and delete.
+- Deleting asks first in a dialog of Tabler that says what goes with it.
+- The role form lists the rights as checkboxes; the hint of a right stands below it, and
+  from phase 08 on a right without area says "gilt nur überall".

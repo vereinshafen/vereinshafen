@@ -30,13 +30,14 @@ vereinshafen/
     Layout/        frame of every page: menu, top bar, page slots
     Mail/          direct mail and its settings
     Settings/      stored settings of the core and the modules
+    User/          setup, login, users, roles, rights and areas (milestone 2)
   templates/       one folder per subject, as in src/
   tests/           PHP tests only, one folder per subject, as in src/
   translations/    messages.de.yaml
   compose.yaml, compose.tools.yaml, Dockerfile, .dockerignore
 ```
 
-Later layers add one folder each beside these: `User/` (2), `Club/` (4),
+Later layers add one folder each beside these: `Club/` (4),
 `Member/` (5), `Finance/` and `Storage/` (6), `MassMail/` (7).
 
 ### Inside a folder of src/
@@ -186,15 +187,17 @@ A class of the module that implements one of them is found by itself
 
 | Folder | Interface | What for |
 |--------|-----------|----------|
-| `Layout/Api/` | `MenuProviderInterface` | entries in the menu, each a `MenuItem` of `Layout/Model/`; `parent` names the route of the entry it stands under (one level; an unknown parent means the top level); the route `settings` is fixed for modules; the layout reads them with the Twig function `menu_items()` |
+| `Layout/Api/` | `MenuProviderInterface` | entries in the menu, each a `MenuItem(label, route, right, parent = null)` of `Layout/Model/`; `right` names the right of its page, or null for every user, and must be stated; `parent` names the route of the entry it stands under (one level; an unknown or hidden parent means the top level); the route `settings` is fixed for modules; the layout reads them with the Twig function `menu_items()` |
 | `Layout/Api/` | `PageSlotInterface` | content on a page of the core or of another module: `slot()` gives the name of the slot, `html()` the finished HTML, which the module renders itself; a page shows its slot with the Twig function `page_slot(name)` |
 | `Settings/Api/` | `SettingsCardInterface` | a card on the settings page: `name()` (the subject in the core, the id in a module), `title()`, `formType()`, `load()`, `save()`; below its form lies the page slot `settings.<name>` |
 | `Cron/Api/` | `ScheduledTaskInterface` | work that runs in the background at the times of a cron expression |
+| `User/Api/` | `RightProviderInterface` | `rights()`: the rights a subject or a module brings, each a `Right` of `User/Model/` (from phase 05 on) |
+| `User/Api/` | `BelongsToAreaInterface` | `getArea()`: an entity that lies in an area; the subject of a check (from phase 08 on) |
 
 Everywhere the core comes first, then the modules. What has to stand higher gets
 Symfony's `#[AsTaggedItem(priority: …)]`.
 
-They grow with the layers, each at its subject: rights (2), list and dashboard
+They grow with the layers, each at its subject: list and dashboard
 section (3), events of members (5). `DocumentationTest` finds them in the `Api/`
 folders and checks that the developer handbook names them.
 
@@ -207,6 +210,7 @@ core are more likely to change between versions. From phase 04 on these are:
 |-------|----------|
 | `Vereinshafen\Mail\Mailer` | send a direct mail; returns a `MailResult` of `Mail/Model/` |
 | `Vereinshafen\Settings\Settings` | `get(name)` and `set(name, value)`: text values of the module, names starting with its id; `set` with null deletes |
+| `Vereinshafen\User\UserAreas` | `all(right)`: the areas the user has the right for, archived ones included, for lists; `active(right)`: the same without the archived ones, for the choices of a form (from phase 08 on) |
 
 ### Module
 
@@ -303,14 +307,80 @@ core are more likely to change between versions. From phase 04 on these are:
 - The test mail is a block in the page slot `settings.mail`; `MailController` only
   sends it and goes back to the settings page.
 
+### User
+
+- Entities: `User` (table `app_user`, since `user` is reserved: e-mail address in
+  small letters, password or null, locked, administrator, theme), `Role` (`role`: name
+  and the names of its rights as JSON), `RoleGrant` (`role_grant`: user, role, from
+  phase 08 on area or null for everywhere), `Area` (`area`: name, archived). The
+  sessions lie in the table `sessions` of Symfony's `PdoSessionHandler`.
+- From Symfony Security: `form_login` with its CSRF check, `logout`, `login_throttling`
+  with its defaults (symfony/rate-limiter), the password hasher, the entity provider. A
+  `UserCheckerInterface` refuses a locked user; `User` implements `EquatableInterface`, so
+  an open session ends when the user is locked or the password changes. `session.gc_maxlifetime`
+  is two hours, which `PdoSessionHandler` checks on every read; `handler_id` is the
+  `DATABASE_URL`, in the tests too (E34, E35). `User` holds no collection of its grants,
+  since the whole entity lies in the session.
+- Who may open a page is said by Symfony's `#[IsGranted]` at the controller, with one
+  of three values: `PUBLIC_ACCESS`, `ROLE_USER` or the name of a right. There is no
+  `access_control` and no `ROLE_ADMIN`; `getRoles()` of every user is `['ROLE_USER']`.
+  A listener on `kernel.controller` refuses every controller of a main request for which
+  `$event->getAttributes(IsGranted::class)` is empty (E33). It knows no exceptions: an
+  address with a slash too many (`/settings/`) is refused instead of redirected, and the
+  handbook says that `#[IsGranted]` is used without `methods`, which would leave the
+  other methods open.
+- `Right(name, label, perArea = false, hint = null)`, label and hint as `TranslatableInterface`: the name starts with `app.` or the
+  id of the module; `perArea` comes with phase 08; `hint` is a sentence the role form
+  shows beside it. `Settings/SettingsRights` brings `app.settings`, `User/UserRights`
+  brings `app.users` and `app.areas`, each with the phase that builds its pages.
+- `RightVoter` is the only place that decides on a right. It knows the registered
+  rights only, so a misspelt one is refused. The administrator holds every one. For others
+  a grant counts when its role carries the right and the grant holds everywhere, or the
+  right knows areas and the grant holds in the area of the subject; without a subject (the
+  list) any area will do. In phase 05 it grants the administrator only. A record is checked
+  with `#[IsGranted('example.notes', subject: 'note')]`.
+- A role form is saved with the chosen rights plus those the role has that are not
+  registered at the moment (ROLE-13).
+- `UserAreas::active()` filters `all()`; `all()` asks the grants. Where no area is
+  concerned, as at granting a role, all active areas are offered by the same method.
+- The administrator is a column of `User`, not a role. Its page opens for nobody else and
+  offers only the e-mail address; role, lock, invitation and deletion refuse it. This is
+  checked in one place, where the controller loads the user of the address.
+- `PasswordLink` makes and reads the links of the invitation and of the forgotten
+  password. It uses Symfony's `LoginLinkHandler` as a service of its own in
+  `config/services.yaml`, signed over id and password (E32), without `login_link` in the
+  firewall: `createLoginLink($user, Request::create($appUrl), $lifetime)` and
+  `consumeLoginLink($request)`. The public page `/password/new` reads the link when it is
+  shown and again when it is sent, saves the password and leads to the login. So the
+  link itself is the key to the page, nobody is logged in by it, and no session has to
+  remember that somebody came from a mail. `/password` asks for the current one with the
+  constraint `UserPassword`.
+- `/setup` is open while there is no user; the login page leads there then. It stores the
+  name of the club as `app.club_name` in `Settings`, from phase 07 on creates the role
+  "Vorstand", from phase 08 on the area "Verein".
+- Accepted: the counters of wrong passwords and of links lie in the cache folder, so they
+  start anew when a module or the application changes (E37); a record that does not exist
+  answers 404 also without a login (E36).
+- The healthcheck of `compose.yaml` asks `/login`: a closed page would store a new session
+  every five seconds.
+- A module decides itself what its block in a page slot shows, with `Security::isGranted()`.
+
+### Links in mails
+
+- `APP_URL` is the address of the installation without a path, by default
+  `http://127.0.0.1:8080`; `compose.yaml` hands it to the web and the cron container, and
+  `app:check-settings` refuses one that is no http or https address or has a path.
+- A link in a mail is `APP_URL` followed by the path of the route, in a request and in
+  the background work alike; the handbook names this for modules. `router.default_uri`
+  is set to it too. It does not replace `TRUSTED_PROXIES`.
+
 ### Layout
 
 - `templates/base.html.twig` with menu, messages and slots. Every page of the
   core and of a module extends it.
 - A bar at the top beside the menu on the left: the name of the application
-  (from layer 2 on: of the club), on the right the place for the user menu of
-  layer 2. On a phone the bar alone, with the button for the menu.
-- Light or dark follows the device. A small script sets `data-bs-theme` before
+  (from milestone 2 on: of the club), on the right the user menu. On a phone the bar alone, with the button for the menu.
+- Light or dark follows the device or the choice of the user (phase 06). A small script sets `data-bs-theme` before
   the page appears.
 - One content security policy for all pages, set at one place.
 - `Core:Card` (symfony/ux-twig-component) is a template alone,
@@ -324,7 +394,8 @@ core are more likely to change between versions. From phase 04 on these are:
   subject, added with the module that needs it.
 - Backup, uninstalling, dependencies between modules: new classes in their own
   folder; nothing stored has to change.
-- Second factor: a setting of the firewall of Symfony and a table.
+- Second factor: an authenticator in the firewall of Symfony and a table; the links of mails
+  do not log in, so they cannot pass it by.
 - HTML mails: inside `Mailer::send`, the callers stay.
 - Change log, closing a year: a table and a service each.
 - First release, documentation site, homepage: workflows on GitHub and a tool

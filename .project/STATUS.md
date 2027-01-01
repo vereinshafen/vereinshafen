@@ -1,4 +1,4 @@
-STATUS: DONE
+STATUS: READY
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -9,16 +9,14 @@ STATUS: DONE
      what waits for the user under "Open manual checks", what was agreed
      in DECISIONS.md. -->
 
-- Milestone: 1
+- Milestone: 2
 - Phase: -
 - Base branch: wcc/milestone-2
 - Last done: 04 and the feedback on it: all settings have one place, a page with one card per subject, which modules add to; the SMTP settings are entered there and a test mail shows whether they work, with one sentence when it was not sent; the core and modules send direct mails through Mailer, and a module keeps settings of its own through Settings.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
-- Next: the user answers the draft of milestone 2 in
-  `decisions/milestone-2-draft.md`; then the documents are written, nothing is
-  built before.
+- Next: phase 05, when the user says so.
 
 ## Open manual checks
 

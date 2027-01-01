@@ -8,7 +8,7 @@ Test levels: `unit` (checked in code), `e2e` (against the real environment
 or a browser), `none` (wiring or configuration the tests around it cover),
 `manual` (only what no test can judge; the user checks it).
 
-Every layer is a milestone. Milestone 1 is planned in detail; the lines of the
+Every layer is a milestone. Milestones 1 and 2 are planned in detail; the lines of the
 others are what the user has agreed to and are planned when their layer starts.
 
 ## Milestone 1: Foundation: kernel, modules, scheduled work, direct mail
@@ -25,7 +25,7 @@ others are what the user has agreed to and are planned when their layer starts.
 
 - UI-01 All texts of the interface are German and come from translation files, also those of modules (goal 1) [unit]
 - UI-02 The application shows the logo in the menu and as the symbol of the browser tab (from layer 2 on: on the login page too) (goal 1) [unit]
-- UI-18 The application is light or dark as the device is set, changes with it, and appears without a flash in the wrong variant, the error page included (goal 1) [manual]
+- UI-18 The application is light or dark as the device is set (from layer 2 on: unless the user chose one, UI-20), changes with it, and appears without a flash in the wrong variant, the error page included (goal 1) [manual]
 - UI-19 A bar at the top shows the name of the application (from layer 2 on: of the club) beside the menu on the left; on a phone there is only the bar, with a button that opens the menu over the page (goal 1) [e2e]
 - UI-21 The module page is used on a phone without scrolling sideways, its switches included (goal 1) [e2e]
 - UI-22 An entry of the menu can stand indented under another one, one level deep; an entry whose parent does not exist stands at the top level. A submenu is folded in unless the page of its entry or one under it is open; an arrow beside the entry, a button of its own, folds it out and in, and the text of the entry opens its page. The entry of the open page is highlighted; while a page of a submenu is open, the entry above it is bold (goal 1) [e2e]
@@ -87,57 +87,74 @@ built so far, and belong to no single phase.
 - DOC-06 The developer handbook names every extension point (goal 1) [unit]
 - DOC-07 The developer handbook describes how a module in a repository of its own is built, tested, released and installed, and that the module interface may still change before 1.0 (goal 1) [none]
 
-## Later
+## Milestone 2: Users: login, areas and rights
 
-First the layers 2 to 7 of this version, each a milestone of its own, as agreed
-with the user. Then, under "After this version", what comes after them.
+The rights of the core: `app.users` "Benutzer und Rollen verwalten", `app.areas`
+"Bereiche verwalten", `app.settings` "Einstellungen und Module verwalten"; none of
+them knows an area. "Administrator" means the one fixed account of IAM-07.
 
-### Layer 2: Users: login, areas and rights
+### Installation and operation (`OPS`)
 
-#### Installation and operation (`OPS`)
+- OPS-04 The first start asks once for the name of the club and for the e-mail address and the password of the administrator, who is shown as "Administrator" everywhere; while there is no user the login page leads there, afterwards the setup page is closed (goal 4) [unit]
+- OPS-05 A command on the server sets a new password for the administrator (goal 4) [unit]
 
-- OPS-04 The first start asks once for the name of the club and for the e-mail address and the password of the administrator, who is shown as "Administrator" everywhere, the greeting included, and creates the area "Verein"; afterwards the setup page is closed (goal 4) [unit]
-- OPS-05 A command on the server resets the administrator password (goal 4) [unit]
-
-#### Areas, roles and rights (`ROLE`)
-
-- ROLE-01 Whoever holds the right for it creates, renames and archives areas (goal 2) [unit]
-- ROLE-02 A role is granted to a user everywhere or limited to one area, several roles per user (goal 2) [unit]
-- ROLE-03 Roles are granted and revoked on the page of a user; each time it is chosen whether the role holds everywhere or in one area. A right that knows no area holds only through a role granted everywhere (goal 2) [unit]
-- ROLE-04 Rights registered by a module appear when a role is edited (goal 2) [unit]
-- ROLE-05 Whoever holds the right for it creates and changes roles that bundle rights (goal 2) [unit]
-- ROLE-06 After the setup the role "Vorstand" with every right exists; it is changed and deleted like any other. The finances (layer 6) add "Finanzprüfer" with the right to see the finances (goal 2) [unit]
-- ROLE-07 Whoever may maintain roles deletes a role after a confirmation that names how many users hold it; its grants end with it (goal 2) [unit]
-- ROLE-08 A page checks the right and the area once, when it is entered; a list shows only what lies in the areas the user may read (goal 2) [unit]
-- ROLE-09 Every group of pages has one right that a role can carry (goal 2) [unit]
-- ROLE-10 Mail settings and modules are reached by the administrator only (goal 2) [unit]
-
-#### Login (`AUTH`)
+### Login (`AUTH`)
 
 - AUTH-01 A user logs in with the e-mail address and a password, and logs out (goal 2) [unit]
 - AUTH-02 Repeated wrong passwords are slowed down (goal 2) [unit]
 
-#### Users (`IAM`)
+### Security (`SEC`)
+
+- SEC-02 Every page, of the core or of a module, says who may open it: everybody, every logged-in user, or whoever holds a named right; a page that says nothing stays closed (goal 1) [unit]
+- SEC-03 A session that was not used for two hours has ended (goal 1) [unit]
+- SEC-10 The page that sets a new password without asking for the current one opens only with a valid link from a mail; the link does not log in and stops working once the password or the e-mail address has changed (goal 1) [unit]
+
+### Interface (`UI`)
+
+- UI-06 The menu shows an entry only to whoever may open its page; an entry whose parent is hidden stands at the top level (goal 1) [unit]
+- UI-10 The dashboard greets the user with the e-mail address, the administrator as "Administrator" (members by name from layer 5 on, MEM-18) (goal 1) [unit]
+- UI-20 A user chooses in the user menu between light, dark and as the device is set, and that is remembered for the user (goal 1) [unit]
+- UI-24 The card "Verein" of the settings page changes the name of the club, which the bar at the top shows (goal 1) [unit]
+
+### Users (`IAM`)
 
 - IAM-01 On the page of a user an invitation is sent: a mail with a link, valid 7 days, with which the user sets the password (goal 2) [unit]
-- IAM-02 "Forgotten password" on the login page mails a user that is not locked a link with which the user sets a new password; the text on the page does not reveal whether the address exists (goal 2) [unit]
-- IAM-03 Whoever holds the right for it locks and unlocks a user; a locked user cannot log in, and its open sessions end; every other user may log in, no right is needed for it (goal 2) [unit]
+- IAM-02 "Forgotten password" on the login page mails a user that is not locked a link, valid one hour, with which the user sets a new password; the text on the page does not reveal whether the address exists (goal 2) [unit]
+- IAM-03 Whoever holds `app.users` locks and unlocks a user; a locked user cannot log in, and its open sessions end; every other user may log in, no right is needed for it (goal 2) [unit]
 - IAM-04 An e-mail address exists only once among the users, without regard to case; a second one is refused (goal 2) [unit]
-- IAM-05 A user sees only what the roles allow; without any right that is the dashboard with a greeting, changing the own password and logging out (goal 2) [unit]
-- IAM-06 A user changes the own password (goal 2) [unit]
-- IAM-07 The administrator is the user the setup creates: it always holds every right and cannot be deleted or locked (goal 2) [unit]
-- IAM-08 A user has an e-mail address and no name, and is shown by it; the user administration lists the users and creates, changes and deletes them for whoever holds the right for it (goal 2) [unit]
-- UI-20 A user chooses in the user menu between light, dark and as the device is set, and that is remembered for the user (goal 1) [unit]
+- IAM-05 A user sees only what the roles allow; without any right that is the dashboard with a greeting, changing the own password, light or dark and logging out (goal 2) [unit]
+- IAM-06 A user changes the own password in the user menu and enters the current one for it (goal 2) [unit]
+- IAM-07 The administrator is the user the setup creates: it always holds every right, cannot be locked or deleted, and nobody else changes it, its e-mail address included (goal 2) [unit]
+- IAM-08 A user has an e-mail address and no name, and is shown by it; the user administration lists the users and creates, changes and deletes them for whoever holds `app.users` (goal 2) [unit]
 
-#### Mail (`MAIL`)
+### Mail (`MAIL`)
 
 - MAIL-05 The confirmation of "forgotten password" always shows the same text, which also says what to do when nothing arrives within some minutes (try again or ask the club); a user gets up to 5 links within 15 minutes, so a mail that failed locks nobody out (goal 2) [unit]
+- MAIL-18 Every link in a mail starts with the address of the setting `APP_URL`, by default `http://127.0.0.1:8080`, never with the address of the request; this holds in the background work too (goal 2) [unit]
 
-#### Security (`SEC`)
+### Roles and rights (`ROLE`)
 
-- SEC-02 Every page, of the core or of a module, says who may open it: everybody (public), every logged-in user, or whoever holds a named right; a page that says nothing stays closed (goal 1) [unit]
-- SEC-03 A session that was not used for two hours has ended (goal 1) [unit]
-- SEC-04 The link of an invitation stops working after seven days and the link of a password reset after one hour (goal 1) [unit]
+- ROLE-03 Whoever holds `app.users` grants and revokes roles on the page of a user, several per user (goal 2) [unit]
+- ROLE-04 Rights registered by a module appear when a role is edited (goal 2) [unit]
+- ROLE-05 Whoever holds `app.users` creates and changes roles that bundle rights (goal 2) [unit]
+- ROLE-06 After the setup the role "Vorstand" exists with every right there is at that time, `app.settings` included; it is changed and deleted like any other, and a right that comes later is ticked by hand. The finances (layer 6) add "Finanzprüfer" with the right to see the finances (goal 2) [unit]
+- ROLE-07 Whoever holds `app.users` deletes a role after a confirmation that names how many users hold it; its grants end with it (goal 2) [unit]
+- ROLE-09 Every page that is not for everybody or every user needs exactly one right (goal 2) [unit]
+- ROLE-10 The settings page with all its cards and the module page need the right `app.settings` (goal 2) [unit]
+- ROLE-13 A right of a module that is switched off is not offered and has no effect, and stays in the roles that carry it, also when such a role is saved meanwhile (goal 2) [unit]
+- ROLE-15 The role form says at the right `app.settings` that whoever may upload modules can do anything on the server (goal 2) [unit]
+
+### Areas (`AREA`)
+
+- ROLE-01 The setup creates the area "Verein"; whoever holds `app.areas` creates, renames and archives areas (goal 2) [unit]
+- ROLE-02 Each grant of a role holds everywhere or in one area; a right that knows no area holds only through a role granted everywhere (goal 2) [unit]
+- ROLE-08 A page checks the right, and for a record its area, once, when it is entered; a list shows only what lies in the areas the user has the right for (goal 2) [unit]
+- ROLE-14 Lists show entries of archived areas too; a form offers only areas that are not archived (goal 2) [unit]
+
+## Later
+
+First the layers 3 to 7 of this version, each a milestone of its own, as agreed
+with the user. Then, under "After this version", what comes after them.
 
 ### Layer 3: Interface: pages, lists, dashboard
 
@@ -146,11 +163,9 @@ with the user. Then, under "After this version", what comes after them.
 - UI-03 Every page can be used at phone width without scrolling sideways (goal 1) [e2e]
 - UI-04 Lists share search, sorting and paging (goal 1) [unit]
 - UI-05 The interface looks modern and consistent; pages load in the ordinary way (goal 1) [manual]
-- UI-06 The pages of a part of the core or of a module beside its main page are reached through a submenu under its entry in the menu on the left, which shows only the pages the user has the right for and is open and marks the current page while one of them is shown (goal 1) [unit]
 - UI-07 The dashboard is made of sections of full width, one below the other; the core and every module bring any number of them, and a user sees every section it holds the right for (goal 1) [unit]
 - UI-08 A form page or a detail page shows above its title a link back to the page it belongs to, named after that page, through the component `Core:BackLink` (goal 1) [unit]
 - UI-09 A user hides and shows sections and moves them up and down with buttons, and that is remembered for the user (goal 1) [unit]
-- UI-10 The dashboard greets the user with the e-mail address, the administrator as "Administrator" (members by name from layer 5 on, MEM-18) (goal 1) [unit]
 - UI-11 A date field is the date field of the browser (goal 1) [e2e]
 - UI-12 Every message after an action stands at the top of the page (goal 1) [e2e]
 - UI-13 A refused form says so with one sentence at the top and shows each error at its field (goal 1) [unit]
@@ -315,3 +330,37 @@ that continue the numbers here.
 | UI-19 | F1 | x |
 | UI-21 | 02 | x |
 | OPS-13 | 03 | x |
+| OPS-04 | 05 | |
+| OPS-05 | 05 | |
+| AUTH-01 | 05 | |
+| AUTH-02 | 05 | |
+| SEC-02 | 05 | |
+| SEC-03 | 05 | |
+| UI-06 | 05 | |
+| UI-10 | 05 | |
+| UI-24 | 05 | |
+| ROLE-09 | 05 | |
+| ROLE-10 | 05 | |
+| IAM-01 | 06 | |
+| IAM-02 | 06 | |
+| IAM-03 | 06 | |
+| IAM-04 | 06 | |
+| IAM-06 | 06 | |
+| IAM-07 | 06 | |
+| IAM-08 | 06 | |
+| MAIL-05 | 06 | |
+| MAIL-18 | 06 | |
+| SEC-10 | 06 | |
+| UI-20 | 06 | |
+| IAM-05 | 07 | |
+| ROLE-03 | 07 | |
+| ROLE-04 | 07 | |
+| ROLE-05 | 07 | |
+| ROLE-06 | 07 | |
+| ROLE-07 | 07 | |
+| ROLE-13 | 07 | |
+| ROLE-15 | 07 | |
+| ROLE-01 | 08 | |
+| ROLE-02 | 08 | |
+| ROLE-08 | 08 | |
+| ROLE-14 | 08 | |

@@ -262,3 +262,49 @@ Marks inside an entry: `tried` (run and observed) or `proposed, not tried`.
 - Result (tried): a container with `network_mode: service:X` needs X running; the tools image's default command exits as user 1000 (in e2e X is the running app).
 - Proposed, not tried: the same with the real app image.
 - Repeat: as E27, sending to `mailpit:1025`.
+
+All of E32 to E37: a copy of the application with symfony/security-bundle and
+symfony/rate-limiter 7.4.28, PHP 8.5, PostgreSQL 19; WebTestCase, and curl against
+FrankenPHP in prod for E34 and E37.
+
+## E32 LoginLinkHandler works as a service of our own, without `login_link` in the firewall
+
+- Status: valid (milestone 2)
+- Result (tried): `createLoginLink($user, Request::create($appUrl), $ttl)` gives a link with APP_URL while the request has another host, and without a request too. `consumeLoginLink` works on repeated GETs and on the POST to the same address, for a user without a password too, and logs nobody in.
+- Result (tried): refused after a new password, a new e-mail address, expiry and tampering. Signed over `password` alone, an invitation to an address later given to another user without a password opened that user's page; over `[id, password]` it is refused.
+- Configuration: service `LoginLinkHandler` with `$signatureHasher` (inline `SignatureHasher`, autowired, `$signatureProperties: [id, password]`, `$secret: '%kernel.secret%'`, `$purpose: password_link`) and `$options: {route_name: password_new}`. Catch `InvalidLoginLinkExceptionInterface`; a lifetime of 0 means 600 s.
+- Repeat: two hosts in WebTestCase, form with an empty action.
+
+## E33 A listener closes controllers without `#[IsGranted]`, without any `access_control`
+
+- Status: valid (milestone 2)
+- Result (tried): on `kernel.controller`, `ControllerEvent::getAttributes(IsGranted::class)` gives those of class and method. Without one: 302 to the login logged out, 403 for everybody else. `PUBLIC_ACCESS` works logged out; error pages are sub-requests and still show.
+- Result (tried): `/settings/` runs Symfony's `RedirectController` and is refused with 403 unless it is excepted. An attribute with `methods: 'POST'` leaves GET open when only its presence is checked.
+- Repeat: a controller of each kind, logged out and in.
+
+## E34 Sessions in the database end exactly after `gc_maxlifetime`
+
+- Status: valid (milestone 2)
+- Result (tried): `handler_id: '%env(resolve:DATABASE_URL)%'` is enough, no service. With a lifetime of 4 s and garbage collection off an unused session was refused while its row was still there; each request counts as use. `GET /login` stores no session, a closed page does.
+- Read, not tried: the row is locked until the request ends, so requests of one session wait for each other. It opens a second connection.
+- Repeat: curl with a cookie jar and a short lifetime.
+
+## E35 The table `sessions` comes from a migration with the schema API and stays clean in the comparison
+
+- Status: valid (milestone 2)
+- Result (tried): `sess_id` string 128 (primary key), `sess_data` blob, `sess_lifetime` and `sess_time` integer, index `sess_lifetime_idx`; `doctrine:schema:validate` and `migrations:diff` are clean in dev and test, as long as `handler_id` is set in test too.
+- Repeat: both commands after the migration.
+
+## E36 EquatableInterface ends sessions, and `subject` hands the record to the voter
+
+- Status: valid (milestone 2)
+- Result (tried): `isEqualTo` comparing locked and password ends the session of a locked user with the next request, and the other sessions after a changed password, not the one it was changed in.
+- Result (tried): `#[IsGranted('example.notes', subject: 'note')]` gets the entity of `{id}`; an unknown right is refused for everybody. The entity is loaded first, so a missing one is 404 even logged out.
+- Repeat: two clients in WebTestCase.
+
+## E37 `login_throttling: ~` works with the cache folder of the project
+
+- Status: valid (milestone 2)
+- Result (tried): the sixth attempt within a minute is refused, also with the right password. The counters lie in the cache folder and start anew with a new one. Between tests clear `cache.rate_limiter`.
+- Read, not tried: 25 attempts per minute per IP address; behind a proxy `TRUSTED_PROXIES` does not name, all users share one.
+- Repeat: curl six times, then change `enabled.json`.

@@ -33,6 +33,86 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2027-01-01 Draft of milestone 2 approved
+
+- Type: approval
+- Phase: change
+- What: The user approved pages, rights, areas, tables and the phases 05 to 08 with the changes in the entries below, and the listener for pages that name nobody, the card "Verein" and the changes to ROLE-06, ROLE-09, IAM-07, UI-06 and UI-10; SEC-04 is gone, its times are in IAM-01 and IAM-02.
+- Why: Answered on 2027-01-01; nothing is built before the user says so.
+- Cost of change: low
+
+## 2027-01-01 Members belong to no area
+
+- Type: approval
+- Phase: change
+- What: Whoever holds the right for members sees all members, others none; a right for members knows no area and holds only through a role granted everywhere.
+- Why: The user's decision for layer 5; milestone 2 is not touched by it.
+- Cost of change: high
+
+## 2027-01-01 A right opens the settings and the modules, no page is for the administrator alone
+
+- Type: approval
+- Phase: change
+- What: `app.settings` "Einstellungen und Module verwalten", without area, opens the settings page with all cards and the module page; a page names `PUBLIC_ACCESS`, `ROLE_USER` or a right, never `ROLE_ADMIN`; "Vorstand" gets it at the setup, and the role form warns that whoever uploads modules can do anything on the server.
+- Why: A club's IT person works with an account of their own, not with that of the administrator.
+- Cost of change: high
+
+## 2027-01-01 One right for users and roles
+
+- Type: approval
+- Phase: change
+- What: `app.users` covers both, locking included.
+- Why: Each alone is enough to give oneself every right, so two would only look safer.
+- Cost of change: high
+
+## 2027-01-01 A page names its right with IsGranted and is closed without it
+
+- Type: approval
+- Phase: change
+- What: Symfony's `#[IsGranted]` on every controller, and one small listener of our own that refuses a controller without it.
+- Why: `access_control` cannot close such a page and still let modules have public ones; the user agreed to the listener.
+- Cost of change: high
+
+## 2027-01-01 The link of a mail opens one page and does not log in
+
+- Type: approval
+- Phase: change
+- What: `/password/new` is public and checks the link itself with Symfony's `LoginLinkHandler`, used as a service without `login_link` in the firewall; "Passwort ändern" asks for the current password with `UserPassword`.
+- Why: The user wants the page without that question to open only with a valid link; logging in by link would need a mark in the session for it.
+- Cost of change: medium
+
+## 2027-01-01 APP_URL is the address of every link in a mail
+
+- Type: approval
+- Phase: change
+- What: A setting with the default `http://127.0.0.1:8080`, without a path; never the address of the request.
+- Why: The user's change: one setting covers the background work too, and a forged host name reaches no mail. Replaces the proposed `TRUSTED_HOSTS`.
+- Cost of change: medium
+
+## 2027-01-01 Rights of a switched-off module stay in the roles
+
+- Type: approval
+- Phase: change
+- What: Saving a role keeps the rights that are not registered at the moment.
+- Why: The user's change; switching a module off and on must lose nothing.
+- Cost of change: low
+
+## 2027-01-01 Lists and forms ask for areas with two methods
+
+- Type: approval
+- Phase: change
+- What: `UserAreas::all()` for lists, `active()` for choices.
+- Why: The user's change: entries of an archived area stay visible, new ones are not made there.
+- Cost of change: medium
+
+## 2027-01-01 Dependabot alerts and security updates are switched on
+
+- Type: approval
+- Phase: change
+- What: In the repository vereinshafen/vereinshafen on GitHub.
+- Why: They were off; the user allowed it.
+- Cost of change: low
+
 ## 2027-01-01 The work stops after every phase
 
 - Type: change
