@@ -35,7 +35,10 @@ Der Port ist nur auf dem Server selbst offen und spricht reines HTTP. Mach
 Vereinshafen von außen nur über einen Reverse-Proxy mit HTTPS erreichbar. Trage dann in `.env`
 `TRUSTED_PROXIES=private_ranges` ein, wenn der Proxy auf demselben Server läuft
 (siehe [Einstellungen](einstellungen.md)). Ohne diese Einstellung ist das
-Anmelde-Cookie hinter einem Proxy nicht geschützt.
+Anmelde-Cookie hinter einem Proxy nicht geschützt. Trage außerdem die
+öffentliche Adresse als `APP_URL` ein, etwa `APP_URL=https://verein.example`;
+Links in Mails beginnen mit ihr. Ohne die Einstellung zeigen sie auf
+`http://127.0.0.1:8080`.
 
 Compose startet die Container `app`, `cron` und `database` und legt drei
 Volumes an: `database` (die Datenbank), `var` (Zwischenspeicher und Sperren) und `modules` (die Module, siehe

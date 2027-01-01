@@ -46,6 +46,10 @@ final class CheckSettingsCommandTest extends KernelTestCase
             ['DATABASE_URL' => 'postgresql://test:test@127.0.0.1:1/test?serverVersion=19&charset=utf8'],
             'DATABASE_URL'
         ];
+        yield 'APP_URL with a path' => [['APP_URL' => 'https://verein.example/hafen'], 'APP_URL'];
+        yield 'APP_URL ending in /' => [['APP_URL' => 'https://verein.example/'], 'APP_URL'];
+        yield 'APP_URL no http or https address' => [['APP_URL' => 'ftp://verein.example'], 'APP_URL'];
+        yield 'APP_URL https://verein.example' => [['APP_URL' => 'https://verein.example'], null];
         yield 'both right' => [[], null];
     }
 

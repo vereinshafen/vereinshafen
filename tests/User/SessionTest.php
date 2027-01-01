@@ -3,10 +3,12 @@
 namespace Vereinshafen\Tests\User;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
+use Vereinshafen\User\Entity\User;
 
 final class SessionTest extends WebTestCase
 {
@@ -25,6 +27,21 @@ final class SessionTest extends WebTestCase
 
         self::ageSession($client, 7201);
         $client->request('GET', '/');
+        self::assertResponseRedirects('/login');
+    }
+
+    public function testIAM_03_LockEndsOpenSession(): void
+    {
+        $client = self::userClient();
+        $client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+
+        // Another client locks the user: the change reaches the database only.
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->getRepository(User::class)->findOneBy(['email' => 'user@example.org'])?->setLocked(true);
+        $entityManager->flush();
+        $client->request('GET', '/');
+
         self::assertResponseRedirects('/login');
     }
 

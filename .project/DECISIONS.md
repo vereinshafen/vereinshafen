@@ -619,3 +619,11 @@ in ARCHITECTURE.md or the plan.
 - What: The server command for OPS-05 is `app:admin:password`; it asks for the password hidden, refuses one that is too short, fails when there is no administrator yet and answers in German.
 - Why: It names what it changes in the `app:` namespace of the core's other commands.
 - Cost of change: medium
+
+## 2027-01-01 The pages of users and passwords have fixed addresses
+
+- Type: decision
+- Phase: phase 06
+- What: The routes are `/password/forgotten`, `/password/new`, `/password`, `/users`, `/users/{id}` with the actions invitation, lock, unlock and delete, and `/theme/{light|dark|device}`.
+- Why: Short German-free paths beside the existing ones; only `/password/new` appears in mails.
+- Cost of change: medium

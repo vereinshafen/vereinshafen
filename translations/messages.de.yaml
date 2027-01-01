@@ -5,6 +5,7 @@ menu:
     close: Menü schließen
     submenu: Untermenü von %entry%
     dashboard: Dashboard
+    users: Benutzer
     settings: Einstellungen
     modules: Module
 dashboard:
@@ -89,9 +90,68 @@ setup:
     refused: Die Einrichtung wurde nicht gespeichert.
 user:
     administrator: Administrator
+    right: Benutzer und Rollen verwalten
+    email: E-Mail-Adresse
+    locked: gesperrt
+    list_title: Alle Benutzer
+    create_title: Benutzer anlegen
+    create: Anlegen
+    save: Speichern
+    created: Der Benutzer %email% ist angelegt.
+    saved: Die E-Mail-Adresse ist gespeichert.
+    deleted: Der Benutzer %email% ist gelöscht.
+    refused: Der Benutzer wurde nicht gespeichert.
+    form_refused: Die Anfrage wurde abgelehnt. Lade die Seite neu und versuch es noch einmal.
+    delete:
+        title: Benutzer löschen
+        button: Benutzer löschen
+        question: 'Der Benutzer %email% und seine Anmeldung werden gelöscht. Das lässt sich nicht rückgängig machen.'
+        cancel: Abbrechen
+        confirm: Löschen
+    invitation:
+        title: Einladung
+        text: Der Benutzer bekommt eine Mail mit einem Link, mit dem er sein Passwort setzt. Der Link gilt 7 Tage. Du kannst die Einladung jederzeit noch einmal senden.
+        button: Einladung senden
+        subject: Einladung zu Vereinshafen
+        mail_intro: 'Du bist zu %club% eingeladen. Mit diesem Link setzt du dein Passwort:'
+        mail_valid: Der Link gilt 7 Tage und nur einmal.
+    lock:
+        title: Sperren
+        label: Gesperrt
+        help: Ein gesperrter Benutzer kann sich nicht anmelden, und seine offenen Sitzungen enden.
+        done: Der Benutzer %email% ist gesperrt.
+    unlock:
+        done: Der Benutzer %email% ist entsperrt.
     logout: Abmelden
+    theme:
+        light: Hell
+        dark: Dunkel
+        device: Wie das Gerät
     login:
         title: Anmelden
         email: E-Mail-Adresse
         password: Passwort
         submit: Anmelden
+        forgotten: Passwort vergessen?
+    password:
+        forgotten_title: Passwort vergessen
+        forgotten_intro: Gib deine E-Mail-Adresse ein. Wenn sie zu einem Konto gehört, bekommst du einen Link, mit dem du ein neues Passwort setzt.
+        forgotten_submit: Link senden
+        forgotten_subject: Neues Passwort für Vereinshafen
+        forgotten_sent: Wenn die Adresse zu einem Konto gehört, ist eine Mail mit einem Link unterwegs. Kommt nach einigen Minuten nichts an, versuche es noch einmal oder frage den Verein.
+        back_to_login: Zurück zur Anmeldung
+        new_title: Neues Passwort
+        new: Neues Passwort
+        new_submit: Passwort speichern
+        saved: Das neue Passwort ist gespeichert. Du kannst dich jetzt anmelden.
+        link_invalid: Dieser Link gilt nicht mehr oder ist nicht gültig. Fordere mit "Passwort vergessen?" einen neuen an.
+        change: Passwort ändern
+        change_refused: Das Passwort wurde nicht geändert.
+        new_refused: Das Passwort wurde nicht gespeichert.
+        forgotten_refused: Es wurde keine Mail verschickt. Gib eine gültige E-Mail-Adresse ein.
+        change_title: Passwort ändern
+        current: Aktuelles Passwort
+        saved_own: Dein neues Passwort ist gespeichert.
+        mail_intro: 'Mit diesem Link setzt du ein neues Passwort für Vereinshafen:'
+        mail_valid: Der Link gilt eine Stunde und nur einmal.
+        mail_ignore: Wenn du kein neues Passwort angefordert hast, ignoriere diese Mail.

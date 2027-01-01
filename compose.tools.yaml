@@ -11,6 +11,7 @@ services:
     environment:
       APP_ENV: dev
       APP_SECRET: only-for-development
+      APP_URL: http://127.0.0.1:8080
       DATABASE_URL: postgresql://test:test@test-database:5432/test?serverVersion=19&charset=utf8
     depends_on:
       test-database:

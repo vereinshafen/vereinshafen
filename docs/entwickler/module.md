@@ -249,6 +249,10 @@ Formular jeder Karte liegt der Platz `settings.<Name der Karte>` für einen
 In einem Template liest die Twig-Funktion `setting(name)` einen gespeicherten Wert,
 zum Beispiel `{{ setting('example.greeting') }}`; ist nichts gespeichert, ist er leer.
 
+Willst du einen Benutzer auf einer Seite nennen, liefert `user_name(user)` für den
+Administrator „Administrator“, für alle anderen die E-Mail-Adresse, zum Beispiel
+`{{ user_name(app.user) }}`.
+
 **Unterseite:** Das ist eine gewöhnliche Seite deines Moduls mit eigenem Controller. Du
 trägst sie nur unter „Einstellungen“ ins Menü ein:
 
@@ -441,6 +445,26 @@ final readonly class NoteMailer
         return $result->sent;
     }
 }
+```
+
+Jeder Link in einer Mail beginnt mit `APP_URL`, der Adresse der Installation (siehe
+[Einstellungen](../betrieb/einstellungen.md)), nie mit dem Host der Anfrage; das gilt
+auch in der Hintergrundarbeit, wo es keine Anfrage gibt. Setze ihn aus `APP_URL` und
+dem Pfad der Route zusammen; eine absolute Adresse des Routers nähme während einer
+Anfrage deren Host:
+
+```php
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+
+public function __construct(
+    private UrlGeneratorInterface $urlGenerator,
+    #[Autowire(env: 'APP_URL')]
+    private string $appUrl
+) {
+}
+
+$link = $this->appUrl . $this->urlGenerator->generate('note', ['id' => 1]);
 ```
 
 Du darfst auch jede andere Klasse des Kerns benutzen; was hier nicht beschrieben ist,

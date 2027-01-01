@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'menu.users'|trans }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1 class="page-title mb-3">{{ 'menu.users'|trans }}</h1>
+    <twig:Core:Card title="{{ 'user.list_title'|trans }}">
+        <table class="table card-table">
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td class="text-break"><a href="{{ path('user', {id: user.id}) }}">{{ user_name(user) }}</a></td>
+                        <td class="w-1 text-secondary">{{ user.locked ? 'user.locked'|trans }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </twig:Core:Card>
+    <twig:Core:Card title="{{ 'user.create_title'|trans }}">
+        <div class="card-body">
+            {{ form_start(form) }}
+            {{ form_row(form.email) }}
+            {{ form_rest(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'user.create'|trans }}</button>
+            {{ form_end(form) }}
+        </div>
+    </twig:Core:Card>
+{% endblock %}

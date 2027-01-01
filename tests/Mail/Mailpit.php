@@ -3,6 +3,8 @@
 namespace Vereinshafen\Tests\Mail;
 
 use RuntimeException;
+use Vereinshafen\Mail\Mailer;
+use Vereinshafen\Mail\Model\MailSettings;
 
 /**
  * Reads and clears the test mail servers of compose.tools.yaml through their
@@ -11,6 +13,35 @@ use RuntimeException;
  */
 trait Mailpit
 {
+    /**
+     * Stores the settings of the test server "mailpit" as those of the club, with the certificate check off.
+     */
+    private static function sendThroughMailpit(): void
+    {
+        $mailSettings = new MailSettings();
+        $mailSettings->host = 'mailpit';
+        $mailSettings->port = 1025;
+        $mailSettings->username = 'vorstand-login';
+        $mailSettings->password = 'vorstand-passwort';
+        $mailSettings->sender = 'vorstand@example.org';
+        $mailSettings->verifyCertificate = false;
+        self::getContainer()->get(Mailer::class)->saveSettings($mailSettings);
+    }
+
+    /**
+     * The first http or https address in the text of the newest mail to this address.
+     */
+    private static function linkInNewestMailTo(string $address): string
+    {
+        $mails = self::mailsTo($address);
+        self::assertNotEmpty($mails, 'No mail to ' . $address . '.');
+        if (preg_match('~https?://\S+~', $mails[0]['Text'], $match) !== 1) {
+            self::fail('The mail holds no link.');
+        }
+
+        return $match[0];
+    }
+
     private static function clearMailpit(string $server = 'mailpit'): void
     {
         self::callMailpit($server, 'DELETE', '/api/v1/messages');

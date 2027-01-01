@@ -24,7 +24,8 @@ final class AccessTest extends WebTestCase
             $isGetPage = $route->getMethods() === [] || in_array('GET', $route->getMethods(), true);
             $hasParameters = $route->compile()->getPathVariables() !== [];
             // The logout of the firewall refuses a request without its token, logged out or not, with 403.
-            $isOpen = $route->getPath() === '/login' || $name === '_logout_main';
+            $isPublic = in_array($route->getPath(), ['/login', '/password/forgotten', '/password/new'], true);
+            $isOpen = $isPublic || $name === '_logout_main';
             if ($isGetPage && !$hasParameters && !$isOpen) {
                 $paths[$name] = $route->getPath();
             }

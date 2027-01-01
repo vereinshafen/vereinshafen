@@ -6,4 +6,7 @@ mail:
         recipient_invalid: Die Testmail wurde nicht verschickt. Gib eine gültige Adresse ein.
 user:
     password:
+        wrong_current: Das aktuelle Passwort stimmt nicht.
         too_short: 'Das Passwort muss mindestens {{ limit }} Zeichen haben.'
+    email:
+        taken: Diese E-Mail-Adresse gehört schon einem anderen Benutzer.

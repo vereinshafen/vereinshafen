@@ -2,11 +2,13 @@
 
 namespace Vereinshafen\Tests\User;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
+use Vereinshafen\User\Entity\User;
 
 final class LoginTest extends WebTestCase
 {
@@ -57,6 +59,22 @@ final class LoginTest extends WebTestCase
             ['%minutes%' => 1]
         );
         self::assertSelectorTextContains('.alert-danger', $sentence);
+        $client->request('GET', '/');
+        self::assertResponseRedirects('/login');
+    }
+
+    public function testIAM_03_LockedUserCannotLogIn(): void
+    {
+        $client = self::clientWithKassenwart();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->getRepository(User::class)->findOneBy(['email' => self::EMAIL])?->setLocked(true);
+        $entityManager->flush();
+
+        self::logIn($client, self::RIGHT_PASSWORD);
+
+        self::assertResponseRedirects('/login');
+        $client->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', self::securityText('user.locked'));
         $client->request('GET', '/');
         self::assertResponseRedirects('/login');
     }

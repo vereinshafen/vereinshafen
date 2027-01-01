@@ -15,6 +15,8 @@ final class Version20270101120000_CreateAppUser extends AbstractMigration
         $table->addColumn('email', Types::STRING, ['length' => 255]);
         $table->addColumn('password', Types::STRING, ['length' => 255, 'notnull' => false]);
         $table->addColumn('administrator', Types::BOOLEAN);
+        $table->addColumn('locked', Types::BOOLEAN);
+        $table->addColumn('theme', Types::STRING, ['length' => 5, 'notnull' => false]);
         $table->setPrimaryKey(['id']);
         $table->addUniqueIndex(['email']);
     }

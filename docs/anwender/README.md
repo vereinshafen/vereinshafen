@@ -8,7 +8,7 @@ E-Mail-Adresse und Passwort an. Angemeldet bleibst du, bis du oben rechts in der
 dein Benutzermenü öffnest und „Abmelden“ wählst oder zwei Stunden lang nichts tust.
 Gibst du mehrmals ein falsches Passwort ein, wird die Anmeldung gebremst: Du musst
 eine Weile warten, bevor ein neuer Versuch zählt. Die Adresse `/` zeigt das Dashboard mit
-der Begrüßung „Hallo, Administrator“.
+der Begrüßung „Hallo, Administrator“ (andere Benutzer begrüßt das Dashboard mit ihrer E-Mail-Adresse).
 
 - Oben läuft eine Leiste mit dem Namen des Vereins (änderbar in der Karte „Verein“), daneben steht das Menü.
 - Auf einem Telefon bleibt nur die Leiste. Ihre Schaltfläche öffnet das Menü über
@@ -16,14 +16,48 @@ der Begrüßung „Hallo, Administrator“.
 - Der Menüeintrag der offenen Seite ist blau hinterlegt.
 - Ein Pfeil neben einem Eintrag klappt sein Untermenü auf und zu. Ein Klick auf den
   Eintrag selbst öffnet seine Seite.
-- Hell oder dunkel folgt der Einstellung deines Geräts.
+- Hell oder dunkel: Im Benutzermenü wählst du „Hell“, „Dunkel“ oder „Wie das Gerät“
+  (Vorgabe). Die Wahl gilt für dein Konto, auch auf anderen Geräten.
+
+## Passwort
+
+- **Passwort ändern:** Im Benutzermenü öffnet „Passwort ändern“ ein Formular. Du gibst
+  dein aktuelles und das neue Passwort ein.
+- **Passwort vergessen:** Auf der Anmeldeseite führt „Passwort vergessen?“ zu einem Formular
+  für deine E-Mail-Adresse. Die Antwort ist für jede Adresse dieselbe: „Wenn die
+  Adresse zu einem Konto gehört, ist eine Mail mit einem Link unterwegs.“ So verrät die
+  Seite nicht, wer ein Konto hat. Der Link in der Mail gilt eine Stunde und nur einmal;
+  er führt zu „Neues Passwort“. Für eine Adresse gehen in 15 Minuten höchstens 5 Links
+  hinaus; weitere Anforderungen zeigen denselben Satz, senden aber keine Mail.
+  Kommt keine Mail an, prüfe die [Mail-Einstellungen](#mail).
+- **Gesperrt:** Ein gesperrter Benutzer sieht nach der Anmeldung „Dein Konto ist
+  gesperrt. Wende dich an den Verein.“
 
 ## Rechte
 
 Was du siehst und öffnen darfst, bestimmen Rechte. Bisher hat nur der Administrator
 welche. Das Recht „Einstellungen und Module verwalten“ gehört zu den Seiten
-„Einstellungen“ und „Module“: Menüeinträge ohne dein Recht siehst du nicht, und die
+„Einstellungen“ und „Module“, das Recht „Benutzer und Rollen verwalten“ zur Seite „Benutzer“: Menüeinträge ohne dein Recht siehst du nicht, und die
 Seite selbst zeigt dir „Für diese Seite fehlt dir das Recht.“
+
+## Benutzer
+
+Der Menüeintrag „Benutzer“ (Recht „Benutzer und Rollen verwalten“) öffnet die Seite `/users`.
+Oben steht die Liste „Alle Benutzer“, zuerst der Administrator, dann die übrigen nach
+E-Mail-Adresse; gesperrte sind mit „gesperrt“ markiert. Darunter legt „Benutzer anlegen“
+mit einer E-Mail-Adresse einen Benutzer an. Ein Klick auf einen Benutzer öffnet seine Seite.
+
+- **E-Mail-Adresse ändern:** Im Feld ändern und „Speichern“ klicken. Jede Adresse
+  gibt es nur einmal.
+- **Einladen:** Ein neuer Benutzer hat noch kein Passwort. „Einladung senden“ schickt ihm
+  eine Mail mit einem Link, mit dem er sein Passwort setzt. Der Link gilt 7 Tage und nur
+  einmal; du kannst die Einladung jederzeit noch einmal senden. Klappt der Versand nicht,
+  steht oben der Grund; prüfe dann die [Mail-Einstellungen](#mail).
+- **Sperren:** Der Schalter „Gesperrt“ sperrt den Benutzer oder hebt die Sperre auf.
+  Ein gesperrter Benutzer kann sich nicht anmelden, und seine offenen Sitzungen enden.
+- **Löschen:** „Benutzer löschen“ fragt nach; das Löschen lässt sich nicht rückgängig machen.
+- **Administrator:** Seine Seite kann nur er selbst öffnen, und dort ändert er nur seine
+  E-Mail-Adresse. Einladen, Sperren und Löschen gibt es für ihn nicht.
 
 ## Module
 
@@ -76,4 +110,3 @@ In der Karte „Verein“ änderst du den „Namen des Vereins“ und klickst �
   wurde nicht verschickt; der Grund steht im Protokoll des Servers.“ Dann prüfe die
   Einstellungen oder bitte den Betreuer des Servers um einen Blick ins Protokoll.
 
-Mehr kann die Anwendung in diesem Stand noch nicht.

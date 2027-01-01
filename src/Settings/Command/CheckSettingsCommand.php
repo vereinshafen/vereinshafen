@@ -17,6 +17,8 @@ final class CheckSettingsCommand extends Command
     public function __construct(
         #[Autowire(env: 'APP_SECRET')]
         private readonly string $appSecret,
+        #[Autowire(env: 'APP_URL')]
+        private readonly string $appUrl,
         private readonly Connection $connection
     ) {
         parent::__construct();
@@ -28,6 +30,16 @@ final class CheckSettingsCommand extends Command
 
         if ($this->appSecret === '') {
             $output->writeln('APP_SECRET ist leer.');
+            $status = Command::FAILURE;
+        }
+
+        $parts = parse_url($this->appUrl);
+        $isOrigin = is_array($parts)
+            && in_array($parts['scheme'] ?? '', ['http', 'https'], true)
+            && ($parts['host'] ?? '') !== ''
+            && array_intersect_key($parts, ['path' => 0, 'query' => 0, 'fragment' => 0]) === [];
+        if (!$isOrigin) {
+            $output->writeln('APP_URL muss eine http- oder https-Adresse ohne Pfad sein, etwa https://verein.example.');
             $status = Command::FAILURE;
         }
 

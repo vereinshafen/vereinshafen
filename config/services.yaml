@@ -6,3 +6,18 @@ services:
     Vereinshafen\:
         resource: '../src/'
         exclude: '../src/*/{Entity,Model}/'
+
+    app.password_link_handler:
+        class: Symfony\Component\Security\Http\LoginLink\LoginLinkHandler
+        arguments:
+            $userProvider: '@security.user.provider.concrete.app_user_provider'
+            $signatureHasher: '@app.password_link_signature_hasher'
+            $options:
+                route_name: password_new
+
+    app.password_link_signature_hasher:
+        class: Symfony\Component\Security\Core\Signature\SignatureHasher
+        arguments:
+            $signatureProperties: [id, password]
+            $secret: '%kernel.secret%'
+            $purpose: password_link

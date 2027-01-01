@@ -10,6 +10,7 @@ x-app: &app
     SERVER_NAME: ':80'
     APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env, see .env.example}
     SYMFONY_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+    APP_URL: ${APP_URL:-http://127.0.0.1:8080}
     DATABASE_URL: postgresql://vereinshafen:${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env, see .env.example}@database:5432/vereinshafen?serverVersion=19&charset=utf8
   volumes:
     - modules:/app/modules

@@ -233,6 +233,7 @@ conversation, ask when something is unclear.
 
 ```
 docker compose -p "$(scripts/name tools)" -f compose.tools.yaml build php
+docker compose -p "$(scripts/name tools)" -f compose.tools.yaml up --detach --force-recreate --wait test-database
 scripts/php composer install --no-progress
 ```
 

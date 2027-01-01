@@ -27,9 +27,9 @@ final class MenuTest extends WebTestCase
         self::enableModules('fixture');
         $withModule = self::menu($client->request('GET', '/'));
 
-        self::assertSame(['/' => [], '/settings' => ['/settings/modules']], $core);
+        self::assertSame(['/' => [], '/users' => [], '/settings' => ['/settings/modules']], $core);
         self::assertSame(
-            ['/' => [], '/fixture' => [], '/settings' => ['/settings/modules', '/settings/fixture']],
+            ['/' => [], '/fixture' => [], '/users' => [], '/settings' => ['/settings/modules', '/settings/fixture']],
             $withModule
         );
     }
@@ -42,7 +42,7 @@ final class MenuTest extends WebTestCase
 
         $menu = self::menu(self::administratorClient()->request('GET', '/'));
 
-        self::assertSame(['/', '/priority', '/fixture', '/settings'], array_keys($menu));
+        self::assertSame(['/', '/priority', '/fixture', '/users', '/settings'], array_keys($menu));
     }
 
     /**
@@ -117,7 +117,7 @@ final class MenuTest extends WebTestCase
         $administratorEntries = $client->request('GET', '/')->filter('aside .nav-link-title')->extract(['_text']);
 
         self::assertSame(['Dashboard'], $userEntries);
-        self::assertSame(['Dashboard', 'Einstellungen', 'Module'], $administratorEntries);
+        self::assertSame(['Dashboard', 'Benutzer', 'Einstellungen', 'Module'], $administratorEntries);
     }
 
     public function testUI_06_HiddenParentTopLevel(): void

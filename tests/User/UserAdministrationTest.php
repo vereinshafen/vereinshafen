@@ -1,0 +1,316 @@
+<?php
+
+namespace Vereinshafen\Tests\User;
+
+use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Form;
+use Symfony\Component\Routing\RouterInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Tests\LoggedIn;
+use Vereinshafen\Tests\Mail\Mailpit;
+use Vereinshafen\Tests\ModulesDirectory;
+use Vereinshafen\User\Entity\User;
+
+final class UserAdministrationTest extends WebTestCase
+{
+    use LoggedIn;
+    use Mailpit;
+    use ModulesDirectory;
+
+    private const string EMAIL = 'kassenwart@example.org';
+    private const string NEW_PASSWORD = 'neues-passwort-des-tests';
+
+    public function testIAM_08_ListShowsUsers(): void
+    {
+        $client = self::client();
+        $administrator = self::administrator();
+        $kassenwart = self::createUser(self::EMAIL, false, self::PASSWORD);
+        $schatzmeister = self::createUser('schatzmeister@example.org', false, self::PASSWORD);
+
+        $crawler = $client->request('GET', '/users');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('Administrator', $crawler->filter(self::linkTo($administrator))->text());
+        self::assertSame(self::EMAIL, $crawler->filter(self::linkTo($kassenwart))->text());
+        self::assertSame('schatzmeister@example.org', $crawler->filter(self::linkTo($schatzmeister))->text());
+    }
+
+    public function testIAM_08_CreatesUser(): void
+    {
+        $client = self::client();
+
+        self::submitUserForm($client, '/users', self::EMAIL);
+
+        self::assertResponseRedirects();
+        $user = self::findUser(self::EMAIL);
+        self::assertNotNull($user);
+        $crawler = $client->request('GET', '/users');
+        self::assertSame(self::EMAIL, $crawler->filter(self::linkTo($user))->text());
+    }
+
+    public function testIAM_08_ChangesEmail(): void
+    {
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+
+        self::submitUserForm($client, self::pageOf($user), 'schatzmeister@example.org');
+
+        self::assertResponseRedirects();
+        self::assertSame('schatzmeister@example.org', self::findUserById($user)?->getEmail());
+    }
+
+    public function testIAM_08_DeletesUser(): void
+    {
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+
+        self::submitAction($client, $user, 'delete');
+
+        self::assertResponseRedirects();
+        $crawler = $client->request('GET', '/users');
+        self::assertCount(0, $crawler->filter(self::linkTo($user)));
+        self::assertLogsIn($client, self::EMAIL, self::PASSWORD, false);
+    }
+
+    public function testIAM_08_PagesNeedRight(): void
+    {
+        $client = self::userClient();
+        $other = self::createUser(self::EMAIL, false, self::PASSWORD);
+        $router = self::getContainer()->get(RouterInterface::class);
+
+        $requests = 0;
+        foreach ($router->getRouteCollection()->all() as $name => $route) {
+            if ($route->getPath() !== '/users' && !str_starts_with($route->getPath(), '/users/')) {
+                continue;
+            }
+            $parameters = array_fill_keys($route->compile()->getPathVariables(), $other->getId());
+            foreach ($route->getMethods() ?: ['GET'] as $method) {
+                $client->request($method, $router->generate($name, $parameters));
+                self::assertResponseStatusCodeSame(403, $method . ' ' . $route->getPath());
+                ++$requests;
+            }
+        }
+        self::assertGreaterThan(0, $requests);
+    }
+
+    /**
+     * @return array<string, array{bool}>
+     */
+    public static function creatingAndChanging(): array
+    {
+        return [
+            'creating' => [false],
+            'changing' => [true]
+        ];
+    }
+
+    #[DataProvider('creatingAndChanging')]
+    public function testIAM_04_EmailOnlyOnceWithoutCase(bool $changing): void
+    {
+        $client = self::client();
+        self::createUser(self::EMAIL, false, self::PASSWORD);
+        $other = $changing ? self::createUser('schatzmeister@example.org', false, self::PASSWORD) : null;
+
+        self::submitUserForm($client, $other !== null ? self::pageOf($other) : '/users', 'Kassenwart@Example.ORG');
+
+        self::assertResponseStatusCodeSame(422);
+        $taken = self::getContainer()
+            ->get(TranslatorInterface::class)
+            ->trans('user.email.taken', [], 'validators', 'de');
+        self::assertSelectorTextSame('#user_email ~ .invalid-feedback', $taken);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->clear();
+        self::assertSame($changing ? 3 : 2, $entityManager->getRepository(User::class)->count([]));
+        if ($other !== null) {
+            self::assertSame('schatzmeister@example.org', self::findUserById($other)?->getEmail());
+        }
+    }
+
+    public function testIAM_07_OthersCannotChangeAdministrator(): void
+    {
+        self::copyModule('grant', 'grant');
+        self::enableModules('grant');
+        $client = self::userClient();
+        $administrator = self::createUser('admin@example.org', true, self::PASSWORD);
+        $client->request('GET', '/users');
+        self::assertResponseIsSuccessful('The module grant gives user@example.org the right app.users.');
+
+        $client->request('GET', self::pageOf($administrator));
+        self::assertResponseStatusCodeSame(403);
+        $client->request('POST', self::pageOf($administrator), ['user' => ['email' => 'anders@example.org']]);
+        self::assertResponseStatusCodeSame(403);
+
+        self::assertSame('admin@example.org', self::findUserById($administrator)?->getEmail());
+    }
+
+    public function testIAM_01_InvitationSetsPassword(): void
+    {
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+
+        self::submitAction($client, $user, 'invitation');
+        self::assertResponseRedirects();
+
+        $client->getCookieJar()->expire('PHPSESSID');
+        $form = $client->request('GET', self::pathOf(self::linkInNewestMailTo(self::EMAIL)))
+            ->filter('form[name="new_password"]')
+            ->form();
+        $client->submit($form, ['new_password[password]' => self::NEW_PASSWORD]);
+        self::assertResponseRedirects('/login');
+        self::assertLogsIn($client, self::EMAIL, self::NEW_PASSWORD, true);
+    }
+
+    public function testIAM_01_InvitationValidSevenDays(): void
+    {
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+
+        $before = time();
+        self::submitAction($client, $user, 'invitation');
+        $after = time();
+
+        parse_str((string) parse_url(self::linkInNewestMailTo(self::EMAIL), PHP_URL_QUERY), $query);
+        self::assertArrayHasKey('expires', $query);
+        self::assertGreaterThanOrEqual($before + 7 * 24 * 3600, (int) $query['expires']);
+        self::assertLessThanOrEqual($after + 7 * 24 * 3600, (int) $query['expires']);
+    }
+
+    public function testIAM_03_LocksAndUnlocksOnPage(): void
+    {
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+
+        self::submitAction($client, $user, 'lock');
+        self::assertResponseRedirects();
+        self::assertLogsIn($client, self::EMAIL, self::PASSWORD, false);
+
+        $client->getCookieJar()->expire('PHPSESSID');
+        $client->loginUser(self::administrator());
+        self::submitAction($client, $user, 'unlock');
+        self::assertResponseRedirects();
+        self::assertLogsIn($client, self::EMAIL, self::PASSWORD, true);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function actions(): array
+    {
+        return [
+            'invitation' => ['invitation'],
+            'lock' => ['lock'],
+            'delete' => ['delete']
+        ];
+    }
+
+    #[DataProvider('actions')]
+    public function testIAM_07_AdministratorCannotBeLockedOrDeleted(string $action): void
+    {
+        $client = self::client();
+        $administrator = self::administrator();
+        $other = self::createUser(self::EMAIL, false, self::PASSWORD);
+        $token = self::actionForm($client, $other, $action)->getValues()['_token'] ?? null;
+
+        $crawler = $client->request('GET', self::pageOf($administrator));
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $crawler->filter('form[name="user"]'));
+        self::assertCount(0, $crawler->filter('form[action^="' . self::pageOf($administrator) . '/"]'));
+
+        $client->request('POST', self::pageOf($administrator) . '/' . $action, ['_token' => $token]);
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    /**
+     * A client logged in as the administrator, with no mail in Mailpit, Mailpit as the mail server and no counted
+     * login attempt.
+     */
+    private static function client(): KernelBrowser
+    {
+        $client = self::administratorClient();
+        self::getContainer()->get('cache.rate_limiter')->clear();
+        self::clearMailpit();
+        self::sendThroughMailpit();
+
+        return $client;
+    }
+
+    private static function administrator(): User
+    {
+        $administrator = self::findUser('admin@example.org');
+        self::assertNotNull($administrator);
+
+        return $administrator;
+    }
+
+    private static function findUser(string $email): ?User
+    {
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->clear();
+
+        return $entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
+    }
+
+    private static function findUserById(User $user): ?User
+    {
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->clear();
+
+        return $entityManager->find(User::class, $user->getId());
+    }
+
+    private static function pageOf(User $user): string
+    {
+        return '/users/' . $user->getId();
+    }
+
+    private static function linkTo(User $user): string
+    {
+        return 'a[href="' . self::pageOf($user) . '"]';
+    }
+
+    /**
+     * Sends the form "user" of the page: on /users it creates a user, on the page of a user it changes the address.
+     */
+    private static function submitUserForm(KernelBrowser $client, string $page, string $email): void
+    {
+        $form = $client->request('GET', $page)->filter('form[name="user"]')->form();
+        $client->submit($form, ['user[email]' => $email]);
+    }
+
+    /**
+     * The form of the page of the user that sends the action (invitation, lock, unlock, delete).
+     */
+    private static function actionForm(KernelBrowser $client, User $user, string $action): Form
+    {
+        $crawler = $client->request('GET', self::pageOf($user));
+
+        return $crawler->filter('form[action="' . self::pageOf($user) . '/' . $action . '"]')->form();
+    }
+
+    private static function submitAction(KernelBrowser $client, User $user, string $action): void
+    {
+        $client->submit(self::actionForm($client, $user, $action));
+    }
+
+    /**
+     * Logs in with the login form in a new session and checks whether it is accepted.
+     */
+    private static function assertLogsIn(KernelBrowser $client, string $email, string $password, bool $expected): void
+    {
+        $client->getCookieJar()->expire('PHPSESSID');
+        $form = $client->request('GET', '/login')->selectButton('Anmelden')->form();
+        $client->submit($form, ['_username' => $email, '_password' => $password]);
+        self::assertResponseRedirects($expected ? '/' : '/login');
+    }
+
+    /**
+     * Path and query of a link, so that the client stays on its own host.
+     */
+    private static function pathOf(string $link): string
+    {
+        return parse_url($link, PHP_URL_PATH) . '?' . parse_url($link, PHP_URL_QUERY);
+    }
+}

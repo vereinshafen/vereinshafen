@@ -53,8 +53,15 @@
                     <span class="navbar-brand me-auto">{{ setting('app.club_name') }}</span>
                     {% if app.user %}
                         <div class="dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">{{ include('user/name.html.twig', {user: app.user}) }}</a>
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">{{ user_name(app.user) }}</a>
                             <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" href="{{ path('password_change') }}">{{ 'user.password.change'|trans }}</a>
+                                {% for choice in ['light', 'dark', 'device'] %}
+                                    <form method="post" action="{{ path('theme', {theme: choice}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                        <button class="dropdown-item {{ (app.user.theme ?? 'device') == choice ? 'active' }}" type="submit">{{ ('user.theme.' ~ choice)|trans }}</button>
+                                    </form>
+                                {% endfor %}
                                 <a class="dropdown-item" href="{{ logout_path() }}">{{ 'user.logout'|trans }}</a>
                             </div>
                         </div>

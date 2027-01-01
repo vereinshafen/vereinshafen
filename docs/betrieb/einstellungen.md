@@ -1,6 +1,6 @@
 # Einstellungen
 
-Die ersten drei Einstellungen trägst du in die Datei `.env` ein (Vorlage:
+Die ersten vier Einstellungen trägst du in die Datei `.env` ein (Vorlage:
 `.env.example`). Die übrigen setzen `compose.yaml` und das Image schon passend. Die
 Datei `.env` enthält Geheimnisse und gehört nicht ins Repository.
 
@@ -9,11 +9,12 @@ Datei `.env` enthält Geheimnisse und gehört nicht ins Repository.
 | `APP_SECRET` | ja | Geheimer Schlüssel, mit dem Vereinshafen Anmeldungen schützt. Erzeuge ihn mit `openssl rand -hex 32` und gib ihn nicht weiter. |
 | `DATABASE_PASSWORD` | ja | Passwort der Datenbank, in der Vereinshafen alle Daten speichert. Nur Buchstaben und Ziffern verwenden, z. B. aus `openssl rand -hex 32`. Es gilt ab dem ersten Start; ein später geänderter Wert passt nicht mehr zur vorhandenen Datenbank. |
 | `TRUSTED_PROXIES` | nein | Nur nötig, wenn ein Reverse-Proxy mit HTTPS vor Vereinshafen steht: Damit erkennt Vereinshafen, dass eine Seite über HTTPS geöffnet wurde, und schützt das Anmelde-Cookie. `private_ranges` passt zu einem Proxy auf demselben Server und vertraut jeder privaten Adresse. Leer (Standard) wird keinem Proxy vertraut. Die Anwendung bekommt den Wert als `SYMFONY_TRUSTED_PROXIES`. |
+| `APP_URL` | nein | Adresse, unter der Vereinshafen erreichbar ist, ohne Pfad und ohne `/` am Ende, etwa `https://verein.example`. Jeder Link in einer Mail beginnt damit, auch wenn die Seite unter einem anderen Namen aufgerufen wurde. Standard: `http://127.0.0.1:8080`. Hinter einem Reverse-Proxy trägst du hier die Adresse ein, unter der Mitglieder Vereinshafen öffnen. |
 | `DATABASE_URL` | ja | Adresse der Datenbank, mit der sich Vereinshafen verbindet. `compose.yaml` setzt sie mit `DATABASE_PASSWORD` zusammen; ändere sie dort nur, wenn du eine andere PostgreSQL-Datenbank nutzt. |
 | `SERVER_NAME` | nein | Adresse, auf der Vereinshafen im Container antwortet. `compose.yaml` setzt `:80` (reines HTTP). |
 | `APP_ENV` | nein | Betriebsart der Anwendung. Das Image setzt `prod`; nicht ändern. |
 
-`app:check-settings` prüft beim Start `APP_SECRET` und `DATABASE_URL`, siehe
+`app:check-settings` prüft beim Start `APP_SECRET`, `APP_URL` und `DATABASE_URL`, siehe
 [Befehle](befehle.md).
 
 ## Einstellungen in der Anwendung
