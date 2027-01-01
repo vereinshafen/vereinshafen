@@ -29,7 +29,6 @@ STATUS: MANUAL_CHECK
      phases/<id>/CHECKS.md. /wcc:project walks through them at the end of the
      milestone. -->
 
-- DOC-04 (01): the installation guide can be followed without asking
 - UI-18 (F1): the application is light or dark as the device is set, changes with it, and appears without a flash, the error page included
 - MOD-07 (03): a module under development is used from its own folder beside the application, and an edited template or class shows after a reload
 - OPS-03 (03): a task runs in the background through the cron container and is not lost by a restart
