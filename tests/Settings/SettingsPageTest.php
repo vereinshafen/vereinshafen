@@ -25,6 +25,19 @@ final class SettingsPageTest extends WebTestCase
         }
     }
 
+    public function testUI_26_CardsByPriority(): void
+    {
+        self::copyModule('fixture-v1');
+        self::copyModule('priority', 'priority');
+        self::enableModules('fixture', 'priority');
+
+        $crawler = self::administratorClient()->request('GET', '/settings');
+
+        self::assertResponseIsSuccessful();
+        $titles = $crawler->filter('.card h2')->extract(['_text']);
+        self::assertSame(['Verein', 'Vorrangmodul', 'Mail', 'Testmodul'], $titles);
+    }
+
     public function testUI_24_ClubNameInBar(): void
     {
         $client = self::administratorClient();

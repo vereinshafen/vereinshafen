@@ -2,10 +2,12 @@
 
 namespace Vereinshafen\Settings;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\Translation\TranslatableMessage;
 use Vereinshafen\Layout\Api\MenuProviderInterface;
 use Vereinshafen\Layout\Model\MenuItem;
 
+#[AsTaggedItem(priority: -1000)]
 final class SettingsMenu implements MenuProviderInterface
 {
     public function menuItems(): array

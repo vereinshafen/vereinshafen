@@ -9,9 +9,7 @@ final readonly class Right
 {
     public function __construct(
         public string $name,
-        public TranslatableInterface $label,
-        public bool $perArea = false,
-        public ?TranslatableInterface $hint = null
+        public TranslatableInterface $label
     ) {
     }
 }

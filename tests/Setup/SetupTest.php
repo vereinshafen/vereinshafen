@@ -1,13 +1,13 @@
 <?php
 
-namespace Vereinshafen\Tests\User;
+namespace Vereinshafen\Tests\Setup;
 
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Vereinshafen\Settings\ClubName;
+use Vereinshafen\Settings\Settings;
 use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 use Vereinshafen\User\Repository\UserRepository;
@@ -16,6 +16,8 @@ final class SetupTest extends WebTestCase
 {
     use LoggedIn;
     use ModulesDirectory;
+
+    private const string TOO_SHORT = 'Das Passwort muss mindestens 10 Zeichen haben.';
 
     public function testSEC_11_SetupPasswordLength(): void
     {
@@ -28,6 +30,7 @@ final class SetupTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertCount(1, $crawler->filter('.is-invalid'));
         self::assertCount(1, $crawler->filter('#setup_password.is-invalid'));
+        self::assertSelectorTextSame('#setup_password ~ .invalid-feedback', self::TOO_SHORT);
         self::assertNull(self::users()->administrator());
 
         $client->submit(self::setupForm($client), self::setupValues(password: 'zehnZeiche'));
@@ -60,7 +63,7 @@ final class SetupTest extends WebTestCase
         self::assertSame('vorstand@example.org', $administrator->getEmail());
         $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
         self::assertTrue($hasher->isPasswordValid($administrator, 'geheim-und-lang'));
-        self::assertSame('SV Einrichtung', self::getContainer()->get(ClubName::class)->get());
+        self::assertSame('SV Einrichtung', self::getContainer()->get(Settings::class)->get('app.club_name'));
     }
 
     public function testOPS_04_SetupClosedOnceUserExists(): void

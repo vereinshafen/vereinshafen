@@ -18,7 +18,7 @@ final class MenuTest extends WebTestCase
     use LoggedIn;
     use ModulesDirectory;
 
-    public function testMOD_09_ModuleMenuEntryAfterCoreEntries(): void
+    public function testMOD_09_ModuleBringsMenuEntries(): void
     {
         self::copyModule('fixture-v1');
         $client = self::administratorClient();
@@ -29,9 +29,20 @@ final class MenuTest extends WebTestCase
 
         self::assertSame(['/' => [], '/settings' => ['/settings/modules']], $core);
         self::assertSame(
-            ['/' => [], '/settings' => ['/settings/modules', '/settings/fixture'], '/fixture' => []],
+            ['/' => [], '/fixture' => [], '/settings' => ['/settings/modules', '/settings/fixture']],
             $withModule
         );
+    }
+
+    public function testUI_26_MenuByPriority(): void
+    {
+        self::copyModule('fixture-v1');
+        self::copyModule('priority', 'priority');
+        self::enableModules('fixture', 'priority');
+
+        $menu = self::menu(self::administratorClient()->request('GET', '/'));
+
+        self::assertSame(['/', '/priority', '/fixture', '/settings'], array_keys($menu));
     }
 
     /**

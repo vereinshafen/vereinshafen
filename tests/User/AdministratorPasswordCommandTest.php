@@ -40,6 +40,7 @@ final class AdministratorPasswordCommandTest extends WebTestCase
         $tester->execute([]);
 
         self::assertSame(1, $tester->getStatusCode(), $tester->getDisplay());
+        self::assertStringContainsString('Das Passwort muss mindestens 10 Zeichen haben.', $tester->getDisplay());
         $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
         self::assertTrue($hasher->isPasswordValid(self::storedAdministrator(), self::OLD_PASSWORD));
     }

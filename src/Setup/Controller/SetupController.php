@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\User\Controller;
+namespace Vereinshafen\Setup\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -10,9 +10,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Vereinshafen\Settings\ClubName;
+use Vereinshafen\Settings\Settings;
+use Vereinshafen\Setup\Form\SetupType;
 use Vereinshafen\User\Entity\User;
-use Vereinshafen\User\Form\SetupType;
 use Vereinshafen\User\Repository\UserRepository;
 
 final class SetupController extends AbstractController
@@ -24,7 +24,7 @@ final class SetupController extends AbstractController
         UserRepository $users,
         UserPasswordHasherInterface $hasher,
         EntityManagerInterface $entityManager,
-        ClubName $clubName,
+        Settings $settings,
         Security $security
     ): Response {
         if ($users->count([]) > 0) {
@@ -38,15 +38,15 @@ final class SetupController extends AbstractController
             $user->setPassword($hasher->hashPassword($user, $data['password']));
             $entityManager->persist($user);
             $entityManager->flush();
-            $clubName->set($data['club_name']);
+            $settings->set('app.club_name', $data['club_name']);
 
             return $security->login($user, 'form_login', 'main') ?? $this->redirectToRoute('dashboard');
         }
 
         if ($form->isSubmitted()) {
-            $this->addFlash('danger', 'user.setup.refused');
+            $this->addFlash('danger', 'setup.refused');
         }
 
-        return $this->render('user/setup.html.twig', ['form' => $form]);
+        return $this->render('setup/index.html.twig', ['form' => $form]);
     }
 }

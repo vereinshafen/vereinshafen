@@ -24,7 +24,7 @@ final class Menu
      * The entries of the top level or, with a route, those that stand under its entry. There is one
      * level below the top: an entry whose parent is no visible entry of the top level stands there itself.
      *
-     * @return list<MenuItem> the entries of the core first, then those of the modules
+     * @return list<MenuItem> the entries in the order of their priorities, the largest first
      */
     #[AsTwigFunction('menu_items')]
     public function items(?string $parent = null): array

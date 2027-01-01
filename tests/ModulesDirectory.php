@@ -41,13 +41,13 @@ trait ModulesDirectory
     }
 
     /**
-     * Copies a module of tests/Module/fixtures (fixture-v1, fixture-v2) into
-     * the folder "fixture" of the modules folder, over what lies there. Its
+     * Copies a module of tests/Module/fixtures (fixture-v1, fixture-v2, priority) into
+     * the folder $folder of the modules folder, over what lies there. Its
      * files get a modification time later than the copy before.
      */
-    protected static function copyModule(string $fixture): void
+    protected static function copyModule(string $fixture, string $folder = 'fixture'): void
     {
-        $target = self::modulesDirectory() . '/fixture';
+        $target = self::modulesDirectory() . '/' . $folder;
         $filesystem = new Filesystem();
         $filesystem->mirror(__DIR__ . '/Module/fixtures/' . $fixture, $target, null, ['override' => true]);
 

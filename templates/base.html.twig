@@ -24,13 +24,8 @@
 <!DOCTYPE html>
 <html lang="de" data-bs-navbar-position="combined">
     <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        {% include 'head.html.twig' %}
         <title>{% block title %}{{ 'app.name'|trans }}{% endblock %}</title>
-        <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
-        <link rel="stylesheet" href="{{ asset('vendor/@tabler/core/dist/css/tabler.min.css') }}">
-        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
-        <script src="{{ asset('theme.js') }}" nonce="{{ app.request.attributes.get('csp_nonce') }}"></script>
         {{ importmap('app', {nonce: app.request.attributes.get('csp_nonce')}) }}
     </head>
     <body>
@@ -55,10 +50,10 @@
                     <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="{{ 'menu.toggle'|trans }}">
                         <span class="navbar-toggler-icon"></span>
                     </button>
-                    <span class="navbar-brand me-auto">{{ club_name() }}</span>
+                    <span class="navbar-brand me-auto">{{ setting('app.club_name') }}</span>
                     {% if app.user %}
                         <div class="dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">{{ app.user.administrator ? 'user.administrator'|trans : app.user.email }}</a>
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">{{ include('user/name.html.twig', {user: app.user}) }}</a>
                             <div class="dropdown-menu dropdown-menu-end">
                                 <a class="dropdown-item" href="{{ logout_path() }}">{{ 'user.logout'|trans }}</a>
                             </div>

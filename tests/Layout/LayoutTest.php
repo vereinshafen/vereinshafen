@@ -29,4 +29,30 @@ final class LayoutTest extends WebTestCase
             self::assertSame($logo, $client->getInternalResponse()->getContent(), $place);
         }
     }
+
+    public function testUI_25_ErrorPageWithoutDatabase(): void
+    {
+        self::clientWithoutUser();
+        self::ensureKernelShutdown();
+        $databaseUrl = getenv('DATABASE_URL');
+        self::assertIsString($databaseUrl);
+        self::putDatabaseUrl('postgresql://test:test@127.0.0.1:1/test?serverVersion=19&charset=utf8');
+
+        try {
+            $crawler = self::createClient(['debug' => false])->request('GET', '/login');
+
+            self::assertResponseStatusCodeSame(500);
+            self::assertSelectorTextSame('h1', 'Hier ist etwas schiefgelaufen');
+            self::assertSelectorTextContains('body', 'Das hat nicht geklappt. Versuch es später noch einmal.');
+            self::assertNotEmpty($crawler->filter('head link[rel="icon"]')->attr('href'));
+        } finally {
+            self::putDatabaseUrl($databaseUrl);
+        }
+    }
+
+    private static function putDatabaseUrl(string $url): void
+    {
+        $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'] = $url;
+        putenv('DATABASE_URL=' . $url);
+    }
 }

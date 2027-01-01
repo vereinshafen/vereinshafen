@@ -1,13 +1,8 @@
 <!DOCTYPE html>
 <html lang="de">
     <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        {% include 'head.html.twig' %}
         <title>{{ 'error.title'|trans }} - {{ 'app.name'|trans }}</title>
-        <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
-        <link rel="stylesheet" href="{{ asset('vendor/@tabler/core/dist/css/tabler.min.css') }}">
-        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
-        <script src="{{ asset('theme.js') }}"></script>
     </head>
     <body>
         <div class="page page-center">

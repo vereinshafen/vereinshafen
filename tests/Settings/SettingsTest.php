@@ -6,6 +6,7 @@ use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
+use Twig\Environment;
 use Vereinshafen\Module\PendingMigrationRunner;
 use Vereinshafen\Settings\Settings;
 use Vereinshafen\Tests\ModulesDirectory;
@@ -57,6 +58,17 @@ final class SettingsTest extends KernelTestCase
         self::assertNull($settings->get('fixture.greeting'));
         $rows = self::getContainer()->get(Connection::class)->fetchFirstColumn('SELECT name FROM setting');
         self::assertSame([], $rows);
+    }
+
+    public function testMOD_29_TemplateReadsSetting(): void
+    {
+        self::emptySettingTable();
+        self::getContainer()->get(Settings::class)->set('fixture.greeting', 'Moin');
+        $twig = self::getContainer()->get(Environment::class);
+
+        $template = $twig->createTemplate("[{{ setting('fixture.greeting') }}][{{ setting('fixture.unset') }}]");
+
+        self::assertSame('[Moin][]', $template->render());
     }
 
     private static function emptySettingTable(): void

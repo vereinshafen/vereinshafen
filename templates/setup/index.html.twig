@@ -1,0 +1,12 @@
+{% extends 'narrow.html.twig' %}
+
+{% block title %}{{ 'setup.title'|trans }} - {{ 'app.name'|trans }}{% endblock %}
+
+{% block card %}
+    <twig:Core:Card title="{{ 'setup.title'|trans }}">
+        <div class="card-body">
+            <p>{{ 'setup.intro'|trans }}</p>
+            {{ form(form) }}
+        </div>
+    </twig:Core:Card>
+{% endblock %}

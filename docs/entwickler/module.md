@@ -159,14 +159,33 @@ ist; sonst öffnet sie der Pfeil neben dem Eintrag. Gibt es den übergeordneten 
 obersten Ebene. Die Route `settings` des Eintrags „Einstellungen“ bleibt, darauf
 kannst du dich verlassen.
 
-**Reihenfolge:** Zuerst kommt der Kern, dann kommen die Module. Das gilt für das Menü,
-das Untermenü und die Karten der Einstellungen. Soll etwas weiter nach oben, gib der
-Klasse das Attribut von Symfony; ohne Angabe gilt 0, höher steht weiter oben:
+**Reihenfolge:** Das Menü, das Untermenü und die Karten der Einstellungen ordnet die
+Zahl `priority`; höher steht weiter oben. Ein Modul ohne Angabe hat 0. Die Zahlen liegen
+weit auseinander, damit ein Modul dazwischen passt:
+
+| Menüeintrag | Zahl |
+|-------------|------|
+| Dashboard | 1000 |
+| Mitglieder (kommt später) | 800 |
+| Finanzen (kommt später) | 700 |
+| Massenmails (kommt später) | 600 |
+| ein Modul ohne Angabe | 0 |
+| Benutzer (kommt später) | -900 |
+| Einstellungen | -1000 |
+
+| Karte der Einstellungen | Zahl |
+|-------------------------|------|
+| Verein | 1000 |
+| Mail | 900 |
+| ein Modul ohne Angabe | 0 |
+
+Die Zahl nennst du mit dem Attribut von Symfony an der Klasse. Dieses Modul steht
+zwischen „Mitglieder“ und „Finanzen“:
 
 ```php
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
-#[AsTaggedItem(priority: 10)]
+#[AsTaggedItem(priority: 750)]
 final class ExampleMenu implements MenuProviderInterface
 ```
 
@@ -227,6 +246,9 @@ ist `null`. Unter dem
 Formular jeder Karte liegt der Platz `settings.<Name der Karte>` für einen
 [Block](#blöcke-auf-seiten).
 
+In einem Template liest die Twig-Funktion `setting(name)` einen gespeicherten Wert,
+zum Beispiel `{{ setting('example.greeting') }}`; ist nichts gespeichert, ist er leer.
+
 **Unterseite:** Das ist eine gewöhnliche Seite deines Moduls mit eigenem Controller. Du
 trägst sie nur unter „Einstellungen“ ins Menü ein:
 
@@ -255,7 +277,7 @@ final class ExampleRights implements RightProviderInterface
 {
     public function rights(): array
     {
-        return [new Right('example.view', new TranslatableMessage('right.view', domain: 'example'))];
+        return [new Right('example.view', new TranslatableMessage('note.right', domain: 'example'))];
     }
 }
 ```

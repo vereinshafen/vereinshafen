@@ -19,7 +19,8 @@ final class DashboardTest extends WebTestCase
     {
         return [
             'administrator' => ['admin@example.org', true, 'Hallo, Administrator'],
-            'user' => ['user@example.org', false, 'Hallo, user@example.org']
+            'user' => ['user@example.org', false, 'Hallo, user@example.org'],
+            'apostrophe' => ["o'neil@example.org", false, "Hallo, o'neil@example.org"]
         ];
     }
 

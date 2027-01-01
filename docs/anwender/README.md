@@ -10,13 +10,6 @@ Gibst du mehrmals ein falsches Passwort ein, wird die Anmeldung gebremst: Du mus
 eine Weile warten, bevor ein neuer Versuch zählt. Die Adresse `/` zeigt das Dashboard mit
 der Begrüßung „Hallo, Administrator“.
 
-## Rechte
-
-Was du siehst und öffnen darfst, bestimmen Rechte. Bisher hat nur der Administrator
-welche. Das Recht „Einstellungen und Module verwalten“ gehört zu den Seiten
-„Einstellungen“ und „Module“: Menüeinträge ohne dein Recht siehst du nicht, und die
-Seite selbst zeigt dir „Für diese Seite fehlt dir das Recht.“
-
 - Oben läuft eine Leiste mit dem Namen des Vereins (änderbar in der Karte „Verein“), daneben steht das Menü.
 - Auf einem Telefon bleibt nur die Leiste. Ihre Schaltfläche öffnet das Menü über
   der Seite; ein Tipp außerhalb schließt es wieder.
@@ -24,6 +17,13 @@ Seite selbst zeigt dir „Für diese Seite fehlt dir das Recht.“
 - Ein Pfeil neben einem Eintrag klappt sein Untermenü auf und zu. Ein Klick auf den
   Eintrag selbst öffnet seine Seite.
 - Hell oder dunkel folgt der Einstellung deines Geräts.
+
+## Rechte
+
+Was du siehst und öffnen darfst, bestimmen Rechte. Bisher hat nur der Administrator
+welche. Das Recht „Einstellungen und Module verwalten“ gehört zu den Seiten
+„Einstellungen“ und „Module“: Menüeinträge ohne dein Recht siehst du nicht, und die
+Seite selbst zeigt dir „Für diese Seite fehlt dir das Recht.“
 
 ## Module
 

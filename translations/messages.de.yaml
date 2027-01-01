@@ -52,6 +52,7 @@ module:
 settings:
     title: Einstellungen
     submit: Speichern
+    right: Einstellungen und Module verwalten
     saved: Die Einstellungen sind gespeichert.
     refused: Die Einstellungen wurden nicht gespeichert.
     club:
@@ -77,6 +78,15 @@ mail:
         submit: Testmail senden
         subject: Testmail von Vereinshafen
         text: Diese Mail zeigt, dass die Mail-Einstellungen von Vereinshafen stimmen.
+setup:
+    title: Vereinshafen einrichten
+    intro: Lege den Verein und das Konto des Administrators an.
+    club_name: Name des Vereins
+    email: E-Mail-Adresse
+    password: Passwort
+    password_help: Mindestens %min% Zeichen.
+    submit: Einrichten
+    refused: Die Einrichtung wurde nicht gespeichert.
 user:
     administrator: Administrator
     logout: Abmelden
@@ -85,15 +95,3 @@ user:
         email: E-Mail-Adresse
         password: Passwort
         submit: Anmelden
-    setup:
-        title: Vereinshafen einrichten
-        intro: Lege den Verein und das Konto des Administrators an.
-        club_name: Name des Vereins
-        email: E-Mail-Adresse
-        password: Passwort
-        password_help: Mindestens %min% Zeichen.
-        submit: Einrichten
-        refused: Die Einrichtung wurde nicht gespeichert.
-right:
-    app:
-        settings: Einstellungen und Module verwalten

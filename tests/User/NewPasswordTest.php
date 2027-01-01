@@ -12,8 +12,8 @@ final class NewPasswordTest extends TestCase
     {
         $validator = Validation::createValidator();
 
-        self::assertCount(1, $validator->validate('abcdefghi', NewPassword::constraints()));
-        self::assertCount(0, $validator->validate('aaaaaaaaaa', NewPassword::constraints()));
-        self::assertCount(0, $validator->validate('ääääääääää', NewPassword::constraints()));
+        self::assertCount(1, $validator->validate('abcdefghi', new NewPassword()));
+        self::assertCount(0, $validator->validate('aaaaaaaaaa', new NewPassword()));
+        self::assertCount(0, $validator->validate('ääääääääää', new NewPassword()));
     }
 }

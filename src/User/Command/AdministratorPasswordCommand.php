@@ -33,7 +33,7 @@ final class AdministratorPasswordCommand extends Command
         }
 
         $password = (string) $io->askHidden('Neues Passwort');
-        $violations = $this->validator->validate($password, NewPassword::constraints());
+        $violations = $this->validator->validate($password, new NewPassword());
         if (count($violations) > 0) {
             $io->writeln($violations->get(0)->getMessage());
 

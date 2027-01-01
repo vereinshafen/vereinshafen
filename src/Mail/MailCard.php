@@ -2,11 +2,13 @@
 
 namespace Vereinshafen\Mail;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\Translation\TranslatableMessage;
 use Vereinshafen\Mail\Form\MailSettingsType;
 use Vereinshafen\Mail\Model\MailSettings;
 use Vereinshafen\Settings\Api\SettingsCardInterface;
 
+#[AsTaggedItem(priority: 900)]
 final readonly class MailCard implements SettingsCardInterface
 {
     public function __construct(private Mailer $mailer)

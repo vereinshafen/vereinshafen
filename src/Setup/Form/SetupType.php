@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\User\Form;
+namespace Vereinshafen\Setup\Form;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -22,24 +22,24 @@ final class SetupType extends AbstractType
     {
         $builder
             ->add('club_name', TextType::class, [
-                'label' => 'user.setup.club_name',
+                'label' => 'setup.club_name',
                 'constraints' => [new NotBlank(), new Length(max: 100)],
                 'attr' => ['autofocus' => true]
             ])
             ->add('email', EmailType::class, [
-                'label' => 'user.setup.email',
+                'label' => 'setup.email',
                 'constraints' => [new NotBlank(), new Email()],
                 'attr' => ['autocomplete' => 'username']
             ])
             ->add('password', PasswordType::class, [
-                'label' => 'user.setup.password',
-                'help' => 'user.setup.password_help',
+                'label' => 'setup.password',
+                'help' => 'setup.password_help',
                 'help_translation_parameters' => ['%min%' => NewPassword::MIN_LENGTH],
-                'constraints' => NewPassword::constraints(),
+                'constraints' => [new NewPassword()],
                 'attr' => ['autocomplete' => 'new-password']
             ])
             ->add('submit', SubmitType::class, [
-                'label' => 'user.setup.submit',
+                'label' => 'setup.submit',
                 'attr' => ['class' => 'btn btn-primary w-100']
             ]);
     }

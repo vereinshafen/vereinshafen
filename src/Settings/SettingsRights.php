@@ -11,6 +11,6 @@ final class SettingsRights implements RightProviderInterface
 {
     public function rights(): array
     {
-        return [new Right('app.settings', new TranslatableMessage('right.app.settings'))];
+        return [new Right('app.settings', new TranslatableMessage('settings.right'))];
     }
 }

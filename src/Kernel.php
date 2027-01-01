@@ -29,8 +29,9 @@ class Kernel extends BaseKernel
     private ?string $stateHash = null;
 
     /**
-     * @param bool $loadModules false: no module bundle, class, route, migration or asset is registered
-     *                          (bin/console for app:module:disable)
+     * @param string $modulesDirectory only the tests pass a folder of their own
+     * @param bool   $loadModules      false: no module bundle, class, route, migration or asset is registered
+     *                                 (bin/console for app:module:disable)
      */
     public function __construct(
         string $environment,

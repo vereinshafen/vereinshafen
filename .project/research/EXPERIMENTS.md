@@ -358,3 +358,24 @@ FrankenPHP in prod for E34 and E37.
 - Result (tried, T1-01): `scripts/name` lowercases the folder name and replaces every other character with `-`; names from `06-01`, `Ab.C`, `x y`, `ä_b` and `vereinshafen` are all accepted.
 - Result (tried): an image with a `VOLUME` leaves one anonymous volume after `up`, `--force-recreate` and `down --volumes`; the app image declares none.
 - Repeat: `docker compose -p 'Ab.c' config`, and the same with a leading `_`, a space, `ä`.
+
+## E45 With the database down, the error page still renders with status 500
+
+- Status: valid (phase F2)
+- Result (tried): a WebTestCase client with `debug: false` and DATABASE_URL on a closed port gets the project's error page (status 500, its heading and text) whether LoginController, PendingMigrationRunner, the session handler or the firewall fails first.
+- Result (tried): for a logged-in user the response skips the main request's kernel.response listeners below priority 1 (likely Security's ContextListener at 0 touching the session again), so the Content-Security-Policy header is missing; logged out it is present.
+- Repeat: first a normal `administratorClient()` request to `/`, `ensureKernelShutdown()`, set `$_SERVER`, `$_ENV` and `putenv` DATABASE_URL to `postgresql://test:test@127.0.0.1:1/test?serverVersion=19&charset=utf8`, `createClient(['debug' => false])`, request `/login`, `/` and `/settings`, restore in `finally`.
+
+## E46 The error page renders without the request's CSP nonce, and `'self'` still loads theme.js
+
+- Status: valid (phase F2)
+- Result (tried): `app.request.attributes.get('csp_nonce')` is null in the error template, because ErrorListener renders it in a duplicated sub-request; `strict_variables` does not complain.
+- Result (tried): under `script-src 'self' 'nonce-…'` a same-origin `<script src="/theme.js">` loads in Chromium, Firefox and WebKit with no nonce, an empty one or a wrong one; only inline scripts (as `importmap()` writes) need the real nonce.
+- Proposed, not tried: copying the main request's nonce into sub-requests in ContentSecurityPolicyListener; a separate kernel.request listener at 256 doing so was tried and worked.
+- Repeat: print the attribute into a meta tag of `error.html.twig`; a node server in the Playwright image with `--network none` sending the policy and the three script variants.
+
+## E47 `#[AsTaggedItem(priority: …)]` orders both autowired lists, core before module at equal priority
+
+- Status: valid (phase F2)
+- Result (tried): for `#[AutowireIterator]` of MenuProviderInterface and SettingsCardInterface a higher priority comes first, negative values work for core and module services, no priority equals 0, and at equal priority core services precede module services (core `services.yaml` is loaded first); within the core equal priorities come in alphabetical order of class.
+- Repeat: a KernelTestCase with ModulesDirectory and a module `prio` whose classes carry none, -1000, 0, 5 (menus) and none, -1000, 10, 20 (cards); read `Menu::$providers` and `SettingsController::$cards` by reflection.
