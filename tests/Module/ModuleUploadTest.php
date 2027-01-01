@@ -43,7 +43,7 @@ final class ModuleUploadTest extends WebTestCase
 
         self::upload($client, self::zip(self::moduleEntries('fixture-v1', 'module-fixture-1.0.0')));
 
-        self::assertResponseRedirects('/modules');
+        self::assertResponseRedirects('/settings/modules');
         $client->followRedirect();
         self::assertSelectorTextContains('table', 'fixture');
         self::assertSelectorExists('input[role="switch"]:not(:checked)');
@@ -60,7 +60,7 @@ final class ModuleUploadTest extends WebTestCase
 
         self::upload($client, self::zip(self::moduleEntries('fixture-v2', 'fixture-2.0.0')));
 
-        self::assertResponseRedirects('/modules');
+        self::assertResponseRedirects('/settings/modules');
         $folderNames = array_values(array_diff((array) scandir(self::modulesDirectory()), ['.', '..']));
         self::assertSame(['enabled.json', 'fixture'], $folderNames);
         self::assertSame(self::moduleEntries('fixture-v2', 'fixture'), self::filesIn('fixture'));
@@ -303,7 +303,7 @@ final class ModuleUploadTest extends WebTestCase
 
     private static function uploadForm(KernelBrowser $client): Form
     {
-        return $client->request('GET', '/modules')->selectButton('Hochladen')->form();
+        return $client->request('GET', '/settings/modules')->selectButton('Hochladen')->form();
     }
 
     private static function attach(Form $form, string $file): void

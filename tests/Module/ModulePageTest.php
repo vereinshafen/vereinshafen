@@ -21,14 +21,14 @@ final class ModulePageTest extends WebTestCase
         self::enableModules();
         $client = self::client();
         // The form as the page offered it while the module still fitted.
-        $enableForm = self::moduleForm($client->request('GET', '/modules'), 'enable');
+        $enableForm = self::moduleForm($client->request('GET', '/settings/modules'), 'enable');
         ModuleReaderTest::changeFixtureComposerJson(static function (array $composerJson): array {
             $composerJson['require'] = ['vereinshafen/vereinshafen' => '^1.0'];
 
             return $composerJson;
         });
 
-        $client->request('GET', '/modules');
+        $client->request('GET', '/settings/modules');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('input[role="switch"]:disabled:not(:checked)');
         $unfit = new ModuleReader(self::modulesDirectory())->modules()[0]->unfit;
@@ -52,7 +52,7 @@ final class ModulePageTest extends WebTestCase
         self::enableModules('fixture');
         $client = self::client();
 
-        $client->request('GET', '/modules');
+        $client->request('GET', '/settings/modules');
 
         self::assertSelectorExists('input[role="switch"]:disabled:not(:checked)');
         self::assertSame(['fixture'], self::enabledIds());
@@ -70,7 +70,7 @@ final class ModulePageTest extends WebTestCase
     {
         self::copyModule('fixture-v1');
         $client = self::client();
-        $crawler = $client->request('GET', '/modules');
+        $crawler = $client->request('GET', '/settings/modules');
         self::assertSelectorExists('input[role="switch"][aria-label="Modul fixture"]:not(:checked)');
 
         $client->submit(self::moduleForm($crawler, 'enable'));
@@ -81,7 +81,7 @@ final class ModulePageTest extends WebTestCase
         $client->request('GET', '/fixture');
         self::assertResponseStatusCodeSame(200);
 
-        $crawler = $client->request('GET', '/modules');
+        $crawler = $client->request('GET', '/settings/modules');
         $client->submit(self::moduleForm($crawler, 'disable'));
         $client->followRedirect();
         self::assertSelectorExists('input[role="switch"]:not(:checked)');
@@ -109,7 +109,7 @@ final class ModulePageTest extends WebTestCase
         self::copyModule('fixture-v1');
         self::enableModules(...$enabledIds);
         $client = self::createClient();
-        $form = self::moduleForm($client->request('GET', '/modules'), $action);
+        $form = self::moduleForm($client->request('GET', '/settings/modules'), $action);
         // No page before: the request carries no Referer of the page either.
         $client->restart();
 
@@ -133,7 +133,7 @@ final class ModulePageTest extends WebTestCase
 
     private static function moduleForm(Crawler $crawler, string $action): Form
     {
-        return $crawler->filter('form[action="/modules/fixture/' . $action . '"]')->form();
+        return $crawler->filter('form[action="/settings/modules/fixture/' . $action . '"]')->form();
     }
 
     private static function translator(): TranslatorInterface

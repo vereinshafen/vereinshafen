@@ -22,7 +22,7 @@ async function uploadModule(page: Page, folder: string): Promise<void> {
     addFolder(zip, folder, folder, 'fixture/');
     const buffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
 
-    await page.goto('/modules', { timeout: 15_000 });
+    await page.goto('/settings/modules', { timeout: 15_000 });
     await page.locator('input[type=file]')
         .setInputFiles({ name: 'fixture.zip', mimeType: 'application/zip', buffer }, { timeout: 5_000 });
     await page.getByRole('button', { name: 'Hochladen' }).click({ timeout: 5_000 });
@@ -69,7 +69,7 @@ test('MOD_14 an updated module is in use from the next request', async ({ page }
 test('MOD_01 a copied module works with its page, script and style', async ({ page }) => {
     const blockedScripts = collectBlockedScripts(page);
 
-    await page.goto('/modules', { timeout: 15_000 });
+    await page.goto('/settings/modules', { timeout: 15_000 });
     await expect(moduleSwitch(page, 'copied')).not.toBeChecked({ timeout: 5_000 });
     await moduleSwitch(page, 'copied').click({ timeout: 5_000 });
     await expect(page.getByText('Das Modul copied ist eingeschaltet.')).toBeVisible({ timeout: 10_000 });
@@ -97,7 +97,7 @@ test('MOD_01 a copied module works with its page, script and style', async ({ pa
 
 test('UI_21 module page on a phone without scrolling sideways', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/modules', { timeout: 15_000 });
+    await page.goto('/settings/modules', { timeout: 15_000 });
 
     for (const id of ['copied', 'fixture']) {
         await expect(moduleSwitch(page, id)).toBeInViewport({ ratio: 1, timeout: 5_000 });
@@ -111,7 +111,7 @@ test('UI_21 module page on a phone without scrolling sideways', async ({ page })
 });
 
 test('MOD_03 a module is enabled', async ({ page }) => {
-    await page.goto('/modules', { timeout: 15_000 });
+    await page.goto('/settings/modules', { timeout: 15_000 });
     const copied = moduleSwitch(page, 'copied');
     await expect(copied).toBeVisible({ timeout: 5_000 });
     if (!await copied.isChecked()) {
@@ -125,10 +125,20 @@ test('MOD_03 a module is enabled', async ({ page }) => {
 // scripts/e2e runs this after it has started a fresh container of the unchanged image.
 test.describe('after the restart', { tag: '@after-restart' }, () => {
     test('MOD_03 a module is still enabled', async ({ page }) => {
-        await page.goto('/modules', { timeout: 15_000 });
+        await page.goto('/settings/modules', { timeout: 15_000 });
         await expect(moduleSwitch(page, 'copied')).toBeChecked({ timeout: 5_000 });
 
         const response = await page.goto('/copied', { timeout: 15_000 });
         expect(response?.status()).toBe(200);
     });
+});
+
+test('UI_22 entry of the open page highlighted in the menu', async ({ page }) => {
+    await page.goto('/settings/modules', { timeout: 15_000 });
+
+    const background = (name: string) => page.locator('aside').getByRole('link', { name, exact: true })
+        .evaluate((link) => getComputedStyle(link).backgroundColor);
+    const other = await background('Einstellungen');
+    expect(await background('Dashboard')).toBe(other);
+    expect(await background('Module')).not.toBe(other);
 });

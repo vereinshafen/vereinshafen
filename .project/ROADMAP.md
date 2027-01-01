@@ -18,7 +18,7 @@ The layer is finished when both are.
 - [x] F1 Feedback on phase 01: names and folders, code style, simpler tests, (MOD-27, OPS-14, UI-18, UI-19)
 - [x] 02 Module page (HOST-01, HOST-02, MOD-01, MOD-02, MOD-03, MOD-05, MOD-10, MOD-14, UI-21)
 - [x] 03 What a module can add (MOD-07, MOD-08, MOD-09, MOD-11, OPS-03, OPS-13)
-- [x] 04 Direct mail, and settings of the core and the modules (MAIL-01, MAIL-02, MAIL-03, MAIL-04, MOD-29)
+- [x] 04 Direct mail, and settings of the core and the modules (MAIL-01, MAIL-02, MAIL-03, MAIL-04, MOD-29, MOD-30, MOD-31, UI-22, UI-23)
 
 ## Later
 

@@ -19,7 +19,10 @@ final class TestMailType extends AbstractType
         $builder
             ->add('recipient', EmailType::class, [
                 'label' => 'mail.test.recipient',
-                'constraints' => [new NotBlank(), new Email()]
+                'constraints' => [
+                    new NotBlank(message: 'mail.test.recipient_invalid'),
+                    new Email(message: 'mail.test.recipient_invalid')
+                ]
             ])
             ->add('submit', SubmitType::class, [
                 'label' => 'mail.test.submit',

@@ -21,8 +21,8 @@ final class MailPageTest extends WebTestCase
         $client = self::clientWithoutSettings();
         self::clearMailpit();
 
-        $crawler = $client->request('GET', '/mail');
-        $switch = $crawler->filter('input[name="mail_settings[verifyCertificate]"]');
+        $crawler = $client->request('GET', '/settings');
+        $switch = $crawler->filter('input[name="mail[verifyCertificate]"]');
         self::assertNotNull($switch->attr('checked'), 'The certificate check is off although nothing is stored.');
         self::saveSettings($client, $crawler, 'kassenwart-login', 'kassenwart-passwort');
         self::sendTestMail($client, 'pruefung@example.org');
@@ -36,15 +36,30 @@ final class MailPageTest extends WebTestCase
     {
         $client = self::clientWithoutSettings();
         self::clearMailpit();
-        self::saveSettings($client, $client->request('GET', '/mail'), 'kassenwart-login', 'kassenwart-passwort');
+        self::saveSettings($client, $client->request('GET', '/settings'), 'kassenwart-login', 'kassenwart-passwort');
 
-        self::saveSettings($client, $client->request('GET', '/mail'), 'kassenwart-login', '');
+        self::saveSettings($client, $client->request('GET', '/settings'), 'kassenwart-login', '');
         self::sendTestMail($client, 'passwort@example.org');
 
         $mails = self::mailsTo('passwort@example.org');
         self::assertCount(1, $mails);
         self::assertSame('kassenwart-login', $mails[0]['Username']);
         self::assertSame('kassenwart-passwort', self::getContainer()->get(Mailer::class)->settings()->password);
+    }
+
+    public function testMAIL_01_TestMailInCardWithInvalidRecipient(): void
+    {
+        $client = self::clientWithoutSettings();
+        $crawler = $client->request('GET', '/settings');
+        $card = $crawler->filter('form[name="mail"]')->closest('.card');
+        self::assertCount(1, $card?->filter('form[name="test_mail"]') ?? []);
+
+        self::sendTestMail($client, 'keine Adresse');
+
+        self::assertSelectorTextContains(
+            '.alert-danger',
+            'Die Testmail wurde nicht verschickt. Gib eine gültige Adresse ein.'
+        );
     }
 
     /**
@@ -55,7 +70,7 @@ final class MailPageTest extends WebTestCase
     {
         $client = self::createClient();
         $client->setServerParameter('HTTP_ORIGIN', 'http://localhost');
-        $client->request('GET', '/mail');
+        $client->request('GET', '/settings');
         self::assertResponseIsSuccessful();
         self::getContainer()->get(Connection::class)->createQueryBuilder()->delete('setting')->executeStatement();
 
@@ -67,26 +82,26 @@ final class MailPageTest extends WebTestCase
      */
     private static function saveSettings(KernelBrowser $client, Crawler $crawler, string $login, string $password): void
     {
-        $form = $crawler->selectButton('Speichern')->form([
-            'mail_settings[host]' => 'mailpit',
-            'mail_settings[port]' => '1025',
-            'mail_settings[username]' => $login,
-            'mail_settings[password]' => $password,
-            'mail_settings[sender]' => 'kasse@example.org'
+        $form = $crawler->filter('form[name="mail"]')->form([
+            'mail[host]' => 'mailpit',
+            'mail[port]' => '1025',
+            'mail[username]' => $login,
+            'mail[password]' => $password,
+            'mail[sender]' => 'kasse@example.org'
         ]);
-        $switch = $form['mail_settings[verifyCertificate]'];
+        $switch = $form['mail[verifyCertificate]'];
         self::assertInstanceOf(ChoiceFormField::class, $switch);
         $switch->untick();
         $client->submit($form);
-        self::assertResponseRedirects('/mail');
+        self::assertResponseRedirects('/settings');
         $client->followRedirect();
     }
 
     private static function sendTestMail(KernelBrowser $client, string $recipient): void
     {
-        $crawler = $client->request('GET', '/mail');
+        $crawler = $client->request('GET', '/settings');
         $client->submit($crawler->selectButton('Testmail senden')->form(['test_mail[recipient]' => $recipient]));
-        self::assertResponseRedirects('/mail');
+        self::assertResponseRedirects('/settings');
         $client->followRedirect();
     }
 

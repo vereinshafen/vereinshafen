@@ -2,10 +2,13 @@
 
 namespace Vereinshafen\Tests\Layout;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Yaml\Yaml;
+use Symfony\Component\Translation\TranslatableMessage;
+use Vereinshafen\Layout\Api\MenuProviderInterface;
+use Vereinshafen\Layout\Menu;
+use Vereinshafen\Layout\Model\MenuItem;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class MenuTest extends WebTestCase
@@ -16,26 +19,72 @@ final class MenuTest extends WebTestCase
     {
         self::copyModule('fixture-v1');
         $client = self::createClient();
-        $coreEntries = self::menuEntries($client->request('GET', '/'));
 
+        $core = self::menu($client->request('GET', '/'));
         self::enableModules('fixture');
-        $entries = self::menuEntries($client->request('GET', '/'));
+        $withModule = self::menu($client->request('GET', '/'));
 
-        $translations = Yaml::parseFile(dirname(__DIR__) . '/Module/fixtures/fixture-v1/translations/fixture.de.yaml');
-        $pageUrl = self::getContainer()->get(UrlGeneratorInterface::class)->generate('fixture_page');
-        self::assertNotSame([], $coreEntries);
-        self::assertSame([...$coreEntries, [$translations['menu']['page'], $pageUrl]], $entries);
+        self::assertSame(['/' => [], '/settings' => ['/settings/modules']], $core);
+        self::assertSame(
+            ['/' => [], '/settings' => ['/settings/modules', '/settings/fixture'], '/fixture' => []],
+            $withModule
+        );
     }
 
     /**
-     * @return list<array{string, string|null}> label and link of each entry of the menu on the left
+     * @return array<string, array{string}>
      */
-    private static function menuEntries(Crawler $crawler): array
+    public static function pages(): array
+    {
+        return [
+            'entry' => ['/settings'],
+            'entry under another' => ['/settings/modules'],
+            'page of a module' => ['/settings/fixture']
+        ];
+    }
+
+    #[DataProvider('pages')]
+    public function testUI_22_CurrentEntryHighlighted(string $url): void
+    {
+        self::copyModule('fixture-v1');
+        self::enableModules('fixture');
+
+        $crawler = self::createClient()->request('GET', $url);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([$url], $crawler->filter('aside .nav-item.active > a')->extract(['href']));
+        self::assertSame([$url], $crawler->filter('aside [aria-current="page"]')->extract(['href']));
+    }
+
+    public function testUI_22_OneLevelAndUnknownParent(): void
+    {
+        $items = [
+            new MenuItem(new TranslatableMessage('a'), 'a'),
+            new MenuItem(new TranslatableMessage('b'), 'b', 'a'),
+            new MenuItem(new TranslatableMessage('c'), 'c', 'b'),
+            new MenuItem(new TranslatableMessage('d'), 'd', 'unknown')
+        ];
+        $provider = self::createStub(MenuProviderInterface::class);
+        $provider->method('menuItems')->willReturn($items);
+        $menu = new Menu([$provider]);
+
+        self::assertSame(['a', 'c', 'd'], array_column($menu->items(), 'route'));
+        self::assertSame(['b'], array_column($menu->items('a'), 'route'));
+        self::assertSame([], $menu->items('b'));
+    }
+
+    /**
+     * @return array<string, list<string>> link of each entry of the top level => links of those under it
+     */
+    private static function menu(Crawler $crawler): array
     {
         self::assertResponseIsSuccessful();
+        $menu = [];
+        foreach ($crawler->filterXPath('//aside//ul[not(ancestor::ul)]/li') as $entry) {
+            $links = new Crawler($entry)->filter('a')->extract(['href']);
+            $menu[$links[0]] = array_values(array_slice($links, 1));
+        }
 
-        return $crawler->filter('aside .navbar-nav a.nav-link')->each(
-            static fn (Crawler $link): array => [trim($link->text()), $link->attr('href')]
-        );
+        return $menu;
     }
 }

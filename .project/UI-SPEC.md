@@ -21,6 +21,11 @@ Binding rules for everything the user sees.
   the user menu (layer 2: e-mail address, change password, light/dark/as the
   device, log out) and stays empty until then. On a phone there is only the bar,
   with the button for the menu, which folds out over the page.
+- The menu has at most one level below the top, indented and always open, on a
+  phone too. The entry of the open page is highlighted.
+- Settings have one place: a page with one card per subject, each with its own
+  form and save button. A subject with many settings gets a page of its own under
+  "Einstellungen" in the menu.
 - The title of a page stands in the content as `h1` above the cards, not in the
   bar. The content is one column of cards.
 - Something that is on or off and takes effect at once is a switch of Tabler

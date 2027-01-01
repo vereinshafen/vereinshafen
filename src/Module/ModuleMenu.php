@@ -10,6 +10,6 @@ final class ModuleMenu implements MenuProviderInterface
 {
     public function menuItems(): array
     {
-        return [new MenuItem(new TranslatableMessage('menu.modules'), 'module_list')];
+        return [new MenuItem(new TranslatableMessage('menu.modules'), 'module_list', 'settings')];
     }
 }

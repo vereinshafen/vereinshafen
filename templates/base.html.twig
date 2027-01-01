@@ -1,3 +1,15 @@
+{% macro menu_item(item) %}
+    {% set current = app.current_route == item.route %}
+    {% set children = menu_items(item.route) %}
+    <li class="nav-item {{ current ? 'active' }}">
+        <a class="nav-link" href="{{ path(item.route) }}" {{ current ? 'aria-current="page"' }}><span class="nav-link-title">{{ item.label|trans }}</span></a>
+        {% if children %}
+            <ul class="navbar-nav ps-3">
+                {% for child in children %}{{ _self.menu_item(child) }}{% endfor %}
+            </ul>
+        {% endif %}
+    </li>
+{% endmacro %}
 <!DOCTYPE html>
 <html lang="de" data-bs-navbar-position="combined">
     <head>
@@ -21,9 +33,7 @@
                         </a>
                         <ul class="navbar-nav pt-3">
                             {% for item in menu_items() %}
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ path(item.route) }}"><span class="nav-link-title">{{ item.label|trans }}</span></a>
-                                </li>
+                                {{ _self.menu_item(item) }}
                             {% endfor %}
                         </ul>
                     </div>

@@ -19,7 +19,7 @@ gehört nicht ins Repository.
 ## Mail-Einstellungen
 
 Die Zugangsdaten des Mailservers (SMTP) stehen nicht in der `.env`, sondern
-werden in der Anwendung auf der Seite „Mail“ (`/mail`, Eintrag im Menü) eingetragen
+werden in der Anwendung auf der Seite „Einstellungen“ (`/settings`) in der Karte „Mail“ eingetragen
 und in der Datenbank gespeichert. Das Passwort liegt dort unverschlüsselt.
 
 | Feld | Bedeutung |

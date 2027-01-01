@@ -48,7 +48,7 @@ selbst. Was du mit `docker compose stop` angehalten hast, bleibt aus.
 
 ## Mail einrichten
 
-Nach dem ersten Start trägst du auf der Seite „Mail“ (`/mail`) den Mailserver
+Nach dem ersten Start trägst du auf der Seite „Einstellungen“ (`/settings`) den Mailserver
 ein und schickst eine Testmail; die Felder erklärt
 [Mail-Einstellungen](einstellungen.md#mail-einstellungen).
 

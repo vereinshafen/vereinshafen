@@ -9,6 +9,7 @@ use Monolog\Logger;
 use Monolog\Processor\PsrLogMessageProcessor;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Process\Process;
 use Vereinshafen\Mail\Mailer;
 use Vereinshafen\Mail\Model\MailResult;
 use Vereinshafen\Module\PendingMigrationRunner;
@@ -131,6 +132,24 @@ final class MailerTest extends KernelTestCase
 
         self::assertResult(false, 'mail.failed', 'mitglied@example.org', $result);
         $this->assertOneErrorWithReason($reason);
+    }
+
+    public function testMAIL_04_ServerWithoutAddressesWithUmlauts(): void
+    {
+        $server = new Process(['php', __DIR__ . '/smtp-without-umlauts.php'], timeout: 30);
+        $server->start();
+        $server->waitUntil(static fn (string $type, string $output): bool => str_contains($output, "\n"));
+        self::storeSettings([
+            'app.mail.host' => '127.0.0.1',
+            'app.mail.port' => trim($server->getOutput()),
+            'app.mail.sender' => 'vorstand@example.org',
+            'app.mail.verify_certificate' => '0'
+        ]);
+
+        $result = $this->mailer()->send('müller@example.org', self::SUBJECT, self::TEXT);
+
+        self::assertResult(false, 'mail.failed', 'müller@example.org', $result);
+        $this->assertOneErrorWithReason('non-ASCII characters');
     }
 
     public function testMAIL_02_CertificateCheckedByDefault(): void

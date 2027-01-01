@@ -28,10 +28,12 @@ others are what the user has agreed to and are planned when their layer starts.
 - UI-18 The application is light or dark as the device is set, changes with it, and appears without a flash in the wrong variant, the error page included (goal 1) [manual]
 - UI-19 A bar at the top shows the name of the application (from layer 2 on: of the club) beside the menu on the left; on a phone there is only the bar, with a button that opens the menu over the page (goal 1) [e2e]
 - UI-21 The module page is used on a phone without scrolling sideways, its switches included (goal 1) [e2e]
+- UI-22 An entry of the menu can stand indented under another one, one level deep and always open; an entry whose parent does not exist stands at the top level; the entry of the open page is highlighted (goal 1) [unit]
+- UI-23 All settings have one place, the menu entry "Einstellungen": a page with one card per subject, each with its own form and save button, and under it in the menu the module page and pages of modules; refused input keeps the page and shows the error at its field (goal 1) [unit]
 
 ### Mail (`MAIL`)
 
-- MAIL-01 The SMTP settings are entered on the page of the mail settings and a test mail arrives (goal 2) [e2e]
+- MAIL-01 The SMTP settings are entered in the card "Mail" of the settings page and a test mail arrives (goal 2) [e2e]
 - MAIL-02 The certificate of the mail server is checked by default; a switch in the mail settings turns the check off (goal 2) [unit]
 - MAIL-03 The core and modules send a direct mail through one method: it is handed to the mail server of the settings while the page is loading, is given up after one fixed time limit, is stored nowhere, not written to the log and never repeated (goal 2) [unit]
 - MAIL-04 Every sending ends as sent or failed and brings one plain sentence for the page; the technical reason goes to the log of the server only, without the content of the mail (goal 2) [unit]
@@ -52,6 +54,8 @@ others are what the user has agreed to and are planned when their layer starts.
 - MOD-15 One content security policy, the same for every page and module, allows scripts of the installation only (goal 3) [unit]
 - MOD-27 A folder in the modules directory whose `composer.json` is missing, unreadable or incomplete is left out and does not stop the application (goal 3) [unit]
 - MOD-29 A module reads and writes settings of its own, kept in the database: text values under names that start with its id (goal 3) [unit]
+- MOD-30 A module adds a card to the settings page with a form of its own, without a controller, route or template; the core checks the input, has it saved and says so (goal 3) [unit]
+- MOD-31 A module adds a page of its own under "Einstellungen" in the menu (goal 3) [unit]
 
 ### Upload of modules (`HOST`)
 
@@ -297,6 +301,10 @@ that continue the numbers here.
 | MAIL-03 | 04 | x |
 | MAIL-04 | 04 | x |
 | MOD-29 | 04 | x |
+| MOD-30 | 04 | x |
+| MOD-31 | 04 | x |
+| UI-22 | 04 | x |
+| UI-23 | 04 | x |
 | MOD-27 | F1 | x |
 | OPS-14 | F1 | x |
 | UI-18 | F1 | x |

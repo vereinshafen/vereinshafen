@@ -1,4 +1,8 @@
 menu:
     page: Testseite
+    settings: Testeinstellungen
+card:
+    title: Testmodul
+    greeting: Begrüßung
 page:
     text: 'Testmodul, Fassung 1'

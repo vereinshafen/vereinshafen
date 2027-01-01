@@ -1,3 +1,5 @@
 fixture:
     note:
         empty: 'Schreib einen Text in die Notiz.'
+    greeting:
+        empty: 'Gib eine Begrüßung ein.'

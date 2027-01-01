@@ -7,11 +7,14 @@ das Logo.
 - Oben läuft eine Leiste mit dem Namen der Anwendung, daneben steht das Menü.
 - Auf einem Telefon bleibt nur die Leiste. Ihre Schaltfläche öffnet das Menü über
   der Seite; ein Tipp außerhalb schließt es wieder.
+- Der Menüeintrag der offenen Seite ist hervorgehoben. Eingerückte Einträge gehören zu
+  dem Eintrag darüber.
 - Hell oder dunkel folgt der Einstellung deines Geräts.
 
 ## Module
 
-Im Menü öffnet der Eintrag „Module“ die Seite `/modules`. Oben stehen die
+Im Menü öffnet der Eintrag „Module“ unter „Einstellungen“ die Seite
+`/settings/modules`. Oben stehen die
 installierten Module mit Kennung, Beschreibung und Version, darunter lädst du
 Module hoch.
 
@@ -35,21 +38,24 @@ Module hoch.
   z. B. „Das Modul braucht Vereinshafen ^2.0, installiert ist 0.1.0.“ War es
   eingeschaltet, läuft es wieder, sobald eine passende Version da ist.
 
-## Mail
+## Einstellungen
 
-Der Eintrag „Mail“ im Menü öffnet die Seite `/mail`. Oben stehen die
-Mail-Einstellungen, darunter die Testmail.
+Der Eintrag „Einstellungen“ im Menü öffnet die Seite `/settings`. Jedes Thema hat dort
+eine eigene Karte mit eigenem Knopf „Speichern“; er speichert nur diese Karte.
+Oben steht dann „Die Einstellungen sind gespeichert.“ Ist etwas falsch, steht dort „Die
+Einstellungen wurden nicht gespeichert.“ und am Feld der Grund. Auch Module können hier
+Karten zeigen; Seiten mit vielen Einstellungen stehen im Menü unter „Einstellungen“.
 
-- **Einstellungen speichern:** Trage Server, Port, Benutzername, Passwort und
-  Absender ein und klicke „Speichern“. Oben steht dann „Die Mail-Einstellungen
-  sind gespeichert.“ Server und Absender sind Pflicht. Ist etwas falsch,
-  steht dort „Die Mail-Einstellungen wurden nicht gespeichert.“ und am Feld der
-  Grund. Das Passwort lässt du leer, um das gespeicherte zu behalten. Wozu jedes
-  Feld dient, steht in den [Einstellungen](../betrieb/einstellungen.md#mail-einstellungen).
-- **Testmail senden:** Trage im Feld „Empfänger“ eine Adresse ein und klicke
-  „Testmail senden“. Es klappt, wenn oben „Die Mail an <Adresse> ist
-  verschickt.“ steht. Sonst steht dort „Die Mail an <Adresse> wurde nicht
-  verschickt; der Grund steht im Protokoll des Servers.“ Dann prüfe die
+### Mail
+
+- **Mailserver eintragen:** Trage in der Karte „Mail“ Server, Port, Benutzername, Passwort
+  und Absender ein und klicke „Speichern“. Server, Port und Absender sind Pflicht. Das
+  Passwort lässt du leer, um das gespeicherte zu behalten. Wozu jedes Feld dient, steht
+  in den [Einstellungen](../betrieb/einstellungen.md#mail-einstellungen).
+- **Testmail senden:** Trage darunter im Feld „Empfänger“ eine Adresse ein und klicke
+  „Testmail senden“. Benutzt werden die gespeicherten Einstellungen. Es klappt, wenn oben
+  „Die Mail an <Adresse> ist verschickt.“ steht. Sonst steht dort „Die Mail an <Adresse>
+  wurde nicht verschickt; der Grund steht im Protokoll des Servers.“ Dann prüfe die
   Einstellungen oder bitte den Betreuer des Servers um einen Blick ins Protokoll.
 
 Mehr kann die Anwendung in diesem Stand noch nicht.

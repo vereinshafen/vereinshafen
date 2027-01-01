@@ -3,7 +3,7 @@
 namespace Vereinshafen\Mail;
 
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\Mailer\Exception\ExceptionInterface;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Symfony\Component\Mailer\Transport\Smtp\Stream\SocketStream;
 use Symfony\Component\Mime\Email;
@@ -51,7 +51,7 @@ final class Mailer
         try {
             $email = (new Email())->from($sender)->to($to)->subject($subject)->text($text);
             $transport->send($email);
-        } catch (TransportExceptionInterface|RfcComplianceException $exception) {
+        } catch (ExceptionInterface|RfcComplianceException $exception) {
             return $this->failed($to, $exception->getMessage());
         }
 

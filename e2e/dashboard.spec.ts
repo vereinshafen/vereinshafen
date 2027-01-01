@@ -59,6 +59,15 @@ test('UI_19 bar at the top and menu on a phone', async ({ page }) => {
         await expect(menuLink).toBeVisible({ timeout: 5_000 });
         expect(await content.boundingBox()).toEqual(contentBefore);
 
+        // The entry under "Einstellungen" stands indented in the open menu.
+        const settings = menu.getByText('Einstellungen', { exact: true });
+        const modules = menu.getByText('Module', { exact: true });
+        await expect(modules).toBeVisible({ timeout: 5_000 });
+        const settingsBox = await settings.boundingBox();
+        const modulesBox = await modules.boundingBox();
+        expect(modulesBox!.x).toBeGreaterThan(settingsBox!.x);
+        expect(modulesBox!.y).toBeGreaterThan(settingsBox!.y);
+
         await menu.getByRole('button', { name: 'Menü schließen' }).click({ timeout: 5_000 });
         await expect(menuLink).toBeHidden({ timeout: 5_000 });
     });

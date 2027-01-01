@@ -16,15 +16,15 @@ async function subjectsTo(request: APIRequestContext, address: string): Promise<
 }
 
 async function saveSettings(page: Page, host: string): Promise<void> {
-    await page.goto('/mail', { timeout: 15_000 });
-    await page.locator('[name="mail_settings[host]"]').fill(host, { timeout: 5_000 });
-    await page.locator('[name="mail_settings[port]"]').fill('1025', { timeout: 5_000 });
-    await page.locator('[name="mail_settings[sender]"]').fill('vorstand@example.org', { timeout: 5_000 });
-    await page.locator('[name="mail_settings[username]"]').fill('vorstand-login', { timeout: 5_000 });
-    await page.locator('[name="mail_settings[password]"]').fill('vorstand-passwort', { timeout: 5_000 });
-    await page.locator('[name="mail_settings[verifyCertificate]"]').uncheck({ timeout: 5_000 });
-    await page.getByRole('button', { name: 'Speichern' }).click({ timeout: 5_000 });
-    await expect(page.getByText('Die Mail-Einstellungen sind gespeichert.')).toBeVisible({ timeout: 10_000 });
+    await page.goto('/settings', { timeout: 15_000 });
+    await page.locator('[name="mail[host]"]').fill(host, { timeout: 5_000 });
+    await page.locator('[name="mail[port]"]').fill('1025', { timeout: 5_000 });
+    await page.locator('[name="mail[sender]"]').fill('vorstand@example.org', { timeout: 5_000 });
+    await page.locator('[name="mail[username]"]').fill('vorstand-login', { timeout: 5_000 });
+    await page.locator('[name="mail[password]"]').fill('vorstand-passwort', { timeout: 5_000 });
+    await page.locator('[name="mail[verifyCertificate]"]').uncheck({ timeout: 5_000 });
+    await page.locator('form[name=mail]').getByRole('button', { name: 'Speichern' }).click({ timeout: 5_000 });
+    await expect(page.getByText('Die Einstellungen sind gespeichert.')).toBeVisible({ timeout: 10_000 });
 }
 
 async function sendTestMail(page: Page): Promise<void> {

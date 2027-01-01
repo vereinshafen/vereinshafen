@@ -1,15 +1,15 @@
 <?php
 
-namespace Vereinshafen\Mail;
+namespace Vereinshafen\Settings;
 
 use Symfony\Component\Translation\TranslatableMessage;
 use Vereinshafen\Layout\Api\MenuProviderInterface;
 use Vereinshafen\Layout\Model\MenuItem;
 
-final class MailMenu implements MenuProviderInterface
+final class SettingsMenu implements MenuProviderInterface
 {
     public function menuItems(): array
     {
-        return [new MenuItem(new TranslatableMessage('menu.mail'), 'mail_settings')];
+        return [new MenuItem(new TranslatableMessage('menu.settings'), 'settings')];
     }
 }

@@ -111,7 +111,8 @@ Es gibt zwei Richtungen:
 
 - **Der Kern nutzt das Modul:** Das Modul implementiert ein Interface, der Kern ruft
   es auf. Diese Interfaces liegen beim jeweiligen Thema im Ordner `Api`:
-  `MenuProviderInterface`, `PageSlotInterface` und `ScheduledTaskInterface`.
+  `MenuProviderInterface`, `PageSlotInterface`, `SettingsCardInterface` und
+  `ScheduledTaskInterface`.
 - **Das Modul nutzt den Kern:** Ein Modul darf jeden Service des Kerns benutzen, siehe
   [Services benutzen](#services-benutzen).
 
@@ -153,6 +154,86 @@ final class ExampleMenu implements MenuProviderInterface
         ];
     }
 }
+```
+
+Der dritte Wert `parent` stellt einen Eintrag eingerückt unter einen anderen: Er nennt
+die Route des übergeordneten Eintrags. Es gibt nur diese eine Unterebene, und sie ist
+immer offen. Gibt es den übergeordneten Eintrag nicht, steht der Eintrag auf der
+obersten Ebene. Die Route `settings` des Eintrags „Einstellungen“ bleibt, darauf
+kannst du dich verlassen.
+
+**Reihenfolge:** Zuerst kommt der Kern, dann kommen die Module. Das gilt für das Menü,
+das Untermenü und die Karten der Einstellungen. Soll etwas weiter nach oben, gib der
+Klasse das Attribut von Symfony; ohne Angabe gilt 0, höher steht weiter oben:
+
+```php
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
+
+#[AsTaggedItem(priority: 10)]
+final class ExampleMenu implements MenuProviderInterface
+```
+
+### Einstellungen
+
+Einstellungen stehen im Menü unter „Einstellungen“. Hat dein Modul wenige, nimm eine
+**Karte** auf der Seite `/settings`; hat es viele, oder braucht es mehr als ein
+Formular, bau eine **Unterseite**.
+
+**Karte:** `SettingsCardInterface` (`Vereinshafen\Settings\Api`) nennt Name, Titel und
+Formular und lädt und speichert die Werte. Der Kern zeigt die Karte, ergänzt den Knopf
+„Speichern“, prüft die Eingaben und meldet das Ergebnis. Controller, Route und Template
+brauchst du nicht:
+
+```php
+use Symfony\Component\Translation\TranslatableMessage;
+use Vereinshafen\Settings\Api\SettingsCardInterface;
+use Vereinshafen\Settings\Settings;
+
+final readonly class ExampleCard implements SettingsCardInterface
+{
+    public function __construct(private Settings $settings)
+    {
+    }
+
+    public function name(): string
+    {
+        return 'example';
+    }
+
+    public function title(): TranslatableMessage
+    {
+        return new TranslatableMessage('card.title', domain: 'example');
+    }
+
+    public function formType(): string
+    {
+        return ExampleSettingsType::class;
+    }
+
+    public function load(): array
+    {
+        return ['greeting' => $this->settings->get('example.greeting')];
+    }
+
+    public function save(array|object $data): void
+    {
+        assert(is_array($data));
+        $this->settings->set('example.greeting', $data['greeting']);
+    }
+}
+```
+
+`name()` ist die Kennung des Moduls. `ExampleSettingsType` ist ein gewöhnliches
+Symfony-Formular mit dem Feld `greeting`, ohne Knopf. `load()` liefert ein Array oder
+ein Datenobjekt, `save()` bekommt dasselbe mit den geprüften Eingaben. Unter dem
+Formular jeder Karte liegt der Platz `settings.<Name der Karte>` für einen
+[Block](#blöcke-auf-seiten).
+
+**Unterseite:** Das ist eine gewöhnliche Seite deines Moduls mit eigenem Controller. Du
+trägst sie nur unter „Einstellungen“ ins Menü ein:
+
+```php
+new MenuItem(new TranslatableMessage('menu.settings', domain: 'example'), 'example_settings', parent: 'settings')
 ```
 
 ### Blöcke auf Seiten
@@ -284,7 +365,7 @@ final readonly class NoteLimit
 ```
 
 **Mail** (`Vereinshafen\Mail\Mailer`) verschickt eine Textmail über den Server,
-den der Administrator auf der Seite „Mail“ eingetragen hat. `send()` wirft bei
+den der Administrator in den Einstellungen eingetragen hat. `send()` wirft bei
 einem Fehler nichts, sondern liefert ein `MailResult` mit `sent` und einem Satz
 für die Seite (`message`, eine `TranslatableMessage`); der Grund steht im
 Protokoll. Nichts wird gespeichert oder wiederholt:
@@ -427,7 +508,7 @@ ZIP ist das, was andere installieren.
 
 ## Installieren
 
-Am einfachsten lädt der Administrator das ZIP auf der Modulseite (`/modules`)
+Am einfachsten lädt der Administrator das ZIP auf der Modulseite (`/settings/modules`)
 hoch: Ein neues Modul kommt ausgeschaltet an, ein vorhandenes wird in einem Schritt
 ersetzt. Die Seite lehnt ein ZIP ab, das kein brauchbares Modul ist, und ändert
 dann nichts.

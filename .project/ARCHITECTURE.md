@@ -184,9 +184,13 @@ A class of the module that implements one of them is found by itself
 
 | Folder | Interface | What for |
 |--------|-----------|----------|
-| `Layout/Api/` | `MenuProviderInterface` | entries in the menu, each a `MenuItem` of `Layout/Model/`; the core's own come first, then the modules' in their order; the layout reads them with the Twig function `menu_items()` |
+| `Layout/Api/` | `MenuProviderInterface` | entries in the menu, each a `MenuItem` of `Layout/Model/`; `parent` names the route of the entry it stands under (one level; an unknown parent means the top level); the route `settings` is fixed for modules; the layout reads them with the Twig function `menu_items()` |
 | `Layout/Api/` | `PageSlotInterface` | content on a page of the core or of another module: `slot()` gives the name of the slot, `html()` the finished HTML, which the module renders itself; a page shows its slot with the Twig function `page_slot(name)` |
+| `Settings/Api/` | `SettingsCardInterface` | a card on the settings page: `name()` (the subject in the core, the id in a module), `title()`, `formType()`, `load()`, `save()`; below its form lies the page slot `settings.<name>` |
 | `Cron/Api/` | `ScheduledTaskInterface` | work that runs in the background at the times of a cron expression |
+
+Everywhere the core comes first, then the modules. What has to stand higher gets
+Symfony's `#[AsTaggedItem(priority: …)]`.
 
 They grow with the layers, each at its subject: rights (2), list and dashboard
 section (3), events of members (5). `DocumentationTest` finds them in the `Api/`
@@ -268,6 +272,17 @@ core are more likely to change between versions. From phase 04 on these are:
   recorded and runs again the next minute.
 - Symfony Scheduler is not used: it needs the message bus, which is ruled out.
 
+### Settings
+
+- `SettingsController` shows every card at `/settings`, core and modules alike, and
+  takes their input on the same route: each form is named after its card, so only
+  the one sent is submitted. It checks the input, calls `save()` of the card and
+  adds the save button. The cards store nothing themselves but call their service
+  (`MailCard` calls `Mailer`).
+- A subject with many settings has an ordinary page of its own with a menu entry
+  under `settings`; the core offers nothing further for it. The module page
+  `/settings/modules` is one.
+
 ### Mail
 
 - `Mailer::send(to, subject, text)` returns a `MailResult`: sent or failed,
@@ -278,6 +293,8 @@ core are more likely to change between versions. From phase 04 on these are:
 - A server without TLS is refused before the login; port 465 is TLS from the
   start, every other port STARTTLS. The time limit is a fixed 10 seconds for
   the connect and each answer of the server.
+- The test mail is a block in the page slot `settings.mail`; `MailController` only
+  sends it and goes back to the settings page.
 
 ### Layout
 

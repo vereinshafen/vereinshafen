@@ -12,15 +12,14 @@ STATUS: MANUAL_CHECK
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: 04 The SMTP settings are entered on the page Mail and a test mail shows whether they work, with one sentence when it was not sent; the core and modules send direct mails through Mailer, and a module keeps settings of its own through Settings.
+- Last done: 04 and the feedback on it: all settings have one place, a page with one card per subject, which modules add to; the SMTP settings are entered there and a test mail shows whether they work, with one sentence when it was not sent; the core and modules send direct mails through Mailer, and a module keeps settings of its own through Settings.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref wcc/milestone-1` and wait for that run.
 - Next: all phases of milestone 1 are built; the user reads the code of the
   layer, and the project `module-example` finishes it. The user has an
   installation of their own with the project name `vereinshafen` and an
   `.env`: leave it alone, use another project name and remove all of it
-  afterwards. `compose.tools.yaml` has no `name:`, so in the main checkout it
-  also runs under `vereinshafen`; phase 04 ran its checks with `-p vereinshafen-p04`.
+  afterwards.
 
 ## Open manual checks
 

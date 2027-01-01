@@ -65,13 +65,13 @@ in ARCHITECTURE.md or the plan.
 - Why: Composer's root version is `dev-main` in a checkout and unusable in the image.
 - Cost of change: medium
 
-## 2026-12-31 The module page lives at /modules
+## 2027-01-01 All settings have one place
 
-- Type: decision
-- Phase: phase 02
-- What: The module page is `/modules`, with `/modules/upload`, `/modules/{id}/enable` and `/modules/{id}/disable`, and the menu entry "Module".
-- Why: The simplest addresses for the page; there are no installations yet and the user reads the code after this phase.
-- Cost of change: medium
+- Type: change
+- Phase: feedback on phase 04
+- What: The page `/settings` shows one card per subject (`SettingsCardInterface`), the module page lies at `/settings/modules` with `/upload`, `/{id}/enable` and `/{id}/disable` below it, the test mail is sent to `/settings/mail/test`; no redirect from the addresses before. A module with many settings has a page of its own with a menu entry under the fixed route `settings`.
+- Why: The user's wish: one place for settings, and the same way for the core and modules.
+- Cost of change: high (module authors rely on the interface and the route name)
 
 ## 2026-12-31 The work stops after F1, after phase 02 and after each layer
 
@@ -425,12 +425,4 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 04
 - What: `Settings::set(name, value)` writes at once, also flushing other unsaved changes of the caller, and `get(name)` returns null for a name with nothing stored.
 - Why: The smallest service; modules need no second step to save.
-- Cost of change: medium
-
-## 2026-12-31 The mail settings page lives at /mail
-
-- Type: decision
-- Phase: phase 04
-- What: The page of the mail settings is `/mail`, with `/mail/settings` to save and `/mail/test` to send a test mail to a typed address, and the menu entry "Mail".
-- Why: Built like `/modules`; there are no installations yet and the user reads the code after this phase.
 - Cost of change: medium

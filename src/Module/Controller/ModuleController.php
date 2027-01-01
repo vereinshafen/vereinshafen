@@ -31,13 +31,13 @@ final class ModuleController extends AbstractController
     ) {
     }
 
-    #[Route('/modules', name: 'module_list', methods: 'GET')]
+    #[Route('/settings/modules', name: 'module_list', methods: 'GET')]
     public function list(): Response
     {
         return $this->page($this->uploadForm());
     }
 
-    #[Route('/modules/upload', name: 'module_upload', methods: 'POST')]
+    #[Route('/settings/modules/upload', name: 'module_upload', methods: 'POST')]
     public function upload(Request $request): Response
     {
         $form = $this->uploadForm()->handleRequest($request);
@@ -58,7 +58,7 @@ final class ModuleController extends AbstractController
         return $this->page($form);
     }
 
-    #[Route('/modules/{id}/enable', name: 'module_enable', methods: 'POST')]
+    #[Route('/settings/modules/{id}/enable', name: 'module_enable', methods: 'POST')]
     public function enable(string $id, Request $request): RedirectResponse
     {
         $module = $this->module($id);
@@ -74,7 +74,7 @@ final class ModuleController extends AbstractController
         return $this->redirectToRoute('module_list');
     }
 
-    #[Route('/modules/{id}/disable', name: 'module_disable', methods: 'POST')]
+    #[Route('/settings/modules/{id}/disable', name: 'module_disable', methods: 'POST')]
     public function disable(string $id, Request $request): RedirectResponse
     {
         $this->module($id);

@@ -4,8 +4,8 @@ menu:
     toggle: Menü ein- oder ausblenden
     close: Menü schließen
     dashboard: Dashboard
+    settings: Einstellungen
     modules: Module
-    mail: Mail
 dashboard:
     title: Dashboard
     welcome_title: Willkommen im Vereinshafen
@@ -46,12 +46,16 @@ module:
         no_version: Das Modul nennt in der composer.json keine passende Vereinshafen-Version (require "vereinshafen/vereinshafen").
         no_constraint: 'Die Versionsangabe "%constraint%" des Moduls ist ungültig.'
         version: 'Das Modul braucht Vereinshafen %constraint%, installiert ist %version%.'
+settings:
+    title: Einstellungen
+    submit: Speichern
+    saved: Die Einstellungen sind gespeichert.
+    refused: Die Einstellungen wurden nicht gespeichert.
 mail:
     sent: Die Mail an %to% ist verschickt.
     failed: Die Mail an %to% wurde nicht verschickt; der Grund steht im Protokoll des Servers.
     title: Mail
     settings:
-        title: Mail-Einstellungen
         host: Server
         port: Port
         username: Benutzername
@@ -59,9 +63,6 @@ mail:
         password_help: Leer lassen, um das gespeicherte Passwort zu behalten.
         sender: Absender
         verify_certificate: Zertifikat des Servers prüfen
-        submit: Speichern
-        saved: Die Mail-Einstellungen sind gespeichert.
-        refused: Die Mail-Einstellungen wurden nicht gespeichert.
     test:
         title: Testmail
         recipient: Empfänger
