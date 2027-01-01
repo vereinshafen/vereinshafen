@@ -19,3 +19,19 @@
         {{- form_rest(form) -}}
     </div>
 {%- endblock form_widget_compound %}
+
+{# Like Symfony's, with the help of each choice below it. #}
+{% block choice_widget_expanded -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form %}
+            {{- form_widget(child, {
+                label_required: false,
+                parent_label_class: label_attr.class|default(''),
+                translation_domain: choice_translation_domain,
+                valid: valid,
+                attr: child.vars.help ? child.vars.attr|merge({'aria-describedby': child.vars.id ~ '_help'}) : child.vars.attr
+            }) -}}
+            {{- form_help(child) -}}
+        {% endfor -%}
+    </div>
+{%- endblock choice_widget_expanded %}

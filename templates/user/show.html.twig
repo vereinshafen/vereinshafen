@@ -13,6 +13,19 @@
             {{ form_end(form) }}
         </div>
     </twig:Core:Card>
+    <twig:Core:Card title="{{ 'user.roles.title'|trans }}">
+        <div class="card-body">
+            {% if rolesForm.roles|length == 0 %}
+                <p class="m-0">{{ 'user.roles.none'|trans }} <a href="{{ path('roles') }}">{{ 'user.roles.link'|trans }}</a></p>
+            {% else %}
+                {{ form_start(rolesForm) }}
+                {{ form_row(rolesForm.roles) }}
+                {{ form_rest(rolesForm) }}
+                <button class="btn btn-primary" type="submit">{{ 'user.save'|trans }}</button>
+                {{ form_end(rolesForm) }}
+            {% endif %}
+        </div>
+    </twig:Core:Card>
     <twig:Core:Card title="{{ 'user.invitation.title'|trans }}">
         <div class="card-body">
             <p>{{ 'user.invitation.text'|trans }}</p>

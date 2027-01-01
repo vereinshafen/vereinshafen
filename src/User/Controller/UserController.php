@@ -11,8 +11,10 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Translation\TranslatableMessage;
 use Vereinshafen\User\Entity\User;
+use Vereinshafen\User\Form\UserRolesType;
 use Vereinshafen\User\Form\UserType;
 use Vereinshafen\User\PasswordMailer;
+use Vereinshafen\User\Repository\RoleGrantRepository;
 use Vereinshafen\User\Repository\UserRepository;
 
 #[IsGranted('app.users')]
@@ -20,6 +22,7 @@ final class UserController extends AbstractController
 {
     public function __construct(
         private readonly UserRepository $users,
+        private readonly RoleGrantRepository $grants,
         private readonly EntityManagerInterface $entityManager
     ) {
     }
@@ -57,8 +60,16 @@ final class UserController extends AbstractController
         if ($form->isSubmitted()) {
             $this->entityManager->refresh($user);
         }
+        $rolesForm = $this->createForm(UserRolesType::class, ['roles' => $this->grants->rolesOf($user)])
+            ->handleRequest($request);
+        if ($rolesForm->isSubmitted() && $rolesForm->isValid()) {
+            $this->grants->replace($user, $rolesForm->get('roles')->getData());
+            $this->addFlash('success', 'user.roles.saved');
 
-        return $this->render('user/show.html.twig', ['user' => $user, 'form' => $form]);
+            return $this->redirectToRoute('user', ['id' => $id]);
+        }
+
+        return $this->render('user/show.html.twig', ['user' => $user, 'form' => $form, 'rolesForm' => $rolesForm]);
     }
 
     #[Route('/users/{id}/invitation', name: 'user_invitation', requirements: ['id' => '\d+'], methods: 'POST')]

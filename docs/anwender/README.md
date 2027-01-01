@@ -38,12 +38,41 @@ der Begrüßung „Hallo, Administrator“ (andere Benutzer begrüßt das Dashbo
 - **Gesperrt:** Ein gesperrter Benutzer sieht nach der Anmeldung „Dein Konto ist
   gesperrt. Wende dich an den Verein.“
 
-## Rechte
+## Rechte und Rollen
 
-Was du siehst und öffnen darfst, bestimmen Rechte. Bisher hat nur der Administrator
-welche. Das Recht „Einstellungen und Module verwalten“ gehört zu den Seiten
-„Allgemein“ und „Module“, das Recht „Benutzer und Rollen verwalten“ zur Seite „Benutzer“: Menüeinträge ohne dein Recht siehst du nicht, und die
-Seite selbst zeigt dir „Für diese Seite fehlt dir das Recht.“ Ohne dieses Recht fehlt auch „Einstellungen“ im Menü.
+Was du siehst und öffnen darfst, bestimmen Rechte. Rechte gibst du nicht einzeln, sondern
+über Rollen: Eine Rolle bündelt Rechte, und ein Benutzer kann mehrere Rollen haben. Der
+Administrator darf alles. Ein Benutzer ohne Rolle sieht das Dashboard mit der Begrüßung,
+kann sein Passwort ändern, zwischen hell und dunkel wählen und sich abmelden.
+
+- „Einstellungen und Module verwalten“ gehört zu den Seiten „Allgemein“ und „Module“.
+  Wer Module hochladen darf, kann auf dem Server alles tun; das steht auch am Recht in
+  der Rolle.
+- „Benutzer und Rollen verwalten“ gehört zu den Seiten „Benutzer“ und „Rollen“.
+- Module können weitere Rechte mitbringen; sie erscheinen in der Rolle, sobald das Modul
+  eingeschaltet ist.
+
+Menüeinträge ohne dein Recht siehst du nicht, und die Seite selbst zeigt dir „Für diese
+Seite fehlt dir das Recht.“ „Einstellungen“ zeigt nur die Seiten, die du öffnen darfst:
+mit „Benutzer und Rollen verwalten“ allein steht darunter nur „Rollen“. Darfst du keine
+davon öffnen, fehlt „Einstellungen“ im Menü.
+
+### Rollen
+
+Der Menüeintrag „Einstellungen“ › „Rollen“ (Recht „Benutzer und Rollen verwalten“) öffnet die
+Seite `/settings/roles`. Oben steht die Liste „Alle Rollen“, darunter legt „Neue Rolle“ mit
+einem Namen und den angekreuzten Rechten eine Rolle an.
+
+- **Ändern:** Ein Klick auf die Rolle öffnet sie. Name und Rechte änderst du und klickst
+  „Speichern“.
+- **Löschen:** „Rolle löschen“ fragt nach und nennt, wie viele Benutzer die Rolle haben.
+  Mit der Rolle endet, was sie vergeben hat.
+- **Vorstand:** Bei der Einrichtung entsteht die Rolle „Vorstand“ mit allen Rechten, die es
+  dann gibt. Sie lässt sich ändern und löschen wie jede andere. Ein Recht, das später
+  dazukommt, hakst du von Hand an.
+- **Ausgeschaltete Module:** Das Recht eines ausgeschalteten Moduls wird nicht angeboten
+  und wirkt nicht. Es bleibt aber in den Rollen, die es tragen, auch wenn du eine solche
+  Rolle speicherst.
 
 ## Benutzer
 
@@ -61,6 +90,8 @@ mit einer E-Mail-Adresse einen Benutzer an. Ein Klick auf einen Benutzer öffnet
 - **Sperren:** Der Schalter „Gesperrt“ sperrt den Benutzer oder hebt die Sperre auf.
   Ein gesperrter Benutzer kann sich nicht anmelden, und seine offenen Sitzungen enden.
 - **Löschen:** „Benutzer löschen“ fragt nach; das Löschen lässt sich nicht rückgängig machen.
+- **Rollen:** Auf der Seite des Benutzers kreuzt die Karte „Rollen“ an, welche Rollen er
+  hat, und „Speichern“ übernimmt das. Gibt es noch keine Rolle, führt ein Link zu „Rollen anlegen“.
 - **Administrator:** Er steht in der Liste ohne Link, eine eigene Seite hat er nicht. Seine
   E-Mail-Adresse ändert der Server-Betreuer mit dem
   [Befehl `app:admin:email`](../betrieb/befehle.md#appadminemail); sein Passwort

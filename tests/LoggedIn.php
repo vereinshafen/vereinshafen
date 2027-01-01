@@ -6,6 +6,8 @@ use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Vereinshafen\User\Entity\Role;
+use Vereinshafen\User\Entity\RoleGrant;
 use Vereinshafen\User\Entity\User;
 
 /**
@@ -27,7 +29,9 @@ trait LoggedIn
         $client = self::createClient($options);
         $client->setServerParameter('HTTP_ORIGIN', 'http://localhost');
         $client->request('GET', '/login');
-        self::getContainer()->get(Connection::class)->createQueryBuilder()->delete('app_user')->executeStatement();
+        $connection = self::getContainer()->get(Connection::class);
+        $connection->createQueryBuilder()->delete('app_user')->executeStatement();
+        $connection->createQueryBuilder()->delete('role')->executeStatement();
 
         return $client;
     }
@@ -64,5 +68,27 @@ trait LoggedIn
         $entityManager->flush();
 
         return $user;
+    }
+
+    /**
+     * Stores a role with these rights and grants it to each of the holders.
+     *
+     * @param list<string> $rights names of rights
+     */
+    protected static function createRole(string $name, array $rights, User ...$holders): Role
+    {
+        $role = new Role($name);
+        $role->setRights($rights);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->persist($role);
+        foreach ($holders as $holder) {
+            // The holder may come from an earlier request, whose entity manager is gone.
+            $user = $entityManager->getReference(User::class, $holder->getId());
+            assert($user !== null);
+            $entityManager->persist(new RoleGrant($user, $role));
+        }
+        $entityManager->flush();
+
+        return $role;
     }
 }

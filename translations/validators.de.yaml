@@ -11,3 +11,6 @@ user:
         too_short: 'Das Passwort muss mindestens {{ limit }} Zeichen haben.'
     email:
         taken: Diese E-Mail-Adresse gehört schon einem anderen Benutzer.
+role:
+    name:
+        taken: Diese Rolle gibt es schon.

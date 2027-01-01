@@ -3,6 +3,7 @@
 namespace Vereinshafen\Mail;
 
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 use Vereinshafen\Layout\Api\PageSlotInterface;
@@ -14,7 +15,8 @@ final readonly class TestMailSlot implements PageSlotInterface
     public function __construct(
         private Environment $twig,
         private FormFactoryInterface $formFactory,
-        private UrlGeneratorInterface $urlGenerator
+        private UrlGeneratorInterface $urlGenerator,
+        private RequestStack $requestStack
     ) {
     }
 
@@ -27,6 +29,7 @@ final readonly class TestMailSlot implements PageSlotInterface
     {
         $options = ['action' => $this->urlGenerator->generate('mail_test')];
         $form = $this->formFactory->create(TestMailType::class, null, $options);
+        $form->handleRequest($this->requestStack->getCurrentRequest());
 
         return $this->twig->render('mail/test_mail.html.twig', ['form' => $form->createView()]);
     }

@@ -355,10 +355,12 @@ core are more likely to change between versions. From phase 04 on these are:
   other methods open.
 - `Right(name, label)`, the label as `TranslatableInterface`: the name starts with `app.` or the
   id of the module. Phase 07 adds `hint = null`, a sentence the role form shows beside it, phase
-  08 `perArea = false`. The texts lie at their subject: `settings.right` for `app.settings`, later
+  08 `perArea = false`. The texts lie at their subject: `settings.right` for `app.settings`, 
   `settings.right_help` for its hint, `user.right` and `area.right`; in a module likewise (`note.right`).
   `Settings/SettingsRights` brings `app.settings`, `User/UserRights`
   brings `app.users` and `app.areas`, each with the phase that builds its pages.
+- `User/Rights` collects the registered `Right` objects of all `RightProviderInterface` services
+  once: `all()` for the role form, `names()` for `RightVoter` and the setup.
 - `RightVoter` is the only place that decides on a right. It knows the registered
   rights only, so a misspelt one is refused. The administrator holds every one. For others
   a grant counts when its role carries the right and the grant holds everywhere, or the

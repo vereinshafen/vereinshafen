@@ -56,12 +56,18 @@ final class MailPageTest extends WebTestCase
         $card = $crawler->filter('form[name="mail"]')->closest('.card');
         self::assertCount(1, $card?->filter('form[name="test_mail"]') ?? []);
 
-        self::sendTestMail($client, 'keine Adresse');
+        $form = $crawler->selectButton('Testmail senden')->form(['test_mail[recipient]' => 'keine Adresse']);
+        $crawler = $client->submit($form);
 
-        self::assertSelectorTextContains(
-            '.alert-danger',
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorExists('form[name="mail"]');
+        self::assertSelectorTextSame(
+            '#test_mail_recipient.is-invalid ~ .invalid-feedback',
             'Die Testmail wurde nicht verschickt. Gib eine gültige Adresse ein.'
         );
+        $outsideForms = static fn (Crawler $alert): bool => $alert->closest('form') === null;
+        $atTop = $crawler->filter('.alert')->reduce($outsideForms);
+        self::assertCount(0, $atTop, 'A message stands at the top of the page.');
     }
 
     /**

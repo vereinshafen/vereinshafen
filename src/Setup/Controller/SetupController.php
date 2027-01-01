@@ -10,10 +10,13 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Settings\Settings;
 use Vereinshafen\Setup\Form\SetupType;
+use Vereinshafen\User\Entity\Role;
 use Vereinshafen\User\Entity\User;
 use Vereinshafen\User\Repository\UserRepository;
+use Vereinshafen\User\Rights;
 
 final class SetupController extends AbstractController
 {
@@ -25,7 +28,9 @@ final class SetupController extends AbstractController
         UserPasswordHasherInterface $hasher,
         EntityManagerInterface $entityManager,
         Settings $settings,
-        Security $security
+        Security $security,
+        Rights $rights,
+        TranslatorInterface $translator
     ): Response {
         if ($users->count([]) > 0) {
             return $this->redirectToRoute('login');
@@ -36,7 +41,10 @@ final class SetupController extends AbstractController
             $data = $form->getData();
             $user = new User($data['email'], true);
             $user->setPassword($hasher->hashPassword($user, $data['password']));
+            $board = new Role($translator->trans('setup.board_role'));
+            $board->setRights($rights->names());
             $entityManager->persist($user);
+            $entityManager->persist($board);
             $entityManager->flush();
             $settings->set('app.club_name', $data['club_name']);
 

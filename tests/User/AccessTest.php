@@ -104,7 +104,7 @@ final class AccessTest extends WebTestCase
             if (!str_starts_with($route->getPath(), '/settings')) {
                 continue;
             }
-            $parameters = array_fill_keys($route->compile()->getPathVariables(), 'fixture');
+            $parameters = array_fill_keys($route->compile()->getPathVariables(), '1');
             $method = $route->getMethods()[0] ?? 'GET';
             $client->request($method, $router->generate($name, $parameters));
             self::assertResponseStatusCodeSame(403, $method . ' ' . $route->getPath());

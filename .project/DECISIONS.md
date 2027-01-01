@@ -707,3 +707,11 @@ in ARCHITECTURE.md or the plan.
 - What: The routes are `/password/forgotten`, `/password/new`, `/password`, `/users`, `/users/{id}` with the actions invitation, lock, unlock and delete, and `/theme/{light|dark|device}`.
 - Why: Short German-free paths beside the existing ones; only `/password/new` appears in mails.
 - Cost of change: medium
+
+## 2027-01-01 The pages of roles live under the settings
+
+- Type: assumption
+- Phase: phase 07
+- What: The routes are `/settings/roles`, `/settings/roles/{id}` and its delete action, all needing `app.users`.
+- Why: "Rollen" stands under "Einstellungen" in the menu, like the modules at `/settings/modules`.
+- Cost of change: medium

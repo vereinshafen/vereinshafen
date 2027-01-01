@@ -186,7 +186,7 @@ weit auseinander, damit ein Modul dazwischen passt:
 | Unter „Einstellungen“ | Zahl |
 |-----------------------|------|
 | Allgemein (die Karten) | 1000 |
-| Rollen (kommt später) | 900 |
+| Rollen | 900 |
 | Bereiche (kommt später) | 800 |
 | Module | 700 |
 | ein Modul ohne Angabe | 0 |
@@ -309,9 +309,14 @@ final class ExampleRights implements RightProviderInterface
 #[Route('/example', name: 'example_list')]
 ```
 
-Ein Recht, das kein Anbieter meldet, verweigert der Kern jedem. Bisher hat nur der
-Administrator Rechte; der Kern meldet `app.settings` („Einstellungen und Module
-verwalten“).
+Ein Recht, das kein Anbieter meldet, verweigert der Kern jedem. Vergeben werden Rechte
+über Rollen, der Administrator hat alle. Der Kern meldet `app.settings` („Einstellungen
+und Module verwalten“) und `app.users` („Benutzer und Rollen verwalten“).
+
+Ein `Right` kann als dritten Wert einen übersetzbaren Hinweis tragen
+(`new Right($name, $label, $hint)`); er steht in der Rolle unter dem Recht. Die Rechte
+deines Moduls erscheinen in der Rollenmaske, solange es eingeschaltet ist. Schaltest du
+es aus, bleiben sie in den Rollen gespeichert und gelten wieder, wenn es läuft.
 
 ### Blöcke auf Seiten
 

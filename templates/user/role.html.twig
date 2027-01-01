@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ role.name }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1 class="page-title mb-3">{{ role.name }}</h1>
+    <twig:Core:Card title="{{ 'role.edit_title'|trans }}">
+        <div class="card-body">
+            {{ form_start(form) }}
+            {{ form_rest(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'role.save'|trans }}</button>
+            {{ form_end(form) }}
+        </div>
+    </twig:Core:Card>
+    <twig:Core:Card title="{{ 'role.delete.title'|trans }}">
+        <div class="card-body">
+            <button class="btn btn-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-role">{{ 'role.delete.button'|trans }}</button>
+        </div>
+    </twig:Core:Card>
+    <div class="modal modal-blur fade" id="delete-role" tabindex="-1" aria-labelledby="delete-role-title" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <form class="modal-content" method="post" action="{{ path('role_delete', {id: role.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="delete-role-title">{{ 'role.delete.title'|trans }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'role.delete.cancel'|trans }}"></button>
+                </div>
+                <div class="modal-body">
+                    {{ 'role.delete.question'|trans({'%name%': role.name}) }}
+                    {{ 'role.delete.holders'|trans({'%count%': holders}) }}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn me-auto" data-bs-dismiss="modal">{{ 'role.delete.cancel'|trans }}</button>
+                    <button type="submit" class="btn btn-danger">{{ 'role.delete.confirm'|trans }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

@@ -36,6 +36,12 @@ final class FormThemeTest extends WebTestCase
             ['user[email]' => 'keine Adresse'],
             '#user_email'
         ];
+        yield 'test mail in the card Mail' => [
+            static fn (): string => '/settings',
+            'test_mail',
+            ['test_mail[recipient]' => 'keine Adresse'],
+            '#test_mail_recipient'
+        ];
     }
 
     /**

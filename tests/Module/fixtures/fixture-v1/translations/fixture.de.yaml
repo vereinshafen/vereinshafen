@@ -6,3 +6,6 @@ card:
     greeting: Begrüßung
 page:
     text: 'Testmodul, Fassung 1'
+right:
+    notes: Notizen des Testmoduls sehen
+    notes_help: Nur für die Tests.

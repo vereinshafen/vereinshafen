@@ -2,54 +2,48 @@
 
 namespace Vereinshafen\User;
 
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
-use Vereinshafen\User\Api\RightProviderInterface;
 use Vereinshafen\User\Entity\User;
+use Vereinshafen\User\Repository\RoleGrantRepository;
 
 /**
  * The only place that decides on a right. It supports only the names of registered rights,
- * so an unknown right is refused for everybody. For now only the administrator has rights.
+ * so an unknown right is refused for everybody. The administrator holds every registered right, anyone else
+ * the rights of the names in his roles.
  *
  * @extends Voter<string, mixed>
  */
 final class RightVoter extends Voter
 {
-    /** @var list<string>|null */
-    private ?array $names = null;
-
-    /** @param iterable<RightProviderInterface> $providers */
     public function __construct(
-        #[AutowireIterator(RightProviderInterface::class)]
-        private readonly iterable $providers
+        private readonly Rights $rights,
+        private readonly RoleGrantRepository $grants
     ) {
     }
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return in_array($attribute, $this->names(), true);
+        return in_array($attribute, $this->rights->names(), true);
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
     {
         $user = $token->getUser();
 
-        return $user instanceof User && $user->isAdministrator();
-    }
+        if (!$user instanceof User) {
+            return false;
+        }
+        if ($user->isAdministrator()) {
+            return true;
+        }
 
-    /** @return list<string> */
-    private function names(): array
-    {
-        if ($this->names === null) {
-            $this->names = [];
-            foreach ($this->providers as $provider) {
-                foreach ($provider->rights() as $right) {
-                    $this->names[] = $right->name;
-                }
+        foreach ($this->grants->rolesOf($user) as $role) {
+            if (in_array($attribute, $role->getRights(), true)) {
+                return true;
             }
         }
 
-        return $this->names;
+        return false;
     }
 }

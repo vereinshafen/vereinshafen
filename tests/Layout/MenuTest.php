@@ -28,10 +28,10 @@ final class MenuTest extends WebTestCase
         $withModule = self::menu($client->request('GET', '/'));
 
         self::assertSame(
-            ['/' => [], '/users' => [], 'Einstellungen' => ['/settings', '/settings/modules']],
+            ['/' => [], '/users' => [], 'Einstellungen' => ['/settings', '/settings/roles', '/settings/modules']],
             $core
         );
-        $settings = ['/settings', '/settings/modules', '/settings/fixture'];
+        $settings = ['/settings', '/settings/roles', '/settings/modules', '/settings/fixture'];
         self::assertSame(['/' => [], '/fixture' => [], '/users' => [], 'Einstellungen' => $settings], $withModule);
     }
 
@@ -58,7 +58,12 @@ final class MenuTest extends WebTestCase
             $links->extract(['_text', 'href'])
         );
         self::assertSame(
-            [['Allgemein', '/settings'], ['Module', '/settings/modules'], ['Testeinstellungen', '/settings/fixture']],
+            [
+                ['Allgemein', '/settings'],
+                ['Rollen', '/settings/roles'],
+                ['Module', '/settings/modules'],
+                ['Testeinstellungen', '/settings/fixture']
+            ],
             $entries
         );
     }
@@ -153,7 +158,8 @@ final class MenuTest extends WebTestCase
         $administratorEntries = $client->request('GET', '/')->filter('aside .nav-link-title')->extract(['_text']);
 
         self::assertSame(['Dashboard'], $userEntries);
-        self::assertSame(['Dashboard', 'Benutzer', 'Einstellungen', 'Allgemein', 'Module'], $administratorEntries);
+        $expected = ['Dashboard', 'Benutzer', 'Einstellungen', 'Allgemein', 'Rollen', 'Module'];
+        self::assertSame($expected, $administratorEntries);
     }
 
     public function testUI_06_SubmenuShownForOneEntryUnderIt(): void

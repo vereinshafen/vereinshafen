@@ -13,6 +13,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\Mail\Mailpit;
 use Vereinshafen\Tests\ModulesDirectory;
+use Vereinshafen\User\Entity\Role;
 use Vereinshafen\User\Entity\User;
 
 final class UserAdministrationTest extends WebTestCase
@@ -165,12 +166,13 @@ final class UserAdministrationTest extends WebTestCase
 
     public function testIAM_07_OthersCannotChangeAdministrator(): void
     {
-        self::copyModule('grant', 'grant');
-        self::enableModules('grant');
-        $client = self::userClient();
+        $client = self::clientWithoutUser();
+        $user = self::createUser('user@example.org', false, self::PASSWORD);
+        self::createRole('Benutzerverwaltung', ['app.users'], $user);
+        $client->loginUser($user);
         $administrator = self::createUser('admin@example.org', true, self::PASSWORD);
         $client->request('GET', '/users');
-        self::assertResponseIsSuccessful('The module grant gives user@example.org the right app.users.');
+        self::assertResponseIsSuccessful('A role gives user@example.org the right app.users.');
 
         $client->request('GET', self::pageOf($administrator));
         self::assertResponseStatusCodeSame(403);
@@ -279,6 +281,41 @@ final class UserAdministrationTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    public function testROLE_03_GrantsSeveralRoles(): void
+    {
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+        $kasse = self::createRole('Kasse', ['app.users']);
+        self::createRole('Mitglieder', ['app.users']);
+        $vorstand = self::createRole('Vorstand', ['app.settings']);
+
+        self::submitRolesForm($client, $user, $kasse, $vorstand);
+
+        self::assertResponseRedirects(self::pageOf($user));
+        $crawler = $client->followRedirect();
+        self::assertSelectorExists('.alert-success');
+        self::assertCount(0, $crawler->filter('form .alert-success'), 'The message does not stand at the top.');
+        self::assertSame([(string) $kasse->getId(), (string) $vorstand->getId()], self::tickedRoles($crawler));
+    }
+
+    public function testROLE_03_RevokesRole(): void
+    {
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+        self::createRole('Kasse', ['app.users'], $user);
+        $vorstand = self::createRole('Vorstand', ['app.settings'], $user);
+
+        self::submitRolesForm($client, $user, $vorstand);
+
+        self::assertResponseRedirects(self::pageOf($user));
+        $crawler = $client->followRedirect();
+        self::assertSame([(string) $vorstand->getId()], self::tickedRoles($crawler));
+        $client->getCookieJar()->expire('PHPSESSID');
+        $client->loginUser($user);
+        $client->request('GET', '/users');
+        self::assertResponseStatusCodeSame(403);
+    }
+
     /**
      * A client logged in as the administrator, with no mail in Mailpit, Mailpit as the mail server and no counted
      * login attempt.
@@ -368,6 +405,27 @@ final class UserAdministrationTest extends WebTestCase
     private static function submitAction(KernelBrowser $client, User $user, string $action): void
     {
         $client->submit(self::actionForm($client, $user, $action));
+    }
+
+    /**
+     * Sends the form "user_roles" of the page of the user with exactly these roles ticked.
+     */
+    private static function submitRolesForm(KernelBrowser $client, User $user, Role ...$roles): void
+    {
+        $form = $client->request('GET', self::pageOf($user))->filter('form[name="user_roles"]')->form();
+        $values = $form->getPhpValues();
+        $values['user_roles']['roles'] = array_map(static fn (Role $role): string => (string) $role->getId(), $roles);
+        $client->request($form->getMethod(), $form->getUri(), $values);
+    }
+
+    /**
+     * @return list<string> the ids of the roles ticked in the card "Rollen"
+     */
+    private static function tickedRoles(Crawler $crawler): array
+    {
+        $boxes = $crawler->filter('form[name="user_roles"] input[type="checkbox"][name="user_roles[roles][]"]');
+
+        return array_values($boxes->filter('[checked]')->extract(['value']));
     }
 
     /**

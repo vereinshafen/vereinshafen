@@ -3,6 +3,8 @@
 namespace Vereinshafen\Tests\Setup;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Form;
@@ -10,7 +12,9 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Vereinshafen\Settings\Settings;
 use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
+use Vereinshafen\User\Entity\Role;
 use Vereinshafen\User\Repository\UserRepository;
+use Vereinshafen\User\Rights;
 
 final class SetupTest extends WebTestCase
 {
@@ -129,6 +133,43 @@ final class SetupTest extends WebTestCase
         $userMenu = $crawler->selectLink('Abmelden')->closest('.dropdown');
         self::assertNotNull($userMenu, 'The page has no user menu with "Abmelden".');
         self::assertStringContainsString('Administrator', $userMenu->text());
+    }
+
+    /**
+     * @return array<string, array{bool}> whether the module fixture is enabled before the setup
+     */
+    public static function moduleEnabledBeforeSetup(): array
+    {
+        return [
+            'module enabled before the setup' => [true],
+            'module enabled after the setup' => [false]
+        ];
+    }
+
+    #[DataProvider('moduleEnabledBeforeSetup')]
+    public function testROLE_06_SetupCreatesBoard(bool $enabledBefore): void
+    {
+        self::copyModule('fixture-v1');
+        self::enableModules(...($enabledBefore ? ['fixture'] : []));
+        $client = self::clientWithoutUser();
+        $rightsAtSetup = self::getContainer()->get(Rights::class)->names();
+
+        $client->submit(self::setupForm($client), self::setupValues());
+        self::assertResponseRedirects('/');
+        self::enableModules('fixture');
+        $client->followRedirect();
+
+        $board = self::getContainer()->get(EntityManagerInterface::class)
+            ->getRepository(Role::class)
+            ->findOneBy(['name' => 'Vorstand']);
+        self::assertNotNull($board);
+        self::assertEqualsCanonicalizing($rightsAtSetup, $board->getRights());
+        self::assertContains('app.settings', $board->getRights());
+        if ($enabledBefore) {
+            self::assertContains('fixture.notes', $board->getRights());
+        } else {
+            self::assertNotContains('fixture.notes', $board->getRights());
+        }
     }
 
     private static function setupForm(KernelBrowser $client): Form

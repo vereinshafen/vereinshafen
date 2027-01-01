@@ -7,6 +7,7 @@ menu:
     close: Menü schließen
     dashboard: Dashboard
     users: Benutzer
+    roles: Rollen
     settings: Einstellungen
     settings_general: Allgemein
     modules: Module
@@ -55,6 +56,7 @@ settings:
     title: Einstellungen
     submit: Speichern
     right: Einstellungen und Module verwalten
+    right_help: Wer Module hochladen darf, kann auf dem Server alles tun.
     saved: Die Einstellungen sind gespeichert.
     club:
         title: Verein
@@ -87,6 +89,25 @@ setup:
     password: Passwort
     password_repeat: Passwort wiederholen
     submit: Einrichten
+    board_role: Vorstand
+role:
+    name: Name
+    rights: Rechte
+    list_title: Alle Rollen
+    none: Es gibt noch keine Rolle.
+    create_title: Neue Rolle
+    edit_title: Rolle
+    save: Speichern
+    created: Die Rolle %name% ist angelegt.
+    saved: Die Rolle ist gespeichert.
+    deleted: Die Rolle %name% ist gelöscht.
+    delete:
+        title: Rolle löschen
+        button: Rolle löschen
+        question: 'Die Rolle %name% wird gelöscht.'
+        holders: '{0} Kein Benutzer hat sie.|{1} 1 Benutzer hat sie.|]1,Inf[ %count% Benutzer haben sie.'
+        cancel: Abbrechen
+        confirm: Löschen
 user:
     administrator: Administrator
     right: Benutzer und Rollen verwalten
@@ -106,6 +127,11 @@ user:
         question: 'Der Benutzer %email% und seine Anmeldung werden gelöscht. Das lässt sich nicht rückgängig machen.'
         cancel: Abbrechen
         confirm: Löschen
+    roles:
+        title: Rollen
+        none: Es gibt noch keine Rollen.
+        link: Rollen anlegen
+        saved: Die Rollen sind gespeichert.
     invitation:
         title: Einladung
         text: Der Benutzer bekommt eine Mail mit einem Link, mit dem er sein Passwort setzt. Der Link gilt 7 Tage. Du kannst die Einladung jederzeit noch einmal senden.
