@@ -19,20 +19,18 @@ Agreed with the user on 2026-12-31.
 ```
 module-example/
   composer.json
-  config/services.yaml
   migrations/Version20270101120000_CreateNote.php
   src/
     ExampleModule.php
     ExampleMenu.php
     ExampleDashboardSlot.php
     ExampleCard.php
-    NoteMailer.php
     Command/ListNotesCommand.php
     Controller/NoteController.php
     Entity/Note.php
     EventListener/HeaderListener.php
     Form/NoteType.php
-    Form/NoticeType.php
+    Form/SettingsType.php
     Task/NoteCleanupTask.php
   templates/dashboard.html.twig
   templates/note/index.html.twig
@@ -58,25 +56,9 @@ module-example/
 }
 ```
 
-```yaml
-# config/services.yaml
-services:
-    _defaults:
-        autowire: true
-        autoconfigure: true
-
-    Vereinshafen\Example\:
-        resource: '../src/'
-        exclude: '../src/ExampleModule.php'
-```
-
 ```php
 final class ExampleModule extends AbstractBundle
 {
-    public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
-    {
-        $container->import('../config/services.yaml');
-    }
 }
 ```
 
@@ -96,7 +78,9 @@ final class NoteController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly ClockInterface $clock,
-        private readonly NoteMailer $mailer
+        private readonly Settings $settings,
+        private readonly Mailer $mailer,
+        private readonly TranslatorInterface $translator
     ) {
     }
 
@@ -105,7 +89,7 @@ final class NoteController extends AbstractController
     {
         $form = $this->createForm(NoteType::class)->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            // saves the note, has it mailed, sets the messages
+            // saves the note, mails it to the address of the settings, sets the messages
             return $this->redirectToRoute('example_notes');
         }
 
@@ -130,10 +114,7 @@ final class ExampleMenu implements MenuProviderInterface
 }
 ```
 
-## Draft of 2027-01-01, waiting for the user's approval
-
-Nothing of it is built before the user agrees. The examples above were tried
-in a throwaway folder against an unchanged copy of the core (`a9f3a3b`).
+## Approved by the user on 2027-01-01
 
 The user's order: every extension point once and as simply as possible (page
 with a table of its own, menu entry, block on the dashboard, settings card,
@@ -141,30 +122,15 @@ scheduled task, event, command, form with a message of its own, mail); no page
 under the settings; no release; what is awkward in the module is a hint that the
 core should become simpler and is reported, not worked around.
 
-Requirements of the module:
+The requirements are in the REQUIREMENTS.md of `module-example`, whose documents
+hold what applies from now on.
 
-- NOTE-01 The page "Notizen" in the menu lists the notes, newest first, and adds one [unit]
-- NOTE-02 An empty note is refused with a message of the module at the field [unit]
-- NOTE-03 The dashboard shows how many notes there are [unit]
-- NOTE-04 The card "Notizen" in the settings takes an address; each new note is mailed to it, without an address nothing is sent; a mail that fails leaves the note saved and says so [unit]
-- NOTE-05 Notes older than a year are deleted every night [unit]
-- NOTE-06 The command `example:notes` lists the notes [unit]
-- NOTE-07 A listener adds the header `X-Example` to every answer [unit]
-- DEV-01 Linter and tests run in the module's own repository against the unchanged application, with the style rules of the core [none]
-- DEV-02 CI packs the ZIP that the module page takes; a version tag would publish it, and none is set [none]
-
-Proposed: no Stimulus controller, because the user's list does not name one.
-
-Proposed for the core, before the module is built (1, 2 and 3 tried out in the copy):
-
-1. The kernel loads the classes of an enabled module as services. Then
-   `config/services.yaml` and `loadExtension()` go from every module, and a
-   class that is silently missing is no longer possible.
-2. `Kernel::$modulesDirectory` gets the folder `modules/` as its default. Without
-   it no test of a module starts: `KernelTestCase` passes two values only.
-3. PHPStan gets the entity manager (`objectManagerLoader`); otherwise it
-   reports every generated id of an entity.
-4. `Settings::set()` takes null and then deletes the value; otherwise an emptied
-   field of a card needs `?? ''` on saving and on reading.
-5. The handbook names `{% trans_default_domain 'example' %}` instead of the
-   domain at every text of a template.
+- No Stimulus controller: the user's list does not name one.
+- No class of its own for the mail: the controller reads the address and calls
+  `Mailer::send()`.
+- Linter and tests run against the branch `wcc/milestone-1` of the core, because
+  `main` has no code yet. The name stands in one place, `scripts/ci` of
+  `module-example`; it changes to the released version after the first release.
+- The core became simpler before the module was built: it loads the classes of a
+  module itself, has the modules folder as default, shows PHPStan the entities, and
+  `Settings::set()` takes null.

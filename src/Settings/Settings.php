@@ -18,14 +18,16 @@ final class Settings
         return $this->entityManager->find(Setting::class, $name)?->getValue();
     }
 
-    /** Stores the value at once; an existing value is replaced. */
-    public function set(string $name, string $value): void
+    /** Stores the value at once; an existing value is replaced, and deleted with null. */
+    public function set(string $name, ?string $value): void
     {
         $setting = $this->entityManager->find(Setting::class, $name);
-        if ($setting === null) {
+        if ($setting === null && $value !== null) {
             $this->entityManager->persist(new Setting($name, $value));
-        } else {
+        } elseif ($setting !== null && $value !== null) {
             $setting->setValue($value);
+        } elseif ($setting !== null) {
+            $this->entityManager->remove($setting);
         }
         $this->entityManager->flush();
     }

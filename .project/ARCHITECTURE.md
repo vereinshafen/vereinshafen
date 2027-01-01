@@ -120,8 +120,8 @@ A folder holds about 12 files at most.
 - Before a request is answered on a new cache directory, the pending
   migrations of the core and the modules have run, once, behind a lock.
 
-- The modules folder is a constructor argument of the kernel: `public/index.php`
-  and `bin/console` pass `modules/`, tests a temporary folder. It is the
+- The modules folder is a constructor argument of the kernel, `modules/` by
+  default; the tests of the core pass a temporary folder. It is the
   container parameter `vereinshafen.modules_directory`. A fourth argument
   `$loadModules` (default true) starts the kernel without any module.
 - The core version is the constant `Kernel::VEREINSHAFEN_VERSION` (0.1.0), not
@@ -204,7 +204,7 @@ core are more likely to change between versions. From phase 04 on these are:
 | Class | What for |
 |-------|----------|
 | `Vereinshafen\Mail\Mailer` | send a direct mail; returns a `MailResult` of `Mail/Model/` |
-| `Vereinshafen\Settings\Settings` | `get(name)` and `set(name, value)`: text values of the module, names starting with its id |
+| `Vereinshafen\Settings\Settings` | `get(name)` and `set(name, value)`: text values of the module, names starting with its id; `set` with null deletes |
 
 ### Module
 
@@ -218,10 +218,11 @@ core are more likely to change between versions. From phase 04 on these are:
   `migrations/` in the namespace `<its PSR-4 prefix>Migrations`, `assets/`
   served as `modules/<id>/`, with its Stimulus controllers in
   `assets/controllers/<id>/` (named `<id>--<name>`), `templates/`,
-  `translations/` and `config/services.yaml`. The kernel registers its
-  classes, bundle, `migrations/` and `assets/`; the module's bundle imports
-  `config/services.yaml`, and Symfony's bundle conventions find `templates/`
-  and `translations/`. A module writes no other configuration.
+  `translations/`. The kernel registers its classes (as services with autowire
+  and autoconfigure, all but the folders `Entity` and `Model`), bundle,
+  `migrations/` and `assets/`. A `config/services.yaml`, for the rare service
+  that needs more, is loaded afterwards, so its entries win. Symfony's bundle conventions find `templates/`
+  and `translations/`. The bundle class is empty.
 - A module can use the scripts the core ships (Stimulus, Tabler) and its own
   files by relative import; it cannot add entries to the core's importmap.
 - Upload: `ModuleInstaller::install()` checks the ZIP (opened read-only,

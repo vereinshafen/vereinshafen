@@ -29,18 +29,14 @@ final class Mailer
     public function send(string $to, string $subject, string $text): MailResult
     {
         $mailSettings = $this->settings();
-        $host = (string) $mailSettings->host;
-        $sender = (string) $mailSettings->sender;
-        if ($host === '' || $sender === '') {
+        if ($mailSettings->host === null || $mailSettings->sender === null) {
             return $this->failed($to, 'The mail settings are incomplete.');
         }
 
-        $transport = new EsmtpTransport($host, (int) $mailSettings->port);
+        $transport = new EsmtpTransport($mailSettings->host, (int) $mailSettings->port);
         $transport->setRequireTls(true);
-        if ((string) $mailSettings->username !== '') {
-            $transport->setUsername((string) $mailSettings->username);
-            $transport->setPassword((string) $mailSettings->password);
-        }
+        $transport->setUsername((string) $mailSettings->username);
+        $transport->setPassword((string) $mailSettings->password);
         $stream = $transport->getStream();
         assert($stream instanceof SocketStream);
         $stream->setTimeout(self::TIME_LIMIT);
@@ -49,7 +45,7 @@ final class Mailer
         }
 
         try {
-            $email = (new Email())->from($sender)->to($to)->subject($subject)->text($text);
+            $email = (new Email())->from($mailSettings->sender)->to($to)->subject($subject)->text($text);
             $transport->send($email);
         } catch (ExceptionInterface|RfcComplianceException $exception) {
             return $this->failed($to, $exception->getMessage());
@@ -72,16 +68,16 @@ final class Mailer
         return $mailSettings;
     }
 
-    /** Stores the settings; a null or empty password keeps the stored one. */
+    /** Stores the settings; without a password the stored one stays. */
     public function saveSettings(MailSettings $mailSettings): void
     {
-        $this->settings->set('app.mail.host', (string) $mailSettings->host);
+        $this->settings->set('app.mail.host', $mailSettings->host);
         $this->settings->set('app.mail.port', (string) $mailSettings->port);
-        $this->settings->set('app.mail.username', (string) $mailSettings->username);
-        if ((string) $mailSettings->password !== '') {
-            $this->settings->set('app.mail.password', (string) $mailSettings->password);
+        $this->settings->set('app.mail.username', $mailSettings->username);
+        if ($mailSettings->password !== null) {
+            $this->settings->set('app.mail.password', $mailSettings->password);
         }
-        $this->settings->set('app.mail.sender', (string) $mailSettings->sender);
+        $this->settings->set('app.mail.sender', $mailSettings->sender);
         $this->settings->set('app.mail.verify_certificate', $mailSettings->verifyCertificate ? '1' : '0');
     }
 

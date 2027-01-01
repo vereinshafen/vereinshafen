@@ -35,7 +35,7 @@ class Kernel extends BaseKernel
     public function __construct(
         string $environment,
         bool $debug,
-        private readonly string $modulesDirectory,
+        private readonly string $modulesDirectory = __DIR__ . '/../modules',
         private readonly bool $loadModules = true
     ) {
         parent::__construct($environment, $debug);
@@ -93,6 +93,7 @@ class Kernel extends BaseKernel
         $assetPaths = [];
         $controllerPaths = [];
         foreach ($this->modules() as $module) {
+            $this->loadServices($container, $module);
             if (is_dir($module->folder . '/migrations')) {
                 $migrationsPaths[array_key_first($module->psr4) . 'Migrations'] = $module->folder . '/migrations';
             }
@@ -106,6 +107,21 @@ class Kernel extends BaseKernel
         $container->extension('doctrine_migrations', ['migrations_paths' => $migrationsPaths]);
         $container->extension('framework', ['asset_mapper' => ['paths' => $assetPaths]]);
         $container->extension('stimulus', ['controller_paths' => $controllerPaths]);
+    }
+
+    /**
+     * Loads the classes of a module as services, then its own config/services.yaml, whose entries win.
+     */
+    private function loadServices(ContainerConfigurator $container, InstalledModule $module): void
+    {
+        $services = $container->services()->defaults()->autowire()->autoconfigure();
+        foreach ($module->psr4 as $prefix => $path) {
+            $folder = $module->folder . '/' . rtrim($path, '/');
+            $services->load($prefix, $folder . '/')->exclude($folder . '/{Entity,Model}/');
+        }
+        if (is_file($module->folder . '/config/services.yaml')) {
+            $container->import($module->folder . '/config/services.yaml');
+        }
     }
 
     /**

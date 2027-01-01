@@ -65,6 +65,14 @@ in ARCHITECTURE.md or the plan.
 - Why: Composer's root version is `dev-main` in a checkout and unusable in the image.
 - Cost of change: medium
 
+## 2027-01-01 The core loads the classes of a module itself
+
+- Type: change
+- Phase: feedback on the draft of module-example
+- What: The kernel loads `src/` of every enabled module as services, without `Entity` and `Model`; a `config/services.yaml` of the module is loaded afterwards and wins. The bundle class is empty. The modules folder is the default of the kernel's constructor.
+- Why: Every module repeated the same configuration, and without it its classes were missing without a message. With the default, the tests of a module start with Symfony's `KernelTestCase` as it is.
+- Cost of change: high (every module relies on it)
+
 ## 2027-01-01 All settings have one place
 
 - Type: change
@@ -423,6 +431,6 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 04
-- What: `Settings::set(name, value)` writes at once, also flushing other unsaved changes of the caller, and `get(name)` returns null for a name with nothing stored.
+- What: `Settings::set(name, value)` writes at once, also flushing other unsaved changes of the caller, and `get(name)` returns null for a name with nothing stored. `set` with null deletes the value (2027-01-01).
 - Why: The smallest service; modules need no second step to save.
 - Cost of change: medium

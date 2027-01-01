@@ -56,6 +56,7 @@ others are what the user has agreed to and are planned when their layer starts.
 - MOD-29 A module reads and writes settings of its own, kept in the database: text values under names that start with its id (goal 3) [unit]
 - MOD-30 A module adds a card to the settings page with a form of its own, without a controller, route or template; the core checks the input, has it saved and says so (goal 3) [unit]
 - MOD-31 A module adds a page of its own under "Einstellungen" in the menu (goal 3) [unit]
+- MOD-32 The classes of a module are services without any configuration, all but those in `Entity` and `Model`; entries of a `config/services.yaml` of the module win (goal 3) [unit]
 
 ### Upload of modules (`HOST`)
 
@@ -303,6 +304,7 @@ that continue the numbers here.
 | MOD-29 | 04 | x |
 | MOD-30 | 04 | x |
 | MOD-31 | 04 | x |
+| MOD-32 | 04 | x |
 | UI-22 | 04 | x |
 | UI-23 | 04 | x |
 | MOD-27 | F1 | x |

@@ -25,7 +25,6 @@ die Anwendung und lässt die Browser-Tests laufen (nur lokal).
 ```
 module-example/
   composer.json
-  config/services.yaml
   assets/controllers/example/
   migrations/
   src/ExampleModule.php
@@ -53,22 +52,19 @@ Die `composer.json` nennt die Kennung und die Bundle-Klasse:
 }
 ```
 
-Die Bundle-Klasse erweitert Symfonys `AbstractBundle`:
+Die Bundle-Klasse erweitert Symfonys `AbstractBundle` und bleibt leer:
 
 ```php
 final class ExampleModule extends AbstractBundle
 {
-    public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
-    {
-        $container->import('../config/services.yaml');
-    }
 }
 ```
 
 Der Kern registriert alles Weitere selbst, das Modul schreibt dafür keine
 Konfiguration:
 
-- Klassen aus den `psr-4`-Angaben der `composer.json`.
+- Klassen aus den `psr-4`-Angaben der `composer.json`, auch als Services (siehe
+  [Schnittstellen des Kerns](#schnittstellen-des-kerns)).
 - Migrationen aus `migrations/` im Namensraum des ersten PSR-4-Präfixes plus
   `Migrations`, hier `Vereinshafen\Example\Migrations`. Datei und Klasse heißen
   `Version<Zeitstempel>_<Inhalt>`, eine Änderung je Migration.
@@ -116,23 +112,21 @@ Es gibt zwei Richtungen:
 - **Das Modul nutzt den Kern:** Ein Modul darf jeden Service des Kerns benutzen, siehe
   [Services benutzen](#services-benutzen).
 
-Der Kern findet die Klassen, die ein Interface implementieren, nur, wenn das Modul
-seinen `src/`-Ordner als Services mit `autowire` und `autoconfigure` lädt, zum
-Beispiel in der `config/services.yaml`, die die Bundle-Klasse importiert:
+Der Kern lädt alle Klassen aus `src/` als Services, mit `autowire` und `autoconfigure`.
+Ausgenommen sind die Ordner `Entity` und `Model`. Ein Menüeintrag, ein Block oder eine
+Aufgabe erscheint deshalb von selbst, sobald die Klasse da ist.
+
+Braucht ein Service eine besondere Angabe, zum Beispiel einen festen Wert im
+Konstruktor, legst du eine eigene `config/services.yaml` an. Der Kern lädt sie danach,
+ihre Angaben haben Vorrang:
 
 ```yaml
 services:
-    _defaults:
+    Vereinshafen\Example\NoteImport:
         autowire: true
-        autoconfigure: true
-
-    Vereinshafen\Example\:
-        resource: '../src/'
-        exclude: '../src/ExampleModule.php'
+        arguments:
+            $folder: '/app/import'
 ```
-
-Ohne das erscheint der Menüeintrag, der Block oder die Aufgabe nicht, und es
-gibt keine Fehlermeldung.
 
 ### Menü
 
@@ -225,7 +219,8 @@ final readonly class ExampleCard implements SettingsCardInterface
 
 `name()` ist die Kennung des Moduls. `ExampleSettingsType` ist ein gewöhnliches
 Symfony-Formular mit dem Feld `greeting`, ohne Knopf. `load()` liefert ein Array oder
-ein Datenobjekt, `save()` bekommt dasselbe mit den geprüften Eingaben. Unter dem
+ein Datenobjekt, `save()` bekommt dasselbe mit den geprüften Eingaben; ein leeres Feld
+ist `null`. Unter dem
 Formular jeder Karte liegt der Platz `settings.<Name der Karte>` für einen
 [Block](#blöcke-auf-seiten).
 
@@ -341,7 +336,7 @@ Dazu kommen zwei Services des Kerns.
 **Einstellungen** (`Vereinshafen\Settings\Settings`) speichern Textwerte in der
 Datenbank. Der Name eines Moduls beginnt mit seiner Kennung und einem Punkt;
 `app.` gehört dem Kern. `get()` liefert `null`, wenn nichts gespeichert ist,
-`set()` speichert sofort und ersetzt einen vorhandenen Wert:
+`set()` speichert sofort und ersetzt einen vorhandenen Wert; mit `null` löscht es ihn:
 
 ```php
 use Vereinshafen\Settings\Settings;
@@ -432,13 +427,21 @@ example:
 Eine Seite erweitert `base.html.twig`. Der Seitentitel steht als `h1` über den
 Cards.
 
+**Texte:** Nenne die Übersetzungsdatei deines Moduls einmal oben im Template, dann genügt
+danach `|trans`. In PHP gibst du `domain: 'example'` an.
+
+```twig
+{% extends 'base.html.twig' %}
+{% trans_default_domain 'example' %}
+```
+
 **Card:** `Core:Card` bringt Rahmen, Titel (`h2`) und Abstand nach unten mit. Der
 Inhalt ist frei: Text und Formulare stehen in `card-body`, eine Tabelle steht direkt
 in der Card und reicht so bis zum Rand.
 
 ```twig
-<h1 class="page-title mb-3">{{ 'example.title'|trans({}, 'example') }}</h1>
-<twig:Core:Card title="{{ 'example.list_title'|trans({}, 'example') }}">
+<h1 class="page-title mb-3">{{ 'note.title'|trans }}</h1>
+<twig:Core:Card title="{{ 'note.list'|trans }}">
     <div class="card-body">Inhalt</div>
 </twig:Core:Card>
 ```
@@ -452,7 +455,7 @@ Template:
 ```twig
 <form method="post" action="{{ path('example_delete', {id: entry.id}) }}">
     <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
-    <button class="btn btn-danger">{{ 'example.delete'|trans({}, 'example') }}</button>
+    <button class="btn btn-danger">{{ 'note.delete'|trans }}</button>
 </form>
 ```
 

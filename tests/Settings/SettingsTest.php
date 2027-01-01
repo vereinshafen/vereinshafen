@@ -45,6 +45,20 @@ final class SettingsTest extends KernelTestCase
         self::assertSame('Ahoi', self::getContainer()->get(Settings::class)->get('fixture.greeting'));
     }
 
+    public function testMOD_29_NullDeletesValue(): void
+    {
+        self::emptySettingTable();
+        $settings = self::getContainer()->get(Settings::class);
+        $settings->set('fixture.greeting', 'Moin');
+
+        $settings->set('fixture.greeting', null);
+        $settings->set('fixture.unset', null);
+
+        self::assertNull($settings->get('fixture.greeting'));
+        $rows = self::getContainer()->get(Connection::class)->fetchFirstColumn('SELECT name FROM setting');
+        self::assertSame([], $rows);
+    }
+
     private static function emptySettingTable(): void
     {
         self::bootKernel();

@@ -6,7 +6,7 @@ use Vereinshafen\Kernel;
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-$kernel = new Kernel('dev', true, __DIR__ . '/modules');
+$kernel = new Kernel('dev', true);
 
 return [
     'parameters' => [
