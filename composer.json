@@ -16,7 +16,7 @@
         "dragonmantank/cron-expression": "^3.6",
         "symfony/asset": "7.4.*",
         "symfony/asset-mapper": "7.4.*",
-        "symfony/clock": "7.4.*",
+        "symfony/clock": "8.2.*",
         "symfony/console": "7.4.*",
         "symfony/flex": "^2",
         "symfony/form": "7.4.*",
