@@ -3,15 +3,17 @@
 namespace Vereinshafen\Tests\Layout;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class LayoutTest extends WebTestCase
 {
+    use LoggedIn;
     use ModulesDirectory;
 
     public function testUI_02_LogoInMenuAndTab(): void
     {
-        $client = self::createClient();
+        $client = self::administratorClient();
         $crawler = $client->request('GET', '/');
         self::assertResponseIsSuccessful();
 

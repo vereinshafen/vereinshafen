@@ -9,11 +9,12 @@ menu:
     modules: Module
 dashboard:
     title: Dashboard
-    welcome_title: Willkommen im Vereinshafen
+    welcome_title: Hallo, %name%
     welcome: Hier verwaltest du deinen Verein an einem Ort.
 error:
     title: Hier ist etwas schiefgelaufen
     not_found: Diese Seite gibt es nicht. Prüfe die Adresse oder geh zurück zum Dashboard.
+    forbidden: Für diese Seite fehlt dir das Recht.
     other: Das hat nicht geklappt. Versuch es später noch einmal.
     back: Zum Dashboard
 module:
@@ -53,6 +54,9 @@ settings:
     submit: Speichern
     saved: Die Einstellungen sind gespeichert.
     refused: Die Einstellungen wurden nicht gespeichert.
+    club:
+        title: Verein
+        name: Name des Vereins
 mail:
     sent: Die Mail an %to% ist verschickt.
     failed: Die Mail an %to% wurde nicht verschickt; der Grund steht im Protokoll des Servers.
@@ -73,3 +77,23 @@ mail:
         submit: Testmail senden
         subject: Testmail von Vereinshafen
         text: Diese Mail zeigt, dass die Mail-Einstellungen von Vereinshafen stimmen.
+user:
+    administrator: Administrator
+    logout: Abmelden
+    login:
+        title: Anmelden
+        email: E-Mail-Adresse
+        password: Passwort
+        submit: Anmelden
+    setup:
+        title: Vereinshafen einrichten
+        intro: Lege den Verein und das Konto des Administrators an.
+        club_name: Name des Vereins
+        email: E-Mail-Adresse
+        password: Passwort
+        password_help: Mindestens %min% Zeichen.
+        submit: Einrichten
+        refused: Die Einrichtung wurde nicht gespeichert.
+right:
+    app:
+        settings: Einstellungen und Module verwalten

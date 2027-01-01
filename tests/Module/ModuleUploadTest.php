@@ -15,11 +15,13 @@ use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 use ZipArchive;
 
 final class ModuleUploadTest extends WebTestCase
 {
+    use LoggedIn;
     use ModulesDirectory;
 
     private const string NOT_UPLOADED = 'Das Modul wurde nicht hochgeladen.';
@@ -39,7 +41,7 @@ final class ModuleUploadTest extends WebTestCase
     public function testHOST_01_NewModuleArrivesDisabled(): void
     {
         self::enableModules();
-        $client = self::client();
+        $client = self::administratorClient();
         $client->request('GET', '/settings/modules');
         self::assertSelectorTextContains('.page-body', 'Es ist noch kein Modul installiert.');
         self::assertSelectorNotExists('table');
@@ -59,7 +61,7 @@ final class ModuleUploadTest extends WebTestCase
         self::copyModule('fixture-v1');
         file_put_contents(self::modulesDirectory() . '/fixture/only-v1.txt', 'Fassung 1');
         self::enableModules('fixture');
-        $client = self::client();
+        $client = self::administratorClient();
 
         self::upload($client, self::zip(self::moduleEntries('fixture-v2', 'fixture-2.0.0')));
 
@@ -93,7 +95,7 @@ final class ModuleUploadTest extends WebTestCase
         $file = self::uploadsDirectory() . '/modul.zip';
         file_put_contents($file, $content());
 
-        self::assertRefusedWithoutChange(self::client(), $file, self::NO_ZIP);
+        self::assertRefusedWithoutChange(self::administratorClient(), $file, self::NO_ZIP);
     }
 
     /**
@@ -113,7 +115,7 @@ final class ModuleUploadTest extends WebTestCase
     #[DataProvider('archivesWithoutOneModuleFolder')]
     public function testHOST_02_MoreThanOneModuleFolder(array $entries): void
     {
-        self::assertRefusedWithoutChange(self::client(), self::zip($entries), self::NOT_ONE_FOLDER);
+        self::assertRefusedWithoutChange(self::administratorClient(), self::zip($entries), self::NOT_ONE_FOLDER);
     }
 
     /**
@@ -158,7 +160,7 @@ final class ModuleUploadTest extends WebTestCase
             $entries['fixture/composer.json'] = $composerJson;
         }
 
-        self::assertRefusedWithoutChange(self::client(), self::zip($entries), $reason);
+        self::assertRefusedWithoutChange(self::administratorClient(), self::zip($entries), $reason);
     }
 
     /**
@@ -193,7 +195,7 @@ final class ModuleUploadTest extends WebTestCase
         $composerJson['require'] = $require;
         $entries['fixture/composer.json'] = json_encode($composerJson, JSON_THROW_ON_ERROR);
 
-        self::assertRefusedWithoutChange(self::client(), self::zip($entries), $reason);
+        self::assertRefusedWithoutChange(self::administratorClient(), self::zip($entries), $reason);
     }
 
     /**
@@ -212,7 +214,7 @@ final class ModuleUploadTest extends WebTestCase
     {
         $entries = self::moduleEntries('fixture-v1', 'fixture') + [$name => 'ausgebrochen'];
 
-        self::assertRefusedWithoutChange(self::client(), self::zip($entries), self::PATH_LEAVES_FOLDER);
+        self::assertRefusedWithoutChange(self::administratorClient(), self::zip($entries), self::PATH_LEAVES_FOLDER);
         foreach (['/x', dirname(self::modulesDirectory()) . '/x', self::modulesDirectory() . '/x'] as $outside) {
             self::assertFileDoesNotExist($outside);
         }
@@ -245,7 +247,7 @@ final class ModuleUploadTest extends WebTestCase
     #[DataProvider('uploadsLargerThanServerAccepts')]
     public function testHOST_02_LargerThanServerAccepts(Closure $post, string $message): void
     {
-        $client = self::client();
+        $client = self::administratorClient();
         $form = self::uploadForm($client);
         $translated = self::getContainer()->get(TranslatorInterface::class)->trans($message, [], 'validators', 'de');
         // Symfony's sentence up to the limit it names.
@@ -265,7 +267,7 @@ final class ModuleUploadTest extends WebTestCase
         file_put_contents(self::modulesDirectory() . '/fixture/notiz.txt', 'Kein Modul');
         $archive = self::zip(self::moduleEntries('fixture-v1', 'fixture'));
 
-        self::assertRefusedWithoutChange(self::client(), $archive, self::FOLDER_TAKEN);
+        self::assertRefusedWithoutChange(self::administratorClient(), $archive, self::FOLDER_TAKEN);
     }
 
     /**
@@ -280,28 +282,21 @@ final class ModuleUploadTest extends WebTestCase
     #[DataProvider('originsOfAnotherSite')]
     public function testHOST_02_RequestFromAnotherSite(?string $origin): void
     {
-        $client = self::createClient();
+        $client = self::administratorClient();
         $form = self::uploadForm($client);
         self::attach($form, self::zip(self::moduleEntries('fixture-v1', 'fixture')));
         // No page before: the request carries no Referer of the page either.
-        $client->restart();
+        $client->getHistory()->clear();
         $before = self::modulesFolderContent();
+
+        if ($origin === null) {
+            $client->setServerParameters([]);
+        }
 
         $client->submit($form, [], $origin === null ? [] : ['HTTP_ORIGIN' => $origin]);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame($before, self::modulesFolderContent());
-    }
-
-    /**
-     * A client that sends the origin of the page, as a browser does with a form.
-     */
-    private static function client(): KernelBrowser
-    {
-        $client = self::createClient();
-        $client->setServerParameter('HTTP_ORIGIN', 'http://localhost');
-
-        return $client;
     }
 
     private static function uploadForm(KernelBrowser $client): Form

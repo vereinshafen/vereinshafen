@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: IN_PROGRESS
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -25,7 +25,7 @@ STATUS: READY
      phases/<id>/CHECKS.md. /wcc:project walks through them at the end of the
      milestone. -->
 
-- none
+- DOC-04 (05): the installation guide can be followed without asking, up to the setup and the first login
 
 ## Open decisions
 

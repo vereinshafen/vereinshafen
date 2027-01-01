@@ -14,7 +14,7 @@ folders of the subjects and may use every service of the core.
 vereinshafen/
   assets/          styles, scripts, logo
   bin/             console, nothing else
-  config/          configuration of Symfony
+  config/          configuration of Symfony; packages/ holds one file per bundle, as Symfony names them, and is not divided by the folder limit
   docs/            anwender/, betrieb/, entwickler/
   e2e/             browser tests with their compose.yaml
   migrations/      tables of the core
@@ -310,13 +310,13 @@ core are more likely to change between versions. From phase 04 on these are:
 ### User
 
 - Entities: `User` (table `app_user`, since `user` is reserved: e-mail address in
-  small letters, password or null, locked, administrator, theme), `Role` (`role`: name
+  small letters, password or null, administrator; from phase 06 on locked and theme), `Role` (`role`: name
   and the names of its rights as JSON), `RoleGrant` (`role_grant`: user, role, from
   phase 08 on area or null for everywhere), `Area` (`area`: name, archived). The
   sessions lie in the table `sessions` of Symfony's `PdoSessionHandler`.
 - From Symfony Security: `form_login` with its CSRF check, `logout`, `login_throttling`
-  with its defaults (symfony/rate-limiter), the password hasher, the entity provider. A
-  `UserCheckerInterface` refuses a locked user; `User` implements `EquatableInterface`, so
+  with its defaults (symfony/rate-limiter), the password hasher, the entity provider. From
+  phase 06 on a `UserCheckerInterface` refuses a locked user; `User` implements `EquatableInterface`, so
   an open session ends when the user is locked or the password changes. `session.gc_maxlifetime`
   is two hours, which `PdoSessionHandler` checks on every read; `handler_id` is the
   `DATABASE_URL`, in the tests too (E34, E35). `User` holds no collection of its grants,
@@ -325,7 +325,7 @@ core are more likely to change between versions. From phase 04 on these are:
   of three values: `PUBLIC_ACCESS`, `ROLE_USER` or the name of a right. There is no
   `access_control` and no `ROLE_ADMIN`; `getRoles()` of every user is `['ROLE_USER']`.
   A listener on `kernel.controller` refuses every controller of a main request for which
-  `$event->getAttributes(IsGranted::class)` is empty (E33). It knows no exceptions: an
+  `$event->getAttributes(IsGranted::class)` does not hold exactly one attribute (E33, ROLE-09). It knows no exceptions: an
   address with a slash too many (`/settings/`) is refused instead of redirected, and the
   handbook says that `#[IsGranted]` is used without `methods`, which would leave the
   other methods open.

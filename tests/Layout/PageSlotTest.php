@@ -5,10 +5,12 @@ namespace Vereinshafen\Tests\Layout;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Vereinshafen\Layout\Api\PageSlotInterface;
+use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class PageSlotTest extends WebTestCase
 {
+    use LoggedIn;
     use ModulesDirectory;
 
     /**
@@ -19,7 +21,7 @@ final class PageSlotTest extends WebTestCase
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
-        $client = self::createClient();
+        $client = self::administratorClient();
 
         $crawler = $client->request('GET', $url);
 

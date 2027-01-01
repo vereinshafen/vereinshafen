@@ -10,8 +10,10 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Vereinshafen\Settings\Api\SettingsCardInterface;
 
+#[IsGranted('app.settings')]
 final class SettingsController extends AbstractController
 {
     /**

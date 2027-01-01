@@ -6,20 +6,35 @@ use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Vereinshafen\Settings\Settings;
+use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
+use Vereinshafen\User\Repository\UserRepository;
 
 final class SettingsPageTest extends WebTestCase
 {
+    use LoggedIn;
     use ModulesDirectory;
 
     public function testUI_23_OneCardPerSubjectCoreFirst(): void
     {
         $crawler = self::clientWithModule()->request('GET', '/settings');
 
-        self::assertSame(['Mail', 'Testmodul'], $crawler->filter('.card h2')->extract(['_text']));
+        self::assertSame(['Verein', 'Mail', 'Testmodul'], $crawler->filter('.card h2')->extract(['_text']));
         foreach (['mail', 'fixture'] as $card) {
             self::assertCount(1, $crawler->filter('form[name="' . $card . '"] button'));
         }
+    }
+
+    public function testUI_24_ClubNameInBar(): void
+    {
+        $client = self::administratorClient();
+        $form = $client->request('GET', '/settings')->filter('form[name="club"]')->form();
+
+        $client->submit($form, ['club[name]' => 'Segelverein am See']);
+
+        self::assertResponseRedirects('/settings');
+        $client->followRedirect();
+        self::assertSelectorTextContains('header', 'Segelverein am See');
     }
 
     public function testMOD_30_CardOfModuleSaved(): void
@@ -61,6 +76,9 @@ final class SettingsPageTest extends WebTestCase
         $client = self::clientWithModule();
         $form = $client->request('GET', '/settings')->filter('form[name="fixture"]')->form();
         $client->restart();
+        $administrator = self::getContainer()->get(UserRepository::class)->administrator();
+        assert($administrator !== null);
+        $client->loginUser($administrator);
 
         $client->submit($form, ['fixture[greeting]' => 'Moin'], ['HTTP_ORIGIN' => 'https://evil.example']);
 
@@ -80,15 +98,14 @@ final class SettingsPageTest extends WebTestCase
     }
 
     /**
-     * A client with the fixture module enabled, the migrations run and no setting stored. It sends the
-     * origin of the page, as a browser does with a form.
+     * A client with the fixture module enabled, the migrations run and no setting stored, logged in as the
+     * administrator.
      */
     private static function clientWithModule(): KernelBrowser
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
-        $client = self::createClient();
-        $client->setServerParameter('HTTP_ORIGIN', 'http://localhost');
+        $client = self::administratorClient();
         $client->request('GET', '/settings');
         self::assertResponseIsSuccessful();
         self::getContainer()->get(Connection::class)->createQueryBuilder()->delete('setting')->executeStatement();

@@ -563,3 +563,11 @@ in ARCHITECTURE.md or the plan.
 - What: `Settings::set(name, value)` writes at once, also flushing other unsaved changes of the caller, and `get(name)` returns null for a name with nothing stored. `set` with null deletes the value (2027-01-01).
 - Why: The smallest service; modules need no second step to save.
 - Cost of change: medium
+
+## 2027-01-01 The administrator's password is set with `app:admin:password`
+
+- Type: decision
+- Phase: phase 05
+- What: The server command for OPS-05 is `app:admin:password`; it asks for the password hidden, refuses one that is too short, fails when there is no administrator yet and answers in German.
+- Why: It names what it changes in the `app:` namespace of the core's other commands.
+- Cost of change: medium

@@ -5,20 +5,23 @@ namespace Vereinshafen\Tests\Layout;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use Vereinshafen\Layout\Api\MenuProviderInterface;
 use Vereinshafen\Layout\Menu;
 use Vereinshafen\Layout\Model\MenuItem;
+use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class MenuTest extends WebTestCase
 {
+    use LoggedIn;
     use ModulesDirectory;
 
     public function testMOD_09_ModuleMenuEntryAfterCoreEntries(): void
     {
         self::copyModule('fixture-v1');
-        $client = self::createClient();
+        $client = self::administratorClient();
 
         $core = self::menu($client->request('GET', '/'));
         self::enableModules('fixture');
@@ -54,7 +57,7 @@ final class MenuTest extends WebTestCase
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
 
-        $crawler = self::createClient()->request('GET', $url);
+        $crawler = self::administratorClient()->request('GET', $url);
 
         self::assertResponseIsSuccessful();
         self::assertSame([$url], $crawler->filter('aside a.bg-primary-lt')->extract(['href']));
@@ -68,7 +71,7 @@ final class MenuTest extends WebTestCase
 
     public function testUI_22_ArrowOnlyWithSubmenuAndNamesItsEntry(): void
     {
-        $crawler = self::createClient()->request('GET', '/');
+        $crawler = self::administratorClient()->request('GET', '/');
 
         $arrows = $crawler->filter('aside button[data-bs-toggle="collapse"]');
         self::assertSame(['Untermenü von Einstellungen'], $arrows->extract(['aria-label']));
@@ -77,18 +80,43 @@ final class MenuTest extends WebTestCase
     public function testUI_22_OneLevelAndUnknownParent(): void
     {
         $items = [
-            new MenuItem(new TranslatableMessage('a'), 'a'),
-            new MenuItem(new TranslatableMessage('b'), 'b', 'a'),
-            new MenuItem(new TranslatableMessage('c'), 'c', 'b'),
-            new MenuItem(new TranslatableMessage('d'), 'd', 'unknown')
+            new MenuItem(new TranslatableMessage('a'), 'a', null),
+            new MenuItem(new TranslatableMessage('b'), 'b', null, 'a'),
+            new MenuItem(new TranslatableMessage('c'), 'c', null, 'b'),
+            new MenuItem(new TranslatableMessage('d'), 'd', null, 'unknown')
         ];
         $provider = self::createStub(MenuProviderInterface::class);
         $provider->method('menuItems')->willReturn($items);
-        $menu = new Menu([$provider]);
+        $checker = self::createStub(AuthorizationCheckerInterface::class);
+        $checker->method('isGranted')->willReturn(true);
+        $menu = new Menu([$provider], $checker);
 
         self::assertSame(['a', 'c', 'd'], array_column($menu->items(), 'route'));
         self::assertSame(['b'], array_column($menu->items('a'), 'route'));
         self::assertSame([], $menu->items('b'));
+    }
+
+    public function testUI_06_EntriesOnlyForWhoMayOpen(): void
+    {
+        $client = self::userClient();
+
+        $userEntries = $client->request('GET', '/')->filter('aside .nav-link-title')->extract(['_text']);
+        $client->getCookieJar()->expire('PHPSESSID');
+        $client->loginUser(self::createUser('admin@example.org', true, self::PASSWORD));
+        $administratorEntries = $client->request('GET', '/')->filter('aside .nav-link-title')->extract(['_text']);
+
+        self::assertSame(['Dashboard'], $userEntries);
+        self::assertSame(['Dashboard', 'Einstellungen', 'Module'], $administratorEntries);
+    }
+
+    public function testUI_06_HiddenParentTopLevel(): void
+    {
+        self::copyModule('fixture-v1');
+        self::enableModules('fixture');
+
+        $menu = self::menu(self::userClient()->request('GET', '/'));
+
+        self::assertSame(['/' => [], '/fixture' => [], '/settings/fixture' => []], $menu);
     }
 
     /**

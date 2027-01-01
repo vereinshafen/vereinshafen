@@ -107,8 +107,8 @@ Es gibt zwei Richtungen:
 
 - **Der Kern nutzt das Modul:** Das Modul implementiert ein Interface, der Kern ruft
   es auf. Diese Interfaces liegen beim jeweiligen Thema im Ordner `Api`:
-  `MenuProviderInterface`, `PageSlotInterface`, `SettingsCardInterface` und
-  `ScheduledTaskInterface`.
+  `MenuProviderInterface`, `PageSlotInterface`, `SettingsCardInterface`,
+  `ScheduledTaskInterface` und `RightProviderInterface`.
 - **Das Modul nutzt den Kern:** Ein Modul darf jeden Service des Kerns benutzen, siehe
   [Services benutzen](#services-benutzen).
 
@@ -145,13 +145,14 @@ final class ExampleMenu implements MenuProviderInterface
     public function menuItems(): array
     {
         return [
-            new MenuItem(new TranslatableMessage('menu.list', domain: 'example'), 'example_list')
+            new MenuItem(new TranslatableMessage('menu.list', domain: 'example'), 'example_list', 'example.view')
         ];
     }
 }
 ```
 
-Der dritte Wert `parent` stellt einen Eintrag eingerückt unter einen anderen: Er nennt
+Der dritte Wert ist das Recht der Seite (`null` heißt: jeder Angemeldete); wer es nicht
+hat, sieht den Eintrag nicht, siehe [Rechte](#rechte). Der Wert `parent` stellt einen Eintrag eingerückt unter einen anderen: Er nennt
 die Route des übergeordneten Eintrags. Es gibt nur diese eine Unterebene. Sie ist
 aufgeklappt, solange eine ihrer Seiten oder die Seite des übergeordneten Eintrags offen
 ist; sonst öffnet sie der Pfeil neben dem Eintrag. Gibt es den übergeordneten Eintrag nicht, steht der Eintrag auf der
@@ -230,8 +231,43 @@ Formular jeder Karte liegt der Platz `settings.<Name der Karte>` für einen
 trägst sie nur unter „Einstellungen“ ins Menü ein:
 
 ```php
-new MenuItem(new TranslatableMessage('menu.settings', domain: 'example'), 'example_settings', parent: 'settings')
+new MenuItem(new TranslatableMessage('menu.settings', domain: 'example'), 'example_settings', 'example.settings', parent: 'settings')
 ```
+
+### Rechte
+
+Jede Seite nennt mit genau einem `#[IsGranted]` am Controller, wer sie öffnen darf:
+`PUBLIC_ACCESS` (alle), `ROLE_USER` (jeder Angemeldete) oder der Name eines Rechts. Eine
+Seite ohne oder mit mehreren Angaben bleibt für alle gesperrt (403, ohne Anmeldung die
+Anmeldeseite). Schreibe `#[IsGranted]` ohne `methods`: Das Recht gilt für jede
+Anfrageart der Methode.
+
+`RightProviderInterface` (`Vereinshafen\User\Api`) meldet die Rechte deines Moduls an. Ein
+`Right` (`Vereinshafen\User\Model`) hat einen Namen, der mit der Kennung des Moduls
+beginnt, und eine übersetzbare Beschriftung:
+
+```php
+use Symfony\Component\Translation\TranslatableMessage;
+use Vereinshafen\User\Api\RightProviderInterface;
+use Vereinshafen\User\Model\Right;
+
+final class ExampleRights implements RightProviderInterface
+{
+    public function rights(): array
+    {
+        return [new Right('example.view', new TranslatableMessage('right.view', domain: 'example'))];
+    }
+}
+```
+
+```php
+#[IsGranted('example.view')]
+#[Route('/example', name: 'example_list')]
+```
+
+Ein Recht, das kein Anbieter meldet, verweigert der Kern jedem. Bisher hat nur der
+Administrator Rechte; der Kern meldet `app.settings` („Einstellungen und Module
+verwalten“).
 
 ### Blöcke auf Seiten
 

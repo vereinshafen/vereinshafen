@@ -21,6 +21,21 @@ DATABASE_URL ist nicht gesetzt oder die Datenbank ist damit nicht erreichbar.
 
 Ist `APP_SECRET` gar nicht gesetzt, nennt Symfony die Variable selbst.
 
+## app:admin:password
+
+Setzt ein neues Passwort für den Administrator, zum Beispiel wenn er es
+vergessen hat. Der Befehl fragt das Passwort ohne Anzeige ab; es braucht
+mindestens 10 Zeichen:
+
+```bash
+docker compose exec app php bin/console app:admin:password
+```
+
+Bei Erfolg schreibt er `Das Passwort des Administrators ist geändert.`. Ist das
+Passwort zu kurz, nennt er den Grund und endet mit Status 1. Gibt es noch keinen
+Administrator, weil die Einrichtung fehlt, schreibt er `Es gibt noch keinen
+Administrator.` und endet mit Status 1.
+
 ## app:module:disable
 
 Schaltet ein Modul aus, ohne die Module zu laden. Damit läuft eine Anwendung

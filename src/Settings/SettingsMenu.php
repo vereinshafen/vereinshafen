@@ -10,6 +10,6 @@ final class SettingsMenu implements MenuProviderInterface
 {
     public function menuItems(): array
     {
-        return [new MenuItem(new TranslatableMessage('menu.settings'), 'settings')];
+        return [new MenuItem(new TranslatableMessage('menu.settings'), 'settings', 'app.settings')];
     }
 }

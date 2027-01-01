@@ -2,7 +2,7 @@
 
 {% block body %}
     <h1 class="page-title mb-3">{{ 'dashboard.title'|trans }}</h1>
-    <twig:Core:Card title="{{ 'dashboard.welcome_title'|trans }}">
+    <twig:Core:Card title="{{ 'dashboard.welcome_title'|trans({'%name%': app.user.administrator ? 'user.administrator'|trans : app.user.email}) }}">
         <div class="card-body">{{ 'dashboard.welcome'|trans }}</div>
     </twig:Core:Card>
     {{ page_slot('dashboard') }}

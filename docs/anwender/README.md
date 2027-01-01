@@ -1,10 +1,23 @@
 # Anwenderhandbuch
 
 Nach der [Installation](../betrieb/installation.md) öffnest du Vereinshafen im
-Browser. Die Adresse `/` zeigt das Dashboard: einen Willkommenstext und
-das Logo.
+Browser. Beim ersten Mal legst du auf der Seite „Vereinshafen einrichten“ den
+Namen des Vereins sowie E-Mail-Adresse und Passwort (mindestens 10 Zeichen) des
+Administrators fest; danach bist du angemeldet. Später meldest du dich mit
+E-Mail-Adresse und Passwort an. Angemeldet bleibst du, bis du oben rechts in der Leiste
+dein Benutzermenü öffnest und „Abmelden“ wählst oder zwei Stunden lang nichts tust.
+Gibst du mehrmals ein falsches Passwort ein, wird die Anmeldung gebremst: Du musst
+eine Weile warten, bevor ein neuer Versuch zählt. Die Adresse `/` zeigt das Dashboard mit
+der Begrüßung „Hallo, Administrator“.
 
-- Oben läuft eine Leiste mit dem Namen der Anwendung, daneben steht das Menü.
+## Rechte
+
+Was du siehst und öffnen darfst, bestimmen Rechte. Bisher hat nur der Administrator
+welche. Das Recht „Einstellungen und Module verwalten“ gehört zu den Seiten
+„Einstellungen“ und „Module“: Menüeinträge ohne dein Recht siehst du nicht, und die
+Seite selbst zeigt dir „Für diese Seite fehlt dir das Recht.“
+
+- Oben läuft eine Leiste mit dem Namen des Vereins (änderbar in der Karte „Verein“), daneben steht das Menü.
 - Auf einem Telefon bleibt nur die Leiste. Ihre Schaltfläche öffnet das Menü über
   der Seite; ein Tipp außerhalb schließt es wieder.
 - Der Menüeintrag der offenen Seite ist blau hinterlegt.
@@ -46,6 +59,10 @@ eine eigene Karte mit eigenem Knopf „Speichern“; er speichert nur diese Kart
 Oben steht dann „Die Einstellungen sind gespeichert.“ Ist etwas falsch, steht dort „Die
 Einstellungen wurden nicht gespeichert.“ und am Feld der Grund. Auch Module können hier
 Karten zeigen; Seiten mit vielen Einstellungen stehen im Menü unter „Einstellungen“.
+
+### Verein
+
+In der Karte „Verein“ änderst du den „Namen des Vereins“ und klickst „Speichern“.
 
 ### Mail
 

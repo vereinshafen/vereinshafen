@@ -3,6 +3,7 @@
 namespace Vereinshafen\Layout;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Attribute\AsTwigFunction;
 use Vereinshafen\Layout\Api\MenuProviderInterface;
 use Vereinshafen\Layout\Model\MenuItem;
@@ -14,13 +15,14 @@ final class Menu
      */
     public function __construct(
         #[AutowireIterator(MenuProviderInterface::class)]
-        private readonly iterable $providers
+        private readonly iterable $providers,
+        private readonly AuthorizationCheckerInterface $authorizationChecker
     ) {
     }
 
     /**
      * The entries of the top level or, with a route, those that stand under its entry. There is one
-     * level below the top: an entry whose parent is no entry of the top level stands there itself.
+     * level below the top: an entry whose parent is no visible entry of the top level stands there itself.
      *
      * @return list<MenuItem> the entries of the core first, then those of the modules
      */
@@ -29,7 +31,11 @@ final class Menu
     {
         $items = [];
         foreach ($this->providers as $provider) {
-            array_push($items, ...$provider->menuItems());
+            foreach ($provider->menuItems() as $item) {
+                if ($this->authorizationChecker->isGranted($item->right ?? 'ROLE_USER')) {
+                    $items[] = $item;
+                }
+            }
         }
         $parents = [];
         foreach ($items as $item) {

@@ -5,17 +5,19 @@ namespace Vereinshafen\Tests\Layout;
 use DOMElement;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class ContentSecurityPolicyTest extends WebTestCase
 {
+    use LoggedIn;
     use ModulesDirectory;
 
     public function testMOD_15_OnePolicyWithNoncePerRequest(): void
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
-        $client = self::createClient();
+        $client = self::administratorClient();
 
         $policies = [
             'start' => self::requestPageWithScripts($client, '/'),

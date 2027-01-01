@@ -9,11 +9,13 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Mail\Mailer;
+use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class MailPageTest extends WebTestCase
 {
     use Mailpit;
+    use LoggedIn;
     use ModulesDirectory;
 
     public function testMAIL_02_SwitchTurnsCheckOff(): void
@@ -64,12 +66,11 @@ final class MailPageTest extends WebTestCase
 
     /**
      * A client whose first request has run the migrations, with the table of the settings emptied after it.
-     * It sends the origin of the page, as a browser does with a form.
+     * It is logged in as the administrator.
      */
     private static function clientWithoutSettings(): KernelBrowser
     {
-        $client = self::createClient();
-        $client->setServerParameter('HTTP_ORIGIN', 'http://localhost');
+        $client = self::administratorClient();
         $client->request('GET', '/settings');
         self::assertResponseIsSuccessful();
         self::getContainer()->get(Connection::class)->createQueryBuilder()->delete('setting')->executeStatement();

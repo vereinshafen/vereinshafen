@@ -7,6 +7,7 @@ use Vereinshafen\Tests\Module\ModuleReaderTest;
 
 final class KernelTest extends WebTestCase
 {
+    use LoggedIn;
     use ModulesDirectory;
 
     public function testMOD_27_BrokenFolderDoesNotStopApplication(): void
@@ -16,7 +17,7 @@ final class KernelTest extends WebTestCase
         }
         self::copyModule('fixture-v1');
         self::enableModules('broken', 'fixture');
-        $client = self::createClient();
+        $client = self::administratorClient();
 
         $client->request('GET', '/');
         self::assertResponseStatusCodeSame(200);
@@ -33,7 +34,7 @@ final class KernelTest extends WebTestCase
             return $composerJson;
         });
         self::enableModules('fixture');
-        $client = self::createClient();
+        $client = self::administratorClient();
 
         $client->request('GET', '/');
         self::assertResponseStatusCodeSame(200);

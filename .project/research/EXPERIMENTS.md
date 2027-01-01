@@ -308,3 +308,27 @@ FrankenPHP in prod for E34 and E37.
 - Result (tried): the sixth attempt within a minute is refused, also with the right password. The counters lie in the cache folder and start anew with a new one. Between tests clear `cache.rate_limiter`.
 - Read, not tried: 25 attempts per minute per IP address; behind a proxy `TRUSTED_PROXIES` does not name, all users share one.
 - Repeat: curl six times, then change `enabled.json`.
+
+## E38 The test storage `mock_file` never calls the database session handler
+
+- Status: valid (phase 05)
+- Result (tried): with `session.storage.factory.mock_file` under `when@test` the `sessions` table stays empty after a login, `ini_get('session.gc_maxlifetime')` stays 1440, and a session aged 7201 s still opens a protected page.
+- Repeat: Symfony 7.4.28, PHP 8.5, security-bundle 7.4; log in through a WebTestCase, select from `sessions`, age it, request a page with `#[IsGranted]`.
+
+## E39 `gc_maxlifetime: 7200` reaches `PdoSessionHandler` only under native storage
+
+- Status: valid (phase 05)
+- Result (tried): only `NativeSessionStorage::setOptions()` sets the ini value (skipped when `headers_sent()`); the handler writes `sess_lifetime = time() + ini_get('session.gc_maxlifetime')` and refuses an expired row on read. Under native storage a row has `sess_lifetime - sess_time = 7200`.
+- Result (tried): calling the `session.handler` service directly in a KernelTestCase without a request writes a lifetime of 1440, so it proves PHP's default, not the setting.
+- Repeat: `framework.session.handler_id: '%env(resolve:DATABASE_URL)%'`, `gc_maxlifetime: 7200`, no `storage_factory_id` override in test; compare `sess_lifetime - sess_time` after a login.
+
+## E40 SEC-03 is proven by a WebTestCase on the real database session storage
+
+- Status: valid (phase 05)
+- Result (tried): with the `when@test` override `session.storage.factory.mock_file` removed, a logged-in page answers 200; after `UPDATE sessions SET sess_time = sess_time - 7201, sess_lifetime = sess_lifetime - 7201` it answers 302 to `/login`; with 7190 s it answers 200. No product code for tests.
+- Result (tried): under native storage in PHPUnit `headers_sent()` stays false and `session_start()` raises no warning; the existing suite stays green (111 tests incl. experiments).
+- Result (tried): `login_throttling` (clearing `cache.rate_limiter` between tests), `Security::login($user, 'form_login', 'main')` and `KernelBrowser::loginUser()` all work under native storage.
+- Result (tried): `loginUser()` after a logout on the same client fails: the jar keeps the old session ID while PHP writes under a new one. `$client->getCookieJar()->expire('PHPSESSID')` before it fixes it; a fresh client should too (proposed, not tried).
+- Result (tried): rows accumulate in the shared `sessions` table of the test database; a test that counts rows deletes them first. Native storage sets PHP's session ini values process-wide after the first request.
+- Proposed, not tried: with the entity user provider, autowiring `UserProviderInterface` may need `#[Autowire(service: 'security.user.provider.concrete.<name>')]`.
+- Repeat: as E39, plus `form_login`, `login_throttling: ~`, `logout`; the ageing UPDATE through `Connection::executeStatement`.

@@ -32,8 +32,7 @@ Beim ersten Mal baut Compose das Image. Danach läuft Vereinshafen unter
 Namen der Variable ab.
 
 Der Port ist nur auf dem Server selbst offen und spricht reines HTTP. Mach
-Vereinshafen noch nicht von außen erreichbar: Es gibt noch keine Anmeldung.
-Später stellst du dafür einen Reverse-Proxy mit HTTPS davor. Trage dann in `.env`
+Vereinshafen von außen nur über einen Reverse-Proxy mit HTTPS erreichbar. Trage dann in `.env`
 `TRUSTED_PROXIES=private_ranges` ein, wenn der Proxy auf demselben Server läuft
 (siehe [Einstellungen](einstellungen.md)). Ohne diese Einstellung ist das
 Anmelde-Cookie hinter einem Proxy nicht geschützt.
@@ -51,6 +50,14 @@ stimmen. Stimmen sie nicht, versucht es der Container `app` immer wieder;
 
 Nach einem Neustart des Servers oder von Docker starten alle drei Container von
 selbst. Was du mit `docker compose stop` angehalten hast, bleibt aus.
+
+## Einrichten
+
+Beim ersten Öffnen leitet jede Adresse auf `/setup`. Dort gibst du den Namen des
+Vereins, die E-Mail-Adresse und das Passwort (mindestens 10 Zeichen) des
+Administrators ein und bist danach angemeldet. Die Seite gibt es nur, solange noch
+kein Konto existiert; öffne sie deshalb gleich nach dem Start. Ein vergessenes
+Passwort setzt [`app:admin:password`](befehle.md#appadminpassword) neu.
 
 ## Mail einrichten
 

@@ -9,8 +9,9 @@ use Symfony\Component\Finder\Finder;
 use Symfony\Component\Form\Button;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vereinshafen\Mail\Form\MailSettingsType;
+use Vereinshafen\Settings\Api\SettingsCardInterface;
 use Vereinshafen\Tests\ModulesDirectory;
+use Vereinshafen\User\Api\RightProviderInterface;
 
 final class DocumentationTest extends KernelTestCase
 {
@@ -50,8 +51,8 @@ final class DocumentationTest extends KernelTestCase
             self::assertTrue(self::names($guide, $variable), "docs/betrieb/ does not name the setting $variable.");
         }
 
-        foreach (self::mailSettingLabels() as $label) {
-            self::assertTrue(self::names($guide, $label), "docs/betrieb/ does not name the mail setting $label.");
+        foreach (self::settingLabels() as $label) {
+            self::assertTrue(self::names($guide, $label), "docs/betrieb/ does not name the setting $label.");
         }
     }
 
@@ -75,6 +76,24 @@ final class DocumentationTest extends KernelTestCase
                 $target = str_starts_with($link, '#') ? $file : dirname($file) . '/' . rawurldecode((string) $path);
                 self::assertFileExists($target, "$file links to $link, which does not exist.");
             }
+        }
+    }
+
+    public function testDOC_05_EveryRightInUserGuide(): void
+    {
+        self::bootKernel();
+        $translator = self::getContainer()->get(TranslatorInterface::class);
+        $guide = self::guideText('docs/anwender');
+
+        $labels = [];
+        foreach (self::coreServices(RightProviderInterface::class) as $provider) {
+            foreach ($provider->rights() as $right) {
+                $labels[] = $right->label->trans($translator, 'de');
+            }
+        }
+        self::assertNotEmpty($labels);
+        foreach ($labels as $label) {
+            self::assertTrue(self::names($guide, $label), "docs/anwender/ does not name the right $label.");
         }
     }
 
@@ -105,27 +124,54 @@ final class DocumentationTest extends KernelTestCase
     }
 
     /**
-     * The German labels of the fields of the mail settings form, as the form factory builds it.
+     * The German labels of the fields of the forms of the settings cards of the core, as the form factory
+     * builds them.
      *
      * @return list<string>
      */
-    private static function mailSettingLabels(): array
+    private static function settingLabels(): array
     {
-        $form = self::getContainer()->get(FormFactoryInterface::class)->create(MailSettingsType::class);
+        $formFactory = self::getContainer()->get(FormFactoryInterface::class);
         $translator = self::getContainer()->get(TranslatorInterface::class);
         $labels = [];
-        foreach ($form as $name => $field) {
-            if ($field instanceof Button) {
-                continue;
+        foreach (self::coreServices(SettingsCardInterface::class) as $card) {
+            foreach ($formFactory->create($card->formType()) as $name => $field) {
+                if ($field instanceof Button) {
+                    continue;
+                }
+                $label = $field->getConfig()->getOption('label');
+                self::assertIsString($label, "The field $name of the card {$card->name()} has no label.");
+                $domain = $field->getConfig()->getOption('translation_domain') ?? 'messages';
+                $labels[] = $translator->trans($label, [], $domain, 'de');
             }
-            $label = $field->getConfig()->getOption('label');
-            self::assertIsString($label, "The field $name of the mail settings form has no label.");
-            $domain = $field->getConfig()->getOption('translation_domain') ?? 'messages';
-            $labels[] = $translator->trans($label, [], $domain, 'de');
         }
         self::assertNotEmpty($labels);
 
         return $labels;
+    }
+
+    /**
+     * The services of the classes in src/ that implement an interface.
+     *
+     * @template T of object
+     *
+     * @param class-string<T> $interface
+     *
+     * @return list<T>
+     */
+    private static function coreServices(string $interface): array
+    {
+        $services = [];
+        foreach ((new Finder())->files()->in(self::PROJECT . '/src')->name('*.php') as $file) {
+            $class = 'Vereinshafen\\' . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
+            if (is_subclass_of($class, $interface)) {
+                $service = self::getContainer()->get($class);
+                self::assertInstanceOf($interface, $service);
+                $services[] = $service;
+            }
+        }
+
+        return $services;
     }
 
     private static function names(string $text, string $name): bool

@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Module\EnabledModulesFile;
@@ -20,6 +21,7 @@ use Vereinshafen\Module\ModuleInstaller;
 use Vereinshafen\Module\ModuleReader;
 use Vereinshafen\Module\RefusedArchive;
 
+#[IsGranted('app.settings')]
 final class ModuleController extends AbstractController
 {
     public function __construct(

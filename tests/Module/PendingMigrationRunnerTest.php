@@ -6,10 +6,12 @@ use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
+use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class PendingMigrationRunnerTest extends WebTestCase
 {
+    use LoggedIn;
     use ModulesDirectory;
 
     private const string MIGRATIONS = 'Vereinshafen\\Fixture\\Migrations\\';
@@ -48,7 +50,7 @@ final class PendingMigrationRunnerTest extends WebTestCase
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
 
-        self::createClient()->request('GET', '/fixture');
+        self::administratorClient()->request('GET', '/fixture');
 
         self::assertResponseIsSuccessful();
         self::assertTrue(self::connection()->createSchemaManager()->tablesExist(['fixture_note']));
@@ -58,12 +60,12 @@ final class PendingMigrationRunnerTest extends WebTestCase
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
-        self::createClient()->request('GET', '/fixture');
+        self::administratorClient()->request('GET', '/fixture');
         self::assertResponseIsSuccessful();
         self::ensureKernelShutdown();
 
         self::copyModule('fixture-v2');
-        $client = self::createClient();
+        $client = self::administratorClient();
         $client->request('GET', '/fixture');
 
         self::assertResponseIsSuccessful();
@@ -84,7 +86,7 @@ final class PendingMigrationRunnerTest extends WebTestCase
         }
         foreach ($processes as $process) {
             $process->wait();
-            self::assertSame('200', $process->getOutput(), $process->getErrorOutput());
+            self::assertSame('302', $process->getOutput(), $process->getErrorOutput());
         }
 
         self::bootKernel();

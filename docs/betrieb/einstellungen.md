@@ -16,6 +16,12 @@ Datei `.env` enthält Geheimnisse und gehört nicht ins Repository.
 `app:check-settings` prüft beim Start `APP_SECRET` und `DATABASE_URL`, siehe
 [Befehle](befehle.md).
 
+## Einstellungen in der Anwendung
+
+Auf der Seite „Einstellungen“ (`/settings`) steht in der Karte „Verein“ das Feld
+„Name des Vereins“. Du trägst den Namen bei der Einrichtung ein und änderst ihn
+hier. Die Karte „Mail“ folgt unten.
+
 ## Mail-Einstellungen
 
 Die Zugangsdaten des Mailservers (SMTP) stehen nicht in der `.env`, sondern

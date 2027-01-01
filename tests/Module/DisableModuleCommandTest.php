@@ -8,10 +8,12 @@ use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\HttpFoundation\Request;
 use Throwable;
 use Vereinshafen\Kernel;
+use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class DisableModuleCommandTest extends WebTestCase
 {
+    use LoggedIn;
     use ModulesDirectory;
 
     public function testMOD_10_DisablesWithoutLoadingModules(): void
@@ -38,7 +40,7 @@ final class DisableModuleCommandTest extends WebTestCase
         self::assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
         self::assertStringContainsString('Das Modul fixture ist ausgeschaltet.', $tester->getDisplay());
         self::assertSame([], json_decode((string) file_get_contents(self::modulesDirectory() . '/enabled.json')));
-        self::createClient()->request('GET', '/');
+        self::administratorClient()->request('GET', '/');
         self::assertResponseStatusCodeSame(200);
     }
 }

@@ -10,6 +10,6 @@ final class DashboardMenu implements MenuProviderInterface
 {
     public function menuItems(): array
     {
-        return [new MenuItem(new TranslatableMessage('menu.dashboard'), 'dashboard')];
+        return [new MenuItem(new TranslatableMessage('menu.dashboard'), 'dashboard', null)];
     }
 }

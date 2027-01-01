@@ -4,11 +4,11 @@ framework:
         cookie_secure: auto
         cookie_httponly: true
         cookie_samesite: lax
+        handler_id: '%env(resolve:DATABASE_URL)%'
+        gc_maxlifetime: 7200
     mailer:
         enabled: false
 
 when@test:
     framework:
         test: true
-        session:
-            storage_factory_id: session.storage.factory.mock_file

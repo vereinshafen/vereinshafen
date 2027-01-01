@@ -24,7 +24,7 @@ services:
     ports:
       - "127.0.0.1:8080:80"
     healthcheck:
-      test: curl -fsS -o /dev/null http://localhost/
+      test: curl -fsS -o /dev/null http://localhost/login
       interval: 5s
       timeout: 5s
       retries: 30
