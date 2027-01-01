@@ -24,7 +24,14 @@ docker compose -f compose.tools.yaml run --rm php composer install
 | `docker compose -f compose.tools.yaml run --rm php composer test` | Tests |
 | `docker compose -f compose.tools.yaml run --rm php composer lint` | Stil und statische Prüfung |
 | `docker compose -f compose.tools.yaml run --rm php composer fix` | Stil in Ordnung bringen |
-| `bin/ci` | alles, was auch GitHub prüft |
+| `scripts/ci` | alles, was auch GitHub prüft |
+| `scripts/check-module <Ordner>` | Linter und Tests eines Moduls |
+
+## Dokumentation
+
+- [Anwenderhandbuch](docs/anwender/README.md)
+- Betrieb: [Installation](docs/betrieb/installation.md), [Einstellungen](docs/betrieb/einstellungen.md), [Befehle](docs/betrieb/befehle.md)
+- [Module entwickeln](docs/entwickler/module.md)
 
 ## Lizenz
 

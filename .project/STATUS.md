@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: DONE
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -12,9 +12,12 @@ STATUS: READY
 - Milestone: 1
 - Phase: -
 - Base branch: wcc/milestone-1
-- Last done: -
-- Next: phase 01, then stop and tell the user the result of the module trial
-  before phase 02
+- Last done: 04 and the feedback on it: all settings have one place, a page with one card per subject, which modules add to; the SMTP settings are entered there and a test mail shows whether they work, with one sentence when it was not sent; the core and modules send direct mails through Mailer, and a module keeps settings of its own through Settings.
+- CI: if a push brings no run within two minutes, start it with
+  `gh workflow run ci.yml --ref <branch>` and wait for that run.
+- Milestone 1 is built and accepted, its manual checks included, and reaches `main`
+  on 2027-01-01. Nothing is released.
+- Next: milestone 2, when the user says so.
 
 ## Open manual checks
 

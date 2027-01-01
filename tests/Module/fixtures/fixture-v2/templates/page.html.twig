@@ -1,0 +1,6 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <p>{{ 'page.text'|trans({}, 'fixture') }}</p>
+    <p>fixture_tag: {{ tags }}</p>
+{% endblock %}

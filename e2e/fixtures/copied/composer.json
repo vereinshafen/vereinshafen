@@ -1,0 +1,21 @@
+{
+    "name": "vereinshafen/module-copied",
+    "description": "Module of the end-to-end tests, copied into the modules volume",
+    "version": "1.0.0",
+    "type": "vereinshafen-module",
+    "license": "AGPL-3.0-only",
+    "require": {
+        "vereinshafen/vereinshafen": "^0.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Vereinshafen\\Copied\\": "src/"
+        }
+    },
+    "extra": {
+        "vereinshafen": {
+            "id": "copied",
+            "bundle": "Vereinshafen\\Copied\\CopiedModule"
+        }
+    }
+}

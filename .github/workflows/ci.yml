@@ -4,6 +4,8 @@ on:
   push:
     branches: [main, 'wcc/milestone-*']
   pull_request:
+  schedule:
+    - cron: '17 4 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -15,7 +17,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - run: bin/ci
+      - run: scripts/ci
         env:
           UID: 1001
           GID: 1001
+          GITHUB_TOKEN: ${{ github.token }}

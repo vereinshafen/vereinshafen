@@ -1,7 +1,15 @@
+includes:
+    - phpstan-container.php
+
 parameters:
     level: 8
+    doctrine:
+        objectManagerLoader: phpstan-doctrine.php
     paths:
         - src
         - tests
-    symfony:
-        containerXmlPath: var/cache/dev/Vereinshafen_KernelDevDebugContainer.xml
+    scanDirectories:
+        - tests/Module/fixtures
+    excludePaths:
+        analyse:
+            - tests/Module/fixtures

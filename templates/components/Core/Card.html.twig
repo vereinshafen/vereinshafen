@@ -1,0 +1,8 @@
+{# A card with its title; the content brings its own frame: card-body, or a table up to the edge. #}
+{% props title %}
+<div class="card mb-3">
+    <div class="card-header">
+        <h2 class="card-title">{{ title }}</h2>
+    </div>
+    {% block content %}{% endblock %}
+</div>

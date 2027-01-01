@@ -1,0 +1,108 @@
+<?php
+
+namespace Vereinshafen\Tests\Layout;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Translation\TranslatableMessage;
+use Vereinshafen\Layout\Api\MenuProviderInterface;
+use Vereinshafen\Layout\Menu;
+use Vereinshafen\Layout\Model\MenuItem;
+use Vereinshafen\Tests\ModulesDirectory;
+
+final class MenuTest extends WebTestCase
+{
+    use ModulesDirectory;
+
+    public function testMOD_09_ModuleMenuEntryAfterCoreEntries(): void
+    {
+        self::copyModule('fixture-v1');
+        $client = self::createClient();
+
+        $core = self::menu($client->request('GET', '/'));
+        self::enableModules('fixture');
+        $withModule = self::menu($client->request('GET', '/'));
+
+        self::assertSame(['/' => [], '/settings' => ['/settings/modules']], $core);
+        self::assertSame(
+            ['/' => [], '/settings' => ['/settings/modules', '/settings/fixture'], '/fixture' => []],
+            $withModule
+        );
+    }
+
+    /**
+     * @return array<string, array{string, list<string>, list<string>}> page, open submenus, bold entries
+     */
+    public static function pages(): array
+    {
+        return [
+            'entry without others under it' => ['/', [], []],
+            'entry' => ['/settings', ['#menu-settings'], []],
+            'entry under another' => ['/settings/modules', ['#menu-settings'], ['/settings']],
+            'page of a module' => ['/settings/fixture', ['#menu-settings'], ['/settings']]
+        ];
+    }
+
+    /**
+     * @param list<string> $open
+     * @param list<string> $bold
+     */
+    #[DataProvider('pages')]
+    public function testUI_22_CurrentEntryHighlightedAndItsSubmenuOpen(string $url, array $open, array $bold): void
+    {
+        self::copyModule('fixture-v1');
+        self::enableModules('fixture');
+
+        $crawler = self::createClient()->request('GET', $url);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([$url], $crawler->filter('aside a.bg-primary-lt')->extract(['href']));
+        self::assertSame([$url], $crawler->filter('aside [aria-current="page"]')->extract(['href']));
+        self::assertSame($bold, $crawler->filter('aside a.fw-bold')->extract(['href']));
+
+        $openButtons = $crawler->filter('aside button[aria-expanded="true"]');
+        self::assertSame($open, $openButtons->extract(['data-bs-target']));
+        self::assertCount(count($open), $crawler->filter('aside .collapse.show'));
+    }
+
+    public function testUI_22_ArrowOnlyWithSubmenuAndNamesItsEntry(): void
+    {
+        $crawler = self::createClient()->request('GET', '/');
+
+        $arrows = $crawler->filter('aside button[data-bs-toggle="collapse"]');
+        self::assertSame(['Untermenü von Einstellungen'], $arrows->extract(['aria-label']));
+    }
+
+    public function testUI_22_OneLevelAndUnknownParent(): void
+    {
+        $items = [
+            new MenuItem(new TranslatableMessage('a'), 'a'),
+            new MenuItem(new TranslatableMessage('b'), 'b', 'a'),
+            new MenuItem(new TranslatableMessage('c'), 'c', 'b'),
+            new MenuItem(new TranslatableMessage('d'), 'd', 'unknown')
+        ];
+        $provider = self::createStub(MenuProviderInterface::class);
+        $provider->method('menuItems')->willReturn($items);
+        $menu = new Menu([$provider]);
+
+        self::assertSame(['a', 'c', 'd'], array_column($menu->items(), 'route'));
+        self::assertSame(['b'], array_column($menu->items('a'), 'route'));
+        self::assertSame([], $menu->items('b'));
+    }
+
+    /**
+     * @return array<string, list<string>> link of each entry of the top level => links of those under it
+     */
+    private static function menu(Crawler $crawler): array
+    {
+        self::assertResponseIsSuccessful();
+        $menu = [];
+        foreach ($crawler->filterXPath('//aside//ul[not(ancestor::ul)]/li') as $entry) {
+            $links = new Crawler($entry)->filter('a')->extract(['href']);
+            $menu[$links[0]] = array_values(array_slice($links, 1));
+        }
+
+        return $menu;
+    }
+}

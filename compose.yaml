@@ -1,0 +1,60 @@
+# What app and cron have in common.
+x-app: &app
+  image: ghcr.io/vereinshafen/vereinshafen:dev
+  pull_policy: build
+  build:
+    context: .
+    target: app
+  restart: unless-stopped
+  environment:
+    SERVER_NAME: ':80'
+    APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env, see .env.example}
+    SYMFONY_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+    DATABASE_URL: postgresql://vereinshafen:${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env, see .env.example}@database:5432/vereinshafen?serverVersion=19&charset=utf8
+  volumes:
+    - modules:/app/modules
+    - var:/app/var
+  depends_on:
+    database:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *app
+    ports:
+      - "127.0.0.1:8080:80"
+    healthcheck:
+      test: curl -fsS -o /dev/null http://localhost/
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  cron:
+    <<: *app
+    command:
+      - sh
+      - -c
+      - "trap 'exit 0' TERM INT; while true; do php bin/console app:cron; sleep 60 & wait $$!; done"
+    stop_grace_period: 1m
+    healthcheck:
+      disable: true
+
+  database:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vereinshafen
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env, see .env.example}
+      POSTGRES_DB: vereinshafen
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U vereinshafen
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  modules:
+  var:
+  database:

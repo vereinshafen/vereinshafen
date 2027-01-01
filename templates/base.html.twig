@@ -1,11 +1,75 @@
+{% macro menu_item(item) %}
+    {% set current = app.current_route == item.route %}
+    {% set children = menu_items(item.route) %}
+    {% set child_current = app.current_route in children|column('route') %}
+    {% set open = current or child_current %}
+    <li class="nav-item">
+        <div class="position-relative">
+            <a class="nav-link {{ current ? 'bg-primary-lt' }} {{ child_current ? 'fw-bold' }} {{ children ? 'pe-5' }}" href="{{ path(item.route) }}" {{ current ? 'aria-current="page"' }}><span class="nav-link-title">{{ item.label|trans }}</span></a>
+            {% if children %}
+                <button class="nav-link position-absolute top-0 end-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu-{{ item.route }}" aria-controls="menu-{{ item.route }}" aria-expanded="{{ open ? 'true' : 'false' }}" aria-label="{{ 'menu.submenu'|trans({'%entry%': item.label|trans}) }}">
+                    <span class="nav-link-toggle"></span>
+                </button>
+            {% endif %}
+        </div>
+        {% if children %}
+            <div class="collapse {{ open ? 'show' }}" id="menu-{{ item.route }}">
+                <ul class="navbar-nav ps-3">
+                    {% for child in children %}{{ _self.menu_item(child) }}{% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </li>
+{% endmacro %}
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-bs-navbar-position="combined">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Vereinshafen{% endblock %}</title>
+        <title>{% block title %}{{ 'app.name'|trans }}{% endblock %}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
+        <link rel="stylesheet" href="{{ asset('vendor/@tabler/core/dist/css/tabler.min.css') }}">
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        <script src="{{ asset('theme.js') }}" nonce="{{ app.request.attributes.get('csp_nonce') }}"></script>
+        {{ importmap('app', {nonce: app.request.attributes.get('csp_nonce')}) }}
     </head>
     <body>
-        {% block body %}{% endblock %}
+        <div class="page">
+            <aside class="navbar navbar-vertical navbar-expand-lg min-h-0 p-0">
+                <div class="offcanvas offcanvas-start" id="menu" tabindex="-1">
+                    <div class="offcanvas-body d-block p-3">
+                        <button class="btn-close d-lg-none float-end" type="button" data-bs-dismiss="offcanvas" aria-label="{{ 'menu.close'|trans }}"></button>
+                        <a class="navbar-brand" href="{{ path('dashboard') }}">
+                            <img src="{{ asset('images/logo.svg') }}" alt="{{ 'app.name'|trans }}" width="32" height="32">
+                        </a>
+                        <ul class="navbar-nav pt-3">
+                            {% for item in menu_items() %}
+                                {{ _self.menu_item(item) }}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+            <header class="navbar navbar-expand-md">
+                <div class="container-fluid">
+                    <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="{{ 'menu.toggle'|trans }}">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <span class="navbar-brand me-auto">{{ 'app.name'|trans }}</span>
+                </div>
+            </header>
+            <div class="page-wrapper">
+                <div class="page-body">
+                    <div class="container-xl">
+                        {% for type, messages in app.flashes %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ type }}" role="alert">{{ message|trans }}</div>
+                            {% endfor %}
+                        {% endfor %}
+                        {% block body %}{% endblock %}
+                    </div>
+                </div>
+            </div>
+        </div>
     </body>
 </html>

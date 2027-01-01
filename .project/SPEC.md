@@ -14,7 +14,7 @@ Versions as of 2026-12-31.
   every request reads the current code
 - Twig 3, AssetMapper, Stimulus 3.2, Tabler 1.8 (delivered by the
   installation, never by a foreign server)
-- Symfony Mailer, Symfony Lock
+- Symfony Mailer, Symfony Lock, dragonmantank/cron-expression
 - From layer 5 on OpenSpout 5 (.xlsx), from layer 6 on genkgo/camt 2.11
 - PHPUnit 13, PHPStan 2, PHP-CS-Fixer 3, Playwright 1.66, Mailpit 1.35
 - Package name: `vereinshafen/vereinshafen`, namespace `Vereinshafen\`
@@ -35,8 +35,9 @@ Versions as of 2026-12-31.
 ## Accounts and secrets
 
 - `APP_SECRET`: secret of Symfony, made up by whoever installs
-- `POSTGRES_PASSWORD`: password of the database in Docker Compose
-- SMTP server: entered on the page of the mail settings, needed by whoever
+- `DATABASE_PASSWORD`: password of the database, letters and digits only, made
+  up by whoever installs; the database container gets it as `POSTGRES_PASSWORD`
+- SMTP server: entered on the settings page, needed by whoever
   installs; tests use Mailpit
 - GitHub: login of `gh`, for the repositories
 

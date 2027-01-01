@@ -9,19 +9,28 @@
         "php": ">=8.5",
         "ext-ctype": "*",
         "ext-iconv": "*",
+        "composer/semver": "^3.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.8",
+        "dragonmantank/cron-expression": "^3.6",
         "symfony/asset": "7.4.*",
         "symfony/asset-mapper": "7.4.*",
+        "symfony/clock": "7.4.*",
         "symfony/console": "7.4.*",
         "symfony/flex": "^2",
+        "symfony/form": "7.4.*",
         "symfony/framework-bundle": "7.4.*",
         "symfony/lock": "7.4.*",
+        "symfony/mailer": "7.4.*",
         "symfony/monolog-bundle": "^4.1",
         "symfony/runtime": "7.4.*",
+        "symfony/security-csrf": "7.4.*",
+        "symfony/stimulus-bundle": "^3.9",
         "symfony/translation": "7.4.*",
         "symfony/twig-bundle": "7.4.*",
+        "symfony/ux-twig-component": "^3.9",
+        "symfony/validator": "7.4.*",
         "symfony/yaml": "7.4.*"
     },
     "require-dev": {
@@ -32,7 +41,8 @@
         "phpstan/phpstan-symfony": "^2.0",
         "phpunit/phpunit": "^13.5",
         "symfony/browser-kit": "7.4.*",
-        "symfony/css-selector": "7.4.*"
+        "symfony/css-selector": "7.4.*",
+        "symfony/process": "7.4.*"
     },
     "config": {
         "allow-plugins": {
@@ -64,13 +74,7 @@
         "post-update-cmd": [
             "@auto-scripts"
         ],
-        "lint": [
-            "php-cs-fixer check",
-            "phpstan analyse --memory-limit=512M",
-            "bin/console lint:container",
-            "bin/console lint:yaml config translations",
-            "bin/console lint:twig templates"
-        ],
+        "lint": "scripts/lint",
         "fix": "php-cs-fixer fix",
         "test": "phpunit"
     },

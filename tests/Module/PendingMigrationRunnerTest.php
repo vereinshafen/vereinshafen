@@ -1,0 +1,107 @@
+<?php
+
+namespace Vereinshafen\Tests\Module;
+
+use Doctrine\DBAL\Connection;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Process\Process;
+use Vereinshafen\Tests\ModulesDirectory;
+
+final class PendingMigrationRunnerTest extends WebTestCase
+{
+    use ModulesDirectory;
+
+    private const string MIGRATIONS = 'Vereinshafen\\Fixture\\Migrations\\';
+
+    // Removes what earlier runs of the fixture module left in the database,
+    // and the cache folders: their marker "migrations-done" would skip the
+    // migrations of a module state an earlier test class has used already.
+    protected function setUp(): void
+    {
+        $kernel = self::bootKernel();
+        $stateCacheFolders = dirname($kernel->getCacheDir());
+        $connection = self::connection();
+        $schemaManager = $connection->createSchemaManager();
+        foreach (['fixture_note', 'fixture_tag', 'fixture_run_log'] as $table) {
+            if ($schemaManager->tablesExist([$table])) {
+                $schemaManager->dropTable($table);
+            }
+        }
+        if ($schemaManager->tablesExist(['doctrine_migration_versions'])) {
+            $versions = $connection->createQueryBuilder()
+                ->select('version')
+                ->from('doctrine_migration_versions')
+                ->fetchFirstColumn();
+            foreach ($versions as $version) {
+                if (str_starts_with((string) $version, self::MIGRATIONS)) {
+                    $connection->delete('doctrine_migration_versions', ['version' => $version]);
+                }
+            }
+        }
+        self::ensureKernelShutdown();
+        new Filesystem()->remove($stateCacheFolders);
+    }
+
+    public function testMOD_13_Enable(): void
+    {
+        self::copyModule('fixture-v1');
+        self::enableModules('fixture');
+
+        self::createClient()->request('GET', '/fixture');
+
+        self::assertResponseIsSuccessful();
+        self::assertTrue(self::connection()->createSchemaManager()->tablesExist(['fixture_note']));
+    }
+
+    public function testMOD_13_Update(): void
+    {
+        self::copyModule('fixture-v1');
+        self::enableModules('fixture');
+        self::createClient()->request('GET', '/fixture');
+        self::assertResponseIsSuccessful();
+        self::ensureKernelShutdown();
+
+        self::copyModule('fixture-v2');
+        $client = self::createClient();
+        $client->request('GET', '/fixture');
+
+        self::assertResponseIsSuccessful();
+        self::assertTrue(self::connection()->createSchemaManager()->tablesExist(['fixture_tag']));
+        self::assertStringContainsString('Testmodul, Fassung 2', (string) $client->getResponse()->getContent());
+    }
+
+    public function testMOD_13_SeveralRequests(): void
+    {
+        self::copyModule('fixture-v2');
+        self::enableModules('fixture');
+
+        $processes = [];
+        for ($i = 0; $i < 6; ++$i) {
+            $process = new Process(['php', __DIR__ . '/request.php', self::modulesDirectory()], timeout: 60);
+            $process->start();
+            $processes[] = $process;
+        }
+        foreach ($processes as $process) {
+            $process->wait();
+            self::assertSame('200', $process->getOutput(), $process->getErrorOutput());
+        }
+
+        self::bootKernel();
+        $runs = self::connection()->createQueryBuilder()
+            ->select('version', 'COUNT(*)')
+            ->from('fixture_run_log')
+            ->groupBy('version')
+            ->orderBy('version')
+            ->fetchAllKeyValue();
+        self::assertSame([
+            self::MIGRATIONS . 'Version20261231000001_CreateFixtureTables' => 1,
+            self::MIGRATIONS . 'Version20261231000002_CreateFixtureTag' => 1
+        ], array_map(intval(...), $runs));
+    }
+
+    private static function connection(): Connection
+    {
+        return self::getContainer()->get(Connection::class);
+    }
+}

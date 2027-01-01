@@ -1,0 +1,34 @@
+# Overlay for scripts/e2e: a Playwright container that shares the network of the app.
+services:
+  app:
+    ports: !reset []
+  # Test mail server with STARTTLS and a self-signed certificate.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    pull_policy: never
+    environment:
+      MP_SMTP_TLS_CERT: sans:mailpit
+      MP_SMTP_TLS_KEY: sans:mailpit
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    pull_policy: never
+    network_mode: service:app
+    user: ${E2E_UID:?Run scripts/e2e}:${E2E_GID:?Run scripts/e2e}
+    working_dir: /e2e
+    environment:
+      HOME: /tmp
+    volumes:
+      - ./e2e:/e2e
+      - ./tests/Module/fixtures:/fixtures:ro
+    depends_on:
+      app:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    command: "true"

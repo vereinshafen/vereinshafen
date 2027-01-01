@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'settings.title'|trans }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1 class="page-title mb-3">{{ 'settings.title'|trans }}</h1>
+    {% for card in cards %}
+        <twig:Core:Card title="{{ card.title|trans }}">
+            <div class="card-body">
+                {{ form(card.form) }}
+                {{ page_slot('settings.' ~ card.name) }}
+            </div>
+        </twig:Core:Card>
+    {% endfor %}
+{% endblock %}

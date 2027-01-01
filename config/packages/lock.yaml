@@ -1,2 +1,2 @@
 framework:
-    lock: flock
+    lock: 'flock://%kernel.project_dir%/var/lock'

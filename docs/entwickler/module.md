@@ -1,0 +1,533 @@
+# Module entwickeln
+
+Ein Modul erweitert Vereinshafen um Seiten, Tabellen und Skripte. Es liegt in
+einem eigenen Repository.
+
+> Die Modulschnittstelle kann sich vor Version 1.0 noch ändern. Ein Modul
+> kann nach einer neuen Version des Kerns Anpassungen brauchen.
+
+## Entwicklung einrichten
+
+Du brauchst nur Git und Docker mit Compose. Alle Befehle laufen im Container:
+
+```bash
+docker compose -f compose.tools.yaml run --rm php composer install
+docker compose -f compose.tools.yaml run --rm php composer test
+docker compose -f compose.tools.yaml run --rm php composer lint
+```
+
+`scripts/ci` führt aus, was auch GitHub prüft: Linter, Tests, Paketprüfung
+(`composer audit`, `importmap:audit`) und den Bau des Images. `scripts/e2e` startet
+die Anwendung und lässt die Browser-Tests laufen (nur lokal).
+
+## Aufbau eines Moduls
+
+```
+module-example/
+  composer.json
+  assets/controllers/example/
+  migrations/
+  src/ExampleModule.php
+  templates/
+  translations/example.de.yaml
+  translations/validators.de.yaml
+```
+
+Die `composer.json` nennt die Kennung und die Bundle-Klasse:
+
+```json
+{
+    "name": "vereinshafen/module-example",
+    "type": "vereinshafen-module",
+    "version": "1.0.0",
+    "description": "Ein Beispiel",
+    "require": { "vereinshafen/vereinshafen": "^0.1" },
+    "autoload": { "psr-4": { "Vereinshafen\\Example\\": "src/" } },
+    "extra": {
+        "vereinshafen": {
+            "id": "example",
+            "bundle": "Vereinshafen\\Example\\ExampleModule"
+        }
+    }
+}
+```
+
+Die Bundle-Klasse erweitert Symfonys `AbstractBundle` und bleibt leer:
+
+```php
+final class ExampleModule extends AbstractBundle
+{
+}
+```
+
+Der Kern registriert alles Weitere selbst, das Modul schreibt dafür keine
+Konfiguration:
+
+- Klassen aus den `psr-4`-Angaben der `composer.json`, auch als Services (siehe
+  [Schnittstellen des Kerns](#schnittstellen-des-kerns)).
+- Migrationen aus `migrations/` im Namensraum des ersten PSR-4-Präfixes plus
+  `Migrations`, hier `Vereinshafen\Example\Migrations`. Datei und Klasse heißen
+  `Version<Zeitstempel>_<Inhalt>`, eine Änderung je Migration.
+  `doctrine:migrations:generate` schreibt nur `Version<Zeitstempel>`; den Namen
+  hängst du vor dem ersten Lauf an und änderst ihn nie mehr. Offene Migrationen laufen
+  bei der ersten Anfrage nach einer Änderung.
+- `assets/` unter der Adresse `modules/<id>/`; Stimulus-Controller in
+  `assets/controllers/<id>/` heißen `<id>--<name>`. Ein Modul kann keine
+  eigenen Pakete in die Importmap aufnehmen, es nutzt die des Kerns und
+  relative Importe der eigenen Dateien.
+- Routen, Übersetzungen (`translations/`) und die Doctrine-Zuordnung nach den
+  Regeln von Symfony. Der Twig-Namensraum folgt dem Namen der Bundle-Klasse, hier
+  `@ExampleModule`.
+
+- Eigene Stile nutzen die Farbvariablen von Tabler (`--tblr-*`) und keine festen
+  Farbwerte, damit sie zu hell und dunkel passen.
+- Ordner wie bei einem Fachgebiet des Kerns: `Command`, `Controller`, `Entity`,
+  `EventListener`, `Form`, `Model`, `Repository`. In `Model` liegen reine
+  Datenobjekte, die nicht in der Datenbank stehen und selbst nichts lesen oder
+  schreiben; was in der Datenbank steht, liegt in `Entity`.
+- Befehle beginnen mit der Kennung des Moduls, zum Beispiel `example:import`.
+  `app:` gehört dem Kern.
+
+`version` und `description` erscheinen auf der Modulseite. `require` nennt unter
+`vereinshafen/vereinshafen` die Versionen des Kerns, zu denen das Modul passt
+(Composer-Schreibweise). Fehlt die Angabe oder passt die installierte Version nicht,
+lässt sich das Modul nicht einschalten; die Modulseite nennt den Grund.
+
+Erscheint ein kopiertes Modul nicht in der Liste, ist seine `composer.json`
+unbrauchbar oder die Kennung schon vergeben. Bei einer unbrauchbaren
+`composer.json` nennt das Hochladen als ZIP den Grund.
+
+Ein Modul liegt im Ordner `modules/<id>/` und steht mit seiner Kennung in
+`modules/enabled.json`, einem JSON-Array. Fehlt die Datei, ist kein Modul
+eingeschaltet. Die Modulseite schreibt die Datei beim Ein- und Ausschalten.
+
+## Schnittstellen des Kerns
+
+Es gibt zwei Richtungen:
+
+- **Der Kern nutzt das Modul:** Das Modul implementiert ein Interface, der Kern ruft
+  es auf. Diese Interfaces liegen beim jeweiligen Thema im Ordner `Api`:
+  `MenuProviderInterface`, `PageSlotInterface`, `SettingsCardInterface` und
+  `ScheduledTaskInterface`.
+- **Das Modul nutzt den Kern:** Ein Modul darf jeden Service des Kerns benutzen, siehe
+  [Services benutzen](#services-benutzen).
+
+Der Kern lädt alle Klassen aus `src/` als Services, mit `autowire` und `autoconfigure`.
+Ausgenommen sind die Ordner `Entity` und `Model`, auch in Themenordnern wie
+`src/Booking/Entity/`. Ein Menüeintrag, ein Block oder eine
+Aufgabe erscheint deshalb von selbst, sobald die Klasse da ist.
+
+Braucht ein Service eine besondere Angabe, zum Beispiel einen festen Wert im
+Konstruktor, legst du eine eigene `config/services.yaml` an. Der Kern lädt sie danach,
+ihre Angaben haben Vorrang:
+
+```yaml
+services:
+    Vereinshafen\Example\NoteImport:
+        autowire: true
+        arguments:
+            $folder: '/app/import'
+```
+
+### Menü
+
+`MenuProviderInterface` (`Vereinshafen\Layout\Api`) fügt Einträge zum Menü links hinzu.
+Ein `MenuItem` (`Vereinshafen\Layout\Model`) ist ein Datenobjekt mit einer
+übersetzbaren Beschriftung und dem Namen einer Route:
+
+```php
+use Symfony\Component\Translation\TranslatableMessage;
+use Vereinshafen\Layout\Api\MenuProviderInterface;
+use Vereinshafen\Layout\Model\MenuItem;
+
+final class ExampleMenu implements MenuProviderInterface
+{
+    public function menuItems(): array
+    {
+        return [
+            new MenuItem(new TranslatableMessage('menu.list', domain: 'example'), 'example_list')
+        ];
+    }
+}
+```
+
+Der dritte Wert `parent` stellt einen Eintrag eingerückt unter einen anderen: Er nennt
+die Route des übergeordneten Eintrags. Es gibt nur diese eine Unterebene. Sie ist
+aufgeklappt, solange eine ihrer Seiten oder die Seite des übergeordneten Eintrags offen
+ist; sonst öffnet sie der Pfeil neben dem Eintrag. Gibt es den übergeordneten Eintrag nicht, steht der Eintrag auf der
+obersten Ebene. Die Route `settings` des Eintrags „Einstellungen“ bleibt, darauf
+kannst du dich verlassen.
+
+**Reihenfolge:** Zuerst kommt der Kern, dann kommen die Module. Das gilt für das Menü,
+das Untermenü und die Karten der Einstellungen. Soll etwas weiter nach oben, gib der
+Klasse das Attribut von Symfony; ohne Angabe gilt 0, höher steht weiter oben:
+
+```php
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
+
+#[AsTaggedItem(priority: 10)]
+final class ExampleMenu implements MenuProviderInterface
+```
+
+### Einstellungen
+
+Einstellungen stehen im Menü unter „Einstellungen“. Hat dein Modul wenige, nimm eine
+**Karte** auf der Seite `/settings`; hat es viele, oder braucht es mehr als ein
+Formular, bau eine **Unterseite**.
+
+**Karte:** `SettingsCardInterface` (`Vereinshafen\Settings\Api`) nennt Name, Titel und
+Formular und lädt und speichert die Werte. Der Kern zeigt die Karte, ergänzt den Knopf
+„Speichern“, prüft die Eingaben und meldet das Ergebnis. Controller, Route und Template
+brauchst du nicht:
+
+```php
+use Symfony\Component\Translation\TranslatableMessage;
+use Vereinshafen\Settings\Api\SettingsCardInterface;
+use Vereinshafen\Settings\Settings;
+
+final readonly class ExampleCard implements SettingsCardInterface
+{
+    public function __construct(private Settings $settings)
+    {
+    }
+
+    public function name(): string
+    {
+        return 'example';
+    }
+
+    public function title(): TranslatableMessage
+    {
+        return new TranslatableMessage('card.title', domain: 'example');
+    }
+
+    public function formType(): string
+    {
+        return ExampleSettingsType::class;
+    }
+
+    public function load(): array
+    {
+        return ['greeting' => $this->settings->get('example.greeting')];
+    }
+
+    public function save(array|object $data): void
+    {
+        assert(is_array($data));
+        $this->settings->set('example.greeting', $data['greeting']);
+    }
+}
+```
+
+`name()` ist die Kennung des Moduls. `ExampleSettingsType` ist ein gewöhnliches
+Symfony-Formular mit dem Feld `greeting`, ohne Knopf. `load()` liefert ein Array oder
+ein Datenobjekt, `save()` bekommt dasselbe mit den geprüften Eingaben; ein leeres Feld
+ist `null`. Unter dem
+Formular jeder Karte liegt der Platz `settings.<Name der Karte>` für einen
+[Block](#blöcke-auf-seiten).
+
+**Unterseite:** Das ist eine gewöhnliche Seite deines Moduls mit eigenem Controller. Du
+trägst sie nur unter „Einstellungen“ ins Menü ein:
+
+```php
+new MenuItem(new TranslatableMessage('menu.settings', domain: 'example'), 'example_settings', parent: 'settings')
+```
+
+### Blöcke auf Seiten
+
+`PageSlotInterface` (`Vereinshafen\Layout\Api`) setzt einen Block in einen Platz einer Seite.
+Der Platz des Dashboards heißt `dashboard`. Das Modul erzeugt das fertige HTML
+selbst, am einfachsten mit Twig:
+
+```php
+use Twig\Environment;
+use Vereinshafen\Layout\Api\PageSlotInterface;
+
+final readonly class ExampleDashboardSlot implements PageSlotInterface
+{
+    public function __construct(private Environment $twig)
+    {
+    }
+
+    public function slot(): string
+    {
+        return 'dashboard';
+    }
+
+    public function html(): string
+    {
+        return $this->twig->render('@ExampleModule/dashboard_block.html.twig');
+    }
+}
+```
+
+Eine Seite, die Blöcke anderer aufnehmen soll, ruft in ihrem Template
+`{{ page_slot('name') }}` auf; der Name ist frei, das Modul legt ihn fest.
+
+### Geplante Aufgaben
+
+`ScheduledTaskInterface` (`Vereinshafen\Cron\Api`) ist Arbeit im Hintergrund.
+`cronExpression()` nennt die Zeiten, `run()` die Arbeit:
+
+```php
+use Vereinshafen\Cron\Api\ScheduledTaskInterface;
+
+final class ExampleCleanupTask implements ScheduledTaskInterface
+{
+    public function cronExpression(): string
+    {
+        return '0 3 * * *';
+    }
+
+    public function run(): void
+    {
+        // zum Beispiel alte Einträge löschen
+    }
+}
+```
+
+Die Zeiten sind deutsche Zeit. Beispiele für den Ausdruck (Minute, Stunde, Tag
+des Monats, Monat, Wochentag):
+
+| Ausdruck | Wann |
+|----------|------|
+| `*/5 * * * *` | alle 5 Minuten |
+| `0 3 * * *` | täglich um 3 Uhr |
+| `0 3 * * 1` | wöchentlich, montags um 3 Uhr |
+| `0 3 1 * *` | monatlich, am Ersten um 3 Uhr |
+
+Der Befehl `app:cron` startet die fälligen Aufgaben, der Container
+`cron` ruft ihn jede Minute auf (siehe [Betrieb](../betrieb/installation.md#hintergrundaufgaben)).
+Eine Aufgabe läuft höchstens einmal je Zeit; verpasste Zeiten, etwa nach einem
+Neustart, ergeben einen Lauf. Eine Aufgabe, die mit einem Fehler endet, wird
+protokolliert und läuft erst zu ihrer nächsten Zeit wieder. Ein ungültiger
+Ausdruck wird ebenso protokolliert, die Aufgabe läuft dann nicht. Eine Aufgabe, die
+mittendrin abgebrochen wird (der Container wird gestoppt), läuft in der nächsten
+Minute noch einmal; sie muss sich deshalb wiederholen lassen.
+
+### Services benutzen
+
+Einen Service nennst du als Parameter im Konstruktor, Symfony übergibt ihn. Das gilt
+für die Services von Symfony und Doctrine genauso wie für die des Kerns:
+
+```php
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
+
+final readonly class NoteCleanup
+{
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private LoggerInterface $logger
+    ) {
+    }
+}
+```
+
+Module brauchen üblicherweise diese Services:
+
+| Service | Wofür |
+|---------|-------|
+| `Doctrine\ORM\EntityManagerInterface` | Einträge lesen und speichern |
+| `Twig\Environment` | HTML aus einem Template erzeugen |
+| `Psr\Log\LoggerInterface` | etwas ins Protokoll schreiben |
+| `Symfony\Component\Clock\ClockInterface` | die aktuelle Zeit, in Tests einstellbar |
+
+Dazu kommen zwei Services des Kerns.
+
+**Einstellungen** (`Vereinshafen\Settings\Settings`) speichern Textwerte in der
+Datenbank. Der Name eines Moduls beginnt mit seiner Kennung und einem Punkt;
+`app.` gehört dem Kern. `get()` liefert `null`, wenn nichts gespeichert ist,
+`set()` speichert sofort und ersetzt einen vorhandenen Wert; mit `null` löscht es ihn:
+
+```php
+use Vereinshafen\Settings\Settings;
+
+final readonly class NoteLimit
+{
+    public function __construct(private Settings $settings)
+    {
+    }
+
+    public function limit(): int
+    {
+        return (int) ($this->settings->get('example.limit') ?? 10);
+    }
+
+    public function change(int $limit): void
+    {
+        $this->settings->set('example.limit', (string) $limit);
+    }
+}
+```
+
+**Mail** (`Vereinshafen\Mail\Mailer`) verschickt eine Textmail über den Server,
+den der Administrator in den Einstellungen eingetragen hat. `send()` wirft bei
+einem Fehler nichts, sondern liefert ein `MailResult` mit `sent` und einem Satz
+für die Seite (`message`, eine `TranslatableMessage`); der Grund steht im
+Protokoll. Nichts wird gespeichert oder wiederholt:
+
+```php
+use Vereinshafen\Mail\Mailer;
+
+final readonly class NoteMailer
+{
+    public function __construct(private Mailer $mailer)
+    {
+    }
+
+    public function notify(string $to): bool
+    {
+        $result = $this->mailer->send($to, 'Neue Notiz', 'Es gibt eine neue Notiz.');
+
+        return $result->sent;
+    }
+}
+```
+
+Du darfst auch jede andere Klasse des Kerns benutzen; was hier nicht beschrieben ist,
+kann sich zwischen zwei Versionen aber eher ändern.
+
+### Ereignisse
+
+Ein Modul reagiert auf Ereignisse von Symfony mit
+`#[AsEventListener]` an einer Klasse:
+
+```php
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
+
+#[AsEventListener]
+final class ExampleHeaderListener
+{
+    public function __invoke(ResponseEvent $event): void
+    {
+        $event->getResponse()->headers->set('X-Example', 'ja');
+    }
+}
+```
+
+### Meldungen bei abgelehnten Eingaben
+
+Ein Formular eines Moduls übergibt die Meldung nicht als fertigen Text, sondern
+als Schlüssel, der mit der Kennung des Moduls beginnt. Den deutschen Text liefert
+die eigene Datei `translations/validators.de.yaml` des Moduls (die Domain
+`validators`, die Symfony für Meldungen nutzt):
+
+```php
+new NotBlank(message: 'example.note.empty')
+```
+
+```yaml
+example:
+    note:
+        empty: 'Schreib einen Text in die Notiz.'
+```
+
+## Seiten und Formulare
+
+Eine Seite erweitert `base.html.twig`. Der Seitentitel steht als `h1` über den
+Cards.
+
+**Texte:** Nenne bei jedem Text die Übersetzungsdatei deines Moduls, im Template wie in
+PHP mit `domain: 'example'`. Symfonys `trans_default_domain` hilft nicht: Es gilt nicht
+im Inhalt einer Card.
+
+**Card:** `Core:Card` bringt Rahmen, Titel (`h2`) und Abstand nach unten mit. Der
+Inhalt ist frei: Text und Formulare stehen in `card-body`, eine Tabelle steht direkt
+in der Card und reicht so bis zum Rand.
+
+```twig
+<h1 class="page-title mb-3">{{ 'note.title'|trans(domain: 'example') }}</h1>
+<twig:Core:Card title="{{ 'note.list'|trans(domain: 'example') }}">
+    <div class="card-body">Inhalt</div>
+</twig:Core:Card>
+```
+
+**Formulare mit Eingabefeldern** sind Symfony-Formulare. Der Schutz vor Anfragen
+fremder Websites ist für sie schon eingeschaltet.
+
+**Aktionen ohne Eingabefelder**, etwa Löschen, sind ein einfaches Formular im
+Template:
+
+```twig
+<form method="post" action="{{ path('example_delete', {id: entry.id}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+    <button class="btn btn-danger">{{ 'note.delete'|trans(domain: 'example') }}</button>
+</form>
+```
+
+Der Controller prüft das Token, bevor er etwas ändert:
+
+```php
+if (!$this->isCsrfTokenValid('submit', $request->getPayload()->getString('_token'))) {
+```
+
+**Schieber:** Soll ein Formular schon beim Ändern eines Felds abgeschickt werden,
+bekommt es den Stimulus-Controller des Kerns:
+`data-controller="submit-on-change" data-action="change->submit-on-change#submit"`.
+
+## Bauen und testen
+
+`scripts/check-module` im Repository des Kerns prüft ein Modul. Es bekommt den Ordner
+des Moduls:
+
+```bash
+scripts/check-module ../module-example
+```
+
+Das Skript schaltet nur dieses Modul ein, lässt den Linter des Kerns darüber laufen,
+vergleicht die Migrationen mit den Entities und führt die Tests in `tests/` aus. Das
+Modul braucht dafür keine eigene Konfiguration, und am Kern ändert sich nichts. Die
+Tests erweitern `KernelTestCase` oder `WebTestCase` von Symfony.
+
+Das Repository [module-example](https://github.com/vereinshafen/module-example) ist die
+Vorlage für ein eigenes Modul. Sein `scripts/ci` holt den Kern und ruft das Skript auf.
+
+## Ein Modul neben der Anwendung entwickeln
+
+Der Ordner des Moduls liegt neben dem der Anwendung und wird in die laufende
+Installation eingehängt, ohne ihn zu kopieren. Lege neben `compose.yaml` eine
+`compose.override.yaml` an; Compose liest sie von selbst. Sie hängt den Ordner
+nach `/app/modules/<id>` ein, im Dienst `app` und im Dienst `cron`, damit
+auch dessen Aufgaben das Modul sehen:
+
+```yaml
+services:
+  app:
+    volumes:
+      - ../module-example:/app/modules/example
+  cron:
+    volumes:
+      - ../module-example:/app/modules/example
+```
+
+Die Kennung schaltest du auf der Modulseite ein. Ein geändertes Template oder
+eine geänderte Klasse zeigt sich bei der nächsten Anfrage, ein Neuladen der Seite
+genügt. Zeigt sich eine
+Änderung nicht, speichere die Datei noch einmal: Erfolgte die zweite Änderung in
+derselben Sekunde und blieb die Dateigröße gleich, hält der Zwischenspeicher die
+erste Fassung. Jede Änderung hinterlässt einen alten Zwischenspeicher-Ordner; der
+Kern räumt sie jede Nacht auf.
+
+## Veröffentlichen
+
+Packe den Ordner des Moduls als ZIP, sodass `<id>/` die oberste Ebene ist. Das
+ZIP ist das, was andere installieren.
+
+## Installieren
+
+Am einfachsten lädt der Administrator das ZIP auf der Modulseite (`/settings/modules`)
+hoch: Ein neues Modul kommt ausgeschaltet an, ein vorhandenes wird in einem Schritt
+ersetzt. Die Seite lehnt ein ZIP ab, das kein brauchbares Modul ist, und ändert
+dann nichts.
+
+Von Hand geht es auch: Entpacke das ZIP in den Ordner `modules/` der Installation (im Compose-Aufbau
+das Volume `modules`, nach `/app/modules` im Container) und trage die Kennung in
+`modules/enabled.json` ein. Die nächste Anfrage baut den Zwischenspeicher neu
+auf und führt die Migrationen des Moduls aus; das gilt auch für eine neue Version.
+
+Wer einen Ordner austauscht, während Anfragen eintreffen, muss mit ein bis zwei
+fehlgeschlagenen Anfragen rechnen; danach läuft die neue Version ohne Rest des
+alten Stands. Eine unvollständig kopierte Datei lässt die Seiten des Moduls
+fehlschlagen, bis sie vollständig ist.

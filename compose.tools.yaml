@@ -1,5 +1,7 @@
-# Tools for development: PHP, Composer and the test database.
+# Tools for development: PHP, Composer, the test database and the test mail servers.
 # docker compose -f compose.tools.yaml run --rm php composer test
+name: vereinshafen-tools
+
 services:
   php:
     build:
@@ -15,6 +17,10 @@ services:
     depends_on:
       test-database:
         condition: service_healthy
+      mailpit:
+        condition: service_healthy
+      mailpit-plain:
+        condition: service_healthy
 
   test-database:
     image: postgres:19-alpine
@@ -28,3 +34,28 @@ services:
       interval: 1s
       timeout: 3s
       retries: 60
+
+  # Test mail server with STARTTLS and a self-signed certificate.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_SMTP_TLS_CERT: sans:mailpit
+      MP_SMTP_TLS_KEY: sans:mailpit
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  # Test mail server without TLS.
+  mailpit-plain:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

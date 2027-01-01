@@ -1,0 +1,23 @@
+#!/bin/sh
+# Runs the linter and the tests of a module inside this core, which stays as it is:
+# scripts/check-module ../module-example
+set -e
+module=$(cd "${1:?folder of the module}" && pwd)
+cd "$(dirname "$0")/.."
+
+# A modules folder of its own, in which only this module lies and is enabled.
+modules=$(mktemp -d)
+mkdir -p modules "$modules/module"
+compose="docker compose -p vereinshafen-module -f compose.tools.yaml"
+trap '$compose down --volumes; rm -r "$modules"' EXIT
+php="$compose run --rm -v $modules:/app/modules -v $module:/app/modules/module php"
+
+$php php -r '
+    $composerJson = json_decode(file_get_contents("modules/module/composer.json"));
+    file_put_contents("modules/enabled.json", json_encode([$composerJson->extra->vereinshafen->id]));
+'
+$php composer install --no-progress
+$php composer lint modules/module
+$php bin/console doctrine:migrations:migrate --no-interaction
+$php bin/console doctrine:schema:validate
+$php composer test modules/module/tests

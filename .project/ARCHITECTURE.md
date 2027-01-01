@@ -5,56 +5,68 @@
 An ordinary Symfony application. The code is divided by subject, not by
 technical kind: whoever looks for the mail settings finds controller, form
 and template names under "Mail". Modules are ordinary Symfony bundles in the
-folder `modules/` and use nothing of the core but the namespace
-`Vereinshafen\ModuleApi`.
+folder `modules/`. They add to the core through the interfaces in the `Api/`
+folders of the subjects and may use every service of the core.
 
 ## Folders
 
 ```
 vereinshafen/
   assets/          styles, scripts, logo
-  bin/             console; switch-off-module (works without Symfony)
+  bin/             console, nothing else
   config/          configuration of Symfony
   docs/            anwender/, betrieb/, entwickler/
+  e2e/             browser tests with their compose.yaml
   migrations/      tables of the core
   modules/         installed modules, one folder each; not in git
-    enabled.json   the ids of the modules that are switched on
+    enabled.json   the ids of the modules that are enabled
   public/          index.php
+  scripts/         ci, e2e, lint, check-module: for development, not in the image
   src/
-    Kernel.php     loads the core and the modules that are switched on
-    ModuleApi/     everything a module may use, nothing else
-    Module/        module page, upload, reading of a module's composer.json
-    Layout/        start page, menu and page slots
+    Kernel.php     loads the core and the modules that are enabled
+    Module/        finding and reading modules, module page, upload
+    Cron/          the scheduled tasks and the command that runs them
+    Dashboard/     the page at /
+    Layout/        frame of every page: menu, top bar, page slots
     Mail/          direct mail and its settings
-    Schedule/      the scheduled command
     Settings/      stored settings of the core and the modules
   templates/       one folder per subject, as in src/
-  tests/           one folder per subject, as in src/; e2e/ for the browser
+  tests/           PHP tests only, one folder per subject, as in src/
   translations/    messages.de.yaml
-  compose.yaml, Dockerfile
+  compose.yaml, compose.tools.yaml, Dockerfile, .dockerignore
 ```
 
-Later layers add one folder each beside these: `User/` (2), `Dashboard/` (3),
-`Club/` (4), `Member/` (5), `Finance/` and `Storage/` (6), `MassMail/` (7).
+Later layers add one folder each beside these: `User/` (2), `Club/` (4),
+`Member/` (5), `Finance/` and `Storage/` (6), `MassMail/` (7).
 
 ### Inside a folder of src/
 
-Outside by subject, inside the usual folders of Symfony, the same in every
-subject:
+Outside by subject, inside fixed folders with the usual names of Symfony, the
+same in every subject:
 
 ```
 src/Finance/
+  Api/             interfaces modules implement
+  Command/         ImportCommand.php
   Controller/      BookingController.php
   Entity/          Booking.php
+  EventListener/   BookingChangeListener.php
   Form/            BookingType.php
+  Model/           AccountBalance.php
   Repository/      BookingRepository.php
   Import/          BookingImporter.php, CamtReader.php
-  Balance.php
+  BalanceCalculator.php
 ```
 
-- `Controller`, `Entity`, `Form` and `Repository` are used in every subject,
-  also when only one file lies in them. A folder comes into being with its
-  first file.
+- `Api`, `Command`, `Controller`, `Entity`, `EventListener`, `Form`, `Model` and
+  `Repository` are used in every subject, also when only one file lies in them.
+  A folder comes into being with its first file.
+- `Model` holds plain data objects that are not in the database and read or write
+  nothing themselves (`InstalledModule`). What is stored in the database lies in
+  `Entity`. A class that reads or writes a file says so in its name
+  (`EnabledModulesFile`).
+- `Api` holds only the interfaces a module implements and the core calls, see
+  "Extension points". A data object that belongs to one lies in `Model`.
 - What fits none of them lies directly in the folder of the subject. Several
   such files that belong together get a folder named after their task, such as
   `Finance/Import`.
@@ -64,10 +76,32 @@ src/Finance/
 - A repository exists only for queries of our own.
 - A further class exists only where more happens than saving. It is named after
   its task (`BookingImporter`), never Service or Manager.
-- `templates/` and `tests/` have the same folders of subjects.
-- A module is built like one subject: `src/Controller`, `src/Entity` and so on.
-- `ModuleApi/` is no subject; it holds only the interfaces and value objects
-  below.
+- `templates/` and `tests/` have the same folders of subjects; components of
+  Twig lie in `templates/components/Core/`.
+- In the code modules are enabled and disabled (`enable()`, `disable()`), never
+  "switched"; the German texts say "Einschalten" and "Ausschalten".
+- A module is built like one subject, with the same fixed folders in its `src/`.
+- Commands of the core start with `app:`, commands of a module with its id
+  (`example:import`). Nothing checks this.
+
+### Forms
+
+- A form with input fields is a Symfony form (`Form/`). An action without input
+  (enable, disable, later delete) is a plain `<form method="post">` in the
+  template with a hidden `_token` of `csrf_token('submit')`, and the controller
+  checks it with `isCsrfTokenValid('submit', …)`.
+- `submit` is a stateless token of Symfony: it checks that the request comes
+  from the own site and needs no session.
+- Both hold for modules too.
+
+### Migrations
+
+- File and class are named alike, after the timestamp and the content:
+  `Version20270104101500_CreateMailSettings`. The timestamp comes from
+  Doctrine and holds date and time. The English name is added before the
+  migration runs for the first time and never changed afterwards.
+- A migration changes one thing only.
+- Both hold for modules too.
 
 A folder holds about 12 files at most.
 
@@ -75,7 +109,7 @@ A folder holds about 12 files at most.
 
 ### Kernel
 
-- Purpose: starts the core together with the modules that are switched on
+- Purpose: starts the core together with the modules that are enabled
 - Reads `modules/enabled.json` and the `composer.json` of these modules,
   registers their classes, bundles, routes and migrations.
 - `getCacheDir()` ends in a hash made of the list and of path, size and time of
@@ -86,34 +120,93 @@ A folder holds about 12 files at most.
 - Before a request is answered on a new cache directory, the pending
   migrations of the core and the modules have run, once, behind a lock.
 
-Phase 01 tries the following in Docker and writes the simplest answer that
-works in place of this list:
+- The modules folder is a constructor argument of the kernel, `modules/` by
+  default; the tests of the core pass a temporary folder. It is the
+  container parameter `vereinshafen.modules_directory`. A fourth argument
+  `$loadModules` (default true) starts the kernel without any module.
+- The core version is the constant `Kernel::VEREINSHAFEN_VERSION` (0.1.0), not
+  Composer's root version; a module's `require` of `vereinshafen/vereinshafen`
+  is checked against it with composer/semver.
+- The kernel loads only the modules that are enabled and fit the core
+  version; one that `enabled.json` names but does not fit is not loaded.
+- The cache directory is `var/cache/<env>/<hash>`; the hash (xxh128) covers
+  the modules folder, `$loadModules`, `enabled.json`, path, size and mtime of
+  every file of the enabled modules and of `vendor/composer/autoload_classmap.php`. A changed module or a new build
+  of the application therefore gets a new directory (E1, E14); the classmap file
+  gets the build time, `COPY` keeps the other mtimes. Hashing costs about 6 µs
+  per file, 8 ms for 1000 files, once per request (E11); a module with its own
+  `vendor/` would cost more.
+- Web and cron containers (E17) run the same image and share `var` as one
+  volume, so they share one cache directory per state; Symfony's own lock makes
+  parallel first requests build the container once (E11). Cron is one
+  container that runs `app:cron` every minute and stops on SIGTERM
+  through a `trap`; it gives a running task one minute to finish
+  (`stop_grace_period: 1m`, E26) and has no healthcheck, since it serves no
+  web request.
+- Old cache directories: from phase 03 on a scheduled task, daily at 3, removes all
+  but the current one; the kernel removes none. That a single request fails
+  because of it is accepted.
+- Migrations: `PendingMigrationRunner` runs on the main request (priority 64,
+  before routing) and, in phase 03, from `app:cron`. It returns on the
+  marker `migrations-done` in the cache directory, else takes a
+  `FlockStore` lock in `var/lock` (holds across both containers, needs nothing
+  of PostgreSQL, freed at once by a killed holder; E6, E7), checks the marker
+  again, runs every available migration not yet executed (direction up, not the
+  alias "latest", which fails when a disabled module left executed
+  versions) and touches the marker (E5). flock holds on one host only.
+- Behind a proxy: `compose.yaml` hands the setting `TRUSTED_PROXIES` on as
+  `SYMFONY_TRUSTED_PROXIES`, which Symfony reads by itself. Empty by default:
+  no proxy is trusted.
+- PHP: `opcache.revalidate_freq=0` in a conf.d file of the image, so a changed
+  module file is in use from the next request (E8); two same-size edits within
+  one second are not noticed.
+- Module classes: the kernel registers its own Composer `ClassLoader` with the
+  PSR-4 prefixes of the modules, because the main loader is classmap-authoritative
+  in the image (E9).
+- Scripts and styles of modules: AssetMapper's server runs in prod
+  (`asset_mapper.server: true`, `importmap_polyfill: false`); the kernel
+  registers `assets/` as `modules/<id>` and `assets/controllers` as Stimulus
+  controller path (E1, E2, E4: 6-10 ms per asset). `public/assets/` must never
+  exist, it would freeze module assets. A module cannot add importmap entries.
+- Updating a module by copying: a replaced folder or a partial copy makes about
+  one or two requests fail (file by file: 500 for about 2 s); the next requests
+  use the new state (E13, accepted, Q1).
+- Updates of Tabler and Stimulus in `assets/vendor/` are done by hand with
+  `importmap:update`; `importmap:audit` runs in `scripts/ci` (Q3). In the CI it asks
+  GitHub with the token of the run (`GITHUB_TOKEN`), through a scoped client for
+  `https://api.github.com/` in `config/packages/asset_mapper.yaml`, `dev` only.
 
-- How the web server and the scheduled command, in two containers, share the
-  work: one cache directory for both or one each
-- Who removes old cache directories, without taking one that is in use
-- The lock for the migrations: it holds for both containers and is also
-  possible with MariaDB, so no lock of PostgreSQL alone
-- A new cache after an update of the application itself
-- How the scripts and styles of a module are delivered in the normal mode
-  (prod) without a command, also after an update of the module
+### Extension points
 
-### ModuleApi
+The core uses a module: the interfaces a module implements and the core calls
+lie at their subject in the fixed folder `Api/`, and nothing else lies there;
+the namespace follows the folder (`Vereinshafen\Layout\Api\MenuProviderInterface`).
+A class of the module that implements one of them is found by itself
+(autoconfiguration of Symfony).
 
-Interfaces and value objects a module may use. A class of the module that
-implements one of the interfaces is found by itself (autoconfiguration of
-Symfony).
+| Folder | Interface | What for |
+|--------|-----------|----------|
+| `Layout/Api/` | `MenuProviderInterface` | entries in the menu, each a `MenuItem` of `Layout/Model/`; `parent` names the route of the entry it stands under (one level; an unknown parent means the top level); the route `settings` is fixed for modules; the layout reads them with the Twig function `menu_items()` |
+| `Layout/Api/` | `PageSlotInterface` | content on a page of the core or of another module: `slot()` gives the name of the slot, `html()` the finished HTML, which the module renders itself; a page shows its slot with the Twig function `page_slot(name)` |
+| `Settings/Api/` | `SettingsCardInterface` | a card on the settings page: `name()` (the subject in the core, the id in a module), `title()`, `formType()`, `load()`, `save()`; below its form lies the page slot `settings.<name>` |
+| `Cron/Api/` | `ScheduledTaskInterface` | work that runs in the background at the times of a cron expression |
 
-| Type | What for |
-|------|----------|
-| `MenuProvider`, `MenuItem` | entries in the menu |
-| `PageSlot` | content on a page of the core or of another module |
-| `ScheduledTask` | work that runs in the background every n minutes |
-| `Mailer`, `MailResult` | send a direct mail |
-| `Settings` | read and write settings of the module |
+Everywhere the core comes first, then the modules. What has to stand higher gets
+Symfony's `#[AsTaggedItem(priority: …)]`.
 
-It grows with the layers: rights (2), list and dashboard section (3), events
-of members (5), files (6).
+They grow with the layers, each at its subject: rights (2), list and dashboard
+section (3), events of members (5). `DocumentationTest` finds them in the `Api/`
+folders and checks that the developer handbook names them.
+
+A module uses the core: it may use every service of the core. Such a class lies
+at its subject like any other, not in `Api/`, and needs no interface of its own.
+The handbook describes the services modules usually need; other classes of the
+core are more likely to change between versions. From phase 04 on these are:
+
+| Class | What for |
+|-------|----------|
+| `Vereinshafen\Mail\Mailer` | send a direct mail; returns a `MailResult` of `Mail/Model/` |
+| `Vereinshafen\Settings\Settings` | `get(name)` and `set(name, value)`: text values of the module, names starting with its id; `set` with null deletes |
 
 ### Module
 
@@ -123,33 +216,112 @@ of members (5), files (6).
   bundle class, its `extra.vereinshafen.id` the id: small letters, digits and
   hyphens. The id is always stated, for every vendor alike, and never derived
   from the name of the package or the folder.
-- Upload: the ZIP is unpacked beside the target, checked, and takes the place
-  of the folder by renaming.
-- `bin/switch-off-module <id>` removes the id from `enabled.json` with plain
-  PHP, so it works when a module keeps Symfony from starting.
+- Its folders, fixed for every module: `src/` (its PSR-4 prefix),
+  `migrations/` in the namespace `<its PSR-4 prefix>Migrations`, `assets/`
+  served as `modules/<id>/`, with its Stimulus controllers in
+  `assets/controllers/<id>/` (named `<id>--<name>`), `templates/`,
+  `translations/`. The kernel registers its classes (as services with autowire
+  and autoconfigure, all but the folders `Entity` and `Model`, also in
+  folders of a subject), bundle,
+  `migrations/` and `assets/`. A `config/services.yaml`, for the rare service
+  that needs more, is loaded afterwards, so its entries win. Symfony's bundle conventions find `templates/`
+  and `translations/`. The bundle class is empty.
+- `scripts/check-module <folder>` checks a module inside the core: linter,
+  migrations against entities, tests. `scripts/lint` is the one linter for both, run
+  by `composer lint` with or without the folder of a module.
+- A module can use the scripts the core ships (Stimulus, Tabler) and its own
+  files by relative import; it cannot add entries to the core's importmap.
+- Upload: `ModuleInstaller::install()` checks the ZIP (opened read-only,
+  exactly one top folder, no entry name that leaves it, a usable
+  `composer.json`, a version that fits the core), unpacks it into `.upload-<random>` inside the modules
+  folder (a rename across file systems fails, E23), and the folder takes the
+  place of the folder that holds that id (under any name), or of
+  `modules/<id>` for a new module, by renaming; a refusal is a `RefusedArchive` with
+  its reason and changes nothing. A new id taken by another folder is refused. Copying a folder over the old one works the same.
+  While a module is replaced under load, about one or two requests fail
+  (the trial: 75 of 2363 over 50 replacements); the next requests work again
+  without a step. This is accepted; there is no folder per version and no
+  server command for updates.
+- `ModuleReader` finds and reads the modules (folders, `composer.json`) and
+  gives one `InstalledModule` per module (id, version, description, whether it
+  is enabled, and why it does not fit the core version, if so); the kernel and
+  the module page use it. For an unpacked upload it gives the reason why the
+  folder is no module.
+  `EnabledModulesFile` is the one class that reads and writes `enabled.json`; the
+  reader, the page and the disable command use it.
+- A folder whose `composer.json` is missing, unreadable or incomplete, whose
+  `type` is not `vereinshafen-module`, or whose id an earlier folder (sorted by
+  name) uses, never stops the application: it is left out, and no page
+  names it. Uploaded as a ZIP it is refused with the reason. A module that does not fit is listed with its reason
+  and a locked switch; its id stays in `enabled.json`. Folders whose name starts with `.` (an upload being
+  unpacked) are not listed.
+- `app:module:disable <id>` (phase 02) removes the id from `enabled.json`.
+  `bin/console` starts the kernel without modules for this command, so it runs
+  too when a module keeps the application from working. By hand the same is
+  done by deleting the id from `modules/enabled.json`.
 
-### Schedule
+### Cron
 
-- One command, `app:run-scheduled`, started every minute by a second container
-  of the same image. The table `scheduled_task` holds when each task last ran.
+- One command, `app:cron`, started every minute by a second container
+  of the same image. The entity `ScheduledTask` (table
+  `scheduled_task`) holds when each task last ran.
+- `ScheduledTaskInterface` has two methods: `cronExpression(): string`, such as
+  `0 3 * * *` for every day at 3, and `run(): void`. The package
+  dragonmantank/cron-expression evaluates it.
+- A task is due when one of its times was reached since its last run. A time
+  missed while the container stood still is made up for once; a task that never
+  ran runs at once.
+- Times are German time (`Europe/Berlin`), also in the container.
+- A task that ends with an error is logged and counts as run: it runs again at
+  its next time. A task with an invalid cron expression is logged in the same
+  way each minute and does not run. The other tasks run all the same, and the
+  command ends with status 1. Only a task that was cut off, for example by a restart, is not
+  recorded and runs again the next minute.
 - Symfony Scheduler is not used: it needs the message bus, which is ruled out.
+
+### Settings
+
+- `SettingsController` shows every card at `/settings`, core and modules alike, and
+  takes their input on the same route: each form is named after its card, so only
+  the one sent is submitted. It checks the input, calls `save()` of the card and
+  adds the save button. The cards store nothing themselves but call their service
+  (`MailCard` calls `Mailer`).
+- A subject with many settings has an ordinary page of its own with a menu entry
+  under `settings`; the core offers nothing further for it. The module page
+  `/settings/modules` is one.
 
 ### Mail
 
 - `Mailer::send(to, subject, text)` returns a `MailResult`: sent or failed,
   with one sentence for the page. The SMTP settings are stored in the
   database, the password readable for whoever reads the database.
+- The SMTP settings are settings of `Settings` under `app.mail.*`; the core's
+  names start with `app.`, a module's with its id and a dot.
+- A server without TLS is refused before the login; port 465 is TLS from the
+  start, every other port STARTTLS. The time limit is a fixed 10 seconds for
+  the connect and each answer of the server.
+- The test mail is a block in the page slot `settings.mail`; `MailController` only
+  sends it and goes back to the settings page.
 
 ### Layout
 
 - `templates/base.html.twig` with menu, messages and slots. Every page of the
   core and of a module extends it.
+- A bar at the top beside the menu on the left: the name of the application
+  (from layer 2 on: of the club), on the right the place for the user menu of
+  layer 2. On a phone the bar alone, with the button for the menu.
+- Light or dark follows the device. A small script sets `data-bs-theme` before
+  the page appears.
 - One content security policy for all pages, set at one place.
+- `Core:Card` (symfony/ux-twig-component) is a template alone,
+  `templates/components/Core/Card.html.twig`, without a PHP class.
+- The Stimulus controller `submit-on-change` of the core sends a form when one
+  of its fields changes; without JavaScript the switches do nothing.
 
 ## Extension to the target vision
 
-- Modules by others, PayPal, EÜR: a new interface in `ModuleApi`, added with
-  the module that needs it.
+- Modules by others, PayPal, EÜR: a new interface in the `Api/` folder of its
+  subject, added with the module that needs it.
 - Backup, uninstalling, dependencies between modules: new classes in their own
   folder; nothing stored has to change.
 - Second factor: a setting of the firewall of Symfony and a table.
@@ -161,4 +333,26 @@ of members (5), files (6).
 
 ## Verified assumptions
 
-- none yet; the module trial in phase 01 comes first
+- Module scripts and styles are delivered in prod by AssetMapper's server, with
+  a cache-dir hash that changes the URLs (E1, E2, E4).
+- A flock lock in `var/lock` serialises migrations across both containers; each
+  migration runs once (E6, E7).
+- A changed module is in use from the next request with
+  `opcache.revalidate_freq=0` (E8).
+- Modules need their own `ClassLoader` under classmap-authoritative (E9).
+- A module bundle's routes, Twig namespace, translations and mapping need no
+  core config (E10).
+- Parallel first requests on an empty cache are safe; hashing is cheap (E11).
+- Replacing a module under load fails one or two requests and heals (E13).
+- An application update gets a new cache through the classmap file (E14).
+- `docker compose up` starts after `cp .env.example .env`; the image no longer
+  contains `.env` (E16, E18).
+- In a running installation a module copied in and enabled is served on
+  the next request, a newer version copied over it with its new table too, and
+  a changed route is in use from the next request (close of phase 01).
+- In a running installation a module's Stimulus controller and its CSS
+  (linked with `asset()`) are served in prod; after a change the page carries
+  new versioned URLs with the new content and the old ones answer 404 (close
+  of phase 01).
+- Not tried: `docker compose down` with the cron container's grace period (E26),
+  MariaDB, two hosts, many simultaneous users, cold OPcache.

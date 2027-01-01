@@ -1,0 +1,12 @@
+# Every form checks the origin of the request (stateless CSRF protection).
+framework:
+    form:
+        csrf_protection:
+            enabled: true
+            token_id: submit
+
+    csrf_protection:
+        stateless_token_ids:
+            - submit
+            - authenticate
+            - logout

@@ -1,0 +1,15 @@
+#!/bin/sh
+# The linter of the core, or with a folder, such as modules/example, that of the
+# module in it. Runs in the php container: composer lint.
+set -e
+
+bin/console lint:container
+php-cs-fixer check $1
+# PHP lines have at most 120 characters; an umlaut counts as one.
+if LC_ALL=C.UTF-8 grep -rnE --include='*.php' --include=console --exclude=reference.php '.{121,}' \
+    ${1:-bin src tests migrations public config}; then
+    exit 1
+fi
+phpstan analyse --memory-limit=512M $1
+bin/console lint:yaml ${1:-config translations}
+bin/console lint:twig ${1:-templates}

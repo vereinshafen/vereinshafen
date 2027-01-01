@@ -33,6 +33,134 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2027-01-01 Submenus are folded in and open with an arrow
+
+- Type: change
+- Phase: feedback on the manual checks of milestone 1
+- What: Only the submenu of the area of the open page is unfolded; an arrow of its own beside the entry folds it with Bootstrap's collapse, nothing is remembered; the open page is tinted with `bg-primary-lt`, the entry above it bold.
+- Why: The user's wish after seeing the menu: it stays short, and the open page is recognised at a glance.
+- Cost of change: low
+
+## 2027-01-01 The password of the database is called DATABASE_PASSWORD
+
+- Type: change
+- Phase: feedback on the manual checks of milestone 1
+- What: `.env` names it `DATABASE_PASSWORD`, without a transition for `POSTGRES_PASSWORD`; the database container still gets it under that name, because its image expects it. `.env.example` is German and says first what a value is for.
+- Why: The user found the template too dense and too close to the technology behind it.
+- Cost of change: medium (every `.env` has to be changed)
+
+## 2026-12-31 Recurring markup of Tabler becomes a Twig component
+
+- Type: change
+- Phase: feedback
+- What: symfony/ux-twig-component, with `Core:Card` as the only component so far, a template without a PHP class; a further one only when the same markup is there several times.
+- Why: The same card stood four times in two templates, and modules need it too.
+- Cost of change: medium
+
+## 2026-12-31 An upload that does not fit the core version is refused
+
+- Type: change
+- Phase: feedback
+- What: The upload is refused with the reason and the version that is there stays; a copied module that does not fit is listed, not loaded, and keeps its entry in `enabled.json`.
+- Why: An upload must not replace a running version by one that cannot run.
+- Cost of change: low
+
+## 2026-12-31 Forms with input are Symfony forms, actions without input plain forms
+
+- Type: change
+- Phase: feedback
+- What: Forms with input fields use symfony/form and symfony/validator; an action without input is a plain post form with `csrf_token('submit')`. Both use Symfony's stateless same-origin token.
+- Why: A form class for a single button is more than it needs, and without the token any website could post to the application.
+- Cost of change: medium
+
+## 2026-12-31 The core version is a constant in the kernel
+
+- Type: decision
+- Phase: phase 02
+- What: The core version is `Kernel::VEREINSHAFEN_VERSION` (now `0.1.0`), checked against a module's constraint with composer/semver, which moves to `require`.
+- Why: Composer's root version is `dev-main` in a checkout and unusable in the image.
+- Cost of change: medium
+
+## 2027-01-01 The core checks a module
+
+- Type: change
+- Phase: feedback on module-example
+- What: `scripts/check-module <folder>` in the core runs linter and tests of a module; the module holds neither the commands nor a configuration. The commands of the linter stand once, in `scripts/lint`.
+- Why: Every module would have copied the commands, and they would have drifted apart.
+- Cost of change: medium
+
+## 2027-01-01 The core loads the classes of a module itself
+
+- Type: change
+- Phase: feedback on the draft of module-example
+- What: The kernel loads `src/` of every enabled module as services, without `Entity` and `Model`; a `config/services.yaml` of the module is loaded afterwards and wins. The bundle class is empty. The modules folder is the default of the kernel's constructor.
+- Why: Every module repeated the same configuration, and without it its classes were missing without a message. With the default, the tests of a module start with Symfony's `KernelTestCase` as it is.
+- Cost of change: high (every module relies on it)
+
+## 2027-01-01 All settings have one place
+
+- Type: change
+- Phase: feedback on phase 04
+- What: The page `/settings` shows one card per subject (`SettingsCardInterface`), the module page lies at `/settings/modules` with `/upload`, `/{id}/enable` and `/{id}/disable` below it, the test mail is sent to `/settings/mail/test`; no redirect from the addresses before. A module with many settings has a page of its own with a menu entry under the fixed route `settings`.
+- Why: The user's wish: one place for settings, and the same way for the core and modules.
+- Cost of change: high (module authors rely on the interface and the route name)
+
+## 2026-12-31 The work stops after F1, after phase 02 and after each layer
+
+- Type: change
+- Phase: feedback
+- What: After the feedback on phase 01 is built the work stops; phase 02 starts on the user's word, then the work stops after phase 02 and after each layer. In every pause the user gets the files in reading order with one sentence each and how to see the result in the browser.
+- Why: The user wants to look at the result.
+- Cost of change: low
+
+## 2026-12-31 A proxy is trusted through the setting TRUSTED_PROXIES
+
+- Type: change
+- Phase: feedback
+- What: `compose.yaml` hands it on as `SYMFONY_TRUSTED_PROXIES`; empty by default, then no proxy is trusted. `private_ranges` fits a proxy on the same server.
+- Why: The user's answer to Q4: a setting, not a fixed value.
+- Cost of change: medium
+
+## 2026-12-31 Old cache folders are removed by a daily task
+
+- Type: change
+- Phase: feedback
+- What: From phase 03 on; the kernel removes none. One failed request because of it is accepted.
+- Why: The kernel stays small.
+- Cost of change: low
+
+## 2026-12-31 A module is switched off by a Symfony command
+
+- Type: change
+- Phase: feedback
+- What: `app:module:disable <id>`; `bin/console` starts the kernel without modules for it. No script of our own beside `bin/console`.
+- Why: One way, the usual means of Symfony.
+- Cost of change: medium
+
+## 2026-12-31 A folder with a broken composer.json is skipped
+
+- Type: change
+- Phase: feedback
+- What: It never stops the application and is left out of the module page, like a folder whose id is taken; only the upload of a ZIP names the reason.
+- Why: The user dropped the list of skipped folders again: the page stays simple.
+- Cost of change: low
+
+## 2026-12-31 Names, folders and code style fixed by the user
+
+- Type: change
+- Phase: feedback
+- What: Fixed folders of a subject, Dashboard for the page at /, `scripts/`, `e2e/`, names of migrations and tests, and the code style; the rules are in ARCHITECTURE.md and CLAUDE.md.
+- Why: The user reads the code.
+- Cost of change: medium
+
+## 2026-12-31 Light and dark, and a bar at the top
+
+- Type: change
+- Phase: feedback
+- What: The variant follows the device; a switch remembered per user comes with layer 2. The bar carries the name and later the user menu.
+- Why: New requirements, both wanted by the user.
+- Cost of change: low
+
 ## 2026-12-31 The layout inside a folder of src/ is fixed
 
 - Type: decision
@@ -96,14 +224,6 @@ in ARCHITECTURE.md or the plan.
 - What: A module is switched on once; its update is in use from the next request on. The core and all modules share one container and one cache.
 - Why: Simple to begin with, as in WordPress; accepted price: a broken module can stop the application until a server command switches it off.
 - Cost of change: medium
-
-## 2026-12-31 If copying does not work cleanly, it needs a server command
-
-- Type: decision
-- Phase: idea
-- What: Uploading stays as it is; the user is told the result of the trial.
-- Why: The user wants this tried before anything is built on it.
-- Cost of change: low
 
 ## 2026-12-31 Roles can be limited to an area
 
@@ -191,4 +311,150 @@ in ARCHITECTURE.md or the plan.
 - Phase: idea
 - What: User guide, operation guide and developer handbook are German; code, comments and planning documents are English.
 - Why: The user chose German for the handbook, matching the interface and the other guides.
+- Cost of change: medium
+
+## 2026-12-31 The start checks its settings with a command
+
+- Type: decision
+- Phase: phase 01
+- What: The image runs `app:check-settings` before FrankenPHP starts; it names a missing or empty `APP_SECRET` and a `DATABASE_URL` that does not answer `SELECT 1`, from a list of settings kept in the command.
+- Why: Symfony resolves environment variables only when they are first used and has no ordinary check of wrong values.
+- Cost of change: medium (the command name is public; a new setting has to be added to its list)
+
+## 2026-12-31 A module is updated by copying, also under load
+
+- Type: approval
+- Phase: phase 01
+- What: Uploading and copying a module stay as they are, without a folder per version or a server command; that about one or two requests fail while a module is replaced under load is accepted (Q1).
+- Why: The trial (E13) showed the failures last under a second and heal themselves; the user chose this.
+- Cost of change: medium
+- Replaces: 2026-12-31 If copying does not work cleanly, it needs a server command
+
+## 2026-12-31 Where a module keeps its migrations, scripts and styles
+
+- Type: approval
+- Phase: phase 01
+- What: `modules/enabled.json` is a JSON array of module ids; a module's `migrations/` folder uses the namespace `<its psr-4 prefix>Migrations`, its `assets/` folder is served as `modules/<id>`, its Stimulus controllers lie in `assets/controllers/<id>/`, and the kernel registers all of it without configuration in the module; this is part of the fixed module shape (Q2).
+- Why: The simplest layout the trial (E2, E5) showed to work; the user approved it.
+- Cost of change: high (module authors rely on it)
+
+## 2026-12-31 The shipped scripts are checked weekly and updated by hand
+
+- Type: approval
+- Phase: phase 01
+- What: Tabler and Stimulus in the importmap get no proposed updates; the weekly CI run fails on a known vulnerability in them (`importmap:audit`), and a developer updates them with `importmap:update` (Q3).
+- Why: Dependabot does not cover the importmap, two packages are concerned, and SEC-06's failing build holds; the user chose this.
+- Cost of change: low
+
+## 2026-12-31 Api holds the interfaces modules implement, and modules may use every service
+
+- Type: change
+- Phase: feedback on phase 03
+- What: `<subject>/Api/` holds only the interfaces a module implements and the core calls; data objects lie in `Model/`. A module may use every service of the core, which lies at its subject without an interface of its own; the handbook describes the usual ones and says that others may rather change between versions.
+- Why: The user's wish after reading phase 03: one folder with one meaning, and no interfaces only for modules.
+- Cost of change: high (module authors rely on it)
+- Replaces: 2026-12-31 What modules may use lies in the Api folder of its subject
+
+## 2026-12-31 Data and file access can be told apart
+
+- Type: change
+- Phase: before phase 03
+- What: `Model/` is a fixed folder for plain data objects that are not in the database; a class that reads or writes a file says so in its name (`EnabledModulesFile`).
+- Why: The user reads the code.
+- Cost of change: low
+
+## 2026-12-31 Commands of a module start with its id
+
+- Type: change
+- Phase: before phase 03
+- What: Commands of the core start with `app:`, commands of a module with its id (`example:import`); nothing checks it.
+- Why: The user's wish; no two modules collide.
+- Cost of change: low
+
+## 2026-12-31 A scheduled task runs at the times of a cron expression
+
+- Type: approval
+- Phase: phase 03
+- What: `ScheduledTaskInterface` has `cronExpression()` and `run()`, evaluated by dragonmantank/cron-expression in German time; a task is due when one of its times was reached since its last run, and at once when it never ran (Q7).
+- Why: The user chose the usual notation over minutes or a fixed choice, and a package over a solution of our own.
+- Cost of change: high
+
+## 2026-12-31 A failed scheduled task waits for its next time
+
+- Type: approval
+- Phase: phase 03
+- What: The table `scheduled_task` keeps the last run per task class name, also of a run that ended with an error, which is logged; an invalid cron expression is logged like such an error and stops no other task; only a task that was cut off is not recorded and runs again the next minute.
+- Why: The user's change: a task that keeps failing must not run every minute.
+- Cost of change: medium
+
+## 2026-12-31 A page slot gets finished HTML
+
+- Type: approval
+- Phase: phase 03
+- What: `PageSlotInterface` gives the name of the slot and the HTML the module rendered itself; when a page needs to hand something over, such as the member shown, the interface is extended then (Q6).
+- Why: The smallest shape that shows data of the module.
+- Cost of change: high
+
+## 2026-12-31 Messages of refused input lie in the domain validators
+
+- Type: approval
+- Phase: phase 03
+- What: A module writes them into its own `translations/validators.de.yaml`, the keys starting with its id (Q5).
+- Why: Symfony's ordinary way.
+- Cost of change: medium
+
+## 2026-12-31 Settings come with the mail settings in phase 04
+
+- Type: approval
+- Phase: phase 03
+- What: `Settings` with `get(name)` and `set(name, value)`, text values, names starting with the module id, table `setting`; new requirement MOD-29 (Q8).
+- Why: The mail settings are the first to need them.
+- Cost of change: high
+
+## 2026-12-31 A module's tests run in its own repository
+
+- Type: approval
+- Phase: phase 03
+- What: The core offers no base class for tests of modules; `module-example` and its CI show how it is done (Q9).
+- Why: No further public interface.
+- Cost of change: low
+
+## 2026-12-31 The cron container gives a running task one minute to finish
+
+- Type: assumption
+- Phase: phase 03
+- What: compose.yaml gets the container `cron` with `stop_grace_period: 1m`; a longer task is cut off on a stop and runs again later.
+- Why: E26 showed it lets a running task finish; the operation guide says so.
+- Cost of change: medium
+
+## 2026-12-31 The methods of a page slot are slot() and html()
+
+- Type: decision
+- Phase: phase 03
+- What: `PageSlotInterface` has `slot(): string` for the name of the slot and `html(): string` for the finished HTML; the shape is the user's answer to Q6, only the names are chosen here.
+- Why: The names say what each returns; the module interface may still change before 1.0.
+- Cost of change: medium
+
+## 2026-12-31 Everything around the scheduled tasks is called cron
+
+- Type: change
+- Phase: feedback on phase 03
+- What: Container `cron`, command `app:cron`, folder `src/Cron/`; the entity is `ScheduledTask`, the interface `ScheduledTaskInterface`. Names of interfaces end in `Interface`.
+- Why: The user's wish: one name.
+- Cost of change: medium
+
+## 2026-12-31 The containers start again by themselves
+
+- Type: change
+- Phase: feedback on phase 03
+- What: All three containers have `restart: unless-stopped`; a container stopped by hand stays stopped.
+- Why: After a restart of the server the application has to be there again.
+- Cost of change: low
+
+## 2026-12-31 A setting is saved the moment it is set
+
+- Type: decision
+- Phase: phase 04
+- What: `Settings::set(name, value)` writes at once, also flushing other unsaved changes of the caller, and `get(name)` returns null for a name with nothing stored. `set` with null deletes the value (2027-01-01).
+- Why: The smallest service; modules need no second step to save.
 - Cost of change: medium

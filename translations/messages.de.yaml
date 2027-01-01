@@ -1,1 +1,75 @@
-{}
+app:
+    name: Vereinshafen
+menu:
+    toggle: Menü ein- oder ausblenden
+    close: Menü schließen
+    submenu: Untermenü von %entry%
+    dashboard: Dashboard
+    settings: Einstellungen
+    modules: Module
+dashboard:
+    title: Dashboard
+    welcome_title: Willkommen im Vereinshafen
+    welcome: Hier verwaltest du deinen Verein an einem Ort.
+error:
+    title: Hier ist etwas schiefgelaufen
+    not_found: Diese Seite gibt es nicht. Prüfe die Adresse oder geh zurück zum Dashboard.
+    other: Das hat nicht geklappt. Versuch es später noch einmal.
+    back: Zum Dashboard
+module:
+    title: Module
+    installed_title: Installierte Module
+    none: Es ist noch kein Modul installiert.
+    module: Modul
+    version: Version
+    state: Ein oder aus
+    switch: Modul %id%
+    enabled: Das Modul %id% ist eingeschaltet.
+    disabled: Das Modul %id% ist ausgeschaltet.
+    form_refused: Die Anfrage wurde abgelehnt. Lade die Seite neu und versuch es noch einmal.
+    upload:
+        title: Modul hochladen
+        archive: ZIP-Datei mit dem Modul
+        submit: Hochladen
+        no_file: Wähle eine ZIP-Datei aus.
+        done: Das Modul %id% ist hochgeladen.
+        refused: Das Modul wurde nicht hochgeladen.
+        no_zip: Die Datei ist keine ZIP-Datei.
+        not_one_folder: Die ZIP-Datei muss genau einen Modulordner enthalten.
+        path_leaves_folder: Ein Pfad in der ZIP-Datei führt aus dem Ordner hinaus.
+        no_composer_json: Die Datei composer.json fehlt.
+        no_json: Die Datei composer.json enthält kein gültiges JSON.
+        wrong_type: Der "type" in der composer.json ist nicht "vereinshafen-module".
+        no_id: In der composer.json fehlt unter extra.vereinshafen.id eine gültige Kennung (Kleinbuchstaben, Ziffern und Bindestriche).
+        no_bundle: In der composer.json fehlt unter extra.vereinshafen.bundle die Bundle-Klasse.
+        no_psr4: In der composer.json fehlt autoload.psr-4.
+        folder_taken: Der Ordner "%folder%" gehört schon zu etwas anderem.
+    unfit:
+        no_version: Das Modul nennt in der composer.json keine passende Vereinshafen-Version (require "vereinshafen/vereinshafen").
+        no_constraint: 'Die Versionsangabe "%constraint%" des Moduls ist ungültig.'
+        version: 'Das Modul braucht Vereinshafen %constraint%, installiert ist %version%.'
+settings:
+    title: Einstellungen
+    submit: Speichern
+    saved: Die Einstellungen sind gespeichert.
+    refused: Die Einstellungen wurden nicht gespeichert.
+mail:
+    sent: Die Mail an %to% ist verschickt.
+    failed: Die Mail an %to% wurde nicht verschickt; der Grund steht im Protokoll des Servers.
+    title: Mail
+    settings:
+        host: Server
+        port: Port
+        username: Benutzername
+        username_help: Oft die Mailadresse des Kontos. Leer lassen, wenn der Server keine Anmeldung verlangt.
+        password: Passwort
+        password_help: Leer lassen, um das gespeicherte Passwort zu behalten.
+        sender: Absenderadresse
+        sender_help: Von dieser Mailadresse verschickt Vereinshafen seine Mails. Meist muss sie zum Mailkonto gehören.
+        verify_certificate: Zertifikat des Servers prüfen
+    test:
+        title: Testmail
+        recipient: Empfänger
+        submit: Testmail senden
+        subject: Testmail von Vereinshafen
+        text: Diese Mail zeigt, dass die Mail-Einstellungen von Vereinshafen stimmen.
