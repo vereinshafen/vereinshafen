@@ -16,6 +16,9 @@ STATUS: IN_PROGRESS
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
+- The user's application runs on this machine with data: containers `vereinshafen-*-1` and
+  `mailtest`, volumes and network `vereinshafen_*`, ports 8080 and 8025, image
+  `ghcr.io/vereinshafen/vereinshafen:dev`. Never stop, rebuild, retag or remove any of it.
 - Next: 07 Roles and rights, granted everywhere; then the work stops, 08 only when the user says so.
 
 ## Open manual checks
