@@ -107,12 +107,14 @@ them knows an area. "Administrator" means the one fixed account of IAM-07.
 
 - SEC-02 Every page, of the core or of a module, says who may open it: everybody, every logged-in user, or whoever holds a named right; a page that says nothing stays closed (goal 1) [unit]
 - SEC-03 A session that was not used for two hours has ended (goal 1) [unit]
+- SEC-11 A new password has at least 10 characters and no other rule, the same at the setup, "Neues Passwort", "Passwort ändern" and the server command; the field says the minimum length as a hint (goal 1) [unit]
 - SEC-10 The page that sets a new password without asking for the current one opens only with a valid link from a mail; the link does not log in and stops working once the password or the e-mail address has changed (goal 1) [unit]
 
 ### Interface (`UI`)
 
 - UI-06 The menu shows an entry only to whoever may open its page; an entry whose parent is hidden stands at the top level (goal 1) [unit]
 - UI-10 The dashboard greets the user with the e-mail address, the administrator as "Administrator" (members by name from layer 5 on, MEM-18) (goal 1) [unit]
+- UI-25 Whoever opens a page without the right for it reads on the error page "Für diese Seite fehlt dir das Recht." (goal 1) [unit]
 - UI-20 A user chooses in the user menu between light, dark and as the device is set, and that is remembered for the user (goal 1) [unit]
 - UI-24 The card "Verein" of the settings page changes the name of the club, which the bar at the top shows (goal 1) [unit]
 
@@ -336,6 +338,8 @@ that continue the numbers here.
 | AUTH-02 | 05 | |
 | SEC-02 | 05 | |
 | SEC-03 | 05 | |
+| SEC-11 | 05 | |
+| UI-25 | 05 | |
 | UI-06 | 05 | |
 | UI-10 | 05 | |
 | UI-24 | 05 | |

@@ -14,12 +14,13 @@ Done: phases 01–04, F1; tag wcc-milestone-1
 After phases 05 and 08 the example module follows with its phases 02 and 03, before
 the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`.
 
-- [ ] 05 Setup and login: everything is closed without a login, the pages name their right from now on, which only the administrator has so far. Requirements: OPS-04, OPS-05, AUTH-01, AUTH-02, SEC-02, SEC-03, UI-06, UI-10, UI-24, ROLE-09, ROLE-10. Depends on: 04.
+- [ ] 05 Setup and login: everything is closed without a login, the pages name their right from now on, which only the administrator has so far. Requirements: OPS-04, OPS-05, AUTH-01, AUTH-02, SEC-02, SEC-03, SEC-11, UI-06, UI-10, UI-24, UI-25, ROLE-09, ROLE-10. Depends on: 04.
       Success criteria:
       1. A fresh installation leads to the setup; afterwards the setup page is closed and the administrator is logged in with the address and password chosen there.
       2. Without a login every page but the login leads to the login page; a page of a module that names nobody stays closed even for the administrator.
       3. The settings and the module page open for the administrator only, because nobody else has `app.settings` yet; a user without it sees neither them nor their menu entries.
       4. The bar shows the name of the club, changed in the card "Verein", and the user menu with "Abmelden".
+      5. A password of 9 characters is refused at the setup and by the server command, one of 10 is taken; a page without the right says so in one plain sentence.
 - [ ] 06 Users and passwords: the administrator manages users, who set their passwords themselves. Requirements: IAM-01, IAM-02, IAM-03, IAM-04, IAM-06, IAM-07, IAM-08, MAIL-05, MAIL-18, SEC-10, UI-20. Depends on: 05.
       Success criteria:
       1. An invited user sets a password with the link of the mail and then logs in with it; the same link does not work a second time.

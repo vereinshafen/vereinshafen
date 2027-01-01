@@ -52,6 +52,8 @@ Binding rules for everything the user sees.
   without menu and bar.
 - Menu: "Benutzer" with "Rollen" and "Bereiche" under it. The page of a user has one card
   per subject: e-mail address, roles, invitation, lock and delete.
+- The error page has a sentence of its own for 403, "Für diese Seite fehlt dir das Recht.",
+  beside those for 404 and for everything else.
 - Deleting asks first in a dialog of Tabler that says what goes with it.
 - The role form lists the rights as checkboxes; the hint of a right stands below it, and
   from phase 08 on a right without area says "gilt nur überall".

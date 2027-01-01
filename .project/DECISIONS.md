@@ -33,6 +33,22 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2027-01-01 A password has at least 10 characters and no other rule
+
+- Type: approval
+- Phase: change
+- What: The same rule for every place a password is set, in the code once; the field names the minimum length.
+- Why: The user's addition when approving the plan of milestone 2.
+- Cost of change: low
+
+## 2027-01-01 Phase 05 is released for building, phase 06 is not
+
+- Type: approval
+- Phase: change
+- What: Phase 05, then phase 02 of module-example; both branches `wcc/milestone-2` are pushed and their CI must be green; then the work stops.
+- Why: The user reads the code before phase 06.
+- Cost of change: low
+
 ## 2027-01-01 Draft of milestone 2 approved
 
 - Type: approval

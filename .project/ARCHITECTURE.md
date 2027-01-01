@@ -355,6 +355,9 @@ core are more likely to change between versions. From phase 04 on these are:
   link itself is the key to the page, nobody is logged in by it, and no session has to
   remember that somebody came from a mail. `/password` asks for the current one with the
   constraint `UserPassword`.
+- The rule for a new password (at least 10 characters, nothing else) stands in one class,
+  which the forms and the server command use alike; the hint at the field takes the number
+  from there. The pages of phase 06 use the same.
 - `/setup` is open while there is no user; the login page leads there then. It stores the
   name of the club as `app.club_name` in `Settings`, from phase 07 on creates the role
   "Vorstand", from phase 08 on the area "Verein".
