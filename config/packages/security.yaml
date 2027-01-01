@@ -23,3 +23,13 @@ security:
                 enable_csrf: true
                 target: login
             login_throttling: ~
+
+# The tests hash many passwords; the lowest cost keeps them fast.
+when@test:
+    security:
+        password_hashers:
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10
