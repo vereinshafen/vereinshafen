@@ -1,4 +1,4 @@
-STATUS: MANUAL_CHECK
+STATUS: DONE
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -29,7 +29,7 @@ STATUS: MANUAL_CHECK
      phases/<id>/CHECKS.md. /wcc:project walks through them at the end of the
      milestone. -->
 
-- OPS-03 (03): a task runs in the background through the cron container and is not lost by a restart
+- none
 
 ## Open decisions
 
