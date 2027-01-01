@@ -50,7 +50,7 @@ Karten zeigen; Seiten mit vielen Einstellungen stehen im Menü unter „Einstell
 ### Mail
 
 - **Mailserver eintragen:** Trage in der Karte „Mail“ Server, Port, Benutzername, Passwort
-  und Absender ein und klicke „Speichern“. Server, Port und Absender sind Pflicht. Das
+  und Absenderadresse ein und klicke „Speichern“. Server, Port und Absenderadresse sind Pflicht. Das
   Passwort lässt du leer, um das gespeicherte zu behalten. Wozu jedes Feld dient, steht
   in den [Einstellungen](../betrieb/einstellungen.md#mail-einstellungen).
 - **Testmail senden:** Trage darunter im Feld „Empfänger“ eine Adresse ein und klicke

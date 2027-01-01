@@ -61,9 +61,11 @@ mail:
         host: Server
         port: Port
         username: Benutzername
+        username_help: Oft die Mailadresse des Kontos. Leer lassen, wenn der Server keine Anmeldung verlangt.
         password: Passwort
         password_help: Leer lassen, um das gespeicherte Passwort zu behalten.
-        sender: Absender
+        sender: Absenderadresse
+        sender_help: Von dieser Mailadresse verschickt Vereinshafen seine Mails. Meist muss sie zum Mailkonto gehören.
         verify_certificate: Zertifikat des Servers prüfen
     test:
         title: Testmail

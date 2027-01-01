@@ -22,14 +22,21 @@ final class MailSettingsType extends AbstractType
         $builder
             ->add('host', TextType::class, ['label' => 'mail.settings.host'])
             ->add('port', IntegerType::class, ['label' => 'mail.settings.port'])
-            ->add('username', TextType::class, ['label' => 'mail.settings.username', 'required' => false])
+            ->add('username', TextType::class, [
+                'label' => 'mail.settings.username',
+                'required' => false,
+                'help' => 'mail.settings.username_help'
+            ])
             ->add('password', PasswordType::class, [
                 'label' => 'mail.settings.password',
                 'required' => false,
                 'help' => 'mail.settings.password_help',
                 'attr' => ['autocomplete' => 'new-password']
             ])
-            ->add('sender', EmailType::class, ['label' => 'mail.settings.sender'])
+            ->add('sender', EmailType::class, [
+                'label' => 'mail.settings.sender',
+                'help' => 'mail.settings.sender_help'
+            ])
             ->add('verifyCertificate', CheckboxType::class, [
                 'label' => 'mail.settings.verify_certificate',
                 'required' => false,

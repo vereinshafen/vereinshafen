@@ -26,9 +26,9 @@ und in der Datenbank gespeichert. Das Passwort liegt dort unverschlüsselt.
 |------|-----------|
 | Server | Name des SMTP-Servers. Pflicht. |
 | Port | Port des Servers, 1 bis 65535. Vorgabe: 587. |
-| Benutzername | Anmeldename am Server. Leer: Die Anwendung meldet sich nicht an. |
+| Benutzername | Anmeldename am Server, oft die Mailadresse des Kontos. Leer lassen, wenn der Server keine Anmeldung verlangt. |
 | Passwort | Passwort zum Benutzernamen. Leer lassen, um das gespeicherte Passwort zu behalten. |
-| Absender | Mailadresse, von der aus die Anwendung sendet. Pflicht. |
+| Absenderadresse | Von dieser Mailadresse verschickt Vereinshafen seine Mails. Meist muss sie zum Mailkonto gehören. Pflicht. |
 | Zertifikat des Servers prüfen | Eingeschaltet (Vorgabe): Die Verbindung gilt nur mit einem gültigen Zertifikat. Ausschalten nur für einen Server mit selbst ausgestelltem Zertifikat. |
 
 Die Verbindung ist immer verschlüsselt: Port 465 nutzt TLS von Beginn an, jeder
