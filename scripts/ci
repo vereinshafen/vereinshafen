@@ -9,5 +9,6 @@ $php composer install --no-progress
 $php composer lint
 $php composer test
 $php composer audit
-$php php bin/console importmap:audit
+# Only this call gets the token GitHub gives the run; without one it asks logged out.
+docker compose -f compose.tools.yaml run --rm -e GITHUB_TOKEN php php bin/console importmap:audit
 docker build --target app --tag vereinshafen-ci .

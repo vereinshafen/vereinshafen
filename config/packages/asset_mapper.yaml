@@ -4,3 +4,16 @@ framework:
             - assets/
         server: true
         importmap_polyfill: false
+
+# importmap:audit asks api.github.com. With a GITHUB_TOKEN, as in the CI, it does so
+# logged in, which has a higher limit; no other server gets the token.
+when@dev:
+    framework:
+        http_client:
+            scoped_clients:
+                github.client:
+                    scope: 'https://api\.github\.com/'
+                    auth_bearer: '%env(default::GITHUB_TOKEN)%'
+
+    services:
+        asset_mapper.http_client: '@github.client'

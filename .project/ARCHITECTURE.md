@@ -172,7 +172,9 @@ A folder holds about 12 files at most.
   one or two requests fail (file by file: 500 for about 2 s); the next requests
   use the new state (E13, accepted, Q1).
 - Updates of Tabler and Stimulus in `assets/vendor/` are done by hand with
-  `importmap:update`; `importmap:audit` runs in `scripts/ci` (Q3).
+  `importmap:update`; `importmap:audit` runs in `scripts/ci` (Q3). In the CI it asks
+  GitHub with the token of the run (`GITHUB_TOKEN`), through a scoped client for
+  `https://api.github.com/` in `config/packages/asset_mapper.yaml`, `dev` only.
 
 ### Extension points
 
