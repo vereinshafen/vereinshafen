@@ -17,20 +17,7 @@ the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`
 - [x] 05 Setup and login (OPS-04, OPS-05, AUTH-01, AUTH-02, SEC-02, SEC-03, SEC-11, UI-06, UI-10, UI-24, UI-25, ROLE-09, ROLE-10)
 - [x] T1 Tooling: every checkout on its own
 - [x] F2 Feedback on phase 05 (UI-26)
-- [ ] 06 Users and passwords: the administrator manages users, who set their passwords themselves. Requirements: IAM-01, IAM-02, IAM-03, IAM-04, IAM-06, IAM-07, IAM-08, MAIL-05, MAIL-18, SEC-10, UI-20. Depends on: 05.
-      Success criteria:
-      1. An invited user sets a password with the link of the mail and then logs in with it; the same link does not work a second time.
-      2. The link starts with `APP_URL`, also when the page was requested under another host name.
-      3. "Passwort ändern" in the user menu refuses a wrong current password.
-      4. Locking a user ends its open session with the next click.
-      5. Light or dark is the same again after logging in on another browser.
-      The documentation plan adds `APP_URL` to `.env.example`, the settings and the
-      installation guide, in the style of the entries there.
-      Also part of this phase, the user's request: the Twig function `user_name(user)` decides
-      between "Administrator" and the e-mail address and returns plain text; the bar, the
-      dashboard and the list of users use it. `templates/user/name.html.twig` and the `|raw` in the
-      dashboard go, the test with the apostrophe stays. New columns of the users go into the
-      migration that creates their table.
+- [x] 06 Users and passwords (IAM-01, IAM-02, IAM-03, IAM-04, IAM-06, IAM-07, IAM-08, MAIL-05, MAIL-18, SEC-10, UI-20)
 - [ ] 07 Roles and rights, granted everywhere. Requirements: IAM-05, ROLE-03, ROLE-04, ROLE-05, ROLE-06, ROLE-07, ROLE-13, ROLE-15. Depends on: 06.
       Success criteria:
       1. A user with a role sees exactly the pages and menu entries of its rights, a user without one only the dashboard and the user menu.

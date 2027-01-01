@@ -12,11 +12,11 @@ STATUS: IN_PROGRESS
 - Milestone: 2
 - Phase: -
 - Base branch: wcc/milestone-2
-- Last done: F2 Menu entries and settings cards stand in the order of their priorities, so a module without a number sits between Dashboard and Einstellungen; a too short password gets its own German sentence, the setup is a subject of its own, templates read settings with setting(), and the handbooks describe the order and the function.
+- Last done: 06 The administrator lists, creates, changes, invites, locks and deletes users under Benutzer; users set their password with the link of a mail, get a new one with Passwort vergessen?, change it in the user menu and choose light, dark or the device there; every link in a mail starts with APP_URL.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
-- Next: 06 Users and passwords; then the work stops, 07 only when the user says so.
+- Next: 07 Roles and rights, granted everywhere; only when the user says so.
 
 ## Open manual checks
 

@@ -347,17 +347,17 @@ that continue the numbers here.
 | UI-26 | F2 | x |
 | ROLE-09 | 05 | x |
 | ROLE-10 | 05 | x |
-| IAM-01 | 06 | |
-| IAM-02 | 06 | |
-| IAM-03 | 06 | |
-| IAM-04 | 06 | |
-| IAM-06 | 06 | |
-| IAM-07 | 06 | |
-| IAM-08 | 06 | |
-| MAIL-05 | 06 | |
-| MAIL-18 | 06 | |
-| SEC-10 | 06 | |
-| UI-20 | 06 | |
+| IAM-01 | 06 | x |
+| IAM-02 | 06 | x |
+| IAM-03 | 06 | x |
+| IAM-04 | 06 | x |
+| IAM-06 | 06 | x |
+| IAM-07 | 06 | x |
+| IAM-08 | 06 | x |
+| MAIL-05 | 06 | x |
+| MAIL-18 | 06 | x |
+| SEC-10 | 06 | x |
+| UI-20 | 06 | x |
 | IAM-05 | 07 | |
 | ROLE-03 | 07 | |
 | ROLE-04 | 07 | |
