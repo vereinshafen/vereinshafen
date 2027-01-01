@@ -179,12 +179,12 @@ with the user. Then, under "After this version", what comes after them.
 
 - MOD-16 A section gives its title, its content and the right it needs, and knows nothing of where or how the dashboard shows it (goal 3) [unit]
 
-### Layer 4: Club data: ranks and ways of paying
+### Layer 4: Club data: statuses, fees and ways of paying
 
 #### Members (`MEM`)
 
-- MEM-01 Statuses are freely definable, each with two switches, "Zählt als Mitglied" and "Darf sich anmelden" (goal 2) [unit]
-- MEM-02 Ranks are freely definable, each with its fee per year (goal 2) [unit]
+- MEM-01 Statuses are freely definable, each with two switches, "Zählt als Mitglied" and "Darf sich anmelden". A changed switch holds at once for everybody with that status, for the length of membership also in the past, and switching off "Darf sich anmelden" ends their open sessions; a note at the form says so (goal 2) [unit]
+- MEM-02 Fees ("Beitrag") are freely definable, each with a name and an amount per year, 0 € allowed; every member has exactly one (goal 2) [unit]
 - MEM-03 The ways of paying are a fixed list: yearly, half-yearly, quarterly, monthly (goal 2) [unit]
 
 ### Layer 5: Members
@@ -194,18 +194,20 @@ with the user. Then, under "After this version", what comes after them.
 - MEM-04 Every member has one of the ways of paying, yearly for a new one; it is shown at the member and on the own data (goal 2) [unit]
 - MEM-05 Whoever holds the right to edit members creates and edits a member with name, address, e-mail address and nickname (goal 2) [unit]
 - MEM-06 Custom fields of the types text, number, date, yes/no and choice appear in the member form and list (goal 2) [unit]
-- MEM-07 The member list is searched and filtered by status and rank (goal 2) [unit]
+- MEM-07 The member list is searched and filtered by status and fee (goal 2) [unit]
 - MEM-08 The member list is exported as a table file (goal 2) [unit]
 - MEM-09 In the browser a member with a custom field is created and found again in the list (goal 2) [e2e]
-- MEM-10 Every member has exactly one status, changed only by hand by whoever may edit members and never automatically. Each one is kept with "von" and "bis"; the current one is the last. A change ends the old one and begins the new one on a date that is today by default, may lie earlier but not in the future, and can be corrected later. The length of membership is the sum of the times whose status counts as a member (goal 2) [unit]
-- MEM-11 A custom field can be set as required; the member form then does not save without a value for it (goal 2) [unit]
+- MEM-10 Every member has a history of statuses, each with the day it begins ("von"); "bis" is the beginning of the next one and only shown, so there are no gaps. The current status is the one with the latest "von". It is changed only by hand by whoever may edit members, never automatically; the date is today by default. The length of membership is the sum of the times whose status counts as a member (goal 2) [unit]
+- MEM-25 A status with an earlier date takes its place in the history: the one before ends there, and the current one stays. A date can be corrected and an entry deleted, the one before then goes on; the last remaining entry cannot be deleted. A date in the future and a second entry of the member on the same day are refused at the field (goal 2) [unit]
+- MEM-11 A custom field can be set as required; the member form then does not save without a value for it, whatever the status of the member (goal 2) [unit]
 - MEM-12 No two members have the same e-mail address, compared without regard to case; saving a second one is refused, an empty one stays allowed (goal 2) [unit]
 - MEM-13 A member stays on record whatever the status; deleting a member removes the record with its custom values, its history of statuses and its user (goal 2) [unit]
 - MEM-14 A section of the dashboard shows the number of members whose status counts as a member and leads to the member list (goal 2) [unit]
-- MEM-15 A tick "Zugang anlegen und Einladung senden" in the member form creates a user with the e-mail address of the member and sends the invitation; on the page of a member without a user a button does the same. A member has at most one user, and apart from the administrator every user belongs to a member (goal 2) [unit]
-- MEM-24 Inviting, locking by hand, granting roles and removing the access stand on the page of the member, and the member list shows who has access; the menu entry "Benutzer" and its pages are gone (goal 2) [unit]
+- MEM-15 A tick "Zugang anlegen und Einladung senden" in the member form creates a user with the e-mail address of the member and sends the invitation; on the page of a member without a user a button does the same; both are for whoever holds `app.users` too. A member has at most one user, and apart from the administrator every user belongs to a member (goal 2) [unit]
+- MEM-24 Inviting, locking by hand, granting roles and removing the access stand on the page of the member and need `app.users` besides the right for the page; without it that part is not shown. The member list shows who has access; the menu entry "Benutzer" and its pages are gone (goal 2) [unit]
 - MEM-16 The e-mail address is changed at the member, and the user of the member takes it over (goal 2) [unit]
-- MEM-17 A user may log in only while the status of its member allows it and it is not locked by hand; changing to a status that does not allow it ends the open sessions too (goal 2) [unit]
+- MEM-17 A user may log in only while the status of its member allows it and it is not locked by hand; changing to a status that does not allow it ends the open sessions too. A lock by hand stays whatever the status and is lifted only with `app.users` (goal 2) [unit]
+- DOC-09 The user guide says that whoever manages access needs both the right to edit members and `app.users`, and that the account of the administrator is for technical work and emergencies, mostly with the address of the club: an administrator who is a member has an account of the own with the own address (goal 2) [unit]
 - MEM-18 The greeting of the dashboard shows the name of the member the user belongs to, and stays "Administrator" for the administrator; the members add this themselves, the dashboard does not know them (goal 2) [unit]
 
 #### Modules (`MOD`)
@@ -214,7 +216,7 @@ with the user. Then, under "After this version", what comes after them.
 
 #### Own data (`SELF`)
 
-- SELF-01 The user of a member sees the own data on "Meine Daten": name, address, e-mail address, nickname, status, rank with its fee, way of paying, history of statuses and the custom fields members see (SELF-03); with the right "Eigene Daten bearbeiten" the member changes address, e-mail address, nickname and the custom fields released for it (goal 2) [unit]
+- SELF-01 The user of a member sees the own data on "Meine Daten": name, address, e-mail address, nickname, status, fee with its amount, way of paying, history of statuses and the custom fields members see (SELF-03); with the right "Eigene Daten bearbeiten" the member changes address, e-mail address, nickname and the custom fields released for it (goal 2) [unit]
 - SELF-02 A new e-mail address a member enters holds only after a click on a link mailed to it, valid 24 hours; the old address gets a notice; an address another member has is refused (goal 2) [unit]
 - SELF-03 A custom field says what the member does with it on the own data: does not see it, sees it, or may change it; a new field is seen, so a club hides an internal field itself (goal 2) [unit]
 
@@ -259,7 +261,7 @@ with the user. Then, under "After this version", what comes after them.
 
 #### Mass mail (`MASS`)
 
-- MASS-01 A mail is written to all members or to a selection by status and rank, with a preview of the recipients (goal 2) [unit]
+- MASS-01 A mail is written to all members, that is everybody whose status counts as a member, or to a selection by status and fee, which reaches others too, with a preview of the recipients (goal 2) [unit]
 - MASS-02 The text can address each member personally with name or nickname (goal 2) [unit]
 - MASS-03 In the browser a mass mail is sent and arrives once per member at the test mail server (goal 2) [e2e]
 - MASS-04 Files are attached to a mass mail and every recipient gets them (goal 2) [unit]

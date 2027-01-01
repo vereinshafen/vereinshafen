@@ -33,6 +33,38 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2027-01-01 The form of the test mail follows UI-13 too
+
+- Type: decision
+- Phase: change
+- What: Built with phase 07; no exception for it in UI-13 or the user guide.
+- Why: The user asked for one way for all forms.
+- Cost of change: low
+
+## 2027-01-01 Data and access of a member need two rights
+
+- Type: approval
+- Phase: change
+- What: The data of a member, the status included, need the right to edit members; inviting, locking, roles and removing the access need `app.users` besides it. Whoever edits members thus also decides by the status who may log in.
+- Why: The user wants it so; whoever manages access gets both rights.
+- Cost of change: medium
+
+## 2027-01-01 The rank is called fee
+
+- Type: approval
+- Phase: change
+- What: "Beitrag", in English "fee": a name and an amount per year, 0 € included, such as Vollmitglied, Ermäßigt, Extern. Every member has exactly one; the way of paying stays. Required custom fields hold for every member, without an exception for a status.
+- Why: The user's name for it; an external person gets a fee of 0 € instead of a special rule.
+- Cost of change: medium
+
+## 2027-01-01 The account of the administrator is for technical work and emergencies
+
+- Type: approval
+- Phase: change
+- What: It mostly has the address of the club. An administrator who is a member has an account of the own with another address.
+- Why: An e-mail address exists only once among the users.
+- Cost of change: low
+
 ## 2027-01-01 A menu entry with a submenu is a MenuItem with a submenu name
 
 - Type: decision
@@ -93,7 +125,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: approval
 - Phase: change
-- What: Every status has the switches "Zählt als Mitglied" and "Darf sich anmelden" (Aktiv and Passiv both, Extern only the second, Ausgetreten none). A member has exactly one, changed by hand only, by whoever may edit members; a single person can also be locked by hand. Mass mails are chosen by status and need no switch.
+- What: Every status has the switches "Zählt als Mitglied" and "Darf sich anmelden" (Aktiv and Passiv both, Extern only the second, Ausgetreten none). A member has exactly one, changed by hand only, by whoever may edit members; a single person can also be locked by hand, which the status does not touch. A changed switch holds at once, also for the past. Mass mails are chosen by status and need no switch; "all members" are those whose status counts as a member.
 - Why: The user's decision for layers 4 and 5; nothing of it is built before.
 - Cost of change: high
 
@@ -101,8 +133,8 @@ in ARCHITECTURE.md or the plan.
 
 - Type: approval
 - Phase: change
-- What: Each status is kept with "von" and "bis", the last is the current one; the length of membership is the sum of the times whose status counts as a member.
-- Why: One history instead of two that can contradict each other.
+- What: Each status is kept with "von" only; "bis" is the beginning of the next one and only shown, the latest "von" is the current one. Entries can be put in between, corrected and deleted, except the last remaining one; the length of membership is the sum of the times whose status counts as a member.
+- Why: One history instead of two that can contradict each other, and without stored ends there can be no gaps.
 - Cost of change: high
 
 ## 2027-01-01 Apart from the administrator every user belongs to a member
@@ -502,7 +534,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: idea
-- What: The fee of the rank and the way of paying are only shown; who has paid is seen in the bookings alone.
+- What: The fee and the way of paying are only shown; who has paid is seen in the bookings alone.
 - Why: The user keeps the first version small; a module can add it later.
 - Cost of change: low
 

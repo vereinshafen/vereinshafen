@@ -26,6 +26,8 @@ the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`
       3. A role saved while a module is switched off has the rights of that module again once it is switched on.
       "Rollen" stands under "Einstellungen" with the priority 900 and needs `app.users`, so a user
       with that right alone sees "Einstellungen" with "Rollen" only.
+      4. A refused test mail (the form "Empfänger" in the card "Mail") follows UI-13 like every other form:
+      the settings page is shown again with the message above its field and the error at it (left over from F3).
 - [ ] 08 Areas: a role holds everywhere or in one area. Requirements: ROLE-01, ROLE-02, ROLE-08, ROLE-14. Depends on: 07.
       Success criteria:
       1. A user with a role in one area sees in a list only the entries of that area and is refused an entry of another one by its address.
@@ -41,7 +43,7 @@ in REQUIREMENTS.md.
 
 - Milestone 3, interface: lists with search, sorting and paging; dashboard with
   sections; messages and forms in one form.
-- Milestone 4, club data: statuses with their two switches, ranks with their fee, ways of paying.
+- Milestone 4, club data: statuses with their two switches, fees, ways of paying.
 - Milestone 5, members: administration, history of statuses, custom fields,
   export, access for members in place of the page "Benutzer", "Meine Daten".
 - Milestone 6, finances: accounts, bookings, splitting, transfers, receipts

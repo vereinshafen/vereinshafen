@@ -34,7 +34,7 @@ of its own; after each the work stops and the user reads the code.
    The example module is built with it and grows with every layer.
 2. Users: login, areas, roles and rights; a role can be limited to one area
 3. Interface: lists, and a dashboard made of sections each user arranges
-4. Club data: ranks with their fee, ways of paying, and statuses that say who counts as a
+4. Club data: fees (name and amount per year), ways of paying, and statuses that say who counts as a
    member and who may log in
 5. Members: administration with the history of statuses and the access of each, custom fields, "Meine Daten" for the members
 6. Finances: accounts, bookings with receipts, import of bank exports
@@ -73,7 +73,7 @@ rebuilt in a later version while the modules keep running.
 - MariaDB. It stays possible by leaving out what only PostgreSQL has;
   nothing is built or tested for it.
 - Dues: showing which member has paid, or collecting dues. This version only
-  shows the fee of the rank and the way of paying; a module can add it.
+  shows the fee and the way of paying; a module can add it.
 - Turbo. Forms keep to the standard of Symfony, so it could be added.
 
 ## Constraints

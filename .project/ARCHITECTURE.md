@@ -327,8 +327,9 @@ core are more likely to change between versions. From phase 04 on these are:
 - A server without TLS is refused before the login; port 465 is TLS from the
   start, every other port STARTTLS. The time limit is a fixed 10 seconds for
   the connect and each answer of the server.
-- The test mail is a block in the page slot `settings.mail`; `MailController` only
-  sends it and goes back to the settings page.
+- The test mail is a block in the page slot `settings.mail`; once it is
+  sent, the settings page tells the result at the top; a refused form shows the settings page
+  again with its errors like every other form (UI-13).
 
 ### User
 
@@ -387,7 +388,9 @@ core are more likely to change between versions. From phase 04 on these are:
   Passwort" and "Passwort ändern" use that type, the server command the constraint alone. Message
   and hint take the number from `NewPasswordConstraint::MIN_LENGTH`.
 - From layer 5 on every user but the administrator belongs to one member, and `Member/` manages
-  the access: inviting, locking, roles. Whether somebody may log in is then asked of the lock and
+  the access: inviting, locking, roles. That part of the page needs `app.users` besides the right
+  to edit members. The history of statuses stores only the beginning of each entry; the end is the
+  beginning of the next. Whether somebody may log in is then asked of the lock and
   of the status of the member; the page and list of users go.
 - How a user is shown ("Administrator" or the e-mail address) is decided by the Twig function
   `user_name(user)` of `UserTwigExtension`, which returns plain text, for the bar, the dashboard and the list of users.
