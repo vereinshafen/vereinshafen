@@ -38,11 +38,14 @@ final class Menu
             }
         }
 
-        return array_values(array_filter(
-            $items,
-            static fn (MenuItem $item): bool => $parent === (
-                in_array($item->parent, $parents, true) ? $item->parent : null
-            )
-        ));
+        $found = [];
+        foreach ($items as $item) {
+            $itemParent = in_array($item->parent, $parents, true) ? $item->parent : null;
+            if ($itemParent === $parent) {
+                $found[] = $item;
+            }
+        }
+
+        return $found;
     }
 }
