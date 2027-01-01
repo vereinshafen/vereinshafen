@@ -12,12 +12,11 @@ STATUS: IN_PROGRESS
 - Milestone: 2
 - Phase: -
 - Base branch: wcc/milestone-2
-- Last done: 05 A fresh installation leads to the setup, which creates the administrator and logs them in; without a login every page leads to the login, a page names who may open it, the settings and modules need the right app.settings, the bar shows the club name from the card Verein, and app:admin:password sets a new password.
+- Last done: T1 Every checkout and worktree runs its tests, end-to-end run and module checks under compose names of its own (scripts/name, scripts/php), so checkouts testing at the same time no longer disturb each other, and cleanup removes only the own containers, volumes and images.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
-- Next: T1 and F2 with the user's changes after reading phase 05; then the work
-  stops, 06 only when the user says so.
+- Next: F2 Feedback on phase 05; then the work stops, 06 only when the user says so.
 
 ## Open manual checks
 
