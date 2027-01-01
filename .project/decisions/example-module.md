@@ -20,16 +20,24 @@ Agreed with the user on 2026-12-31.
 module-example/
   composer.json
   config/services.yaml
-  assets/
-    controllers/example/
-  migrations/Version20270104101500_CreateNote.php
+  migrations/Version20270101120000_CreateNote.php
   src/
     ExampleModule.php
     ExampleMenu.php
+    ExampleDashboardSlot.php
+    ExampleCard.php
+    NoteMailer.php
+    Command/ListNotesCommand.php
     Controller/NoteController.php
     Entity/Note.php
-  templates/note/list.html.twig
+    EventListener/HeaderListener.php
+    Form/NoteType.php
+    Form/NoticeType.php
+    Task/NoteCleanupTask.php
+  templates/dashboard.html.twig
+  templates/note/index.html.twig
   translations/example.de.yaml
+  translations/validators.de.yaml
 ```
 
 ```json
@@ -37,6 +45,7 @@ module-example/
     "name": "vereinshafen/module-example",
     "type": "vereinshafen-module",
     "version": "0.1.0",
+    "description": "Notizen, als Vorlage für eigene Module",
     "license": "AGPL-3.0-only",
     "require": { "vereinshafen/vereinshafen": "^0.1" },
     "autoload": { "psr-4": { "Vereinshafen\\Example\\": "src/" } },
@@ -47,6 +56,18 @@ module-example/
         }
     }
 }
+```
+
+```yaml
+# config/services.yaml
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Vereinshafen\Example\:
+        resource: '../src/'
+        exclude: '../src/ExampleModule.php'
 ```
 
 ```php
@@ -72,12 +93,26 @@ Symfony names the Twig namespace after the bundle class, here `@ExampleModule`
 ```php
 final class NoteController extends AbstractController
 {
-    #[Route('/example/notes', name: 'example_notes')]
-    public function list(EntityManagerInterface $entityManager): Response
-    {
-        $notes = $entityManager->getRepository(Note::class)->findAll();
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ClockInterface $clock,
+        private readonly NoteMailer $mailer
+    ) {
+    }
 
-        return $this->render('@ExampleModule/note/list.html.twig', ['notes' => $notes]);
+    #[Route('/example/notes', name: 'example_notes', methods: ['GET', 'POST'])]
+    public function notes(Request $request): Response
+    {
+        $form = $this->createForm(NoteType::class)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            // saves the note, has it mailed, sets the messages
+            return $this->redirectToRoute('example_notes');
+        }
+
+        return $this->render('@ExampleModule/note/index.html.twig', [
+            'form' => $form,
+            'notes' => $this->entityManager->getRepository(Note::class)->findBy([], ['createdAt' => 'DESC'])
+        ]);
     }
 }
 ```
@@ -90,12 +125,46 @@ final class ExampleMenu implements MenuProviderInterface
 {
     public function menuItems(): array
     {
-        return [
-            new MenuItem(
-                label: new TranslatableMessage('menu.notes', domain: 'example'),
-                route: 'example_notes'
-            )
-        ];
+        return [new MenuItem(new TranslatableMessage('menu.notes', domain: 'example'), 'example_notes')];
     }
 }
 ```
+
+## Draft of 2027-01-01, waiting for the user's approval
+
+Nothing of it is built before the user agrees. The examples above were tried
+in a throwaway folder against an unchanged copy of the core (`a9f3a3b`).
+
+The user's order: every extension point once and as simply as possible (page
+with a table of its own, menu entry, block on the dashboard, settings card,
+scheduled task, event, command, form with a message of its own, mail); no page
+under the settings; no release; what is awkward in the module is a hint that the
+core should become simpler and is reported, not worked around.
+
+Requirements of the module:
+
+- NOTE-01 The page "Notizen" in the menu lists the notes, newest first, and adds one [unit]
+- NOTE-02 An empty note is refused with a message of the module at the field [unit]
+- NOTE-03 The dashboard shows how many notes there are [unit]
+- NOTE-04 The card "Notizen" in the settings takes an address; each new note is mailed to it, without an address nothing is sent; a mail that fails leaves the note saved and says so [unit]
+- NOTE-05 Notes older than a year are deleted every night [unit]
+- NOTE-06 The command `example:notes` lists the notes [unit]
+- NOTE-07 A listener adds the header `X-Example` to every answer [unit]
+- DEV-01 Linter and tests run in the module's own repository against the unchanged application, with the style rules of the core [none]
+- DEV-02 CI packs the ZIP that the module page takes; a version tag would publish it, and none is set [none]
+
+Proposed: no Stimulus controller, because the user's list does not name one.
+
+Proposed for the core, before the module is built (1, 2 and 3 tried out in the copy):
+
+1. The kernel loads the classes of an enabled module as services. Then
+   `config/services.yaml` and `loadExtension()` go from every module, and a
+   class that is silently missing is no longer possible.
+2. `Kernel::$modulesDirectory` gets the folder `modules/` as its default. Without
+   it no test of a module starts: `KernelTestCase` passes two values only.
+3. PHPStan gets the entity manager (`objectManagerLoader`); otherwise it
+   reports every generated id of an entity.
+4. `Settings::set()` takes null and then deletes the value; otherwise an emptied
+   field of a card needs `?? ''` on saving and on reading.
+5. The handbook names `{% trans_default_domain 'example' %}` instead of the
+   domain at every text of a template.
