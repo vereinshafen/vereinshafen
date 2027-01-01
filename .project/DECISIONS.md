@@ -33,6 +33,23 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2027-01-01 The work stops after every phase
+
+- Type: change
+- Phase: change
+- What: After every phase the work stops, and the next one starts only on the user's word; in every pause the user gets the files in reading order with one sentence each and how to see the result in the browser.
+- Why: The user wants to read the code of each phase before more is built on it.
+- Cost of change: low
+- Replaces: 2026-12-31 The work stops after F1, after phase 02 and after each layer
+
+## 2027-01-01 Dependabot keeps Symfony at 7.4 and groups the updates of Composer
+
+- Type: change
+- Phase: change
+- What: No new major version is proposed for `symfony/*`; all other version updates of Composer come in one pull request a week.
+- Why: The project stays on Symfony 7.4 LTS, and single packages of 8.2 do not fit it.
+- Cost of change: low
+
 ## 2027-01-01 Submenus are folded in and open with an arrow
 
 - Type: change
@@ -104,14 +121,6 @@ in ARCHITECTURE.md or the plan.
 - What: The page `/settings` shows one card per subject (`SettingsCardInterface`), the module page lies at `/settings/modules` with `/upload`, `/{id}/enable` and `/{id}/disable` below it, the test mail is sent to `/settings/mail/test`; no redirect from the addresses before. A module with many settings has a page of its own with a menu entry under the fixed route `settings`.
 - Why: The user's wish: one place for settings, and the same way for the core and modules.
 - Cost of change: high (module authors rely on the interface and the route name)
-
-## 2026-12-31 The work stops after F1, after phase 02 and after each layer
-
-- Type: change
-- Phase: feedback
-- What: After the feedback on phase 01 is built the work stops; phase 02 starts on the user's word, then the work stops after phase 02 and after each layer. In every pause the user gets the files in reading order with one sentence each and how to see the result in the browser.
-- Why: The user wants to look at the result.
-- Cost of change: low
 
 ## 2026-12-31 A proxy is trusted through the setting TRUSTED_PROXIES
 

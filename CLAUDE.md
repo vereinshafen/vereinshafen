@@ -21,8 +21,8 @@ These rules come before everything below.
   trial installations run under a compose project name of their own and are
   removed afterwards.
 - No release and no published Docker image before the user asks for one.
-- Stop after phase F1 and after phase 02, then after each layer (milestone), so
-  the user can read the code. The next phase starts only when the user says so.
+- Stop after every phase, so the user can read the code. The next phase starts
+  only when the user says so.
 
 ## Code style
 

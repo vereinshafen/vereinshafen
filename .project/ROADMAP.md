@@ -1,10 +1,9 @@
 # ROADMAP: Vereinshafen
 
-<!-- Every layer is a milestone. In layer 1 the work stops after phase 01 and
-     again after phases 02 and 03, then after each layer, so the user reads the code
-     and gives feedback; the next phase starts only when the user says so. In
-     every pause the user gets the files in reading order, one sentence each,
-     and how to see the result in the browser. -->
+<!-- Every layer is a milestone. The work stops after every phase, so the user
+     reads the code and gives feedback; the next phase starts only when the
+     user says so. In every pause the user gets the files in reading order, one
+     sentence each, and how to see the result in the browser. -->
 
 ## Milestone 1: Foundation
 
