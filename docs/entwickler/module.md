@@ -133,7 +133,8 @@ services:
 
 `MenuProviderInterface` (`Vereinshafen\Layout\Api`) fügt Einträge zum Menü links hinzu.
 Ein `MenuItem` (`Vereinshafen\Layout\Model`) ist ein Datenobjekt mit einer
-übersetzbaren Beschriftung und dem Namen einer Route:
+übersetzbaren Beschriftung, dem Namen einer Route, dem Recht der Seite und
+optional `parent` und `submenu`:
 
 ```php
 use Symfony\Component\Translation\TranslatableMessage;
@@ -152,12 +153,21 @@ final class ExampleMenu implements MenuProviderInterface
 ```
 
 Der dritte Wert ist das Recht der Seite (`null` heißt: jeder Angemeldete); wer es nicht
-hat, sieht den Eintrag nicht, siehe [Rechte](#rechte). Der Wert `parent` stellt einen Eintrag eingerückt unter einen anderen: Er nennt
-die Route des übergeordneten Eintrags. Es gibt nur diese eine Unterebene. Sie ist
-aufgeklappt, solange eine ihrer Seiten oder die Seite des übergeordneten Eintrags offen
-ist; sonst öffnet sie der Pfeil neben dem Eintrag. Gibt es den übergeordneten Eintrag nicht, steht der Eintrag auf der
-obersten Ebene. Die Route `settings` des Eintrags „Einstellungen“ bleibt, darauf
-kannst du dich verlassen.
+hat, sieht den Eintrag nicht, siehe [Rechte](#rechte). Der Wert `parent` stellt einen Eintrag eingerückt unter ein Untermenü: Er nennt den
+Namen des Untermenüs. Es gibt nur diese eine Unterebene. Ein Eintrag, dessen `parent`
+kein Untermenü nennt, steht auf der obersten Ebene. Den Namen `settings` des Untermenüs
+„Einstellungen“ kannst du dir verlassen.
+
+Ein Untermenü ist selbst ein `MenuItem` ohne Seite: Route und Recht sind `null`, der Name
+steht in `submenu`. Es klappt beim Klick auf und zu, ist aufgeklappt, solange eine seiner
+Seiten offen ist, und erscheint nur, wenn ein Eintrag darunter für den Benutzer sichtbar
+ist:
+
+```php
+new MenuItem(new TranslatableMessage('menu.reports', domain: 'example'), null, null, submenu: 'reports')
+```
+
+Einen Eintrag darunter stellst du mit `parent: 'reports'`.
 
 **Reihenfolge:** Das Menü, das Untermenü und die Karten der Einstellungen ordnet die
 Zahl `priority`; höher steht weiter oben. Ein Modul ohne Angabe hat 0. Die Zahlen liegen
@@ -170,8 +180,16 @@ weit auseinander, damit ein Modul dazwischen passt:
 | Finanzen (kommt später) | 700 |
 | Massenmails (kommt später) | 600 |
 | ein Modul ohne Angabe | 0 |
-| Benutzer (kommt später) | -900 |
+| Benutzer | -900 |
 | Einstellungen | -1000 |
+
+| Unter „Einstellungen“ | Zahl |
+|-----------------------|------|
+| Allgemein (die Karten) | 1000 |
+| Rollen (kommt später) | 900 |
+| Bereiche (kommt später) | 800 |
+| Module | 700 |
+| ein Modul ohne Angabe | 0 |
 
 | Karte der Einstellungen | Zahl |
 |-------------------------|------|
@@ -192,7 +210,7 @@ final class ExampleMenu implements MenuProviderInterface
 ### Einstellungen
 
 Einstellungen stehen im Menü unter „Einstellungen“. Hat dein Modul wenige, nimm eine
-**Karte** auf der Seite `/settings`; hat es viele, oder braucht es mehr als ein
+**Karte** auf der Seite „Allgemein“ (`/settings`); hat es viele, oder braucht es mehr als ein
 Formular, bau eine **Unterseite**.
 
 **Karte:** `SettingsCardInterface` (`Vereinshafen\Settings\Api`) nennt Name, Titel und
@@ -508,6 +526,27 @@ example:
 
 ## Seiten und Formulare
 
+**Eigene Prüfungen** für Eingaben liegen im Ordner `Validator/` ihres Themas und
+heißen `<Name>Constraint`, zum Beispiel `src/Note/Validator/NoteTextConstraint.php`.
+
+**Mails** liegen als Templates in `templates/mail/` deines Moduls.
+
+**Twig-Funktionen und -Filter** für Templates stehen pro Thema in einer Klasse
+`<Thema>TwigExtension` ohne `AbstractExtension`, mit den Attributen von Twig:
+
+```php
+use Twig\Attribute\AsTwigFunction;
+
+final class ExampleTwigExtension
+{
+    #[AsTwigFunction('example_greeting')]
+    public function greeting(string $name): string
+    {
+        return 'Hallo, ' . $name;
+    }
+}
+```
+
 Eine Seite erweitert `base.html.twig`. Der Seitentitel steht als `h1` über den
 Cards.
 
@@ -527,7 +566,11 @@ in der Card und reicht so bis zum Rand.
 ```
 
 **Formulare mit Eingabefeldern** sind Symfony-Formulare. Der Schutz vor Anfragen
-fremder Websites ist für sie schon eingeschaltet.
+fremder Websites ist für sie schon eingeschaltet. Eine gewöhnliche Formularklasse
+genügt: Aussehen, Fehler am Feld und der Satz „Das hat nicht geklappt. Bitte prüfe die
+markierten Felder.“ über einem abgelehnten Formular kommen vom Kern. Setze dafür keine
+eigene Meldung. Jedes Feld ist Pflicht und trägt einen Stern; ein optionales Feld
+bekommt `'required' => false`.
 
 **Aktionen ohne Eingabefelder**, etwa Löschen, sind ein einfaches Formular im
 Template:

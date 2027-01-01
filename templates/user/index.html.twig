@@ -9,7 +9,13 @@
             <tbody>
                 {% for user in users %}
                     <tr>
-                        <td class="text-break"><a href="{{ path('user', {id: user.id}) }}">{{ user_name(user) }}</a></td>
+                        <td class="text-break">
+                            {% if user.administrator %}
+                                {{ user_name(user) }}
+                            {% else %}
+                                <a href="{{ path('user', {id: user.id}) }}">{{ user_name(user) }}</a>
+                            {% endif %}
+                        </td>
                         <td class="w-1 text-secondary">{{ user.locked ? 'user.locked'|trans }}</td>
                     </tr>
                 {% endfor %}

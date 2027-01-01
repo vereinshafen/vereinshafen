@@ -108,7 +108,9 @@ src/Finance/
   from the own site and needs no session.
 - One form theme, on top of Symfony's `bootstrap_5_layout.html.twig`, holds for every form, those
   of modules included, and shows the message of a refused form (UI-13). Controllers set no
-  message and no status for it: `render()` answers 422 for a refused form by itself.
+  message and no status for it: `render()` answers 422 for a refused form by itself. The settings
+  page is the exception: it passes the views of its cards, which `render()` does not see, and sets 422
+  itself.
 - All of it holds for modules too.
 
 ### Migrations

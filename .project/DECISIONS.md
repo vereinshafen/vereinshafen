@@ -33,6 +33,22 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2027-01-01 A menu entry with a submenu is a MenuItem with a submenu name
+
+- Type: decision
+- Phase: phase F3
+- What: `MenuItem` gets a fifth optional parameter `?string $submenu` and its `route` becomes nullable, so `new MenuItem(label, route, right, parent)` of a module stays valid.
+- Why: The smallest change to the existing extension point that lets an entry fold out instead of opening a page.
+- Cost of change: medium
+
+## 2027-01-01 `app:admin:email` takes the address as an argument
+
+- Type: decision
+- Phase: phase F3
+- What: `app:admin:email <address>` takes the new address as a required argument instead of asking for it, and answers in German.
+- Why: An address is no secret, so the simplest form of a command fits.
+- Cost of change: medium
+
 ## 2027-01-01 F3 and phase 07 are released for building, phase 08 is not
 
 - Type: approval

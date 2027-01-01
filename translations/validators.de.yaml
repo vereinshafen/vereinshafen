@@ -7,6 +7,7 @@ mail:
 user:
     password:
         wrong_current: Das aktuelle Passwort stimmt nicht.
+        mismatch: Die beiden Passwörter stimmen nicht überein.
         too_short: 'Das Passwort muss mindestens {{ limit }} Zeichen haben.'
     email:
         taken: Diese E-Mail-Adresse gehört schon einem anderen Benutzer.

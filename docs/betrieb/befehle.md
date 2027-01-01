@@ -36,6 +36,24 @@ Passwort zu kurz, nennt er den Grund und endet mit Status 1. Gibt es noch keinen
 Administrator, weil die Einrichtung fehlt, schreibt er `Es gibt noch keinen
 Administrator.` und endet mit Status 1.
 
+## app:admin:email
+
+Setzt eine neue E-Mail-Adresse für den Administrator, zum Beispiel wenn er keinen
+Zugriff mehr auf die alte hat. Das Argument ist die neue Adresse:
+
+```bash
+docker compose exec app php bin/console app:admin:email neu@example.org
+```
+
+```
+Die E-Mail-Adresse des Administrators ist geändert.
+```
+
+Ist die Adresse ungültig, zu lang oder gehört sie schon einem anderen Benutzer,
+nennt der Befehl den Grund und endet mit Status 1. Gibt es noch keinen
+Administrator, schreibt er `Es gibt noch keinen Administrator.` und endet mit
+Status 1.
+
 ## app:module:disable
 
 Schaltet ein Modul aus, ohne die Module zu laden. Damit läuft eine Anwendung

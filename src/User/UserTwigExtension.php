@@ -7,7 +7,7 @@ use Twig\Attribute\AsTwigFunction;
 use Vereinshafen\User\Entity\User;
 
 /** How a user is called on a page. */
-final class UserName
+final class UserTwigExtension
 {
     public function __construct(private readonly TranslatorInterface $translator)
     {

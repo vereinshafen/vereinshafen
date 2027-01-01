@@ -2,18 +2,17 @@
 
 namespace Vereinshafen\Tests\User;
 
-use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Vereinshafen\Module\PendingMigrationRunner;
 use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\Mail\Mailpit;
 use Vereinshafen\Tests\ModulesDirectory;
 use Vereinshafen\User\Entity\User;
-use Vereinshafen\User\PasswordLink;
+use Vereinshafen\User\PasswordMailer;
 
 final class PasswordLinkTest extends WebTestCase
 {
@@ -26,14 +25,12 @@ final class PasswordLinkTest extends WebTestCase
 
     public function testMAIL_18_LinkWithoutRequest(): void
     {
-        self::bootKernel();
-        self::getContainer()->get(PendingMigrationRunner::class)->run();
-        self::getContainer()->get(Connection::class)->createQueryBuilder()->delete('app_user')->executeStatement();
+        self::client();
         $user = self::createUser(self::EMAIL, false, self::PASSWORD);
 
-        $link = self::getContainer()->get(PasswordLink::class)->create($user, PasswordLink::FORGOTTEN_LIFETIME);
+        self::getContainer()->get(PasswordMailer::class)->sendForgotten($user);
 
-        self::assertStringStartsWith(self::appUrl() . '/password/new', $link);
+        self::assertStringStartsWith(self::appUrl() . '/password/new', self::linkInNewestMailTo(self::EMAIL));
     }
 
     public function testMAIL_18_LinkStartsWithAppUrl(): void
@@ -111,6 +108,29 @@ final class PasswordLinkTest extends WebTestCase
         $client->request('GET', $path);
 
         self::assertLinkInvalid($client);
+    }
+
+    public function testSEC_12_DifferentPasswordsRefused(): void
+    {
+        $client = self::client();
+        $path = self::pathOf(self::createdLink(self::createUser(self::EMAIL, false, self::PASSWORD)));
+        $crawler = $client->request('GET', $path);
+        self::assertSelectorTextContains('label[for="new_password_password_first"]', 'Neues Passwort');
+        self::assertSelectorTextContains('label[for="new_password_password_second"]', 'Neues Passwort wiederholen');
+
+        $client->submit($crawler->filter('form[name="new_password"]')->form(), [
+            'new_password[password][first]' => self::NEW_PASSWORD,
+            'new_password[password][second]' => 'anderes-passwort-des-tests'
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextSame(
+            '#new_password_password_first ~ .invalid-feedback',
+            'Die beiden Passwörter stimmen nicht überein.'
+        );
+        $form = $client->request('GET', '/login')->selectButton('Anmelden')->form();
+        $client->submit($form, ['_username' => self::EMAIL, '_password' => self::PASSWORD]);
+        self::assertResponseRedirects('/');
     }
 
     public function testIAM_02_LinkForForgottenPassword(): void
@@ -231,12 +251,17 @@ final class PasswordLinkTest extends WebTestCase
     private static function setNewPassword(KernelBrowser $client, string $path): void
     {
         $form = $client->request('GET', $path)->filter('form[name="new_password"]')->form();
-        $client->submit($form, ['new_password[password]' => self::NEW_PASSWORD]);
+        $client->submit($form, [
+            'new_password[password][first]' => self::NEW_PASSWORD,
+            'new_password[password][second]' => self::NEW_PASSWORD
+        ]);
     }
 
     private static function createdLink(User $user): string
     {
-        return self::getContainer()->get(PasswordLink::class)->create($user, PasswordLink::FORGOTTEN_LIFETIME);
+        return self::getContainer()->get('app.password_link_handler')
+            ->createLoginLink($user, Request::create(self::appUrl()), PasswordMailer::FORGOTTEN_LIFETIME)
+            ->getUrl();
     }
 
     /**

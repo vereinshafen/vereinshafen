@@ -55,7 +55,6 @@ final class ModuleController extends AbstractController
                 $form->get('archive')->addError(new FormError($refused->reason->trans($this->translator)));
             }
         }
-        $this->addFlash('danger', 'module.upload.refused');
 
         return $this->page($form);
     }

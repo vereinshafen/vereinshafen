@@ -23,6 +23,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\Column(length: 255, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Email]
+    #[Assert\Length(max: 255)]
     private string $email;
 
     #[ORM\Column(length: 255, nullable: true)]

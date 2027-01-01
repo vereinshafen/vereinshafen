@@ -14,20 +14,25 @@ der Begrüßung „Hallo, Administrator“ (andere Benutzer begrüßt das Dashbo
 - Auf einem Telefon bleibt nur die Leiste. Ihre Schaltfläche öffnet das Menü über
   der Seite; ein Tipp außerhalb schließt es wieder.
 - Der Menüeintrag der offenen Seite ist blau hinterlegt.
-- Ein Pfeil neben einem Eintrag klappt sein Untermenü auf und zu. Ein Klick auf den
-  Eintrag selbst öffnet seine Seite.
-- Hell oder dunkel: Im Benutzermenü wählst du „Hell“, „Dunkel“ oder „Wie das Gerät“
-  (Vorgabe). Die Wahl gilt für dein Konto, auch auf anderen Geräten.
+- „Einstellungen“ ist kein Link, sondern klappt beim Klick auf und zu. Darunter stehen
+  „Allgemein“ (die Karten der Einstellungen) und „Module“, dazu die Seiten, die Module
+  hier eintragen.
+- Hell oder dunkel: Im Benutzermenü steht die Gruppe „Darstellung“ mit „Hell“, „Dunkel“
+  und „Automatisch“ (Vorgabe; folgt der Einstellung deines Geräts). Die Wahl gilt für
+  dein Konto, auch auf anderen Geräten.
+- Lehnt Vereinshafen ein Formular ab, steht über den Feldern „Das hat nicht geklappt.
+  Bitte prüfe die markierten Felder.“ und am Feld der Grund. Pflichtfelder tragen einen
+  Stern.
 
 ## Passwort
 
 - **Passwort ändern:** Im Benutzermenü öffnet „Passwort ändern“ ein Formular. Du gibst
-  dein aktuelles und das neue Passwort ein.
+  dein aktuelles Passwort und zweimal das neue ein.
 - **Passwort vergessen:** Auf der Anmeldeseite führt „Passwort vergessen?“ zu einem Formular
   für deine E-Mail-Adresse. Die Antwort ist für jede Adresse dieselbe: „Wenn die
   Adresse zu einem Konto gehört, ist eine Mail mit einem Link unterwegs.“ So verrät die
   Seite nicht, wer ein Konto hat. Der Link in der Mail gilt eine Stunde und nur einmal;
-  er führt zu „Neues Passwort“. Für eine Adresse gehen in 15 Minuten höchstens 5 Links
+  er führt zu „Neues Passwort“, wo du das neue Passwort zweimal eingibst. Für eine Adresse gehen in 15 Minuten höchstens 5 Links
   hinaus; weitere Anforderungen zeigen denselben Satz, senden aber keine Mail.
   Kommt keine Mail an, prüfe die [Mail-Einstellungen](#mail).
 - **Gesperrt:** Ein gesperrter Benutzer sieht nach der Anmeldung „Dein Konto ist
@@ -37,8 +42,8 @@ der Begrüßung „Hallo, Administrator“ (andere Benutzer begrüßt das Dashbo
 
 Was du siehst und öffnen darfst, bestimmen Rechte. Bisher hat nur der Administrator
 welche. Das Recht „Einstellungen und Module verwalten“ gehört zu den Seiten
-„Einstellungen“ und „Module“, das Recht „Benutzer und Rollen verwalten“ zur Seite „Benutzer“: Menüeinträge ohne dein Recht siehst du nicht, und die
-Seite selbst zeigt dir „Für diese Seite fehlt dir das Recht.“
+„Allgemein“ und „Module“, das Recht „Benutzer und Rollen verwalten“ zur Seite „Benutzer“: Menüeinträge ohne dein Recht siehst du nicht, und die
+Seite selbst zeigt dir „Für diese Seite fehlt dir das Recht.“ Ohne dieses Recht fehlt auch „Einstellungen“ im Menü.
 
 ## Benutzer
 
@@ -56,12 +61,14 @@ mit einer E-Mail-Adresse einen Benutzer an. Ein Klick auf einen Benutzer öffnet
 - **Sperren:** Der Schalter „Gesperrt“ sperrt den Benutzer oder hebt die Sperre auf.
   Ein gesperrter Benutzer kann sich nicht anmelden, und seine offenen Sitzungen enden.
 - **Löschen:** „Benutzer löschen“ fragt nach; das Löschen lässt sich nicht rückgängig machen.
-- **Administrator:** Seine Seite kann nur er selbst öffnen, und dort ändert er nur seine
-  E-Mail-Adresse. Einladen, Sperren und Löschen gibt es für ihn nicht.
+- **Administrator:** Er steht in der Liste ohne Link, eine eigene Seite hat er nicht. Seine
+  E-Mail-Adresse ändert der Server-Betreuer mit dem
+  [Befehl `app:admin:email`](../betrieb/befehle.md#appadminemail); sein Passwort
+  ändert er selbst im Benutzermenü.
 
 ## Module
 
-Im Menü öffnet der Eintrag „Module“ unter „Einstellungen“ die Seite
+Im Menü öffnet „Einstellungen“ › „Module“ die Seite
 `/settings/modules`. Oben stehen die
 installierten Module mit Kennung, Beschreibung und Version, darunter lädst du
 Module hoch.
@@ -88,10 +95,10 @@ Module hoch.
 
 ## Einstellungen
 
-Der Eintrag „Einstellungen“ im Menü öffnet die Seite `/settings`. Jedes Thema hat dort
+Der Eintrag „Einstellungen“ › „Allgemein“ im Menü öffnet die Seite `/settings`. Jedes Thema hat dort
 eine eigene Karte mit eigenem Knopf „Speichern“; er speichert nur diese Karte.
-Oben steht dann „Die Einstellungen sind gespeichert.“ Ist etwas falsch, steht dort „Die
-Einstellungen wurden nicht gespeichert.“ und am Feld der Grund. Auch Module können hier
+Oben steht dann „Die Einstellungen sind gespeichert.“ Ist etwas falsch, steht über den Feldern der Karte „Das hat nicht geklappt. Bitte prüfe
+die markierten Felder.“ und am Feld der Grund. Auch Module können hier
 Karten zeigen; Seiten mit vielen Einstellungen stehen im Menü unter „Einstellungen“.
 
 ### Verein

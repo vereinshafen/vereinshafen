@@ -10,12 +10,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Translation\TranslatableMessage;
-use Symfony\Contracts\Translation\TranslatorInterface;
-use Twig\Environment;
-use Vereinshafen\Mail\Mailer;
 use Vereinshafen\User\Entity\User;
 use Vereinshafen\User\Form\UserType;
-use Vereinshafen\User\PasswordLink;
+use Vereinshafen\User\PasswordMailer;
 use Vereinshafen\User\Repository\UserRepository;
 
 #[IsGranted('app.users')]
@@ -39,21 +36,17 @@ final class UserController extends AbstractController
 
             return $this->redirectToRoute('user', ['id' => $user->getId()]);
         }
-        if ($form->isSubmitted()) {
-            $this->addFlash('danger', 'user.refused');
-        }
-        $status = $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK;
 
         return $this->render('user/index.html.twig', [
             'users' => $this->users->findBy([], ['administrator' => 'DESC', 'email' => 'ASC']),
             'form' => $form
-        ], new Response(status: $status));
+        ]);
     }
 
     #[Route('/users/{id}', name: 'user', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function show(int $id, Request $request): Response
     {
-        $user = $this->load($id, true);
+        $user = $this->load($id);
         $form = $this->createForm(UserType::class, $user)->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->flush();
@@ -62,30 +55,18 @@ final class UserController extends AbstractController
             return $this->redirectToRoute('user', ['id' => $id]);
         }
         if ($form->isSubmitted()) {
-            $this->addFlash('danger', 'user.refused');
+            $this->entityManager->refresh($user);
         }
-        $status = $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK;
 
-        return $this->render('user/show.html.twig', ['user' => $user, 'form' => $form], new Response(status: $status));
+        return $this->render('user/show.html.twig', ['user' => $user, 'form' => $form]);
     }
 
     #[Route('/users/{id}/invitation', name: 'user_invitation', requirements: ['id' => '\d+'], methods: 'POST')]
-    public function invite(
-        int $id,
-        Request $request,
-        PasswordLink $passwordLink,
-        Mailer $mailer,
-        Environment $twig,
-        TranslatorInterface $translator
-    ): RedirectResponse {
-        $user = $this->load($id, false);
+    public function invite(int $id, Request $request, PasswordMailer $passwordMailer): RedirectResponse
+    {
+        $user = $this->load($id);
         if ($this->tokenIsValid($request)) {
-            $link = $passwordLink->create($user, PasswordLink::INVITATION_LIFETIME);
-            $result = $mailer->send(
-                $user->getEmail(),
-                $translator->trans('user.invitation.subject'),
-                $twig->render('user/invitation.txt.twig', ['link' => $link])
-            );
+            $result = $passwordMailer->sendInvitation($user);
             $this->addFlash($result->sent ? 'success' : 'danger', $result->message);
         }
 
@@ -107,7 +88,7 @@ final class UserController extends AbstractController
     #[Route('/users/{id}/delete', name: 'user_delete', requirements: ['id' => '\d+'], methods: 'POST')]
     public function delete(int $id, Request $request): RedirectResponse
     {
-        $user = $this->load($id, false);
+        $user = $this->load($id);
         if (!$this->tokenIsValid($request)) {
             return $this->redirectToRoute('user', ['id' => $id]);
         }
@@ -120,7 +101,7 @@ final class UserController extends AbstractController
 
     private function setLocked(int $id, Request $request, bool $locked): RedirectResponse
     {
-        $user = $this->load($id, false);
+        $user = $this->load($id);
         if ($this->tokenIsValid($request)) {
             $user->setLocked($locked);
             $this->entityManager->flush();
@@ -143,15 +124,11 @@ final class UserController extends AbstractController
         return $valid;
     }
 
-    /**
-     * The administrator's page is open to the administrator only, and nothing else is done to the administrator.
-     */
-    private function load(int $id, bool $administratorMayOpen): User
+    /** The administrator has no page and nothing is done to it here. */
+    private function load(int $id): User
     {
         $user = $this->users->find($id) ?? throw $this->createNotFoundException();
-        $current = $this->getUser();
-        $isAdministrator = $current instanceof User && $current->isAdministrator();
-        if ($user->isAdministrator() && !($administratorMayOpen && $isAdministrator)) {
+        if ($user->isAdministrator()) {
             throw $this->createAccessDeniedException();
         }
 

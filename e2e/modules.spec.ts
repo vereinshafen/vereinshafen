@@ -138,7 +138,8 @@ test('UI_22 entry of the open page highlighted in the menu', async ({ page }) =>
 
     const background = (name: string) => page.locator('aside').getByRole('link', { name, exact: true })
         .evaluate((link) => getComputedStyle(link).backgroundColor);
-    const other = await background('Einstellungen');
+    const other = await page.locator('aside').getByRole('button', { name: 'Einstellungen', exact: true })
+        .evaluate((button) => getComputedStyle(button).backgroundColor);
     expect(await background('Dashboard')).toBe(other);
     expect(await background('Module')).not.toBe(other);
 });

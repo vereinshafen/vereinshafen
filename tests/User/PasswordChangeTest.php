@@ -42,12 +42,38 @@ final class PasswordChangeTest extends WebTestCase
         self::assertLogsIn($client, self::PASSWORD, true);
     }
 
+    public function testSEC_12_DifferentPasswordsRefused(): void
+    {
+        $client = self::userClient();
+        self::getContainer()->get('cache.rate_limiter')->clear();
+        $crawler = $client->request('GET', '/password');
+        $form = $crawler->filter('form[name="change_password"]');
+        self::assertCount(3, $form->filter('input[type="password"]'));
+        self::assertCount(1, $form->filter('#change_password_current'));
+        self::assertCount(1, $form->filter('#change_password_password_first'));
+        self::assertCount(1, $form->filter('#change_password_password_second'));
+
+        $client->submit($form->form(), [
+            'change_password[current]' => self::PASSWORD,
+            'change_password[password][first]' => self::NEW_PASSWORD,
+            'change_password[password][second]' => 'anderes-passwort-des-tests'
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextSame(
+            '#change_password_password_first ~ .invalid-feedback',
+            'Die beiden Passwörter stimmen nicht überein.'
+        );
+        self::assertLogsIn($client, self::PASSWORD, true);
+    }
+
     private static function changePassword(KernelBrowser $client, string $current): void
     {
         $form = $client->request('GET', '/password')->filter('form[name="change_password"]')->form();
         $client->submit($form, [
             'change_password[current]' => $current,
-            'change_password[password]' => self::NEW_PASSWORD
+            'change_password[password][first]' => self::NEW_PASSWORD,
+            'change_password[password][second]' => self::NEW_PASSWORD
         ]);
     }
 

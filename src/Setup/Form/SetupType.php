@@ -4,14 +4,13 @@ namespace Vereinshafen\Setup\Form;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
-use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
-use Vereinshafen\User\NewPassword;
+use Vereinshafen\User\Form\RepeatedPasswordType;
 
 /**
  * @extends AbstractType<mixed>
@@ -28,15 +27,12 @@ final class SetupType extends AbstractType
             ])
             ->add('email', EmailType::class, [
                 'label' => 'setup.email',
-                'constraints' => [new NotBlank(), new Email()],
+                'constraints' => [new NotBlank(), new Email(), new Length(max: 255)],
                 'attr' => ['autocomplete' => 'username']
             ])
-            ->add('password', PasswordType::class, [
-                'label' => 'setup.password',
-                'help' => 'setup.password_help',
-                'help_translation_parameters' => ['%min%' => NewPassword::MIN_LENGTH],
-                'constraints' => [new NewPassword()],
-                'attr' => ['autocomplete' => 'new-password']
+            ->add('password', RepeatedPasswordType::class, [
+                'first_options' => ['label' => 'setup.password'],
+                'second_options' => ['label' => 'setup.password_repeat']
             ])
             ->add('submit', SubmitType::class, [
                 'label' => 'setup.submit',

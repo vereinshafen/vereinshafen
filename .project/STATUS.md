@@ -26,7 +26,8 @@ STATUS: IN_PROGRESS
      phases/<id>/CHECKS.md. /wcc:project walks through them at the end of the
      milestone. -->
 
-- none
+- UI-20 (F3): The user menu shows light, dark and automatic as the group "Darstellung", with icons, a tick and a tooltip
+- UI-22 (F3): An entry with a submenu is one row that folds out and in
 
 ## Open decisions
 
@@ -36,7 +37,11 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q10 (F3, verifier): Should the refused test mail follow UI-13 like every other form?
+  - Context: The test mail form on the settings page ("Empfänger") is a Symfony form, but when it is refused, MailController turns its errors into a message at the top of the page and redirects, so the field is not marked and the general message does not appear. ARCHITECTURE.md "Mail" describes exactly this, and the user guide promises the general message for every refused form.
+  - Options: 1. The test mail follows UI-13: the settings page is shown again with the refused form (422), the form theme shows the message and the error at the field. 2. UI-13 and the user guide name the test mail as the one exception that reports at the top of the page.
+  - Recommendation: 1, because UI-13 says every form and the user then sees the same thing everywhere.
+  - Affects: UI-13, MAIL-01, DOC-05, ARCHITECTURE.md "Mail"
 
 ## If BLOCKED
 

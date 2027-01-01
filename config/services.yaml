@@ -7,6 +7,8 @@ services:
         resource: '../src/'
         exclude: '../src/*/{Entity,Model}/'
 
+    # The LoginLinkHandler is used only because it signs a link that ends with a new password or address;
+    # the link logs nobody in.
     app.password_link_handler:
         class: Symfony\Component\Security\Http\LoginLink\LoginLinkHandler
         arguments:

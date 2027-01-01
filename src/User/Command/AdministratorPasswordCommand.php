@@ -8,8 +8,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
-use Vereinshafen\User\NewPassword;
 use Vereinshafen\User\Repository\UserRepository;
+use Vereinshafen\User\Validator\NewPasswordConstraint;
 
 #[AsCommand(name: 'app:admin:password', description: 'Sets a new password for the administrator')]
 final class AdministratorPasswordCommand extends Command
@@ -33,7 +33,7 @@ final class AdministratorPasswordCommand extends Command
         }
 
         $password = (string) $io->askHidden('Neues Passwort');
-        $violations = $this->validator->validate($password, new NewPassword());
+        $violations = $this->validator->validate($password, new NewPasswordConstraint());
         if (count($violations) > 0) {
             $io->writeln($violations->get(0)->getMessage());
 

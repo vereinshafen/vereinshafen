@@ -17,7 +17,8 @@ test('OPS_01 fresh installation leads to the setup', async ({ page }) => {
 
     await page.locator('[name="setup[club_name]"]').fill('TSV Beispiel', { timeout: 5_000 });
     await page.locator('[name="setup[email]"]').fill('admin@example.org', { timeout: 5_000 });
-    await page.locator('[name="setup[password]"]').fill('ein-langes-passwort', { timeout: 5_000 });
+    await page.locator('[name="setup[password][first]"]').fill('ein-langes-passwort', { timeout: 5_000 });
+    await page.locator('[name="setup[password][second]"]').fill('ein-langes-passwort', { timeout: 5_000 });
     await page.getByRole('button', { name: 'Einrichten' }).click({ timeout: 5_000 });
 
     await expect(page).toHaveURL('/', { timeout: 15_000 });

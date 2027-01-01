@@ -43,10 +43,6 @@ final class SetupController extends AbstractController
             return $security->login($user, 'form_login', 'main') ?? $this->redirectToRoute('dashboard');
         }
 
-        if ($form->isSubmitted()) {
-            $this->addFlash('danger', 'setup.refused');
-        }
-
         return $this->render('setup/index.html.twig', ['form' => $form]);
     }
 }

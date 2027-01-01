@@ -1,4 +1,4 @@
 twig:
     strict_variables: true
     # Tabler builds on Bootstrap 5: every form gets its look from Symfony's theme.
-    form_themes: ['bootstrap_5_layout.html.twig']
+    form_themes: ['form_theme.html.twig']

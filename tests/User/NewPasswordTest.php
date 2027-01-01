@@ -4,7 +4,7 @@ namespace Vereinshafen\Tests\User;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
-use Vereinshafen\User\NewPassword;
+use Vereinshafen\User\Validator\NewPasswordConstraint;
 
 final class NewPasswordTest extends TestCase
 {
@@ -12,8 +12,8 @@ final class NewPasswordTest extends TestCase
     {
         $validator = Validation::createValidator();
 
-        self::assertCount(1, $validator->validate('abcdefghi', new NewPassword()));
-        self::assertCount(0, $validator->validate('aaaaaaaaaa', new NewPassword()));
-        self::assertCount(0, $validator->validate('ääääääääää', new NewPassword()));
+        self::assertCount(1, $validator->validate('abcdefghi', new NewPasswordConstraint()));
+        self::assertCount(0, $validator->validate('aaaaaaaaaa', new NewPasswordConstraint()));
+        self::assertCount(0, $validator->validate('ääääääääää', new NewPasswordConstraint()));
     }
 }

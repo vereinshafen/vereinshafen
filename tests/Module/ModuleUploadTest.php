@@ -24,7 +24,7 @@ final class ModuleUploadTest extends WebTestCase
     use LoggedIn;
     use ModulesDirectory;
 
-    private const string NOT_UPLOADED = 'Das Modul wurde nicht hochgeladen.';
+    private const string REFUSED = 'Das hat nicht geklappt. Bitte prüfe die markierten Felder.';
     private const string NO_ZIP = 'Die Datei ist keine ZIP-Datei.';
     private const string NOT_ONE_FOLDER = 'Die ZIP-Datei muss genau einen Modulordner enthalten.';
     private const string PATH_LEAVES_FOLDER = 'Ein Pfad in der ZIP-Datei führt aus dem Ordner hinaus.';
@@ -331,7 +331,7 @@ final class ModuleUploadTest extends WebTestCase
         $client->submit($form);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('body', self::NOT_UPLOADED);
+        self::assertSelectorTextContains('form[name="upload"] .alert-danger', self::REFUSED);
         self::assertSelectorTextContains('form[name="upload"]', $reason);
         self::assertSame($before, self::modulesFolderContent());
     }

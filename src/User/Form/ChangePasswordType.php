@@ -7,7 +7,6 @@ use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
-use Vereinshafen\User\NewPassword;
 
 /**
  * @extends AbstractType<mixed>
@@ -22,13 +21,7 @@ final class ChangePasswordType extends AbstractType
                 'constraints' => [new UserPassword(message: 'user.password.wrong_current')],
                 'attr' => ['autocomplete' => 'current-password', 'autofocus' => true]
             ])
-            ->add('password', PasswordType::class, [
-                'label' => 'user.password.new',
-                'help' => 'setup.password_help',
-                'help_translation_parameters' => ['%min%' => NewPassword::MIN_LENGTH],
-                'constraints' => [new NewPassword()],
-                'attr' => ['autocomplete' => 'new-password']
-            ])
+            ->add('password', RepeatedPasswordType::class)
             ->add('submit', SubmitType::class, [
                 'label' => 'user.password.new_submit',
                 'attr' => ['class' => 'btn btn-primary']

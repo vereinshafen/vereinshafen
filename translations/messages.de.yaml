@@ -1,12 +1,14 @@
+form:
+    refused: Das hat nicht geklappt. Bitte prüfe die markierten Felder.
 app:
     name: Vereinshafen
 menu:
     toggle: Menü ein- oder ausblenden
     close: Menü schließen
-    submenu: Untermenü von %entry%
     dashboard: Dashboard
     users: Benutzer
     settings: Einstellungen
+    settings_general: Allgemein
     modules: Module
 dashboard:
     title: Dashboard
@@ -35,7 +37,6 @@ module:
         submit: Hochladen
         no_file: Wähle eine ZIP-Datei aus.
         done: Das Modul %id% ist hochgeladen.
-        refused: Das Modul wurde nicht hochgeladen.
         no_zip: Die Datei ist keine ZIP-Datei.
         not_one_folder: Die ZIP-Datei muss genau einen Modulordner enthalten.
         path_leaves_folder: Ein Pfad in der ZIP-Datei führt aus dem Ordner hinaus.
@@ -55,7 +56,6 @@ settings:
     submit: Speichern
     right: Einstellungen und Module verwalten
     saved: Die Einstellungen sind gespeichert.
-    refused: Die Einstellungen wurden nicht gespeichert.
     club:
         title: Verein
         name: Name des Vereins
@@ -85,9 +85,8 @@ setup:
     club_name: Name des Vereins
     email: E-Mail-Adresse
     password: Passwort
-    password_help: Mindestens %min% Zeichen.
+    password_repeat: Passwort wiederholen
     submit: Einrichten
-    refused: Die Einrichtung wurde nicht gespeichert.
 user:
     administrator: Administrator
     right: Benutzer und Rollen verwalten
@@ -100,7 +99,6 @@ user:
     created: Der Benutzer %email% ist angelegt.
     saved: Die E-Mail-Adresse ist gespeichert.
     deleted: Der Benutzer %email% ist gelöscht.
-    refused: Der Benutzer wurde nicht gespeichert.
     form_refused: Die Anfrage wurde abgelehnt. Lade die Seite neu und versuch es noch einmal.
     delete:
         title: Benutzer löschen
@@ -124,9 +122,11 @@ user:
         done: Der Benutzer %email% ist entsperrt.
     logout: Abmelden
     theme:
+        heading: Darstellung
         light: Hell
         dark: Dunkel
-        device: Wie das Gerät
+        device: Automatisch
+        device_hint: Folgt der Einstellung deines Geräts
     login:
         title: Anmelden
         email: E-Mail-Adresse
@@ -142,13 +142,12 @@ user:
         back_to_login: Zurück zur Anmeldung
         new_title: Neues Passwort
         new: Neues Passwort
+        new_repeat: Neues Passwort wiederholen
+        help: Mindestens %min% Zeichen.
         new_submit: Passwort speichern
         saved: Das neue Passwort ist gespeichert. Du kannst dich jetzt anmelden.
         link_invalid: Dieser Link gilt nicht mehr oder ist nicht gültig. Fordere mit "Passwort vergessen?" einen neuen an.
         change: Passwort ändern
-        change_refused: Das Passwort wurde nicht geändert.
-        new_refused: Das Passwort wurde nicht gespeichert.
-        forgotten_refused: Es wurde keine Mail verschickt. Gib eine gültige E-Mail-Adresse ein.
         change_title: Passwort ändern
         current: Aktuelles Passwort
         saved_own: Dein neues Passwort ist gespeichert.

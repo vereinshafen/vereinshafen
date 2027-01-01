@@ -1,0 +1,21 @@
+{% extends 'bootstrap_5_layout.html.twig' %}
+
+{# A refused form says so once, above its fields; the message of a root error stands instead of it. #}
+{% block form_start %}
+    {{- parent() -}}
+    {%- if form is rootform -%}
+        {%- if form.vars.errors|length > 0 -%}
+            {{ form_errors(form) }}
+        {%- elseif form.vars.submitted and not form.vars.valid -%}
+            <div class="alert alert-danger" role="alert">{{ 'form.refused'|trans }}</div>
+        {%- endif -%}
+    {%- endif -%}
+{% endblock form_start %}
+
+{# Like Symfony's, without the errors of the root: form_start prints them. #}
+{% block form_widget_compound -%}
+    <div {{ block('widget_container_attributes') }}>
+        {{- block('form_rows') -}}
+        {{- form_rest(form) -}}
+    </div>
+{%- endblock form_widget_compound %}

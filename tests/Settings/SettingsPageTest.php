@@ -74,7 +74,6 @@ final class SettingsPageTest extends WebTestCase
         $crawler = $client->submit($form, ['fixture[greeting]' => '']);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('.alert-danger', 'Die Einstellungen wurden nicht gespeichert.');
         self::assertSame(
             ['Gib eine Begrüßung ein.'],
             $crawler->filter('.invalid-feedback')->each(static fn ($feedback): string => $feedback->text())
@@ -82,6 +81,23 @@ final class SettingsPageTest extends WebTestCase
         self::assertSelectorExists('form[name="fixture"] .invalid-feedback');
         self::assertSelectorExists('form[name="mail"]');
         self::assertNull(self::getContainer()->get(Settings::class)->get('fixture.greeting'));
+    }
+
+    public function testUI_13_OnlyRefusedCardShowsMessage(): void
+    {
+        $client = self::clientWithModule();
+        $form = $client->request('GET', '/settings')->filter('form[name="fixture"]')->form();
+
+        $crawler = $client->submit($form, ['fixture[greeting]' => '']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(
+            ['Das hat nicht geklappt. Bitte prüfe die markierten Felder.'],
+            $crawler->filter('form[name="fixture"] .alert-danger')->each(static fn ($alert): string => $alert->text())
+        );
+        self::assertCount(0, $crawler->filter('form[name="club"] .alert'));
+        self::assertCount(0, $crawler->filter('form[name="mail"] .alert'));
+        self::assertCount(1, $crawler->filter('.alert'), 'A message stands outside the refused card.');
     }
 
     public function testUI_23_RequestFromAnotherSite(): void

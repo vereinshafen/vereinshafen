@@ -41,7 +41,6 @@ final class SettingsController extends AbstractController
                 return $this->redirectToRoute('settings');
             }
             if ($form->isSubmitted()) {
-                $this->addFlash('danger', 'settings.refused');
                 $status = Response::HTTP_UNPROCESSABLE_ENTITY;
             }
             $cards[] = ['name' => $card->name(), 'title' => $card->title(), 'form' => $form->createView()];

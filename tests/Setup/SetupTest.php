@@ -23,19 +23,57 @@ final class SetupTest extends WebTestCase
     {
         $client = self::clientWithoutUser();
         $client->request('GET', '/setup');
-        self::assertSelectorTextContains('#setup_password_help', 'Mindestens 10 Zeichen.');
+        self::assertSelectorTextContains('#setup_password_first_help', 'Mindestens 10 Zeichen.');
 
         $crawler = $client->submit(self::setupForm($client), self::setupValues(password: 'neunZeich'));
 
         self::assertResponseStatusCodeSame(422);
         self::assertCount(1, $crawler->filter('.is-invalid'));
-        self::assertCount(1, $crawler->filter('#setup_password.is-invalid'));
-        self::assertSelectorTextSame('#setup_password ~ .invalid-feedback', self::TOO_SHORT);
+        self::assertCount(1, $crawler->filter('#setup_password_first.is-invalid'));
+        self::assertSelectorTextSame('#setup_password_first ~ .invalid-feedback', self::TOO_SHORT);
         self::assertNull(self::users()->administrator());
 
         $client->submit(self::setupForm($client), self::setupValues(password: 'zehnZeiche'));
 
         self::assertResponseRedirects('/');
+    }
+
+    public function testSEC_12_DifferentPasswordsRefused(): void
+    {
+        $client = self::clientWithoutUser();
+        $client->request('GET', '/setup');
+        self::assertSelectorTextContains('label[for="setup_password_first"]', 'Passwort');
+        self::assertSelectorTextContains('label[for="setup_password_second"]', 'Passwort wiederholen');
+
+        $crawler = $client->submit(self::setupForm($client), array_merge(self::setupValues(), [
+            'setup[password][first]' => 'geheim-und-lang',
+            'setup[password][second]' => 'geheim-und-anders'
+        ]));
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertCount(1, $crawler->filter('#setup_password_first.is-invalid'));
+        self::assertSelectorTextSame(
+            '#setup_password_first ~ .invalid-feedback',
+            'Die beiden Passwörter stimmen nicht überein.'
+        );
+        self::assertNull(self::users()->administrator());
+    }
+
+    public function testOPS_04_EmailLongerThan255Refused(): void
+    {
+        $client = self::clientWithoutUser();
+        $tooLong = str_repeat('a', 64) . '@' . str_repeat('b', 63) . '.' . str_repeat('c', 63) . '.'
+            . str_repeat('d', 59) . '.org';
+
+        $crawler = $client->submit(self::setupForm($client), self::setupValues(email: $tooLong));
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertCount(1, $crawler->filter('#setup_email.is-invalid'));
+        self::assertSelectorTextSame(
+            '#setup_email ~ .invalid-feedback',
+            'Diese Zeichenkette ist zu lang. Sie sollte höchstens 255 Zeichen haben.'
+        );
+        self::assertNull(self::users()->administrator());
     }
 
     public function testOPS_04_LoginLeadsToSetupWithoutUser(): void
@@ -106,7 +144,12 @@ final class SetupTest extends WebTestCase
         string $email = 'vorstand@example.org',
         string $password = 'geheim-und-lang'
     ): array {
-        return ['setup[club_name]' => $clubName, 'setup[email]' => $email, 'setup[password]' => $password];
+        return [
+            'setup[club_name]' => $clubName,
+            'setup[email]' => $email,
+            'setup[password][first]' => $password,
+            'setup[password][second]' => $password
+        ];
     }
 
     private static function users(): UserRepository

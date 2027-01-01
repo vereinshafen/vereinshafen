@@ -64,7 +64,7 @@ Passwort setzt [`app:admin:password`](befehle.md#appadminpassword) neu.
 
 ## Mail einrichten
 
-Nach dem ersten Start trägst du auf der Seite „Einstellungen“ (`/settings`) den Mailserver
+Nach dem ersten Start trägst du unter „Einstellungen“ › „Allgemein“ (`/settings`) den Mailserver
 ein und schickst eine Testmail; die Felder erklärt
 [Mail-Einstellungen](einstellungen.md#mail-einstellungen).
 

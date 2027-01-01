@@ -47,4 +47,40 @@ final class ThemeTest extends WebTestCase
 
         self::assertSame($dataTheme, $crawler->filter('script[data-theme]')->attr('data-theme'));
     }
+
+    /**
+     * @return array<string, array{?string, string}> theme stored, choice that carries the tick
+     */
+    public static function storedChoices(): array
+    {
+        return [
+            'light' => ['light', 'light'],
+            'dark' => ['dark', 'dark'],
+            'nothing stored' => [null, 'device']
+        ];
+    }
+
+    #[DataProvider('storedChoices')]
+    public function testUI_20_CurrentChoiceTicked(?string $stored, string $ticked): void
+    {
+        $client = self::userClient();
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->getRepository(User::class)->findOneBy(['email' => 'user@example.org'])?->setTheme($stored);
+        $entityManager->flush();
+
+        $crawler = $client->request('GET', '/');
+
+        $userMenu = $crawler->selectLink('Abmelden')->closest('.dropdown');
+        self::assertNotNull($userMenu, 'The page has no user menu with "Abmelden".');
+        self::assertStringContainsString('Darstellung', $userMenu->text());
+        $labels = ['light' => 'Hell', 'dark' => 'Dunkel', 'device' => 'Automatisch'];
+        foreach ($labels as $choice => $label) {
+            $item = $userMenu->filter('form[action="/theme/' . $choice . '"] .dropdown-item');
+            self::assertCount(1, $item, $choice);
+            self::assertStringContainsString($label, $item->text());
+            $current = $choice === $ticked;
+            self::assertSame($current ? 'true' : null, $item->attr('aria-current'), $choice);
+            self::assertSame($current ? 1 : 0, $item->filter('.dropdown-item-indicator')->count(), $choice);
+        }
+    }
 }

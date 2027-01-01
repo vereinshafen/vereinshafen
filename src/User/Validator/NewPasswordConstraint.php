@@ -1,13 +1,13 @@
 <?php
 
-namespace Vereinshafen\User;
+namespace Vereinshafen\User\Validator;
 
 use Symfony\Component\Validator\Constraints\Compound;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 /** The one rule for a new password: at least MIN_LENGTH characters, whatever they are. */
-final class NewPassword extends Compound
+final class NewPasswordConstraint extends Compound
 {
     public const int MIN_LENGTH = 10;
 

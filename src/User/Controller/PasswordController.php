@@ -4,21 +4,20 @@ namespace Vereinshafen\User\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Contracts\Translation\TranslatorInterface;
-use Twig\Environment;
-use Vereinshafen\Mail\Mailer;
+use Symfony\Component\Security\Http\LoginLink\Exception\InvalidLoginLinkExceptionInterface;
+use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
 use Vereinshafen\User\Entity\User;
 use Vereinshafen\User\Form\ChangePasswordType;
 use Vereinshafen\User\Form\ForgottenPasswordType;
 use Vereinshafen\User\Form\NewPasswordType;
-use Vereinshafen\User\PasswordLink;
+use Vereinshafen\User\PasswordMailer;
 use Vereinshafen\User\Repository\UserRepository;
 
 final class PasswordController extends AbstractController
@@ -28,18 +27,11 @@ final class PasswordController extends AbstractController
     public function forgotten(
         Request $request,
         UserRepository $users,
-        PasswordLink $passwordLink,
-        Mailer $mailer,
-        Environment $twig,
-        TranslatorInterface $translator,
+        PasswordMailer $passwordMailer,
         RateLimiterFactoryInterface $passwordLinkLimiter
     ): Response {
         $form = $this->createForm(ForgottenPasswordType::class)->handleRequest($request);
         if (!$form->isSubmitted() || !$form->isValid()) {
-            if ($form->isSubmitted()) {
-                $this->addFlash('danger', 'user.password.forgotten_refused');
-            }
-
             return $this->render('user/password_forgotten.html.twig', ['form' => $form]);
         }
 
@@ -47,12 +39,7 @@ final class PasswordController extends AbstractController
         $user = $users->loadUserByIdentifier($email);
         $accepted = $passwordLinkLimiter->create($email)->consume()->isAccepted();
         if ($accepted && $user !== null && !$user->isLocked()) {
-            $link = $passwordLink->create($user, PasswordLink::FORGOTTEN_LIFETIME);
-            $mailer->send(
-                $email,
-                $translator->trans('user.password.forgotten_subject'),
-                $twig->render('user/forgotten_password.txt.twig', ['link' => $link])
-            );
+            $passwordMailer->sendForgotten($user);
         }
 
         $this->addFlash('success', 'user.password.forgotten_sent');
@@ -64,12 +51,17 @@ final class PasswordController extends AbstractController
     #[IsGranted('PUBLIC_ACCESS')]
     public function new(
         Request $request,
-        PasswordLink $passwordLink,
+        #[Autowire(service: 'app.password_link_handler')]
+        LoginLinkHandlerInterface $handler,
         UserPasswordHasherInterface $hasher,
         EntityManagerInterface $entityManager
     ): Response {
-        $user = $passwordLink->consume($request);
-        if ($user === null) {
+        try {
+            $user = $handler->consumeLoginLink($request);
+        } catch (InvalidLoginLinkExceptionInterface) {
+            $user = null;
+        }
+        if (!$user instanceof User) {
             return $this->render('user/password_new.html.twig', ['form' => null]);
         }
 
@@ -80,11 +72,7 @@ final class PasswordController extends AbstractController
             $entityManager->flush();
             $this->addFlash('success', 'user.password.saved');
 
-            return new RedirectResponse($this->generateUrl('login'));
-        }
-
-        if ($form->isSubmitted()) {
-            $this->addFlash('danger', 'user.password.new_refused');
+            return $this->redirectToRoute('login');
         }
 
         return $this->render('user/password_new.html.twig', ['form' => $form]);
@@ -107,10 +95,6 @@ final class PasswordController extends AbstractController
             $this->addFlash('success', 'user.password.saved_own');
 
             return $this->redirectToRoute('dashboard');
-        }
-
-        if ($form->isSubmitted()) {
-            $this->addFlash('danger', 'user.password.change_refused');
         }
 
         return $this->render('user/password_change.html.twig', ['form' => $form]);

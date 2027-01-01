@@ -6,6 +6,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -22,18 +23,18 @@ final class UserAdministrationTest extends WebTestCase
 
     private const string EMAIL = 'kassenwart@example.org';
     private const string NEW_PASSWORD = 'neues-passwort-des-tests';
+    private const string TOO_LONG = 'Diese Zeichenkette ist zu lang. Sie sollte höchstens 255 Zeichen haben.';
 
     public function testIAM_08_ListShowsUsers(): void
     {
         $client = self::client();
-        $administrator = self::administrator();
         $kassenwart = self::createUser(self::EMAIL, false, self::PASSWORD);
         $schatzmeister = self::createUser('schatzmeister@example.org', false, self::PASSWORD);
 
         $crawler = $client->request('GET', '/users');
 
         self::assertResponseIsSuccessful();
-        self::assertSame('Administrator', $crawler->filter(self::linkTo($administrator))->text());
+        self::assertCount(1, self::rowOf($crawler, 'Administrator'));
         self::assertSame(self::EMAIL, $crawler->filter(self::linkTo($kassenwart))->text());
         self::assertSame('schatzmeister@example.org', $crawler->filter(self::linkTo($schatzmeister))->text());
     }
@@ -108,6 +109,39 @@ final class UserAdministrationTest extends WebTestCase
     }
 
     #[DataProvider('creatingAndChanging')]
+    public function testIAM_08_EmailLongerThan255Refused(bool $changing): void
+    {
+        $client = self::client();
+        $user = $changing ? self::createUser(self::EMAIL, false, self::PASSWORD) : null;
+
+        self::submitUserForm($client, $user !== null ? self::pageOf($user) : '/users', self::tooLongEmail());
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorExists('#user_email.is-invalid');
+        self::assertSelectorTextSame('#user_email ~ .invalid-feedback', self::TOO_LONG);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->clear();
+        self::assertSame($changing ? 2 : 1, $entityManager->getRepository(User::class)->count([]));
+        if ($user !== null) {
+            self::assertSame(self::EMAIL, self::findUserById($user)?->getEmail());
+        }
+    }
+
+    public function testIAM_08_RefusedChangeShowsStoredEmail(): void
+    {
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+
+        self::submitUserForm($client, self::pageOf($user), self::tooLongEmail());
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextSame('h1', self::EMAIL);
+        self::assertSelectorTextContains('#delete-user .modal-body', self::EMAIL);
+        self::assertSelectorTextNotContains('#delete-user .modal-body', self::tooLongEmail());
+        self::assertInputValueSame('user[email]', self::tooLongEmail());
+    }
+
+    #[DataProvider('creatingAndChanging')]
     public function testIAM_04_EmailOnlyOnceWithoutCase(bool $changing): void
     {
         $client = self::client();
@@ -146,10 +180,29 @@ final class UserAdministrationTest extends WebTestCase
         self::assertSame('admin@example.org', self::findUserById($administrator)?->getEmail());
     }
 
+    public function testIAM_07_AdministratorInListWithoutLink(): void
+    {
+        $client = self::client();
+        $administrator = self::administrator();
+        $kassenwart = self::createUser(self::EMAIL, false, self::PASSWORD);
+
+        $crawler = $client->request('GET', '/users');
+
+        self::assertResponseIsSuccessful();
+        $row = self::rowOf($crawler, 'Administrator');
+        self::assertCount(1, $row);
+        self::assertCount(0, $row->filter('a'));
+        self::assertCount(0, $crawler->filter(self::linkTo($administrator)));
+        self::assertSame(self::EMAIL, $crawler->filter(self::linkTo($kassenwart))->text());
+    }
+
     public function testIAM_01_InvitationSetsPassword(): void
     {
         $client = self::client();
-        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+        self::submitUserForm($client, '/users', self::EMAIL);
+        self::assertResponseRedirects();
+        $user = self::findUser(self::EMAIL);
+        self::assertNotNull($user);
 
         self::submitAction($client, $user, 'invitation');
         self::assertResponseRedirects();
@@ -158,7 +211,10 @@ final class UserAdministrationTest extends WebTestCase
         $form = $client->request('GET', self::pathOf(self::linkInNewestMailTo(self::EMAIL)))
             ->filter('form[name="new_password"]')
             ->form();
-        $client->submit($form, ['new_password[password]' => self::NEW_PASSWORD]);
+        $client->submit($form, [
+            'new_password[password][first]' => self::NEW_PASSWORD,
+            'new_password[password][second]' => self::NEW_PASSWORD
+        ]);
         self::assertResponseRedirects('/login');
         self::assertLogsIn($client, self::EMAIL, self::NEW_PASSWORD, true);
     }
@@ -207,17 +263,17 @@ final class UserAdministrationTest extends WebTestCase
     }
 
     #[DataProvider('actions')]
-    public function testIAM_07_AdministratorCannotBeLockedOrDeleted(string $action): void
+    public function testIAM_07_AdministratorPageAndActionsRefused(string $action): void
     {
         $client = self::client();
         $administrator = self::administrator();
         $other = self::createUser(self::EMAIL, false, self::PASSWORD);
         $token = self::actionForm($client, $other, $action)->getValues()['_token'] ?? null;
 
-        $crawler = $client->request('GET', self::pageOf($administrator));
-        self::assertResponseIsSuccessful();
-        self::assertCount(1, $crawler->filter('form[name="user"]'));
-        self::assertCount(0, $crawler->filter('form[action^="' . self::pageOf($administrator) . '/"]'));
+        $client->request('GET', self::pageOf($administrator));
+        self::assertResponseStatusCodeSame(403);
+        $client->request('POST', self::pageOf($administrator), ['user' => ['email' => 'anders@example.org']]);
+        self::assertResponseStatusCodeSame(403);
 
         $client->request('POST', self::pageOf($administrator) . '/' . $action, ['_token' => $token]);
         self::assertResponseStatusCodeSame(403);
@@ -269,6 +325,25 @@ final class UserAdministrationTest extends WebTestCase
     private static function linkTo(User $user): string
     {
         return 'a[href="' . self::pageOf($user) . '"]';
+    }
+
+    /**
+     * The rows of the list whose first cell shows the name.
+     */
+    private static function rowOf(Crawler $list, string $name): Crawler
+    {
+        return $list
+            ->filter('tbody tr')
+            ->reduce(static fn (Crawler $row): bool => $row->filter('td')->first()->text() === $name);
+    }
+
+    /**
+     * A valid address of 256 characters.
+     */
+    private static function tooLongEmail(): string
+    {
+        return str_repeat('a', 64) . '@' . str_repeat('b', 63) . '.' . str_repeat('c', 63) . '.'
+            . str_repeat('d', 59) . '.org';
     }
 
     /**

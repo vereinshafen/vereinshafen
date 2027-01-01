@@ -27,11 +27,12 @@ final class MenuTest extends WebTestCase
         self::enableModules('fixture');
         $withModule = self::menu($client->request('GET', '/'));
 
-        self::assertSame(['/' => [], '/users' => [], '/settings' => ['/settings/modules']], $core);
         self::assertSame(
-            ['/' => [], '/fixture' => [], '/users' => [], '/settings' => ['/settings/modules', '/settings/fixture']],
-            $withModule
+            ['/' => [], '/users' => [], 'Einstellungen' => ['/settings', '/settings/modules']],
+            $core
         );
+        $settings = ['/settings', '/settings/modules', '/settings/fixture'];
+        self::assertSame(['/' => [], '/fixture' => [], '/users' => [], 'Einstellungen' => $settings], $withModule);
     }
 
     public function testUI_26_MenuByPriority(): void
@@ -42,19 +43,36 @@ final class MenuTest extends WebTestCase
 
         $menu = self::menu(self::administratorClient()->request('GET', '/'));
 
-        self::assertSame(['/', '/priority', '/fixture', '/users', '/settings'], array_keys($menu));
+        self::assertSame(['/', '/priority', '/fixture', '/users', 'Einstellungen'], array_keys($menu));
+    }
+
+    public function testUI_23_SettingsSubmenu(): void
+    {
+        self::copyModule('fixture-v1');
+        self::enableModules('fixture');
+
+        $links = self::administratorClient()->request('GET', '/')->filter('aside #menu-settings a');
+
+        $entries = array_map(
+            static fn (array $link): array => [trim($link[0]), $link[1]],
+            $links->extract(['_text', 'href'])
+        );
+        self::assertSame(
+            [['Allgemein', '/settings'], ['Module', '/settings/modules'], ['Testeinstellungen', '/settings/fixture']],
+            $entries
+        );
     }
 
     /**
-     * @return array<string, array{string, list<string>, list<string>}> page, open submenus, bold entries
+     * @return array<string, array{string, list<string>, list<string>}> page, open submenus, bold submenu buttons
      */
     public static function pages(): array
     {
         return [
-            'entry without others under it' => ['/', [], []],
-            'entry' => ['/settings', ['#menu-settings'], []],
-            'entry under another' => ['/settings/modules', ['#menu-settings'], ['/settings']],
-            'page of a module' => ['/settings/fixture', ['#menu-settings'], ['/settings']]
+            'Dashboard' => ['/', [], []],
+            'Allgemein' => ['/settings', ['#menu-settings'], ['#menu-settings']],
+            'Module' => ['/settings/modules', ['#menu-settings'], ['#menu-settings']],
+            'page of a module' => ['/settings/fixture', ['#menu-settings'], ['#menu-settings']]
         ];
     }
 
@@ -73,38 +91,56 @@ final class MenuTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSame([$url], $crawler->filter('aside a.bg-primary-lt')->extract(['href']));
         self::assertSame([$url], $crawler->filter('aside [aria-current="page"]')->extract(['href']));
-        self::assertSame($bold, $crawler->filter('aside a.fw-bold')->extract(['href']));
+        self::assertCount(0, $crawler->filter('aside a.fw-bold'));
+        self::assertSame($bold, $crawler->filter('aside button.fw-bold')->extract(['data-bs-target']));
 
         $openButtons = $crawler->filter('aside button[aria-expanded="true"]');
         self::assertSame($open, $openButtons->extract(['data-bs-target']));
         self::assertCount(count($open), $crawler->filter('aside .collapse.show'));
     }
 
-    public function testUI_22_ArrowOnlyWithSubmenuAndNamesItsEntry(): void
+    public function testUI_22_SubmenuEntryIsOneButton(): void
     {
         $crawler = self::administratorClient()->request('GET', '/');
 
-        $arrows = $crawler->filter('aside button[data-bs-toggle="collapse"]');
-        self::assertSame(['Untermenü von Einstellungen'], $arrows->extract(['aria-label']));
+        $buttons = $crawler->filter('aside .nav-item button');
+        self::assertSame(['#menu-settings'], $buttons->extract(['data-bs-target']));
+        self::assertSame('collapse', $buttons->attr('data-bs-toggle'));
+        $titles = array_map(trim(...), $buttons->filter('.nav-link-title')->extract(['_text']));
+        self::assertSame(['Einstellungen'], $titles);
+        self::assertCount(1, $buttons->filter('.nav-link-toggle'));
+        self::assertCount(0, $crawler->filter('aside .nav-item button a, aside .nav-item a button'));
+        $links = array_map(trim(...), $crawler->filter('aside a')->extract(['_text']));
+        self::assertNotContains('Einstellungen', $links);
     }
 
     public function testUI_22_OneLevelAndUnknownParent(): void
     {
-        $items = [
+        $core = self::createStub(MenuProviderInterface::class);
+        $core->method('menuItems')->willReturn([
             new MenuItem(new TranslatableMessage('a'), 'a', null),
-            new MenuItem(new TranslatableMessage('b'), 'b', null, 'a'),
-            new MenuItem(new TranslatableMessage('c'), 'c', null, 'b'),
+            new MenuItem(new TranslatableMessage('s'), null, null, submenu: 's'),
+            new MenuItem(new TranslatableMessage('b'), 'b', null, 's'),
+            new MenuItem(new TranslatableMessage('c'), 'c', null, 'a'),
             new MenuItem(new TranslatableMessage('d'), 'd', null, 'unknown')
-        ];
-        $provider = self::createStub(MenuProviderInterface::class);
-        $provider->method('menuItems')->willReturn($items);
+        ]);
+        $module = self::createStub(MenuProviderInterface::class);
+        $module->method('menuItems')->willReturn([
+            new MenuItem(new TranslatableMessage('m'), null, null, submenu: 'm'),
+            new MenuItem(new TranslatableMessage('e'), 'e', null, 'm')
+        ]);
         $checker = self::createStub(AuthorizationCheckerInterface::class);
         $checker->method('isGranted')->willReturn(true);
-        $menu = new Menu([$provider], $checker);
+        $menu = new Menu([$core, $module], $checker);
+        $names = static fn (array $items): array => array_map(
+            static fn (MenuItem $item): ?string => $item->route ?? $item->submenu,
+            $items
+        );
 
-        self::assertSame(['a', 'c', 'd'], array_column($menu->items(), 'route'));
-        self::assertSame(['b'], array_column($menu->items('a'), 'route'));
-        self::assertSame([], $menu->items('b'));
+        self::assertSame(['a', 's', 'c', 'd', 'm'], $names($menu->items()));
+        self::assertSame(['b'], $names($menu->items('s')));
+        self::assertSame(['e'], $names($menu->items('m')));
+        self::assertSame([], $menu->items('a'));
     }
 
     public function testUI_06_EntriesOnlyForWhoMayOpen(): void
@@ -117,29 +153,35 @@ final class MenuTest extends WebTestCase
         $administratorEntries = $client->request('GET', '/')->filter('aside .nav-link-title')->extract(['_text']);
 
         self::assertSame(['Dashboard'], $userEntries);
-        self::assertSame(['Dashboard', 'Benutzer', 'Einstellungen', 'Module'], $administratorEntries);
+        self::assertSame(['Dashboard', 'Benutzer', 'Einstellungen', 'Allgemein', 'Module'], $administratorEntries);
     }
 
-    public function testUI_06_HiddenParentTopLevel(): void
+    public function testUI_06_SubmenuShownForOneEntryUnderIt(): void
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
 
         $menu = self::menu(self::userClient()->request('GET', '/'));
 
-        self::assertSame(['/' => [], '/fixture' => [], '/settings/fixture' => []], $menu);
+        self::assertSame(['/' => [], '/fixture' => [], 'Einstellungen' => ['/settings/fixture']], $menu);
     }
 
     /**
-     * @return array<string, list<string>> link of each entry of the top level => links of those under it
+     * @return array<string, list<string>> link of each entry of the top level, or the text of its button when it has
+     *                                     a submenu => links of those under it
      */
     private static function menu(Crawler $crawler): array
     {
         self::assertResponseIsSuccessful();
         $menu = [];
         foreach ($crawler->filterXPath('//aside//ul[not(ancestor::ul)]/li') as $entry) {
-            $links = new Crawler($entry)->filter('a')->extract(['href']);
-            $menu[$links[0]] = array_values(array_slice($links, 1));
+            $entry = new Crawler($entry);
+            $button = $entry->filter('button');
+            if ($button->count() > 0) {
+                $menu[trim($button->text())] = array_values($entry->filter('a')->extract(['href']));
+            } else {
+                $menu[(string) $entry->filter('a')->attr('href')] = [];
+            }
         }
 
         return $menu;
