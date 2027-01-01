@@ -18,7 +18,7 @@ the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`
 - [x] T1 Tooling: every checkout on its own
 - [x] F2 Feedback on phase 05 (UI-26)
 - [x] 06 Users and passwords (IAM-01, IAM-02, IAM-03, IAM-04, IAM-06, IAM-07, IAM-08, MAIL-05, MAIL-18, SEC-10, UI-20)
-- [ ] F3 Feedback on phase 06. Requirements: UI-13, IAM-18, SEC-12. Depends on: 06.
+- [x] F3 Feedback on phase 06 (UI-13, IAM-18, SEC-12)
 - [ ] 07 Roles and rights, granted everywhere. Requirements: IAM-05, ROLE-03, ROLE-04, ROLE-05, ROLE-06, ROLE-07, ROLE-13, ROLE-15. Depends on: F3.
       Success criteria:
       1. A user with a role sees exactly the pages and menu entries of its rights, a user without one only the dashboard and the user menu.

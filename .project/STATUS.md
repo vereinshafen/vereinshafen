@@ -12,11 +12,11 @@ STATUS: IN_PROGRESS
 - Milestone: 2
 - Phase: -
 - Base branch: wcc/milestone-2
-- Last done: 06 The administrator lists, creates, changes, invites, locks and deletes users under Benutzer; users set their password with the link of a mail, get a new one with Passwort vergessen?, change it in the user menu and choose light, dark or the device there; every link in a mail starts with APP_URL.
+- Last done: F3 New passwords are entered twice; a refused form says so once above its fields; the administrator's address is changed only with app:admin:email and the administrator has no page; Einstellungen is a submenu with Allgemein and Module; the user menu groups Hell, Dunkel and Automatisch under Darstellung.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
-- Next: F3 with the user's changes after phase 06, then 07; then the work stops, 08 only
+- Next: 07 Roles and rights, granted everywhere; then the work stops, 08 only when the user says so.
   when the user says so.
 
 ## Open manual checks

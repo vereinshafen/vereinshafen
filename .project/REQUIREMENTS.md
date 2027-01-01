@@ -348,9 +348,9 @@ that continue the numbers here.
 | UI-10 | 05 | x |
 | UI-24 | 05 | x |
 | UI-26 | F2 | x |
-| UI-13 | F3 | |
-| IAM-18 | F3 | |
-| SEC-12 | F3 | |
+| UI-13 | F3 | x |
+| IAM-18 | F3 | x |
+| SEC-12 | F3 | x |
 | ROLE-09 | 05 | x |
 | ROLE-10 | 05 | x |
 | IAM-01 | 06 | x |
