@@ -19,7 +19,7 @@ the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`
 - [x] F2 Feedback on phase 05 (UI-26)
 - [x] 06 Users and passwords (IAM-01, IAM-02, IAM-03, IAM-04, IAM-06, IAM-07, IAM-08, MAIL-05, MAIL-18, SEC-10, UI-20)
 - [x] F3 Feedback on phase 06 (UI-13, IAM-18, SEC-12)
-- [x] 07 Roles and rights, granted everywhere (IAM-05, ROLE-03, ROLE-04, ROLE-05, ROLE-06, ROLE-07, ROLE-13, ROLE-15)
+- [x] 07 Roles and rights, granted everywhere (IAM-05, ROLE-03, ROLE-04, ROLE-05, ROLE-06, ROLE-07, ROLE-13)
 - [ ] F4 Feedback on phase 07. Requirements: UI-22, MAIL-01, MAIL-02, MAIL-19, MAIL-20, ROLE-15, ROLE-16. Depends on: 07.
 - [ ] 08 Areas: a role holds everywhere or in one area. Requirements: ROLE-01, ROLE-02, ROLE-08, ROLE-14. Depends on: 07.
       Success criteria:

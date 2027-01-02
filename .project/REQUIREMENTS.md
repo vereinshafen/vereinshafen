@@ -336,8 +336,8 @@ that continue the numbers here.
 | MOD-09 | 03 | x |
 | MOD-11 | 03 | x |
 | OPS-03 | 03 | x |
-| MAIL-01 | 04 | x |
-| MAIL-02 | 04 | x |
+| MAIL-01 | F4 | |
+| MAIL-02 | F4 | |
 | MAIL-03 | 04 | x |
 | MAIL-04 | 04 | x |
 | MOD-29 | 04 | x |
@@ -345,7 +345,7 @@ that continue the numbers here.
 | MOD-31 | 04 | x |
 | MOD-32 | 04 | x |
 | MOD-33 | 04 | x |
-| UI-22 | 04 | x |
+| UI-22 | F4 | |
 | UI-23 | 04 | x |
 | MOD-27 | F1 | x |
 | OPS-14 | F1 | x |
@@ -388,7 +388,7 @@ that continue the numbers here.
 | ROLE-06 | 07 | x |
 | ROLE-07 | 07 | x |
 | ROLE-13 | 07 | x |
-| ROLE-15 | 07 | x |
+| ROLE-15 | F4 | |
 | ROLE-16 | F4 | |
 | MAIL-19 | F4 | |
 | MAIL-20 | F4 | |
