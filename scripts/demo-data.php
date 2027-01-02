@@ -66,7 +66,7 @@ foreach ([$youthRole, $youth, new Area('Sommerfest'), $winter] as $entity) {
 }
 $entityManager->persist(new RoleGrant($boardUser, $board));
 $entityManager->persist(new RoleGrant($youthUser, $youthRole, $youth));
-$entityManager->persist(new RoleGrant($youthUser, $youthRole, $winter));
+$entityManager->persist(new RoleGrant($boardUser, $youthRole, $winter));
 $entityManager->flush();
 
 ob_end_clean();
