@@ -20,7 +20,7 @@ final class Rights
     ) {
     }
 
-    /** @return list<Right> those of the core first, then those of the enabled modules, each in its provider's order */
+    /** @return list<Right> in the order of the priorities of the providers, each in its provider's order */
     public function all(): array
     {
         if ($this->rights === null) {

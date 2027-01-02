@@ -4,7 +4,6 @@ namespace Vereinshafen\Tests\Documentation;
 
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Form\Button;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -33,21 +32,18 @@ final class DocumentationTest extends KernelTestCase
 
     public function testDOC_02_EverySettingInOperationGuide(): void
     {
-        $application = new Application(self::bootKernel());
-        $tester = new CommandTester($application->find('debug:container'));
-        $tester->execute(['--env-vars' => true]);
-        preg_match_all('/^ {2}(\S+) +\S/m', $tester->getDisplay(), $matches);
-        $containerVariables = array_diff($matches[1], ['Name']);
-
-        self::assertFileExists(self::PROJECT . '/.env.example');
-        $envExample = (string) file_get_contents(self::PROJECT . '/.env.example');
-        preg_match_all('/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=/m', $envExample, $matches);
-        $exampleVariables = $matches[1];
-
+        self::bootKernel();
         $guide = self::guideText('docs/betrieb');
-        self::assertNotEmpty($containerVariables);
+
+        // What the operator sets in .env: the variables of the example and those compose.yaml takes from it.
+        $envExample = (string) file_get_contents(self::PROJECT . '/.env.example');
+        preg_match_all('/^#?([A-Z_]+)=/m', $envExample, $matches);
+        $exampleVariables = $matches[1];
+        preg_match_all('/\$\{([A-Z_]+)/', (string) file_get_contents(self::PROJECT . '/compose.yaml'), $matches);
+        $composeVariables = $matches[1];
         self::assertNotEmpty($exampleVariables);
-        foreach (array_unique([...$containerVariables, ...$exampleVariables]) as $variable) {
+        self::assertNotEmpty($composeVariables);
+        foreach (array_unique([...$exampleVariables, ...$composeVariables]) as $variable) {
             self::assertTrue(self::names($guide, $variable), "docs/betrieb/ does not name the setting $variable.");
         }
 

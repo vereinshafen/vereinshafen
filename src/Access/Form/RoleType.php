@@ -34,6 +34,7 @@ final class RoleType extends AbstractType
                 'label' => $group['heading'],
                 'multiple' => true,
                 'expanded' => true,
+                'required' => false,
                 'choices' => $names,
                 'choice_label' => static fn (string $name) => $labels[$name],
                 // A right that is not registered at the moment (module switched off) stays in the role.

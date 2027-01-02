@@ -48,6 +48,14 @@ final class RoleTest extends WebTestCase
         );
     }
 
+    public function testROLE_16_NameRequiredGroupsNot(): void
+    {
+        $crawler = self::administratorClient()->request('GET', '/settings/roles');
+
+        self::assertSame(['Name'], $crawler->filter('form[name="role"] .required')->extract(['_text']));
+        self::assertGreaterThan(0, $crawler->filter('form[name="role"] legend')->count());
+    }
+
     public function testROLE_13_RightOfDisabledModuleNotOffered(): void
     {
         self::copyModule('fixture-v1');
