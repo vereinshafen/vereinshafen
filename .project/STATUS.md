@@ -18,8 +18,6 @@ STATUS: IN_PROGRESS
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
 - The user looks at the application in the demo (`scripts/demo`, ports 8080 and 8025), which the
   session that talks to the user starts after every phase.
-- The old trial installation (containers `vereinshafen-*-1` and `mailtest`) still holds the ports
-  8080 and 8025; the session that talks to the user deletes it when it starts the demo for the first time.
 - Next: 08 Areas, only when the user says so.
 
 ## Open manual checks
@@ -32,7 +30,6 @@ STATUS: IN_PROGRESS
 - UI-20 (F3): The user menu shows light, dark and automatic as the group "Darstellung", with icons, a tick and a tooltip
 - UI-22 (F3): An entry with a submenu is one row that folds out and in
 - F4-demo (F4): `scripts/demo` starts the application with Mailpit without `.env` and keeps its data until `--fresh`
-- F4-docs (F4): The user guide names "Rollen" under "Einstellungen", and the developer handbook's sentence on `settings` is corrected
 
 ## Open decisions
 
@@ -42,7 +39,12 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q10 (before phase 08): do the areas become a subject of their own or part of `Access`?
+  - Options: a subject `Area` with the entity, its page, form, menu entry, right and
+    `BelongsToAreaInterface`, while `UserAreas` (in which areas may I do this?) lies in `Access`; or all of it in `Access`.
+  - Recommendation: the subject `Area`. An area says where something belongs; notes, accounts and
+    bookings use it without asking for a right. `Access` then knows `Area`, never the other way round.
+  - Source: the user's question after phase 07
 
 ## If BLOCKED
 
