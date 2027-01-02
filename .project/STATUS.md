@@ -16,10 +16,12 @@ STATUS: IN_PROGRESS
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
-- The user's application runs on this machine with data: containers `vereinshafen-*-1` and
-  `mailtest`, volumes and network `vereinshafen_*`, ports 8080 and 8025, image
-  `ghcr.io/vereinshafen/vereinshafen:dev`. Never stop, rebuild, retag or remove any of it.
-- Next: 08 Areas; the work stops here, 08 only when the user says so.
+- The user looks at the application in the demo (`scripts/demo`, ports 8080 and 8025), which the
+  session that talks to the user starts after every phase.
+- Until F4 is closed the ports 8080 and 8025 belong to the old trial installation (containers
+  `vereinshafen-*-1` and `mailtest`). A phase leaves it alone; the session that talks to the user
+  deletes it when it starts the demo for the first time.
+- Next: F4; then the work stops, 08 only when the user says so.
 
 ## Open manual checks
 

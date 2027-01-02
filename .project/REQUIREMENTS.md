@@ -28,15 +28,17 @@ others are what the user has agreed to and are planned when their layer starts.
 - UI-18 The application is light or dark as the device is set (from layer 2 on: unless the user chose one, UI-20), changes with it, and appears without a flash in the wrong variant, the error page included (goal 1) [manual]
 - UI-19 A bar at the top shows the name of the application (from layer 2 on: of the club) beside the menu on the left; on a phone there is only the bar, with a button that opens the menu over the page (goal 1) [e2e]
 - UI-21 The module page is used on a phone without scrolling sideways, its switches included (goal 1) [e2e]
-- UI-22 An entry of the menu either opens a page or folds a submenu out and in, never both. An entry with a submenu is one button with an arrow over the whole row, also for the keyboard; its submenu is unfolded when the open page lies in it. There is one level below the top; an entry whose parent does not exist or has no submenu stands at the top level. The entry of the open page is highlighted, and the entry above it is bold (goal 1) [e2e]
+- UI-22 An entry of the menu either opens a page or folds a submenu out and in, never both. An entry with a submenu is one button with an arrow over the whole row, also for the keyboard; its submenu is unfolded when the open page lies in it. There is one level below the top; an entry whose parent does not exist or has no submenu stands at the top level. The entry of the open page is highlighted, and the entry above it is bold. An entry holds for its route and for every route whose name starts with its name and "_", so the page of a single role keeps "Rollen" highlighted; when several match, the one with the longest name counts. This holds for modules too (goal 1) [e2e]
 - UI-23 All settings have one place, the menu entry "Einstellungen", which has a submenu and no page: "Allgemein" with one card per subject, each with its own form and save button, then the roles, the areas, the modules and pages of modules; refused input keeps the page and shows the error at its field (goal 1) [unit]
 
 ### Mail (`MAIL`)
 
-- MAIL-01 The SMTP settings are entered in the card "Mail" of the settings page and a test mail arrives (goal 2) [e2e]
-- MAIL-02 The certificate of the mail server is checked by default; a switch in the mail settings turns the check off (goal 2) [unit]
-- MAIL-03 The core and modules send a direct mail through one method: it is handed to the mail server of the settings while the page is loading, is given up after one fixed time limit, is stored nowhere, not written to the log and never repeated (goal 2) [unit]
-- MAIL-04 Every sending ends as sent or failed and brings one plain sentence for the page; the technical reason goes to the log of the server only, without the content of the mail (goal 2) [unit]
+- MAIL-01 The mail server is set with the environment variables `MAIL_HOST`, `MAIL_PORT` (587), `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SENDER` and `MAIL_VERIFY_CERTIFICATE` (true), which `compose.yaml` hands to the web and the cron container, and a mail of the application arrives (goal 2) [e2e]
+- MAIL-19 The command `app:mail:test <address>` sends a test mail and says whether it was sent, otherwise the technical reason (goal 2) [unit]
+- MAIL-20 Without `MAIL_HOST` the application starts and sends no mails; with it `app:check-settings` names a variable that is missing or wrong and stops the start (goal 2) [unit]
+- MAIL-02 The certificate of the mail server is checked by default; `MAIL_VERIFY_CERTIFICATE=false` turns the check off (goal 2) [unit]
+- MAIL-03 The core and modules send a direct mail through one method: it is handed to the mail server while the page is loading, is given up after one fixed time limit, is stored nowhere, not written to the log and never repeated (goal 2) [unit]
+- MAIL-04 Every sending ends as sent or failed and brings one plain sentence for the page; the technical reason goes to the log of the server and never onto a page, without the content of the mail (goal 2) [unit]
 
 ### Modules (`MOD`)
 
@@ -148,7 +150,8 @@ them knows an area. "Administrator" means the one fixed account of IAM-07.
 - ROLE-09 Every page that is not for everybody or every user needs exactly one right (goal 2) [unit]
 - ROLE-10 The settings page with all its cards and the module page need the right `app.settings` (goal 2) [unit]
 - ROLE-13 A right of a module that is switched off is not offered and has no effect, and stays in the roles that carry it, also when such a role is saved meanwhile (goal 2) [unit]
-- ROLE-15 The role form says at the right `app.settings` that whoever may upload modules can do anything on the server (goal 2) [unit]
+- ROLE-15 The role form says at the right `app.settings` that whoever may upload modules can do anything on the server, and at `app.users` that whoever holds it can give itself every other right, `app.settings` included (goal 2) [unit]
+- ROLE-16 The role form shows the rights in groups, each a field of checkboxes under the heading its `RightProviderInterface` names; the groups stand in the order of their priorities. `app.users` and `app.settings` stand together under "Verwaltung" at the end, the rights of a module under its name (goal 2) [unit]
 
 ### Areas (`AREA`)
 
@@ -174,6 +177,17 @@ with the user. Then, under "After this version", what comes after them.
 - UI-09 A user hides and shows sections and moves them up and down with buttons, and that is remembered for the user (goal 1) [unit]
 - UI-11 A date field is the date field of the browser (goal 1) [e2e]
 - UI-12 Every message after an action stands at the top of the page (goal 1) [e2e]
+
+#### System log (`OPS`)
+
+The system log holds what the application logs while it runs. It is not the log of who changed
+what (LOG-01 to LOG-07, "Protokoll"); the two names stay apart in the interface and the guides.
+Where a text says "Protokoll des Servers" or "Protokoll der Anwendung" today and means the log
+output, it says "System-Log" from this layer on.
+
+- OPS-15 The page "System-Log" under "Einstellungen", for whoever holds `app.settings` only, since messages can hold e-mail addresses, lists time, level (warning or error) and message, the newest first; the technical details of an entry fold out. It is the first use of the shared lists with paging, search and filter (UI-04) (goal 4) [unit]
+- OPS-16 The entries come from one log file per day, not from the database; the web and the cron container write to it, also what modules and scheduled tasks log, and the output of the container stays beside it. Monolog itself deletes the files after 14 days (goal 4) [unit]
+- OPS-17 A request for a page that does not exist leaves no entry in the system log (goal 4) [unit]
 
 #### Modules (`MOD`)
 
@@ -271,7 +285,7 @@ with the user. Then, under "After this version", what comes after them.
 
 #### Mail (`MAIL`)
 
-- MAIL-06 The mail settings limit how many mails of the queue are sent per period; the others wait (goal 2) [unit]
+- MAIL-06 A place of its own on the settings page limits how many mails of the queue are sent per period; the others wait (goal 2) [unit]
 - MAIL-07 Mails to many wait in a queue beside the direct mail; the scheduled command sends them through it. Modules may use the queue too, and whoever put a mail in learns whether it was sent or has failed (goal 2) [unit]
 - MAIL-08 A mail of the queue that failed is tried again an hour later; after the fifth attempt it has failed for good and leaves the queue (goal 2) [unit]
 
@@ -290,6 +304,7 @@ that continue the numbers here.
 | Dashboard as a grid with dragging | the dashboard has sections in an order each user sets |
 | Page of the waiting mails | deleting a mass mail takes its waiting mails along |
 | Second check of rights and input inside services | they are checked in one place |
+| Notification about entries of the system log, settings for it | the page shows them; 14 days are fixed |
 | Forms of a module inside a page slot | special case; a slot shows content and links |
 | Check that refuses another database | the operation guide names PostgreSQL |
 | Tracking or collecting dues | decided on 2026-12-31, possible later |
@@ -374,6 +389,9 @@ that continue the numbers here.
 | ROLE-07 | 07 | x |
 | ROLE-13 | 07 | x |
 | ROLE-15 | 07 | x |
+| ROLE-16 | F4 | |
+| MAIL-19 | F4 | |
+| MAIL-20 | F4 | |
 | ROLE-01 | 08 | |
 | ROLE-02 | 08 | |
 | ROLE-08 | 08 | |

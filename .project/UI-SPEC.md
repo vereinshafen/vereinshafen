@@ -30,7 +30,8 @@ Binding rules for everything the user sees.
     entry under it does.
   - The entry of the open page has a light blue tinted surface with round corners
     and blue text (`bg-primary-lt`), no line below it. When it stands in a
-    submenu, only it is tinted and the entry above it is bold.
+    submenu, only it is tinted and the entry above it is bold. It stays so on the pages below it,
+    such as that of a single role (UI-22).
 - Settings have one place, the entry "Einstellungen" with a submenu. "Allgemein" is a page
   with one card per subject, each with its own form and save button. A subject with many
   settings gets a page of its own beside it.
@@ -52,7 +53,7 @@ Binding rules for everything the user sees.
 - Language: German, plain, addressing the user with "du".
 - Setup, login, forgotten and new password are one narrow card with the logo above it,
   without menu and bar.
-- Order of the menu and of the settings cards: by priority, the largest number first, with
+- Order of the menu, of the settings cards and of the groups of rights: by priority, the largest number first, with
   wide gaps so that modules fit in between. Without a number a module has 0.
 
   | Menu entry | Priority |
@@ -71,18 +72,27 @@ Binding rules for everything the user sees.
   | Rollen (phase 07) | 900 |
   | Bereiche (phase 08) | 800 |
   | Module | 700 |
+  | System-Log (layer 3) | 600 |
   | a module that names none | 0 |
 
   | Settings card | Priority |
   |---------------|----------|
   | Verein | 1000 |
-  | Mail | 900 |
   | a module that names none | 0 |
+
+  | Group of rights in the role form | Priority |
+  |----------------------------------|----------|
+  | Members (layer 5) | 800 |
+  | Finances (layer 6) | 700 |
+  | Mass mail (layer 7) | 600 |
+  | a module that names none | 0 |
+  | Verwaltung: "Benutzer und Rollen verwalten", then "Einstellungen und Module verwalten" | -900, -1000 |
 - "Benutzer" is a plain entry of the menu until the members come (layer 5). The page of a user
   has one card per subject: e-mail address, roles, invitation, lock and delete. The administrator
   has no such page and stands in the list without a link.
 - The error page has a sentence of its own for 403, "Für diese Seite fehlt dir das Recht.",
   beside those for 404 and for everything else.
 - Deleting asks first in a dialog of Tabler that says what goes with it.
-- The role form lists the rights as checkboxes; the hint of a right stands below it, and
+- The role form lists the rights as checkboxes, one field per group with the heading as its label,
+  without search, folding or "select all"; the hint of a right stands below it, and
   from phase 08 on a right without area says "gilt nur überall".

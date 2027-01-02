@@ -19,9 +19,13 @@ These rules come before everything below.
   Ask the user where only PostgreSQL's own means would do.
 - Never commit data of a real club, credentials or real account exports, also
   not in planning documents.
-- The `.env` in this folder is the user's: do not read or change it. Tests and
-  trial installations run under a compose project name of their own and are
-  removed afterwards.
+- The user looks at the application in the demo: `scripts/demo` starts it with
+  Mailpit, without a `.env`, at http://127.0.0.1:8080 and http://127.0.0.1:8025.
+  After every phase the session that talks to the user runs it and names both
+  addresses. It keeps its data; only when the database changed so that they no
+  longer fit, run `scripts/demo --fresh` and say so. Never stop or remove it
+  otherwise. Tests and other trial installations run under a compose project name
+  of their own and are removed afterwards.
 - No release and no published Docker image before the user asks for one.
 - Stop after every phase, so the user can read the code. The next phase starts
   only when the user says so.
@@ -60,6 +64,9 @@ holds for the core, the example module and every later module.
   `testUI_02_LogoInMenuAndTab`. A browser test adds a few words as well:
   `UI_19 bar at the top and menu on a phone`. `tests/` holds PHP tests only, in
   the folders of subjects as in `src/`.
+- A test that sends a form picks it by its button (`submitForm('Speichern', …)`), not
+  by the name of the form or with a request of its own, so a missing button fails.
+  Excepted are tests that check a forged request.
 
 # Project rules (wcc)
 
@@ -256,10 +263,17 @@ its own. In a command below `<php>` stands for
 `scripts/php`.
 
 - The output of a test run, of the whole suite or of single folders, goes into a
-  file, and whoever checks a plan reads the file of the last run. Tests run again
-  only when something they check has changed since. Documents count only when a
-  test reads them, as `DocumentationTest` does; then that test alone is enough.
-  At the end of a phase everything runs once.
+  file. Every reviewer is given the path of the file of the last run and reads it
+  instead of starting the tests. Tests run again only when something they check has
+  changed since.
+- Two agents never use the same test database at the same time: each works in a
+  checkout of its own, or one after the other.
+- At the end of a phase the whole suite runs once, in `scripts/ci`, and not before it.
+  When code changes after that, `scripts/ci` runs again; after a change to the
+  handbooks alone `DocumentationTest` is enough.
+- Tests that are red because their plan is not built yet are not sorted by hand:
+  `wcc tests <id> --open` names them. Everybody who builds or checks is given this
+  command.
 - Fast tests: `scripts/php composer test`;
   one folder or name: `<php> vendor/bin/phpunit tests/Mail` or
   `<php> vendor/bin/phpunit --filter <name>`

@@ -20,6 +20,7 @@ the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`
 - [x] 06 Users and passwords (IAM-01, IAM-02, IAM-03, IAM-04, IAM-06, IAM-07, IAM-08, MAIL-05, MAIL-18, SEC-10, UI-20)
 - [x] F3 Feedback on phase 06 (UI-13, IAM-18, SEC-12)
 - [x] 07 Roles and rights, granted everywhere (IAM-05, ROLE-03, ROLE-04, ROLE-05, ROLE-06, ROLE-07, ROLE-13, ROLE-15)
+- [ ] F4 Feedback on phase 07. Requirements: UI-22, MAIL-01, MAIL-02, MAIL-19, MAIL-20, ROLE-15, ROLE-16. Depends on: 07.
 - [ ] 08 Areas: a role holds everywhere or in one area. Requirements: ROLE-01, ROLE-02, ROLE-08, ROLE-14. Depends on: 07.
       Success criteria:
       1. A user with a role in one area sees in a list only the entries of that area and is refused an entry of another one by its address.
@@ -33,8 +34,8 @@ the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`
 Rough, planned when the layer before is finished. The requirements of each are
 in REQUIREMENTS.md.
 
-- Milestone 3, interface: lists with search, sorting and paging; dashboard with
-  sections; messages and forms in one form.
+- Milestone 3, interface: lists with search, sorting and paging, the system log as their first
+  use; dashboard with sections; messages and forms in one form.
 - Milestone 4, club data: statuses with their two switches, fees, ways of paying.
 - Milestone 5, members: administration, history of statuses, custom fields,
   export, access for members in place of the page "Benutzer", "Meine Daten".

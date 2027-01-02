@@ -3,8 +3,8 @@
 ## Overview
 
 An ordinary Symfony application. The code is divided by subject, not by
-technical kind: whoever looks for the mail settings finds controller, form
-and template names under "Mail". Modules are ordinary Symfony bundles in the
+technical kind: whoever looks for the roles finds controller, form
+and template names under "Access". Modules are ordinary Symfony bundles in the
 folder `modules/`. They add to the core through the interfaces in the `Api/`
 folders of the subjects and may use every service of the core.
 
@@ -28,10 +28,11 @@ vereinshafen/
     Cron/          the scheduled tasks and the command that runs them
     Dashboard/     the page at /
     Layout/        frame of every page: menu, top bar, page slots
-    Mail/          direct mail and its settings
+    Mail/          direct mail
     Settings/      stored settings of the core and the modules
     Setup/         the page of the first start
-    User/          login, users, roles, rights and areas (milestone 2)
+    User/          who somebody is: login, users, passwords, invitation
+    Access/        what somebody may do: roles, rights and who holds them
   templates/       base, narrow and the head they share with the error page; one folder per subject, as in src/
   tests/           PHP tests only, one folder per subject, as in src/
   translations/    messages.de.yaml
@@ -107,7 +108,9 @@ src/Finance/
 - `submit` is a stateless token of Symfony: it checks that the request comes
   from the own site and needs no session.
 - One form theme, on top of Symfony's `bootstrap_5_layout.html.twig`, holds for every form, those
-  of modules included, and shows the message of a refused form (UI-13). Controllers set no
+  of modules included, and shows the message of a refused form (UI-13). It extends blocks of Symfony
+  and calls their `parent()`; it copies none. A page shows its form with `form_widget(form)`, which
+  prints the errors that belong to no field. Controllers set no
   message and no status for it: `render()` answers 422 for a refused form by itself. The settings
   page is the exception: it passes the views of its cards, which `render()` does not see, and sets 422
   itself.
@@ -211,10 +214,10 @@ A class of the module that implements one of them is found by itself
 | `Layout/Api/` | `PageSlotInterface` | content on a page of the core or of another module: `slot()` gives the name of the slot, `html()` the finished HTML, which the module renders itself; a page shows its slot with the Twig function `page_slot(name)` |
 | `Settings/Api/` | `SettingsCardInterface` | a card on the settings page: `name()` (the subject in the core, the id in a module), `title()`, `formType()`, `load()`, `save()`; below its form lies the page slot `settings.<name>` |
 | `Cron/Api/` | `ScheduledTaskInterface` | work that runs in the background at the times of a cron expression |
-| `User/Api/` | `RightProviderInterface` | `rights()`: the rights a subject or a module brings, each a `Right` of `User/Model/` (from phase 05 on) |
-| `User/Api/` | `BelongsToAreaInterface` | `getArea()`: an entity that lies in an area; the subject of a check (from phase 08 on) |
+| `Access/Api/` | `RightProviderInterface` | the rights a subject or a module brings, each a `Right` of `Access/Model/`, and the heading of the group they stand under in the role form; two providers with the same heading share one group |
+| | `BelongsToAreaInterface` | `getArea()`: an entity that lies in an area; the subject of a check (from phase 08 on; its subject is settled before that phase) |
 
-The order of menu entries and settings cards comes from Symfony's
+The order of menu entries, settings cards and groups of rights comes from Symfony's
 `#[AsTaggedItem(priority: …)]` at the class, the largest number first; a class without it
 has 0. The numbers of the core are in UI-SPEC.md, far apart, so a module can stand between
 two entries. Everywhere else the core comes first, then the modules.
@@ -232,7 +235,7 @@ core are more likely to change between versions. From phase 04 on these are:
 |-------|----------|
 | `Vereinshafen\Mail\Mailer` | send a direct mail; returns a `MailResult` of `Mail/Model/` |
 | `Vereinshafen\Settings\Settings` | `get(name)` and `set(name, value)`: text values of the module, names starting with its id; `set` with null deletes; `get` is the Twig function `setting(name)` |
-| `Vereinshafen\User\UserAreas` | `all(right)`: the areas the user has the right for, archived ones included, for lists; `active(right)`: the same without the archived ones, for the choices of a form (from phase 08 on) |
+| `UserAreas` | `all(right)`: the areas the user has the right for, archived ones included, for lists; `active(right)`: the same without the archived ones, for the choices of a form (from phase 08 on) |
 
 ### Module
 
@@ -307,11 +310,12 @@ core are more likely to change between versions. From phase 04 on these are:
 
 ### Settings
 
+- The names of the core's settings start with `app.`, those of a module with its id and a dot.
 - `SettingsController` shows every card at `/settings`, core and modules alike, and
   takes their input on the same route: each form is named after its card, so only
   the one sent is submitted. It checks the input, calls `save()` of the card and
   adds the save button. The cards store nothing themselves but call their service
-  (`MailCard` calls `Mailer`).
+  (`ClubCard` calls `Settings`).
 - `/settings` stands as "Allgemein" under the entry "Einstellungen", which has no page itself.
   A subject with many settings has an ordinary page of its own with a menu entry
   under `settings`; the core offers nothing further for it. The module page
@@ -320,21 +324,20 @@ core are more likely to change between versions. From phase 04 on these are:
 ### Mail
 
 - `Mailer::send(to, subject, text)` returns a `MailResult`: sent or failed,
-  with one sentence for the page. The SMTP settings are stored in the
-  database, the password readable for whoever reads the database.
-- The SMTP settings are settings of `Settings` under `app.mail.*`; the core's
-  names start with `app.`, a module's with its id and a dot.
+  with one sentence for the page.
+- The mail server comes from the environment variables `MAIL_*` only; nothing of it is stored in
+  the database. Without `MAIL_HOST` every sending fails as "not sent". `app:check-settings`
+  checks the variables, `app:mail:test <address>` tries them.
 - A server without TLS is refused before the login; port 465 is TLS from the
   start, every other port STARTTLS. The time limit is a fixed 10 seconds for
   the connect and each answer of the server.
-- The test mail is a block in the page slot `settings.mail`; once it is
-  sent, the settings page tells the result at the top; a refused form shows the settings page
-  again with its errors like every other form (UI-13).
 
-### User
+### User and Access
 
+- `User/` says who somebody is, `Access/` what somebody may do. `Access` uses `User`; of `User`
+  only the page of a user uses `Access`, to show and grant the roles. The entity `User` knows no roles.
 - Entities: `User` (table `app_user`, since `user` is reserved: e-mail address in
-  small letters, password or null, administrator; from phase 06 on locked and theme), `Role` (`role`: name
+  small letters, password or null, administrator; from phase 06 on locked and theme), in `Access/` `Role` (`role`: name
   and the names of its rights as JSON), `RoleGrant` (`role_grant`: user, role, from
   phase 08 on area or null for everywhere), `Area` (`area`: name, archived). The
   sessions lie in the table `sessions` of Symfony's `PdoSessionHandler`.
@@ -357,17 +360,17 @@ core are more likely to change between versions. From phase 04 on these are:
   id of the module. Phase 07 adds `hint = null`, a sentence the role form shows beside it, phase
   08 `perArea = false`. The texts lie at their subject: `settings.right` for `app.settings`, 
   `settings.right_help` for its hint, `user.right` and `area.right`; in a module likewise (`note.right`).
-  `Settings/SettingsRights` brings `app.settings`, `User/UserRights`
-  brings `app.users` and `app.areas`, each with the phase that builds its pages.
-- `User/Rights` collects the registered `Right` objects of all `RightProviderInterface` services
+  `Settings/SettingsRights` brings `app.settings`, `User/UserRights` `app.users`, both in the
+  group "Verwaltung"; `app.areas` comes with phase 08.
+- `Access/Rights` collects the registered `Right` objects of all `RightProviderInterface` services
   once: `all()` for the role form, `names()` for `RightVoter` and the setup.
-- `RightVoter` is the only place that decides on a right. It knows the registered
+- `Access/RightVoter` is the only place that decides on a right. It knows the registered
   rights only, so a misspelt one is refused. The administrator holds every one. For others
   a grant counts when its role carries the right and the grant holds everywhere, or the
   right knows areas and the grant holds in the area of the subject; without a subject (the
   list) any area will do. In phase 05 it grants the administrator only. A record is checked
   with `#[IsGranted('example.notes', subject: 'note')]`.
-- A role form is saved with the chosen rights plus those the role has that are not
+- The role form has one field of checkboxes per group of rights and is saved with the chosen rights plus those the role has that are not
   registered at the moment (ROLE-13).
 - `UserAreas::active()` filters `all()`; `all()` asks the grants. Where no area is
   concerned, as at granting a role, all active areas are offered by the same method.
@@ -426,6 +429,9 @@ core are more likely to change between versions. From phase 04 on these are:
 - Light or dark follows the device or the choice of the user (phase 06). A small script sets `data-bs-theme` before
   the page appears.
 - One content security policy for all pages, set at one place.
+- The PHP side of the menu decides which entry is the current one (UI-22): the route of the entry or
+  one that starts with its name and `_`, the longest match counts. Routes of a subject are named so:
+  `roles`, `roles_show`, `roles_delete`; in a module likewise (`example_notes`, `example_notes_delete`).
 - `Core:Card` (symfony/ux-twig-component) is a template alone,
   `templates/components/Core/Card.html.twig`, without a PHP class.
 - The Stimulus controller `submit-on-change` of the core sends a form when one

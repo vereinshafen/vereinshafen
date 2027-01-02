@@ -33,12 +33,68 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
-## 2027-01-01 The form of the test mail follows UI-13 too
+## 2027-01-02 F4 is released for building, phase 08 is not
 
-- Type: decision
+- Type: approval
 - Phase: change
-- What: Built with phase 07; no exception for it in UI-13 or the user guide.
-- Why: The user asked for one way for all forms.
+- What: F4 in the core, then the example module follows; both branches are pushed and their CI must be green; then the demo starts and the work stops.
+- Why: The user has read and tried phase 07.
+- Cost of change: low
+
+## 2027-01-02 Roles and rights are a subject of their own, `Access`
+
+- Type: change
+- Phase: change
+- What: `User` says who somebody is, `Access` what somebody may do. The classes keep their names; no class under an old name stays. `UserRights` stays in `User`.
+- Why: The user reads the code by subject.
+- Cost of change: medium (modules name the new namespace)
+
+## 2027-01-02 An entry of the menu holds for the routes below it
+
+- Type: change
+- Phase: change
+- What: Route names decide: an entry holds for its route and those that start with its name and `_`, the longest match counts. The routes of users, roles and modules are named after it, their addresses stay.
+- Why: On the page of a single role the menu was folded in and nothing highlighted.
+- Cost of change: medium (module authors rely on it)
+
+## 2027-01-02 The mail server is set in `.env` only
+
+- Type: change
+- Phase: change
+- What: Six variables `MAIL_*`; the card, its form and the test mail button go, `app:mail:test <address>` takes their place. Nothing is carried over from the database, since no installation exists.
+- Why: One place for the settings of the server, and no password in the database.
+- Cost of change: medium
+
+## 2027-01-02 `scripts/demo` shows the application, there is no `.env` of the user
+
+- Type: change
+- Phase: change
+- What: The demo runs under a compose project of its own with Mailpit, keeps its data over rebuilds, and is started again at the end of every phase; `--fresh` begins anew. The old trial installation (`mailtest`, the compose project `vereinshafen` with its volumes, `.env`) may be deleted once, when the demo is started for the first time.
+- Why: The user created a `.env` only to look at a phase.
+- Cost of change: low
+
+## 2027-01-02 Rights stand in groups in the role form
+
+- Type: change
+- Phase: change
+- What: `RightProviderInterface` names the heading of its group too, in the core and in modules alike; the same heading means the same group.
+- Why: One long list gets hard to read with every layer and module.
+- Cost of change: medium (module authors rely on it)
+
+## 2027-01-02 The form theme copies no block of Symfony
+
+- Type: change
+- Phase: change
+- What: It only extends blocks with `parent()`. Where that does not work, the user is told why instead of copying a block again.
+- Why: A copy has to be compared after every update of Symfony.
+- Cost of change: low
+
+## 2027-01-02 The system log is not the change log
+
+- Type: approval
+- Phase: change
+- What: Layer 3 shows warnings and errors of the application on a page "System-Log", read from files. Who changed what stays the common log of LOG-01 to LOG-07.
+- Why: The user wants the two kept apart by name.
 - Cost of change: low
 
 ## 2027-01-01 Data and access of a member need two rights
@@ -80,14 +136,6 @@ in ARCHITECTURE.md or the plan.
 - What: `app:admin:email <address>` takes the new address as a required argument instead of asking for it, and answers in German.
 - Why: An address is no secret, so the simplest form of a command fits.
 - Cost of change: medium
-
-## 2027-01-01 F3 and phase 07 are released for building, phase 08 is not
-
-- Type: approval
-- Phase: change
-- What: F3, then phase 07; the branch is pushed and its CI must be green after each; then the work stops.
-- Why: The user has read and tried phase 06.
-- Cost of change: low
 
 ## 2027-01-01 A menu entry opens a page or has a submenu, never both
 

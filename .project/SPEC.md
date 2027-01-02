@@ -38,8 +38,9 @@ Versions as of 2026-12-31.
 - `APP_SECRET`: secret of Symfony, made up by whoever installs
 - `DATABASE_PASSWORD`: password of the database, letters and digits only, made
   up by whoever installs; the database container gets it as `POSTGRES_PASSWORD`
-- SMTP server: entered on the settings page, needed by whoever
-  installs; tests use Mailpit
+- `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SENDER`,
+  `MAIL_VERIFY_CERTIFICATE`: the mail server of whoever installs, optional; tests and the
+  demo use Mailpit
 - GitHub: login of `gh`, for the repositories
 
 ## Machine prerequisites
