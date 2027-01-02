@@ -28,6 +28,13 @@ These rules come before everything below.
   look at adds to the demo data, which are all invented. Tests and other trial
   installations run under a compose project name of their own and are removed
   afterwards.
+- After every phase the session that talks to the user looks at every new or changed
+  page in the demo itself: light and dark, wide and at phone width. It fixes small
+  faults at once and names everything else to the user.
+- What was cumbersome while building, and every pitfall that was worked around, goes
+  into the report to the user, not only into STATUS.md.
+- A contradiction between a wish and the documents, or a point it leaves open, is named
+  to the user before building, also when the answer seems clear.
 - No release and no published Docker image before the user asks for one.
 - Stop after every phase, so the user can read the code. The next phase starts
   only when the user says so.

@@ -255,6 +255,7 @@ core are more likely to change between versions. From phase 04 on these are:
 | `Vereinshafen\Mail\Mailer` | send a direct mail; returns a `MailResult` of `Mail/Model/` |
 | `Vereinshafen\Settings\Settings` | `get(name)` and `set(name, value)`: text values of the module, names starting with its id; `set` with null deletes; `get` is the Twig function `setting(name)` |
 | `Vereinshafen\Access\UserAreas` | `all(right)`: the areas the user has the right for, archived ones included, for lists; `active(right)`: the same without the archived ones, for the choices of a form (from phase 08 on) |
+| `Vereinshafen\Access\Form\AreaChoiceType` | the choice of an area in a form, with the option `right`: the areas of `UserAreas::active()`, label, placeholder and message included; the card "Rollen" uses it with `app.users`, optional and with "Überall" as its placeholder |
 
 ### Module
 
@@ -463,6 +464,8 @@ core are more likely to change between versions. From phase 04 on these are:
   `roles`, `roles_show`, `roles_delete`; in a module likewise (`example_notes`, `example_notes_delete`).
 - `Core:PageTitle` is the title of a page, with an optional target and text of the link back (UI-08); a
   template alone like `Core:Card`.
+- `Core:DeleteDialog` is the dialog before something is deleted: the id that the button opens, title,
+  question, address and the texts of the buttons; the token is part of it. A template alone.
 - `Core:Card` (symfony/ux-twig-component) is a template alone,
   `templates/components/Core/Card.html.twig`, without a PHP class.
 - The Stimulus controller `submit-on-change` of the core sends a form when one

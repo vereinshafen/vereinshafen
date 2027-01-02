@@ -81,6 +81,30 @@ in ARCHITECTURE.md or the plan.
 - Why: The user wants nothing lost that belongs to an area.
 - Cost of change: low
 
+## 2027-01-02 F6 and the feedback phase of the example module are released for building
+
+- Type: approval
+- Phase: change
+- What: F6 in the core; once it is pushed and its CI green, F2 of the example module; then the demo starts and the work stops. Only after the "passt" of the user is milestone 2 closed: the manual checks are entered as done; the core goes first (all tests, `wcc/milestone-2` into `main`, push, CI of `main`), then the example module with `core_version` back on `main`. No release, no image, no version number. Milestone 3 begins only with the prompt of the user for it.
+- Why: The user has read and tried F5 and phase 03; both fit.
+- Cost of change: low
+
+## 2027-01-02 Choosing an area and asking before deleting come from the core
+
+- Type: approval
+- Phase: change
+- What: The field type `AreaChoiceType` and the component `Core:DeleteDialog`. No area is ever chosen beforehand, also when there is only one.
+- Why: Every module needs both, and the markup of the dialog stood three times in the code.
+- Cost of change: high (modules use them)
+
+## 2027-01-02 Tests undo their changes of the database by a package, if it fits
+
+- Type: decision
+- Phase: change
+- What: `dama/doctrine-test-bundle` is tried with a few tests first, with the migrations at the first request and with `scripts/check-module`. If it fits, all emptying of tables by hand goes; if not, everything stays as it is and the user is told why.
+- Why: `LoggedIn` knows a test module, and every module had to empty its own tables.
+- Cost of change: low
+
 ## 2027-01-02 F5 and phase 03 of the example module are released for building, closing milestone 2 is not
 
 - Type: approval

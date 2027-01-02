@@ -37,7 +37,7 @@ Binding rules for everything the user sees.
   settings gets a page of its own beside it.
 - The title of a page stands in the content as `h1` above the cards, not in the
   bar. It comes from the component `Core:PageTitle`. Every page below a list has a link above it, an arrow
-  to the left and the name of the list, which always leads to the list; a page in the menu has none. The content is one column of cards.
+  to the left and the name of the list, which always leads to the list; a page in the menu has none and is called like its menu entry. The content is one column of cards.
 - Something that is on or off and takes effect at once is a switch of Tabler
   (`form-check form-switch`): a checkbox with `role="switch"`,
   `autocomplete="off"` and a label for screen readers that names the thing. It
@@ -47,7 +47,8 @@ Binding rules for everything the user sees.
   with the saving and does not send the form.
 - Messages after an action stand at the top of the page. A refused form says so once above
   its own fields, not at the top of the page, and shows each error at its field: "Das hat
-  nicht geklappt. Bitte prüfe die markierten Felder." This comes from one form theme on top of
+  nicht geklappt. Bitte prüfe die markierten Felder." A message on a combination of fields stands in
+  the box itself instead of that sentence, and no field is marked. This comes from one form theme on top of
   Symfony's for Bootstrap 5, for the forms of modules too.
 - A new password is entered twice, the current one once.
 - Buttons: one primary button per form, others plain, deleting in red.
@@ -57,7 +58,8 @@ Binding rules for everything the user sees.
 - The menu on the left is 14rem wide (`--tblr-sidebar-width`); no entry wraps or is cut off.
 - The grants on the page of a user stand in a table with headings; "Rolle", "Bereich" and "Hinzufügen" stand in
   one line on a wide screen and below each other on a phone (the grid of Tabler, no CSS of our own).
-- An archived area carries the badge "archiviert" wherever it is named beside others.
+- An archived area carries the badge "archiviert" wherever it is named beside others. A locked user carries the
+  badge "gesperrt" beside the name in the same way.
 - Setup, login, forgotten and new password are one narrow card with the logo above it,
   without menu and bar.
 - Order of the menu, of the settings cards and of the groups of rights: by priority, the largest number first, with
@@ -99,7 +101,7 @@ Binding rules for everything the user sees.
   has no such page and stands in the list without a link.
 - The error page has a sentence of its own for 403, "Für diese Seite fehlt dir das Recht.",
   beside those for 404 and for everything else.
-- Deleting asks first in a dialog of Tabler that says what goes with it.
+- Deleting asks first in a dialog of Tabler that says what goes with it, through one component of the core.
 - The role form lists the rights as checkboxes, one field per group with the heading as its label,
   without search, folding or "select all"; the hint of a right stands below it, and
   a right without area says "Wirkt nur mit dem Bereich „Überall“.", in a line of its own below a hint it has already. Both belong to the checkbox for screen readers.

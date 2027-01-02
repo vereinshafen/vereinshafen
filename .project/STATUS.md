@@ -20,8 +20,9 @@ STATUS: MANUAL_CHECK
   session that talks to the user starts after every phase.
   It is running now: a phase tries the script under another project name and other ports, in a
   temporary copy or overlay outside the repository, and removes that trial afterwards.
-- Next: all phases of milestone 2 are built; phase 03 of module-example too. The pages were looked at in
-  the demo with that module. The work stops here. Milestone 2 is closed only when the user says so.
+- Next: F6, then F2 of module-example, both released on 2027-01-02 once Q12 is answered; then the demo,
+  the report with all open manual checks, and a stop until the user says "passt". Closing milestone 2
+  is described in DECISIONS.md.
 
 ## Open manual checks
 
@@ -46,7 +47,12 @@ STATUS: MANUAL_CHECK
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q12 (F6, change): Which hint stands under the switch "Archiviert"?
+  - Context: The user gave "Der Bereich steht nicht mehr zur Auswahl. Was zu ihm gehört, bleibt erhalten." The hint
+    stands there also while the switch is off, and then reads as if the area were archived already.
+  - Options: 1. "Ein archivierter Bereich steht nicht mehr zur Auswahl. Was zu ihm gehört, bleibt erhalten." (like the
+    hint at "Gesperrt"). 2. The sentence as given.
+  - Recommendation: 1.
 
 ## If BLOCKED
 
