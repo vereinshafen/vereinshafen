@@ -20,8 +20,8 @@ STATUS: MANUAL_CHECK
   session that talks to the user starts after every phase.
   It is running now: a phase tries the script under another project name and other ports, in a
   temporary copy or overlay outside the repository, and removes that trial afterwards.
-- Next: all phases of milestone 2 are built; phase 03 of module-example comes next, then the work
-  stops. Milestone 2 is closed only when the user says so.
+- Next: all phases of milestone 2 are built; phase 03 of module-example too. The pages were looked at in
+  the demo with that module. The work stops here. Milestone 2 is closed only when the user says so.
 
 ## Open manual checks
 
