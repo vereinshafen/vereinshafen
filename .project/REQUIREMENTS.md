@@ -398,14 +398,14 @@ that continue the numbers here.
 | ROLE-16 | F4 | x |
 | MAIL-19 | F4 | x |
 | MAIL-20 | F4 | x |
-| ROLE-01 | F6 | |
+| ROLE-01 | F6 | x |
 | ROLE-02 | F5 | x |
 | ROLE-08 | 08 | x |
 | ROLE-14 | 08 | x |
-| ROLE-17 | F6 | |
-| MOD-35 | F6 | |
-| MOD-36 | F6 | |
-| UI-28 | F6 | |
+| ROLE-17 | F6 | x |
+| MOD-35 | F6 | x |
+| MOD-36 | F6 | x |
+| UI-28 | F6 | x |
 | UI-08 | F5 | x |
 | UI-27 | F5 | x |
 | MOD-34 | F5 | x |

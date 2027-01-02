@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: MANUAL_CHECK
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -12,7 +12,7 @@ STATUS: IN_PROGRESS
 - Milestone: 2
 - Phase: -
 - Base branch: wcc/milestone-2
-- Last done: F5 The pages of a user, a role and an area lead back to their list; the card "Rollen" and the role form read as the user asked, select arrows and ticks show, deleting a user or role still referred to shows a message, module migrations may refer to core tables, and scripts/demo ../module-example starts the demo with that module switched on.
+- Last done: F6 Modules choose an area with one field type and ask before deleting with one dialog of the core; the same grant twice is reported in the box above the form, "gesperrt" is a badge beside the name, the page "Allgemein" and the dashboard carry the title of their menu entry, and a hint stands under "Archiviert"; the tests undo their changes of the database by themselves.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
@@ -20,7 +20,7 @@ STATUS: IN_PROGRESS
   session that talks to the user starts after every phase.
   It is running now: a phase tries the script under another project name and other ports, in a
   temporary copy or overlay outside the repository, and removes that trial afterwards.
-- Next: F6, then F2 of module-example, both released on 2027-01-02; then the demo,
+- Next: all phases of milestone 2 are built; F2 of module-example follows, then the demo,
   the report with all open manual checks, and a stop until the user says "passt". Closing milestone 2
   is described in DECISIONS.md.
 
@@ -38,6 +38,7 @@ STATUS: IN_PROGRESS
 - F5-roles-card (F5): The card "Rollen" on the page of a user has aligned headings and its fields in one line on wide screens
 - F5-arrows (F5): Select fields show their arrow and ticked checkboxes their tick
 - F5-demo-module (F5): `scripts/demo ../module-example` starts the demo with the example module switched on and its data
+- F6-locked-badge (F6): "gesperrt" in the list of users is a badge beside the name, like "archiviert"
 
 ## Open decisions
 
