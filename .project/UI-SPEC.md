@@ -101,7 +101,11 @@ Binding rules for everything the user sees.
   has no such page and stands in the list without a link.
 - The error page has a sentence of its own for 403, "Für diese Seite fehlt dir das Recht.",
   beside those for 404 and for everything else.
-- Deleting asks first in a dialog of Tabler that says what goes with it, through one component of the core.
+- Deleting asks first in a dialog of Tabler that says what goes with it, through one component of the core,
+  which brings "Das lässt sich nicht rückgängig machen." after the question and the buttons "Abbrechen" and "Löschen".
+- Tables are all built alike: the table lies directly in the card and reaches its edge, with
+  `table table-vcenter card-table`; a form below it stands in a `card-body` of its own. Lists get a component of their own in layer 3.
+- The space below the button of a form is the padding of the card, set once in the form theme.
 - The role form lists the rights as checkboxes, one field per group with the heading as its label,
   without search, folding or "select all"; the hint of a right stands below it, and
   a right without area says "Wirkt nur mit dem Bereich „Überall“.", in a line of its own below a hint it has already. Both belong to the checkbox for screen readers.

@@ -168,7 +168,7 @@ A folder holds about 12 files at most.
   container parameter `vereinshafen.modules_directory`. A fourth argument
   `$loadModules` (default true) starts the kernel without any module.
 - The core version is the constant `Kernel::VEREINSHAFEN_VERSION` (0.1.0), not
-  Composer's root version; a module's `require` of `vereinshafen/vereinshafen`
+  Composer's root version; a module's `extra.vereinshafen.require`
   is checked against it with composer/semver.
 - The kernel loads only the modules that are enabled and fit the core
   version; one that `enabled.json` names but does not fit is not loaded.
@@ -177,8 +177,8 @@ A folder holds about 12 files at most.
   every file of the enabled modules and of `vendor/composer/autoload_classmap.php`. A changed module or a new build
   of the application therefore gets a new directory (E1, E14); the classmap file
   gets the build time, `COPY` keeps the other mtimes. Hashing costs about 6 µs
-  per file, 8 ms for 1000 files, once per request (E11); a module with its own
-  `vendor/` would cost more.
+  per file, 8 ms for 1000 files, once per request (E11). `vendor/` directly in the folder of a module is
+  not walked through, only its `composer/installed.json` counts (5893 files took 749 ms on a mounted folder).
 - Web and cron containers (E17) run the same image and share `var` as one
   volume, so they share one cache directory per state; Symfony's own lock makes
   parallel first requests build the container once (E11). Cron is one
@@ -206,6 +206,8 @@ A folder holds about 12 files at most.
 - Module classes: the kernel registers its own Composer `ClassLoader` with the
   PSR-4 prefixes of the modules, because the main loader is classmap-authoritative
   in the image (E9).
+- Packages of a module: its `vendor/autoload.php` is included and its loader registered anew at the last place, so
+  the order is core, classes of the modules, their packages. A package there twice is used in the version of the core.
 - Scripts and styles of modules: AssetMapper's server runs in prod
   (`asset_mapper.server: true`, `importmap_polyfill: false`); the kernel
   registers `assets/` as `modules/<id>` and `assets/controllers` as Stimulus
@@ -260,8 +262,8 @@ core are more likely to change between versions. From phase 04 on these are:
 ### Module
 
 - A module is one folder with a `composer.json` of the type
-  `vereinshafen-module`. Its `require` names the versions of
-  `vereinshafen/vereinshafen` it fits, its `extra.vereinshafen.bundle` the
+  `vereinshafen-module`. Its `extra.vereinshafen.require` names the versions of
+  the core it fits, its `require` only the packages it brings in `vendor/`, its `require-dev` the core for the IDE; its `extra.vereinshafen.bundle` the
   bundle class, its `extra.vereinshafen.id` the id: small letters, digits and
   hyphens. The id is always stated, for every vendor alike, and never derived
   from the name of the package or the folder.
@@ -276,7 +278,7 @@ core are more likely to change between versions. From phase 04 on these are:
   that needs more, is loaded afterwards, so its entries win. Symfony's bundle conventions find `templates/`
   and `translations/`. The bundle class is empty.
 - `scripts/check-module <folder>` checks a module inside the core: linter,
-  migrations against entities, tests. `scripts/lint` is the one linter for both, run
+  migrations against entities, tests, on a copy with the packages of the module installed without dev packages. `scripts/lint` is the one linter for both, run
   by `composer lint` with or without the folder of a module.
 - A module can use the scripts the core ships (Stimulus, Tabler) and its own
   files by relative import; it cannot add entries to the core's importmap.
@@ -293,7 +295,7 @@ core are more likely to change between versions. From phase 04 on these are:
   server command for updates.
 - `ModuleReader` finds and reads the modules (folders, `composer.json`) and
   gives one `InstalledModule` per module (id, version, description, whether it
-  is enabled, and why it does not fit the core version, if so); the kernel and
+  is enabled, and why it cannot run, if so: the core version does not fit, or its packages are missing); the kernel and
   the module page use it. For an unpacked upload it gives the reason why the
   folder is no module.
   `EnabledModulesFile` is the one class that reads and writes `enabled.json`; the

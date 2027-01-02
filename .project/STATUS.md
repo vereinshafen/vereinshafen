@@ -21,7 +21,7 @@ STATUS: MANUAL_CHECK
   It is running now: a phase tries the script under another project name and other ports, in a
   temporary copy or overlay outside the repository, and removes that trial afterwards.
 - Next: the user has approved F6 and F2 of module-example and wants feedback phase F7 here and F3 there
-  before milestone 2 is closed (phases/F7/PLAN.md). Nothing is built before Q13 to Q15 are answered.
+  before milestone 2 is closed. Q13 to Q15 are answered, F7 is released.
 
 ## Open manual checks
 
@@ -47,9 +47,7 @@ STATUS: MANUAL_CHECK
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q13 May the core name in `conflict` the 23 Symfony packages that must stay below version 8? Otherwise the IDE of a module shows, and a full `vendor/` partly loads, Symfony 8. Recommendation: yes.
-- Q14 Do PHPUnit, `symfony/browser-kit` and `symfony/css-selector` stand in `require-dev` of a module beside the core, so that the IDE knows the classes of the tests? Recommendation: yes.
-- Q15 Is the ZIP of a module built in a fresh copy of the Git state, so that the folder keeps its dev packages and nothing uncommitted gets in? Recommendation: yes.
+- none
 
 ## If BLOCKED
 

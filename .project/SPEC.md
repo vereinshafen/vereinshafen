@@ -15,6 +15,8 @@ Versions as of 2026-12-31.
 - Twig 3, AssetMapper, Stimulus 3.2, Tabler 1.8 (delivered by the
   installation, never by a foreign server)
 - Symfony Mailer, Symfony Lock, dragonmantank/cron-expression
+- `conflict` in the `composer.json` lists Symfony packages `>=8`, because Flex holds them at 7.4 only in the core
+  itself and not where a module installs the core for the IDE; the list is adapted when the core moves to Symfony 8.
 - From milestone 2 on symfony/security-bundle and symfony/rate-limiter, both 7.4
 - From layer 5 on OpenSpout 5 (.xlsx), from layer 6 on genkgo/camt 2.11
 - PHPUnit 13, PHPStan 2, PHP-CS-Fixer 3, Playwright 1.66, Mailpit 1.35

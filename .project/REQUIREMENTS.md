@@ -45,7 +45,7 @@ others are what the user has agreed to and are planned when their layer starts.
 - MOD-01 A module, uploaded or copied into the modules directory, appears on the module page without any change to the core, is switched on there and works, its scripts and styles included (goal 3) [e2e]
 - MOD-02 A module is switched on and off on the module page with a switch; a request from another website changes nothing; switched off it shows no pages or menu entries (from layer 2 on: no rights) (goal 3) [unit]
 - MOD-03 In Docker a module copied into the modules directory is there again, switched on as before, when a fresh container of the unchanged image starts, without any installation step (goal 3) [e2e]
-- MOD-05 A module states which Vereinshafen versions it fits; one that does not fit or states nothing is not loaded, its switch is off and locked, and the page shows the reason; its entry in `enabled.json` stays, so it runs again with a version that fits (goal 3) [unit]
+- MOD-05 A module states which Vereinshafen versions it fits under `extra.vereinshafen.require` in its `composer.json`; one that does not fit or states nothing is not loaded, its switch is off and locked, and the page shows the reason; its entry in `enabled.json` stays, so it runs again with a version that fits (goal 3) [unit]
 - MOD-07 A module under development is used from its own folder beside the application without copying it: its tests and checks run there, and a running local installation shows an edited template or class of the module after a reload (goal 3) [manual]
 - MOD-08 A module hands the messages of refused input to its forms as translation keys that start with its id, not as finished texts; the German texts stand in its own file `translations/validators.de.yaml`, the domain Symfony uses for them: the page shows the German text, and the developer handbook names this as the practice for modules (goal 3) [unit]
 - MOD-09 A module is an ordinary Symfony bundle and brings what a bundle can bring: pages, menu entries, server commands, scheduled tasks, translations, tables of its own, templates and event listeners (from layer 2 on: rights) (goal 3) [unit]
@@ -59,15 +59,18 @@ others are what the user has agreed to and are planned when their layer starts.
 - MOD-30 A module adds a card to the settings page with a form of its own, without a controller, route or template; the core checks the input, has it saved and says so (goal 3) [unit]
 - MOD-31 A module adds a page of its own under "Einstellungen" in the menu (goal 3) [unit]
 - MOD-32 The classes of a module are services without any configuration, all but those in `Entity` and `Model`, also in folders of a subject; entries of a `config/services.yaml` of the module win (goal 3) [unit]
-- MOD-33 A script of the core checks the folder of a module with the linter of the core and runs its tests; the module needs no configuration for it (goal 3) [none]
+- MOD-33 A script of the core checks the folder of a module with the linter of the core and runs its tests; the module needs no configuration for it; the script works on a copy of the folder, in which it installs the packages of the module without those for development (goal 3) [none]
 - MOD-34 The migrations of the core and the modules run in the order of their timestamps, so a table of a module may carry a foreign key to a table of the core, also on an empty database (goal 3) [unit]
 - MOD-35 A module offers the choice of an area with one field type and the name of its right: the areas that are not archived and in which the user holds the right, with the label "Bereich", "Bitte wählen" at first, also when there is only one area, and the message "Bitte wähle einen Bereich." (goal 3) [unit]
-- MOD-36 One component shows the dialog before something is deleted, in the core and in modules: title, question, address and the texts of its buttons; the token is part of it (goal 3) [unit]
+- MOD-36 One component shows the dialog before something is deleted, in the core and in modules: a page gives title, question and address; the sentence "Das lässt sich nicht rückgängig machen.", the buttons "Abbrechen" and "Löschen" and the token are part of it (goal 3) [unit]
+- MOD-19 A module uses the packages it brings in its own folder `vendor/`; where the core has the same class, that of the core is used (goal 3) [unit]
+- MOD-37 A module that names packages under `require` and comes without its folder `vendor/` cannot be switched on, and the page says "Dem Modul fehlen seine Pakete (Ordner „vendor“)." (goal 3) [unit]
+- MOD-38 A change in the folder `vendor/` of a module is noticed by its `vendor/composer/installed.json` alone; folders called `vendor` elsewhere in the module are watched like all others (goal 3) [unit]
 
 ### Upload of modules (`HOST`)
 
 - HOST-01 The administrator uploads a module as a ZIP on the module page, which says so while no module is installed; a new module arrives switched off, and the upload of one that is already there replaces its folder in one step (goal 3) [unit]
-- HOST-02 An uploaded archive that is no usable module (no ZIP, more than one module folder, no usable `composer.json`, a file path that leaves the folder, larger than the server accepts) or a module that does not fit the installed Vereinshafen version or names none is refused with a message that says why, and nothing on the server changes (goal 3) [unit]
+- HOST-02 An uploaded archive that is no usable module (no ZIP, more than one module folder, no usable `composer.json`, a file path that leaves the folder, larger than the server accepts) or a module that does not fit the installed Vereinshafen version, names none or lacks its packages (MOD-37) is refused with a message that says why, and nothing on the server changes (goal 3) [unit]
 
 ### Security (`SEC`)
 
@@ -127,6 +130,8 @@ them knows an area. "Administrator" means the one fixed account of IAM-07.
 - UI-08 Every page below a list (a single user, role or area) shows above its title a link with an arrow to that list, named after it; it always leads to the list, not to the page opened last. Pages that stand in the menu have none. Title and link come from the component `Core:PageTitle`, which every page with a title uses (goal 1) [unit]
 - UI-27 Deleting a user or a role that an entry of a module still refers to is refused with a message, not with an error (goal 1) [unit]
 - UI-28 A page in the menu has the title of its menu entry; the page under "Allgemein" is called "Allgemein" (goal 1) [unit]
+- UI-29 Every table lies directly in its card, reaches its edge and is centred vertically; a form below it stands in a part of the card of its own (goal 1) [unit]
+- UI-30 The space below the button is the same in every form of the core and of modules (goal 1) [unit]
 - UI-24 The card "Verein" of the settings page changes the name of the club, which the bar at the top shows (goal 1) [unit]
 
 ### Users (`IAM`)
@@ -335,7 +340,6 @@ that continue the numbers here.
 | MOD-01 | 02 | x |
 | MOD-02 | 02 | x |
 | MOD-03 | 02 | x |
-| MOD-05 | 02 | x |
 | MOD-10 | 02 | x |
 | MOD-07 | 03 | x |
 | MOD-08 | 03 | x |
@@ -404,7 +408,13 @@ that continue the numbers here.
 | ROLE-14 | 08 | x |
 | ROLE-17 | F6 | x |
 | MOD-35 | F6 | x |
-| MOD-36 | F6 | x |
+| MOD-36 | F7 | |
+| MOD-05 | F7 | |
+| MOD-19 | F7 | |
+| MOD-37 | F7 | |
+| MOD-38 | F7 | |
+| UI-29 | F7 | |
+| UI-30 | F7 | |
 | UI-28 | F6 | x |
 | UI-08 | F5 | x |
 | UI-27 | F5 | x |

@@ -33,6 +33,30 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2027-01-02 Modules bring their packages in `vendor/`, the core's version holds
+
+- Type: decision
+- Phase: change
+- What: The core loads `vendor/autoload.php` of a module at the last place. The core version stands in `extra.vereinshafen.require` and no longer in `require`; the old place is not read. `require` holds only packages the module brings, `require-dev` the core, `phpunit/phpunit`, `symfony/browser-kit` and `symfony/css-selector` for the IDE. Nothing is built for prefixed packages.
+- Why: A module needs libraries of its own, and the IDE needs the classes of the core.
+- Cost of change: high (every module states it)
+
+## 2027-01-02 The ZIP of a module is built from `git archive` in an empty folder
+
+- Type: decision
+- Phase: change
+- What: The handbook describes this one way: `git archive` into an empty folder, `composer install --no-dev` there, pack it. `.gitattributes` says what stays out. Composer is also named as a call of the image `composer:2.11`.
+- Why: The folder of the module keeps its dev packages, and nothing uncommitted gets in.
+- Cost of change: low
+
+## 2027-01-02 F7 and F3 of the example module are released for building, closing milestone 2 is not
+
+- Type: approval
+- Phase: change
+- What: F7; once it is pushed and its CI green, F3 of the example module; then the demo, the report and a stop. On "passt": manual checks done, core to `main` first, then in the module `core_version` and the core in `require-dev` to `main` with the lock file, checked, to `main`. No release, no image, no version number; milestone 3 waits for its prompt.
+- Why: The user approved F6 and F2 and answered Q13 to Q15.
+- Cost of change: low
+
 ## 2027-01-02 A record that belongs to no area is reached only through a grant everywhere
 
 - Type: decision

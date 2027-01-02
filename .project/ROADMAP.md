@@ -23,7 +23,8 @@ the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`
 - [x] F4 Feedback on phase 07 (UI-22, MAIL-01, MAIL-02, MAIL-19, MAIL-20, ROLE-15, ROLE-16)
 - [x] 08 Areas (ROLE-08, ROLE-14)
 - [x] F5 Feedback on phase 08 (ROLE-02, UI-08, UI-27, MOD-34)
-- [x] F6 Feedback before closing milestone 2 (ROLE-01, ROLE-17, MOD-35, MOD-36, UI-28)
+- [x] F6 Feedback before closing milestone 2 (ROLE-01, ROLE-17, MOD-35, UI-28)
+- [ ] F7 Packages of modules, tables and forms alike. Requirements: MOD-05, MOD-19, MOD-36, MOD-37, MOD-38, UI-29, UI-30. Depends on: F6.
 
 ## Later
 
