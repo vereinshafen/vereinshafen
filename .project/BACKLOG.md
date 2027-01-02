@@ -9,4 +9,4 @@ and taste do not go here; a finding that needs a change to REQUIREMENTS.md,
 SPEC.md or ARCHITECTURE.md goes to "Open decisions" in STATUS.md. Items worked off or dropped
 are deleted.
 
-- [ ] <severity>: <component>: <what goes wrong for whom> (source: <phase> <plan> review)
+- [ ] bug: Layout: select fields show no arrow and ticked checkboxes no tick, because the content security policy blocks the images Tabler's styles embed as `data:`; `img-src 'self' data:` allows them, scripts stay as they are (source: look at the demo after phase 08)

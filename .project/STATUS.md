@@ -49,8 +49,10 @@ STATUS: MANUAL_CHECK
   - Options: 1. A small comparator of our own orders migrations by timestamp across core and modules (tried, works); a
     module migration that references a core table carries a later timestamp. 2. No foreign keys from module tables
     to core tables; a module keeps `area_id` as a plain integer column.
-  - Recommendation: 2, because areas are never deleted, so the key would guard little, and option 1 replaces
-    Doctrine's own order with a class of ours.
+  - Recommendation: 1. Tried after the phase with the test module: an entity with the ordinary `ManyToOne` to
+    `Area` and a table without the foreign key fails `doctrine:schema:validate`, which `scripts/check-module` runs,
+    so 2 would force every module to do without the association that `getArea(): Area` needs. Setting a comparator
+    is a documented option of Doctrine Migrations. Needed before phase 03 of module-example.
   - Affects: ARCHITECTURE.md "Migrations", "Extension points"; the fixed module shape
 
 ## If BLOCKED
