@@ -22,7 +22,10 @@ Demo und speichert erfundene Daten neu. Mit einem Modulordner, etwa
 `scripts/demo ../module-example`, kopiert das Skript das Modul in die Demo und schaltet
 es ein, bevor die Daten entstehen. Liegt im Modul `scripts/demo-data.php`, läuft es nach
 den Demo-Daten des Kerns im selben Container, als PHP-Skript über die Standardeingabe;
-so kommen Daten des Moduls dazu. Am Ende gibt das Skript Anmeldungen und Passwort aus.
+so kommen Daten des Moduls dazu. Es kann sich auf die Bereiche „Jugend“, „Sommerfest“ und
+einen archivierten sowie auf die Rollen „Vorstand“ und „Jugendleitung“ verlassen; ein Recht
+deines Moduls bekommt eine Rolle mit `setRights()`. Vorlage ist `scripts/demo-data.php` im
+[Beispielmodul](https://github.com/vereinshafen/module-example). Am Ende gibt das Skript Anmeldungen und Passwort aus.
 
 `scripts/ci` führt aus, was auch GitHub prüft: Linter, Tests, Paketprüfung
 (`composer audit`, `importmap:audit`) und den Bau des Images. `scripts/e2e` startet
@@ -349,6 +352,9 @@ Ein `Right` kann als dritten Wert einen übersetzbaren Hinweis tragen
 deines Moduls erscheinen in der Rollenmaske, solange es eingeschaltet ist. Schaltest du
 es aus, bleiben sie in den Rollen gespeichert und gelten wieder, wenn es läuft.
 
+Soll ein Recht auch nur in einem Bereich gelten, meldest du es mit `perArea: true` an, siehe
+[Bereiche](#bereiche).
+
 ### Blöcke auf Seiten
 
 `PageSlotInterface` (`Vereinshafen\Layout\Api`) setzt einen Block in einen Platz einer Seite.
@@ -379,6 +385,10 @@ final readonly class ExampleDashboardSlot implements PageSlotInterface
 
 Eine Seite, die Blöcke anderer aufnehmen soll, ruft in ihrem Template
 `{{ page_slot('name') }}` auf; der Name ist frei, das Modul legt ihn fest.
+
+Ein Block prüft das Recht selbst, denn für ihn gibt es kein `#[IsGranted]`: Ohne das Recht
+(`AuthorizationCheckerInterface::isGranted()`) gibt `html()` einen leeren Text zurück. Zeigt er
+Einträge aus Bereichen, beschränkt er sie wie eine Liste, siehe [Bereiche](#bereiche).
 
 ### Geplante Aufgaben
 
@@ -628,6 +638,9 @@ Eine Tabelle deines Moduls darf auf eine Tabelle des Kerns verweisen (`area`, `a
 `onDelete` verhindert er weiter das Löschen im Kern. Die Migration braucht einen späteren
 Zeitstempel als die der Kerntabelle.
 
+Eine spätere Migration ändert eine Spalte mit `Table::modifyColumn()`, auch wenn Doctrine die
+Methode als veraltet markiert.
+
 ## Seiten und Formulare
 
 **Eigene Prüfungen** für Eingaben liegen im Ordner `Validator/` ihres Themas und
@@ -670,6 +683,10 @@ im Inhalt einer Card.
 Inhalt ist frei: Text und Formulare stehen in `card-body`, eine Tabelle steht direkt
 in der Card und reicht so bis zum Rand.
 
+**Tabellen auf dem Handy:** Hat eine Tabelle mehr als zwei oder drei Spalten, bekommt sie die
+Klasse `table-mobile-md` von Tabler und jede Zelle mit `data-label` den Namen ihrer Spalte. Auf
+schmalen Bildschirmen stehen die Zellen dann untereinander.
+
 ```twig
 <twig:Core:PageTitle title="{{ 'note.title'|trans(domain: 'example') }}" />
 <twig:Core:Card title="{{ 'note.list'|trans(domain: 'example') }}">
@@ -700,6 +717,10 @@ Der Controller prüft das Token, bevor er etwas ändert:
 if (!$this->isCsrfTokenValid('submit', $request->getPayload()->getString('_token'))) {
 ```
 
+Löschen fragt vorher in einem Dialog von Tabler (`modal`) nach, der nennt, was gelöscht wird;
+das Formular steht dann im Dialog. Vorlage ist `templates/note/index.html.twig` im
+[Beispielmodul](https://github.com/vereinshafen/module-example).
+
 **Schieber:** Soll ein Formular schon beim Ändern eines Felds abgeschickt werden,
 bekommt es den Stimulus-Controller des Kerns:
 `data-controller="submit-on-change" data-action="change->submit-on-change#submit"`.
@@ -717,6 +738,12 @@ Das Skript schaltet nur dieses Modul ein, lässt den Linter des Kerns darüber l
 vergleicht die Migrationen mit den Entities und führt die Tests in `tests/` aus. Das
 Modul braucht dafür keine eigene Konfiguration, und am Kern ändert sich nichts. Die
 Tests erweitern `KernelTestCase` oder `WebTestCase` von Symfony.
+
+Für Tests mit Anmeldung gibt es den Trait `Vereinshafen\Tests\LoggedIn`: `administratorClient()`
+und `userClient()` liefern einen angemeldeten Client, `createRole()`, `createArea()` und
+`grantRole()` legen Rollen, Bereiche und Vergaben an. Die Anmeldung leert vorher Benutzer, Rollen
+und Bereiche. Verweist eine Tabelle deines Moduls darauf, leere sie in `tearDown()`, sonst
+scheitert der nächste Test.
 
 Das Repository [module-example](https://github.com/vereinshafen/module-example) ist die
 Vorlage für ein eigenes Modul. Sein `scripts/ci` holt den Kern und ruft das Skript auf.
