@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: MANUAL_CHECK
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -12,7 +12,7 @@ STATUS: IN_PROGRESS
 - Milestone: 2
 - Phase: -
 - Base branch: wcc/milestone-2
-- Last done: F4 The menu keeps the entry of a page below it highlighted (the page of a role keeps "Rollen"), the role form shows the rights in groups with "Verwaltung" at the end, the mail server is set only with the MAIL_* variables and tried with app:mail:test, and scripts/demo starts the application with Mailpit without .env.
+- Last done: 08 Whoever holds "Bereiche verwalten" creates, renames and archives areas on the page "Bereiche"; a role is granted on the page of a user line by line, everywhere or in one area, and the rights of the core hold only through a grant everywhere; a module can bring rights per area, and scripts/demo starts with fresh demo data and logins for every case.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
@@ -20,7 +20,7 @@ STATUS: IN_PROGRESS
   session that talks to the user starts after every phase.
   It is running now: a phase tries the script under another project name and other ports, in a
   temporary copy or overlay outside the repository, and removes that trial afterwards.
-- Next: 08 Areas; then the work stops. Phase 03 of module-example only when the user says so.
+- Next: all phases of milestone 2 are built; the manual checks and Q11 wait for the user, phase 03 of module-example only when the user says so.
 
 ## Open manual checks
 

@@ -393,8 +393,8 @@ that continue the numbers here.
 | ROLE-16 | F4 | x |
 | MAIL-19 | F4 | x |
 | MAIL-20 | F4 | x |
-| ROLE-01 | 08 | |
-| ROLE-02 | 08 | |
-| ROLE-08 | 08 | |
-| ROLE-14 | 08 | |
-| ROLE-17 | 08 | |
+| ROLE-01 | 08 | x |
+| ROLE-02 | 08 | x |
+| ROLE-08 | 08 | x |
+| ROLE-14 | 08 | x |
+| ROLE-17 | 08 | x |
