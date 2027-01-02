@@ -119,6 +119,10 @@ whether people without a login can vote through a link.
 - POLL-05 A switch of each poll, off at first, sends the result by mail [unit]
 - POLL-06 The dashboard shows a user the running polls that the user has not answered yet [unit]
 
+## A module of its own: tasks
+
+An idea only, without requirements so far: tasks with a Kanban board, in a repository of its own.
+
 ## 7 Mass mail: queue and mass mail
 
 - MASS-08 A confirmed mass mail can be stopped; the mails not sent yet stay unsent and are shown as such [unit]
