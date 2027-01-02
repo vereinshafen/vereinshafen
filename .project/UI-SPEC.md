@@ -42,6 +42,8 @@ Binding rules for everything the user sees.
   `autocomplete="off"` and a label for screen readers that names the thing. It
   sends its form when changed. What cannot be switched is locked, and the reason
   stands beside it as text.
+- On/off as one field of a form with a save button ("Archiviert") is the same switch, but takes effect
+  with the saving and does not send the form.
 - Messages after an action stand at the top of the page. A refused form says so once above
   its own fields, not at the top of the page, and shows each error at its field: "Das hat
   nicht geklappt. Bitte prüfe die markierten Felder." This comes from one form theme on top of
@@ -86,7 +88,7 @@ Binding rules for everything the user sees.
   | Finances (layer 6) | 700 |
   | Mass mail (layer 7) | 600 |
   | a module that names none | 0 |
-  | Verwaltung: "Benutzer und Rollen verwalten", then "Einstellungen und Module verwalten" | -900, -1000 |
+  | Verwaltung: "Benutzer und Rollen verwalten", "Bereiche verwalten" (phase 08), "Einstellungen und Module verwalten" | -900, -950, -1000 |
 - "Benutzer" is a plain entry of the menu until the members come (layer 5). The page of a user
   has one card per subject: e-mail address, roles, invitation, lock and delete. The administrator
   has no such page and stands in the list without a link.
@@ -95,4 +97,4 @@ Binding rules for everything the user sees.
 - Deleting asks first in a dialog of Tabler that says what goes with it.
 - The role form lists the rights as checkboxes, one field per group with the heading as its label,
   without search, folding or "select all"; the hint of a right stands below it, and
-  from phase 08 on a right without area says "gilt nur überall".
+  a right without area says "Gilt nur, wenn die Rolle überall vergeben ist." (phase 08).

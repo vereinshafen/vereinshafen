@@ -32,7 +32,8 @@ vereinshafen/
     Settings/      stored settings of the core and the modules
     Setup/         the page of the first start
     User/          who somebody is: login, users, passwords, invitation
-    Access/        what somebody may do: roles, rights and who holds them
+    Access/        what somebody may do: roles, rights, who holds them and where
+    Area/          the areas of the club: where something belongs (phase 08)
   templates/       base, narrow and the head they share with the error page; one folder per subject, as in src/
   tests/           PHP tests only, one folder per subject, as in src/
   translations/    messages.de.yaml
@@ -215,7 +216,7 @@ A class of the module that implements one of them is found by itself
 | `Settings/Api/` | `SettingsCardInterface` | a card on the settings page: `name()` (the subject in the core, the id in a module), `title()`, `formType()`, `load()`, `save()`; below its form lies the page slot `settings.<name>` |
 | `Cron/Api/` | `ScheduledTaskInterface` | work that runs in the background at the times of a cron expression |
 | `Access/Api/` | `RightProviderInterface` | the rights a subject or a module brings, each a `Right` of `Access/Model/`, and the heading of the group they stand under in the role form; two providers with the same heading share one group |
-| | `BelongsToAreaInterface` | `getArea()`: an entity that lies in an area; the subject of a check (from phase 08 on; its subject is settled before that phase) |
+| `Area/Api/` | `BelongsToAreaInterface` | `getArea(): Area`: an entity that lies in an area; the subject of a check (from phase 08 on) |
 
 The order of menu entries, settings cards and groups of rights comes from Symfony's
 `#[AsTaggedItem(priority: …)]` at the class, the largest number first; a class without it
@@ -235,7 +236,7 @@ core are more likely to change between versions. From phase 04 on these are:
 |-------|----------|
 | `Vereinshafen\Mail\Mailer` | send a direct mail; returns a `MailResult` of `Mail/Model/` |
 | `Vereinshafen\Settings\Settings` | `get(name)` and `set(name, value)`: text values of the module, names starting with its id; `set` with null deletes; `get` is the Twig function `setting(name)` |
-| `UserAreas` | `all(right)`: the areas the user has the right for, archived ones included, for lists; `active(right)`: the same without the archived ones, for the choices of a form (from phase 08 on) |
+| `Vereinshafen\Access\UserAreas` | `all(right)`: the areas the user has the right for, archived ones included, for lists; `active(right)`: the same without the archived ones, for the choices of a form (from phase 08 on) |
 
 ### Module
 
@@ -336,10 +337,14 @@ core are more likely to change between versions. From phase 04 on these are:
 
 - `User/` says who somebody is, `Access/` what somebody may do. `Access` uses `User`; of `User`
   only the page of a user uses `Access`, to show and grant the roles. The entity `User` knows no roles.
+- `Area/` (phase 08) holds the entity `Area`, its page, form, menu entry, the right `app.areas` and
+  `BelongsToAreaInterface`. `Access` knows `Area`; `Area` uses of `Access` only
+  `RightProviderInterface` and `Right`, to bring its right, as `User` does. The entity `Area` knows
+  nothing of roles and rights.
 - Entities: `User` (table `app_user`, since `user` is reserved: e-mail address in
   small letters, password or null, administrator; from phase 06 on locked and theme), in `Access/` `Role` (`role`: name
   and the names of its rights as JSON), `RoleGrant` (`role_grant`: user, role, from
-  phase 08 on area or null for everywhere), `Area` (`area`: name, archived). The
+  phase 08 on area or null for everywhere), in `Area/` `Area` (`area`: name, archived). The
   sessions lie in the table `sessions` of Symfony's `PdoSessionHandler`.
 - From Symfony Security: `form_login` with its CSRF check, `logout`, `login_throttling`
   with its defaults (symfony/rate-limiter), the password hasher, the entity provider. From
@@ -361,18 +366,24 @@ core are more likely to change between versions. From phase 04 on these are:
   08 `perArea = false`. The texts lie at their subject: `settings.right` for `app.settings`, 
   `settings.right_help` for its hint, `user.right` and `area.right`; in a module likewise (`note.right`).
   `Settings/SettingsRights` brings `app.settings`, `User/UserRights` `app.users`, both in the
-  group "Verwaltung"; `app.areas` comes with phase 08.
+  group "Verwaltung"; `Area/AreaRights` brings `app.areas` into the same group with phase 08.
 - `Access/Rights` collects the registered `Right` objects of all `RightProviderInterface` services
   once: `groups()` for the role form, `all()` for the hints there, `names()` for `RightVoter` and the setup.
 - `Access/RightVoter` is the only place that decides on a right. It knows the registered
   rights only, so a misspelt one is refused. The administrator holds every one. For others
   a grant counts when its role carries the right and the grant holds everywhere, or the
   right knows areas and the grant holds in the area of the subject; without a subject (the
-  list) any area will do. In phase 05 it grants the administrator only. A record is checked
+  list, a menu entry) any area will do. A record is checked
   with `#[IsGranted('example.notes', subject: 'note')]`.
 - The role form has one field of checkboxes per group of rights and is saved with the chosen rights plus those the role has that are not
   registered at the moment (ROLE-13).
-- `UserAreas::active()` filters `all()`; `all()` asks the grants. Where no area is
+- The grants of a user are loaded once per request, in one place that the decision on a right and
+  `UserAreas` share; nothing is cached beyond the request.
+- No unique index guards against the very same grant twice: it would not see two grants
+  everywhere, whose area is NULL, and the option for that is PostgreSQL's alone. The check stands at
+  the entity (`UniqueEntity` with `ignoreNull: false`).
+- `UserAreas::active()` filters `all()`; `all()` asks the `RightVoter` for each area, so that it stays
+  the only place that decides. Where no area is
   concerned, as at granting a role, all active areas are offered by the same method.
 - The administrator is a column of `User`, not a role. It has no page: the one place where the
   controller loads the user of the address refuses it to everybody. Its e-mail address is changed

@@ -82,7 +82,7 @@ They hold at the close of every phase of every milestone, measured against what 
 built so far, and belong to no single phase.
 
 - DOC-01 Every server command is described in the operation guide (goal 1) [unit]
-- DOC-02 Every setting is described in the operation guide (goal 1) [unit]
+- DOC-02 Every setting, that is every variable set in `.env` and every field of the settings page, is described in the operation guide (goal 1) [unit]
 - DOC-03 Every file the documentation links to exists (goal 1) [unit]
 - DOC-04 The guides can be followed without asking: installation and the way from the exports of the bank to the bookings (goal 1) [manual]
 - DOC-05 Users and roles, the access of members and the own data are described in the user guide (goal 1) [unit]
@@ -155,10 +155,11 @@ them knows an area. "Administrator" means the one fixed account of IAM-07.
 
 ### Areas (`AREA`)
 
-- ROLE-01 The setup creates the area "Verein"; whoever holds `app.areas` creates, renames and archives areas (goal 2) [unit]
-- ROLE-02 Each grant of a role holds everywhere or in one area; a right that knows no area holds only through a role granted everywhere (goal 2) [unit]
-- ROLE-08 A page checks the right, and for a record its area, once, when it is entered; a list shows only what lies in the areas the user has the right for (goal 2) [unit]
+- ROLE-01 The setup creates the area "Verein", an area like any other. Whoever holds `app.areas` creates and renames areas on the page "Bereiche", archives them with the switch "Archiviert" and takes that back; the list marks archived ones, a name is required and exists only once, and there is no deleting (goal 2) [unit]
+- ROLE-02 Each grant of a role holds everywhere or in one area; a right that knows no area holds only through a role granted everywhere, and the role form says so at each such right, besides a hint it has already: "Gilt nur, wenn die Rolle überall vergeben ist." The three rights of the core know no area (goal 2) [unit]
+- ROLE-08 A page checks the right, and for a record its area, once, when it is entered; a record of another area is refused with 403 by its address. A menu entry or a list with a right that knows areas is open to whoever holds the right in any area, and the list shows only what lies in those areas (goal 2) [unit]
 - ROLE-14 Lists show entries of archived areas too; a form offers only areas that are not archived (goal 2) [unit]
+- ROLE-17 The card "Rollen" on the page of a user has one line per grant: role, "überall" or the name of the area (an archived one marked as such), and "Entfernen". Below it "Rolle" and "Gilt für" ("Überall" or an area that is not archived) are chosen and added with "Hinzufügen". A user may hold the same role in several areas; the very same grant a second time, everywhere included, is refused with a message at the field. Archiving an area leaves its grants as they are (goal 2) [unit]
 
 ## Later
 
@@ -396,3 +397,4 @@ that continue the numbers here.
 | ROLE-02 | 08 | |
 | ROLE-08 | 08 | |
 | ROLE-14 | 08 | |
+| ROLE-17 | 08 | |

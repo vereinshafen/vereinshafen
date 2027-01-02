@@ -33,12 +33,44 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
-## 2027-01-02 F4 is released for building, phase 08 is not
+## 2027-01-02 Phase 08 is released for building, phase 03 of the example module is not
 
 - Type: approval
 - Phase: change
-- What: F4 in the core, then the example module follows; both branches are pushed and their CI must be green; then the demo starts and the work stops.
-- Why: The user has read and tried phase 07.
+- What: Phase 08, then the branch is pushed, its CI must be green, the demo starts and the work stops.
+- Why: The user has read and tried F4.
+- Cost of change: low
+
+## 2027-01-02 The areas are a subject of their own, `Area`
+
+- Type: approval
+- Phase: change
+- What: `Area` holds the entity, page, form, menu entry, right and `BelongsToAreaInterface`; `UserAreas` lies in `Access`, which knows `Area`, not the other way round (Q10).
+- Why: An area says where something belongs; notes, accounts and bookings use it without asking for a right.
+- Cost of change: medium (modules name the namespace)
+
+## 2027-01-02 Roles are granted line by line
+
+- Type: change
+- Phase: change
+- What: The page of a user shows one line per grant with "Entfernen" and a line to add role and area; the form with the ticks (`UserRolesType`) goes.
+- Why: The same role can be held in several areas, which ticks cannot show.
+- Cost of change: low
+
+## 2027-01-02 An area is archived, never deleted
+
+- Type: approval
+- Phase: change
+- What: A switch "Archiviert" in its form, which can be taken back; its grants and entries stay.
+- Why: The user wants nothing lost that belongs to an area.
+- Cost of change: low
+
+## 2027-01-02 The demo begins with fresh demo data at every start
+
+- Type: change
+- Phase: change
+- What: `scripts/demo` needs no `.env`, runs with Mailpit under a compose project of its own, empties the demo at every start and then stores invented demo data: club "Musterverein"; areas "Verein", "Jugend", "Sommerfest" and an archived one; the role "Vorstand" with every right and a second one with few rights; the administrator, a user with "Vorstand" everywhere, one with the second role only in "Jugend", one without a role and a locked one. Addresses end in `@example.org`, all have one password that fits our rule; the script prints addresses, logins and password. `--fresh` goes. The data are no part of the product: no command in `src/`, nothing in the image, no bundle; suggested is a PHP script in `scripts/` handed to `php` in the running container that stores the entities through Doctrine, a simpler way is welcome. The linter covers it, tests of its own it has none. Every phase that brings something new to look at adds to the data.
+- Why: The user looks at every phase and does not want to type data in first.
 - Cost of change: low
 
 ## 2027-01-02 Roles and rights are a subject of their own, `Access`
@@ -64,14 +96,6 @@ in ARCHITECTURE.md or the plan.
 - What: Six variables `MAIL_*`; the card, its form and the test mail button go, `app:mail:test <address>` takes their place. Nothing is carried over from the database, since no installation exists.
 - Why: One place for the settings of the server, and no password in the database.
 - Cost of change: medium
-
-## 2027-01-02 `scripts/demo` shows the application, there is no `.env` of the user
-
-- Type: change
-- Phase: change
-- What: The demo runs under a compose project of its own with Mailpit, keeps its data over rebuilds, and is started again at the end of every phase; `--fresh` begins anew. The old trial installation (`mailtest`, the compose project `vereinshafen` with its volumes, `.env`) may be deleted once, when the demo is started for the first time.
-- Why: The user created a `.env` only to look at a phase.
-- Cost of change: low
 
 ## 2027-01-02 Rights stand in groups in the role form
 

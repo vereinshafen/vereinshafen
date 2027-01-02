@@ -21,11 +21,12 @@ These rules come before everything below.
   not in planning documents.
 - The user looks at the application in the demo: `scripts/demo` starts it with
   Mailpit, without a `.env`, at http://127.0.0.1:8080 and http://127.0.0.1:8025.
-  After every phase the session that talks to the user runs it and names both
-  addresses. It keeps its data; only when the database changed so that they no
-  longer fit, run `scripts/demo --fresh` and say so. Never stop or remove it
-  otherwise. Tests and other trial installations run under a compose project name
-  of their own and are removed afterwards.
+  After every phase the session that talks to the user runs it and names the
+  addresses and logins. Every start empties it and stores the demo data anew;
+  nobody stops or removes it otherwise. Every phase that brings something new to
+  look at adds to the demo data, which are all invented. Tests and other trial
+  installations run under a compose project name of their own and are removed
+  afterwards.
 - No release and no published Docker image before the user asks for one.
 - Stop after every phase, so the user can read the code. The next phase starts
   only when the user says so.
@@ -271,6 +272,8 @@ its own. In a command below `<php>` stands for
 - At the end of a phase the whole suite runs once, in `scripts/ci`, and not before it.
   When code changes after that, `scripts/ci` runs again; after a change to the
   handbooks alone `DocumentationTest` is enough.
+- All end-to-end tests together run once too, at the end of the phase; before it only the
+  ones a change can break.
 - Tests that are red because their plan is not built yet are not sorted by hand:
   `wcc tests <id> --open` names them. Everybody who builds or checks is given this
   command.
