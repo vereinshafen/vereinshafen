@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ user_name(user) }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <twig:Core:PageTitle title="{{ user_name(user) }}" link="{{ path('users') }}" linkText="{{ 'menu.users'|trans }}" />
+    <twig:Core:Card title="{{ 'user.email'|trans }}">
+        <div class="card-body">
+            {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'user.save'|trans }}</button>
+            {{ form_end(form) }}
+        </div>
+    </twig:Core:Card>
+    <twig:Core:Card title="{{ 'user.roles.title'|trans }}">
+        {% if grants|length > 0 %}
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>{{ 'user.grant.role'|trans }}</th>
+                        <th>{{ 'user.grant.area'|trans }}</th>
+                        <th><span class="visually-hidden">{{ 'user.grant.action'|trans }}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grant in grants %}
+                        <tr>
+                            <td>{{ grant.role.name }}</td>
+                            <td>
+                                {% if grant.area is null %}
+                                    {{ 'user.grant.everywhere'|trans }}
+                                {% else %}
+                                    <span class="me-1">{{ grant.area.name }}</span>
+                                    {% if grant.area.archived %}<span class="badge bg-secondary-lt">{{ 'area.archived_badge'|trans }}</span>{% endif %}
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <form method="post" action="{{ path('users_grants_delete', {id: user.id, grant: grant.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">{{ 'user.grant.remove'|trans }}</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+        <div class="card-body">
+            {% if grantForm.role.vars.choices|length == 0 %}
+                <p class="m-0">{{ 'user.roles.none'|trans }} <a href="{{ path('roles') }}">{{ 'user.roles.link'|trans }}</a></p>
+            {% else %}
+                {{ form_start(grantForm) }}
+                {{ form_errors(grantForm) }}
+                <div class="row gx-2 gy-3">
+                    <div class="col-md">{{ form_row(grantForm.role, {row_attr: {class: 'mb-0'}}) }}</div>
+                    <div class="col-md">{{ form_row(grantForm.area, {row_attr: {class: 'mb-0'}}) }}</div>
+                    <div class="col-md-auto">
+                        <div class="form-label d-none d-md-block" aria-hidden="true">&nbsp;</div>
+                        <button class="btn btn-primary" type="submit">{{ 'user.grant.add'|trans }}</button>
+                    </div>
+                </div>
+                {{ form_rest(grantForm) }}
+                {{ form_end(grantForm) }}
+            {% endif %}
+        </div>
+    </twig:Core:Card>
+    <twig:Core:Card title="{{ 'user.invitation.title'|trans }}">
+        <div class="card-body">
+            <p>{{ 'user.invitation.text'|trans }}</p>
+            <form method="post" action="{{ path('users_invitation', {id: user.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                <button class="btn btn-primary" type="submit">{{ 'user.invitation.button'|trans }}</button>
+            </form>
+        </div>
+    </twig:Core:Card>
+    <twig:Core:Card title="{{ 'user.lock.title'|trans }}">
+        <div class="card-body">
+            <form method="post" action="{{ path(user.locked ? 'users_unlock' : 'users_lock', {id: user.id}) }}" data-controller="submit-on-change" data-action="change->submit-on-change#submit">
+                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                <label class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" autocomplete="off" {{ user.locked ? 'checked' }}>
+                    <span class="form-check-label">{{ 'user.lock.label'|trans }}</span>
+                </label>
+                <div class="text-secondary small mt-2">{{ 'user.lock.help'|trans }}</div>
+            </form>
+        </div>
+    </twig:Core:Card>
+    <twig:Core:Card title="{{ 'user.delete.title'|trans }}">
+        <div class="card-body">
+            <button class="btn btn-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-user">{{ 'user.delete.button'|trans }}</button>
+        </div>
+    </twig:Core:Card>
+    <twig:Core:DeleteDialog id="delete-user" title="{{ 'user.delete.title'|trans }}"
+        question="{{ 'user.delete.question'|trans({'%email%': user.email}) }}"
+        action="{{ path('users_delete', {id: user.id}) }}" />
+{% endblock %}

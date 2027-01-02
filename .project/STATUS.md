@@ -9,15 +9,18 @@ STATUS: DONE
      what waits for the user under "Open manual checks", what was agreed
      in DECISIONS.md. -->
 
-- Milestone: 1
+- Milestone: 2
 - Phase: -
-- Base branch: wcc/milestone-1
-- Last done: 04 and the feedback on it: all settings have one place, a page with one card per subject, which modules add to; the SMTP settings are entered there and a test mail shows whether they work, with one sentence when it was not sent; the core and modules send direct mails through Mailer, and a module keeps settings of its own through Settings.
+- Base branch: wcc/milestone-2
+- Last done: F7 Modules state the core version under extra.vereinshafen.require and bring their packages in vendor/, which the core loads after its own, so the core's classes hold; a module without its packages cannot be switched on or uploaded. The delete dialog brings its sentence and buttons itself, tables reach the edge of their cards and are centred vertically, and the space below every button is the same.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
-- Milestone 1 is built and accepted, its manual checks included, and reaches `main`
-  on 2027-01-01. Nothing is released.
-- Next: milestone 2, when the user says so.
+- Milestones 1 and 2 are built and on `main` since 2027-01-01 and 2027-01-02. Nothing is released.
+- The user looks at the application in the demo (`scripts/demo`, ports 8080 and 8025), which the
+  session that talks to the user starts after every phase.
+  It is running now: a phase tries the script under another project name and other ports, in a
+  temporary copy or overlay outside the repository, and removes that trial afterwards.
+- Next: milestone 3 starts when the user gives the prompt for it.
 
 ## Open manual checks
 

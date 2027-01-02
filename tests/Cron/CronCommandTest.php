@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Tests\Cron;
 
+use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
@@ -17,6 +18,7 @@ use Vereinshafen\Tests\ModulesDirectory;
  * The tasks of the fixture module (tests/Module/fixtures/fixture-v1/src/Task)
  * note each run in a file of the task folder. All of them run at 3 o'clock.
  */
+#[SkipDatabaseRollback]
 final class CronCommandTest extends KernelTestCase
 {
     use ClockSensitiveTrait;

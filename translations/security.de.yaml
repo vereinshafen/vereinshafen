@@ -1,0 +1,5 @@
+"Invalid credentials.": "Die E-Mail-Adresse oder das Passwort stimmt nicht."
+"Too many failed login attempts, please try again later.": "Zu viele fehlgeschlagene Anmeldeversuche, bitte versuch es später noch einmal."
+"Too many failed login attempts, please try again in %minutes% minute.": "Zu viele fehlgeschlagene Anmeldeversuche, bitte versuch es in einer Minute noch einmal."
+"Too many failed login attempts, please try again in %minutes% minutes.": "Zu viele fehlgeschlagene Anmeldeversuche, bitte versuch es in %minutes% Minuten noch einmal."
+user.locked: Dein Konto ist gesperrt. Wende dich an den Verein.

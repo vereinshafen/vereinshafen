@@ -1,0 +1,17 @@
+<?php
+
+namespace Vereinshafen\User;
+
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
+use Symfony\Component\Translation\TranslatableMessage;
+use Vereinshafen\Layout\Api\MenuProviderInterface;
+use Vereinshafen\Layout\Model\MenuItem;
+
+#[AsTaggedItem(priority: -900)]
+final class UserMenu implements MenuProviderInterface
+{
+    public function menuItems(): array
+    {
+        return [new MenuItem(new TranslatableMessage('menu.users'), 'users', 'app.users')];
+    }
+}

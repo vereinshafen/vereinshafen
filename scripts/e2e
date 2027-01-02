@@ -4,14 +4,22 @@
 set -e
 cd "$(dirname "$0")/.."
 
+# An existing .env must not leak into the run.
+export COMPOSE_DISABLE_ENV_FILE=1
 export E2E_UID=$(id -u) E2E_GID=$(id -g)
-export COMPOSE_PROJECT_NAME=vereinshafen-e2e
+export COMPOSE_PROJECT_NAME=$(scripts/name e2e)
 export APP_SECRET=e2e-secret-not-used-anywhere-else
 export DATABASE_PASSWORD=e2e-password-not-used-anywhere-else
+export MAIL_HOST=mailpit
+export MAIL_PORT=1025
+export MAIL_USERNAME=vorstand-login
+export MAIL_PASSWORD=vorstand-passwort
+export MAIL_SENDER=vorstand@example.org
+export MAIL_VERIFY_CERTIFICATE=false
 
 compose="docker compose -f compose.yaml -f e2e/compose.yaml"
 
-trap '$compose down --volumes' EXIT
+trap '$compose down --volumes --rmi local' EXIT
 
 $compose up --build --detach --wait --wait-timeout 300 app
 $compose cp e2e/fixtures/copied app:/app/modules/copied

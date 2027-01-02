@@ -1,0 +1,10 @@
+{# The title of a page; with link and linkText a link to the list above it. Icon: Tabler Icons, MIT, Copyright (c) 2020-2026 Paweł Kuna #}
+{% props title, link = null, linkText = null %}
+<div class="mb-3">
+    {% if link %}
+        <a class="d-inline-flex align-items-center gap-1 text-secondary mb-1" href="{{ link }}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /><path d="M5 12l6 6" /><path d="M5 12l6 -6" /></svg>{{ linkText }}
+        </a>
+    {% endif %}
+    <h1 class="page-title">{{ title }}</h1>
+</div>

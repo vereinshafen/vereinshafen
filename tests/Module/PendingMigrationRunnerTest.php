@@ -2,14 +2,19 @@
 
 namespace Vereinshafen\Tests\Module;
 
+use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use Doctrine\DBAL\Connection;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
+use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class PendingMigrationRunnerTest extends WebTestCase
 {
+    use LoggedIn;
     use ModulesDirectory;
 
     private const string MIGRATIONS = 'Vereinshafen\\Fixture\\Migrations\\';
@@ -43,12 +48,20 @@ final class PendingMigrationRunnerTest extends WebTestCase
         new Filesystem()->remove($stateCacheFolders);
     }
 
+    // The tests that skip the rollback commit the users they created.
+    protected function tearDown(): void
+    {
+        self::bootKernel();
+        self::connection()->createQueryBuilder()->delete('app_user')->executeStatement();
+        parent::tearDown();
+    }
+
     public function testMOD_13_Enable(): void
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
 
-        self::createClient()->request('GET', '/fixture');
+        self::administratorClient()->request('GET', '/fixture');
 
         self::assertResponseIsSuccessful();
         self::assertTrue(self::connection()->createSchemaManager()->tablesExist(['fixture_note']));
@@ -58,12 +71,11 @@ final class PendingMigrationRunnerTest extends WebTestCase
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
-        self::createClient()->request('GET', '/fixture');
+        $client = self::administratorClient();
+        $client->request('GET', '/fixture');
         self::assertResponseIsSuccessful();
-        self::ensureKernelShutdown();
 
         self::copyModule('fixture-v2');
-        $client = self::createClient();
         $client->request('GET', '/fixture');
 
         self::assertResponseIsSuccessful();
@@ -71,6 +83,7 @@ final class PendingMigrationRunnerTest extends WebTestCase
         self::assertStringContainsString('Testmodul, Fassung 2', (string) $client->getResponse()->getContent());
     }
 
+    #[SkipDatabaseRollback]
     public function testMOD_13_SeveralRequests(): void
     {
         self::copyModule('fixture-v2');
@@ -84,7 +97,7 @@ final class PendingMigrationRunnerTest extends WebTestCase
         }
         foreach ($processes as $process) {
             $process->wait();
-            self::assertSame('200', $process->getOutput(), $process->getErrorOutput());
+            self::assertSame('302', $process->getOutput(), $process->getErrorOutput());
         }
 
         self::bootKernel();
@@ -98,6 +111,47 @@ final class PendingMigrationRunnerTest extends WebTestCase
             self::MIGRATIONS . 'Version20261231000001_CreateFixtureTables' => 1,
             self::MIGRATIONS . 'Version20261231000002_CreateFixtureTag' => 1
         ], array_map(intval(...), $runs));
+    }
+
+    #[SkipDatabaseRollback]
+    public function testMOD_34_ModuleForeignKeyOnEmptyDatabase(): void
+    {
+        self::copyModule('places', 'places');
+        self::enableModules('places');
+        $kernel = self::bootKernel();
+        $application = new Application($kernel);
+        $application->setAutoExit(false);
+        $tester = new ApplicationTester($application);
+        $tester->run(['command' => 'doctrine:schema:drop', '--full-database' => true, '--force' => true]);
+        self::assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
+        self::ensureKernelShutdown();
+        new Filesystem()->remove(dirname($kernel->getCacheDir()));
+
+        self::administratorClient()->request('GET', '/places');
+
+        self::assertResponseIsSuccessful();
+        $connection = self::connection();
+        $foreignKeys = $connection->createSchemaManager()
+            ->introspectTableForeignKeyConstraintsByUnquotedName('places_place');
+        $referencedTables = [];
+        foreach ($foreignKeys as $foreignKey) {
+            $referencedTables[] = $foreignKey->getReferencedTableName()->getUnqualifiedName()->getValue();
+        }
+        self::assertContains('area', $referencedTables);
+        // The table was created anew by this request, so its rows stand in the order the migrations ran.
+        $versions = $connection->createQueryBuilder()
+            ->select('version')
+            ->from('doctrine_migration_versions')
+            ->fetchFirstColumn();
+        $createArea = array_search('Vereinshafen\\Migrations\\Version20270102100050_CreateArea', $versions, true);
+        $createPlace = array_search(
+            'Vereinshafen\\Ablage\\Migrations\\Version20270102120000_CreatePlacesPlace',
+            $versions,
+            true
+        );
+        self::assertIsInt($createArea);
+        self::assertIsInt($createPlace);
+        self::assertLessThan($createPlace, $createArea);
     }
 
     private static function connection(): Connection

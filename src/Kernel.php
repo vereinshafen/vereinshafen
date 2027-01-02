@@ -6,6 +6,7 @@ use Composer\Autoload\ClassLoader;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\Finder\SplFileInfo;
 use Symfony\Component\HttpKernel\Bundle\BundleInterface;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Vereinshafen\Module\Model\InstalledModule;
@@ -19,7 +20,8 @@ class Kernel extends BaseKernel
     }
 
     /**
-     * The version modules state in their composer.json under require."vereinshafen/vereinshafen".
+     * The version modules state in their composer.json under extra.vereinshafen.require
+     * (not under require "vereinshafen/vereinshafen").
      * Not Symfony's Kernel::VERSION.
      */
     public const string VEREINSHAFEN_VERSION = '0.1.0';
@@ -29,8 +31,9 @@ class Kernel extends BaseKernel
     private ?string $stateHash = null;
 
     /**
-     * @param bool $loadModules false: no module bundle, class, route, migration or asset is registered
-     *                          (bin/console for app:module:disable)
+     * @param string $modulesDirectory only the tests pass a folder of their own
+     * @param bool   $loadModules      false: no module bundle, class, route, migration or asset is registered
+     *                                 (bin/console for app:module:disable)
      */
     public function __construct(
         string $environment,
@@ -75,6 +78,20 @@ class Kernel extends BaseKernel
             }
         }
         $loader->register();
+
+        foreach ($this->modules() as $module) {
+            $autoload = $module->folder . '/vendor/autoload.php';
+            if (!is_file($autoload)) {
+                continue;
+            }
+            // Not require_once: that returns the loader only the first time.
+            // Composer registers its loader first; at the end the classes of the core and the modules win.
+            $packages = require $autoload;
+            if ($packages instanceof ClassLoader) {
+                $packages->unregister();
+                $packages->register();
+            }
+        }
 
         foreach ($this->modules() as $module) {
             $bundle = new $module->bundle();
@@ -156,9 +173,17 @@ class Kernel extends BaseKernel
                 ->files()
                 ->ignoreDotFiles(false)
                 ->in($module->folder)
+                ->filter(
+                    static fn (SplFileInfo $file): bool => !$file->isDir() || $file->getRelativePathname() !== 'vendor',
+                    true
+                )
                 ->sortByName();
             foreach ($moduleFiles as $moduleFile) {
                 $files[] = $moduleFile->getPathname();
+            }
+            $installed = $module->folder . '/vendor/composer/installed.json';
+            if (is_file($installed)) {
+                $files[] = $installed;
             }
         }
         foreach ($files as $path) {

@@ -36,15 +36,15 @@ function moduleSwitch(page: Page, id: string): Locator {
     return page.getByRole('switch', { name: 'Modul ' + id, exact: true });
 }
 
-function collectBlockedScripts(page: Page): string[] {
-    const blockedScripts: string[] = [];
+function collectPolicyViolations(page: Page): string[] {
+    const policyViolations: string[] = [];
     page.on('console', (message) => {
         if (message.type() === 'error' && /Content Security Policy/i.test(message.text())) {
-            blockedScripts.push(message.text());
+            policyViolations.push(message.text());
         }
     });
 
-    return blockedScripts;
+    return policyViolations;
 }
 
 test('MOD_14 an updated module is in use from the next request', async ({ page }) => {
@@ -67,7 +67,7 @@ test('MOD_14 an updated module is in use from the next request', async ({ page }
 });
 
 test('MOD_01 a copied module works with its page, script and style', async ({ page }) => {
-    const blockedScripts = collectBlockedScripts(page);
+    const policyViolations = collectPolicyViolations(page);
 
     await page.goto('/settings/modules', { timeout: 15_000 });
     await expect(moduleSwitch(page, 'copied')).not.toBeChecked({ timeout: 5_000 });
@@ -92,7 +92,7 @@ test('MOD_01 a copied module works with its page, script and style', async ({ pa
     });
     await expect(greeting).toHaveCSS('color', green, { timeout: 5_000 });
 
-    expect(blockedScripts).toEqual([]);
+    expect(policyViolations).toEqual([]);
 });
 
 test('UI_21 module page on a phone without scrolling sideways', async ({ page }) => {
@@ -133,12 +133,44 @@ test.describe('after the restart', { tag: '@after-restart' }, () => {
     });
 });
 
-test('UI_22 entry of the open page highlighted in the menu', async ({ page }) => {
-    await page.goto('/settings/modules', { timeout: 15_000 });
+test('MOD_15 select arrows and ticks within the policy', async ({ page }) => {
+    const policyViolations = collectPolicyViolations(page);
 
-    const background = (name: string) => page.locator('aside').getByRole('link', { name, exact: true })
-        .evaluate((link) => getComputedStyle(link).backgroundColor);
-    const other = await background('Einstellungen');
-    expect(await background('Dashboard')).toBe(other);
-    expect(await background('Module')).not.toBe(other);
+    await page.goto('/users', { timeout: 15_000 });
+    await page.getByLabel('E-Mail-Adresse', { exact: true }).fill('richtlinie@example.org', { timeout: 5_000 });
+    await page.getByRole('button', { name: 'Anlegen', exact: true }).click({ timeout: 5_000 });
+    await expect(page.getByText('Der Benutzer richtlinie@example.org ist angelegt.')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('select').first()).toBeVisible({ timeout: 5_000 });
+
+    await page.goto('/settings/roles', { timeout: 15_000 });
+    await page.getByRole('link', { name: 'Vorstand', exact: true }).click({ timeout: 5_000 });
+    await expect(page).toHaveURL(/\/settings\/roles\/\d+$/, { timeout: 10_000 });
+    await expect(page.locator('input[type=checkbox]:checked').first()).toBeVisible({ timeout: 5_000 });
+    await page.waitForLoadState('load', { timeout: 10_000 });
+
+    expect(policyViolations).toEqual([]);
+});
+
+test('UI_22 entry of the open page highlighted in the menu', async ({ page }) => {
+    await page.goto('/settings/roles', { timeout: 15_000 });
+    await page.getByLabel('Name', { exact: true }).fill('Kassenprüfung', { timeout: 5_000 });
+    await page.getByLabel('Benutzer und Rollen verwalten', { exact: true }).check({ timeout: 5_000 });
+    await page.getByRole('button', { name: 'Anlegen', exact: true }).click({ timeout: 5_000 });
+    await expect(page.getByText('Die Rolle Kassenprüfung ist angelegt.')).toBeVisible({ timeout: 10_000 });
+    await page.goto('/settings/roles', { timeout: 15_000 });
+    await page.getByRole('link', { name: 'Kassenprüfung', exact: true }).click({ timeout: 5_000 });
+    await expect(page).toHaveURL(/\/settings\/roles\/\d+$/, { timeout: 10_000 });
+
+    const menu = page.locator('aside');
+    const settings = menu.getByRole('button', { name: 'Einstellungen', exact: true });
+    const dashboard = menu.getByRole('link', { name: 'Dashboard', exact: true });
+    const style = (locator: Locator, property: 'backgroundColor' | 'fontWeight') => locator
+        .evaluate((element, name) => getComputedStyle(element)[name], property, { timeout: 5_000 });
+    const untinted = await style(settings, 'backgroundColor');
+    expect(await style(dashboard, 'backgroundColor')).toBe(untinted);
+    expect(await style(menu.getByRole('link', { name: 'Rollen', exact: true }), 'backgroundColor')).not.toBe(untinted);
+
+    await expect(settings).toHaveAttribute('aria-expanded', 'true', { timeout: 5_000 });
+    await expect(menu.getByRole('link', { name: 'Allgemein', exact: true })).toBeVisible({ timeout: 5_000 });
+    expect(Number(await style(settings, 'fontWeight'))).toBeGreaterThan(Number(await style(dashboard, 'fontWeight')));
 });

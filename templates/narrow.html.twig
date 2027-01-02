@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        {% include 'head.html.twig' %}
+        <title>{% block title %}{{ 'app.name'|trans }}{% endblock %}</title>
+    </head>
+    <body>
+        <div class="page page-center">
+            <div class="container-tight py-4">
+                <div class="text-center mb-4">
+                    <img src="{{ asset('images/logo.svg') }}" alt="{{ 'app.name'|trans }}" width="64" height="64">
+                </div>
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ type }}" role="alert">{{ message|trans }}</div>
+                    {% endfor %}
+                {% endfor %}
+                {% block card %}{% endblock %}
+            </div>
+        </div>
+    </body>
+</html>

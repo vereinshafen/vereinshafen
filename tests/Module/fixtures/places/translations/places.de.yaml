@@ -1,0 +1,8 @@
+menu:
+    places: Orte
+right:
+    heading: Orte
+    view: Orte sehen
+form:
+    name: Name
+    submit: Speichern

@@ -13,11 +13,13 @@ final class FixtureMenu implements MenuProviderInterface
         return [
             new MenuItem(
                 label: new TranslatableMessage('menu.page', domain: 'fixture'),
-                route: 'fixture_page'
+                route: 'fixture_page',
+                right: null
             ),
             new MenuItem(
                 label: new TranslatableMessage('menu.settings', domain: 'fixture'),
                 route: 'fixture_settings',
+                right: null,
                 parent: 'settings'
             )
         ];

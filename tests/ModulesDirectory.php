@@ -38,16 +38,18 @@ trait ModulesDirectory
         $filesystem = new Filesystem();
         $filesystem->remove(self::modulesDirectory());
         $filesystem->mkdir(self::modulesDirectory());
+        // The transaction of each test is rolled back, the migrations it ran included: no marker may outlive it.
+        $filesystem->remove(glob(dirname(__DIR__) . '/var/cache/test/*/migrations-done') ?: []);
     }
 
     /**
-     * Copies a module of tests/Module/fixtures (fixture-v1, fixture-v2) into
-     * the folder "fixture" of the modules folder, over what lies there. Its
+     * Copies a module of tests/Module/fixtures (fixture-v1, fixture-v2, priority, places, packages) into
+     * the folder $folder of the modules folder, over what lies there. Its
      * files get a modification time later than the copy before.
      */
-    protected static function copyModule(string $fixture): void
+    protected static function copyModule(string $fixture, string $folder = 'fixture'): void
     {
-        $target = self::modulesDirectory() . '/fixture';
+        $target = self::modulesDirectory() . '/' . $folder;
         $filesystem = new Filesystem();
         $filesystem->mirror(__DIR__ . '/Module/fixtures/' . $fixture, $target, null, ['override' => true]);
 

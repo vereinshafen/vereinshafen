@@ -1,0 +1,24 @@
+{% extends 'bootstrap_5_layout.html.twig' %}
+
+{# A refused form says so once, above its fields; a root error without one is printed by form_widget(form). #}
+{% block form_start %}
+    {{- parent() -}}
+    {%- if form is rootform and form.vars.submitted and not form.vars.valid and form.vars.errors|length == 0 -%}
+        <div class="alert alert-danger" role="alert">{{ 'form.refused'|trans }}</div>
+    {%- endif -%}
+{% endblock form_start %}
+
+{# The help of a choice of an expanded field stands in the form-check of its checkbox. #}
+{% block checkbox_radio_label -%}
+    {{- parent() -}}
+    {%- if form.parent.vars.expanded|default(false) -%}
+        {{- form_help(form) -}}
+    {%- endif -%}
+{%- endblock checkbox_radio_label %}
+
+{# A button stands without the space below that a field row has. #}
+{% block button_row -%}
+    <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+        {{- form_widget(form) -}}
+    </div>
+{%- endblock button_row %}

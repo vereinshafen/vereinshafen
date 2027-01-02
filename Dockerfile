@@ -13,7 +13,7 @@ RUN printf '%s\n' 'upload_max_filesize = 20M' 'post_max_size = 21M' 'display_err
 WORKDIR /app
 RUN mkdir -p var/lock
 
-# PHP and Composer for development; the code is mounted, see compose.tools.yaml.
+# PHP and Composer for development; the code is mounted, run it with scripts/php (see compose.tools.yaml).
 FROM base AS tools
 RUN apt-get update && apt-get install -y --no-install-recommends git unzip && rm -rf /var/lib/apt/lists/*
 ENV COMPOSER_HOME=/tmp/composer

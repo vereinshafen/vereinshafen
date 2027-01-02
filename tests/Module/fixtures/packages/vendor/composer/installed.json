@@ -1,0 +1,18 @@
+{
+    "packages": [
+        {
+            "name": "acme/greeting",
+            "version": "1.0.0",
+            "version_normalized": "1.0.0.0",
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Acme\\Greeting\\": "src/"
+                }
+            },
+            "install-path": "../acme/greeting"
+        }
+    ],
+    "dev": false,
+    "dev-package-names": []
+}

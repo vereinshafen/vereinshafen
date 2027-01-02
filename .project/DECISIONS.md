@@ -33,12 +33,454 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
-## 2027-01-01 Submenus are folded in and open with an arrow
+## 2027-01-02 Milestone 2 is closed, core first, then the example module
+
+- Type: approval
+- Phase: feedback
+- What: All manual checks fit. The core goes to `main` first; then the example module names `main` of the core in `scripts/ci` and `require-dev`, renews its lock file and goes to `main`. No release, no version tag, no image, no version number; milestone 3 waits for its prompt.
+- Why: The user said "passt" after three small corrections.
+- Cost of change: low
+- Replaces: 2027-01-02 F7 and F3 of the example module are released for building, closing milestone 2 is not
+
+## 2027-01-02 The look of tables and the space below buttons are checked by looking
+
+- Type: decision
+- Phase: feedback
+- What: UI-29 and UI-30 have the level `manual`; no test reads the markup for them. Form fields keep the margin of Symfony's theme, only `button_row` is our own.
+- Why: The test forced a change of every field that nobody needs; the user looks at the pages anyway.
+- Cost of change: low
+
+## 2027-01-02 Modules bring their packages in `vendor/`, the core's version holds
+
+- Type: decision
+- Phase: change
+- What: The core loads `vendor/autoload.php` of a module at the last place. The core version stands in `extra.vereinshafen.require` and no longer in `require`; the old place is not read. `require` holds only packages the module brings, `require-dev` the core, `phpunit/phpunit`, `symfony/browser-kit` and `symfony/css-selector` for the IDE. Nothing is built for prefixed packages.
+- Why: A module needs libraries of its own, and the IDE needs the classes of the core.
+- Cost of change: high (every module states it)
+
+## 2027-01-02 The ZIP of a module is built from `git archive` in an empty folder
+
+- Type: decision
+- Phase: change
+- What: The handbook describes this one way: `git archive` into an empty folder, `composer install --no-dev` there, pack it. `.gitattributes` says what stays out. Composer is also named as a call of the image `composer:2.11`.
+- Why: The folder of the module keeps its dev packages, and nothing uncommitted gets in.
+- Cost of change: low
+
+## 2027-01-02 A record that belongs to no area is reached only through a grant everywhere
+
+- Type: decision
+- Phase: phase 08
+- What: A subject of a right check that is neither an area nor a `BelongsToAreaInterface` counts as outside every area, so only roles granted everywhere hold for it.
+- Why: Closed by default is the safe side when a module forgets to name the area of a record.
+- Cost of change: medium (modules rely on it)
+
+## 2027-01-02 A grant is removed at its own address below the user
+
+- Type: decision
+- Phase: phase 08
+- What: `users_grants_delete` (POST /users/{id}/grants/{grant}/delete) removes a grant; a grant is added with the form `role_grant` posted to the page of the user.
+- Why: Follows the shape of the other pages of the core, one form per card.
+- Cost of change: medium (an address)
+
+## 2027-01-02 A right names whether it knows areas with a fourth optional parameter
+
+- Type: decision
+- Phase: phase 08
+- What: `Right` gets `perArea` as its fourth parameter, default false, so rights written with two or three arguments keep working.
+- Why: Extends the module interface without breaking it.
+- Cost of change: medium (module interface)
+
+## 2027-01-02 The areas are a subject of their own, `Area`
+
+- Type: approval
+- Phase: change
+- What: `Area` holds the entity, page, form, menu entry, right and `BelongsToAreaInterface`; `UserAreas` lies in `Access`, which knows `Area`, not the other way round (Q10).
+- Why: An area says where something belongs; notes, accounts and bookings use it without asking for a right.
+- Cost of change: medium (modules name the namespace)
+
+## 2027-01-02 Roles are granted line by line
 
 - Type: change
-- Phase: feedback on the manual checks of milestone 1
-- What: Only the submenu of the area of the open page is unfolded; an arrow of its own beside the entry folds it with Bootstrap's collapse, nothing is remembered; the open page is tinted with `bg-primary-lt`, the entry above it bold.
-- Why: The user's wish after seeing the menu: it stays short, and the open page is recognised at a glance.
+- Phase: change
+- What: The page of a user shows one line per grant with "Entfernen" and a line to add role and area; the form with the ticks (`UserRolesType`) goes.
+- Why: The same role can be held in several areas, which ticks cannot show.
+- Cost of change: low
+
+## 2027-01-02 An area is archived, never deleted
+
+- Type: approval
+- Phase: change
+- What: A switch "Archiviert" in its form, which can be taken back; its grants and entries stay.
+- Why: The user wants nothing lost that belongs to an area.
+- Cost of change: low
+
+## 2027-01-02 F6 and the feedback phase of the example module are released for building
+
+- Type: approval
+- Phase: change
+- What: F6 in the core; once it is pushed and its CI green, F2 of the example module; then the demo starts and the work stops. Only after the "passt" of the user is milestone 2 closed: the manual checks are entered as done; the core goes first (all tests, `wcc/milestone-2` into `main`, push, CI of `main`), then the example module with `core_version` back on `main`. No release, no image, no version number. Milestone 3 begins only with the prompt of the user for it.
+- Why: The user has read and tried F5 and phase 03; both fit.
+- Cost of change: low
+
+## 2027-01-02 Choosing an area and asking before deleting come from the core
+
+- Type: approval
+- Phase: change
+- What: The field type `AreaChoiceType` and the component `Core:DeleteDialog`. No area is ever chosen beforehand, also when there is only one.
+- Why: Every module needs both, and the markup of the dialog stood three times in the code.
+- Cost of change: high (modules use them)
+
+## 2027-01-02 Tests undo their changes of the database by a package, if it fits
+
+- Type: decision
+- Phase: change
+- What: `dama/doctrine-test-bundle` is tried with a few tests first, with the migrations at the first request and with `scripts/check-module`. If it fits, all emptying of tables by hand goes; if not, everything stays as it is and the user is told why.
+- Why: `LoggedIn` knows a test module, and every module had to empty its own tables.
+- Cost of change: low
+
+## 2027-01-02 F5 and phase 03 of the example module are released for building, closing milestone 2 is not
+
+- Type: approval
+- Phase: change
+- What: F5; once it is pushed and its CI green, phase 03 of the example module; then the demo starts with the module and the work stops. Milestone 2 is closed only on the word of the user.
+- Why: The user has read and tried phase 08.
+- Cost of change: low
+
+## 2027-01-02 A table of a module may refer to a table of the core
+
+- Type: approval
+- Phase: change
+- What: A comparator of our own sorts the migrations of core and modules by timestamp, then by full class name (Q11). For every relation it is decided what happens when its target is deleted.
+- Why: The ordinary relation of Doctrine needs the foreign key, or `doctrine:schema:validate` fails.
+- Cost of change: high (module authors rely on it)
+
+## 2027-01-02 The pages that delete a user or a role tell of a reference that prevents it
+
+- Type: decision
+- Phase: change
+- What: They catch the violated foreign key and show a message (UI-27).
+- Why: Follows from the rule on relations: a module, also one switched off, can prevent the deletion.
+- Cost of change: low
+
+## 2027-01-02 The link back comes with the component for the title
+
+- Type: change
+- Phase: change
+- What: `Core:PageTitle` instead of `Core:BackLink` of layer 3; UI-08 moves to milestone 2 and concerns the pages below a list.
+- Why: The user wants it now and the markup in one place.
+- Cost of change: medium (modules use it)
+
+## 2027-01-02 The demo takes a module along
+
+- Type: change
+- Phase: change
+- What: `scripts/demo <folder of the module>` starts the demo with the module switched on before the setup runs, so "Vorstand" gets its rights; `scripts/demo-data.php` of the module, if there is one, is stored after the data of the core. Without a folder only the core starts. Only the script names logins and password. After every phase the demo starts with the example module.
+- Why: The user wants to see areas with real entries; the core knows nothing of the example module.
+- Cost of change: low
+
+## 2027-01-02 The demo begins with fresh demo data at every start
+
+- Type: change
+- Phase: change
+- What: `scripts/demo` needs no `.env`, runs with Mailpit under a compose project of its own, empties the demo at every start and then stores invented demo data: club "Musterverein"; areas "Verein", "Jugend", "Sommerfest" and an archived one; the role "Vorstand" with every right and a second one with few rights; the administrator, a user with "Vorstand" everywhere, one with the second role only in "Jugend", one without a role and a locked one. Addresses end in `@example.org`, all have one password that fits our rule; the script prints addresses, logins and password. `--fresh` goes. The data are no part of the product: no command in `src/`, nothing in the image, no bundle; suggested is a PHP script in `scripts/` handed to `php` in the running container that stores the entities through Doctrine, a simpler way is welcome. The linter covers it, tests of its own it has none. Every phase that brings something new to look at adds to the data.
+- Why: The user looks at every phase and does not want to type data in first.
+- Cost of change: low
+
+## 2027-01-02 Roles and rights are a subject of their own, `Access`
+
+- Type: change
+- Phase: change
+- What: `User` says who somebody is, `Access` what somebody may do. The classes keep their names; no class under an old name stays. `UserRights` stays in `User`.
+- Why: The user reads the code by subject.
+- Cost of change: medium (modules name the new namespace)
+
+## 2027-01-02 An entry of the menu holds for the routes below it
+
+- Type: change
+- Phase: change
+- What: Route names decide: an entry holds for its route and those that start with its name and `_`, the longest match counts. The routes of users, roles and modules are named after it, their addresses stay.
+- Why: On the page of a single role the menu was folded in and nothing highlighted.
+- Cost of change: medium (module authors rely on it)
+
+## 2027-01-02 The mail server is set in `.env` only
+
+- Type: change
+- Phase: change
+- What: Six variables `MAIL_*`; the card, its form and the test mail button go, `app:mail:test <address>` takes their place. Nothing is carried over from the database, since no installation exists.
+- Why: One place for the settings of the server, and no password in the database.
+- Cost of change: medium
+
+## 2027-01-02 Rights stand in groups in the role form
+
+- Type: change
+- Phase: change
+- What: `RightProviderInterface` names the heading of its group too, in the core and in modules alike; the same heading means the same group.
+- Why: One long list gets hard to read with every layer and module.
+- Cost of change: medium (module authors rely on it)
+
+## 2027-01-02 The form theme copies no block of Symfony
+
+- Type: change
+- Phase: change
+- What: It only extends blocks with `parent()`. Where that does not work, the user is told why instead of copying a block again.
+- Why: A copy has to be compared after every update of Symfony.
+- Cost of change: low
+
+## 2027-01-02 The system log is not the change log
+
+- Type: approval
+- Phase: change
+- What: Layer 3 shows warnings and errors of the application on a page "System-Log", read from files. Who changed what stays the common log of LOG-01 to LOG-07.
+- Why: The user wants the two kept apart by name.
+- Cost of change: low
+
+## 2027-01-01 Data and access of a member need two rights
+
+- Type: approval
+- Phase: change
+- What: The data of a member, the status included, need the right to edit members; inviting, locking, roles and removing the access need `app.users` besides it. Whoever edits members thus also decides by the status who may log in.
+- Why: The user wants it so; whoever manages access gets both rights.
+- Cost of change: medium
+
+## 2027-01-01 The rank is called fee
+
+- Type: approval
+- Phase: change
+- What: "Beitrag", in English "fee": a name and an amount per year, 0 € included, such as Vollmitglied, Ermäßigt, Extern. Every member has exactly one; the way of paying stays. Required custom fields hold for every member, without an exception for a status.
+- Why: The user's name for it; an external person gets a fee of 0 € instead of a special rule.
+- Cost of change: medium
+
+## 2027-01-01 The account of the administrator is for technical work and emergencies
+
+- Type: approval
+- Phase: change
+- What: It mostly has the address of the club. An administrator who is a member has an account of the own with another address.
+- Why: An e-mail address exists only once among the users.
+- Cost of change: low
+
+## 2027-01-01 A menu entry with a submenu is a MenuItem with a submenu name
+
+- Type: decision
+- Phase: phase F3
+- What: `MenuItem` gets a fifth optional parameter `?string $submenu` and its `route` becomes nullable, so `new MenuItem(label, route, right, parent)` of a module stays valid.
+- Why: The smallest change to the existing extension point that lets an entry fold out instead of opening a page.
+- Cost of change: medium
+
+## 2027-01-01 `app:admin:email` takes the address as an argument
+
+- Type: decision
+- Phase: phase F3
+- What: `app:admin:email <address>` takes the new address as a required argument instead of asking for it, and answers in German.
+- Why: An address is no secret, so the simplest form of a command fits.
+- Cost of change: medium
+
+## 2027-01-01 A menu entry opens a page or has a submenu, never both
+
+- Type: change
+- Phase: change
+- What: "Einstellungen" has a submenu and no page; the page with the cards is "Allgemein" under it, with roles, areas and modules beside it. An entry with a submenu has no right and shows when an entry under it does.
+- Why: The user's wish after trying the menu: one row does one thing.
+- Cost of change: medium (module authors rely on it)
+
+## 2027-01-01 The administrator has no page, its address is changed on the server
+
+- Type: change
+- Phase: change
+- What: `app:admin:email` is the only way; `/users/{id}` of the administrator is refused to everybody.
+- Why: The user's wish: no exception in the pages for one account.
+- Cost of change: low
+
+## 2027-01-01 One form theme tells of a refused form
+
+- Type: change
+- Phase: change
+- What: The message stands above the fields of the form, for every form alike; controllers set none.
+- Why: Every controller repeated it, and modules had to know it.
+- Cost of change: medium
+
+## 2027-01-01 "Passwort vergessen" stays as it is
+
+- Type: approval
+- Phase: change
+- What: The mail is sent during the request, although the answer may take longer for an address that exists.
+- Why: The user accepts it.
+- Cost of change: low
+
+## 2027-01-01 The status decides who is a member and who may log in
+
+- Type: approval
+- Phase: change
+- What: Every status has the switches "Zählt als Mitglied" and "Darf sich anmelden" (Aktiv and Passiv both, Extern only the second, Ausgetreten none). A member has exactly one, changed by hand only, by whoever may edit members; a single person can also be locked by hand, which the status does not touch. A changed switch holds at once, also for the past. Mass mails are chosen by status and need no switch; "all members" are those whose status counts as a member.
+- Why: The user's decision for layers 4 and 5; nothing of it is built before.
+- Cost of change: high
+
+## 2027-01-01 The history of statuses takes the place of membership periods
+
+- Type: approval
+- Phase: change
+- What: Each status is kept with "von" only; "bis" is the beginning of the next one and only shown, the latest "von" is the current one. Entries can be put in between, corrected and deleted, except the last remaining one; the length of membership is the sum of the times whose status counts as a member.
+- Why: One history instead of two that can contradict each other, and without stored ends there can be no gaps.
+- Cost of change: high
+
+## 2027-01-01 Apart from the administrator every user belongs to a member
+
+- Type: approval
+- Phase: change
+- What: A member has at most one user. Whoever is no member, such as an external auditor, is entered with a status like "Extern". From layer 5 on the menu entry "Benutzer" and its list are gone, and access and roles stand on the page of the member. A member may have no e-mail address and then cannot log in.
+- Why: The user wants one place for a person; until layer 5 users stand alone.
+- Cost of change: high
+
+## 2027-01-01 No installation has to keep its data yet
+
+- Type: approval
+- Phase: change
+- What: `Installations: none` stays; phase 06 may change the migration that creates the table of the users. The second migration of module-example stays as the example.
+- Why: The user sets up anew for testing; there is no installation that matters.
+- Cost of change: low
+
+## 2027-01-01 Migrations keep the deprecated schema API for now
+
+- Type: approval
+- Phase: change
+- What: Migrations change columns with `Table::modifyColumn`. They move to its successor (`Schema::edit()`, `Table::edit()`) as soon as Doctrine Migrations supports that directly, at the latest before DBAL 5. No helper of our own.
+- Why: The successor makes a copy that a migration of Doctrine Migrations 3.10 cannot hand back, and SQL by hand would tie the project to PostgreSQL.
+- Cost of change: low
+
+## 2027-01-01 Tests hash passwords at the lowest cost
+
+- Type: change
+- Phase: change
+- What: `when@test` in `config/packages/security.yaml` sets the lowest cost, as the template of Symfony does; production is untouched.
+- Why: Almost every test of a page creates a user with a hashed password, and the suite had doubled in time.
+- Cost of change: low
+
+## 2027-01-01 Priorities far apart set the order of menu and settings cards
+
+- Type: change
+- Phase: feedback on phase 05
+- What: `#[AsTaggedItem(priority: …)]` with the numbers in UI-SPEC.md; a module without one has 0 and stands between Dashboard and Einstellungen.
+- Why: Modules can put themselves between two entries of the core.
+- Cost of change: medium (module authors rely on the numbers)
+
+## 2027-01-01 Names and places of the user's feedback on phase 05
+
+- Type: change
+- Phase: feedback on phase 05
+- What: The setup is a subject of its own; `ClubName` is gone, `Settings::get()` is the Twig function `setting`; `Right` holds only what is used; texts of rights lie at their subject; `NewPassword` is a compound constraint.
+- Why: The user reads the code: no class that only hands on, nothing in advance, everything at its subject.
+- Cost of change: medium
+
+## 2027-01-01 Every checkout has compose names of its own
+
+- Type: change
+- Phase: feedback on phase 05
+- What: `scripts/php` and `scripts/e2e` form the project name from the folder of the checkout; it is never that of a running application, and cleaning up touches the own checkout only.
+- Why: Checkouts shared one test database and broke each other's tests.
+- Cost of change: low
+
+## 2027-01-01 A password has at least 10 characters and no other rule
+
+- Type: approval
+- Phase: change
+- What: The same rule for every place a password is set, in the code once; the field names the minimum length.
+- Why: The user's addition when approving the plan of milestone 2.
+- Cost of change: low
+
+## 2027-01-01 Draft of milestone 2 approved
+
+- Type: approval
+- Phase: change
+- What: The user approved pages, rights, areas, tables and the phases 05 to 08 with the changes in the entries below, and the listener for pages that name nobody, the card "Verein" and the changes to ROLE-06, ROLE-09, IAM-07, UI-06 and UI-10; SEC-04 is gone, its times are in IAM-01 and IAM-02.
+- Why: Answered on 2027-01-01; nothing is built before the user says so.
+- Cost of change: low
+
+## 2027-01-01 Members belong to no area
+
+- Type: approval
+- Phase: change
+- What: Whoever holds the right for members sees all members, others none; a right for members knows no area and holds only through a role granted everywhere.
+- Why: The user's decision for layer 5; milestone 2 is not touched by it.
+- Cost of change: high
+
+## 2027-01-01 A right opens the settings and the modules, no page is for the administrator alone
+
+- Type: approval
+- Phase: change
+- What: `app.settings` "Einstellungen und Module verwalten", without area, opens the settings page with all cards and the module page; a page names `PUBLIC_ACCESS`, `ROLE_USER` or a right, never `ROLE_ADMIN`; "Vorstand" gets it at the setup, and the role form warns that whoever uploads modules can do anything on the server.
+- Why: A club's IT person works with an account of their own, not with that of the administrator.
+- Cost of change: high
+
+## 2027-01-01 One right for users and roles
+
+- Type: approval
+- Phase: change
+- What: `app.users` covers both, locking included.
+- Why: Each alone is enough to give oneself every right, so two would only look safer.
+- Cost of change: high
+
+## 2027-01-01 A page names its right with IsGranted and is closed without it
+
+- Type: approval
+- Phase: change
+- What: Symfony's `#[IsGranted]` on every controller, and one small listener of our own that refuses a controller without it.
+- Why: `access_control` cannot close such a page and still let modules have public ones; the user agreed to the listener.
+- Cost of change: high
+
+## 2027-01-01 The link of a mail opens one page and does not log in
+
+- Type: approval
+- Phase: change
+- What: `/password/new` is public and checks the link itself with Symfony's `LoginLinkHandler`, used as a service without `login_link` in the firewall; "Passwort ändern" asks for the current password with `UserPassword`.
+- Why: The user wants the page without that question to open only with a valid link; logging in by link would need a mark in the session for it.
+- Cost of change: medium
+
+## 2027-01-01 APP_URL is the address of every link in a mail
+
+- Type: approval
+- Phase: change
+- What: A setting with the default `http://127.0.0.1:8080`, without a path; never the address of the request.
+- Why: The user's change: one setting covers the background work too, and a forged host name reaches no mail. Replaces the proposed `TRUSTED_HOSTS`.
+- Cost of change: medium
+
+## 2027-01-01 Rights of a switched-off module stay in the roles
+
+- Type: approval
+- Phase: change
+- What: Saving a role keeps the rights that are not registered at the moment.
+- Why: The user's change; switching a module off and on must lose nothing.
+- Cost of change: low
+
+## 2027-01-01 Lists and forms ask for areas with two methods
+
+- Type: approval
+- Phase: change
+- What: `UserAreas::all()` for lists, `active()` for choices.
+- Why: The user's change: entries of an archived area stay visible, new ones are not made there.
+- Cost of change: medium
+
+## 2027-01-01 Dependabot alerts and security updates are switched on
+
+- Type: approval
+- Phase: change
+- What: In the repository vereinshafen/vereinshafen on GitHub.
+- Why: They were off; the user allowed it.
+- Cost of change: low
+
+## 2027-01-01 The work stops after every phase
+
+- Type: change
+- Phase: change
+- What: After every phase the work stops, and the next one starts only on the user's word; in every pause the user gets the files in reading order with one sentence each and how to see the result in the browser.
+- Why: The user wants to read the code of each phase before more is built on it.
+- Cost of change: low
+- Replaces: 2026-12-31 The work stops after F1, after phase 02 and after each layer
+
+## 2027-01-01 Dependabot keeps Symfony at 7.4 and groups the updates of Composer
+
+- Type: change
+- Phase: change
+- What: No new major version is proposed for `symfony/*`; all other version updates of Composer come in one pull request a week.
+- Why: The project stays on Symfony 7.4 LTS, and single packages of 8.2 do not fit it.
 - Cost of change: low
 
 ## 2027-01-01 The password of the database is called DATABASE_PASSWORD
@@ -101,17 +543,9 @@ in ARCHITECTURE.md or the plan.
 
 - Type: change
 - Phase: feedback on phase 04
-- What: The page `/settings` shows one card per subject (`SettingsCardInterface`), the module page lies at `/settings/modules` with `/upload`, `/{id}/enable` and `/{id}/disable` below it, the test mail is sent to `/settings/mail/test`; no redirect from the addresses before. A module with many settings has a page of its own with a menu entry under the fixed route `settings`.
+- What: The page `/settings` shows one card per subject (`SettingsCardInterface`), the module page lies at `/settings/modules` with `/upload`, `/{id}/enable` and `/{id}/disable` below it, the test mail is sent to `/settings/mail/test`; no redirect from the addresses before. A module with many settings has a page of its own with a menu entry under the fixed entry `settings`.
 - Why: The user's wish: one place for settings, and the same way for the core and modules.
 - Cost of change: high (module authors rely on the interface and the route name)
-
-## 2026-12-31 The work stops after F1, after phase 02 and after each layer
-
-- Type: change
-- Phase: feedback
-- What: After the feedback on phase 01 is built the work stops; phase 02 starts on the user's word, then the work stops after phase 02 and after each layer. In every pause the user gets the files in reading order with one sentence each and how to see the result in the browser.
-- Why: The user wants to look at the result.
-- Cost of change: low
 
 ## 2026-12-31 A proxy is trusted through the setting TRUSTED_PROXIES
 
@@ -257,22 +691,6 @@ in ARCHITECTURE.md or the plan.
 - Why: HTML mails come later as a whole.
 - Cost of change: low
 
-## 2026-12-31 Users and members are separate
-
-- Type: decision
-- Phase: idea
-- What: A user has an e-mail address and no name and knows no member; the member points to its user. In use it is one step from the member's form. A member may have no e-mail address and then cannot log in.
-- Why: A user can exist without a member, such as the administrator or an auditor.
-- Cost of change: high
-
-## 2026-12-31 Every user that is not locked may log in
-
-- Type: decision
-- Phase: idea
-- What: There is no right for logging in.
-- Why: The user's decision.
-- Cost of change: low
-
 ## 2026-12-31 No Turbo and no Live Components
 
 - Type: decision
@@ -301,7 +719,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: idea
-- What: The fee of the rank and the way of paying are only shown; who has paid is seen in the bookings alone.
+- What: The fee and the way of paying are only shown; who has paid is seen in the bookings alone.
 - Why: The user keeps the first version small; a module can add it later.
 - Cost of change: low
 
@@ -458,3 +876,60 @@ in ARCHITECTURE.md or the plan.
 - What: `Settings::set(name, value)` writes at once, also flushing other unsaved changes of the caller, and `get(name)` returns null for a name with nothing stored. `set` with null deletes the value (2027-01-01).
 - Why: The smallest service; modules need no second step to save.
 - Cost of change: medium
+
+## 2027-01-01 The administrator's password is set with `app:admin:password`
+
+- Type: decision
+- Phase: phase 05
+- What: The server command for OPS-05 is `app:admin:password`; it asks for the password hidden, refuses one that is too short, fails when there is no administrator yet and answers in German.
+- Why: It names what it changes in the `app:` namespace of the core's other commands.
+- Cost of change: medium
+
+## 2027-01-01 The pages of users and passwords have fixed addresses
+
+- Type: decision
+- Phase: phase 06
+- What: The routes are `/password/forgotten`, `/password/new`, `/password`, `/users`, `/users/{id}` with the actions invitation, lock, unlock and delete, and `/theme/{light|dark|device}`.
+- Why: Short German-free paths beside the existing ones; only `/password/new` appears in mails.
+- Cost of change: medium
+
+## 2027-01-01 The pages of roles live under the settings
+
+- Type: assumption
+- Phase: phase 07
+- What: The routes are `/settings/roles`, `/settings/roles/{id}` and its delete action, all needing `app.users`.
+- Why: "Rollen" stands under "Einstellungen" in the menu, like the modules at `/settings/modules`.
+- Cost of change: medium
+
+## 2027-01-02 A failed mail carries its technical reason for the command only
+
+- Type: decision
+- Phase: phase F4
+- What: `MailResult` gets an optional `reason`, which `app:mail:test` prints and no page shows.
+- Why: The command has to name the technical reason, and the mailer is the only place that knows it.
+- Cost of change: medium
+
+## 2027-01-02 A right provider names the heading of its group
+
+- Type: decision
+- Phase: phase F4
+- What: `RightProviderInterface::heading()` returns a `TranslatableInterface`, and providers with equal headings share one group in the role form.
+- Why: ROLE-16 groups the rights under headings, and "Verwaltung" holds the rights of two providers.
+- Cost of change: medium
+
+## 2027-01-02 `AreaChoiceType` takes the right and follows `required`
+
+- Type: decision
+- Phase: phase F6
+- What: `AreaChoiceType` requires the option `right`; required it shows "Bitte wählen" and refuses an empty choice with "Bitte wähle einen Bereich.", optional it checks nothing and the form names its placeholder ("Überall" on the card "Rollen"); its texts lie in the core's domains `messages` and `validators`.
+- Why: one field type for modules and the card "Rollen" without a second option for the empty choice.
+- Cost of change: high
+
+## 2027-01-02 `Core:DeleteDialog` takes id, title, question and address and brings its texts itself
+
+- Type: change
+- Phase: feedback
+- What: the component `Core:DeleteDialog` takes the id the opening button names, the title, the question and the address the form posts to; the sentence "Das lässt sich nicht rückgängig machen." after the question, the buttons "Abbrechen" and "Löschen" and the token are part of it.
+- Why: the user's finding of 2027-01-02 (MOD-36): every delete dialog says the same, so no page passes these texts.
+- Cost of change: high
+- Replaces: 2027-01-02 `Core:DeleteDialog` takes id, title, question, address and two button texts

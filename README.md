@@ -16,14 +16,17 @@ Serienmails gehören zum Kern, alles Weitere sind Module.
 Du brauchst nur Git und Docker mit Compose.
 
 ```bash
-docker compose -f compose.tools.yaml run --rm php composer install
+scripts/php composer install
 ```
+
+Jeder Checkout bekommt eigene Container und eine eigene Testdatenbank, Checkouts stören sich also nicht.
 
 | Befehl | Was er tut |
 |--------|------------|
-| `docker compose -f compose.tools.yaml run --rm php composer test` | Tests |
-| `docker compose -f compose.tools.yaml run --rm php composer lint` | Stil und statische Prüfung |
-| `docker compose -f compose.tools.yaml run --rm php composer fix` | Stil in Ordnung bringen |
+| `scripts/php composer test` | Tests |
+| `scripts/php composer lint` | Stil und statische Prüfung |
+| `scripts/php composer fix` | Stil in Ordnung bringen |
+| `scripts/demo [<Modulordner>]` | Anwendung mit Mailpit zum Ansehen: http://127.0.0.1:8080 und http://127.0.0.1:8025; jeder Start leert die Demo und speichert erfundene Daten neu; ein angegebenes Modul ist schon eingeschaltet und bringt seine eigenen Demo-Daten mit; das Skript gibt am Ende Anmeldungen und Passwort aus |
 | `scripts/ci` | alles, was auch GitHub prüft |
 | `scripts/check-module <Ordner>` | Linter und Tests eines Moduls |
 

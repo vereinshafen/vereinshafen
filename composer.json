@@ -24,7 +24,9 @@
         "symfony/lock": "7.4.*",
         "symfony/mailer": "7.4.*",
         "symfony/monolog-bundle": "^4.1",
+        "symfony/rate-limiter": "7.4.*",
         "symfony/runtime": "7.4.*",
+        "symfony/security-bundle": "7.4.*",
         "symfony/security-csrf": "7.4.*",
         "symfony/stimulus-bundle": "^3.9",
         "symfony/translation": "7.4.*",
@@ -34,6 +36,7 @@
         "symfony/yaml": "7.4.*"
     },
     "require-dev": {
+        "dama/doctrine-test-bundle": "^8.8",
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.4",
@@ -79,6 +82,30 @@
         "test": "phpunit"
     },
     "conflict": {
+        "symfony/cache": ">=8",
+        "symfony/config": ">=8",
+        "symfony/dependency-injection": ">=8",
+        "symfony/doctrine-bridge": ">=8",
+        "symfony/dom-crawler": ">=8",
+        "symfony/error-handler": ">=8",
+        "symfony/filesystem": ">=8",
+        "symfony/finder": ">=8",
+        "symfony/http-client": ">=8",
+        "symfony/http-foundation": ">=8",
+        "symfony/mime": ">=8",
+        "symfony/monolog-bridge": ">=8",
+        "symfony/options-resolver": ">=8",
+        "symfony/password-hasher": ">=8",
+        "symfony/property-access": ">=8",
+        "symfony/property-info": ">=8",
+        "symfony/routing": ">=8",
+        "symfony/security-core": ">=8",
+        "symfony/stopwatch": ">=8",
+        "symfony/string": ">=8",
+        "symfony/twig-bridge": ">=8",
+        "symfony/type-info": ">=8",
+        "symfony/var-dumper": ">=8",
+        "symfony/var-exporter": ">=8",
         "symfony/symfony": "*"
     },
     "extra": {

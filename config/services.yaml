@@ -1,3 +1,11 @@
+parameters:
+    env(MAIL_HOST): ~
+    env(MAIL_PORT): ~
+    env(MAIL_USERNAME): ~
+    env(MAIL_PASSWORD): ~
+    env(MAIL_SENDER): ~
+    env(MAIL_VERIFY_CERTIFICATE): ~
+
 services:
     _defaults:
         autowire: true
@@ -6,3 +14,20 @@ services:
     Vereinshafen\:
         resource: '../src/'
         exclude: '../src/*/{Entity,Model}/'
+
+    # The LoginLinkHandler is used only because it signs a link that ends with a new password or address;
+    # the link logs nobody in.
+    app.password_link_handler:
+        class: Symfony\Component\Security\Http\LoginLink\LoginLinkHandler
+        arguments:
+            $userProvider: '@security.user.provider.concrete.app_user_provider'
+            $signatureHasher: '@app.password_link_signature_hasher'
+            $options:
+                route_name: password_new
+
+    app.password_link_signature_hasher:
+        class: Symfony\Component\Security\Core\Signature\SignatureHasher
+        arguments:
+            $signatureProperties: [id, password]
+            $secret: '%kernel.secret%'
+            $purpose: password_link

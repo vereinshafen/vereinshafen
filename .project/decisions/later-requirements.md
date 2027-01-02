@@ -11,7 +11,7 @@ a plan: when its time comes it is looked at again, and it may well be built simp
 - OPS-09 A backup records how many entries it holds, and a restore compares that number before it changes anything of the installation: a backup that ends early, also one cut exactly between two entries, is refused with a message that says the file is incomplete; any other file is refused as no backup [unit]
 - OPS-10 The archive of a release, unpacked on a server with PHP, a web server and PostgreSQL and without Docker, following the guide, reaches the setup page [e2e]
 - OPS-11 When the application cannot work (the database refuses the connection or does not answer it within 5 seconds, PHP ends with an error it cannot catch, runs out of memory or time, or cannot start), the web server of the image answers with one small static 5xx page, as long as nothing of the answer was sent yet, and the operation guide gives the same setting for nginx; what the application still answers itself (UI-17, a notice of the application that it is not available for a moment) reaches the reader unchanged; that notice looks like the static page; once the database is back the application works without a restart and whoever was logged in still is [e2e]
-- HOST-03 A backup is made in the browser: a click queues it, the background work creates the same archive the server command writes (OPS-07), and the page shows that it is being created, then offers the download, or says that it failed; it is not fetchable by a web address of its own and created and downloaded by the administrator only (ROLE-10) [unit]
+- HOST-03 A backup is made in the browser: a click queues it, the background work creates the same archive the server command writes (OPS-07), and the page shows that it is being created, then offers the download, or says that it failed; it is not fetchable by a web address of its own and created and downloaded only by whoever holds `app.settings` (ROLE-10) [unit]
 - MAIL-09 Mail templates with placeholders can be edited; modules bring their own templates [unit]
 - MAIL-10 Every mail the application sends is an HTML mail with a text part made from it, so a mail program without HTML still shows the whole content with the addresses of its links; a mail a module hands over as plain text is sent with its line breaks kept [unit]
 - MAIL-11 Every mail has the same layout of the core, with the name of the installation above the content; it holds no image, and nobody changes it in the application [unit]
@@ -20,8 +20,7 @@ a plan: when its time comes it is looked at again, and it may well be built simp
 - MAIL-14 The page of a mail template and of a mass mail shows the finished mail as it stands in the form, with example values for the placeholders [unit]
 - MAIL-15 From the same two pages a test mail of what stands in the form, saved or not, with example values for the placeholders and, for a mass mail, the files already attached to the draft, is sent to an address typed in, filled in with the own address; only who may edit the page may send it; it is sent like every single mail (MAIL-03), and the page says how it went; it is no sending of the mass mail [unit]
 - MAIL-16 In the browser a mail template is formatted with the buttons of the editor, a placeholder is put in with its button, the view is switched to the HTML source and back, and the test mail arrives at the test mail server formatted and with a text part [e2e]
-- MAIL-17 Whoever may manage mails sees at the top of the dashboard that the mail server does not work at the moment, from the first mail that fails for that reason until the next one that is sent: it cannot be reached, refuses the connection, the login or the sender of the settings, or the mail settings are missing or unusable; a mail or a recipient that is refused or postponed does not cause the notice [unit]
-- MOD-19 A copied module uses the libraries it brings in its own folder; where the application has the same library, the application's version is used and nothing of the module's copy, and a module whose container cannot be built with it is faulty (MOD-10) [unit]
+- MAIL-17 Whoever may manage mails sees at the top of the dashboard that the mail server does not work at the moment, from the first mail that fails for that reason until the next one that is sent: it cannot be reached, refuses the connection, the login or the sender, or the mail server is not set or unusable; a mail or a recipient that is refused or postponed does not cause the notice [unit]
 - MOD-20 The release workflow of the example module sets the version the module reports from the version tag; the release 1.0.0 of the example repository, published anew, is the proof [none]
 - MOD-21 On the module page a switched-off module is uninstalled after a confirmation that names what is deleted: its tables, what the core keeps for it (granted rights, adapted mail templates, settings, its state) and its folder; afterwards it is no longer listed and can be installed afresh; a module another installed module needs cannot be uninstalled; existing backups stay untouched [unit]
 - MOD-22 A module shows a block of its own on the login page, below the form, without changing the core [unit]
@@ -31,7 +30,7 @@ a plan: when its time comes it is looked at again, and it may well be built simp
 
 ## 2 Users: login, areas and rights
 
-- OPS-12 The setup asks for the first member on a second page, after the club and the administrator: first name, last name, an e-mail address that is not the administrator's, and a password under the administrator's rule; the page can be skipped, and nothing is stored before the last page is sent or skipped. Filled in, that member exists after the setup, holds the roles "Mitglied" and "Vorstand" everywhere and logs in at once, without a mail being sent [unit]
+- OPS-12 The setup asks for the first member on a second page, after the club and the administrator: first name, last name, an e-mail address that is not the administrator's, and a password under the administrator's rule; the page can be skipped, and nothing is stored before the last page is sent or skipped. Filled in, that member exists after the setup, holds the role "Vorstand" everywhere and logs in at once, without a mail being sent [unit]
 - ROLE-11 A role with the right "grant roles" names the roles its holders may grant, or all roles; a holder grants and revokes only these, and who holds it for one area only for that area [unit]
 - ROLE-12 The list of roles shows for every role how many members hold it, each member counted once however many areas the grants name [unit]
 - IAM-09 Every user that logs in with a password, the administrator included, can set up a second factor on a page of its own: an authenticator app, shown as a QR code and as text and confirmed with a first code; setting up, adding and removing a factor asks for the password again, and the user gets a mail when one is added or removed [unit]
@@ -46,10 +45,10 @@ a plan: when its time comes it is looked at again, and it may well be built simp
 - UI-14 Every right has one line that says what it allows, which the core or the module brings with the right and the role form shows with its name [unit]
 - LOG-01 The core has one change log that the core and every installed module write to through one service: an entry holds the time, who acted (a user, the administrator included, or the system), the part of the core or the module it comes from, the kind of action, what it concerns with a name to show, and as the writer chooses the changed fields alone or the old and new values; no entry is changed or removed through the service [unit]
 - LOG-02 "System > Protokoll" shows all entries, newest first, searched and filtered by where an entry comes from, by who acted and by a period; the page is for the administrator and for whoever holds the right "Protokoll ansehen", which carries the mark of full control because the log shows values of every area [unit]
-- LOG-03 The core writes an entry for every change to roles and their rights, for granting and revoking a role, for the system settings and the mail settings (a password is named as changed, never with its value), for mail templates, for uploading, switching on and off and uninstalling a module, for downloading a backup, and for resetting a second factor [unit]
-- LOG-04 No entry of the log is ever changed, also not when the member it names is deleted; the administrator sets in the system settings after how many days entries are deleted, 365 by default, and the daily run then deletes the whole entries, whoever wrote them; what has to be kept longer is kept by its part of the core or its module itself, as the finances do (FIN-14) [unit]
+- LOG-03 The core writes an entry for every change to roles and their rights, for granting and revoking a role, for the system settings, for mail templates, for uploading, switching on and off and uninstalling a module, for downloading a backup, and for resetting a second factor [unit]
+- LOG-04 No entry of the log is ever changed, also not when the member it names is deleted; whoever holds `app.settings` sets in the settings after how many days entries are deleted, 365 by default, and the daily run then deletes the whole entries, whoever wrote them; what has to be kept longer is kept by its part of the core or its module itself, as the finances do (FIN-14) [unit]
 - LOG-05 Members, finances, mass mail and the users write to the common log: the members (a member; only the changed fields, never values), the finances (account, closing and reopening a year, import; a change to a booking stays in their own log, FIN-14), the mass mail (sent, stopped, deleted) and the users, whose entries come from the core (password of the administrator reset by the server command), and the page of a member shows the entries about that member from it [unit]
-- LOG-06 Wherever the application names who did something (the common log, a closed year, a mass mail), a member who has left or may no longer log in shows with the name, and a deleted member in the log with the name the entry holds and elsewhere as a neutral text ("gelöschtes Mitglied"), never as an internal key [unit]
+- LOG-06 Wherever the application names who did something (the common log, a closed year, a mass mail), a member shows with the name whatever the status, and a deleted member in the log with the name the entry holds and elsewhere as a neutral text ("gelöschtes Mitglied"), never as an internal key [unit]
 - LOG-07 The log is a service of its own, and each part of the core and each module decides whether it writes to it; it is for what can matter in a later dispute. The mass mail writes one entry per recipient when it is certain what became of the mail, with its number, the address and the state (sent, failed, not sent), without the text; the mail interface and the queue write none by themselves, so an invitation or "forgotten password" leaves none [unit]
 
 ## 3 Interface: pages, lists, dashboard
@@ -62,7 +61,7 @@ a plan: when its time comes it is looked at again, and it may well be built simp
 
 - MEM-19 Saving a member whose name another member already has shows a hint and still saves [unit]
 - MEM-20 The member list is sorted by a custom number field in the order of the numbers [unit]
-- MEM-21 Members who have not left and lack a value for a required custom field are pointed out in the member list: a banner above the list names how many they are and leads to the list filtered to them, and each of them carries a mark in the list [unit]
+- MEM-21 Members whose status counts as a member and who lack a value for a required custom field are pointed out in the member list: a banner above the list names how many they are and leads to the list filtered to them, and each of them carries a mark in the list [unit]
 - MEM-22 Every change to a member is written to the common log (LOG-05) with time, who made it and which fields, without values; the entries are shown on the member's page to whoever may view members, and stay in the common log unchanged when the member is deleted (LOG-04) [unit]
 - MEM-23 When someone other than the member, the administrator included, changes the e-mail address of a member, with or without a user, the change holds at once and the old address gets a notice that names the new one; the role form shows the full-control warning at the right to edit members, and the user guide says that this right lets its holder reach the user of every member it may edit [unit]
 - SELF-04 A change a member makes to the own data mails the administrator who changed which fields, without values [unit]
@@ -106,6 +105,22 @@ a settlement per area, for example per event, and the library for its PDF.
 - EUR-10 The page of the year closing leads for every year, closed or open, to the statement of that year on the page and to its two exports (EUR-05, EUR-06), only for whoever may view the statement [unit]
 - FIN-24 A switch, off by default, assigns every category to one of the four tax spheres; it is a card of the system settings page [unit]
 - FIN-25 A section of the dashboard shows the income, the expenses and the surplus of the current year over the areas the user may read and leads to the statement, to whoever may view the statement [unit]
+
+## A module of its own: finding a date
+
+Built after this version, in a repository of its own. It needs the members (milestone 5),
+and the queue (milestone 7) only for the mail with the result. Open: who is invited, and
+whether people without a login can vote through a link.
+- POLL-01 Whoever holds the right for it creates a poll with a title, a description and several proposed dates [unit]
+- POLL-02 A participant answers each proposed date with "Ja", "Zur Not" or "Nein" and can change the answers while the poll is running [unit]
+- POLL-03 An overview shows all answers and which date fits best [unit]
+- POLL-04 Whoever created the poll sets the date and thereby ends the poll; the result stands in the poll [unit]
+- POLL-05 A switch of each poll, off at first, sends the result by mail [unit]
+- POLL-06 The dashboard shows a user the running polls that the user has not answered yet [unit]
+
+## A module of its own: tasks
+
+An idea only, without requirements so far: tasks with a Kanban board, in a repository of its own.
 
 ## 7 Mass mail: queue and mass mail
 

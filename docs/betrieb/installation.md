@@ -32,11 +32,13 @@ Beim ersten Mal baut Compose das Image. Danach läuft Vereinshafen unter
 Namen der Variable ab.
 
 Der Port ist nur auf dem Server selbst offen und spricht reines HTTP. Mach
-Vereinshafen noch nicht von außen erreichbar: Es gibt noch keine Anmeldung.
-Später stellst du dafür einen Reverse-Proxy mit HTTPS davor. Trage dann in `.env`
+Vereinshafen von außen nur über einen Reverse-Proxy mit HTTPS erreichbar. Trage dann in `.env`
 `TRUSTED_PROXIES=private_ranges` ein, wenn der Proxy auf demselben Server läuft
 (siehe [Einstellungen](einstellungen.md)). Ohne diese Einstellung ist das
-Anmelde-Cookie hinter einem Proxy nicht geschützt.
+Anmelde-Cookie hinter einem Proxy nicht geschützt. Trage außerdem die
+öffentliche Adresse als `APP_URL` ein, etwa `APP_URL=https://verein.example`;
+Links in Mails beginnen mit ihr. Ohne die Einstellung zeigen sie auf
+`http://127.0.0.1:8080`.
 
 Compose startet die Container `app`, `cron` und `database` und legt drei
 Volumes an: `database` (die Datenbank), `var` (Zwischenspeicher und Sperren) und `modules` (die Module, siehe
@@ -52,11 +54,31 @@ stimmen. Stimmen sie nicht, versucht es der Container `app` immer wieder;
 Nach einem Neustart des Servers oder von Docker starten alle drei Container von
 selbst. Was du mit `docker compose stop` angehalten hast, bleibt aus.
 
+## Einrichten
+
+Beim ersten Öffnen leitet jede Adresse auf `/setup`. Dort gibst du den Namen des
+Vereins, die E-Mail-Adresse und das Passwort (mindestens 10 Zeichen) des
+Administrators ein und bist danach angemeldet. Die Seite gibt es nur, solange noch
+kein Konto existiert; öffne sie deshalb gleich nach dem Start. Ein vergessenes
+Passwort setzt [`app:admin:password`](befehle.md#appadminpassword) neu.
+
 ## Mail einrichten
 
-Nach dem ersten Start trägst du auf der Seite „Einstellungen“ (`/settings`) den Mailserver
-ein und schickst eine Testmail; die Felder erklärt
-[Mail-Einstellungen](einstellungen.md#mail-einstellungen).
+Ohne Mailserver verschickt Vereinshafen keine Mails; Einladungen und „Passwort
+vergessen?“ brauchen ihn. Trage den Server in `.env` ein und starte neu:
+
+```
+MAIL_HOST=mail.verein.example
+MAIL_SENDER=vorstand@verein.example
+```
+
+```bash
+docker compose up -d --wait
+docker compose exec app php bin/console app:mail:test jemand@verein.example
+```
+
+Port, Benutzername, Passwort und Zertifikatsprüfung stehen unter
+[Einstellungen](einstellungen.md), der Befehl unter [Befehle](befehle.md#appmailtest).
 
 ## Hintergrundaufgaben
 

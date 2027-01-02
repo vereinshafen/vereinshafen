@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ area.name }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <twig:Core:PageTitle title="{{ area.name }}" link="{{ path('areas') }}" linkText="{{ 'menu.areas'|trans }}" />
+    <twig:Core:Card title="{{ 'area.edit_title'|trans }}">
+        <div class="card-body">
+            {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'area.save'|trans }}</button>
+            {{ form_end(form) }}
+        </div>
+    </twig:Core:Card>
+{% endblock %}

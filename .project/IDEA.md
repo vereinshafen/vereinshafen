@@ -34,8 +34,9 @@ of its own; after each the work stops and the user reads the code.
    The example module is built with it and grows with every layer.
 2. Users: login, areas, roles and rights; a role can be limited to one area
 3. Interface: lists, and a dashboard made of sections each user arranges
-4. Club data: ranks with their fee, statuses, ways of paying
-5. Members: administration, custom fields, "Meine Daten" for the members
+4. Club data: fees (name and amount per year), ways of paying, and statuses that say who counts as a
+   member and who may log in
+5. Members: administration with the history of statuses and the access of each, custom fields, "Meine Daten" for the members
 6. Finances: accounts, bookings with receipts, import of bank exports
 7. Mass mail: a queue and mails to all or selected members
 
@@ -48,7 +49,9 @@ rebuilt in a later version while the modules keep running.
 
 - Modules in repositories of their own, by the project and by others. The
   first after this version: PayPal, and the income surplus statement (EÜR)
-  with the settlement per area, for example per event.
+  with the settlement per area, for example per event. Later also finding a
+  date: members vote on proposed dates.
+  Also later a module for tasks with a Kanban board.
 - Backup and restore, uninstalling modules, modules that need other modules
 - A second factor for the login
 - HTML mails with editable templates
@@ -71,7 +74,7 @@ rebuilt in a later version while the modules keep running.
 - MariaDB. It stays possible by leaving out what only PostgreSQL has;
   nothing is built or tested for it.
 - Dues: showing which member has paid, or collecting dues. This version only
-  shows the fee of the rank and the way of paying; a module can add it.
+  shows the fee and the way of paying; a module can add it.
 - Turbo. Forms keep to the standard of Symfony, so it could be added.
 
 ## Constraints

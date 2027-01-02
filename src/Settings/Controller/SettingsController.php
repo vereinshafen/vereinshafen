@@ -10,8 +10,10 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Vereinshafen\Settings\Api\SettingsCardInterface;
 
+#[IsGranted('app.settings')]
 final class SettingsController extends AbstractController
 {
     /**
@@ -39,7 +41,6 @@ final class SettingsController extends AbstractController
                 return $this->redirectToRoute('settings');
             }
             if ($form->isSubmitted()) {
-                $this->addFlash('danger', 'settings.refused');
                 $status = Response::HTTP_UNPROCESSABLE_ENTITY;
             }
             $cards[] = ['name' => $card->name(), 'title' => $card->title(), 'form' => $form->createView()];

@@ -10,6 +10,8 @@ These rules come before everything below.
 - One way instead of two, a fixed value instead of a setting.
 - No special rule for a single case and nothing in advance. Name a rare case
   to the user instead of building it in.
+- A class of our own exists only when it does something itself, not just to hand
+  a call on to another service.
 - Rights and input are checked in one place, not again in every service.
 - A new requirement needs the user's yes.
 - Queries go through Doctrine (ORM, DQL, query builder). No column type, index
@@ -17,12 +19,25 @@ These rules come before everything below.
   Ask the user where only PostgreSQL's own means would do.
 - Never commit data of a real club, credentials or real account exports, also
   not in planning documents.
-- The `.env` in this folder is the user's: do not read or change it. Tests and
-  trial installations run under a compose project name of their own and are
-  removed afterwards.
+- The user looks at the application in the demo: `scripts/demo ../module-example`
+  starts it, with the example module switched on, with
+  Mailpit, without a `.env`, at http://127.0.0.1:8080 and http://127.0.0.1:8025.
+  After every phase the session that talks to the user runs it and names the
+  addresses and logins. Every start empties it and stores the demo data anew;
+  nobody stops or removes it otherwise. Every phase that brings something new to
+  look at adds to the demo data, which are all invented. Tests and other trial
+  installations run under a compose project name of their own and are removed
+  afterwards.
+- After every phase the session that talks to the user looks at every new or changed
+  page in the demo itself: light and dark, wide and at phone width. It fixes small
+  faults at once and names everything else to the user.
+- What was cumbersome while building, and every pitfall that was worked around, goes
+  into the report to the user, not only into STATUS.md.
+- A contradiction between a wish and the documents, or a point it leaves open, is named
+  to the user before building, also when the answer seems clear.
 - No release and no published Docker image before the user asks for one.
-- Stop after phase F1 and after phase 02, then after each layer (milestone), so
-  the user can read the code. The next phase starts only when the user says so.
+- Stop after every phase, so the user can read the code. The next phase starts
+  only when the user says so.
 
 ## Code style
 
@@ -38,7 +53,15 @@ holds for the core, the example module and every later module.
 - Arguments and parameters stand all in one line or each in a line of its own.
 - When a parameter has an attribute, every parameter stands in a line of its own
   and the attribute in the line above its parameter.
+- A parameter gets a PHPDoc comment only when its name and type do not explain
+  it: a special meaning of null, a unit, a limit, what an array holds.
 - Names of interfaces end in `Interface`: `MenuProviderInterface`.
+- Checks of our own for input lie in `Validator/` of their subject and end in
+  `Constraint`: `NewPasswordConstraint`.
+- Twig functions, filters and tests only for templates stand together per subject
+  in `<Subject>TwigExtension`, with Twig's attributes and without
+  `AbstractExtension`. What a class can do anyway and PHP code uses too keeps the
+  attribute at its method, as `Settings::get()` does.
 - No comma after the last element, also not in arrays and `match`. Excepted
   are files Symfony writes itself (`config/bundles.php`, `importmap.php`).
 - PHP lines have at most 120 characters. Long chains of methods break before
@@ -50,6 +73,9 @@ holds for the core, the example module and every later module.
   `testUI_02_LogoInMenuAndTab`. A browser test adds a few words as well:
   `UI_19 bar at the top and menu on a phone`. `tests/` holds PHP tests only, in
   the folders of subjects as in `src/`.
+- A test that sends a form picks it by its button (`submitForm('Speichern', …)`), not
+  by the name of the form or with a request of its own, so a missing button fails.
+  Excepted are tests that check a forged request.
 
 # Project rules (wcc)
 
@@ -228,26 +254,44 @@ conversation, ask when something is unclear.
 ## Checkout setup
 
 ```
-docker compose -f compose.tools.yaml build php
-docker compose -f compose.tools.yaml run --rm php composer install --no-progress
+docker compose -p "$(scripts/name tools)" -f compose.tools.yaml build php
+docker compose -p "$(scripts/name tools)" -f compose.tools.yaml up --detach --force-recreate --wait test-database
+scripts/php composer install --no-progress
 ```
 
 ## Checkout cleanup
 
 ```
-docker compose -f compose.tools.yaml down --volumes --rmi local
+docker compose -p "$(scripts/name tools)" -f compose.tools.yaml down --volumes --rmi local
 ```
 
 ## Build and test commands
 
 PHP and Composer run in containers only; each checkout has a test database of
 its own. In a command below `<php>` stands for
-`docker compose -f compose.tools.yaml run --rm php`.
+`scripts/php`.
 
-- Fast tests: `docker compose -f compose.tools.yaml run --rm php composer test`;
+- The output of a test run, of the whole suite or of single folders, goes into a
+  file. Whoever builds runs the tests its change can break. Reviewers and the verifier
+  start NO tests, not even a single folder: they are given the path of the file of the
+  last run and read it. Say so in every order to them.
+- Two agents never use the same test database at the same time: each works in a
+  checkout of its own, or one after the other.
+- At the end of a phase the whole suite runs once, in `scripts/ci`. There is no run of the
+  whole suite before it: not after the last plan, not beside the verifier, not before the
+  handbooks are finished. First come the handbooks and the corrections of the verifier, then
+  `scripts/ci`.
+  When code changes after that, `scripts/ci` runs again; after a change to the
+  handbooks alone `DocumentationTest` is enough.
+- All end-to-end tests together run once too, at the end of the phase; before it only the
+  ones a change can break.
+- Tests that are red because their plan is not built yet are not sorted by hand:
+  `wcc tests <id> --open` names them. Everybody who builds or checks is given this
+  command.
+- Fast tests: `scripts/php composer test`;
   one folder or name: `<php> vendor/bin/phpunit tests/Mail` or
   `<php> vendor/bin/phpunit --filter <name>`
-- Linter: `docker compose -f compose.tools.yaml run --rm php composer lint`;
+- Linter: `scripts/php composer lint`;
   repair the style: `<php> composer fix`
 - End-to-end tests: `scripts/e2e`, about a minute, in the Playwright image
 - Delivery build: `docker build --target app --tag vereinshafen-ci .`

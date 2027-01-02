@@ -15,6 +15,9 @@ Versions as of 2026-12-31.
 - Twig 3, AssetMapper, Stimulus 3.2, Tabler 1.8 (delivered by the
   installation, never by a foreign server)
 - Symfony Mailer, Symfony Lock, dragonmantank/cron-expression
+- `conflict` in the `composer.json` lists Symfony packages `>=8`, because Flex holds them at 7.4 only in the core
+  itself and not where a module installs the core for the IDE; the list is adapted when the core moves to Symfony 8.
+- From milestone 2 on symfony/security-bundle and symfony/rate-limiter, both 7.4
 - From layer 5 on OpenSpout 5 (.xlsx), from layer 6 on genkgo/camt 2.11
 - PHPUnit 13, PHPStan 2, PHP-CS-Fixer 3, Playwright 1.66, Mailpit 1.35
 - Package name: `vereinshafen/vereinshafen`, namespace `Vereinshafen\`
@@ -37,8 +40,9 @@ Versions as of 2026-12-31.
 - `APP_SECRET`: secret of Symfony, made up by whoever installs
 - `DATABASE_PASSWORD`: password of the database, letters and digits only, made
   up by whoever installs; the database container gets it as `POSTGRES_PASSWORD`
-- SMTP server: entered on the settings page, needed by whoever
-  installs; tests use Mailpit
+- `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SENDER`,
+  `MAIL_VERIFY_CERTIFICATE`: the mail server of whoever installs, optional; tests and the
+  demo use Mailpit
 - GitHub: login of `gh`, for the repositories
 
 ## Machine prerequisites

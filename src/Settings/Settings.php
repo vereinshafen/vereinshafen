@@ -3,6 +3,7 @@
 namespace Vereinshafen\Settings;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Twig\Attribute\AsTwigFunction;
 use Vereinshafen\Settings\Entity\Setting;
 
 /** Text values kept in the database; a module's names start with its id and a dot. */
@@ -13,6 +14,7 @@ final class Settings
     }
 
     /** The stored value, or null when nothing is stored under this name. */
+    #[AsTwigFunction('setting')]
     public function get(string $name): ?string
     {
         return $this->entityManager->find(Setting::class, $name)?->getValue();

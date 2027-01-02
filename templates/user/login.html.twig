@@ -1,0 +1,26 @@
+{% extends 'narrow.html.twig' %}
+
+{% block title %}{{ 'user.login.title'|trans }} - {{ 'app.name'|trans }}{% endblock %}
+
+{% block card %}
+    <twig:Core:Card title="{{ 'user.login.title'|trans }}">
+        <form class="card-body" method="post" action="{{ path('login') }}">
+            {% if error %}
+                <div class="alert alert-danger" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+            <div class="mb-3">
+                <label class="form-label" for="username">{{ 'user.login.email'|trans }}</label>
+                <input class="form-control" type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="username" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">{{ 'user.login.password'|trans }}</label>
+                <input class="form-control" type="password" id="password" name="_password" autocomplete="current-password" required>
+            </div>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <button class="btn btn-primary w-100" type="submit">{{ 'user.login.submit'|trans }}</button>
+        </form>
+        <div class="card-footer text-center">
+            <a href="{{ path('password_forgotten') }}">{{ 'user.login.forgotten'|trans }}</a>
+        </div>
+    </twig:Core:Card>
+{% endblock %}

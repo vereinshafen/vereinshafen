@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <ul class="places">
+        {% for place in places %}
+            <li><a href="{{ path('places_show', {id: place.id}) }}">{{ place.name }}</a></li>
+        {% endfor %}
+    </ul>
+{% endblock %}

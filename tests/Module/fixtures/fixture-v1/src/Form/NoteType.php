@@ -20,6 +20,6 @@ final class NoteType extends AbstractType
                 'required' => false,
                 'constraints' => [new NotBlank(message: 'fixture.note.empty')]
             ])
-            ->add('submit', SubmitType::class);
+            ->add('submit', SubmitType::class, ['label' => 'Speichern']);
     }
 }

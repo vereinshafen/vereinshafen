@@ -262,3 +262,248 @@ Marks inside an entry: `tried` (run and observed) or `proposed, not tried`.
 - Result (tried): a container with `network_mode: service:X` needs X running; the tools image's default command exits as user 1000 (in e2e X is the running app).
 - Proposed, not tried: the same with the real app image.
 - Repeat: as E27, sending to `mailpit:1025`.
+
+All of E32 to E37: a copy of the application with symfony/security-bundle and
+symfony/rate-limiter 7.4.28, PHP 8.5, PostgreSQL 19; WebTestCase, and curl against
+FrankenPHP in prod for E34 and E37.
+
+## E32 LoginLinkHandler works as a service of our own, without `login_link` in the firewall
+
+- Status: valid (milestone 2)
+- Result (tried): `createLoginLink($user, Request::create($appUrl), $ttl)` gives a link with APP_URL while the request has another host, and without a request too. `consumeLoginLink` works on repeated GETs and on the POST to the same address, for a user without a password too, and logs nobody in.
+- Result (tried): refused after a new password, a new e-mail address, expiry and tampering. Signed over `password` alone, an invitation to an address later given to another user without a password opened that user's page; over `[id, password]` it is refused.
+- Configuration: service `LoginLinkHandler` with `$signatureHasher` (inline `SignatureHasher`, autowired, `$signatureProperties: [id, password]`, `$secret: '%kernel.secret%'`, `$purpose: password_link`) and `$options: {route_name: password_new}`. Catch `InvalidLoginLinkExceptionInterface`; a lifetime of 0 means 600 s.
+- Repeat: two hosts in WebTestCase, form with an empty action.
+
+## E33 A listener closes controllers without `#[IsGranted]`, without any `access_control`
+
+- Status: valid (milestone 2)
+- Result (tried): on `kernel.controller`, `ControllerEvent::getAttributes(IsGranted::class)` gives those of class and method. Without one: 302 to the login logged out, 403 for everybody else. `PUBLIC_ACCESS` works logged out; error pages are sub-requests and still show.
+- Result (tried): `/settings/` runs Symfony's `RedirectController` and is refused with 403 unless it is excepted. An attribute with `methods: 'POST'` leaves GET open when only its presence is checked.
+- Repeat: a controller of each kind, logged out and in.
+
+## E34 Sessions in the database end exactly after `gc_maxlifetime`
+
+- Status: valid (milestone 2)
+- Result (tried): `handler_id: '%env(resolve:DATABASE_URL)%'` is enough, no service. With a lifetime of 4 s and garbage collection off an unused session was refused while its row was still there; each request counts as use. `GET /login` stores no session, a closed page does.
+- Read, not tried: the row is locked until the request ends, so requests of one session wait for each other. It opens a second connection.
+- Repeat: curl with a cookie jar and a short lifetime.
+
+## E35 The table `sessions` comes from a migration with the schema API and stays clean in the comparison
+
+- Status: valid (milestone 2)
+- Result (tried): `sess_id` string 128 (primary key), `sess_data` blob, `sess_lifetime` and `sess_time` integer, index `sess_lifetime_idx`; `doctrine:schema:validate` and `migrations:diff` are clean in dev and test, as long as `handler_id` is set in test too.
+- Repeat: both commands after the migration.
+
+## E36 EquatableInterface ends sessions, and `subject` hands the record to the voter
+
+- Status: valid (milestone 2)
+- Result (tried): `isEqualTo` comparing locked and password ends the session of a locked user with the next request, and the other sessions after a changed password, not the one it was changed in.
+- Result (tried): `#[IsGranted('example.notes', subject: 'note')]` gets the entity of `{id}`; an unknown right is refused for everybody. The entity is loaded first, so a missing one is 404 even logged out.
+- Repeat: two clients in WebTestCase.
+
+## E37 `login_throttling: ~` works with the cache folder of the project
+
+- Status: valid (milestone 2)
+- Result (tried): the sixth attempt within a minute is refused, also with the right password. The counters lie in the cache folder and start anew with a new one. Between tests clear `cache.rate_limiter`.
+- Read, not tried: 25 attempts per minute per IP address; behind a proxy `TRUSTED_PROXIES` does not name, all users share one.
+- Repeat: curl six times, then change `enabled.json`.
+
+## E38 The test storage `mock_file` never calls the database session handler
+
+- Status: valid (phase 05)
+- Result (tried): with `session.storage.factory.mock_file` under `when@test` the `sessions` table stays empty after a login, `ini_get('session.gc_maxlifetime')` stays 1440, and a session aged 7201 s still opens a protected page.
+- Repeat: Symfony 7.4.28, PHP 8.5, security-bundle 7.4; log in through a WebTestCase, select from `sessions`, age it, request a page with `#[IsGranted]`.
+
+## E39 `gc_maxlifetime: 7200` reaches `PdoSessionHandler` only under native storage
+
+- Status: valid (phase 05)
+- Result (tried): only `NativeSessionStorage::setOptions()` sets the ini value (skipped when `headers_sent()`); the handler writes `sess_lifetime = time() + ini_get('session.gc_maxlifetime')` and refuses an expired row on read. Under native storage a row has `sess_lifetime - sess_time = 7200`.
+- Result (tried): calling the `session.handler` service directly in a KernelTestCase without a request writes a lifetime of 1440, so it proves PHP's default, not the setting.
+- Repeat: `framework.session.handler_id: '%env(resolve:DATABASE_URL)%'`, `gc_maxlifetime: 7200`, no `storage_factory_id` override in test; compare `sess_lifetime - sess_time` after a login.
+
+## E40 SEC-03 is proven by a WebTestCase on the real database session storage
+
+- Status: valid (phase 05)
+- Result (tried): with the `when@test` override `session.storage.factory.mock_file` removed, a logged-in page answers 200; after `UPDATE sessions SET sess_time = sess_time - 7201, sess_lifetime = sess_lifetime - 7201` it answers 302 to `/login`; with 7190 s it answers 200. No product code for tests.
+- Result (tried): under native storage in PHPUnit `headers_sent()` stays false and `session_start()` raises no warning; the existing suite stays green (111 tests incl. experiments).
+- Result (tried): `login_throttling` (clearing `cache.rate_limiter` between tests), `Security::login($user, 'form_login', 'main')` and `KernelBrowser::loginUser()` all work under native storage.
+- Result (tried): `loginUser()` after a logout on the same client fails: the jar keeps the old session ID while PHP writes under a new one. `$client->getCookieJar()->expire('PHPSESSID')` before it fixes it; a fresh client should too (proposed, not tried).
+- Result (tried): rows accumulate in the shared `sessions` table of the test database; a test that counts rows deletes them first. Native storage sets PHP's session ini values process-wide after the first request.
+- Proposed, not tried: with the entity user provider, autowiring `UserProviderInterface` may need `#[Autowire(service: 'security.user.provider.concrete.<name>')]`.
+- Repeat: as E39, plus `form_login`, `login_throttling: ~`, `logout`; the ageing UPDATE through `Connection::executeStatement`.
+
+## E41 `image: !reset null` in an overlay drops an image set through a merge key
+
+- Status: valid (phase T1)
+- Result (tried): with `image: !reset null` on `app` and `cron` in the overlay, Compose 5.8.1 builds `<project>-app` and `<project>-cron`; `pull_policy: build` and a later `up --no-build --force-recreate app` still work, and `down --volumes --rmi local` removes both images and nothing else (postgres, Mailpit and Playwright images stay).
+- Repeat: dummy copies of `compose.yaml` and `e2e/compose.yaml`, `-p wccexp-a`, compare `docker images` before and after.
+
+## E42 `down --rmi local` removes every image the project built, whatever its tag
+
+- Status: valid (phase T1)
+- Result (tried): in Compose 5.8.1 `--rmi local` also removes custom-tagged images (even `ghcr.io/...:dev`) when they carry the label `com.docker.compose.project=<project>` of their build; a project that only ran an image with `--no-build` leaves it alone. A build under another project that writes an existing tag takes that tag over.
+- Repeat: build a tagged image under `-p wccexp-b`, then `down --rmi local`; inspect the label with `docker image inspect`.
+
+## E43 Without `name:` the tools image is `<project>-php`, and checkouts stay apart
+
+- Status: valid (phase T1)
+- Result (tried): `compose.tools.yaml` without `name:` and with `-p <name>` builds `<name>-php`; two parallel `build php` under different names both succeed; `down --volumes --rmi local` of one removes only its containers, network, volumes and image. `run --rm php` leaves test-database, mailpit and the network running until `down`.
+- Repeat: `-p wccexp-t1` and `-p wccexp-t2`, build at once, down one, list the other.
+
+## E44 Compose refuses an invalid project name given with `-p`
+
+- Status: valid (phase T1)
+- Result (tried): allowed are `[a-z0-9_-]`, starting with a letter or digit; `-p` or `COMPOSE_PROJECT_NAME` outside that exits 1 with `invalid project name` and creates nothing; only `name:` and the folder name are lowercased and cleaned silently.
+- Result (tried, T1-01): `scripts/name` lowercases the folder name and replaces every other character with `-`; names from `06-01`, `Ab.C`, `x y`, `ä_b` and `vereinshafen` are all accepted.
+- Result (tried): an image with a `VOLUME` leaves one anonymous volume after `up`, `--force-recreate` and `down --volumes`; the app image declares none.
+- Repeat: `docker compose -p 'Ab.c' config`, and the same with a leading `_`, a space, `ä`.
+
+## E45 With the database down, the error page still renders with status 500
+
+- Status: valid (phase F2)
+- Result (tried): a WebTestCase client with `debug: false` and DATABASE_URL on a closed port gets the project's error page (status 500, its heading and text) whether LoginController, PendingMigrationRunner, the session handler or the firewall fails first.
+- Result (tried): for a logged-in user the response skips the main request's kernel.response listeners below priority 1 (likely Security's ContextListener at 0 touching the session again), so the Content-Security-Policy header is missing; logged out it is present.
+- Repeat: first a normal `administratorClient()` request to `/`, `ensureKernelShutdown()`, set `$_SERVER`, `$_ENV` and `putenv` DATABASE_URL to `postgresql://test:test@127.0.0.1:1/test?serverVersion=19&charset=utf8`, `createClient(['debug' => false])`, request `/login`, `/` and `/settings`, restore in `finally`.
+
+## E46 The error page renders without the request's CSP nonce, and `'self'` still loads theme.js
+
+- Status: valid (phase F2)
+- Result (tried): `app.request.attributes.get('csp_nonce')` is null in the error template, because ErrorListener renders it in a duplicated sub-request; `strict_variables` does not complain.
+- Result (tried): under `script-src 'self' 'nonce-…'` a same-origin `<script src="/theme.js">` loads in Chromium, Firefox and WebKit with no nonce, an empty one or a wrong one; only inline scripts (as `importmap()` writes) need the real nonce.
+- Proposed, not tried: copying the main request's nonce into sub-requests in ContentSecurityPolicyListener; a separate kernel.request listener at 256 doing so was tried and worked.
+- Repeat: print the attribute into a meta tag of `error.html.twig`; a node server in the Playwright image with `--network none` sending the policy and the three script variants.
+
+## E47 `#[AsTaggedItem(priority: …)]` orders both autowired lists, core before module at equal priority
+
+- Status: valid (phase F2)
+- Result (tried): for `#[AutowireIterator]` of MenuProviderInterface and SettingsCardInterface a higher priority comes first, negative values work for core and module services, no priority equals 0, and at equal priority core services precede module services (core `services.yaml` is loaded first); within the core equal priorities come in alphabetical order of class.
+- Repeat: a KernelTestCase with ModulesDirectory and a module `prio` whose classes carry none, -1000, 0, 5 (menus) and none, -1000, 10, 20 (cards); read `Menu::$providers` and `SettingsController::$cards` by reflection.
+
+## E48 Without our `form_widget_compound`, `form_widget(form)` prints the root errors once, inside the form's own div
+
+- Status: valid (phase F4)
+- Setup: symfony/form and twig-bridge 7.4.28, twig 3.32.1, strict variables; theme extends `bootstrap_5_layout.html.twig`, `form_start` is `parent()` plus `form.refused` only when the root form is submitted, invalid and has no error of its own.
+- Result (tried): root error alone: one `.alert-danger`, no `form.refused`; root and field error: one each; field error alone: `form.refused` once; `form_end` prints no copy; a save button rendered by the page after `form_widget(form)` changes nothing. `form_row` plus `form_rest` shows a root error zero times.
+- Result (tried): the root error stands in `<form><div id="<name>"><div class="alert alert-danger d-block">`, so `form > .alert-danger:first-child` no longer finds it; `form > div > .alert-danger:first-child` does. A form with a method other than GET or POST puts a hidden `_method` input before that div.
+- Result (tried): the settings page uses `form(card.form)` and shows a root error of one card once, in that card only.
+- Repeat: standalone script with `Forms::createFormFactory()` and `TwigRendererEngine` over vendor's form views, `$form->submit([]); $form->addError(new FormError('x'))`, checked with DomCrawler, in the tools image.
+
+## E49 `checkbox_radio_label` as `parent()` plus `form_help(form)` puts the hint of an expanded choice inside its `form-check`
+
+- Status: valid (phase F4)
+- Result (tried): for an expanded multiple ChoiceType whose `finishView` sets `vars.help` and `vars.attr['aria-describedby'] = id ~ '_help'` on each child, every checkbox gets `aria-describedby="<id>_help"` and its `form-check` holds the help with that id. Symfony adds this link only in `form_row`, which expanded options never pass, so `finishView` has to set it.
+- Result (tried): the condition must be `form.parent.vars.expanded|default(false)`; without the default every checkbox whose parent is no ChoiceType throws under strict variables. Switches, single checkboxes, radios and a checkbox as root form keep exactly one help.
+- Repeat: as E48, with a form of two expanded multiple choice fields and a mixed form of a switch, a CheckboxType with help and an expanded radio.
+
+## E50 A compose overlay takes the Mailpit of `compose.tools.yaml` with `extends`, resolved against the project folder
+
+- Status: valid (phase F4)
+- Setup: Docker Compose 5.8.1, Docker Engine 29.10.2.
+- Result (tried): `mailpit: {extends: {file: compose.tools.yaml, service: mailpit}}` in `e2e/compose.yaml` or a demo overlay keeps environment and healthcheck; `depends_on: {mailpit: {condition: service_healthy}}` waits for it and merges with the database dependency of `compose.yaml`; keys beside `extends` (ports, `pull_policy`) are added.
+- Result (tried): `file:` is resolved against the project folder (folder of the first `-f` or `--project-directory`), not the overlay's folder and not the current folder; so it is `file: compose.tools.yaml` while `compose.yaml` is the first `-f`.
+- Result (tried): ports of app added in an overlay are added to `127.0.0.1:8080:80`, replaced only with `!override`. App and cron need `image: !reset null` in the overlay, or `--build` tags `ghcr.io/vereinshafen/vereinshafen:dev`.
+- Repeat: copy of the three compose files in a scratch folder, `docker compose -p <name> -f compose.yaml -f <overlay> config` and `up --build --detach --wait`.
+
+## E51 `COMPOSE_DISABLE_ENV_FILE=1` keeps Compose from reading `.env`
+
+- Status: valid (phase F4)
+- Result (tried): with a dummy `.env`, `COMPOSE_DISABLE_ENV_FILE=1` (or `true`) and the global option `--env-file /dev/null` both stop its interpolation; `0` reads it again. Without them, exported values win, but whatever is not exported leaks in (also `COMPOSE_PROJECT_NAME` unless `-p` is given). `scripts/e2e` today does not set it.
+- Proposed, not tried: one `export COMPOSE_DISABLE_ENV_FILE=1` at the top of a script covers all its compose calls.
+- Repeat: scratch copy with `.env` holding `TRUSTED_PROXIES=proxies-from-dotenv`, then `docker compose config` with and without the variable.
+
+## E52 A rebuild keeps the named volumes and Mailpit's mails; `down --volumes` removes only that project's data
+
+- Status: valid (phase F4)
+- Result (tried): `up --build --detach --wait` with a changed image recreates app and cron only; database and Mailpit keep their containers, a table row, a file in `/app/var` and a mail stay. `down --volumes` without `--rmi` removes that project's containers, network and its volumes, not other projects' and not its images; after the next `up` data and mails are gone. Mails live in the Mailpit container only, so recreating it loses them. The app healthcheck accepts the 302 of a fresh database.
+- Repeat: as E50, insert a row and send a mail, change a build arg, `up --build` again, compare `docker volume ls` and the message count.
+
+## E53 Doctrine Migrations orders pending migrations by full class name, not by timestamp
+
+- Status: valid (phase 08)
+- Result (tried): Doctrine Migrations 3.10.0 through `PendingMigrationRunner` runs `Vereinshafen\Fixture\Migrations\…` before every `Vereinshafen\Migrations\…`, even with a later timestamp; a module table with a foreign key to `area` fails on an empty database with `relation "area" does not exist`. The order in `migrations_paths` has no effect.
+- Result (tried): a comparator of our own set as `doctrine_migrations.services.'Doctrine\Migrations\Version\Comparator'`, ordering by the class name without namespace, then by the full name, runs the module migration after the core's; a module timestamp earlier than the core table still fails. Open decision Q11.
+- Repeat: two migrations in a test module and the core on a fresh database, one with a foreign key to a core table; run the pending migrations and read the order in `doctrine_migration_versions`.
+
+## E54 `CreateArea` before an edited `CreateRoleGrant` with a nullable `area_id` validates clean
+
+- Status: valid (phase 08)
+- Result (tried): `Version20270102100050_CreateArea` (id, name with unique index, archived boolean default false) and `CreateRoleGrant` with a nullable `area_id` and a foreign key to `area` without onDelete, mapped as `#[ORM\ManyToOne] ?Area $area = null`: all core migrations run on a fresh database, `doctrine:schema:validate` is OK, `doctrine:migrations:diff` reports "No changes detected" (exits non-zero).
+- Repeat: fresh test database, run the migrations, then `doctrine:schema:validate` and `doctrine:migrations:diff`.
+
+## E55 `UniqueEntity` with `ignoreNull: false` refuses a second grant everywhere, at the field "Gilt für"
+
+- Status: valid (phase 08)
+- Result (tried): `UniqueEntity(fields: ['user', 'role', 'area'], ignoreNull: false, errorPath: 'area')` on `RoleGrant` refuses a second grant everywhere and a second grant for the same area, allows another area; the message stands only at the area field; works on a new entity built by `empty_data` with the user preset; no setters needed. The default message is English, so it needs a translation key (proposed, not tried).
+- Result (tried): a unique index on (user, role, area) in PostgreSQL does not refuse a second row with area NULL; only the form check guards "everywhere" (`NULLS NOT DISTINCT` is PostgreSQL's own).
+- Proposed, not tried: a request without a role passes null to the constructor through `empty_data` and ends in a TypeError before validation.
+- Repeat: standalone script with the checkout's `vendor/`, a PostgreSQL container of its own, a form on `RoleGrant` posted twice.
+
+## E56 `EntityType` with placeholder "Überall" maps to null and refuses an id outside its choices
+
+- Status: valid (phase 08)
+- Result (tried): `EntityType` with `placeholder: 'Überall'`, `required: false` and `choices` of the active areas: posting `''` or leaving the field out gives null and a valid form; the id of an archived or unknown area is refused with "The selected choice is invalid.".
+- Proposed, not tried: an edit form for a grant on an archived area would not show its value, since that area is not among the choices.
+- Repeat: as E55.
+
+## E57 The test container's `doctrine.debug_data_holder` counts the queries of the last request
+
+- Status: valid (phase 08)
+- Result (tried): `profiling` follows `kernel.debug`, so in the test environment `self::getContainer()->get('doctrine.debug_data_holder')->getData()['default']` after `$client->request()` holds the SQL of that request only (a new kernel per request); match the table name `role_grant`, not the aliases. Before phase 08, `GET /` as a user with one role read `role_grant` 40 times; a per-user memo made it 1.
+- Result (tried): `$client->enableProfiler()` has no `profiler` service without `framework.profiler` in the test config; not usable.
+- Result (tried): with `disableReboot()` a memo in a service keeps the first request's grants; whatever holds them per request implements `ResetInterface` (proposed, not tried).
+- Repeat: a WebTestCase requesting `/` as a user with a role, counting statements that name `role_grant`.
+
+## E58 A PHP script piped into the app container boots the kernel and stores data through Doctrine
+
+- Status: valid (phase 08)
+- Result (tried): `docker compose exec -T app php < file` with `require '/app/vendor/autoload.php'; new Kernel('prod', false)` works and reuses the compiled cache; any other kernel argument compiles a second container. Reachable: public services only (`doctrine`, `translator`, `http_kernel`, `router`, `event_dispatcher`); not the password hashers, `Settings`, `Rights`, `validator` or the migration services.
+- Result (tried): a hash from `NativePasswordHasher` or `password_hash(PASSWORD_DEFAULT)` logs in under the `auto` hasher. Once `up --wait` returns, the healthcheck has run the migrations.
+- Result (tried): the setup runs inside the script through `http_kernel` (GET then POST `/setup`) with `ob_start()` first and an `Origin` server parameter (stateless CSRF); "Vorstand" then gets every right without a list in the script. Without `ob_start()` 500, without Origin a CSRF error.
+- Repeat: `git archive HEAD` copy without `.env`, compose project of its own on another port, pipe the script in after `up --build --detach --wait`, then log in.
+
+## E59 dama/doctrine-test-bundle 8.8 rolls back each test, module migrations included, as savepoints
+
+- Status: valid (phase F6)
+- Result (tried): v8.8.0 fits PHPUnit 13.5, Symfony 7.4, DBAL 4.6, ORM 3.8; its Flex recipe is ignored (`allow-contrib: false`), so bundle (`['test' => true]`), config and the `PHPUnitExtension` in `phpunit.dist.xml` are set up by hand.
+- Result (tried): migrations of test modules run inside the test, each as `SAVEPOINT DAMA_TEST`, and the rollback removes their tables and rows in `doctrine_migration_versions`; several kernels and clients in one test share the one connection and see each other's data.
+- Result (tried): the suite is not faster (about 2:45 with, 2:35 to 2:46 without, 270 tests); `scripts/check-module ../module-example` stays green.
+- Repeat: copy of the checkout with compose project of its own, set up as above, `time scripts/php composer test`, twice, once on the same database again.
+
+## E60 With the bundle, the core migrations have to be committed before the first test
+
+- Status: valid (phase F6)
+- Result (tried): migrating inside the first test's transaction rolls the tables back while the marker `migrations-done` stays; `PdoSessionHandler`, with a connection of its own, cannot see uncommitted tables. One request to `/login` on a kernel with an empty modules folder in `tests/bootstrap.php` commits them; through `test.service_container` it works too but PHPStan refuses it.
+- Result (tried): a marker `migrations-done` can outlive rolled-back module migrations when two test classes give a module the same modification times; removing `var/cache/test/*/migrations-done` before each test avoids it.
+- Repeat: bundle without the bootstrap request, fresh test database, `scripts/php composer test`; for the marker two classes copying the same module with equal mtimes.
+
+## E61 Tests with processes, another DATABASE_URL or row locks cannot run in the bundle's transaction
+
+- Status: valid (phase F6)
+- Result (tried): child processes (`run-cron.php`, `request.php`) and `doctrine:schema:drop` wait on the test's locks or miss its data; the static connection is keyed by name and ignores a changed `DATABASE_URL`. `#[SkipDatabaseRollback]` on the test or class helps, but such a test commits what it creates and has to remove unique data (users) itself.
+- Result (tried): updating the `sessions` row through the static connection holds a row lock on which the session handler waits forever; a connection of its own via `DriverManager::getConnection($connection->getParams())` avoids it.
+- Repeat: suite with the bundle and no exclusions; read the last `Test Preparation Started` of `--log-events-text` under `timeout`.
+
+## E62 PHP-CS-Fixer with a module path skips the module's `vendor/` by itself
+
+- Status: valid (phase F7)
+- Result (tried): with a path on the command line PHP CS Fixer 3.95 builds a new Finder and ignores the config's; its built-in `exclude('vendor')` still holds and skips `vendor` at any depth of the module (`src/Deep/vendor` too). `--path-mode=intersection` finds nothing, because the config excludes `modules`.
+- Repeat: copy of the checkout with a module whose `vendor/` holds a style fault, `scripts/lint modules/<x>` in the tools image with `--network none`.
+
+## E63 PHPStan skips a module's `vendor/` with `excludePaths.analyse` and still knows its classes
+
+- Status: valid (phase F7)
+- Result (tried): `- modules/*/vendor` under `excludePaths.analyse` in `phpstan.dist.neon` holds for a path given on the command line; the classes there are still scanned, so the module's code that uses them passes (under `analyseAndScan` they are `class.notFound`). The core run without modules reports no missing path. PHPStan 2.4.1.
+- Repeat: as E62, with a level-8 error in the module's `vendor/` and a class of the module that calls a class there.
+
+## E64 `lint:yaml` cannot exclude a folder; `lint:twig --excludes=vendor` can
+
+- Status: valid (phase F7)
+- Result (tried): `lint:yaml --exclude` compares whole file paths only; `find <paths> -name vendor -prune -o \( -name '*.yaml' -o -name '*.yml' \) -print0 | xargs -0 -r bin/console lint:yaml` skips the folder, reports faults (exit 123) and passes with no YAML at all; without `-r` an empty list fails with "Please provide a filename". `lint:twig --excludes=vendor` skips `vendor` at any depth (Symfony 7.4.28).
+- Repeat: as E62, with an invalid YAML file and Twig template in the module's `vendor/` and a fault in its own translations.
+
+## E65 The line-length grep skips a module's `vendor/` with `--exclude-dir=vendor`
+
+- Status: valid (phase F7)
+- Result (tried): GNU grep 3.11 with `--exclude-dir=vendor` no longer reports a long line in the module's `vendor/`; no folder `vendor` lies in the core's grep paths (`bin src tests migrations public config`); `assets/vendor/installed.php` is outside them. With E62 to E64 applied, `composer lint` is green on the core (176 files) and on the module.
+- Repeat: as E62, with a line over 120 characters in the module's `vendor/`.

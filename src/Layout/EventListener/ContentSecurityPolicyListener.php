@@ -9,7 +9,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
  * The one content security policy of every page: scripts only from the
- * installation or with the nonce of the request.
+ * installation or with the nonce of the request, images from the installation
+ * or as data:.
  */
 final class ContentSecurityPolicyListener
 {
@@ -28,10 +29,9 @@ final class ContentSecurityPolicyListener
     {
         if ($event->isMainRequest()) {
             $nonce = $event->getRequest()->attributes->get('csp_nonce');
-            $event->getResponse()->headers->set(
-                'Content-Security-Policy',
-                "default-src 'self'; script-src 'self' 'nonce-$nonce'; object-src 'none'; base-uri 'self'"
-            );
+            $policy = "default-src 'self'; script-src 'self' 'nonce-$nonce'; img-src 'self' data:; "
+                . "object-src 'none'; base-uri 'self'";
+            $event->getResponse()->headers->set('Content-Security-Policy', $policy);
         }
     }
 }

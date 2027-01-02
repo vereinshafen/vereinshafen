@@ -11,6 +11,20 @@ use RuntimeException;
  */
 trait Mailpit
 {
+    /**
+     * The first http or https address in the text of the newest mail to this address.
+     */
+    private static function linkInNewestMailTo(string $address): string
+    {
+        $mails = self::mailsTo($address);
+        self::assertNotEmpty($mails, 'No mail to ' . $address . '.');
+        if (preg_match('~https?://\S+~', $mails[0]['Text'], $match) !== 1) {
+            self::fail('The mail holds no link.');
+        }
+
+        return $match[0];
+    }
+
     private static function clearMailpit(string $server = 'mailpit'): void
     {
         self::callMailpit($server, 'DELETE', '/api/v1/messages');

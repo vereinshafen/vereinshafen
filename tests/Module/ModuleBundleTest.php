@@ -6,10 +6,12 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
+use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class ModuleBundleTest extends WebTestCase
 {
+    use LoggedIn;
     use ModulesDirectory;
 
     public function testMOD_09_ServerCommand(): void
@@ -28,7 +30,7 @@ final class ModuleBundleTest extends WebTestCase
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
-        $client = self::createClient();
+        $client = self::administratorClient();
 
         $client->request('GET', '/');
 
@@ -46,7 +48,7 @@ final class ModuleBundleTest extends WebTestCase
             YAML);
         self::enableModules('fixture');
 
-        $crawler = self::createClient()->request('GET', '/');
+        $crawler = self::administratorClient()->request('GET', '/');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('.fixture-slot', 'The other classes of the module are loaded.');
@@ -81,7 +83,7 @@ final class ModuleBundleTest extends WebTestCase
         }
         self::enableModules('fixture');
 
-        $crawler = self::createClient()->request('GET', '/');
+        $crawler = self::administratorClient()->request('GET', '/');
 
         self::assertResponseIsSuccessful();
         self::assertSame(['Booking/Extra'], $crawler->filter('.extra-block')->extract(['_text']));

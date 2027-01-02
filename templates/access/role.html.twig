@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ role.name }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <twig:Core:PageTitle title="{{ role.name }}" link="{{ path('roles') }}" linkText="{{ 'menu.roles'|trans }}" />
+    <twig:Core:Card title="{{ 'role.edit_title'|trans }}">
+        <div class="card-body">
+            {{ form_start(form) }}
+            {{ form_row(form.name) }}
+            <p class="text-secondary">{{ 'role.granting'|trans }}</p>
+            {{ form_widget(form) }}
+            <button class="btn btn-primary" type="submit">{{ 'role.save'|trans }}</button>
+            {{ form_end(form) }}
+        </div>
+    </twig:Core:Card>
+    <twig:Core:Card title="{{ 'role.delete.title'|trans }}">
+        <div class="card-body">
+            <button class="btn btn-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-role">{{ 'role.delete.button'|trans }}</button>
+        </div>
+    </twig:Core:Card>
+    <twig:Core:DeleteDialog id="delete-role" title="{{ 'role.delete.title'|trans }}"
+        question="{{ 'role.delete.question'|trans({'%name%': role.name}) ~ ' ' ~ 'role.delete.holders'|trans({'%count%': holders}) }}"
+        action="{{ path('roles_delete', {id: role.id}) }}" />
+{% endblock %}

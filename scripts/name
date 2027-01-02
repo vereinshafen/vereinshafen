@@ -1,0 +1,5 @@
+#!/bin/sh
+# Prints the compose project name of this checkout: scripts/name <kind>
+# Compose refuses a name with other characters than a-z, 0-9, - and _, so the name is cleaned here.
+folder=$(basename "$(cd "$(dirname "$0")/.." && pwd)")
+echo "vereinshafen-$1-$folder" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9_-]/-/g'

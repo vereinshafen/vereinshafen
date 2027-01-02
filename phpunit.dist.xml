@@ -8,7 +8,14 @@
          failOnNotice="true"
          failOnWarning="true">
     <php>
+        <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="test" force="true"/>
+        <env name="MAIL_HOST" value="mailpit" force="true"/>
+        <env name="MAIL_PORT" value="1025" force="true"/>
+        <env name="MAIL_USERNAME" value="vorstand-login" force="true"/>
+        <env name="MAIL_PASSWORD" value="vorstand-passwort" force="true"/>
+        <env name="MAIL_SENDER" value="vorstand@example.org" force="true"/>
+        <env name="MAIL_VERIFY_CERTIFICATE" value="false" force="true" verbatim="true"/>
         <server name="KERNEL_CLASS" value="Vereinshafen\Kernel"/>
     </php>
     <testsuites>
@@ -16,6 +23,9 @@
             <directory>tests</directory>
         </testsuite>
     </testsuites>
+    <extensions>
+        <bootstrap class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension"/>
+    </extensions>
     <source>
         <include>
             <directory>src</directory>

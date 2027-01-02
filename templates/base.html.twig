@@ -1,36 +1,34 @@
 {% macro menu_item(item) %}
-    {% set current = app.current_route == item.route %}
-    {% set children = menu_items(item.route) %}
-    {% set child_current = app.current_route in children|column('route') %}
-    {% set open = current or child_current %}
-    <li class="nav-item">
-        <div class="position-relative">
-            <a class="nav-link {{ current ? 'bg-primary-lt' }} {{ child_current ? 'fw-bold' }} {{ children ? 'pe-5' }}" href="{{ path(item.route) }}" {{ current ? 'aria-current="page"' }}><span class="nav-link-title">{{ item.label|trans }}</span></a>
-            {% if children %}
-                <button class="nav-link position-absolute top-0 end-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu-{{ item.route }}" aria-controls="menu-{{ item.route }}" aria-expanded="{{ open ? 'true' : 'false' }}" aria-label="{{ 'menu.submenu'|trans({'%entry%': item.label|trans}) }}">
-                    <span class="nav-link-toggle"></span>
-                </button>
-            {% endif %}
-        </div>
-        {% if children %}
-            <div class="collapse {{ open ? 'show' }}" id="menu-{{ item.route }}">
+    {% if item.submenu %}
+        {% set children = menu_items(item.submenu) %}
+        {% set open = menu_current_route() in children|column('route') %}
+        <li class="nav-item">
+            <button class="nav-link w-100 {{ open ? 'fw-bold' }}" type="button" data-bs-toggle="collapse" data-bs-target="#menu-{{ item.submenu }}" aria-controls="menu-{{ item.submenu }}" aria-expanded="{{ open ? 'true' : 'false' }}">
+                <span class="nav-link-title">{{ item.label|trans }}</span>
+                <span class="nav-link-toggle"></span>
+            </button>
+            <div class="collapse {{ open ? 'show' }}" id="menu-{{ item.submenu }}">
                 <ul class="navbar-nav ps-3">
                     {% for child in children %}{{ _self.menu_item(child) }}{% endfor %}
                 </ul>
             </div>
-        {% endif %}
-    </li>
+        </li>
+    {% else %}
+        {% set current = menu_current_route() == item.route %}
+        <li class="nav-item">
+            <a class="nav-link {{ current ? 'bg-primary-lt' }}" href="{{ path(item.route) }}" {{ current ? 'aria-current="page"' }}><span class="nav-link-title">{{ item.label|trans }}</span></a>
+        </li>
+    {% endif %}
+{% endmacro %}
+{# Icons: Tabler Icons, MIT, Copyright (c) 2020-2026 Paweł Kuna #}
+{% macro icon(paths, class = '') %}
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon {{ class }}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{% for path in paths %}<path d="{{ path }}" />{% endfor %}</svg>
 {% endmacro %}
 <!DOCTYPE html>
 <html lang="de" data-bs-navbar-position="combined">
     <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        {% include 'head.html.twig' %}
         <title>{% block title %}{{ 'app.name'|trans }}{% endblock %}</title>
-        <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
-        <link rel="stylesheet" href="{{ asset('vendor/@tabler/core/dist/css/tabler.min.css') }}">
-        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
-        <script src="{{ asset('theme.js') }}" nonce="{{ app.request.attributes.get('csp_nonce') }}"></script>
         {{ importmap('app', {nonce: app.request.attributes.get('csp_nonce')}) }}
     </head>
     <body>
@@ -55,7 +53,34 @@
                     <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="{{ 'menu.toggle'|trans }}">
                         <span class="navbar-toggler-icon"></span>
                     </button>
-                    <span class="navbar-brand me-auto">{{ 'app.name'|trans }}</span>
+                    <span class="navbar-brand me-auto">{{ setting('app.club_name') }}</span>
+                    {% if app.user %}
+                        <div class="dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">{{ user_name(app.user) }}</a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" href="{{ path('password_change') }}">{{ 'user.password.change'|trans }}</a>
+                                <div class="dropdown-divider"></div>
+                                <span class="dropdown-header">{{ 'user.theme.heading'|trans }}</span>
+                                {% for choice, paths in {
+                                    light: ['M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0', 'M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7'],
+                                    dark: ['M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008'],
+                                    device: ['M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10', 'M7 20h10', 'M9 16v4', 'M15 16v4']
+                                } %}
+                                    {% set current = (app.user.theme ?? 'device') == choice %}
+                                    <form method="post" action="{{ path('theme', {theme: choice}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                        <button class="dropdown-item {{ current ? 'active' }}" type="submit" {{ current ? 'aria-current="true"' }} {% if choice == 'device' %}data-bs-toggle="tooltip" data-bs-title="{{ 'user.theme.device_hint'|trans }}"{% endif %}>
+                                            {{ _self.icon(paths, 'dropdown-item-icon') }}
+                                            {{ ('user.theme.' ~ choice)|trans }}
+                                            {% if current %}<span class="dropdown-item-indicator ms-auto">{{ _self.icon(['M5 12l5 5l10 -10']) }}</span>{% endif %}
+                                        </button>
+                                    </form>
+                                {% endfor %}
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="{{ logout_path() }}">{{ 'user.logout'|trans }}</a>
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
             </header>
             <div class="page-wrapper">

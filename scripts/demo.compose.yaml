@@ -1,0 +1,17 @@
+# Overlay for scripts/demo: the application with Mailpit, shown at http://127.0.0.1:8080 and http://127.0.0.1:8025.
+services:
+  # No image name, so the build tags <project>-app and never ghcr.io/vereinshafen/vereinshafen:dev.
+  app:
+    image: !reset null
+    depends_on:
+      mailpit:
+        condition: service_healthy
+  cron:
+    image: !reset null
+  mailpit:
+    extends:
+      file: compose.tools.yaml
+      service: mailpit
+    pull_policy: missing
+    ports:
+      - "127.0.0.1:8025:8025"

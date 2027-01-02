@@ -1,49 +1,36 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext } from '@playwright/test';
 
 // The test mail server "mailpit" of e2e/compose.yaml takes the mails; its API is read from here.
+// scripts/e2e hands the mail variables of the test environment to the app, MAIL_SENDER=vorstand@example.org.
 const mailpit = 'http://mailpit:8025/api/v1';
 
-type MailpitSearch = { messages: { To: { Address: string }[], Subject: string }[] };
+type MailpitSearch = { messages: { From: { Address: string }, Subject: string }[] };
 
-async function subjectsTo(request: APIRequestContext, address: string): Promise<string[]> {
+async function mailsTo(request: APIRequestContext, address: string): Promise<{ from: string, subject: string }[]> {
     const response = await request.get(mailpit + '/search?query=' + encodeURIComponent('to:' + address), {
         timeout: 5_000,
     });
     expect(response.ok()).toBe(true);
     const search = await response.json() as MailpitSearch;
 
-    return search.messages.map((message) => message.Subject);
+    return search.messages.map((message) => ({ from: message.From.Address, subject: message.Subject }));
 }
 
-async function saveSettings(page: Page, host: string): Promise<void> {
-    await page.goto('/settings', { timeout: 15_000 });
-    await page.locator('[name="mail[host]"]').fill(host, { timeout: 5_000 });
-    await page.locator('[name="mail[port]"]').fill('1025', { timeout: 5_000 });
-    await page.locator('[name="mail[sender]"]').fill('vorstand@example.org', { timeout: 5_000 });
-    await page.locator('[name="mail[username]"]').fill('vorstand-login', { timeout: 5_000 });
-    await page.locator('[name="mail[password]"]').fill('vorstand-passwort', { timeout: 5_000 });
-    await page.locator('[name="mail[verifyCertificate]"]').uncheck({ timeout: 5_000 });
-    await page.locator('form[name=mail]').getByRole('button', { name: 'Speichern' }).click({ timeout: 5_000 });
-    await expect(page.getByText('Die Einstellungen sind gespeichert.')).toBeVisible({ timeout: 10_000 });
-}
+test.describe(() => {
+    // "Passwort vergessen" is asked for without a login.
+    test.use({ storageState: { cookies: [], origins: [] } });
 
-async function sendTestMail(page: Page): Promise<void> {
-    await page.locator('[name="test_mail[recipient]"]').fill('test@example.org', { timeout: 5_000 });
-    await page.getByRole('button', { name: 'Testmail senden' }).click({ timeout: 5_000 });
-}
+    test('MAIL_01 a mail of the application arrives', async ({ page, request }) => {
+        const cleared = await request.delete(mailpit + '/messages', { timeout: 5_000 });
+        expect(cleared.ok()).toBe(true);
 
-test('MAIL_01 test mail arrives, and a wrong server is named in one sentence', async ({ page, request }) => {
-    const cleared = await request.delete(mailpit + '/messages', { timeout: 5_000 });
-    expect(cleared.ok()).toBe(true);
+        await page.goto('/login', { timeout: 15_000 });
+        await page.getByRole('link', { name: 'Passwort vergessen?' }).click({ timeout: 5_000 });
+        await page.locator('[name="forgotten_password[email]"]').fill('admin@example.org', { timeout: 5_000 });
+        await page.getByRole('button', { name: 'Link senden' }).click({ timeout: 5_000 });
 
-    await saveSettings(page, 'mailpit');
-    await sendTestMail(page);
-    await expect(page.getByText('Die Mail an test@example.org ist verschickt.')).toBeVisible({ timeout: 15_000 });
-    await expect.poll(() => subjectsTo(request, 'test@example.org'), { timeout: 10_000 })
-        .toEqual(['Testmail von Vereinshafen']);
-
-    await saveSettings(page, 'mail.example.invalid');
-    await sendTestMail(page);
-    const failed = 'Die Mail an test@example.org wurde nicht verschickt; der Grund steht im Protokoll des Servers.';
-    await expect(page.getByText(failed)).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByText('Wenn die Adresse zu einem Konto gehört')).toBeVisible({ timeout: 15_000 });
+        await expect.poll(() => mailsTo(request, 'admin@example.org'), { timeout: 10_000 })
+            .toEqual([{ from: 'vorstand@example.org', subject: 'Neues Passwort für Vereinshafen' }]);
+    });
 });

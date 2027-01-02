@@ -3,27 +3,29 @@
 namespace Vereinshafen\Tests\Module;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Form;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Module\ModuleReader;
+use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class ModulePageTest extends WebTestCase
 {
+    use LoggedIn;
     use ModulesDirectory;
 
     public function testMOD_05_ModuleThatDoesNotFitCannotBeEnabled(): void
     {
         self::copyModule('fixture-v1');
         self::enableModules();
-        $client = self::client();
+        $client = self::administratorClient();
         // The form as the page offered it while the module still fitted.
         $enableForm = self::moduleForm($client->request('GET', '/settings/modules'), 'enable');
         ModuleReaderTest::changeFixtureComposerJson(static function (array $composerJson): array {
-            $composerJson['require'] = ['vereinshafen/vereinshafen' => '^1.0'];
+            $composerJson['extra']['vereinshafen']['require'] = '^1.0';
 
             return $composerJson;
         });
@@ -45,12 +47,12 @@ final class ModulePageTest extends WebTestCase
     {
         self::copyModule('fixture-v1');
         ModuleReaderTest::changeFixtureComposerJson(static function (array $composerJson): array {
-            $composerJson['require'] = ['vereinshafen/vereinshafen' => '^1.0'];
+            $composerJson['extra']['vereinshafen']['require'] = '^1.0';
 
             return $composerJson;
         });
         self::enableModules('fixture');
-        $client = self::client();
+        $client = self::administratorClient();
 
         $client->request('GET', '/settings/modules');
 
@@ -58,7 +60,7 @@ final class ModulePageTest extends WebTestCase
         self::assertSame(['fixture'], self::enabledIds());
 
         ModuleReaderTest::changeFixtureComposerJson(static function (array $composerJson): array {
-            $composerJson['require'] = ['vereinshafen/vereinshafen' => '^0.1'];
+            $composerJson['extra']['vereinshafen']['require'] = '^0.1';
 
             return $composerJson;
         });
@@ -66,10 +68,31 @@ final class ModulePageTest extends WebTestCase
         self::assertResponseStatusCodeSame(200);
     }
 
+    public function testMOD_37_ModuleWithoutPackagesCannotBeEnabled(): void
+    {
+        self::copyModule('packages', 'packages');
+        self::enableModules();
+        $client = self::administratorClient();
+        // The form as the page offered it while the module still had its packages.
+        $crawler = $client->request('GET', '/settings/modules');
+        $enableForm = $crawler->filter('form[action="/settings/modules/packages/enable"]')->form();
+        new Filesystem()->remove(self::modulesDirectory() . '/packages/vendor');
+
+        $client->request('GET', '/settings/modules');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('input[role="switch"]:disabled:not(:checked)');
+        self::assertSelectorTextContains('table', 'Dem Modul fehlen seine Pakete (Ordner „vendor“).');
+
+        $client->submit($enableForm);
+        $client->followRedirect();
+        self::assertSelectorExists('.alert-danger');
+        self::assertSame([], self::enabledIds());
+    }
+
     public function testMOD_02_EnableAndDisable(): void
     {
         self::copyModule('fixture-v1');
-        $client = self::client();
+        $client = self::administratorClient();
         $crawler = $client->request('GET', '/settings/modules');
         self::assertSelectorExists('input[role="switch"][aria-label="Modul fixture"]:not(:checked)');
 
@@ -108,27 +131,16 @@ final class ModulePageTest extends WebTestCase
     {
         self::copyModule('fixture-v1');
         self::enableModules(...$enabledIds);
-        $client = self::createClient();
+        $client = self::administratorClient();
         $form = self::moduleForm($client->request('GET', '/settings/modules'), $action);
         // No page before: the request carries no Referer of the page either.
-        $client->restart();
+        $client->getHistory()->clear();
 
         $client->submit($form, [], ['HTTP_ORIGIN' => 'https://evil.example']);
 
         $client->followRedirect();
         self::assertSelectorTextContains('.alert-danger', 'Die Anfrage wurde abgelehnt.');
         self::assertSame($enabledIds, self::enabledIds());
-    }
-
-    /**
-     * A client that sends the origin of the page, as a browser does with a form.
-     */
-    private static function client(): KernelBrowser
-    {
-        $client = self::createClient();
-        $client->setServerParameter('HTTP_ORIGIN', 'http://localhost');
-
-        return $client;
     }
 
     private static function moduleForm(Crawler $crawler, string $action): Form

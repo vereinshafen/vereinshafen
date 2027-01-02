@@ -1,0 +1,24 @@
+{
+    "name": "vereinshafen/module-packages",
+    "type": "vereinshafen-module",
+    "version": "1.0.0",
+    "license": "AGPL-3.0-only",
+    "require": {
+        "acme/greeting": "^1.0"
+    },
+    "require-dev": {
+        "vereinshafen/vereinshafen": "dev-main"
+    },
+    "autoload": {
+        "psr-4": {
+            "Vereinshafen\\Packages\\": "src/"
+        }
+    },
+    "extra": {
+        "vereinshafen": {
+            "id": "packages",
+            "bundle": "Vereinshafen\\Packages\\PackagesModule",
+            "require": "^0.1"
+        }
+    }
+}
