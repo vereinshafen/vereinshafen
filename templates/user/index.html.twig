@@ -13,7 +13,7 @@
                             {% if user.administrator %}
                                 {{ user_name(user) }}
                             {% else %}
-                                <a href="{{ path('users_show', {id: user.id}) }}">{{ user_name(user) }}</a>
+                                <a class="me-1" href="{{ path('users_show', {id: user.id}) }}">{{ user_name(user) }}</a>
                             {% endif %}
                             {% if user.locked %}<span class="badge bg-secondary-lt">{{ 'user.locked'|trans }}</span>{% endif %}
                         </td>
