@@ -161,7 +161,7 @@ them knows an area. "Administrator" means the one fixed account of IAM-07.
 
 ### Areas (`AREA`)
 
-- ROLE-01 The setup creates the area "Verein", an area like any other. Whoever holds `app.areas` creates and renames areas on the page "Bereiche", archives them with the switch "Archiviert" and takes that back; the list marks archived ones, a name is required and exists only once, and there is no deleting (goal 2) [unit]
+- ROLE-01 The setup creates the area "Verein", an area like any other. Whoever holds `app.areas` creates and renames areas on the page "Bereiche", archives them with the switch "Archiviert", under which stands "Ein archivierter Bereich steht nicht mehr zur Auswahl. Was zu ihm gehört, bleibt erhalten.", and takes that back; the list marks archived ones, a name is required and exists only once, and there is no deleting (goal 2) [unit]
 - ROLE-02 Each grant of a role holds everywhere or in one area; a right that knows no area holds only through a role granted everywhere, and the role form says so at each such right, in a line of its own below a hint it has already: "Wirkt nur mit dem Bereich „Überall“." Above the rights stands once: "Die Rolle vergibst du auf der Seite eines Benutzers, für alle Bereiche („Überall“) oder nur für einen." The three rights of the core know no area (goal 2) [unit]
 - ROLE-08 A page checks the right, and for a record its area, once, when it is entered; a record of another area is refused with 403 by its address. A menu entry or a list with a right that knows areas is open to whoever holds the right in any area, and the list shows only what lies in those areas (goal 2) [unit]
 - ROLE-14 Lists show entries of archived areas too; a form offers only areas that are not archived (goal 2) [unit]
@@ -398,7 +398,7 @@ that continue the numbers here.
 | ROLE-16 | F4 | x |
 | MAIL-19 | F4 | x |
 | MAIL-20 | F4 | x |
-| ROLE-01 | 08 | x |
+| ROLE-01 | F6 | |
 | ROLE-02 | F5 | x |
 | ROLE-08 | 08 | x |
 | ROLE-14 | 08 | x |
