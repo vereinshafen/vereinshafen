@@ -28,7 +28,8 @@ final class RoleGrantType extends AbstractType
                 ->createQueryBuilder('role')
                 ->orderBy('role.name'),
             'label' => 'user.grant.role',
-            'constraints' => [new NotNull()],
+            'placeholder' => 'user.grant.choice_role',
+            'constraints' => [new NotNull(message: 'grant.role_required')],
             'mapped' => false
         ]);
         $builder->add('area', EntityType::class, [
@@ -36,7 +37,7 @@ final class RoleGrantType extends AbstractType
             'choice_label' => 'name',
             'choices' => $options['areas'],
             'label' => 'user.grant.area',
-            'placeholder' => 'user.grant.choice_everywhere',
+            'placeholder' => 'user.grant.everywhere',
             'required' => false,
             'mapped' => false
         ]);

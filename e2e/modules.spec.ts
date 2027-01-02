@@ -133,6 +133,24 @@ test.describe('after the restart', { tag: '@after-restart' }, () => {
     });
 });
 
+test('MOD_15 select arrows and ticks within the policy', async ({ page }) => {
+    const blockedScripts = collectBlockedScripts(page);
+
+    await page.goto('/users', { timeout: 15_000 });
+    await page.getByLabel('E-Mail-Adresse', { exact: true }).fill('richtlinie@example.org', { timeout: 5_000 });
+    await page.getByRole('button', { name: 'Anlegen', exact: true }).click({ timeout: 5_000 });
+    await expect(page.getByText('Der Benutzer richtlinie@example.org ist angelegt.')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('select').first()).toBeVisible({ timeout: 5_000 });
+
+    await page.goto('/settings/roles', { timeout: 15_000 });
+    await page.getByRole('link', { name: 'Vorstand', exact: true }).click({ timeout: 5_000 });
+    await expect(page).toHaveURL(/\/settings\/roles\/\d+$/, { timeout: 10_000 });
+    await expect(page.locator('input[type=checkbox]:checked').first()).toBeVisible({ timeout: 5_000 });
+    await page.waitForLoadState('load', { timeout: 10_000 });
+
+    expect(blockedScripts).toEqual([]);
+});
+
 test('UI_22 entry of the open page highlighted in the menu', async ({ page }) => {
     await page.goto('/settings/roles', { timeout: 15_000 });
     await page.getByLabel('Name', { exact: true }).fill('Kassenprüfung', { timeout: 5_000 });

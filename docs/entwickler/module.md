@@ -16,12 +16,13 @@ scripts/php composer test
 scripts/php composer lint
 ```
 
-`scripts/demo` startet die Anwendung mit Mailpit zum Ansehen, ohne `.env`, unter
-`http://127.0.0.1:8080` und `http://127.0.0.1:8025`. Jeder Start leert die Demo und
-speichert erfundene Daten neu. Die Anmeldungen (Passwort `demo-passwort`) gibt der Start
-aus: `admin@example.org` (Administrator), `vorstand@example.org` (Vorstand überall),
-`jugend@example.org` (Jugendleitung im Bereich „Jugend“), `mitglied@example.org` (ohne
-Rolle) und `gesperrt@example.org` (gesperrt).
+`scripts/demo [<Modulordner>]` startet die Anwendung mit Mailpit zum Ansehen, ohne
+`.env`, unter `http://127.0.0.1:8080` und `http://127.0.0.1:8025`. Jeder Start leert die
+Demo und speichert erfundene Daten neu. Mit einem Modulordner, etwa
+`scripts/demo ../module-example`, kopiert das Skript das Modul in die Demo und schaltet
+es ein, bevor die Daten entstehen. Liegt im Modul `scripts/demo-data.php`, läuft es nach
+den Demo-Daten des Kerns im selben Container, als PHP-Skript über die Standardeingabe;
+so kommen Daten des Moduls dazu. Am Ende gibt das Skript Anmeldungen und Passwort aus.
 
 `scripts/ci` führt aus, was auch GitHub prüft: Linter, Tests, Paketprüfung
 (`composer audit`, `importmap:audit`) und den Bau des Images. `scripts/e2e` startet
@@ -78,6 +79,10 @@ Konfiguration:
   `doctrine:migrations:generate` schreibt nur `Version<Zeitstempel>`; den Namen
   hängst du vor dem ersten Lauf an und änderst ihn nie mehr. Offene Migrationen laufen
   bei der ersten Anfrage nach einer Änderung.
+  Migrationen des Kerns und der Module laufen nach Zeitstempel geordnet, bei gleichem
+  Zeitstempel nach dem vollen Klassennamen. Verweist eine Tabelle deines Moduls auf eine
+  Tabelle des Kerns, braucht ihre Migration deshalb einen späteren Zeitstempel als die
+  Migration dieser Tabelle. Siehe [Beziehungen](#beziehungen-und-fremdschlüssel).
 - `assets/` unter der Adresse `modules/<id>/`; Stimulus-Controller in
   `assets/controllers/<id>/` heißen `<id>--<name>`. Ein Modul kann keine
   eigenen Pakete in die Importmap aufnehmen, es nutzt die des Kerns und
@@ -599,6 +604,30 @@ example:
         empty: 'Schreib einen Text in die Notiz.'
 ```
 
+## Beziehungen und Fremdschlüssel
+
+Für jede Beziehung legst du fest, was geschieht, wenn ihr Ziel gelöscht wird, und
+schreibst es als Fremdschlüssel in die Migration:
+
+```php
+$table->addForeignKeyConstraint('area', ['area_id'], ['id']);                        // ohne onDelete
+$table->addForeignKeyConstraint('app_user', ['author_id'], ['id'], ['onDelete' => 'SET NULL']);
+$table->addForeignKeyConstraint('note_group', ['group_id'], ['id'], ['onDelete' => 'CASCADE']);
+```
+
+- `onDelete: 'CASCADE'`: Der Eintrag wird mit gelöscht, so wie die Vergabe einer Rolle mit
+  ihrem Benutzer.
+- `onDelete: 'SET NULL'`: Der Eintrag bleibt ohne den Verweis, wie eine Notiz ohne ihren
+  Autor. Die Spalte muss dann leer sein dürfen.
+- Ohne `onDelete`: Das Ziel lässt sich nicht löschen, solange noch etwas darauf
+  verweist. Das passt für Bereiche, die man nur archiviert. Hat das Ziel eine Seite zum
+  Löschen (Benutzer, Rolle), zeigt sie statt eines Fehlers eine Meldung.
+
+Eine Tabelle deines Moduls darf auf eine Tabelle des Kerns verweisen (`area`, `app_user`,
+`role`). Der Fremdschlüssel gilt auch, solange das Modul ausgeschaltet ist: Ohne passendes
+`onDelete` verhindert er weiter das Löschen im Kern. Die Migration braucht einen späteren
+Zeitstempel als die der Kerntabelle.
+
 ## Seiten und Formulare
 
 **Eigene Prüfungen** für Eingaben liegen im Ordner `Validator/` ihres Themas und
@@ -622,8 +651,16 @@ final class ExampleTwigExtension
 }
 ```
 
-Eine Seite erweitert `base.html.twig`. Der Seitentitel steht als `h1` über den
-Cards.
+Eine Seite erweitert `base.html.twig`. Den Seitentitel setzt `Core:PageTitle`; er steht
+als `h1` über den Cards. Jede Seite unterhalb einer Liste (die Seite eines Eintrags)
+bekommt damit den Link zurück zur Liste: `link` ist die Adresse der Liste, `linkText` ihr
+Name. Der Link steht mit einem Pfeil über dem Titel. Seiten, die im Menü stehen, haben
+keinen Link.
+
+```twig
+<twig:Core:PageTitle title="{{ note.title }}" link="{{ path('example_list') }}" linkText="{{ 'note.list'|trans(domain: 'example') }}" />
+<twig:Core:PageTitle title="{{ 'note.title'|trans(domain: 'example') }}" />
+```
 
 **Texte:** Nenne bei jedem Text die Übersetzungsdatei deines Moduls, im Template wie in
 PHP mit `domain: 'example'`. Symfonys `trans_default_domain` hilft nicht: Es gilt nicht
@@ -634,7 +671,7 @@ Inhalt ist frei: Text und Formulare stehen in `card-body`, eine Tabelle steht di
 in der Card und reicht so bis zum Rand.
 
 ```twig
-<h1 class="page-title mb-3">{{ 'note.title'|trans(domain: 'example') }}</h1>
+<twig:Core:PageTitle title="{{ 'note.title'|trans(domain: 'example') }}" />
 <twig:Core:Card title="{{ 'note.list'|trans(domain: 'example') }}">
     <div class="card-body">Inhalt</div>
 </twig:Core:Card>

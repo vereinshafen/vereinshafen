@@ -8,4 +8,4 @@ page:
     text: 'Testmodul, Fassung 1'
 right:
     notes: Notizen des Testmoduls sehen
-    notes_help: Nur für die Tests.
+    notes_help: 'Nur für die <b>Tests</b>.'

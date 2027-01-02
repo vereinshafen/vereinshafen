@@ -1,3 +1,5 @@
 doctrine_migrations:
     migrations_paths:
         'Vereinshafen\Migrations': '%kernel.project_dir%/migrations'
+    services:
+        'Doctrine\Migrations\Version\Comparator': 'Vereinshafen\Module\MigrationComparator'

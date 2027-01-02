@@ -32,6 +32,10 @@ trait LoggedIn
         $client->setServerParameter('HTTP_ORIGIN', 'http://localhost');
         $client->request('GET', '/login');
         $connection = self::getContainer()->get(Connection::class);
+        // The test module places refers to users, roles and areas.
+        if ($connection->createSchemaManager()->tablesExist(['places_place'])) {
+            $connection->createQueryBuilder()->delete('places_place')->executeStatement();
+        }
         $connection->createQueryBuilder()->delete('app_user')->executeStatement();
         $connection->createQueryBuilder()->delete('role')->executeStatement();
         // After app_user, whose deletion ends the grants that name an area.

@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Access\Controller;
 
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -74,7 +75,13 @@ final class RoleController extends AbstractController
             return $this->redirectToRoute('roles_show', ['id' => $id]);
         }
         $this->entityManager->remove($role);
-        $this->entityManager->flush();
+        try {
+            $this->entityManager->flush();
+        } catch (ForeignKeyConstraintViolationException) {
+            $this->addFlash('danger', new TranslatableMessage('role.delete.referred', ['%name%' => $role->getName()]));
+
+            return $this->redirectToRoute('roles_show', ['id' => $id]);
+        }
         $this->addFlash('success', new TranslatableMessage('role.deleted', ['%name%' => $role->getName()]));
 
         return $this->redirectToRoute('roles');

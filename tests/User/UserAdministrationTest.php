@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Tests\User;
 
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -298,7 +299,7 @@ final class UserAdministrationTest extends WebTestCase
         $crawler = $client->followRedirect();
         self::assertSelectorExists('.alert-success');
         self::assertCount(0, $crawler->filter('form .alert-success'), 'The message does not stand at the top.');
-        self::assertSame([['Kasse', 'überall'], ['Vorstand', 'überall']], self::grantLines($crawler));
+        self::assertSame([['Kasse', 'Überall'], ['Vorstand', 'Überall']], self::grantLines($crawler));
     }
 
     public function testROLE_03_RevokesRole(): void
@@ -314,7 +315,7 @@ final class UserAdministrationTest extends WebTestCase
 
         self::assertResponseRedirects(self::pageOf($user));
         $crawler = $client->followRedirect();
-        self::assertSame([['Vorstand', 'überall']], self::grantLines($crawler));
+        self::assertSame([['Vorstand', 'Überall']], self::grantLines($crawler));
         $client->getCookieJar()->expire('PHPSESSID');
         $client->loginUser($user);
         $client->request('GET', '/users');
@@ -332,16 +333,79 @@ final class UserAdministrationTest extends WebTestCase
 
         $crawler = $client->request('GET', self::pageOf($user));
 
+        $table = self::rolesCard($crawler)->filter('table');
+        self::assertSame(['Rolle', 'Bereich', 'Aktion'], $table->filter('thead th')->extract(['_text']));
+        self::assertSame('Aktion', $table->filter('thead th.visually-hidden, thead th .visually-hidden')->text());
         self::assertSame(
-            [['Kasse', 'überall'], ['Kasse', 'Jugend'], ['Vorstand', 'Sommerfest (archiviert)']],
+            [['Kasse', 'Überall'], ['Kasse', 'Jugend'], ['Vorstand', 'Sommerfest [archiviert]']],
             self::grantLines($crawler)
         );
+    }
+
+    public function testROLE_17_NoHeadWithoutGrant(): void
+    {
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+        self::createRole('Kasse', ['app.users']);
+
+        $crawler = $client->request('GET', self::pageOf($user));
+
+        $card = self::rolesCard($crawler);
+        self::assertCount(0, $card->filter('table'));
+        self::assertCount(0, $card->filter('th'));
+    }
+
+    public function testROLE_17_NothingChosenAtFirst(): void
+    {
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+        self::createRole('Kasse', ['app.users']);
+        self::createRole('Vorstand', ['app.settings']);
+        self::createArea('Jugend');
+
+        $crawler = $client->request('GET', self::pageOf($user));
+
+        $roleOptions = $crawler->filter('select[name="role_grant[role]"] option');
+        self::assertSame(['', 'Bitte wählen'], [$roleOptions->first()->attr('value'), $roleOptions->first()->text()]);
+        $areaOptions = $crawler->filter('select[name="role_grant[area]"] option');
+        self::assertSame('Überall', $areaOptions->first()->text());
+        $form = $crawler->selectButton('Hinzufügen')->form();
+        self::assertSame('', $form->getValues()['role_grant[role]']);
+        self::assertSame($areaOptions->first()->attr('value'), $form->getValues()['role_grant[area]']);
+    }
+
+    public function testROLE_17_RoleRequired(): void
+    {
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+        self::createRole('Kasse', ['app.users']);
+
+        $client->request('GET', self::pageOf($user));
+        $client->submitForm('Hinzufügen', ['role_grant[role]' => '', 'role_grant[area]' => '']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextSame('#role_grant_role.is-invalid ~ .invalid-feedback', 'Bitte wähle eine Rolle.');
+        self::assertCount(0, self::grantLines($client->request('GET', self::pageOf($user))));
+    }
+
+    public function testROLE_17_WithoutRoleOnlyHint(): void
+    {
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+
+        $crawler = $client->request('GET', self::pageOf($user));
+
+        $card = self::rolesCard($crawler);
+        self::assertCount(1, $card->filter('a[href="/settings/roles"]'));
+        self::assertCount(0, $card->filter('form, select, input'));
+        self::assertCount(0, $crawler->selectButton('Hinzufügen'));
     }
 
     public function testROLE_17_ChoicesWithoutArchivedAreas(): void
     {
         $client = self::client();
         $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+        self::createRole('Kasse', ['app.users']);
         self::createArea('Jugend');
         self::createArea('Sommerfest', true);
 
@@ -365,7 +429,7 @@ final class UserAdministrationTest extends WebTestCase
         }
 
         self::assertSame(
-            [['Kasse', 'überall'], ['Kasse', 'Jugend'], ['Kasse', 'Sommerfest']],
+            [['Kasse', 'Überall'], ['Kasse', 'Jugend'], ['Kasse', 'Sommerfest']],
             self::grantLines($client->followRedirect())
         );
     }
@@ -412,7 +476,30 @@ final class UserAdministrationTest extends WebTestCase
         $client->submitForm('Speichern', ['area[archived]' => true]);
 
         $crawler = $client->request('GET', self::pageOf($user));
-        self::assertSame([['Kasse', 'Jugend (archiviert)']], self::grantLines($crawler));
+        self::assertSame([['Kasse', 'Jugend [archiviert]']], self::grantLines($crawler));
+    }
+
+    public function testUI_27_DeleteUserReferredToRefused(): void
+    {
+        self::copyModule('places', 'places');
+        self::enableModules('places');
+        $client = self::client();
+        $user = self::createUser(self::EMAIL, false, self::PASSWORD);
+        $area = self::createArea('Winterfest');
+        self::getContainer()->get(Connection::class)->insert(
+            'places_place',
+            ['name' => 'Glühweinstand', 'area_id' => $area->getId(), 'keeper_id' => $user->getId()]
+        );
+
+        self::submitAction($client, $user, 'delete', 'Löschen');
+
+        self::assertResponseRedirects(self::pageOf($user));
+        $client->followRedirect();
+        self::assertSelectorTextContains(
+            '.alert-danger',
+            'kann nicht gelöscht werden, solange noch Einträge auf ihn verweisen.'
+        );
+        self::assertNotNull(self::findUserById($user));
     }
 
     /**
@@ -540,15 +627,36 @@ final class UserAdministrationTest extends WebTestCase
     }
 
     /**
-     * @return list<array{string, string}> role and "überall" or the area of every line of the card "Rollen"
+     * The badge of an archived area follows its name in brackets: "Jugend [archiviert]".
+     *
+     * @return list<array{string, string}> role and "Überall" or the area of every line of the card "Rollen"
      */
     private static function grantLines(Crawler $crawler): array
     {
         return self::grantLineRows($crawler)->each(static function (Crawler $row): array {
             $cells = $row->filter('td');
+            $area = $cells->eq(1)->text();
+            $badge = $cells->eq(1)->filter('.badge');
+            if ($badge->count() === 1) {
+                $name = trim(substr($area, 0, -strlen($badge->text())));
+                $area = $name . ' [' . $badge->text() . ']';
+            }
 
-            return [$cells->eq(0)->text(), $cells->eq(1)->text()];
+            return [$cells->eq(0)->text(), $area];
         });
+    }
+
+    /**
+     * The card "Rollen" of the page of a user.
+     */
+    private static function rolesCard(Crawler $crawler): Crawler
+    {
+        $card = $crawler
+            ->filter('.card')
+            ->reduce(static fn (Crawler $card): bool => $card->filter('.card-title')->text('') === 'Rollen');
+        self::assertCount(1, $card);
+
+        return $card;
     }
 
     /**

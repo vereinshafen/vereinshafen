@@ -58,12 +58,16 @@ final class RoleType extends AbstractType
         foreach ($this->rights->groups() as $index => $group) {
             foreach ($view['rights_' . $index] as $checkbox) {
                 $right = $registered[$checkbox->vars['value']];
-                $help = $right->hint?->trans($this->translator);
-                if (!$right->perArea) {
-                    $sentence = $this->translator->trans('access.right.everywhere_only');
-                    $help = $help === null ? $sentence : $help . ' ' . $sentence;
+                $lines = [];
+                if ($right->hint !== null) {
+                    $lines[] = $right->hint->trans($this->translator);
                 }
+                if (!$right->perArea) {
+                    $lines[] = $this->translator->trans('access.right.everywhere_only');
+                }
+                $help = $lines === [] ? null : implode('<br>', array_map(htmlspecialchars(...), $lines));
                 $checkbox->vars['help'] = $help;
+                $checkbox->vars['help_html'] = true;
                 $checkbox->vars['help_translation_domain'] = false;
                 if ($help !== null) {
                     $checkbox->vars['attr']['aria-describedby'] = $checkbox->vars['id'] . '_help';

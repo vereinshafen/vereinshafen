@@ -3,7 +3,7 @@
 {% block title %}{{ area.name }} - {{ parent() }}{% endblock %}
 
 {% block body %}
-    <h1 class="page-title mb-3">{{ area.name }}</h1>
+    <twig:Core:PageTitle title="{{ area.name }}" link="{{ path('areas') }}" linkText="{{ 'menu.areas'|trans }}" />
     <twig:Core:Card title="{{ 'area.edit_title'|trans }}">
         <div class="card-body">
             {{ form_start(form) }}

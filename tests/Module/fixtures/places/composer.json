@@ -8,13 +8,13 @@
     },
     "autoload": {
         "psr-4": {
-            "Vereinshafen\\Places\\": "src/"
+            "Vereinshafen\\Ablage\\": "src/"
         }
     },
     "extra": {
         "vereinshafen": {
             "id": "places",
-            "bundle": "Vereinshafen\\Places\\PlacesModule"
+            "bundle": "Vereinshafen\\Ablage\\PlacesModule"
         }
     }
 }

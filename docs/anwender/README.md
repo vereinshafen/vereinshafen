@@ -17,6 +17,8 @@ der Begrüßung „Hallo, Administrator“ (andere Benutzer begrüßt das Dashbo
 - „Einstellungen“ ist kein Link, sondern klappt beim Klick auf und zu. Darunter stehen
   „Allgemein“ (die Karten der Einstellungen), „Rollen“, „Bereiche“ und „Module“, dazu die Seiten,
   die Module hier eintragen. Jeder sieht nur die Seiten, die er öffnen darf.
+- Die Seite eines Benutzers, einer Rolle und eines Bereichs hat über dem Titel einen Link
+  mit Pfeil zurück zur Liste („Benutzer“, „Rollen“, „Bereiche“).
 - Hell oder dunkel: Im Benutzermenü steht die Gruppe „Darstellung“ mit „Hell“, „Dunkel“
   und „Automatisch“ (Vorgabe; folgt der Einstellung deines Geräts). Die Wahl gilt für
   dein Konto, auch auf anderen Geräten.
@@ -58,8 +60,8 @@ kann sein Passwort ändern, zwischen hell und dunkel wählen und sich abmelden.
   Moduls.
 
 **Überall oder in einem Bereich:** Eine Rolle gilt, wo sie vergeben wird: überall oder
-nur in einem [Bereich](#bereiche). Die Rechte des Kerns gelten nur, wenn die Rolle überall
-vergeben ist; darauf weist der Hinweis „Gilt nur, wenn die Rolle überall vergeben ist.“
+nur in einem [Bereich](#bereiche). Die Rechte des Kerns wirken nur, wenn die Rolle überall
+vergeben ist; darauf weist der Hinweis „Wirkt nur mit dem Bereich „Überall“.“
 unter dem Recht hin. Ein Modul kann Rechte anbieten, die auch in einem einzelnen Bereich
 gelten. Vergeben wird die Rolle auf der Seite des [Benutzers](#benutzer).
 
@@ -77,7 +79,9 @@ einem Namen und den angekreuzten Rechten eine Rolle an.
 - **Ändern:** Ein Klick auf die Rolle öffnet sie. Name und Rechte änderst du und klickst
   „Speichern“.
 - **Löschen:** „Rolle löschen“ fragt nach und nennt, wie viele Benutzer die Rolle haben.
-  Mit der Rolle endet, was sie vergeben hat.
+  Mit der Rolle endet, was sie vergeben hat. Verweist noch etwas auf die Rolle, etwa der
+  Eintrag eines Moduls, steht oben „Die Rolle … kann nicht gelöscht werden, solange noch
+  Einträge auf sie verweisen.“, und die Rolle bleibt.
 - **Vorstand:** Bei der Einrichtung entsteht die Rolle „Vorstand“ mit allen Rechten, die es
   dann gibt. Sie lässt sich ändern und löschen wie jede andere. Ein Recht, das später
   dazukommt, hakst du von Hand an.
@@ -102,16 +106,19 @@ mit einer E-Mail-Adresse einen Benutzer an. Ein Klick auf einen Benutzer öffnet
 - **Sperren:** Der Schalter „Gesperrt“ sperrt den Benutzer oder hebt die Sperre auf.
   Ein gesperrter Benutzer kann sich nicht anmelden, und seine offenen Sitzungen enden.
 - **Löschen:** „Benutzer löschen“ fragt nach; das Löschen lässt sich nicht rückgängig machen.
-- **Rollen:** Die Karte „Rollen“ auf der Seite des Benutzers zeigt jede Rolle, die er hat,
-  in einer Zeile: die Rolle und „überall“ oder der Bereich (ein archivierter Bereich trägt
-  „(archiviert)“). „Entfernen“ nimmt die Zeile weg. Darunter vergibt das Formular eine
-  Rolle: Du wählst die „Rolle“, bei „Gilt für“ „Überall“ oder einen Bereich, und klickst
-  „Hinzufügen“. „Gilt für“ bietet alle Bereiche an, die nicht archiviert sind. Dieselbe
-  Rolle kann er in mehreren Bereichen haben. Gibt es noch keine Rolle, führt ein Link zu
-  „Rollen anlegen“.
+  Verweist noch etwas auf den Benutzer, steht oben „Der Benutzer … kann nicht gelöscht
+  werden, solange noch Einträge auf ihn verweisen.“, und der Benutzer bleibt.
+- **Rollen:** Die Karte „Rollen“ auf der Seite des Benutzers zeigt in einer Tabelle jede
+  Rolle, die er hat, mit den Spalten „Rolle“ und „Bereich“; im Bereich steht „Überall“ oder
+  der Bereich (ein archivierter Bereich trägt das Kennzeichen „archiviert“ wie in der Liste
+  der Bereiche). „Entfernen“ nimmt die Zeile weg. Darunter vergibt das Formular eine Rolle:
+  Du wählst die „Rolle“ (zuerst steht „Bitte wählen“), bei „Bereich“ „Überall“ oder einen
+  Bereich, und klickst „Hinzufügen“. „Bereich“ bietet alle Bereiche an, die nicht
+  archiviert sind. Dieselbe Rolle kann er in mehreren Bereichen haben. Gibt es noch keine
+  Rolle, steht dort nur ein Link zu „Rollen anlegen“.
   Beispiel: Die Jugendleiterin soll die Rechte eines Moduls nur für „Jugend“ haben. Lege
   eine Rolle „Jugendleitung“ mit diesen Rechten an, öffne ihre Seite, wähle die Rolle, bei
-  „Gilt für“ „Jugend“ und klicke „Hinzufügen“. Für andere Bereiche hat sie das Recht nicht.
+  „Bereich“ „Jugend“ und klicke „Hinzufügen“. Für andere Bereiche hat sie das Recht nicht.
 - **Administrator:** Er steht in der Liste ohne Link, eine eigene Seite hat er nicht. Seine
   E-Mail-Adresse ändert der Server-Betreuer mit dem
   [Befehl `app:admin:email`](../betrieb/befehle.md#appadminemail); sein Passwort
@@ -132,7 +139,7 @@ einem Namen und „Anlegen“ einen Bereich an.
 - **Archivieren:** Auf der Seite des Bereichs schaltet „Archiviert“ ihn weg, etwa wenn es
   ihn nicht mehr gibt. Ein archivierter Bereich steht in der Liste als „archiviert“ und wird
   beim Vergeben von Rollen nicht mehr angeboten. Was schon vergeben ist, bleibt: Die Zeile
-  steht weiter auf der Seite des Benutzers, mit „(archiviert)“. Schaltest du „Archiviert“
+  steht weiter auf der Seite des Benutzers, mit dem Kennzeichen „archiviert“. Schaltest du „Archiviert“
   wieder aus, ist der Bereich wieder wie vorher.
 - **Löschen:** Einen Bereich löschen kannst du nicht, nur archivieren.
 

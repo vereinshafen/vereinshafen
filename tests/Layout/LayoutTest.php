@@ -2,7 +2,10 @@
 
 namespace Vereinshafen\Tests\Layout;
 
+use Closure;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 
@@ -48,6 +51,72 @@ final class LayoutTest extends WebTestCase
         } finally {
             self::putDatabaseUrl($databaseUrl);
         }
+    }
+
+    /**
+     * Each case: a closure that stores the entry and gives the address of its page, the link of the list and its name.
+     *
+     * @return array<string, array{Closure(): string, string, string}>
+     */
+    public static function pagesBelowList(): array
+    {
+        return [
+            'user' => [
+                static fn (): string => '/users/' . self::createUser('kasse@example.org', false, self::PASSWORD)
+                    ->getId(),
+                '/users',
+                'Benutzer'
+            ],
+            'role' => [
+                static fn (): string => '/settings/roles/' . self::createRole('Kasse', ['app.users'])->getId(),
+                '/settings/roles',
+                'Rollen'
+            ],
+            'area' => [
+                static fn (): string => '/settings/areas/' . self::createArea('Jugend')->getId(),
+                '/settings/areas',
+                'Bereiche'
+            ]
+        ];
+    }
+
+    /**
+     * @param Closure(): string $page
+     */
+    #[DataProvider('pagesBelowList')]
+    public function testUI_08_LinkBackToList(Closure $page, string $list, string $name): void
+    {
+        $client = self::administratorClient();
+
+        $links = self::linksAboveTitle($client->request('GET', $page()));
+
+        self::assertCount(1, $links);
+        self::assertSame($list, $links->attr('href'));
+        self::assertSame($name, trim($links->text()));
+        self::assertCount(1, $links->filter('svg[aria-hidden="true"]'), 'The arrow is hidden from screen readers.');
+    }
+
+    public function testUI_08_NoLinkOnPagesInMenu(): void
+    {
+        $client = self::administratorClient();
+        $pages = $client->request('GET', '/')->filter('aside ul a[href]')->extract(['href']);
+        self::assertNotEmpty($pages);
+
+        foreach (array_unique($pages) as $page) {
+            self::assertCount(0, self::linksAboveTitle($client->request('GET', $page)), $page);
+        }
+    }
+
+    /**
+     * Checks that the page came with one title and gives the links that stand before the title, at its level.
+     */
+    private static function linksAboveTitle(Crawler $crawler): Crawler
+    {
+        self::assertResponseIsSuccessful();
+        $title = '//*[contains(@class, "page-body")]//h1[contains(concat(" ", @class, " "), " page-title ")]';
+        self::assertCount(1, $crawler->filterXPath($title));
+
+        return $crawler->filterXPath($title . '/preceding-sibling::*/descendant-or-self::a');
     }
 
     private static function putDatabaseUrl(string $url): void

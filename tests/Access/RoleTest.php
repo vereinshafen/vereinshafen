@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Tests\Access;
 
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -22,7 +23,10 @@ final class RoleTest extends WebTestCase
 
     private const string NOTES = 'Notizen des Testmoduls sehen';
 
-    private const string EVERYWHERE_ONLY = 'Gilt nur, wenn die Rolle überall vergeben ist.';
+    private const string EVERYWHERE_ONLY = 'Wirkt nur mit dem Bereich „Überall“.';
+
+    private const string GRANTING = 'Die Rolle vergibst du auf der Seite eines Benutzers, für alle Bereiche '
+        . '(„Überall“) oder nur für einen.';
 
     public function testROLE_04_ModuleRightInForm(): void
     {
@@ -177,13 +181,15 @@ final class RoleTest extends WebTestCase
         $crawler = self::administratorClient()->request('GET', '/settings/roles');
 
         self::assertSame(
-            'Wer Module hochladen darf, kann auf dem Server alles tun. ' . self::EVERYWHERE_ONLY,
-            self::helpOf($crawler, 'Einstellungen und Module verwalten')
+            ['Wer Module hochladen darf, kann auf dem Server alles tun.', self::EVERYWHERE_ONLY],
+            self::helpLinesOf($crawler, 'Einstellungen und Module verwalten')
         );
         self::assertSame(
-            'Wer dieses Recht hat, kann sich jedes andere Recht geben, auch „Einstellungen und Module verwalten“. '
-                . self::EVERYWHERE_ONLY,
-            self::helpOf($crawler, 'Benutzer und Rollen verwalten')
+            [
+                'Wer dieses Recht hat, kann sich jedes andere Recht geben, auch „Einstellungen und Module verwalten“.',
+                self::EVERYWHERE_ONLY
+            ],
+            self::helpLinesOf($crawler, 'Benutzer und Rollen verwalten')
         );
     }
 
@@ -204,9 +210,59 @@ final class RoleTest extends WebTestCase
                 continue;
             }
             $hint = $right->hint?->trans($translator);
-            $help = $hint === null ? self::EVERYWHERE_ONLY : $hint . ' ' . self::EVERYWHERE_ONLY;
-            self::assertSame($help, self::helpOf($crawler, $label), $right->name);
+            $lines = $hint === null ? [self::EVERYWHERE_ONLY] : [$hint, self::EVERYWHERE_ONLY];
+            self::assertSame($lines, self::helpLinesOf($crawler, $label), $right->name);
         }
+    }
+
+    public function testROLE_02_SentenceAboveRights(): void
+    {
+        $client = self::administratorClient();
+        $role = self::createRole('Kasse', ['app.users']);
+
+        foreach (['/settings/roles', self::pageOf($role)] as $page) {
+            $form = $client->request('GET', $page)->filter('form[name="role"]');
+            $text = $form->text();
+            $firstRight = self::rightLabels($form)[0];
+
+            self::assertSame(1, substr_count($text, self::GRANTING), $page);
+            self::assertLessThan(strpos($text, $firstRight), strpos($text, self::GRANTING), $page);
+        }
+    }
+
+    public function testROLE_02_ModuleHintAsText(): void
+    {
+        self::copyModule('fixture-v1');
+        self::enableModules('fixture');
+
+        $crawler = self::administratorClient()->request('GET', '/settings/roles');
+        $lines = self::helpLinesOf($crawler, self::NOTES);
+
+        self::assertSame(['Nur für die <b>Tests</b>.', self::EVERYWHERE_ONLY], $lines);
+        self::assertCount(0, self::checkOf($crawler, self::NOTES)->filter('b'));
+    }
+
+    public function testUI_27_DeleteRoleReferredToRefused(): void
+    {
+        self::copyModule('places', 'places');
+        self::enableModules('places');
+        $client = self::administratorClient();
+        $role = self::createRole('Platzwart', []);
+        $connection = self::getContainer()->get(Connection::class);
+        $connection->createQueryBuilder()->delete('places_place')->executeStatement();
+        $area = self::createArea('Sommerfest');
+        $connection->insert(
+            'places_place',
+            ['name' => 'Festzelt', 'area_id' => $area->getId(), 'keeper_role_id' => $role->getId()]
+        );
+
+        $crawler = $client->request('GET', self::pageOf($role));
+        $client->submit($crawler->selectButton('Löschen')->form());
+
+        self::assertResponseRedirects(self::pageOf($role));
+        $client->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', 'kann nicht gelöscht werden');
+        self::assertNotNull(self::findRole('Platzwart'));
     }
 
     private static function pageOf(Role $role): string
@@ -310,17 +366,29 @@ final class RoleTest extends WebTestCase
     }
 
     /**
-     * The help of the checkbox of the right with this label: the element its aria-describedby names, which stands
-     * in the form-check of that checkbox.
+     * The lines of the help of the checkbox of the right with this label: the element its aria-describedby names,
+     * which stands in the form-check of that checkbox, split at its line breaks.
+     *
+     * @return list<string>
      */
-    private static function helpOf(Crawler $crawler, string $label): string
+    private static function helpLinesOf(Crawler $crawler, string $label): array
     {
         $help = self::boxOf($crawler, $label)->attr('aria-describedby');
         self::assertNotNull($help, $label);
         $helpInCheck = self::checkOf($crawler, $label)->filter('#' . $help);
         self::assertCount(1, $helpInCheck, $label);
+        $lines = [''];
+        $helpNode = $helpInCheck->getNode(0);
+        self::assertNotNull($helpNode, $label);
+        foreach ($helpNode->childNodes as $node) {
+            if ($node->nodeName === 'br') {
+                $lines[] = '';
+            } else {
+                $lines[array_key_last($lines)] .= $node->textContent;
+            }
+        }
 
-        return trim($helpInCheck->text());
+        return array_map(trim(...), $lines);
     }
 
     /**

@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Places;
+namespace Vereinshafen\Ablage;
 
 use Symfony\Component\Translation\TranslatableMessage;
 use Vereinshafen\Layout\Api\MenuProviderInterface;

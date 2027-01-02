@@ -58,7 +58,8 @@ final class ContentSecurityPolicyTest extends WebTestCase
 
     /**
      * Checks the policy of the response: scripts only from the installation
-     * and with a nonce, no host in any directive.
+     * and with a nonce, images from the installation and as data:, no host
+     * in any directive.
      *
      * @return array{nonce: string, withoutNonce: string}
      */
@@ -70,13 +71,20 @@ final class ContentSecurityPolicyTest extends WebTestCase
             self::fail('No script-src with the installation and a nonce: ' . $policy);
         }
 
+        $imageSources = null;
         foreach (explode(';', $policy) as $directive) {
             $sources = preg_split('/\s+/', trim($directive), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-            array_shift($sources);
+            $name = array_shift($sources);
+            if ($name === 'img-src') {
+                $imageSources = $sources;
+                $sources = array_diff($sources, ['data:']);
+            }
             foreach ($sources as $source) {
                 self::assertMatchesRegularExpression("/^'[^']+'$/", $source, 'A host in the policy: ' . $policy);
             }
         }
+        $imagesMessage = 'Images only from the installation and as data: ' . $policy;
+        self::assertEqualsCanonicalizing(["'self'", 'data:'], $imageSources, $imagesMessage);
 
         return ['nonce' => $match[1], 'withoutNonce' => str_replace($match[1], '', $policy)];
     }

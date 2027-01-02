@@ -3,7 +3,7 @@
 {% block title %}{{ 'module.title'|trans }} - {{ parent() }}{% endblock %}
 
 {% block body %}
-    <h1 class="page-title mb-3">{{ 'module.title'|trans }}</h1>
+    <twig:Core:PageTitle title="{{ 'module.title'|trans }}" />
     <twig:Core:Card title="{{ 'module.installed_title'|trans }}">
         {% if modules %}
             <table class="table card-table">

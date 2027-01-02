@@ -3,7 +3,7 @@
 {% block title %}{{ 'menu.roles'|trans }} - {{ parent() }}{% endblock %}
 
 {% block body %}
-    <h1 class="page-title mb-3">{{ 'menu.roles'|trans }}</h1>
+    <twig:Core:PageTitle title="{{ 'menu.roles'|trans }}" />
     <twig:Core:Card title="{{ 'role.list_title'|trans }}">
         <table class="table card-table">
             <tbody>
@@ -22,6 +22,8 @@
     <twig:Core:Card title="{{ 'role.create_title'|trans }}">
         <div class="card-body">
             {{ form_start(form) }}
+            {{ form_row(form.name) }}
+            <p class="text-secondary">{{ 'role.granting'|trans }}</p>
             {{ form_widget(form) }}
             <button class="btn btn-primary" type="submit">{{ 'role.save'|trans }}</button>
             {{ form_end(form) }}

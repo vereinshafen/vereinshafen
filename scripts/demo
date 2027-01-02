@@ -1,7 +1,13 @@
 #!/bin/sh
-# Starts the application with Mailpit to look at: scripts/demo.
+# Starts the application with Mailpit to look at: scripts/demo [<folder of a module>].
 # Every start empties the demo and stores the demo data anew; the mail server is Mailpit.
+# A module given is switched on and stores its own demo data (its scripts/demo-data.php) after the core's.
 set -e
+module=
+if [ -n "$1" ]; then
+    module=$(cd "$1" && pwd)
+    [ -f "$module/composer.json" ] || { echo "No composer.json in $module" >&2; exit 1; }
+fi
 cd "$(dirname "$0")/.."
 
 # No .env is needed or read.
@@ -20,7 +26,17 @@ compose="docker compose -f compose.yaml -f scripts/demo.compose.yaml"
 
 $compose down --volumes
 $compose up --build --detach --wait --wait-timeout 300
+if [ -n "$module" ]; then
+    $compose cp "$module" app:/app/modules/module
+    $compose exec -T app php -r '
+        $composerJson = json_decode(file_get_contents("modules/module/composer.json"));
+        file_put_contents("modules/enabled.json", json_encode([$composerJson->extra->vereinshafen->id]));
+    '
+fi
 $compose exec -T app php < scripts/demo-data.php
+if [ -f "$module/scripts/demo-data.php" ]; then
+    $compose exec -T app php < "$module/scripts/demo-data.php"
+fi
 
 echo "Application: http://127.0.0.1:8080"
 echo "Mailpit:     http://127.0.0.1:8025"
@@ -28,6 +44,6 @@ echo
 echo "Logins, all with the password demo-passwort:"
 echo "  admin@example.org     administrator"
 echo "  vorstand@example.org  Vorstand everywhere"
-echo "  jugend@example.org    Jugendleitung in the area Jugend"
+echo "  jugend@example.org    Jugendleitung in Jugend and Winterfest 2026"
 echo "  mitglied@example.org  no role"
 echo "  gesperrt@example.org  locked"

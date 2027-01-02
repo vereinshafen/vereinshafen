@@ -3,7 +3,9 @@
 namespace Vereinshafen\Tests\Module;
 
 use Doctrine\DBAL\Connection;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 use Vereinshafen\Tests\LoggedIn;
@@ -100,6 +102,46 @@ final class PendingMigrationRunnerTest extends WebTestCase
             self::MIGRATIONS . 'Version20261231000001_CreateFixtureTables' => 1,
             self::MIGRATIONS . 'Version20261231000002_CreateFixtureTag' => 1
         ], array_map(intval(...), $runs));
+    }
+
+    public function testMOD_34_ModuleForeignKeyOnEmptyDatabase(): void
+    {
+        self::copyModule('places', 'places');
+        self::enableModules('places');
+        $kernel = self::bootKernel();
+        $application = new Application($kernel);
+        $application->setAutoExit(false);
+        $tester = new ApplicationTester($application);
+        $tester->run(['command' => 'doctrine:schema:drop', '--full-database' => true, '--force' => true]);
+        self::assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
+        self::ensureKernelShutdown();
+        new Filesystem()->remove(dirname($kernel->getCacheDir()));
+
+        self::administratorClient()->request('GET', '/places');
+
+        self::assertResponseIsSuccessful();
+        $connection = self::connection();
+        $foreignKeys = $connection->createSchemaManager()
+            ->introspectTableForeignKeyConstraintsByUnquotedName('places_place');
+        $referencedTables = [];
+        foreach ($foreignKeys as $foreignKey) {
+            $referencedTables[] = $foreignKey->getReferencedTableName()->getUnqualifiedName()->getValue();
+        }
+        self::assertContains('area', $referencedTables);
+        // The table was created anew by this request, so its rows stand in the order the migrations ran.
+        $versions = $connection->createQueryBuilder()
+            ->select('version')
+            ->from('doctrine_migration_versions')
+            ->fetchFirstColumn();
+        $createArea = array_search('Vereinshafen\\Migrations\\Version20270102100050_CreateArea', $versions, true);
+        $createPlace = array_search(
+            'Vereinshafen\\Ablage\\Migrations\\Version20270102120000_CreatePlacesPlace',
+            $versions,
+            true
+        );
+        self::assertIsInt($createArea);
+        self::assertIsInt($createPlace);
+        self::assertLessThan($createPlace, $createArea);
     }
 
     private static function connection(): Connection

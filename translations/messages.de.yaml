@@ -55,7 +55,7 @@ module:
         version: 'Das Modul braucht Vereinshafen %constraint%, installiert ist %version%.'
 access:
     right:
-        everywhere_only: Gilt nur, wenn die Rolle überall vergeben ist.
+        everywhere_only: Wirkt nur mit dem Bereich „Überall“.
     group:
         administration: Verwaltung
 settings:
@@ -99,6 +99,7 @@ area:
 role:
     name: Name
     list_title: Alle Rollen
+    granting: Die Rolle vergibst du auf der Seite eines Benutzers, für alle Bereiche („Überall“) oder nur für einen.
     none: Es gibt noch keine Rolle.
     create_title: Neue Rolle
     edit_title: Rolle
@@ -113,6 +114,7 @@ role:
         holders: '{0} Kein Benutzer hat sie.|{1} 1 Benutzer hat sie.|]1,Inf[ %count% Benutzer haben sie.'
         cancel: Abbrechen
         confirm: Löschen
+        referred: 'Die Rolle %name% kann nicht gelöscht werden, solange noch Einträge auf sie verweisen.'
 user:
     administrator: Administrator
     right: Benutzer und Rollen verwalten
@@ -130,6 +132,7 @@ user:
     delete:
         title: Benutzer löschen
         button: Benutzer löschen
+        referred: 'Der Benutzer %email% kann nicht gelöscht werden, solange noch Einträge auf ihn verweisen.'
         question: 'Der Benutzer %email% und seine Anmeldung werden gelöscht. Das lässt sich nicht rückgängig machen.'
         cancel: Abbrechen
         confirm: Löschen
@@ -139,10 +142,10 @@ user:
         link: Rollen anlegen
     grant:
         role: Rolle
-        area: Gilt für
-        choice_everywhere: Überall
-        everywhere: überall
-        archived: (archiviert)
+        area: Bereich
+        action: Aktion
+        choice_role: Bitte wählen
+        everywhere: Überall
         add: Hinzufügen
         remove: Entfernen
         added: Die Rolle ist hinzugefügt.

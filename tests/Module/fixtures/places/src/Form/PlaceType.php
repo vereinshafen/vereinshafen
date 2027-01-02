@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Places\Form;
+namespace Vereinshafen\Ablage\Form;
 
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;

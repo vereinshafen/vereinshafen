@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\User\Controller;
 
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -134,7 +135,14 @@ final class UserController extends AbstractController
             return $this->redirectToRoute('users_show', ['id' => $id]);
         }
         $this->entityManager->remove($user);
-        $this->entityManager->flush();
+        try {
+            $this->entityManager->flush();
+        } catch (ForeignKeyConstraintViolationException) {
+            $message = new TranslatableMessage('user.delete.referred', ['%email%' => $user->getEmail()]);
+            $this->addFlash('danger', $message);
+
+            return $this->redirectToRoute('users_show', ['id' => $id]);
+        }
         $this->addFlash('success', new TranslatableMessage('user.deleted', ['%email%' => $user->getEmail()]));
 
         return $this->redirectToRoute('users');

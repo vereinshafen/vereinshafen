@@ -1,6 +1,6 @@
 <?php
 
-namespace Vereinshafen\Places\Controller;
+namespace Vereinshafen\Ablage\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -8,9 +8,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Vereinshafen\Ablage\Entity\Place;
+use Vereinshafen\Ablage\Form\PlaceType;
 use Vereinshafen\Access\UserAreas;
-use Vereinshafen\Places\Entity\Place;
-use Vereinshafen\Places\Form\PlaceType;
 
 final class PlaceController extends AbstractController
 {
