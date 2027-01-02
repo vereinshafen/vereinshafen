@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Tests\Settings;
 
+use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -56,6 +57,7 @@ final class CheckSettingsCommandTest extends KernelTestCase
      * @param array<string, string> $settings
      */
     #[DataProvider('settings')]
+    #[SkipDatabaseRollback]
     public function testOPS_02_Wrong(array $settings, ?string $wrongSetting): void
     {
         foreach ($settings as $name => $value) {

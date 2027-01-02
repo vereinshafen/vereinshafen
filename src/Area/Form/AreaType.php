@@ -19,6 +19,7 @@ final class AreaType extends AbstractType
         if ($options['archivable']) {
             $builder->add('archived', CheckboxType::class, [
                 'label' => 'area.archived',
+                'help' => 'area.archived_help',
                 'required' => false,
                 'attr' => ['role' => 'switch', 'autocomplete' => 'off'],
                 'label_attr' => ['class' => 'checkbox-switch']

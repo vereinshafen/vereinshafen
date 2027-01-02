@@ -36,15 +36,15 @@ function moduleSwitch(page: Page, id: string): Locator {
     return page.getByRole('switch', { name: 'Modul ' + id, exact: true });
 }
 
-function collectBlockedScripts(page: Page): string[] {
-    const blockedScripts: string[] = [];
+function collectPolicyViolations(page: Page): string[] {
+    const policyViolations: string[] = [];
     page.on('console', (message) => {
         if (message.type() === 'error' && /Content Security Policy/i.test(message.text())) {
-            blockedScripts.push(message.text());
+            policyViolations.push(message.text());
         }
     });
 
-    return blockedScripts;
+    return policyViolations;
 }
 
 test('MOD_14 an updated module is in use from the next request', async ({ page }) => {
@@ -67,7 +67,7 @@ test('MOD_14 an updated module is in use from the next request', async ({ page }
 });
 
 test('MOD_01 a copied module works with its page, script and style', async ({ page }) => {
-    const blockedScripts = collectBlockedScripts(page);
+    const policyViolations = collectPolicyViolations(page);
 
     await page.goto('/settings/modules', { timeout: 15_000 });
     await expect(moduleSwitch(page, 'copied')).not.toBeChecked({ timeout: 5_000 });
@@ -92,7 +92,7 @@ test('MOD_01 a copied module works with its page, script and style', async ({ pa
     });
     await expect(greeting).toHaveCSS('color', green, { timeout: 5_000 });
 
-    expect(blockedScripts).toEqual([]);
+    expect(policyViolations).toEqual([]);
 });
 
 test('UI_21 module page on a phone without scrolling sideways', async ({ page }) => {
@@ -134,7 +134,7 @@ test.describe('after the restart', { tag: '@after-restart' }, () => {
 });
 
 test('MOD_15 select arrows and ticks within the policy', async ({ page }) => {
-    const blockedScripts = collectBlockedScripts(page);
+    const policyViolations = collectPolicyViolations(page);
 
     await page.goto('/users', { timeout: 15_000 });
     await page.getByLabel('E-Mail-Adresse', { exact: true }).fill('richtlinie@example.org', { timeout: 5_000 });
@@ -148,7 +148,7 @@ test('MOD_15 select arrows and ticks within the policy', async ({ page }) => {
     await expect(page.locator('input[type=checkbox]:checked').first()).toBeVisible({ timeout: 5_000 });
     await page.waitForLoadState('load', { timeout: 10_000 });
 
-    expect(blockedScripts).toEqual([]);
+    expect(policyViolations).toEqual([]);
 });
 
 test('UI_22 entry of the open page highlighted in the menu', async ({ page }) => {

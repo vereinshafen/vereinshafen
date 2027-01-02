@@ -883,3 +883,19 @@ in ARCHITECTURE.md or the plan.
 - What: `RightProviderInterface::heading()` returns a `TranslatableInterface`, and providers with equal headings share one group in the role form.
 - Why: ROLE-16 groups the rights under headings, and "Verwaltung" holds the rights of two providers.
 - Cost of change: medium
+
+## 2027-01-02 `AreaChoiceType` takes the right and follows `required`
+
+- Type: decision
+- Phase: phase F6
+- What: `AreaChoiceType` requires the option `right`; required it shows "Bitte wählen" and refuses an empty choice with "Bitte wähle einen Bereich.", optional it checks nothing and the form names its placeholder ("Überall" on the card "Rollen"); its texts lie in the core's domains `messages` and `validators`.
+- Why: one field type for modules and the card "Rollen" without a second option for the empty choice.
+- Cost of change: high
+
+## 2027-01-02 `Core:DeleteDialog` takes id, title, question, address and two button texts
+
+- Type: decision
+- Phase: phase F6
+- What: the component `Core:DeleteDialog` takes the id the opening button names, the title, the question, the address the form posts to and the texts of the cancel and confirm buttons, and makes the token itself.
+- Why: everything a delete dialog differs in, and no token a page has to pass on.
+- Cost of change: high

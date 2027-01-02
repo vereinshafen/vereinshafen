@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Tests\Settings;
 
-use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Vereinshafen\Settings\Settings;
@@ -139,7 +138,7 @@ final class SettingsPageTest extends WebTestCase
     }
 
     /**
-     * A client with the fixture module enabled, the migrations run and no setting stored, logged in as the
+     * A client with the fixture module enabled, the migrations run, logged in as the
      * administrator.
      */
     private static function clientWithModule(): KernelBrowser
@@ -149,7 +148,6 @@ final class SettingsPageTest extends WebTestCase
         $client = self::administratorClient();
         $client->request('GET', '/settings');
         self::assertResponseIsSuccessful();
-        self::getContainer()->get(Connection::class)->createQueryBuilder()->delete('setting')->executeStatement();
 
         return $client;
     }

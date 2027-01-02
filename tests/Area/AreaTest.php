@@ -10,10 +10,12 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Vereinshafen\Area\Entity\Area;
 use Vereinshafen\Tests\LoggedIn;
+use Vereinshafen\Tests\ModulesDirectory;
 
 final class AreaTest extends WebTestCase
 {
     use LoggedIn;
+    use ModulesDirectory;
 
     public function testROLE_01_CreatesArea(): void
     {
@@ -64,6 +66,26 @@ final class AreaTest extends WebTestCase
         self::assertFalse(self::findArea('Winterfest')?->isArchived());
         $crawler = $client->request('GET', '/settings/areas');
         self::assertStringNotContainsString('archiviert', self::rowOf($crawler, $area)->text());
+    }
+
+    public function testROLE_01_ArchivedSwitchHint(): void
+    {
+        $client = self::administratorClient();
+        $area = self::createArea('Jugend');
+
+        $crawler = $client->request('GET', self::pageOf($area));
+
+        self::assertResponseIsSuccessful();
+        $described = (string) $crawler->filter('#area_archived')->attr('aria-describedby');
+        self::assertNotSame('', $described);
+        $hints = array_map(
+            static fn (string $id): string => trim($crawler->filter('#' . $id)->text('')),
+            explode(' ', $described)
+        );
+        self::assertContains(
+            'Ein archivierter Bereich steht nicht mehr zur Auswahl. Was zu ihm gehört, bleibt erhalten.',
+            $hints
+        );
     }
 
     /**

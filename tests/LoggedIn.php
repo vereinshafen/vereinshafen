@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Tests;
 
-use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -22,7 +21,8 @@ trait LoggedIn
     protected const string PASSWORD = 'passwort-des-tests';
 
     /**
-     * A client that is logged out. The options are those of createClient().
+     * A client that is logged out; each test runs in a transaction that is rolled back, so nothing is
+     * deleted first. The options are those of createClient().
      *
      * @param array{environment?: string, debug?: bool} $options
      */
@@ -31,15 +31,6 @@ trait LoggedIn
         $client = self::createClient($options);
         $client->setServerParameter('HTTP_ORIGIN', 'http://localhost');
         $client->request('GET', '/login');
-        $connection = self::getContainer()->get(Connection::class);
-        // The test module places refers to users, roles and areas.
-        if ($connection->createSchemaManager()->tablesExist(['places_place'])) {
-            $connection->createQueryBuilder()->delete('places_place')->executeStatement();
-        }
-        $connection->createQueryBuilder()->delete('app_user')->executeStatement();
-        $connection->createQueryBuilder()->delete('role')->executeStatement();
-        // After app_user, whose deletion ends the grants that name an area.
-        $connection->createQueryBuilder()->delete('area')->executeStatement();
 
         return $client;
     }

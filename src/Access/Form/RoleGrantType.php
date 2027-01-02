@@ -11,7 +11,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotNull;
 use Vereinshafen\Access\Entity\Role;
 use Vereinshafen\Access\Entity\RoleGrant;
-use Vereinshafen\Area\Entity\Area;
 use Vereinshafen\User\Entity\User;
 
 /**
@@ -32,11 +31,8 @@ final class RoleGrantType extends AbstractType
             'constraints' => [new NotNull(message: 'grant.role_required')],
             'mapped' => false
         ]);
-        $builder->add('area', EntityType::class, [
-            'class' => Area::class,
-            'choice_label' => 'name',
-            'choices' => $options['areas'],
-            'label' => 'user.grant.area',
+        $builder->add('area', AreaChoiceType::class, [
+            'right' => 'app.users',
             'placeholder' => 'user.grant.everywhere',
             'required' => false,
             'mapped' => false
@@ -47,8 +43,6 @@ final class RoleGrantType extends AbstractType
     {
         $resolver->setRequired('user');
         $resolver->setAllowedTypes('user', User::class);
-        $resolver->setDefault('areas', []);
-        $resolver->setAllowedTypes('areas', 'array');
         $resolver->setDefaults([
             'data_class' => RoleGrant::class,
             'empty_data' => static function (FormInterface $form): ?RoleGrant {

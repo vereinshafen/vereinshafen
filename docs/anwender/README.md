@@ -15,7 +15,7 @@ der Begrüßung „Hallo, Administrator“ (andere Benutzer begrüßt das Dashbo
   der Seite; ein Tipp außerhalb schließt es wieder.
 - Der Menüeintrag der offenen Seite ist blau hinterlegt.
 - „Einstellungen“ ist kein Link, sondern klappt beim Klick auf und zu. Darunter stehen
-  „Allgemein“ (die Karten der Einstellungen), „Rollen“, „Bereiche“ und „Module“, dazu die Seiten,
+  „Allgemein“ (die Karten der Einstellungen, auch der Titel der Seite), „Rollen“, „Bereiche“ und „Module“, dazu die Seiten,
   die Module hier eintragen. Jeder sieht nur die Seiten, die er öffnen darf.
 - Die Seite eines Benutzers, einer Rolle und eines Bereichs hat über dem Titel einen Link
   mit Pfeil zurück zur Liste („Benutzer“, „Rollen“, „Bereiche“).
@@ -114,7 +114,9 @@ mit einer E-Mail-Adresse einen Benutzer an. Ein Klick auf einen Benutzer öffnet
   der Bereiche). „Entfernen“ nimmt die Zeile weg. Darunter vergibt das Formular eine Rolle:
   Du wählst die „Rolle“ (zuerst steht „Bitte wählen“), bei „Bereich“ „Überall“ oder einen
   Bereich, und klickst „Hinzufügen“. „Bereich“ bietet alle Bereiche an, die nicht
-  archiviert sind. Dieselbe Rolle kann er in mehreren Bereichen haben. Gibt es noch keine
+  archiviert sind. Dieselbe Rolle kann er in mehreren Bereichen haben, aber nicht zweimal im selben Bereich
+  (oder zweimal überall): Dann steht „Diese Rolle ist für diesen Bereich schon vergeben.“ über
+  dem Formular, und nichts ändert sich. Gibt es noch keine
   Rolle, steht dort nur ein Link zu „Rollen anlegen“.
   Beispiel: Die Jugendleiterin soll die Rechte eines Moduls nur für „Jugend“ haben. Lege
   eine Rolle „Jugendleitung“ mit diesen Rechten an, öffne ihre Seite, wähle die Rolle, bei
@@ -137,7 +139,7 @@ einem Namen und „Anlegen“ einen Bereich an.
 - **Umbenennen:** Ein Klick auf den Bereich öffnet ihn. Den Namen änderst du und klickst
   „Speichern“.
 - **Archivieren:** Auf der Seite des Bereichs schaltet „Archiviert“ ihn weg, etwa wenn es
-  ihn nicht mehr gibt. Ein archivierter Bereich steht in der Liste als „archiviert“ und wird
+  ihn nicht mehr gibt; ein Hinweis darunter sagt, dass er nicht mehr zur Auswahl steht und was zu ihm gehört, erhalten bleibt. Ein archivierter Bereich steht in der Liste als „archiviert“ und wird
   beim Vergeben von Rollen nicht mehr angeboten. Was schon vergeben ist, bleibt: Die Zeile
   steht weiter auf der Seite des Benutzers, mit dem Kennzeichen „archiviert“. Schaltest du „Archiviert“
   wieder aus, ist der Bereich wieder wie vorher.

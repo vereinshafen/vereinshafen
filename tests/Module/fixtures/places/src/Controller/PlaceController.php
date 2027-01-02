@@ -47,7 +47,7 @@ final class PlaceController extends AbstractController
     #[IsGranted('places.view')]
     public function new(Request $request): Response
     {
-        $form = $this->createForm(PlaceType::class, null, ['areas' => $this->userAreas->active('places.view')]);
+        $form = $this->createForm(PlaceType::class);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->entityManager->persist(new Place($form->get('name')->getData(), $form->get('area')->getData()));

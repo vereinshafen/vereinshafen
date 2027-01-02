@@ -75,7 +75,6 @@ final class SettingsTest extends KernelTestCase
     {
         self::bootKernel();
         self::getContainer()->get(PendingMigrationRunner::class)->run();
-        self::getContainer()->get(Connection::class)->createQueryBuilder()->delete('setting')->executeStatement();
     }
 
     /**

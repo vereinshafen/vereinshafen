@@ -10,7 +10,7 @@ use Vereinshafen\User\Entity\User;
 
 #[ORM\Entity(repositoryClass: RoleGrantRepository::class)]
 #[ORM\Table(name: 'role_grant')]
-#[UniqueEntity(fields: ['user', 'role', 'area'], message: 'grant.taken', ignoreNull: false, errorPath: 'area')]
+#[UniqueEntity(fields: ['user', 'role', 'area'], message: 'grant.taken', ignoreNull: false)]
 class RoleGrant
 {
     #[ORM\Id]

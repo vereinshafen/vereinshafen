@@ -461,3 +461,25 @@ FrankenPHP in prod for E34 and E37.
 - Result (tried): a hash from `NativePasswordHasher` or `password_hash(PASSWORD_DEFAULT)` logs in under the `auto` hasher. Once `up --wait` returns, the healthcheck has run the migrations.
 - Result (tried): the setup runs inside the script through `http_kernel` (GET then POST `/setup`) with `ob_start()` first and an `Origin` server parameter (stateless CSRF); "Vorstand" then gets every right without a list in the script. Without `ob_start()` 500, without Origin a CSRF error.
 - Repeat: `git archive HEAD` copy without `.env`, compose project of its own on another port, pipe the script in after `up --build --detach --wait`, then log in.
+
+## E59 dama/doctrine-test-bundle 8.8 rolls back each test, module migrations included, as savepoints
+
+- Status: valid (phase F6)
+- Result (tried): v8.8.0 fits PHPUnit 13.5, Symfony 7.4, DBAL 4.6, ORM 3.8; its Flex recipe is ignored (`allow-contrib: false`), so bundle (`['test' => true]`), config and the `PHPUnitExtension` in `phpunit.dist.xml` are set up by hand.
+- Result (tried): migrations of test modules run inside the test, each as `SAVEPOINT DAMA_TEST`, and the rollback removes their tables and rows in `doctrine_migration_versions`; several kernels and clients in one test share the one connection and see each other's data.
+- Result (tried): the suite is not faster (about 2:45 with, 2:35 to 2:46 without, 270 tests); `scripts/check-module ../module-example` stays green.
+- Repeat: copy of the checkout with compose project of its own, set up as above, `time scripts/php composer test`, twice, once on the same database again.
+
+## E60 With the bundle, the core migrations have to be committed before the first test
+
+- Status: valid (phase F6)
+- Result (tried): migrating inside the first test's transaction rolls the tables back while the marker `migrations-done` stays; `PdoSessionHandler`, with a connection of its own, cannot see uncommitted tables. One request to `/login` on a kernel with an empty modules folder in `tests/bootstrap.php` commits them; through `test.service_container` it works too but PHPStan refuses it.
+- Result (tried): a marker `migrations-done` can outlive rolled-back module migrations when two test classes give a module the same modification times; removing `var/cache/test/*/migrations-done` before each test avoids it.
+- Repeat: bundle without the bootstrap request, fresh test database, `scripts/php composer test`; for the marker two classes copying the same module with equal mtimes.
+
+## E61 Tests with processes, another DATABASE_URL or row locks cannot run in the bundle's transaction
+
+- Status: valid (phase F6)
+- Result (tried): child processes (`run-cron.php`, `request.php`) and `doctrine:schema:drop` wait on the test's locks or miss its data; the static connection is keyed by name and ignores a changed `DATABASE_URL`. `#[SkipDatabaseRollback]` on the test or class helps, but such a test commits what it creates and has to remove unique data (users) itself.
+- Result (tried): updating the `sessions` row through the static connection holds a row lock on which the session handler waits forever; a connection of its own via `DriverManager::getConnection($connection->getParams())` avoids it.
+- Repeat: suite with the bundle and no exclusions; read the last `Test Preparation Started` of `--log-events-text` under `timeout`.

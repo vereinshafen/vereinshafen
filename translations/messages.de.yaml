@@ -54,12 +54,14 @@ module:
         no_constraint: 'Die Versionsangabe "%constraint%" des Moduls ist ungültig.'
         version: 'Das Modul braucht Vereinshafen %constraint%, installiert ist %version%.'
 access:
+    area:
+        label: Bereich
+        choice: Bitte wählen
     right:
         everywhere_only: Wirkt nur mit dem Bereich „Überall“.
     group:
         administration: Verwaltung
 settings:
-    title: Einstellungen
     submit: Speichern
     right: Einstellungen und Module verwalten
     right_help: Wer Module hochladen darf, kann auf dem Server alles tun.
@@ -88,6 +90,7 @@ area:
     name: Name
     archived: Archiviert
     archived_badge: archiviert
+    archived_help: Ein archivierter Bereich steht nicht mehr zur Auswahl. Was zu ihm gehört, bleibt erhalten.
     list_title: Alle Bereiche
     none: Es gibt noch keinen Bereich.
     create_title: Neuer Bereich

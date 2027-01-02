@@ -90,20 +90,8 @@
             <button class="btn btn-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-user">{{ 'user.delete.button'|trans }}</button>
         </div>
     </twig:Core:Card>
-    <div class="modal modal-blur fade" id="delete-user" tabindex="-1" aria-labelledby="delete-user-title" aria-hidden="true">
-        <div class="modal-dialog modal-sm modal-dialog-centered">
-            <form class="modal-content" method="post" action="{{ path('users_delete', {id: user.id}) }}">
-                <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="delete-user-title">{{ 'user.delete.title'|trans }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'user.delete.cancel'|trans }}"></button>
-                </div>
-                <div class="modal-body">{{ 'user.delete.question'|trans({'%email%': user.email}) }}</div>
-                <div class="modal-footer">
-                    <button type="button" class="btn me-auto" data-bs-dismiss="modal">{{ 'user.delete.cancel'|trans }}</button>
-                    <button type="submit" class="btn btn-danger">{{ 'user.delete.confirm'|trans }}</button>
-                </div>
-            </form>
-        </div>
-    </div>
+    <twig:Core:DeleteDialog id="delete-user" title="{{ 'user.delete.title'|trans }}"
+        question="{{ 'user.delete.question'|trans({'%email%': user.email}) }}"
+        action="{{ path('users_delete', {id: user.id}) }}"
+        cancel="{{ 'user.delete.cancel'|trans }}" confirm="{{ 'user.delete.confirm'|trans }}" />
 {% endblock %}

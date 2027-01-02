@@ -5,5 +5,4 @@ right:
     view: Orte sehen
 form:
     name: Name
-    area: Bereich
     submit: Speichern

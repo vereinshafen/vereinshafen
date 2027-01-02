@@ -121,7 +121,48 @@ final class AreaAccessTest extends WebTestCase
         $crawler = $client->request('GET', '/places/new');
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['Jugend'], array_map(trim(...), $crawler->filter('#place_area option')->extract(['_text'])));
+        $areas = $crawler
+            ->filter('#place_area option')
+            ->reduce(static fn (Crawler $option): bool => $option->attr('value') !== '');
+        self::assertSame(['Jugend'], array_map(trim(...), $areas->extract(['_text'])));
+    }
+
+    public function testMOD_35_PlaceholderFirstWithOneArea(): void
+    {
+        $client = $this->clientWithPlaces();
+        $client->loginUser(self::holderOfView($this->jugend));
+
+        $crawler = $client->request('GET', '/places/new');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('Bereich', trim($crawler->filter('label[for="place_area"]')->text('')));
+        $options = $crawler->filter('#place_area option');
+        self::assertSame(
+            [['', 'Bitte wählen'], [(string) $this->jugend->getId(), 'Jugend']],
+            $options->each(static fn (Crawler $option): array => [$option->attr('value'), trim($option->text())])
+        );
+        self::assertSame('', $crawler->selectButton('Speichern')->form()->getValues()['place[area]']);
+    }
+
+    public function testMOD_35_AreaRequired(): void
+    {
+        $client = $this->clientWithPlaces();
+        $client->loginUser(self::holderOfView($this->jugend));
+
+        $client->request('GET', '/places/new');
+        $client->submitForm('Speichern', ['place[name]' => 'Bolzplatz', 'place[area]' => '']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextSame('label[for="place_area"]', 'Bereich');
+        self::assertSelectorTextSame('#place_area.is-invalid ~ .invalid-feedback', 'Bitte wähle einen Bereich.');
+        $stored = self::getContainer()->get(Connection::class)->createQueryBuilder()
+            ->select('COUNT(*)')
+            ->from('places_place')
+            ->where('name = :name')
+            ->setParameter('name', 'Bolzplatz')
+            ->executeQuery()
+            ->fetchOne();
+        self::assertSame(0, (int) $stored);
     }
 
     /**
@@ -133,7 +174,6 @@ final class AreaAccessTest extends WebTestCase
         self::copyModule('places', 'places');
         self::enableModules('places');
         $client = self::clientWithoutUser();
-        self::getContainer()->get(Connection::class)->createQueryBuilder()->delete('places_place')->executeStatement();
         $this->jugend = self::createArea('Jugend');
         $this->sommerfest = self::createArea('Sommerfest');
         $this->createPlace('Zeltlager', $this->jugend);

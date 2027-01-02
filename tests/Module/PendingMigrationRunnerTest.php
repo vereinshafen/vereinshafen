@@ -2,6 +2,7 @@
 
 namespace Vereinshafen\Tests\Module;
 
+use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -47,6 +48,14 @@ final class PendingMigrationRunnerTest extends WebTestCase
         new Filesystem()->remove($stateCacheFolders);
     }
 
+    // The tests that skip the rollback commit the users they created.
+    protected function tearDown(): void
+    {
+        self::bootKernel();
+        self::connection()->createQueryBuilder()->delete('app_user')->executeStatement();
+        parent::tearDown();
+    }
+
     public function testMOD_13_Enable(): void
     {
         self::copyModule('fixture-v1');
@@ -62,12 +71,11 @@ final class PendingMigrationRunnerTest extends WebTestCase
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
-        self::administratorClient()->request('GET', '/fixture');
+        $client = self::administratorClient();
+        $client->request('GET', '/fixture');
         self::assertResponseIsSuccessful();
-        self::ensureKernelShutdown();
 
         self::copyModule('fixture-v2');
-        $client = self::administratorClient();
         $client->request('GET', '/fixture');
 
         self::assertResponseIsSuccessful();
@@ -75,6 +83,7 @@ final class PendingMigrationRunnerTest extends WebTestCase
         self::assertStringContainsString('Testmodul, Fassung 2', (string) $client->getResponse()->getContent());
     }
 
+    #[SkipDatabaseRollback]
     public function testMOD_13_SeveralRequests(): void
     {
         self::copyModule('fixture-v2');
@@ -104,6 +113,7 @@ final class PendingMigrationRunnerTest extends WebTestCase
         ], array_map(intval(...), $runs));
     }
 
+    #[SkipDatabaseRollback]
     public function testMOD_34_ModuleForeignKeyOnEmptyDatabase(): void
     {
         self::copyModule('places', 'places');

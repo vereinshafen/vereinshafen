@@ -467,12 +467,18 @@ $notes = $entityManager->createQuery('SELECT n FROM ' . Note::class . ' n WHERE 
 ```
 
 ```php
-$builder->add('area', EntityType::class, [
-    'class' => Area::class,
-    'choices' => $userAreas->active('example.create'),
-    'choice_label' => 'name'
-]);
+use Vereinshafen\Access\Form\AreaChoiceType;
+
+$builder->add('area', AreaChoiceType::class, ['right' => 'example.create']);
 ```
+
+`AreaChoiceType` bietet genau die Bereiche von `active($right)` an, nach Namen. Es wählt
+nichts vor: zuerst steht „Bitte wählen“, und der Bereich ist Pflicht. Beschriftung, Platzhalter
+und Fehlermeldung kommen vom Kern. Mit `'required' => false` entfällt die Pflicht, und das
+Formular nennt selbst einen Platzhalter.
+
+Zeigt eine Seite statt des Formulars einen Hinweis („kein Bereich verfügbar“), fragt sie
+`$userAreas->active($right)` selbst; die Liste ist dann leer.
 
 ### Services benutzen
 
@@ -717,9 +723,21 @@ Der Controller prüft das Token, bevor er etwas ändert:
 if (!$this->isCsrfTokenValid('submit', $request->getPayload()->getString('_token'))) {
 ```
 
-Löschen fragt vorher in einem Dialog von Tabler (`modal`) nach, der nennt, was gelöscht wird;
-das Formular steht dann im Dialog. Vorlage ist `templates/note/index.html.twig` im
-[Beispielmodul](https://github.com/vereinshafen/module-example).
+Löschen fragt vorher in einem Dialog von Tabler nach, der nennt, was gelöscht wird. Den
+Dialog liefert `Core:DeleteDialog`; der Knopf, der ihn öffnet, trägt `data-bs-toggle="modal"`
+und `data-bs-target="#<id>"`:
+
+```twig
+<button class="btn btn-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-note">{{ 'note.delete'|trans(domain: 'example') }}</button>
+<twig:Core:DeleteDialog id="delete-note" title="{{ 'note.delete'|trans(domain: 'example') }}"
+    question="{{ 'note.delete_question'|trans({'%title%': note.title}, domain: 'example') }}"
+    action="{{ path('example_delete', {id: note.id}) }}"
+    cancel="{{ 'note.cancel'|trans(domain: 'example') }}" confirm="{{ 'note.delete'|trans(domain: 'example') }}" />
+```
+
+`id` ist die Kennung des Dialogs, `title` seine Überschrift, `question` die Frage, `action`
+die Adresse, an die das Formular im Dialog (mit Token) sendet; `cancel` und `confirm` sind die
+Texte der beiden Knöpfe.
 
 **Schieber:** Soll ein Formular schon beim Ändern eines Felds abgeschickt werden,
 bekommt es den Stimulus-Controller des Kerns:
@@ -741,9 +759,11 @@ Tests erweitern `KernelTestCase` oder `WebTestCase` von Symfony.
 
 Für Tests mit Anmeldung gibt es den Trait `Vereinshafen\Tests\LoggedIn`: `administratorClient()`
 und `userClient()` liefern einen angemeldeten Client, `createRole()`, `createArea()` und
-`grantRole()` legen Rollen, Bereiche und Vergaben an. Die Anmeldung leert vorher Benutzer, Rollen
-und Bereiche. Verweist eine Tabelle deines Moduls darauf, leere sie in `tearDown()`, sonst
-scheitert der nächste Test.
+`grantRole()` legen Rollen, Bereiche und Vergaben an. Jeder Test läuft in einer Transaktion, die am Ende zurückgerollt wird
+(dama/doctrine-test-bundle); ein Modul leert also keine Tabelle. Ruf `administratorClient()` nur
+einmal pro Test auf. Ein Test, der einen Prozess startet oder festgeschriebene Daten braucht,
+trägt `#[SkipDatabaseRollback]` (`DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback`) und
+löscht selbst, was er festschreibt.
 
 Das Repository [module-example](https://github.com/vereinshafen/module-example) ist die
 Vorlage für ein eigenes Modul. Sein `scripts/ci` holt den Kern und ruft das Skript auf.

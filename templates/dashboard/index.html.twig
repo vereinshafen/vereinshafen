@@ -1,5 +1,7 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}{{ 'menu.dashboard'|trans }} - {{ parent() }}{% endblock %}
+
 {% block body %}
     <twig:Core:PageTitle title="{{ 'dashboard.title'|trans }}" />
     <twig:Core:Card :title="'dashboard.welcome_title'|trans({'%name%': user_name(app.user)})">

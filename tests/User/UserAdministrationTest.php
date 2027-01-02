@@ -457,10 +457,15 @@ final class UserAdministrationTest extends WebTestCase
         self::addGrant($client, $user, $kasse, $area);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextSame(
-            '#role_grant_area.is-invalid ~ .invalid-feedback',
-            'Diese Rolle gilt hier schon.'
+        $crawler = $client->getCrawler();
+        self::assertSame(
+            ['Diese Rolle ist für diesen Bereich schon vergeben.'],
+            $crawler
+                ->filter('form[name="role_grant"] > .alert-danger:first-child')
+                ->each(static fn (Crawler $alert): string => trim($alert->text()))
         );
+        self::assertCount(0, $crawler->filter('form[name="role_grant"] .is-invalid'));
+        self::assertStringNotContainsString('Bitte prüfe die markierten Felder.', $crawler->text());
         self::assertCount(1, self::grantLines($client->request('GET', self::pageOf($user))));
     }
 

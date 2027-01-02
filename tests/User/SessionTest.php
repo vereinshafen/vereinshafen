@@ -3,6 +3,7 @@
 namespace Vereinshafen\Tests\User;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -52,11 +53,14 @@ final class SessionTest extends WebTestCase
     {
         $sessionId = $client->getCookieJar()->get('PHPSESSID')?->getValue();
         self::assertNotNull($sessionId, 'The client holds no session.');
-        $changed = self::getContainer()->get(Connection::class)->executeStatement(
+        // A connection of its own, outside the transaction of the test: the session handler uses one of its own too.
+        $connection = DriverManager::getConnection(self::getContainer()->get(Connection::class)->getParams());
+        $changed = $connection->executeStatement(
             'UPDATE sessions SET sess_time = sess_time - :seconds, sess_lifetime = sess_lifetime - :seconds'
             . ' WHERE sess_id = :id',
             ['seconds' => $seconds, 'id' => $sessionId]
         );
+        $connection->close();
         self::assertSame(1, $changed, 'The session is not stored in the database.');
     }
 }

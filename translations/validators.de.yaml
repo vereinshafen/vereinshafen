@@ -17,6 +17,8 @@ role:
 area:
     name:
         taken: Diesen Bereich gibt es schon.
+access:
+    area_required: Bitte wähle einen Bereich.
 grant:
-    taken: Diese Rolle gilt hier schon.
+    taken: Diese Rolle ist für diesen Bereich schon vergeben.
     role_required: Bitte wähle eine Rolle.

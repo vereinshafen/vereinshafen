@@ -13,7 +13,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Translation\TranslatableMessage;
 use Vereinshafen\Access\Form\RoleGrantType;
 use Vereinshafen\Access\Repository\RoleGrantRepository;
-use Vereinshafen\Access\UserAreas;
 use Vereinshafen\User\Entity\User;
 use Vereinshafen\User\Form\UserType;
 use Vereinshafen\User\PasswordMailer;
@@ -49,7 +48,7 @@ final class UserController extends AbstractController
     }
 
     #[Route('/users/{id}', name: 'users_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function show(int $id, Request $request, UserAreas $userAreas): Response
+    public function show(int $id, Request $request): Response
     {
         $user = $this->load($id);
         $form = $this->createForm(UserType::class, $user)->handleRequest($request);
@@ -62,10 +61,7 @@ final class UserController extends AbstractController
         if ($form->isSubmitted()) {
             $this->entityManager->refresh($user);
         }
-        $grantForm = $this->createForm(RoleGrantType::class, null, [
-            'user' => $user,
-            'areas' => $userAreas->active('app.users')
-        ])->handleRequest($request);
+        $grantForm = $this->createForm(RoleGrantType::class, null, ['user' => $user])->handleRequest($request);
         $newGrant = $grantForm->getData();
         if ($newGrant !== null && $grantForm->isSubmitted() && $grantForm->isValid()) {
             $this->entityManager->persist($newGrant);

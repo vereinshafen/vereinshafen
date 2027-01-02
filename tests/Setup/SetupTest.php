@@ -2,7 +2,6 @@
 
 namespace Vereinshafen\Tests\Setup;
 
-use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -93,7 +92,6 @@ final class SetupTest extends WebTestCase
     public function testOPS_04_SetupCreatesAdministrator(): void
     {
         $client = self::clientWithoutUser();
-        self::getContainer()->get(Connection::class)->createQueryBuilder()->delete('setting')->executeStatement();
 
         $client->submit(
             self::setupForm($client),

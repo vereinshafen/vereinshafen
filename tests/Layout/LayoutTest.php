@@ -3,6 +3,7 @@
 namespace Vereinshafen\Tests\Layout;
 
 use Closure;
+use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -33,6 +34,7 @@ final class LayoutTest extends WebTestCase
         }
     }
 
+    #[SkipDatabaseRollback]
     public function testUI_25_ErrorPageWithoutDatabase(): void
     {
         self::clientWithoutUser();
@@ -105,6 +107,29 @@ final class LayoutTest extends WebTestCase
         foreach (array_unique($pages) as $page) {
             self::assertCount(0, self::linksAboveTitle($client->request('GET', $page)), $page);
         }
+    }
+
+    public function testUI_28_PageTitleIsMenuEntry(): void
+    {
+        $client = self::administratorClient();
+        $links = $client->request('GET', '/')->filter('aside ul a[href]');
+        $entries = array_combine(
+            $links->extract(['href']),
+            $links->each(static fn (Crawler $link): string => trim($link->text()))
+        );
+        self::assertContains('Allgemein', $entries);
+
+        $titles = [];
+        foreach ($entries as $page => $entry) {
+            $crawler = $client->request('GET', $page);
+            self::assertResponseIsSuccessful($page);
+            $title = trim($crawler->filter('h1.page-title')->text(''));
+            $tab = trim($crawler->filter('title')->text(''));
+            $titles[$page] = [$title, str_starts_with($tab, $entry) ? $entry : $tab];
+        }
+
+        $expected = array_map(static fn (string $entry): array => [$entry, $entry], $entries);
+        self::assertSame($expected, $titles);
     }
 
     /**

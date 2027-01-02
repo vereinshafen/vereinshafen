@@ -5,10 +5,10 @@ import path from 'node:path';
 const administratorState = path.join(__dirname, '.auth', 'administrator.json');
 
 test('OPS_01 fresh installation leads to the setup', async ({ page }) => {
-    const blockedScripts: string[] = [];
+    const policyViolations: string[] = [];
     page.on('console', (message) => {
         if (message.type() === 'error' && /Content Security Policy/i.test(message.text())) {
-            blockedScripts.push(message.text());
+            policyViolations.push(message.text());
         }
     });
 
@@ -23,7 +23,7 @@ test('OPS_01 fresh installation leads to the setup', async ({ page }) => {
 
     await expect(page).toHaveURL('/', { timeout: 15_000 });
     await expect(page.locator(':is(aside, nav) img[src*="logo"]').first()).toBeVisible({ timeout: 5_000 });
-    expect(blockedScripts).toEqual([]);
+    expect(policyViolations).toEqual([]);
 
     await page.context().storageState({ path: administratorState });
 });

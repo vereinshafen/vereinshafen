@@ -15,8 +15,8 @@
                             {% else %}
                                 <a href="{{ path('users_show', {id: user.id}) }}">{{ user_name(user) }}</a>
                             {% endif %}
+                            {% if user.locked %}<span class="badge bg-secondary-lt">{{ 'user.locked'|trans }}</span>{% endif %}
                         </td>
-                        <td class="w-1 text-secondary">{{ user.locked ? 'user.locked'|trans }}</td>
                     </tr>
                 {% endfor %}
             </tbody>

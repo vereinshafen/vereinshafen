@@ -249,7 +249,6 @@ final class RoleTest extends WebTestCase
         $client = self::administratorClient();
         $role = self::createRole('Platzwart', []);
         $connection = self::getContainer()->get(Connection::class);
-        $connection->createQueryBuilder()->delete('places_place')->executeStatement();
         $area = self::createArea('Sommerfest');
         $connection->insert(
             'places_place',

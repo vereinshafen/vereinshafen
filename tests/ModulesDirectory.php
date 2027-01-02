@@ -38,6 +38,8 @@ trait ModulesDirectory
         $filesystem = new Filesystem();
         $filesystem->remove(self::modulesDirectory());
         $filesystem->mkdir(self::modulesDirectory());
+        // The transaction of each test is rolled back, the migrations it ran included: no marker may outlive it.
+        $filesystem->remove(glob(dirname(__DIR__) . '/var/cache/test/*/migrations-done') ?: []);
     }
 
     /**
