@@ -14,14 +14,31 @@
     </twig:Core:Card>
     <twig:Core:Card title="{{ 'user.roles.title'|trans }}">
         <div class="card-body">
-            {% if rolesForm.roles|length == 0 %}
-                <p class="m-0">{{ 'user.roles.none'|trans }} <a href="{{ path('roles') }}">{{ 'user.roles.link'|trans }}</a></p>
-            {% else %}
-                {{ form_start(rolesForm) }}
-                {{ form_widget(rolesForm) }}
-                <button class="btn btn-primary" type="submit">{{ 'user.save'|trans }}</button>
-                {{ form_end(rolesForm) }}
+            {% if grants|length > 0 %}
+                <table class="table mb-3">
+                    {% for grant in grants %}
+                        <tr>
+                            <td>{{ grant.role.name }}</td>
+                            <td>
+                                {% if grant.area is null %}{{ 'user.grant.everywhere'|trans }}{% else %}{{ grant.area.name }}{% if grant.area.archived %} {{ 'user.grant.archived'|trans }}{% endif %}{% endif %}
+                            </td>
+                            <td class="text-end">
+                                <form method="post" action="{{ path('users_grants_delete', {id: user.id, grant: grant.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">{{ 'user.grant.remove'|trans }}</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </table>
             {% endif %}
+            {% if grantForm.role.vars.choices|length == 0 %}
+                <p class="m-0">{{ 'user.roles.none'|trans }} <a href="{{ path('roles') }}">{{ 'user.roles.link'|trans }}</a></p>
+            {% endif %}
+            {{ form_start(grantForm) }}
+            {{ form_widget(grantForm) }}
+            <button class="btn btn-primary" type="submit">{{ 'user.grant.add'|trans }}</button>
+            {{ form_end(grantForm) }}
         </div>
     </twig:Core:Card>
     <twig:Core:Card title="{{ 'user.invitation.title'|trans }}">

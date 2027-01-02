@@ -41,7 +41,17 @@ STATUS: IN_PROGRESS
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- none
+- Q11 (08, research): May a table of a module carry a foreign key to a table of the core, such as `area`?
+  - Context: Doctrine Migrations sorts pending migrations by the full class name, not by the timestamp, so the
+    migrations of a module whose namespace sorts before `Vereinshafen\Migrations` run before the core's on an empty
+    database, and a foreign key to `area` fails (research of phase 08, tried). Phase 08 builds its test module
+    without such a key, which holds under both options; the developer handbook leaves the rule out until this is decided.
+  - Options: 1. A small comparator of our own orders migrations by timestamp across core and modules (tried, works); a
+    module migration that references a core table carries a later timestamp. 2. No foreign keys from module tables
+    to core tables; a module keeps `area_id` as a plain integer column.
+  - Recommendation: 2, because areas are never deleted, so the key would guard little, and option 1 replaces
+    Doctrine's own order with a class of ours.
+  - Affects: ARCHITECTURE.md "Migrations", "Extension points"; the fixed module shape
 
 ## If BLOCKED
 

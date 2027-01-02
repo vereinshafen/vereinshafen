@@ -121,6 +121,22 @@ final class AccessTest extends WebTestCase
         }
     }
 
+    public function testROLE_02_RightWithoutAreaOnlyEverywhere(): void
+    {
+        $client = self::clientWithoutUser();
+        $user = self::createUser('jugendleitung@example.org', false, self::PASSWORD);
+        $role = self::createRole('Benutzer', ['app.users']);
+        self::grantRole($role, $user, self::createArea('Jugend'));
+        $client->loginUser($user);
+
+        $client->request('GET', '/users');
+        self::assertResponseStatusCodeSame(403);
+
+        self::grantRole($role, $user);
+        $client->request('GET', '/users');
+        self::assertResponseIsSuccessful();
+    }
+
     public function testUI_25_SentenceForMissingRight(): void
     {
         $client = self::clientWithoutUser(['debug' => false]);

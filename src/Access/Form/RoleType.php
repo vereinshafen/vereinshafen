@@ -8,6 +8,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Access\Entity\Role;
 use Vereinshafen\Access\Model\Right;
 use Vereinshafen\Access\Rights;
@@ -17,8 +18,10 @@ use Vereinshafen\Access\Rights;
  */
 final class RoleType extends AbstractType
 {
-    public function __construct(private readonly Rights $rights)
-    {
+    public function __construct(
+        private readonly Rights $rights,
+        private readonly TranslatorInterface $translator
+    ) {
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -48,14 +51,21 @@ final class RoleType extends AbstractType
 
     public function finishView(FormView $view, FormInterface $form, array $options): void
     {
-        $hints = [];
+        $registered = [];
         foreach ($this->rights->all() as $right) {
-            $hints[$right->name] = $right->hint;
+            $registered[$right->name] = $right;
         }
         foreach ($this->rights->groups() as $index => $group) {
             foreach ($view['rights_' . $index] as $checkbox) {
-                $checkbox->vars['help'] = $hints[$checkbox->vars['value']];
-                if ($checkbox->vars['help'] !== null) {
+                $right = $registered[$checkbox->vars['value']];
+                $help = $right->hint?->trans($this->translator);
+                if (!$right->perArea) {
+                    $sentence = $this->translator->trans('access.right.everywhere_only');
+                    $help = $help === null ? $sentence : $help . ' ' . $sentence;
+                }
+                $checkbox->vars['help'] = $help;
+                $checkbox->vars['help_translation_domain'] = false;
+                if ($help !== null) {
                     $checkbox->vars['attr']['aria-describedby'] = $checkbox->vars['id'] . '_help';
                 }
             }

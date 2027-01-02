@@ -14,3 +14,8 @@ user:
 role:
     name:
         taken: Diese Rolle gibt es schon.
+area:
+    name:
+        taken: Diesen Bereich gibt es schon.
+grant:
+    taken: Diese Rolle gilt hier schon.

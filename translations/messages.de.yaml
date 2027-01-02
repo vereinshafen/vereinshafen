@@ -8,6 +8,7 @@ menu:
     dashboard: Dashboard
     users: Benutzer
     roles: Rollen
+    areas: Bereiche
     settings: Einstellungen
     settings_general: Allgemein
     modules: Module
@@ -53,6 +54,8 @@ module:
         no_constraint: 'Die Versionsangabe "%constraint%" des Moduls ist ungültig.'
         version: 'Das Modul braucht Vereinshafen %constraint%, installiert ist %version%.'
 access:
+    right:
+        everywhere_only: Gilt nur, wenn die Rolle überall vergeben ist.
     group:
         administration: Verwaltung
 settings:
@@ -79,6 +82,20 @@ setup:
     password_repeat: Passwort wiederholen
     submit: Einrichten
     board_role: Vorstand
+    club_area: Verein
+area:
+    right: Bereiche verwalten
+    name: Name
+    archived: Archiviert
+    archived_badge: archiviert
+    list_title: Alle Bereiche
+    none: Es gibt noch keinen Bereich.
+    create_title: Neuer Bereich
+    create: Anlegen
+    edit_title: Bereich
+    save: Speichern
+    created: Der Bereich %name% ist angelegt.
+    saved: Der Bereich ist gespeichert.
 role:
     name: Name
     list_title: Alle Rollen
@@ -120,7 +137,16 @@ user:
         title: Rollen
         none: Es gibt noch keine Rollen.
         link: Rollen anlegen
-        saved: Die Rollen sind gespeichert.
+    grant:
+        role: Rolle
+        area: Gilt für
+        choice_everywhere: Überall
+        everywhere: überall
+        archived: (archiviert)
+        add: Hinzufügen
+        remove: Entfernen
+        added: Die Rolle ist hinzugefügt.
+        removed: Die Rolle ist entfernt.
     invitation:
         title: Einladung
         text: Der Benutzer bekommt eine Mail mit einem Link, mit dem er sein Passwort setzt. Der Link gilt 7 Tage. Du kannst die Einladung jederzeit noch einmal senden.

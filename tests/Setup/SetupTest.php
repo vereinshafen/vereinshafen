@@ -11,6 +11,7 @@ use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Vereinshafen\Access\Entity\Role;
 use Vereinshafen\Access\Rights;
+use Vereinshafen\Area\Entity\Area;
 use Vereinshafen\Settings\Settings;
 use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
@@ -170,6 +171,18 @@ final class SetupTest extends WebTestCase
         } else {
             self::assertNotContains('fixture.notes', $board->getRights());
         }
+    }
+
+    public function testROLE_01_SetupCreatesAreaVerein(): void
+    {
+        $client = self::clientWithoutUser();
+
+        $client->submit(self::setupForm($client), self::setupValues());
+
+        self::assertResponseRedirects('/');
+        $areas = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Area::class)->findAll();
+        self::assertSame(['Verein'], array_map(static fn (Area $area): string => $area->getName(), $areas));
+        self::assertFalse($areas[0]->isArchived());
     }
 
     private static function setupForm(KernelBrowser $client): Form

@@ -7,7 +7,10 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Access\Entity\Role;
+use Vereinshafen\Access\Model\Right;
+use Vereinshafen\Access\Rights;
 use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
 use Vereinshafen\User\Entity\User;
@@ -19,6 +22,8 @@ final class RoleTest extends WebTestCase
 
     private const string NOTES = 'Notizen des Testmoduls sehen';
 
+    private const string EVERYWHERE_ONLY = 'Gilt nur, wenn die Rolle überall vergeben ist.';
+
     public function testROLE_04_ModuleRightInForm(): void
     {
         self::copyModule('fixture-v1');
@@ -27,7 +32,7 @@ final class RoleTest extends WebTestCase
         $crawler = self::administratorClient()->request('GET', '/settings/roles');
 
         self::assertSame(
-            [self::NOTES, 'Benutzer und Rollen verwalten', 'Einstellungen und Module verwalten'],
+            [self::NOTES, 'Benutzer und Rollen verwalten', 'Bereiche verwalten', 'Einstellungen und Module verwalten'],
             self::rightLabels($crawler)
         );
     }
@@ -42,7 +47,10 @@ final class RoleTest extends WebTestCase
         self::assertSame(
             [
                 ['Testmodul', [self::NOTES]],
-                ['Verwaltung', ['Benutzer und Rollen verwalten', 'Einstellungen und Module verwalten']]
+                [
+                    'Verwaltung',
+                    ['Benutzer und Rollen verwalten', 'Bereiche verwalten', 'Einstellungen und Module verwalten']
+                ]
             ],
             self::rightGroups($crawler)
         );
@@ -169,13 +177,36 @@ final class RoleTest extends WebTestCase
         $crawler = self::administratorClient()->request('GET', '/settings/roles');
 
         self::assertSame(
-            'Wer Module hochladen darf, kann auf dem Server alles tun.',
+            'Wer Module hochladen darf, kann auf dem Server alles tun. ' . self::EVERYWHERE_ONLY,
             self::helpOf($crawler, 'Einstellungen und Module verwalten')
         );
         self::assertSame(
-            'Wer dieses Recht hat, kann sich jedes andere Recht geben, auch „Einstellungen und Module verwalten“.',
+            'Wer dieses Recht hat, kann sich jedes andere Recht geben, auch „Einstellungen und Module verwalten“. '
+                . self::EVERYWHERE_ONLY,
             self::helpOf($crawler, 'Benutzer und Rollen verwalten')
         );
+    }
+
+    public function testROLE_02_SentenceAtRightsWithoutArea(): void
+    {
+        self::copyModule('places', 'places');
+        self::enableModules('places');
+
+        $crawler = self::administratorClient()->request('GET', '/settings/roles');
+
+        $translator = self::getContainer()->get(TranslatorInterface::class);
+        $rights = self::getContainer()->get(Rights::class)->all();
+        self::assertContains('places.view', array_map(static fn (Right $right): string => $right->name, $rights));
+        foreach ($rights as $right) {
+            $label = $right->label->trans($translator);
+            if ($right->perArea) {
+                self::assertStringNotContainsString(self::EVERYWHERE_ONLY, self::checkOf($crawler, $label)->text());
+                continue;
+            }
+            $hint = $right->hint?->trans($translator);
+            $help = $hint === null ? self::EVERYWHERE_ONLY : $hint . ' ' . self::EVERYWHERE_ONLY;
+            self::assertSame($help, self::helpOf($crawler, $label), $right->name);
+        }
     }
 
     private static function pageOf(Role $role): string
@@ -284,18 +315,35 @@ final class RoleTest extends WebTestCase
      */
     private static function helpOf(Crawler $crawler, string $label): string
     {
+        $help = self::boxOf($crawler, $label)->attr('aria-describedby');
+        self::assertNotNull($help, $label);
+        $helpInCheck = self::checkOf($crawler, $label)->filter('#' . $help);
+        self::assertCount(1, $helpInCheck, $label);
+
+        return trim($helpInCheck->text());
+    }
+
+    /**
+     * The checkbox of the right with this label in the form "role".
+     */
+    private static function boxOf(Crawler $crawler, string $label): Crawler
+    {
         $labels = $crawler->filter('form[name="role"] label')->reduce(
             static fn (Crawler $element): bool => trim($element->text()) === $label
         );
         self::assertCount(1, $labels, $label);
-        $box = $crawler->filter('#' . $labels->attr('for'));
-        $help = $box->attr('aria-describedby');
-        self::assertNotNull($help, $label);
-        $check = $box->closest('.form-check');
-        self::assertNotNull($check, $label);
-        $helpInCheck = $check->filter('#' . $help);
-        self::assertCount(1, $helpInCheck, $label);
 
-        return trim($helpInCheck->text());
+        return $crawler->filter('#' . $labels->attr('for'));
+    }
+
+    /**
+     * The form-check of the checkbox of the right with this label: the checkbox, its label and its help.
+     */
+    private static function checkOf(Crawler $crawler, string $label): Crawler
+    {
+        $check = self::boxOf($crawler, $label)->closest('.form-check');
+        self::assertNotNull($check, $label);
+
+        return $check;
     }
 }

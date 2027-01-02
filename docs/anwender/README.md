@@ -15,7 +15,7 @@ der Begrüßung „Hallo, Administrator“ (andere Benutzer begrüßt das Dashbo
   der Seite; ein Tipp außerhalb schließt es wieder.
 - Der Menüeintrag der offenen Seite ist blau hinterlegt.
 - „Einstellungen“ ist kein Link, sondern klappt beim Klick auf und zu. Darunter stehen
-  „Allgemein“ (die Karten der Einstellungen), „Rollen“ und „Module“, dazu die Seiten,
+  „Allgemein“ (die Karten der Einstellungen), „Rollen“, „Bereiche“ und „Module“, dazu die Seiten,
   die Module hier eintragen. Jeder sieht nur die Seiten, die er öffnen darf.
 - Hell oder dunkel: Im Benutzermenü steht die Gruppe „Darstellung“ mit „Hell“, „Dunkel“
   und „Automatisch“ (Vorgabe; folgt der Einstellung deines Geräts). Die Wahl gilt für
@@ -50,11 +50,18 @@ kann sein Passwort ändern, zwischen hell und dunkel wählen und sich abmelden.
   der Rolle.
 - „Benutzer und Rollen verwalten“ gehört zu den Seiten „Benutzer“ und „Rollen“. Wer es
   hat, kann sich jedes andere Recht geben; das steht auch am Recht in der Rolle.
+- „Bereiche verwalten“ gehört zur Seite „Bereiche“ (siehe [Bereiche](#bereiche)).
 - Module können weitere Rechte mitbringen; sie erscheinen in der Rolle, sobald das Modul
   eingeschaltet ist.
-- In der Rolle stehen die Rechte in Gruppen mit einer Überschrift. Die beiden Rechte des
+- In der Rolle stehen die Rechte in Gruppen mit einer Überschrift. Die Rechte des
   Kerns stehen zusammen unter „Verwaltung“, die Rechte eines Moduls unter dem Namen des
   Moduls.
+
+**Überall oder in einem Bereich:** Eine Rolle gilt, wo sie vergeben wird: überall oder
+nur in einem [Bereich](#bereiche). Die Rechte des Kerns gelten nur, wenn die Rolle überall
+vergeben ist; darauf weist der Hinweis „Gilt nur, wenn die Rolle überall vergeben ist.“
+unter dem Recht hin. Ein Modul kann Rechte anbieten, die auch in einem einzelnen Bereich
+gelten. Vergeben wird die Rolle auf der Seite des [Benutzers](#benutzer).
 
 Menüeinträge ohne dein Recht siehst du nicht, und die Seite selbst zeigt dir „Für diese
 Seite fehlt dir das Recht.“ „Einstellungen“ zeigt nur die Seiten, die du öffnen darfst:
@@ -95,12 +102,39 @@ mit einer E-Mail-Adresse einen Benutzer an. Ein Klick auf einen Benutzer öffnet
 - **Sperren:** Der Schalter „Gesperrt“ sperrt den Benutzer oder hebt die Sperre auf.
   Ein gesperrter Benutzer kann sich nicht anmelden, und seine offenen Sitzungen enden.
 - **Löschen:** „Benutzer löschen“ fragt nach; das Löschen lässt sich nicht rückgängig machen.
-- **Rollen:** Auf der Seite des Benutzers kreuzt die Karte „Rollen“ an, welche Rollen er
-  hat, und „Speichern“ übernimmt das. Gibt es noch keine Rolle, führt ein Link zu „Rollen anlegen“.
+- **Rollen:** Die Karte „Rollen“ auf der Seite des Benutzers zeigt jede Rolle, die er hat,
+  in einer Zeile: die Rolle und „überall“ oder der Bereich (ein archivierter Bereich trägt
+  „(archiviert)“). „Entfernen“ nimmt die Zeile weg. Darunter vergibt das Formular eine
+  Rolle: Du wählst die „Rolle“, bei „Gilt für“ „Überall“ oder einen Bereich, und klickst
+  „Hinzufügen“. „Gilt für“ bietet alle Bereiche an, die nicht archiviert sind. Dieselbe
+  Rolle kann er in mehreren Bereichen haben. Gibt es noch keine Rolle, führt ein Link zu
+  „Rollen anlegen“.
+  Beispiel: Die Jugendleiterin soll die Rechte eines Moduls nur für „Jugend“ haben. Lege
+  eine Rolle „Jugendleitung“ mit diesen Rechten an, öffne ihre Seite, wähle die Rolle, bei
+  „Gilt für“ „Jugend“ und klicke „Hinzufügen“. Für andere Bereiche hat sie das Recht nicht.
 - **Administrator:** Er steht in der Liste ohne Link, eine eigene Seite hat er nicht. Seine
   E-Mail-Adresse ändert der Server-Betreuer mit dem
   [Befehl `app:admin:email`](../betrieb/befehle.md#appadminemail); sein Passwort
   ändert er selbst im Benutzermenü.
+
+## Bereiche
+
+Ein Bereich ist ein Teil des Vereins, etwa „Jugend“. Rollen lassen sich für einen
+Bereich vergeben, sodass ein Benutzer Rechte nur dort hat. Bei der Einrichtung entsteht der
+Bereich „Verein“.
+
+Der Menüeintrag „Einstellungen“ › „Bereiche“ (Recht „Bereiche verwalten“) öffnet die Seite
+`/settings/areas`. Oben steht die Liste „Alle Bereiche“, darunter legt „Neuer Bereich“ mit
+einem Namen und „Anlegen“ einen Bereich an.
+
+- **Umbenennen:** Ein Klick auf den Bereich öffnet ihn. Den Namen änderst du und klickst
+  „Speichern“.
+- **Archivieren:** Auf der Seite des Bereichs schaltet „Archiviert“ ihn weg, etwa wenn es
+  ihn nicht mehr gibt. Ein archivierter Bereich steht in der Liste als „archiviert“ und wird
+  beim Vergeben von Rollen nicht mehr angeboten. Was schon vergeben ist, bleibt: Die Zeile
+  steht weiter auf der Seite des Benutzers, mit „(archiviert)“. Schaltest du „Archiviert“
+  wieder aus, ist der Bereich wieder wie vorher.
+- **Löschen:** Einen Bereich löschen kannst du nicht, nur archivieren.
 
 ## Module
 

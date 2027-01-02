@@ -7,7 +7,7 @@ bin/console lint:container
 php-cs-fixer check $1
 # PHP lines have at most 120 characters; an umlaut counts as one.
 if LC_ALL=C.UTF-8 grep -rnE --include='*.php' --include=console --exclude=reference.php '.{121,}' \
-    ${1:-bin src tests migrations public config}; then
+    ${1:-bin src tests migrations public config scripts/demo-data.php}; then
     exit 1
 fi
 phpstan analyse --memory-limit=512M $1

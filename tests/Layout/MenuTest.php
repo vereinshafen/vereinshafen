@@ -31,10 +31,14 @@ final class MenuTest extends WebTestCase
         $withModule = self::menu($client->request('GET', '/'));
 
         self::assertSame(
-            ['/' => [], '/users' => [], 'Einstellungen' => ['/settings', '/settings/roles', '/settings/modules']],
+            [
+                '/' => [],
+                '/users' => [],
+                'Einstellungen' => ['/settings', '/settings/roles', '/settings/areas', '/settings/modules']
+            ],
             $core
         );
-        $settings = ['/settings', '/settings/roles', '/settings/modules', '/settings/fixture'];
+        $settings = ['/settings', '/settings/roles', '/settings/areas', '/settings/modules', '/settings/fixture'];
         self::assertSame(['/' => [], '/fixture' => [], '/users' => [], 'Einstellungen' => $settings], $withModule);
     }
 
@@ -64,6 +68,7 @@ final class MenuTest extends WebTestCase
             [
                 ['Allgemein', '/settings'],
                 ['Rollen', '/settings/roles'],
+                ['Bereiche', '/settings/areas'],
                 ['Module', '/settings/modules'],
                 ['Testeinstellungen', '/settings/fixture']
             ],
@@ -225,7 +230,7 @@ final class MenuTest extends WebTestCase
         $administratorEntries = $client->request('GET', '/')->filter('aside .nav-link-title')->extract(['_text']);
 
         self::assertSame(['Dashboard'], $userEntries);
-        $expected = ['Dashboard', 'Benutzer', 'Einstellungen', 'Allgemein', 'Rollen', 'Module'];
+        $expected = ['Dashboard', 'Benutzer', 'Einstellungen', 'Allgemein', 'Rollen', 'Bereiche', 'Module'];
         self::assertSame($expected, $administratorEntries);
     }
 

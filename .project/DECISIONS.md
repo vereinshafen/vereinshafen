@@ -33,6 +33,30 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2027-01-02 A record that belongs to no area is reached only through a grant everywhere
+
+- Type: decision
+- Phase: phase 08
+- What: A subject of a right check that is neither an area nor a `BelongsToAreaInterface` counts as outside every area, so only roles granted everywhere hold for it.
+- Why: Closed by default is the safe side when a module forgets to name the area of a record.
+- Cost of change: medium (modules rely on it)
+
+## 2027-01-02 A grant is removed at its own address below the user
+
+- Type: decision
+- Phase: phase 08
+- What: `users_grants_delete` (POST /users/{id}/grants/{grant}/delete) removes a grant; a grant is added with the form `role_grant` posted to the page of the user.
+- Why: Follows the shape of the other pages of the core, one form per card.
+- Cost of change: medium (an address)
+
+## 2027-01-02 A right names whether it knows areas with a fourth optional parameter
+
+- Type: decision
+- Phase: phase 08
+- What: `Right` gets `perArea` as its fourth parameter, default false, so rights written with two or three arguments keep working.
+- Why: Extends the module interface without breaking it.
+- Cost of change: medium (module interface)
+
 ## 2027-01-02 Phase 08 is released for building, phase 03 of the example module is not
 
 - Type: approval

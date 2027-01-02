@@ -8,11 +8,13 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Vereinshafen\Access\Entity\Role;
 use Vereinshafen\Access\Entity\RoleGrant;
+use Vereinshafen\Area\Entity\Area;
 use Vereinshafen\User\Entity\User;
 
 /**
  * For WebTestCase, together with ModulesDirectory: clients on a database with the migrations run and no other
- * user than those the test creates. Every client sends the origin of the page, as a browser does with a form.
+ * user, role or area than those the test creates. Every client sends the origin of the page, as a browser does with
+ * a form.
  */
 trait LoggedIn
 {
@@ -32,6 +34,8 @@ trait LoggedIn
         $connection = self::getContainer()->get(Connection::class);
         $connection->createQueryBuilder()->delete('app_user')->executeStatement();
         $connection->createQueryBuilder()->delete('role')->executeStatement();
+        // After app_user, whose deletion ends the grants that name an area.
+        $connection->createQueryBuilder()->delete('area')->executeStatement();
 
         return $client;
     }
@@ -71,7 +75,7 @@ trait LoggedIn
     }
 
     /**
-     * Stores a role with these rights and grants it to each of the holders.
+     * Stores a role with these rights and grants it everywhere to each of the holders.
      *
      * @param list<string> $rights names of rights
      */
@@ -81,14 +85,37 @@ trait LoggedIn
         $role->setRights($rights);
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         $entityManager->persist($role);
-        foreach ($holders as $holder) {
-            // The holder may come from an earlier request, whose entity manager is gone.
-            $user = $entityManager->getReference(User::class, $holder->getId());
-            assert($user !== null);
-            $entityManager->persist(new RoleGrant($user, $role));
-        }
         $entityManager->flush();
+        foreach ($holders as $holder) {
+            self::grantRole($role, $holder);
+        }
 
         return $role;
+    }
+
+    protected static function createArea(string $name, bool $archived = false): Area
+    {
+        $area = new Area($name);
+        $area->setArchived($archived);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->persist($area);
+        $entityManager->flush();
+
+        return $area;
+    }
+
+    /**
+     * Grants the role to the user in this area, or everywhere without one.
+     */
+    protected static function grantRole(Role $role, User $user, ?Area $area = null): void
+    {
+        // Role, user and area may come from an earlier request, whose entity manager is gone.
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $userReference = $entityManager->getReference(User::class, $user->getId());
+        $roleReference = $entityManager->getReference(Role::class, $role->getId());
+        $areaReference = $area === null ? null : $entityManager->getReference(Area::class, $area->getId());
+        assert($userReference !== null && $roleReference !== null);
+        $entityManager->persist(new RoleGrant($userReference, $roleReference, $areaReference));
+        $entityManager->flush();
     }
 }

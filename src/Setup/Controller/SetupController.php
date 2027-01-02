@@ -13,6 +13,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Vereinshafen\Access\Entity\Role;
 use Vereinshafen\Access\Rights;
+use Vereinshafen\Area\Entity\Area;
 use Vereinshafen\Settings\Settings;
 use Vereinshafen\Setup\Form\SetupType;
 use Vereinshafen\User\Entity\User;
@@ -45,6 +46,7 @@ final class SetupController extends AbstractController
             $board->setRights($rights->names());
             $entityManager->persist($user);
             $entityManager->persist($board);
+            $entityManager->persist(new Area($translator->trans('setup.club_area')));
             $entityManager->flush();
             $settings->set('app.club_name', $data['club_name']);
 

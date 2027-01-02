@@ -417,3 +417,47 @@ FrankenPHP in prod for E34 and E37.
 - Status: valid (phase F4)
 - Result (tried): `up --build --detach --wait` with a changed image recreates app and cron only; database and Mailpit keep their containers, a table row, a file in `/app/var` and a mail stay. `down --volumes` without `--rmi` removes that project's containers, network and its volumes, not other projects' and not its images; after the next `up` data and mails are gone. Mails live in the Mailpit container only, so recreating it loses them. The app healthcheck accepts the 302 of a fresh database.
 - Repeat: as E50, insert a row and send a mail, change a build arg, `up --build` again, compare `docker volume ls` and the message count.
+
+## E53 Doctrine Migrations orders pending migrations by full class name, not by timestamp
+
+- Status: valid (phase 08)
+- Result (tried): Doctrine Migrations 3.10.0 through `PendingMigrationRunner` runs `Vereinshafen\Fixture\Migrations\…` before every `Vereinshafen\Migrations\…`, even with a later timestamp; a module table with a foreign key to `area` fails on an empty database with `relation "area" does not exist`. The order in `migrations_paths` has no effect.
+- Result (tried): a comparator of our own set as `doctrine_migrations.services.'Doctrine\Migrations\Version\Comparator'`, ordering by the class name without namespace, then by the full name, runs the module migration after the core's; a module timestamp earlier than the core table still fails. Open decision Q11.
+- Repeat: two migrations in a test module and the core on a fresh database, one with a foreign key to a core table; run the pending migrations and read the order in `doctrine_migration_versions`.
+
+## E54 `CreateArea` before an edited `CreateRoleGrant` with a nullable `area_id` validates clean
+
+- Status: valid (phase 08)
+- Result (tried): `Version20270102100050_CreateArea` (id, name with unique index, archived boolean default false) and `CreateRoleGrant` with a nullable `area_id` and a foreign key to `area` without onDelete, mapped as `#[ORM\ManyToOne] ?Area $area = null`: all core migrations run on a fresh database, `doctrine:schema:validate` is OK, `doctrine:migrations:diff` reports "No changes detected" (exits non-zero).
+- Repeat: fresh test database, run the migrations, then `doctrine:schema:validate` and `doctrine:migrations:diff`.
+
+## E55 `UniqueEntity` with `ignoreNull: false` refuses a second grant everywhere, at the field "Gilt für"
+
+- Status: valid (phase 08)
+- Result (tried): `UniqueEntity(fields: ['user', 'role', 'area'], ignoreNull: false, errorPath: 'area')` on `RoleGrant` refuses a second grant everywhere and a second grant for the same area, allows another area; the message stands only at the area field; works on a new entity built by `empty_data` with the user preset; no setters needed. The default message is English, so it needs a translation key (proposed, not tried).
+- Result (tried): a unique index on (user, role, area) in PostgreSQL does not refuse a second row with area NULL; only the form check guards "everywhere" (`NULLS NOT DISTINCT` is PostgreSQL's own).
+- Proposed, not tried: a request without a role passes null to the constructor through `empty_data` and ends in a TypeError before validation.
+- Repeat: standalone script with the checkout's `vendor/`, a PostgreSQL container of its own, a form on `RoleGrant` posted twice.
+
+## E56 `EntityType` with placeholder "Überall" maps to null and refuses an id outside its choices
+
+- Status: valid (phase 08)
+- Result (tried): `EntityType` with `placeholder: 'Überall'`, `required: false` and `choices` of the active areas: posting `''` or leaving the field out gives null and a valid form; the id of an archived or unknown area is refused with "The selected choice is invalid.".
+- Proposed, not tried: an edit form for a grant on an archived area would not show its value, since that area is not among the choices.
+- Repeat: as E55.
+
+## E57 The test container's `doctrine.debug_data_holder` counts the queries of the last request
+
+- Status: valid (phase 08)
+- Result (tried): `profiling` follows `kernel.debug`, so in the test environment `self::getContainer()->get('doctrine.debug_data_holder')->getData()['default']` after `$client->request()` holds the SQL of that request only (a new kernel per request); match the table name `role_grant`, not the aliases. Before phase 08, `GET /` as a user with one role read `role_grant` 40 times; a per-user memo made it 1.
+- Result (tried): `$client->enableProfiler()` has no `profiler` service without `framework.profiler` in the test config; not usable.
+- Result (tried): with `disableReboot()` a memo in a service keeps the first request's grants; whatever holds them per request implements `ResetInterface` (proposed, not tried).
+- Repeat: a WebTestCase requesting `/` as a user with a role, counting statements that name `role_grant`.
+
+## E58 A PHP script piped into the app container boots the kernel and stores data through Doctrine
+
+- Status: valid (phase 08)
+- Result (tried): `docker compose exec -T app php < file` with `require '/app/vendor/autoload.php'; new Kernel('prod', false)` works and reuses the compiled cache; any other kernel argument compiles a second container. Reachable: public services only (`doctrine`, `translator`, `http_kernel`, `router`, `event_dispatcher`); not the password hashers, `Settings`, `Rights`, `validator` or the migration services.
+- Result (tried): a hash from `NativePasswordHasher` or `password_hash(PASSWORD_DEFAULT)` logs in under the `auto` hasher. Once `up --wait` returns, the healthcheck has run the migrations.
+- Result (tried): the setup runs inside the script through `http_kernel` (GET then POST `/setup`) with `ob_start()` first and an `Origin` server parameter (stateless CSRF); "Vorstand" then gets every right without a list in the script. Without `ob_start()` 500, without Origin a CSRF error.
+- Repeat: `git archive HEAD` copy without `.env`, compose project of its own on another port, pipe the script in after `up --build --detach --wait`, then log in.

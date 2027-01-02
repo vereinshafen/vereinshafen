@@ -1,6 +1,6 @@
 #!/bin/sh
-# Starts the application with Mailpit to look at: scripts/demo, or scripts/demo --fresh to begin with empty data.
-# Data stay over a new start; the mail server is Mailpit, reached at http://127.0.0.1:8025.
+# Starts the application with Mailpit to look at: scripts/demo.
+# Every start empties the demo and stores the demo data anew; the mail server is Mailpit.
 set -e
 cd "$(dirname "$0")/.."
 
@@ -18,11 +18,16 @@ export MAIL_VERIFY_CERTIFICATE=false
 
 compose="docker compose -f compose.yaml -f scripts/demo.compose.yaml"
 
-if [ "$1" = "--fresh" ]; then
-    $compose down --volumes
-fi
-
+$compose down --volumes
 $compose up --build --detach --wait --wait-timeout 300
+$compose exec -T app php < scripts/demo-data.php
 
 echo "Application: http://127.0.0.1:8080"
 echo "Mailpit:     http://127.0.0.1:8025"
+echo
+echo "Logins, all with the password demo-passwort:"
+echo "  admin@example.org     administrator"
+echo "  vorstand@example.org  Vorstand everywhere"
+echo "  jugend@example.org    Jugendleitung in the area Jugend"
+echo "  mitglied@example.org  no role"
+echo "  gesperrt@example.org  locked"

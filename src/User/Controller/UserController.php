@@ -10,8 +10,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Translation\TranslatableMessage;
-use Vereinshafen\Access\Form\UserRolesType;
+use Vereinshafen\Access\Form\RoleGrantType;
 use Vereinshafen\Access\Repository\RoleGrantRepository;
+use Vereinshafen\Access\UserAreas;
 use Vereinshafen\User\Entity\User;
 use Vereinshafen\User\Form\UserType;
 use Vereinshafen\User\PasswordMailer;
@@ -47,7 +48,7 @@ final class UserController extends AbstractController
     }
 
     #[Route('/users/{id}', name: 'users_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function show(int $id, Request $request): Response
+    public function show(int $id, Request $request, UserAreas $userAreas): Response
     {
         $user = $this->load($id);
         $form = $this->createForm(UserType::class, $user)->handleRequest($request);
@@ -60,16 +61,45 @@ final class UserController extends AbstractController
         if ($form->isSubmitted()) {
             $this->entityManager->refresh($user);
         }
-        $rolesForm = $this->createForm(UserRolesType::class, ['roles' => $this->grants->rolesOf($user)])
-            ->handleRequest($request);
-        if ($rolesForm->isSubmitted() && $rolesForm->isValid()) {
-            $this->grants->replace($user, $rolesForm->get('roles')->getData());
-            $this->addFlash('success', 'user.roles.saved');
+        $grantForm = $this->createForm(RoleGrantType::class, null, [
+            'user' => $user,
+            'areas' => $userAreas->active('app.users')
+        ])->handleRequest($request);
+        $newGrant = $grantForm->getData();
+        if ($newGrant !== null && $grantForm->isSubmitted() && $grantForm->isValid()) {
+            $this->entityManager->persist($newGrant);
+            $this->entityManager->flush();
+            $this->addFlash('success', 'user.grant.added');
 
             return $this->redirectToRoute('users_show', ['id' => $id]);
         }
 
-        return $this->render('user/show.html.twig', ['user' => $user, 'form' => $form, 'rolesForm' => $rolesForm]);
+        return $this->render('user/show.html.twig', [
+            'user' => $user,
+            'form' => $form,
+            'grantForm' => $grantForm,
+            'grants' => $this->grants->grantsOf($user)
+        ]);
+    }
+
+    #[Route(
+        '/users/{id}/grants/{grant}/delete',
+        name: 'users_grants_delete',
+        requirements: ['id' => '\d+', 'grant' => '\d+'],
+        methods: 'POST'
+    )]
+    public function deleteGrant(int $id, int $grant, Request $request): RedirectResponse
+    {
+        $user = $this->load($id);
+        $roleGrant = $this->grants->findOneBy(['id' => $grant, 'user' => $user])
+            ?? throw $this->createNotFoundException();
+        if ($this->tokenIsValid($request)) {
+            $this->entityManager->remove($roleGrant);
+            $this->entityManager->flush();
+            $this->addFlash('success', 'user.grant.removed');
+        }
+
+        return $this->redirectToRoute('users_show', ['id' => $id]);
     }
 
     #[Route('/users/{id}/invitation', name: 'users_invitation', requirements: ['id' => '\d+'], methods: 'POST')]

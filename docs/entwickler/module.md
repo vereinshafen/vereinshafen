@@ -17,8 +17,11 @@ scripts/php composer lint
 ```
 
 `scripts/demo` startet die Anwendung mit Mailpit zum Ansehen, ohne `.env`, unter
-`http://127.0.0.1:8080` und `http://127.0.0.1:8025`. Die Daten bleiben erhalten;
-`scripts/demo --fresh` beginnt mit leeren Daten.
+`http://127.0.0.1:8080` und `http://127.0.0.1:8025`. Jeder Start leert die Demo und
+speichert erfundene Daten neu. Die Anmeldungen (Passwort `demo-passwort`) gibt der Start
+aus: `admin@example.org` (Administrator), `vorstand@example.org` (Vorstand überall),
+`jugend@example.org` (Jugendleitung im Bereich „Jugend“), `mitglied@example.org` (ohne
+Rolle) und `gesperrt@example.org` (gesperrt).
 
 `scripts/ci` führt aus, was auch GitHub prüft: Linter, Tests, Paketprüfung
 (`composer audit`, `importmap:audit`) und den Bau des Images. `scripts/e2e` startet
@@ -197,7 +200,7 @@ weit auseinander, damit ein Modul dazwischen passt:
 |-----------------------|------|
 | Allgemein (die Karten) | 1000 |
 | Rollen | 900 |
-| Bereiche (kommt später) | 800 |
+| Bereiche | 800 |
 | Module | 700 |
 | ein Modul ohne Angabe | 0 |
 
@@ -325,7 +328,7 @@ final class ExampleRights implements RightProviderInterface
 Anbieter mit gleicher Überschrift teilen sich eine Gruppe. Die Gruppen und die Rechte darin
 stehen in der Reihenfolge der Anbieter; `priority` ordnet sie wie im Menü, höher steht
 weiter oben, ohne Angabe gilt 0. Die Rechte des Kerns stehen mit -1000 (Einstellungen und
-Module) und -900 (Benutzer und Rollen) unter „Verwaltung“ am Ende.
+Module), -950 (Bereiche) und -900 (Benutzer und Rollen) unter „Verwaltung“ am Ende.
 
 ```php
 #[IsGranted('example.view')]
@@ -334,7 +337,7 @@ Module) und -900 (Benutzer und Rollen) unter „Verwaltung“ am Ende.
 
 Ein Recht, das kein Anbieter meldet, verweigert der Kern jedem. Vergeben werden Rechte
 über Rollen, der Administrator hat alle. Der Kern meldet `app.settings` („Einstellungen
-und Module verwalten“) und `app.users` („Benutzer und Rollen verwalten“).
+und Module verwalten“), `app.users` („Benutzer und Rollen verwalten“) und `app.areas` („Bereiche verwalten“).
 
 Ein `Right` kann als dritten Wert einen übersetzbaren Hinweis tragen
 (`new Right($name, $label, $hint)`); er steht in der Rolle unter dem Recht. Die Rechte
@@ -412,6 +415,49 @@ protokolliert und läuft erst zu ihrer nächsten Zeit wieder. Ein ungültiger
 Ausdruck wird ebenso protokolliert, die Aufgabe läuft dann nicht. Eine Aufgabe, die
 mittendrin abgebrochen wird (der Container wird gestoppt), läuft in der nächsten
 Minute noch einmal; sie muss sich deshalb wiederholen lassen.
+
+### Bereiche
+
+Ein Bereich (`Vereinshafen\Area\Entity\Area`) ist ein Teil des Vereins; eine Rolle wird
+überall oder in einem Bereich vergeben. Ein Recht gilt in Bereichen, wenn du es so
+anmeldest:
+
+```php
+new Right('example.view', new TranslatableMessage('note.right', domain: 'example'), perArea: true)
+```
+
+Ohne `perArea` gilt ein Recht nur durch eine Rolle, die überall vergeben ist, und die Rolle
+weist darauf hin.
+
+Gehört ein Eintrag zu einem Bereich, implementiert seine Entität
+`Vereinshafen\Area\Api\BelongsToAreaInterface` mit `getArea(): Area`. Den Eintrag prüft
+`#[IsGranted]` mit dem Eintrag als `subject`; der Kern entscheidet nach dem Bereich des
+Eintrags:
+
+```php
+#[IsGranted('example.view', subject: 'note')]
+#[Route('/example/{id}', name: 'example_show')]
+public function show(Note $note): Response
+```
+
+Eine Liste beschränkst du auf die Bereiche, in denen der Benutzer das Recht hat.
+`UserAreas` (`Vereinshafen\Access\UserAreas`) nennt sie: `all($right)` mit den archivierten,
+`active($right)` ohne sie. `all()` gehört in die Abfrage, `active()` in die Auswahl eines
+Formulars:
+
+```php
+$notes = $entityManager->createQuery('SELECT n FROM ' . Note::class . ' n WHERE n.area IN (:areas)')
+    ->setParameter('areas', $userAreas->all('example.view'))
+    ->getResult();
+```
+
+```php
+$builder->add('area', EntityType::class, [
+    'class' => Area::class,
+    'choices' => $userAreas->active('example.create'),
+    'choice_label' => 'name'
+]);
+```
 
 ### Services benutzen
 

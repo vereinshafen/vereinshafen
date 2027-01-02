@@ -18,15 +18,16 @@ final class RoleGrantRepository extends ServiceEntityRepository
         parent::__construct($registry, RoleGrant::class);
     }
 
-    /** @return list<Role> the roles granted to the user, by name */
-    public function rolesOf(User $user): array
+    /** @return list<RoleGrant> with role and area fetched; by role name, everywhere first, then by area name */
+    public function grantsOf(User $user): array
     {
-        return $this->getEntityManager()->createQueryBuilder()
-            ->select('role')
-            ->from(Role::class, 'role')
-            ->join(RoleGrant::class, 'grant', 'WITH', 'grant.role = role')
+        return $this->createQueryBuilder('grant')
+            ->addSelect('role', 'area', "COALESCE(area.name, '') AS HIDDEN areaName")
+            ->join('grant.role', 'role')
+            ->leftJoin('grant.area', 'area')
             ->where('grant.user = :user')
             ->orderBy('role.name')
+            ->addOrderBy('areaName')
             ->setParameter('user', $user)
             ->getQuery()
             ->getResult();
@@ -41,28 +42,5 @@ final class RoleGrantRepository extends ServiceEntityRepository
             ->setParameter('role', $role)
             ->getQuery()
             ->getSingleScalarResult();
-    }
-
-    /**
-     * The user then holds exactly these roles: grants of others are removed, missing ones persisted; flushes.
-     *
-     * @param list<Role> $roles
-     */
-    public function replace(User $user, array $roles): void
-    {
-        $entityManager = $this->getEntityManager();
-        $missing = $roles;
-        foreach ($this->findBy(['user' => $user]) as $grant) {
-            $position = array_search($grant->getRole(), $missing, true);
-            if ($position === false) {
-                $entityManager->remove($grant);
-            } else {
-                unset($missing[$position]);
-            }
-        }
-        foreach ($missing as $role) {
-            $entityManager->persist(new RoleGrant($user, $role));
-        }
-        $entityManager->flush();
     }
 }
