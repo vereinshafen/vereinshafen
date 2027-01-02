@@ -43,7 +43,7 @@ trait ModulesDirectory
     }
 
     /**
-     * Copies a module of tests/Module/fixtures (fixture-v1, fixture-v2, priority, places) into
+     * Copies a module of tests/Module/fixtures (fixture-v1, fixture-v2, priority, places, packages) into
      * the folder $folder of the modules folder, over what lies there. Its
      * files get a modification time later than the copy before.
      */

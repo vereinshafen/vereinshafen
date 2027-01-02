@@ -1,4 +1,4 @@
-STATUS: MANUAL_CHECK
+STATUS: IN_PROGRESS
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -38,6 +38,7 @@ STATUS: MANUAL_CHECK
 - F5-arrows (F5): Select fields show their arrow and ticked checkboxes their tick
 - F5-demo-module (F5): `scripts/demo ../module-example` starts the demo with the example module switched on and its data
 - F6-locked-badge (F6): "gesperrt" in the list of users is a badge beside the name, like "archiviert"
+- F7-tables (F7): Tables reach the edge of their card and are centred vertically, and the space below every button is the same
 
 ## Open decisions
 

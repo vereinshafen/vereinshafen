@@ -79,12 +79,16 @@ final readonly class ModuleReader
             in_array($id, $this->enabledModulesFile->ids(), true),
             is_string($composer['version'] ?? null) ? $composer['version'] : null,
             is_string($composer['description'] ?? null) ? $composer['description'] : null,
-            $this->unfit($composer['require']['vereinshafen/vereinshafen'] ?? null)
+            $this->unfit($composer, $folder)
         );
     }
 
-    private function unfit(mixed $constraint): ?TranslatableMessage
+    /**
+     * @param array<mixed> $composer
+     */
+    private function unfit(array $composer, string $folder): ?TranslatableMessage
     {
+        $constraint = $composer['extra']['vereinshafen']['require'] ?? null;
         if (!is_string($constraint)) {
             return new TranslatableMessage('module.unfit.no_version');
         }
@@ -94,9 +98,21 @@ final readonly class ModuleReader
             return new TranslatableMessage('module.unfit.no_constraint', ['%constraint%' => $constraint]);
         }
 
-        return $fits ? null : new TranslatableMessage('module.unfit.version', [
-            '%constraint%' => $constraint,
-            '%version%' => Kernel::VEREINSHAFEN_VERSION
-        ]);
+        if (!$fits) {
+            return new TranslatableMessage('module.unfit.version', [
+                '%constraint%' => $constraint,
+                '%version%' => Kernel::VEREINSHAFEN_VERSION
+            ]);
+        }
+
+        $require = $composer['require'] ?? [];
+        $names = is_array($require) ? array_keys($require) : [];
+        $packages = array_filter($names, static fn (int|string $name): bool => str_contains((string) $name, '/'));
+        $hasPackages = $packages !== [];
+        if ($hasPackages && !is_file($folder . '/vendor/autoload.php')) {
+            return new TranslatableMessage('module.unfit.no_packages');
+        }
+
+        return null;
     }
 }

@@ -483,3 +483,27 @@ FrankenPHP in prod for E34 and E37.
 - Result (tried): child processes (`run-cron.php`, `request.php`) and `doctrine:schema:drop` wait on the test's locks or miss its data; the static connection is keyed by name and ignores a changed `DATABASE_URL`. `#[SkipDatabaseRollback]` on the test or class helps, but such a test commits what it creates and has to remove unique data (users) itself.
 - Result (tried): updating the `sessions` row through the static connection holds a row lock on which the session handler waits forever; a connection of its own via `DriverManager::getConnection($connection->getParams())` avoids it.
 - Repeat: suite with the bundle and no exclusions; read the last `Test Preparation Started` of `--log-events-text` under `timeout`.
+
+## E62 PHP-CS-Fixer with a module path skips the module's `vendor/` by itself
+
+- Status: valid (phase F7)
+- Result (tried): with a path on the command line PHP CS Fixer 3.95 builds a new Finder and ignores the config's; its built-in `exclude('vendor')` still holds and skips `vendor` at any depth of the module (`src/Deep/vendor` too). `--path-mode=intersection` finds nothing, because the config excludes `modules`.
+- Repeat: copy of the checkout with a module whose `vendor/` holds a style fault, `scripts/lint modules/<x>` in the tools image with `--network none`.
+
+## E63 PHPStan skips a module's `vendor/` with `excludePaths.analyse` and still knows its classes
+
+- Status: valid (phase F7)
+- Result (tried): `- modules/*/vendor` under `excludePaths.analyse` in `phpstan.dist.neon` holds for a path given on the command line; the classes there are still scanned, so the module's code that uses them passes (under `analyseAndScan` they are `class.notFound`). The core run without modules reports no missing path. PHPStan 2.4.1.
+- Repeat: as E62, with a level-8 error in the module's `vendor/` and a class of the module that calls a class there.
+
+## E64 `lint:yaml` cannot exclude a folder; `lint:twig --excludes=vendor` can
+
+- Status: valid (phase F7)
+- Result (tried): `lint:yaml --exclude` compares whole file paths only; `find <paths> -name vendor -prune -o \( -name '*.yaml' -o -name '*.yml' \) -print0 | xargs -0 -r bin/console lint:yaml` skips the folder, reports faults (exit 123) and passes with no YAML at all; without `-r` an empty list fails with "Please provide a filename". `lint:twig --excludes=vendor` skips `vendor` at any depth (Symfony 7.4.28).
+- Repeat: as E62, with an invalid YAML file and Twig template in the module's `vendor/` and a fault in its own translations.
+
+## E65 The line-length grep skips a module's `vendor/` with `--exclude-dir=vendor`
+
+- Status: valid (phase F7)
+- Result (tried): GNU grep 3.11 with `--exclude-dir=vendor` no longer reports a long line in the module's `vendor/`; no folder `vendor` lies in the core's grep paths (`bin src tests migrations public config`); `assets/vendor/installed.php` is outside them. With E62 to E64 applied, `composer lint` is green on the core (176 files) and on the module.
+- Repeat: as E62, with a line over 120 characters in the module's `vendor/`.

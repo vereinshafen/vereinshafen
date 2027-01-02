@@ -6,10 +6,12 @@ set -e
 bin/console lint:container
 php-cs-fixer check $1
 # PHP lines have at most 120 characters; an umlaut counts as one.
-if LC_ALL=C.UTF-8 grep -rnE --include='*.php' --include=console --exclude=reference.php '.{121,}' \
+if LC_ALL=C.UTF-8 grep -rnE --include='*.php' --include=console --exclude=reference.php --exclude-dir=vendor '.{121,}' \
     ${1:-bin src tests migrations public config scripts/demo-data.php}; then
     exit 1
 fi
 phpstan analyse --memory-limit=512M $1
-bin/console lint:yaml ${1:-config translations}
-bin/console lint:twig ${1:-templates}
+# lint:yaml cannot leave out a folder, so find skips any folder vendor.
+find ${1:-config translations} -name vendor -prune -o \( -name '*.yaml' -o -name '*.yml' \) -print0 \
+    | xargs -0 -r bin/console lint:yaml
+bin/console lint:twig --excludes=vendor ${1:-templates}

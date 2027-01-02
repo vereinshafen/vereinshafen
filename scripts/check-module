@@ -5,18 +5,28 @@ set -e
 module=$(cd "${1:?folder of the module}" && pwd)
 cd "$(dirname "$0")/.."
 
-# A modules folder of its own, in which only this module lies and is enabled.
+# A modules folder of its own, in which only a copy of this module lies (uncommitted changes and tests included,
+# its vendor folder left out) and is enabled.
 modules=$(mktemp -d)
 mkdir -p modules "$modules/module"
+tar -C "$module" --exclude=./vendor -cf - . | tar -C "$modules/module" -xf -
 compose="docker compose -p $(scripts/name "module-$(basename "$module")") -f compose.tools.yaml"
 trap '$compose down --volumes --rmi local; rm -r "$modules"' EXIT
-php="$compose run --rm -v $modules:/app/modules -v $module:/app/modules/module php"
+php="$compose run --rm -v $modules:/app/modules php"
 
 $php php -r '
     $composerJson = json_decode(file_get_contents("modules/module/composer.json"));
     file_put_contents("modules/enabled.json", json_encode([$composerJson->extra->vereinshafen->id]));
 '
 $php composer install --no-progress
+# The packages of the module, without its dev packages, as its ZIP holds them.
+if $php php -r '
+    $require = json_decode(file_get_contents("modules/module/composer.json"), true)["require"] ?? [];
+    $packages = array_filter(array_keys($require), static fn (string $name): bool => str_contains($name, "/"));
+    exit($packages === [] ? 1 : 0);
+'; then
+    $php composer install --no-dev --no-progress --working-dir=modules/module
+fi
 $php composer lint modules/module
 $php bin/console doctrine:migrations:migrate --no-interaction
 $php bin/console doctrine:schema:validate

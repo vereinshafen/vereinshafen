@@ -15,3 +15,16 @@
         {{- form_help(form) -}}
     {%- endif -%}
 {%- endblock checkbox_radio_label %}
+
+{# The space below a field is padding, so that the wrapper of a form with a button inside it has no bottom margin. #}
+{% block form_row_render -%}
+    {%- set row_class = row_attr.class|default('pb-3')|trim -%}
+    {{- parent() -}}
+{%- endblock form_row_render %}
+
+{# A button stands without the space below that a field row has. #}
+{% block button_row -%}
+    <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+        {{- form_widget(form) -}}
+    </div>
+{%- endblock button_row %}

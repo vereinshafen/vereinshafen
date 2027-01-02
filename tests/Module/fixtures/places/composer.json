@@ -3,9 +3,6 @@
     "type": "vereinshafen-module",
     "version": "1.0.0",
     "license": "AGPL-3.0-only",
-    "require": {
-        "vereinshafen/vereinshafen": "^0.1"
-    },
     "autoload": {
         "psr-4": {
             "Vereinshafen\\Ablage\\": "src/"
@@ -14,7 +11,8 @@
     "extra": {
         "vereinshafen": {
             "id": "places",
-            "bundle": "Vereinshafen\\Ablage\\PlacesModule"
+            "bundle": "Vereinshafen\\Ablage\\PlacesModule",
+            "require": "^0.1"
         }
     }
 }

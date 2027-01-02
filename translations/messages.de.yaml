@@ -50,9 +50,10 @@ module:
         no_psr4: In der composer.json fehlt autoload.psr-4.
         folder_taken: Der Ordner "%folder%" gehört schon zu etwas anderem.
     unfit:
-        no_version: Das Modul nennt in der composer.json keine passende Vereinshafen-Version (require "vereinshafen/vereinshafen").
+        no_version: Das Modul nennt in der composer.json keine passende Vereinshafen-Version (extra.vereinshafen.require).
         no_constraint: 'Die Versionsangabe "%constraint%" des Moduls ist ungültig.'
         version: 'Das Modul braucht Vereinshafen %constraint%, installiert ist %version%.'
+        no_packages: Dem Modul fehlen seine Pakete (Ordner „vendor“).
 access:
     area:
         label: Bereich
@@ -85,6 +86,10 @@ setup:
     submit: Einrichten
     board_role: Vorstand
     club_area: Verein
+delete_dialog:
+    irreversible: Das lässt sich nicht rückgängig machen.
+    cancel: Abbrechen
+    confirm: Löschen
 area:
     right: Bereiche verwalten
     name: Name
@@ -116,8 +121,6 @@ role:
         button: Rolle löschen
         question: 'Die Rolle %name% wird gelöscht.'
         holders: '{0} Kein Benutzer hat sie.|{1} 1 Benutzer hat sie.|]1,Inf[ %count% Benutzer haben sie.'
-        cancel: Abbrechen
-        confirm: Löschen
         referred: 'Die Rolle %name% kann nicht gelöscht werden, solange noch Einträge auf sie verweisen.'
 user:
     administrator: Administrator
@@ -137,9 +140,7 @@ user:
         title: Benutzer löschen
         button: Benutzer löschen
         referred: 'Der Benutzer %email% kann nicht gelöscht werden, solange noch Einträge auf ihn verweisen.'
-        question: 'Der Benutzer %email% und seine Anmeldung werden gelöscht. Das lässt sich nicht rückgängig machen.'
-        cancel: Abbrechen
-        confirm: Löschen
+        question: 'Der Benutzer %email% und seine Anmeldung werden gelöscht.'
     roles:
         title: Rollen
         none: Es gibt noch keine Rollen.

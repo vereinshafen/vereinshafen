@@ -170,8 +170,9 @@ A folder holds about 12 files at most.
 - The core version is the constant `Kernel::VEREINSHAFEN_VERSION` (0.1.0), not
   Composer's root version; a module's `extra.vereinshafen.require`
   is checked against it with composer/semver.
-- The kernel loads only the modules that are enabled and fit the core
-  version; one that `enabled.json` names but does not fit is not loaded.
+- The kernel loads only the modules that are enabled, fit the core
+  version and have their packages (`vendor/` where `require` names one); one
+  that `enabled.json` names but has such a reason not to run is not loaded.
 - The cache directory is `var/cache/<env>/<hash>`; the hash (xxh128) covers
   the modules folder, `$loadModules`, `enabled.json`, path, size and mtime of
   every file of the enabled modules and of `vendor/composer/autoload_classmap.php`. A changed module or a new build
@@ -284,7 +285,7 @@ core are more likely to change between versions. From phase 04 on these are:
   files by relative import; it cannot add entries to the core's importmap.
 - Upload: `ModuleInstaller::install()` checks the ZIP (opened read-only,
   exactly one top folder, no entry name that leaves it, a usable
-  `composer.json`, a version that fits the core), unpacks it into `.upload-<random>` inside the modules
+  `composer.json`, a version that fits the core, `vendor/` where `require` names a package), unpacks it into `.upload-<random>` inside the modules
   folder (a rename across file systems fails, E23), and the folder takes the
   place of the folder that holds that id (under any name), or of
   `modules/<id>` for a new module, by renaming; a refusal is a `RefusedArchive` with
@@ -467,7 +468,8 @@ core are more likely to change between versions. From phase 04 on these are:
 - `Core:PageTitle` is the title of a page, with an optional target and text of the link back (UI-08); a
   template alone like `Core:Card`.
 - `Core:DeleteDialog` is the dialog before something is deleted: the id that the button opens, title,
-  question, address and the texts of the buttons; the token is part of it. A template alone.
+  question and address; the sentence "Das lässt sich nicht rückgängig machen.", the buttons "Abbrechen" and
+  "Löschen" and the token are part of it. A template alone.
 - `Core:Card` (symfony/ux-twig-component) is a template alone,
   `templates/components/Core/Card.html.twig`, without a PHP class.
 - The Stimulus controller `submit-on-change` of the core sends a form when one

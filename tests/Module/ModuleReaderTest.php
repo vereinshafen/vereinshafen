@@ -5,6 +5,7 @@ namespace Vereinshafen\Tests\Module;
 use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Translation\TranslatableMessage;
 use Vereinshafen\Module\Model\InstalledModule;
 use Vereinshafen\Module\ModuleReader;
@@ -25,9 +26,12 @@ final class ModuleReaderTest extends TestCase
     {
         $usable = [
             'type' => 'vereinshafen-module',
-            'require' => ['vereinshafen/vereinshafen' => '^0.1'],
             'autoload' => ['psr-4' => ['Vereinshafen\\Broken\\' => 'src/']],
-            'extra' => ['vereinshafen' => ['id' => 'broken', 'bundle' => 'Vereinshafen\\Broken\\BrokenModule']]
+            'extra' => ['vereinshafen' => [
+                'id' => 'broken',
+                'bundle' => 'Vereinshafen\\Broken\\BrokenModule',
+                'require' => '^0.1'
+            ]]
         ];
         $otherType = $usable;
         $otherType['type'] = 'library';
@@ -107,25 +111,37 @@ final class ModuleReaderTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{?string, bool}>
+     * @return iterable<string, array{?string, bool, array<string, string>, ?string}>
      */
     public static function versionConstraints(): iterable
     {
-        yield '^0.1' => ['^0.1', true];
-        yield 'no require."vereinshafen/vereinshafen"' => [null, false];
-        yield '^0.2' => ['^0.2', false];
-        yield '^1.0' => ['^1.0', false];
-        yield 'no constraint' => ['not a version', false];
+        yield '^0.1' => ['^0.1', true, [], null];
+        yield 'no extra.vereinshafen.require' => [null, false, [], null];
+        yield 'only under require' => [null, false, ['vereinshafen/vereinshafen' => '^0.1'], 'module.unfit.no_version'];
+        yield '^0.2' => ['^0.2', false, [], null];
+        yield '^1.0' => ['^1.0', false, [], null];
+        yield 'no constraint' => ['not a version', false, [], null];
     }
 
+    /**
+     * @param array<string, string> $require
+     * @param ?string               $reason  the key of the reason it does not fit, null where any reason will do
+     */
     #[DataProvider('versionConstraints')]
-    public function testMOD_05_VersionsAModuleFits(?string $constraint, bool $fits): void
-    {
+    public function testMOD_05_VersionsAModuleFits(
+        ?string $constraint,
+        bool $fits,
+        array $require,
+        ?string $reason
+    ): void {
         self::copyModule('fixture-v1');
-        self::changeFixtureComposerJson(static function (array $composerJson) use ($constraint): array {
-            unset($composerJson['require']);
+        self::changeFixtureComposerJson(static function (array $composerJson) use ($constraint, $require): array {
+            unset($composerJson['require'], $composerJson['extra']['vereinshafen']['require']);
+            if ($require !== []) {
+                $composerJson['require'] = $require;
+            }
             if ($constraint !== null) {
-                $composerJson['require'] = ['vereinshafen/vereinshafen' => $constraint];
+                $composerJson['extra']['vereinshafen']['require'] = $constraint;
             }
 
             return $composerJson;
@@ -141,6 +157,49 @@ final class ModuleReaderTest extends TestCase
             return;
         }
         self::assertInstanceOf(TranslatableMessage::class, $modules[0]->unfit);
+        if ($reason !== null) {
+            self::assertSame($reason, $modules[0]->unfit->getMessage());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{?array<string, string>, bool, bool}>
+     */
+    public static function packagesAndVendor(): iterable
+    {
+        yield 'package without vendor' => [null, false, false];
+        yield 'package with vendor' => [null, true, true];
+        yield 'only php and ext-* without vendor' => [['php' => '>=8.4', 'ext-intl' => '*'], false, true];
+    }
+
+    /**
+     * @param ?array<string, string> $require null keeps the package acme/greeting of the fixture
+     */
+    #[DataProvider('packagesAndVendor')]
+    public function testMOD_37_PackagesNeedVendor(?array $require, bool $withVendor, bool $fits): void
+    {
+        self::copyModule('packages');
+        if ($require !== null) {
+            self::changeFixtureComposerJson(static function (array $composerJson) use ($require): array {
+                $composerJson['require'] = $require;
+
+                return $composerJson;
+            });
+        }
+        if (!$withVendor) {
+            new Filesystem()->remove(self::modulesDirectory() . '/fixture/vendor');
+        }
+
+        $modules = new ModuleReader(self::modulesDirectory())->modules();
+
+        self::assertCount(1, $modules);
+        self::assertSame('packages', $modules[0]->id);
+        if ($fits) {
+            self::assertNull($modules[0]->unfit);
+
+            return;
+        }
+        self::assertSame('module.unfit.no_packages', $modules[0]->unfit?->getMessage());
     }
 
     private static function writeComposerJson(string $folder, string $content): void

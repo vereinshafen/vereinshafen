@@ -916,10 +916,11 @@ in ARCHITECTURE.md or the plan.
 - Why: one field type for modules and the card "Rollen" without a second option for the empty choice.
 - Cost of change: high
 
-## 2027-01-02 `Core:DeleteDialog` takes id, title, question, address and two button texts
+## 2027-01-02 `Core:DeleteDialog` takes id, title, question and address and brings its texts itself
 
-- Type: decision
-- Phase: phase F6
-- What: the component `Core:DeleteDialog` takes the id the opening button names, the title, the question, the address the form posts to and the texts of the cancel and confirm buttons, and makes the token itself.
-- Why: everything a delete dialog differs in, and no token a page has to pass on.
+- Type: change
+- Phase: feedback
+- What: the component `Core:DeleteDialog` takes the id the opening button names, the title, the question and the address the form posts to; the sentence "Das lässt sich nicht rückgängig machen." after the question, the buttons "Abbrechen" and "Löschen" and the token are part of it.
+- Why: the user's finding of 2027-01-02 (MOD-36): every delete dialog says the same, so no page passes these texts.
 - Cost of change: high
+- Replaces: 2027-01-02 `Core:DeleteDialog` takes id, title, question, address and two button texts

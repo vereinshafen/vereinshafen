@@ -164,36 +164,40 @@ final class ModuleUploadTest extends WebTestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, string>, string}>
+     * @return iterable<string, array{array<string, string>, string}> ZIP entries and the reason they are refused
      */
-    public static function versionsThatDoNotFit(): iterable
+    public static function modulesThatDoNotFit(): iterable
     {
-        yield 'another version' => [
-            ['vereinshafen/vereinshafen' => '^1.0'],
-            'Das Modul braucht Vereinshafen ^1.0, installiert ist'
-        ];
-        yield 'no version' => [
-            [],
-            'Das Modul nennt in der composer.json keine passende Vereinshafen-Version'
-        ];
-        yield 'no constraint' => [
-            ['vereinshafen/vereinshafen' => 'neueste'],
-            'Die Versionsangabe "neueste" des Moduls ist ungültig.'
+        $withVersion = static function (?string $constraint): array {
+            $entries = self::moduleEntries('fixture-v2', 'fixture');
+            $composerJson = json_decode($entries['fixture/composer.json'], true, flags: JSON_THROW_ON_ERROR);
+            unset($composerJson['extra']['vereinshafen']['require']);
+            if ($constraint !== null) {
+                $composerJson['extra']['vereinshafen']['require'] = $constraint;
+            }
+            $entries['fixture/composer.json'] = json_encode($composerJson, JSON_THROW_ON_ERROR);
+
+            return $entries;
+        };
+        $withoutVendor = static fn (string $name): bool => !str_starts_with($name, 'packages/vendor/');
+
+        yield 'another version' => [$withVersion('^1.0'), 'Das Modul braucht Vereinshafen ^1.0, installiert ist'];
+        yield 'no version' => [$withVersion(null), 'extra.vereinshafen.require'];
+        yield 'no constraint' => [$withVersion('neueste'), 'Die Versionsangabe "neueste" des Moduls ist ungültig.'];
+        yield 'packages missing' => [
+            array_filter(self::moduleEntries('packages', 'packages'), $withoutVendor, ARRAY_FILTER_USE_KEY),
+            'Dem Modul fehlen seine Pakete (Ordner „vendor“).'
         ];
     }
 
     /**
-     * @param array<string, string> $require
+     * @param array<string, string> $entries
      */
-    #[DataProvider('versionsThatDoNotFit')]
-    public function testHOST_02_ModuleThatDoesNotFit(array $require, string $reason): void
+    #[DataProvider('modulesThatDoNotFit')]
+    public function testHOST_02_ModuleThatDoesNotFit(array $entries, string $reason): void
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
-        $entries = self::moduleEntries('fixture-v2', 'fixture');
-        $composerJson = json_decode($entries['fixture/composer.json'], true, flags: JSON_THROW_ON_ERROR);
-        $composerJson['require'] = $require;
-        $entries['fixture/composer.json'] = json_encode($composerJson, JSON_THROW_ON_ERROR);
 
         self::assertRefusedWithoutChange(self::administratorClient(), self::zip($entries), $reason);
     }

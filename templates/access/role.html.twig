@@ -21,6 +21,5 @@
     </twig:Core:Card>
     <twig:Core:DeleteDialog id="delete-role" title="{{ 'role.delete.title'|trans }}"
         question="{{ 'role.delete.question'|trans({'%name%': role.name}) ~ ' ' ~ 'role.delete.holders'|trans({'%count%': holders}) }}"
-        action="{{ path('roles_delete', {id: role.id}) }}"
-        cancel="{{ 'role.delete.cancel'|trans }}" confirm="{{ 'role.delete.confirm'|trans }}" />
+        action="{{ path('roles_delete', {id: role.id}) }}" />
 {% endblock %}

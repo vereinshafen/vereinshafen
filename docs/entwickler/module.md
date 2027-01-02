@@ -52,16 +52,46 @@ Die `composer.json` nennt die Kennung und die Bundle-Klasse:
     "type": "vereinshafen-module",
     "version": "1.0.0",
     "description": "Ein Beispiel",
-    "require": { "vereinshafen/vereinshafen": "^0.1" },
+    "require": {},
+    "require-dev": {
+        "vereinshafen/vereinshafen": "dev-main",
+        "phpunit/phpunit": "^13.5",
+        "symfony/browser-kit": "7.4.*",
+        "symfony/css-selector": "7.4.*"
+    },
+    "repositories": [
+        { "type": "vcs", "url": "https://github.com/vereinshafen/vereinshafen" }
+    ],
+    "config": {
+        "allow-plugins": {
+            "symfony/flex": false,
+            "symfony/runtime": false
+        }
+    },
     "autoload": { "psr-4": { "Vereinshafen\\Example\\": "src/" } },
     "extra": {
         "vereinshafen": {
             "id": "example",
-            "bundle": "Vereinshafen\\Example\\ExampleModule"
+            "bundle": "Vereinshafen\\Example\\ExampleModule",
+            "require": "^0.1"
         }
     }
 }
 ```
+
+Drei Stellen nennen Pakete, jede mit einem eigenen Zweck:
+
+- `extra.vereinshafen.require` nennt die Versionen des Kerns, zu denen das Modul passt
+  (Composer-Schreibweise).
+- `require` nennt nur die Pakete, die das Modul selbst mitbringt. Ohne eigene Pakete
+  bleibt es leer.
+- `require-dev` holt für die IDE und die Tests den Kern, `phpunit/phpunit`,
+  `symfony/browser-kit` und `symfony/css-selector`. Bis der Kern eine Version
+  veröffentlicht hat, steht dort sein Zweig (`dev-main`) mit dem `vcs`-Eintrag in
+  `repositories`; danach genügt die Version.
+
+`config.allow-plugins` setzt Flex und Runtime des Kerns auf `false`, sonst fragt Composer
+beim Installieren nach ihnen oder verändert den Ordner des Moduls.
 
 Die Bundle-Klasse erweitert Symfonys `AbstractBundle` und bleibt leer:
 
@@ -103,10 +133,23 @@ Konfiguration:
 - Befehle beginnen mit der Kennung des Moduls, zum Beispiel `example:import`.
   `app:` gehört dem Kern.
 
-`version` und `description` erscheinen auf der Modulseite. `require` nennt unter
-`vereinshafen/vereinshafen` die Versionen des Kerns, zu denen das Modul passt
-(Composer-Schreibweise). Fehlt die Angabe oder passt die installierte Version nicht,
-lässt sich das Modul nicht einschalten; die Modulseite nennt den Grund.
+`version` und `description` erscheinen auf der Modulseite. Fehlt
+`extra.vereinshafen.require` oder passt die installierte Version des Kerns nicht, lässt
+sich das Modul nicht einschalten; die Modulseite nennt den Grund. Die frühere Angabe
+unter `require` liest der Kern nicht mehr.
+
+### Eigene Pakete
+
+Alles mit einem `/` in `require` ist ein Paket des Moduls. Es liegt im Ordner `vendor/`
+des Moduls, den `composer install --no-dev` anlegt. Der Kern lädt es nach seinen eigenen
+Klassen und denen der Module. Ein Paket, das der Kern schon hat, gilt deshalb in der
+Fassung des Kerns; gib eigenen Klassen einen eigenen Namensraum.
+
+- Ein Paket, das selbst ein Symfony-Bundle ist, wird nicht eingeschaltet.
+- Ein Paket für ein neueres PHP, als die Installation hat, hält die ganze Anwendung an,
+  bis `app:module:disable <Kennung>` das Modul ausschaltet.
+- Fehlt `vendor/`, obwohl `require` Pakete nennt, lässt sich das Modul nicht einschalten:
+  „Dem Modul fehlen seine Pakete (Ordner „vendor“).“
 
 Erscheint ein kopiertes Modul nicht in der Liste, ist seine `composer.json`
 unbrauchbar oder die Kennung schon vergeben. Bei einer unbrauchbaren
@@ -687,7 +730,9 @@ im Inhalt einer Card.
 
 **Card:** `Core:Card` bringt Rahmen, Titel (`h2`) und Abstand nach unten mit. Der
 Inhalt ist frei: Text und Formulare stehen in `card-body`, eine Tabelle steht direkt
-in der Card und reicht so bis zum Rand.
+in der Card und reicht so bis zum Rand, mit den Klassen `table table-vcenter card-table`.
+Ein Formular unter der Tabelle steht in einem eigenen `card-body`. Den Abstand unter
+einem Knopf liefert die Card; gib ihm keinen eigenen.
 
 **Tabellen auf dem Handy:** Hat eine Tabelle mehr als zwei oder drei Spalten, bekommt sie die
 Klasse `table-mobile-md` von Tabler und jede Zelle mit `data-label` den Namen ihrer Spalte. Auf
@@ -731,13 +776,12 @@ und `data-bs-target="#<id>"`:
 <button class="btn btn-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-note">{{ 'note.delete'|trans(domain: 'example') }}</button>
 <twig:Core:DeleteDialog id="delete-note" title="{{ 'note.delete'|trans(domain: 'example') }}"
     question="{{ 'note.delete_question'|trans({'%title%': note.title}, domain: 'example') }}"
-    action="{{ path('example_delete', {id: note.id}) }}"
-    cancel="{{ 'note.cancel'|trans(domain: 'example') }}" confirm="{{ 'note.delete'|trans(domain: 'example') }}" />
+    action="{{ path('example_delete', {id: note.id}) }}" />
 ```
 
 `id` ist die Kennung des Dialogs, `title` seine Überschrift, `question` die Frage, `action`
-die Adresse, an die das Formular im Dialog (mit Token) sendet; `cancel` und `confirm` sind die
-Texte der beiden Knöpfe.
+die Adresse, an die das Formular im Dialog (mit Token) sendet. Den Satz, dass sich das
+nicht rückgängig machen lässt, und die Texte der Knöpfe bringt der Dialog selbst mit.
 
 **Schieber:** Soll ein Formular schon beim Ändern eines Felds abgeschickt werden,
 bekommt es den Stimulus-Controller des Kerns:
@@ -752,8 +796,11 @@ des Moduls:
 scripts/check-module ../module-example
 ```
 
-Das Skript schaltet nur dieses Modul ein, lässt den Linter des Kerns darüber laufen,
-vergleicht die Migrationen mit den Entities und führt die Tests in `tests/` aus. Das
+Das Skript arbeitet auf einer Kopie des Ordners (mit nicht eingecheckten Änderungen und
+Tests, ohne `vendor/`), schaltet nur dieses Modul ein, installiert seine Pakete ohne
+Dev-Pakete, lässt den Linter des Kerns darüber laufen, vergleicht die Migrationen mit den
+Entities und führt die Tests in `tests/` aus. Die Linter überspringen einen Ordner
+`vendor` des Moduls in jeder Tiefe; nur PHPStan überspringt allein den obersten. Das
 Modul braucht dafür keine eigene Konfiguration, und am Kern ändert sich nichts. Die
 Tests erweitern `KernelTestCase` oder `WebTestCase` von Symfony.
 
@@ -764,6 +811,10 @@ und `userClient()` liefern einen angemeldeten Client, `createRole()`, `createAre
 einmal pro Test auf. Ein Test, der einen Prozess startet oder festgeschriebene Daten braucht,
 trägt `#[SkipDatabaseRollback]` (`DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback`) und
 löscht selbst, was er festschreibt.
+
+`composer install` im Ordner des Moduls holt den Kern für die IDE. Die `composer.lock`
+hält einen Stand des Kerns fest; `composer update vereinshafen/vereinshafen` holt einen
+neueren.
 
 Das Repository [module-example](https://github.com/vereinshafen/module-example) ist die
 Vorlage für ein eigenes Modul. Sein `scripts/ci` holt den Kern und ruft das Skript auf.
@@ -796,8 +847,28 @@ Kern räumt sie jede Nacht auf.
 
 ## Veröffentlichen
 
-Packe den Ordner des Moduls als ZIP, sodass `<id>/` die oberste Ebene ist. Das
-ZIP ist das, was andere installieren.
+Das ZIP ist das, was andere installieren. Es entsteht auf einem Weg, aus dem Stand
+von Git, nie aus dem Arbeitsordner:
+
+```bash
+mkdir -p /tmp/build/example && git archive HEAD | tar -x -C /tmp/build/example
+docker run --rm --user "$(id -u):$(id -g)" -v /tmp/build:/build -w /build/example composer:2.11 install --no-dev --no-progress
+docker run --rm --user "$(id -u):$(id -g)" -v /tmp/build:/build -w /build composer:2.11 zip -qr example.zip example
+```
+
+`<id>/` ist die oberste Ebene des ZIP. Beide Schritte laufen im Image `composer:2.11`, das
+auch `zip` mitbringt; auf dem eigenen Rechner braucht es weder PHP noch Composer noch zip.
+`--user` sorgt dafür, dass `vendor/` und das ZIP dir gehören und du `/tmp/build` danach
+selbst löschen kannst. `composer install --no-dev` liest die
+`composer.lock` des Moduls und legt `vendor/` mit den Paketen an, ohne Dev-Pakete.
+`vendor/` gehört nicht in Git, `composer.lock` schon. Was nicht ins ZIP soll (Tests,
+Skripte, `.github`), steht in `.gitattributes` mit `export-ignore`:
+
+```
+/tests export-ignore
+/scripts export-ignore
+/.github export-ignore
+```
 
 ## Installieren
 

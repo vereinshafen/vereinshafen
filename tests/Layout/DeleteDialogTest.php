@@ -17,9 +17,7 @@ final class DeleteDialogTest extends KernelTestCase
             'id' => 'delete-place',
             'title' => 'Ort löschen',
             'question' => 'Soll der Ort Zeltlager gelöscht werden?',
-            'action' => '/places/7/delete',
-            'cancel' => 'Abbrechen',
-            'confirm' => 'Löschen'
+            'action' => '/places/7/delete'
         ])->crawler();
 
         $dialog = $crawler->filter('.modal#delete-place');
@@ -27,7 +25,8 @@ final class DeleteDialogTest extends KernelTestCase
         $label = $dialog->attr('aria-labelledby');
         self::assertNotNull($label);
         self::assertSame('Ort löschen', trim($dialog->filter('#' . $label)->text('')));
-        self::assertStringContainsString('Soll der Ort Zeltlager gelöscht werden?', $dialog->text());
+        $questionAndSentence = '/Soll der Ort Zeltlager gelöscht werden\?\s*Das lässt sich nicht rückgängig machen\./u';
+        self::assertMatchesRegularExpression($questionAndSentence, $dialog->text());
 
         $form = $dialog->filter('form');
         self::assertCount(1, $form);
