@@ -155,7 +155,7 @@ test('UI_22 entry of the open page highlighted in the menu', async ({ page }) =>
     await page.goto('/settings/roles', { timeout: 15_000 });
     await page.getByLabel('Name', { exact: true }).fill('Kassenprüfung', { timeout: 5_000 });
     await page.getByLabel('Benutzer und Rollen verwalten', { exact: true }).check({ timeout: 5_000 });
-    await page.getByRole('button', { name: 'Speichern', exact: true }).click({ timeout: 5_000 });
+    await page.getByRole('button', { name: 'Anlegen', exact: true }).click({ timeout: 5_000 });
     await expect(page.getByText('Die Rolle Kassenprüfung ist angelegt.')).toBeVisible({ timeout: 10_000 });
     await page.goto('/settings/roles', { timeout: 15_000 });
     await page.getByRole('link', { name: 'Kassenprüfung', exact: true }).click({ timeout: 5_000 });

@@ -74,7 +74,7 @@ davon öffnen, fehlt „Einstellungen“ im Menü.
 
 Der Menüeintrag „Einstellungen“ › „Rollen“ (Recht „Benutzer und Rollen verwalten“) öffnet die
 Seite `/settings/roles`. Oben steht die Liste „Alle Rollen“, darunter legt „Neue Rolle“ mit
-einem Namen und den angekreuzten Rechten eine Rolle an.
+einem Namen, den angekreuzten Rechten und „Anlegen“ eine Rolle an.
 
 - **Ändern:** Ein Klick auf die Rolle öffnet sie. Name und Rechte änderst du und klickst
   „Speichern“.
@@ -93,7 +93,7 @@ einem Namen und den angekreuzten Rechten eine Rolle an.
 
 Der Menüeintrag „Benutzer“ (Recht „Benutzer und Rollen verwalten“) öffnet die Seite `/users`.
 Oben steht die Liste „Alle Benutzer“, zuerst der Administrator, dann die übrigen nach
-E-Mail-Adresse; gesperrte sind mit „gesperrt“ markiert. Darunter legt „Benutzer anlegen“
+E-Mail-Adresse; gesperrte sind mit „gesperrt“ markiert. Darunter legt „Neuer Benutzer“
 mit einer E-Mail-Adresse einen Benutzer an. Ein Klick auf einen Benutzer öffnet seine Seite.
 
 - **E-Mail-Adresse ändern:** Im Feld ändern und „Speichern“ klicken. Jede Adresse

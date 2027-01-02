@@ -31,8 +31,8 @@
                                     {% if grant.area is null %}
                                         {{ 'user.grant.everywhere'|trans }}
                                     {% else %}
-                                        {{ grant.area.name }}
-                                        {% if grant.area.archived %}<span class="badge bg-secondary-lt ms-2">{{ 'area.archived_badge'|trans }}</span>{% endif %}
+                                        <span class="me-1">{{ grant.area.name }}</span>
+                                        {% if grant.area.archived %}<span class="badge bg-secondary-lt">{{ 'area.archived_badge'|trans }}</span>{% endif %}
                                     {% endif %}
                                 </td>
                                 <td class="pe-0 text-end">
@@ -51,10 +51,11 @@
             {% else %}
                 {{ form_start(grantForm) }}
                 {{ form_errors(grantForm) }}
-                <div class="row g-2 align-items-end">
+                <div class="row g-2">
                     <div class="col-md">{{ form_row(grantForm.role) }}</div>
                     <div class="col-md">{{ form_row(grantForm.area) }}</div>
                     <div class="col-md-auto">
+                        <div class="form-label d-none d-md-block" aria-hidden="true">&nbsp;</div>
                         <button class="btn btn-primary mb-3" type="submit">{{ 'user.grant.add'|trans }}</button>
                     </div>
                 </div>

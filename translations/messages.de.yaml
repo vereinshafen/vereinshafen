@@ -102,6 +102,7 @@ role:
     granting: Die Rolle vergibst du auf der Seite eines Benutzers, für alle Bereiche („Überall“) oder nur für einen.
     none: Es gibt noch keine Rolle.
     create_title: Neue Rolle
+    create: Anlegen
     edit_title: Rolle
     save: Speichern
     created: Die Rolle %name% ist angelegt.
@@ -122,7 +123,7 @@ user:
     email: E-Mail-Adresse
     locked: gesperrt
     list_title: Alle Benutzer
-    create_title: Benutzer anlegen
+    create_title: Neuer Benutzer
     create: Anlegen
     save: Speichern
     created: Der Benutzer %email% ist angelegt.

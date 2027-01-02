@@ -10,8 +10,8 @@
                 {% for area in areas %}
                     <tr>
                         <td class="text-break">
-                            <a href="{{ path('areas_show', {id: area.id}) }}">{{ area.name }}</a>
-                            {% if area.archived %}<span class="badge bg-secondary-lt ms-2">{{ 'area.archived_badge'|trans }}</span>{% endif %}
+                            <a class="me-1" href="{{ path('areas_show', {id: area.id}) }}">{{ area.name }}</a>
+                            {% if area.archived %}<span class="badge bg-secondary-lt">{{ 'area.archived_badge'|trans }}</span>{% endif %}
                         </td>
                     </tr>
                 {% else %}

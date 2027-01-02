@@ -296,7 +296,8 @@ final class RoleTest extends WebTestCase
      */
     private static function submitRoleForm(KernelBrowser $client, string $page, string $name, array $rights): void
     {
-        $form = $client->request('GET', $page)->filter('form[name="role"]')->selectButton('Speichern')->form();
+        $button = $page === '/settings/roles' ? 'Anlegen' : 'Speichern';
+        $form = $client->request('GET', $page)->filter('form[name="role"]')->selectButton($button)->form();
         $offered = [];
         foreach ($form->all() as $field) {
             if (!$field instanceof ChoiceFormField || !str_starts_with($field->getName(), 'role[rights_')) {
