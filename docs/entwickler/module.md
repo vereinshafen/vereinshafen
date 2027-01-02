@@ -143,7 +143,9 @@ unter `require` liest der Kern nicht mehr.
 Alles mit einem `/` in `require` ist ein Paket des Moduls. Es liegt im Ordner `vendor/`
 des Moduls, den `composer install --no-dev` anlegt. Der Kern lädt es nach seinen eigenen
 Klassen und denen der Module. Ein Paket, das der Kern schon hat, gilt deshalb in der
-Fassung des Kerns; gib eigenen Klassen einen eigenen Namensraum.
+Fassung des Kerns; gib eigenen Klassen einen eigenen Namensraum. Braucht ein Modul
+unbedingt seine eigene Version eines Pakets, das auch der Kern hat, muss es selbst für ein
+Prefixing sorgen; der Kern unterstützt das nicht weiter.
 
 - Ein Paket, das selbst ein Symfony-Bundle ist, wird nicht eingeschaltet.
 - Ein Paket für ein neueres PHP, als die Installation hat, hält die ganze Anwendung an,
@@ -812,9 +814,15 @@ einmal pro Test auf. Ein Test, der einen Prozess startet oder festgeschriebene D
 trägt `#[SkipDatabaseRollback]` (`DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback`) und
 löscht selbst, was er festschreibt.
 
-`composer install` im Ordner des Moduls holt den Kern für die IDE. Die `composer.lock`
-hält einen Stand des Kerns fest; `composer update vereinshafen/vereinshafen` holt einen
-neueren.
+Damit die IDE die Klassen des Kerns und der Tests findet, legt Composer sie im Ordner des
+Moduls in `vendor/`. Du brauchst dafür nur Docker:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e COMPOSER_HOME=/tmp/c -v "$PWD:/app" -w /app composer:2.11 install --no-progress
+```
+
+Die `composer.lock` hält einen Stand des Kerns fest. Mit
+`update vereinshafen/vereinshafen` statt `install` holst du einen neueren.
 
 Das Repository [module-example](https://github.com/vereinshafen/module-example) ist die
 Vorlage für ein eigenes Modul. Sein `scripts/ci` holt den Kern und ruft das Skript auf.
@@ -851,16 +859,19 @@ Das ZIP ist das, was andere installieren. Es entsteht auf einem Weg, aus dem Sta
 von Git, nie aus dem Arbeitsordner:
 
 ```bash
-mkdir -p /tmp/build/example && git archive HEAD | tar -x -C /tmp/build/example
-docker run --rm --user "$(id -u):$(id -g)" -v /tmp/build:/build -w /build/example composer:2.11 install --no-dev --no-progress
-docker run --rm --user "$(id -u):$(id -g)" -v /tmp/build:/build -w /build composer:2.11 zip -qr example.zip example
+build=$(mktemp -d)
+mkdir -p "$build/example"
+git archive HEAD | tar -x -C "$build/example"
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e COMPOSER_HOME=/tmp/c -v "$build/example:/app" -w /app composer:2.11 install --no-dev --no-progress
+docker run --rm --user "$(id -u):$(id -g)" -v "$build:/work" -w /work --entrypoint zip composer:2.11 -qr example.zip example
 ```
 
-`<id>/` ist die oberste Ebene des ZIP. Beide Schritte laufen im Image `composer:2.11`, das
-auch `zip` mitbringt; auf dem eigenen Rechner braucht es weder PHP noch Composer noch zip.
-`--user` sorgt dafür, dass `vendor/` und das ZIP dir gehören und du `/tmp/build` danach
-selbst löschen kannst. `composer install --no-dev` liest die
-`composer.lock` des Moduls und legt `vendor/` mit den Paketen an, ohne Dev-Pakete.
+Das ZIP liegt danach in `$build/example.zip`, `<id>/` ist seine oberste Ebene. Der Ordner aus
+`mktemp -d` ist jedes Mal neu, alte Dateien geraten so nicht ins ZIP. Beide Schritte laufen
+im Image `composer:2.11`, das auch `zip` mitbringt; auf dem eigenen Rechner braucht es weder
+PHP noch Composer noch zip. `--user` sorgt dafür, dass `vendor/` und das ZIP dir gehören.
+`composer install --no-dev` liest die `composer.lock` des Moduls und legt `vendor/` mit den
+Paketen an, ohne Dev-Pakete.
 `vendor/` gehört nicht in Git, `composer.lock` schon. Was nicht ins ZIP soll (Tests,
 Skripte, `.github`), steht in `.gitattributes` mit `export-ignore`:
 

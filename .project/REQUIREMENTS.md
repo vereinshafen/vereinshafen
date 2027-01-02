@@ -130,8 +130,8 @@ them knows an area. "Administrator" means the one fixed account of IAM-07.
 - UI-08 Every page below a list (a single user, role or area) shows above its title a link with an arrow to that list, named after it; it always leads to the list, not to the page opened last. Pages that stand in the menu have none. Title and link come from the component `Core:PageTitle`, which every page with a title uses (goal 1) [unit]
 - UI-27 Deleting a user or a role that an entry of a module still refers to is refused with a message, not with an error (goal 1) [unit]
 - UI-28 A page in the menu has the title of its menu entry; the page under "Allgemein" is called "Allgemein" (goal 1) [unit]
-- UI-29 Every table lies directly in its card, reaches its edge and is centred vertically; a form below it stands in a part of the card of its own (goal 1) [unit]
-- UI-30 The space below the button is the same in every form of the core and of modules (goal 1) [unit]
+- UI-29 Every table lies directly in its card, reaches its edge and is centred vertically; a form below it stands in a part of the card of its own (goal 1) [manual]
+- UI-30 The space below the button is the same in every form of the core and of modules (goal 1) [manual]
 - UI-24 The card "Verein" of the settings page changes the name of the club, which the bar at the top shows (goal 1) [unit]
 
 ### Users (`IAM`)

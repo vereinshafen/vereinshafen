@@ -11,20 +11,7 @@ Done: phases 01–04, F1; tag wcc-milestone-1
 
 ## Milestone 2: Users
 
-After phases 05, F2 and 08 the example module follows with its phases 02, F1 and 03, before
-the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`.
-
-- [x] 05 Setup and login (OPS-04, OPS-05, AUTH-01, AUTH-02, SEC-02, SEC-03, SEC-11, UI-06, UI-10, UI-24, UI-25, ROLE-09, ROLE-10)
-- [x] T1 Tooling: every checkout on its own
-- [x] F2 Feedback on phase 05 (UI-26)
-- [x] 06 Users and passwords (IAM-01, IAM-02, IAM-03, IAM-04, IAM-06, IAM-07, IAM-08, MAIL-05, MAIL-18, SEC-10, UI-20)
-- [x] F3 Feedback on phase 06 (UI-13, IAM-18, SEC-12)
-- [x] 07 Roles and rights, granted everywhere (IAM-05, ROLE-03, ROLE-04, ROLE-05, ROLE-06, ROLE-07, ROLE-13)
-- [x] F4 Feedback on phase 07 (UI-22, MAIL-01, MAIL-02, MAIL-19, MAIL-20, ROLE-15, ROLE-16)
-- [x] 08 Areas (ROLE-08, ROLE-14)
-- [x] F5 Feedback on phase 08 (ROLE-02, UI-08, UI-27, MOD-34)
-- [x] F6 Feedback before closing milestone 2 (ROLE-01, ROLE-17, MOD-35, UI-28)
-- [x] F7 Packages of modules, tables and forms alike (MOD-05, MOD-19, MOD-36, MOD-37, MOD-38, UI-29, UI-30)
+Done: phases 05–08, F2–F7, T1; tag wcc-milestone-2
 
 ## Later
 

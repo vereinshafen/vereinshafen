@@ -33,6 +33,23 @@ in ARCHITECTURE.md or the plan.
 <!-- Entries follow below this line, newest first: a new entry goes
      directly under this comment. -->
 
+## 2027-01-02 Milestone 2 is closed, core first, then the example module
+
+- Type: approval
+- Phase: feedback
+- What: All manual checks fit. The core goes to `main` first; then the example module names `main` of the core in `scripts/ci` and `require-dev`, renews its lock file and goes to `main`. No release, no version tag, no image, no version number; milestone 3 waits for its prompt.
+- Why: The user said "passt" after three small corrections.
+- Cost of change: low
+- Replaces: 2027-01-02 F7 and F3 of the example module are released for building, closing milestone 2 is not
+
+## 2027-01-02 The look of tables and the space below buttons are checked by looking
+
+- Type: decision
+- Phase: feedback
+- What: UI-29 and UI-30 have the level `manual`; no test reads the markup for them. Form fields keep the margin of Symfony's theme, only `button_row` is our own.
+- Why: The test forced a change of every field that nobody needs; the user looks at the pages anyway.
+- Cost of change: low
+
 ## 2027-01-02 Modules bring their packages in `vendor/`, the core's version holds
 
 - Type: decision
@@ -47,14 +64,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: change
 - What: The handbook describes this one way: `git archive` into an empty folder, `composer install --no-dev` there, pack it. `.gitattributes` says what stays out. Composer is also named as a call of the image `composer:2.11`.
 - Why: The folder of the module keeps its dev packages, and nothing uncommitted gets in.
-- Cost of change: low
-
-## 2027-01-02 F7 and F3 of the example module are released for building, closing milestone 2 is not
-
-- Type: approval
-- Phase: change
-- What: F7; once it is pushed and its CI green, F3 of the example module; then the demo, the report and a stop. On "passt": manual checks done, core to `main` first, then in the module `core_version` and the core in `require-dev` to `main` with the lock file, checked, to `main`. No release, no image, no version number; milestone 3 waits for its prompt.
-- Why: The user approved F6 and F2 and answered Q13 to Q15.
 - Cost of change: low
 
 ## 2027-01-02 A record that belongs to no area is reached only through a grant everywhere

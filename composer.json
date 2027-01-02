@@ -86,6 +86,7 @@
         "symfony/config": ">=8",
         "symfony/dependency-injection": ">=8",
         "symfony/doctrine-bridge": ">=8",
+        "symfony/dom-crawler": ">=8",
         "symfony/error-handler": ">=8",
         "symfony/filesystem": ">=8",
         "symfony/finder": ">=8",
