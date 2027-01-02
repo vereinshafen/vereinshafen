@@ -12,16 +12,15 @@ STATUS: IN_PROGRESS
 - Milestone: 2
 - Phase: -
 - Base branch: wcc/milestone-2
-- Last done: 07 Whoever holds "Benutzer und Rollen verwalten" creates, changes and deletes roles under Einstellungen > Rollen and grants them on the page of a user; each user sees exactly the pages and menu entries of their roles, and the setup creates "Vorstand" with every right. A refused test mail stays on the settings page with the error at its field.
+- Last done: F4 The menu keeps the entry of a page below it highlighted (the page of a role keeps "Rollen"), the role form shows the rights in groups with "Verwaltung" at the end, the mail server is set only with the MAIL_* variables and tried with app:mail:test, and scripts/demo starts the application with Mailpit without .env.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
 - The user looks at the application in the demo (`scripts/demo`, ports 8080 and 8025), which the
   session that talks to the user starts after every phase.
-- Until F4 is closed the ports 8080 and 8025 belong to the old trial installation (containers
-  `vereinshafen-*-1` and `mailtest`). A phase leaves it alone; the session that talks to the user
-  deletes it when it starts the demo for the first time.
-- Next: F4; then the work stops, 08 only when the user says so.
+- The old trial installation (containers `vereinshafen-*-1` and `mailtest`) still holds the ports
+  8080 and 8025; the session that talks to the user deletes it when it starts the demo for the first time.
+- Next: 08 Areas, only when the user says so.
 
 ## Open manual checks
 
