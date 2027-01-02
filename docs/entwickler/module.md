@@ -16,6 +16,10 @@ scripts/php composer test
 scripts/php composer lint
 ```
 
+`scripts/demo` startet die Anwendung mit Mailpit zum Ansehen, ohne `.env`, unter
+`http://127.0.0.1:8080` und `http://127.0.0.1:8025`. Die Daten bleiben erhalten;
+`scripts/demo --fresh` beginnt mit leeren Daten.
+
 `scripts/ci` führt aus, was auch GitHub prüft: Linter, Tests, Paketprüfung
 (`composer audit`, `importmap:audit`) und den Bau des Images. `scripts/e2e` startet
 die Anwendung und lässt die Browser-Tests laufen (nur lokal).
@@ -155,8 +159,14 @@ final class ExampleMenu implements MenuProviderInterface
 Der dritte Wert ist das Recht der Seite (`null` heißt: jeder Angemeldete); wer es nicht
 hat, sieht den Eintrag nicht, siehe [Rechte](#rechte). Der Wert `parent` stellt einen Eintrag eingerückt unter ein Untermenü: Er nennt den
 Namen des Untermenüs. Es gibt nur diese eine Unterebene. Ein Eintrag, dessen `parent`
-kein Untermenü nennt, steht auf der obersten Ebene. Den Namen `settings` des Untermenüs
-„Einstellungen“ kannst du dir verlassen.
+kein Untermenü nennt, steht auf der obersten Ebene. Auf den Namen `settings` des Untermenüs
+„Einstellungen“ kannst du dich verlassen.
+
+**Routen unter einem Eintrag:** Der Eintrag ist als offen markiert, wenn die aktuelle
+Route seine Route ist oder mit ihrem Namen und `_` beginnt; gelten mehrere, zählt der
+längste Name. Hat der Eintrag die Route `example_note`, gehören `example_note_edit`
+und `example_note_delete` dazu, `example_notes` nicht. Benenne die Routen unter einer
+Seite so.
 
 Ein Untermenü ist selbst ein `MenuItem` ohne Seite: Route und Recht sind `null`, der Name
 steht in `submenu`. Es klappt beim Klick auf und zu, ist aufgeklappt, solange eine seiner
@@ -194,7 +204,6 @@ weit auseinander, damit ein Modul dazwischen passt:
 | Karte der Einstellungen | Zahl |
 |-------------------------|------|
 | Verein | 1000 |
-| Mail | 900 |
 | ein Modul ohne Angabe | 0 |
 
 Die Zahl nennst du mit dem Attribut von Symfony an der Klasse. Dieses Modul steht
@@ -286,23 +295,37 @@ Seite ohne oder mit mehreren Angaben bleibt für alle gesperrt (403, ohne Anmeld
 Anmeldeseite). Schreibe `#[IsGranted]` ohne `methods`: Das Recht gilt für jede
 Anfrageart der Methode.
 
-`RightProviderInterface` (`Vereinshafen\User\Api`) meldet die Rechte deines Moduls an. Ein
-`Right` (`Vereinshafen\User\Model`) hat einen Namen, der mit der Kennung des Moduls
+`RightProviderInterface` (`Vereinshafen\Access\Api`) meldet die Rechte deines Moduls an. Ein
+`Right` (`Vereinshafen\Access\Model`) hat einen Namen, der mit der Kennung des Moduls
 beginnt, und eine übersetzbare Beschriftung:
 
 ```php
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\Translation\TranslatableMessage;
-use Vereinshafen\User\Api\RightProviderInterface;
-use Vereinshafen\User\Model\Right;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Vereinshafen\Access\Api\RightProviderInterface;
+use Vereinshafen\Access\Model\Right;
 
+#[AsTaggedItem(priority: 500)]
 final class ExampleRights implements RightProviderInterface
 {
     public function rights(): array
     {
         return [new Right('example.view', new TranslatableMessage('note.right', domain: 'example'))];
     }
+
+    public function heading(): TranslatableInterface
+    {
+        return new TranslatableMessage('module.name', domain: 'example');
+    }
 }
 ```
+
+`heading()` ist die Überschrift der Gruppe in der Rolle, am besten der Name deines Moduls.
+Anbieter mit gleicher Überschrift teilen sich eine Gruppe. Die Gruppen und die Rechte darin
+stehen in der Reihenfolge der Anbieter; `priority` ordnet sie wie im Menü, höher steht
+weiter oben, ohne Angabe gilt 0. Die Rechte des Kerns stehen mit -1000 (Einstellungen und
+Module) und -900 (Benutzer und Rollen) unter „Verwaltung“ am Ende.
 
 ```php
 #[IsGranted('example.view')]
@@ -447,7 +470,8 @@ final readonly class NoteLimit
 ```
 
 **Mail** (`Vereinshafen\Mail\Mailer`) verschickt eine Textmail über den Server,
-den der Administrator in den Einstellungen eingetragen hat. `send()` wirft bei
+den der Betreiber in `MAIL_*` der `.env` eingetragen hat (siehe
+[Einstellungen](../betrieb/einstellungen.md)). `send()` wirft bei
 einem Fehler nichts, sondern liefert ein `MailResult` mit `sent` und einem Satz
 für die Seite (`message`, eine `TranslatableMessage`); der Grund steht im
 Protokoll. Nichts wird gespeichert oder wiederholt:

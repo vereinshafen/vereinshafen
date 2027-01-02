@@ -9,12 +9,12 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Vereinshafen\Access\Entity\Role;
+use Vereinshafen\Access\Rights;
 use Vereinshafen\Settings\Settings;
 use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\ModulesDirectory;
-use Vereinshafen\User\Entity\Role;
 use Vereinshafen\User\Repository\UserRepository;
-use Vereinshafen\User\Rights;
 
 final class SetupTest extends WebTestCase
 {

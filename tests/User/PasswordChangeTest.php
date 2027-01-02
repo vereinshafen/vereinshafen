@@ -53,7 +53,7 @@ final class PasswordChangeTest extends WebTestCase
         self::assertCount(1, $form->filter('#change_password_password_first'));
         self::assertCount(1, $form->filter('#change_password_password_second'));
 
-        $client->submit($form->form(), [
+        $client->submit($form->selectButton('Passwort speichern')->form(), [
             'change_password[current]' => self::PASSWORD,
             'change_password[password][first]' => self::NEW_PASSWORD,
             'change_password[password][second]' => 'anderes-passwort-des-tests'
@@ -69,7 +69,7 @@ final class PasswordChangeTest extends WebTestCase
 
     private static function changePassword(KernelBrowser $client, string $current): void
     {
-        $form = $client->request('GET', '/password')->filter('form[name="change_password"]')->form();
+        $form = $client->request('GET', '/password')->selectButton('Passwort speichern')->form();
         $client->submit($form, [
             'change_password[current]' => $current,
             'change_password[password][first]' => self::NEW_PASSWORD,

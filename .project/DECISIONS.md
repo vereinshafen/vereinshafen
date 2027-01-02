@@ -763,3 +763,19 @@ in ARCHITECTURE.md or the plan.
 - What: The routes are `/settings/roles`, `/settings/roles/{id}` and its delete action, all needing `app.users`.
 - Why: "Rollen" stands under "Einstellungen" in the menu, like the modules at `/settings/modules`.
 - Cost of change: medium
+
+## 2027-01-02 A failed mail carries its technical reason for the command only
+
+- Type: decision
+- Phase: phase F4
+- What: `MailResult` gets an optional `reason`, which `app:mail:test` prints and no page shows.
+- Why: The command has to name the technical reason, and the mailer is the only place that knows it.
+- Cost of change: medium
+
+## 2027-01-02 A right provider names the heading of its group
+
+- Type: decision
+- Phase: phase F4
+- What: `RightProviderInterface::heading()` returns a `TranslatableInterface`, and providers with equal headings share one group in the role form.
+- Why: ROLE-16 groups the rights under headings, and "Verwaltung" holds the rights of two providers.
+- Cost of change: medium

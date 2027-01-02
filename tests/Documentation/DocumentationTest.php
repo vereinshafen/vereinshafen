@@ -9,9 +9,9 @@ use Symfony\Component\Finder\Finder;
 use Symfony\Component\Form\Button;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Access\Api\RightProviderInterface;
 use Vereinshafen\Settings\Api\SettingsCardInterface;
 use Vereinshafen\Tests\ModulesDirectory;
-use Vereinshafen\User\Api\RightProviderInterface;
 
 final class DocumentationTest extends KernelTestCase
 {

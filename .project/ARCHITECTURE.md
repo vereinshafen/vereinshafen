@@ -210,7 +210,7 @@ A class of the module that implements one of them is found by itself
 
 | Folder | Interface | What for |
 |--------|-----------|----------|
-| `Layout/Api/` | `MenuProviderInterface` | entries in the menu, each a `MenuItem` of `Layout/Model/`. It either names the route of a page and the right of that page (null for every user; it must be stated), or it has a submenu and neither page nor right; then it shows when an entry under it does. `parent` names the entry it stands under (one level; one that does not exist or has no submenu means the top level). Modules put their pages under `settings`, which stays fixed, and may bring an entry with a submenu of their own; the layout reads them with the Twig function `menu_items()` |
+| `Layout/Api/` | `MenuProviderInterface` | entries in the menu, each a `MenuItem` of `Layout/Model/`. It either names the route of a page and the right of that page (null for every user; it must be stated), or it has a submenu and neither page nor right; then it shows when an entry under it does. `parent` names the entry it stands under (one level; one that does not exist or has no submenu means the top level). Modules put their pages under `settings`, which stays fixed, and may bring an entry with a submenu of their own; the layout reads them with the Twig function `menu_items()`, and `menu_current_route()` names the route of the current entry |
 | `Layout/Api/` | `PageSlotInterface` | content on a page of the core or of another module: `slot()` gives the name of the slot, `html()` the finished HTML, which the module renders itself; a page shows its slot with the Twig function `page_slot(name)` |
 | `Settings/Api/` | `SettingsCardInterface` | a card on the settings page: `name()` (the subject in the core, the id in a module), `title()`, `formType()`, `load()`, `save()`; below its form lies the page slot `settings.<name>` |
 | `Cron/Api/` | `ScheduledTaskInterface` | work that runs in the background at the times of a cron expression |
@@ -363,7 +363,7 @@ core are more likely to change between versions. From phase 04 on these are:
   `Settings/SettingsRights` brings `app.settings`, `User/UserRights` `app.users`, both in the
   group "Verwaltung"; `app.areas` comes with phase 08.
 - `Access/Rights` collects the registered `Right` objects of all `RightProviderInterface` services
-  once: `all()` for the role form, `names()` for `RightVoter` and the setup.
+  once: `groups()` for the role form, `all()` for the hints there, `names()` for `RightVoter` and the setup.
 - `Access/RightVoter` is the only place that decides on a right. It knows the registered
   rights only, so a misspelt one is refused. The administrator holds every one. For others
   a grant counts when its role carries the right and the grant holds everywhere, or the

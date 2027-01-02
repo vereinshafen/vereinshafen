@@ -3,8 +3,9 @@
 namespace Vereinshafen\Fixture;
 
 use Symfony\Component\Translation\TranslatableMessage;
-use Vereinshafen\User\Api\RightProviderInterface;
-use Vereinshafen\User\Model\Right;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Vereinshafen\Access\Api\RightProviderInterface;
+use Vereinshafen\Access\Model\Right;
 
 final class FixtureRights implements RightProviderInterface
 {
@@ -17,5 +18,10 @@ final class FixtureRights implements RightProviderInterface
                 new TranslatableMessage('right.notes_help', domain: 'fixture')
             )
         ];
+    }
+
+    public function heading(): TranslatableInterface
+    {
+        return new TranslatableMessage('card.title', domain: 'fixture');
     }
 }

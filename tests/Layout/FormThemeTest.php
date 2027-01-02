@@ -36,11 +36,15 @@ final class FormThemeTest extends WebTestCase
             ['user[email]' => 'keine Adresse'],
             '#user_email'
         ];
-        yield 'test mail in the card Mail' => [
-            static fn (): string => '/settings',
-            'test_mail',
-            ['test_mail[recipient]' => 'keine Adresse'],
-            '#test_mail_recipient'
+        yield 'page of a role' => [
+            static function (): string {
+                self::createRole('Vorstand', ['app.users']);
+
+                return '/settings/roles/' . self::createRole('Kasse', ['app.users'])->getId();
+            },
+            'role',
+            ['role[name]' => 'Vorstand'],
+            '#role_name'
         ];
     }
 
@@ -54,7 +58,10 @@ final class FormThemeTest extends WebTestCase
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
         $client = self::administratorClient();
-        $form = $client->request('GET', $page())->filter('form[name="' . $name . '"]')->form();
+        $form = $client->request('GET', $page())
+            ->filter('form[name="' . $name . '"]')
+            ->selectButton('Speichern')
+            ->form();
 
         $crawler = $client->submit($form, $values);
 
@@ -66,19 +73,43 @@ final class FormThemeTest extends WebTestCase
         self::assertSelectorExists($field . '.is-invalid ~ .invalid-feedback');
     }
 
-    public function testUI_13_MessageWithoutFieldInstead(): void
+    /**
+     * Each case: a closure that prepares the page and gives its address, the form name and the values sent.
+     *
+     * @return iterable<string, array{Closure(): string, string, array<string, string>}>
+     */
+    public static function forgedForms(): iterable
+    {
+        yield 'form() of a module' => [static fn (): string => '/fixture/form', 'note', ['note[text]' => 'Notiz']];
+        yield 'page of a user' => [
+            static fn (): string => '/users/' . self::createUser('kassenwart@example.org', false, self::PASSWORD)
+                ->getId(),
+            'user',
+            ['user[email]' => 'kasse@example.org']
+        ];
+    }
+
+    /**
+     * @param Closure(): string     $page
+     * @param array<string, string> $values
+     */
+    #[DataProvider('forgedForms')]
+    public function testUI_13_MessageWithoutFieldInstead(Closure $page, string $name, array $values): void
     {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
         $client = self::administratorClient();
-        $form = $client->request('GET', '/fixture/form')->filter('form[name="note"]')->form();
+        $form = $client->request('GET', $page())
+            ->filter('form[name="' . $name . '"]')
+            ->selectButton('Speichern')
+            ->form();
         // No page before: the request carries no Referer of the page either.
         $client->getHistory()->clear();
 
-        $crawler = $client->submit($form, ['note[text]' => 'Notiz'], ['HTTP_ORIGIN' => 'https://evil.example']);
+        $crawler = $client->submit($form, $values, ['HTTP_ORIGIN' => 'https://evil.example']);
 
         $message = 'Die Anfrage wurde abgelehnt. Lade die Seite neu und versuch es noch einmal.';
-        self::assertSelectorTextContains('form[name="note"]', $message);
+        self::assertSelectorTextContains('form[name="' . $name . '"]', $message);
         self::assertSame(1, substr_count($crawler->filter('body')->text(), $message));
         self::assertStringNotContainsString(self::REFUSED, $crawler->filter('body')->text());
     }

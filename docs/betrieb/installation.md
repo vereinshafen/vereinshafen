@@ -64,9 +64,21 @@ Passwort setzt [`app:admin:password`](befehle.md#appadminpassword) neu.
 
 ## Mail einrichten
 
-Nach dem ersten Start trägst du unter „Einstellungen“ › „Allgemein“ (`/settings`) den Mailserver
-ein und schickst eine Testmail; die Felder erklärt
-[Mail-Einstellungen](einstellungen.md#mail-einstellungen).
+Ohne Mailserver verschickt Vereinshafen keine Mails; Einladungen und „Passwort
+vergessen?“ brauchen ihn. Trage den Server in `.env` ein und starte neu:
+
+```
+MAIL_HOST=mail.verein.example
+MAIL_SENDER=vorstand@verein.example
+```
+
+```bash
+docker compose up -d --wait
+docker compose exec app php bin/console app:mail:test jemand@verein.example
+```
+
+Port, Benutzername, Passwort und Zertifikatsprüfung stehen unter
+[Einstellungen](einstellungen.md), der Befehl unter [Befehle](befehle.md#appmailtest).
 
 ## Hintergrundaufgaben
 

@@ -3,6 +3,7 @@
 namespace Vereinshafen\Layout;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Attribute\AsTwigFunction;
 use Vereinshafen\Layout\Api\MenuProviderInterface;
@@ -16,7 +17,8 @@ final class Menu
     public function __construct(
         #[AutowireIterator(MenuProviderInterface::class)]
         private readonly iterable $providers,
-        private readonly AuthorizationCheckerInterface $authorizationChecker
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
+        private readonly RequestStack $requestStack
     ) {
     }
 
@@ -50,6 +52,30 @@ final class Menu
             $itemParent = in_array($item->parent, $submenus, true) ? $item->parent : null;
             if ($itemParent === $parent && ($item->submenu === null || $this->hasEntryUnder($items, $item->submenu))) {
                 $found[] = $item;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * The route of the entry that holds for the current page: the entry whose route is the current route or a
+     * prefix of it followed by "_"; of several the longest. Null when none does.
+     */
+    #[AsTwigFunction('menu_current_route')]
+    public function currentRoute(): ?string
+    {
+        $current = $this->requestStack->getCurrentRequest()?->attributes->get('_route');
+        $entries = [];
+        foreach ($this->items() as $item) {
+            $entries = [...$entries, ...($item->submenu === null ? [$item] : $this->items($item->submenu))];
+        }
+        $found = null;
+        foreach ($entries as $item) {
+            $route = $item->route;
+            $holds = $route !== null && ($route === $current || str_starts_with((string) $current, $route . '_'));
+            if ($holds && ($found === null || strlen($route) > strlen($found))) {
+                $found = $route;
             }
         }
 

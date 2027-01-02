@@ -11,12 +11,12 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Access\Entity\Role;
+use Vereinshafen\Access\Rights;
 use Vereinshafen\Settings\Settings;
 use Vereinshafen\Setup\Form\SetupType;
-use Vereinshafen\User\Entity\Role;
 use Vereinshafen\User\Entity\User;
 use Vereinshafen\User\Repository\UserRepository;
-use Vereinshafen\User\Rights;
 
 final class SetupController extends AbstractController
 {

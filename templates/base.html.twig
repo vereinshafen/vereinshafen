@@ -1,7 +1,7 @@
 {% macro menu_item(item) %}
     {% if item.submenu %}
         {% set children = menu_items(item.submenu) %}
-        {% set open = app.current_route in children|column('route') %}
+        {% set open = menu_current_route() in children|column('route') %}
         <li class="nav-item">
             <button class="nav-link w-100 {{ open ? 'fw-bold' }}" type="button" data-bs-toggle="collapse" data-bs-target="#menu-{{ item.submenu }}" aria-controls="menu-{{ item.submenu }}" aria-expanded="{{ open ? 'true' : 'false' }}">
                 <span class="nav-link-title">{{ item.label|trans }}</span>
@@ -14,7 +14,7 @@
             </div>
         </li>
     {% else %}
-        {% set current = app.current_route == item.route %}
+        {% set current = menu_current_route() == item.route %}
         <li class="nav-item">
             <a class="nav-link {{ current ? 'bg-primary-lt' }}" href="{{ path(item.route) }}" {{ current ? 'aria-current="page"' }}><span class="nav-link-title">{{ item.label|trans }}</span></a>
         </li>

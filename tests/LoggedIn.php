@@ -6,8 +6,8 @@ use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Vereinshafen\User\Entity\Role;
-use Vereinshafen\User\Entity\RoleGrant;
+use Vereinshafen\Access\Entity\Role;
+use Vereinshafen\Access\Entity\RoleGrant;
 use Vereinshafen\User\Entity\User;
 
 /**

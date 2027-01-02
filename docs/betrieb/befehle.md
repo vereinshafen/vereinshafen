@@ -21,6 +21,32 @@ DATABASE_URL ist nicht gesetzt oder die Datenbank ist damit nicht erreichbar.
 
 Ist `APP_SECRET` gar nicht gesetzt, nennt Symfony die Variable selbst.
 
+Ist `MAIL_HOST` gesetzt, prüft der Befehl auch die anderen `MAIL_*`-Werte:
+`MAIL_PORT` eine ganze Zahl von 1 bis 65535, `MAIL_SENDER` eine Mailadresse und
+`MAIL_VERIFY_CERTIFICATE` `true` oder `false`. Jeder Fehler steht in einer Zeile:
+
+```
+MAIL_PORT muss eine ganze Zahl von 1 bis 65535 sein.
+MAIL_SENDER fehlt oder ist keine E-Mail-Adresse.
+MAIL_VERIFY_CERTIFICATE muss true oder false sein.
+```
+
+## app:mail:test
+
+Schickt eine Testmail an die Adresse im Argument und sagt, ob sie verschickt wurde.
+Er nutzt die `MAIL_*`-Einstellungen; siehe [Einstellungen](einstellungen.md):
+
+```bash
+docker compose exec app php bin/console app:mail:test jemand@verein.example
+```
+
+Bei Erfolg schreibt er `Die Testmail an jemand@verein.example ist verschickt.`.
+Sonst nennt er den Grund und endet mit Status 1, zum Beispiel ohne Mailserver:
+
+```
+Die Testmail an a@example.org wurde nicht verschickt: MAIL_HOST and MAIL_SENDER must be set.
+```
+
 ## app:admin:password
 
 Setzt ein neues Passwort für den Administrator, zum Beispiel wenn er es

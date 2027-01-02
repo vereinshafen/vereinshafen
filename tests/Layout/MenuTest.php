@@ -2,9 +2,12 @@
 
 namespace Vereinshafen\Tests\Layout;
 
+use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use Vereinshafen\Layout\Api\MenuProviderInterface;
@@ -69,39 +72,103 @@ final class MenuTest extends WebTestCase
     }
 
     /**
-     * @return array<string, array{string, list<string>, list<string>}> page, open submenus, bold submenu buttons
+     * Each case: a closure that prepares the page and gives its address, the link of the entry highlighted, the open
+     * submenus and the bold submenu buttons.
+     *
+     * @return array<string, array{Closure(): string, string, list<string>, list<string>}>
      */
     public static function pages(): array
     {
         return [
-            'Dashboard' => ['/', [], []],
-            'Allgemein' => ['/settings', ['#menu-settings'], ['#menu-settings']],
-            'Module' => ['/settings/modules', ['#menu-settings'], ['#menu-settings']],
-            'page of a module' => ['/settings/fixture', ['#menu-settings'], ['#menu-settings']]
+            'Dashboard' => [static fn (): string => '/', '/', [], []],
+            'Allgemein' => [static fn (): string => '/settings', '/settings', ['#menu-settings'], ['#menu-settings']],
+            'Module' => [
+                static fn (): string => '/settings/modules',
+                '/settings/modules',
+                ['#menu-settings'],
+                ['#menu-settings']
+            ],
+            'page of a module' => [
+                static fn (): string => '/settings/fixture',
+                '/settings/fixture',
+                ['#menu-settings'],
+                ['#menu-settings']
+            ],
+            'page of a role' => [
+                static fn (): string => '/settings/roles/' . self::createRole('Kasse', ['app.users'])->getId(),
+                '/settings/roles',
+                ['#menu-settings'],
+                ['#menu-settings']
+            ],
+            'page of a user' => [
+                static fn (): string => '/users/' . self::createUser('kassenwart@example.org', false, self::PASSWORD)
+                    ->getId(),
+                '/users',
+                [],
+                []
+            ]
         ];
     }
 
     /**
-     * @param list<string> $open
-     * @param list<string> $bold
+     * @param Closure(): string $page
+     * @param list<string>      $open
+     * @param list<string>      $bold
      */
     #[DataProvider('pages')]
-    public function testUI_22_CurrentEntryHighlightedAndItsSubmenuOpen(string $url, array $open, array $bold): void
-    {
+    public function testUI_22_CurrentEntryHighlightedAndItsSubmenuOpen(
+        Closure $page,
+        string $entry,
+        array $open,
+        array $bold
+    ): void {
         self::copyModule('fixture-v1');
         self::enableModules('fixture');
+        $client = self::administratorClient();
 
-        $crawler = self::administratorClient()->request('GET', $url);
+        $crawler = $client->request('GET', $page());
 
         self::assertResponseIsSuccessful();
-        self::assertSame([$url], $crawler->filter('aside a.bg-primary-lt')->extract(['href']));
-        self::assertSame([$url], $crawler->filter('aside [aria-current="page"]')->extract(['href']));
+        self::assertSame([$entry], $crawler->filter('aside a.bg-primary-lt')->extract(['href']));
+        self::assertSame([$entry], $crawler->filter('aside [aria-current="page"]')->extract(['href']));
         self::assertCount(0, $crawler->filter('aside a.fw-bold'));
         self::assertSame($bold, $crawler->filter('aside button.fw-bold')->extract(['data-bs-target']));
 
         $openButtons = $crawler->filter('aside button[aria-expanded="true"]');
         self::assertSame($open, $openButtons->extract(['data-bs-target']));
         self::assertCount(count($open), $crawler->filter('aside .collapse.show'));
+    }
+
+    /**
+     * @return array<string, array{string, ?string}> current route, route of the entry that holds for it
+     */
+    public static function routes(): array
+    {
+        return [
+            'equal' => ['a', 'a'],
+            'below one' => ['a_show', 'a'],
+            'below two nested' => ['a_b_show', 'a_b'],
+            'prefix without "_"' => ['ab', null]
+        ];
+    }
+
+    #[DataProvider('routes')]
+    public function testUI_22_LongestMatchingRouteCounts(string $route, ?string $expected): void
+    {
+        $provider = self::createStub(MenuProviderInterface::class);
+        $provider->method('menuItems')->willReturn([
+            new MenuItem(new TranslatableMessage('a'), 'a', null),
+            new MenuItem(new TranslatableMessage('s'), null, null, submenu: 's'),
+            new MenuItem(new TranslatableMessage('a_b'), 'a_b', null, 's')
+        ]);
+        $checker = self::createStub(AuthorizationCheckerInterface::class);
+        $checker->method('isGranted')->willReturn(true);
+        $requestStack = new RequestStack();
+        $requestStack->push(new Request(attributes: ['_route' => $route]));
+
+        $menu = new Menu([$provider], $checker, $requestStack);
+
+        self::assertSame($expected, $menu->currentRoute());
     }
 
     public function testUI_22_SubmenuEntryIsOneButton(): void
@@ -136,7 +203,7 @@ final class MenuTest extends WebTestCase
         ]);
         $checker = self::createStub(AuthorizationCheckerInterface::class);
         $checker->method('isGranted')->willReturn(true);
-        $menu = new Menu([$core, $module], $checker);
+        $menu = new Menu([$core, $module], $checker, new RequestStack());
         $names = static fn (array $items): array => array_map(
             static fn (MenuItem $item): ?string => $item->route ?? $item->submenu,
             $items

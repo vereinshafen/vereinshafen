@@ -12,6 +12,12 @@ x-app: &app
     SYMFONY_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
     APP_URL: ${APP_URL:-http://127.0.0.1:8080}
     DATABASE_URL: postgresql://vereinshafen:${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env, see .env.example}@database:5432/vereinshafen?serverVersion=19&charset=utf8
+    MAIL_HOST: ${MAIL_HOST:-}
+    MAIL_PORT: ${MAIL_PORT:-}
+    MAIL_USERNAME: ${MAIL_USERNAME:-}
+    MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    MAIL_SENDER: ${MAIL_SENDER:-}
+    MAIL_VERIFY_CERTIFICATE: ${MAIL_VERIFY_CERTIFICATE:-}
   volumes:
     - modules:/app/modules
     - var:/app/var

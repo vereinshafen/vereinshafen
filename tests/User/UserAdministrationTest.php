@@ -7,13 +7,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Vereinshafen\Access\Entity\Role;
 use Vereinshafen\Tests\LoggedIn;
 use Vereinshafen\Tests\Mail\Mailpit;
 use Vereinshafen\Tests\ModulesDirectory;
-use Vereinshafen\User\Entity\Role;
 use Vereinshafen\User\Entity\User;
 
 final class UserAdministrationTest extends WebTestCase
@@ -69,7 +70,7 @@ final class UserAdministrationTest extends WebTestCase
         $client = self::client();
         $user = self::createUser(self::EMAIL, false, self::PASSWORD);
 
-        self::submitAction($client, $user, 'delete');
+        self::submitAction($client, $user, 'delete', 'Löschen');
 
         self::assertResponseRedirects();
         $crawler = $client->request('GET', '/users');
@@ -206,12 +207,12 @@ final class UserAdministrationTest extends WebTestCase
         $user = self::findUser(self::EMAIL);
         self::assertNotNull($user);
 
-        self::submitAction($client, $user, 'invitation');
+        self::submitAction($client, $user, 'invitation', 'Einladung senden');
         self::assertResponseRedirects();
 
         $client->getCookieJar()->expire('PHPSESSID');
         $form = $client->request('GET', self::pathOf(self::linkInNewestMailTo(self::EMAIL)))
-            ->filter('form[name="new_password"]')
+            ->selectButton('Passwort speichern')
             ->form();
         $client->submit($form, [
             'new_password[password][first]' => self::NEW_PASSWORD,
@@ -227,7 +228,7 @@ final class UserAdministrationTest extends WebTestCase
         $user = self::createUser(self::EMAIL, false, self::PASSWORD);
 
         $before = time();
-        self::submitAction($client, $user, 'invitation');
+        self::submitAction($client, $user, 'invitation', 'Einladung senden');
         $after = time();
 
         parse_str((string) parse_url(self::linkInNewestMailTo(self::EMAIL), PHP_URL_QUERY), $query);
@@ -241,13 +242,13 @@ final class UserAdministrationTest extends WebTestCase
         $client = self::client();
         $user = self::createUser(self::EMAIL, false, self::PASSWORD);
 
-        self::submitAction($client, $user, 'lock');
+        self::submitAction($client, $user, 'lock', null);
         self::assertResponseRedirects();
         self::assertLogsIn($client, self::EMAIL, self::PASSWORD, false);
 
         $client->getCookieJar()->expire('PHPSESSID');
         $client->loginUser(self::administrator());
-        self::submitAction($client, $user, 'unlock');
+        self::submitAction($client, $user, 'unlock', null);
         self::assertResponseRedirects();
         self::assertLogsIn($client, self::EMAIL, self::PASSWORD, true);
     }
@@ -325,7 +326,6 @@ final class UserAdministrationTest extends WebTestCase
         $client = self::administratorClient();
         self::getContainer()->get('cache.rate_limiter')->clear();
         self::clearMailpit();
-        self::sendThroughMailpit();
 
         return $client;
     }
@@ -388,7 +388,8 @@ final class UserAdministrationTest extends WebTestCase
      */
     private static function submitUserForm(KernelBrowser $client, string $page, string $email): void
     {
-        $form = $client->request('GET', $page)->filter('form[name="user"]')->form();
+        $button = $page === '/users' ? 'Anlegen' : 'Speichern';
+        $form = $client->request('GET', $page)->filter('form[name="user"]')->selectButton($button)->form();
         $client->submit($form, ['user[email]' => $email]);
     }
 
@@ -402,9 +403,17 @@ final class UserAdministrationTest extends WebTestCase
         return $crawler->filter('form[action="' . self::pageOf($user) . '/' . $action . '"]')->form();
     }
 
-    private static function submitAction(KernelBrowser $client, User $user, string $action): void
+    /**
+     * @param ?string $button its text; null for the lock switch, which has no button
+     */
+    private static function submitAction(KernelBrowser $client, User $user, string $action, ?string $button): void
     {
-        $client->submit(self::actionForm($client, $user, $action));
+        if ($button === null) {
+            $client->submit(self::actionForm($client, $user, $action));
+
+            return;
+        }
+        $client->submit($client->request('GET', self::pageOf($user))->selectButton($button)->form());
     }
 
     /**
@@ -412,10 +421,22 @@ final class UserAdministrationTest extends WebTestCase
      */
     private static function submitRolesForm(KernelBrowser $client, User $user, Role ...$roles): void
     {
-        $form = $client->request('GET', self::pageOf($user))->filter('form[name="user_roles"]')->form();
-        $values = $form->getPhpValues();
-        $values['user_roles']['roles'] = array_map(static fn (Role $role): string => (string) $role->getId(), $roles);
-        $client->request($form->getMethod(), $form->getUri(), $values);
+        $form = $client->request('GET', self::pageOf($user))
+            ->filter('form[name="user_roles"]')
+            ->selectButton('Speichern')
+            ->form();
+        $ids = array_map(static fn (Role $role): string => (string) $role->getId(), $roles);
+        foreach ($form->all() as $field) {
+            if (!$field instanceof ChoiceFormField || !str_starts_with($field->getName(), 'user_roles[roles]')) {
+                continue;
+            }
+            if (in_array($field->availableOptionValues()[0], $ids, true)) {
+                $field->tick();
+            } else {
+                $field->untick();
+            }
+        }
+        $client->submit($form);
     }
 
     /**

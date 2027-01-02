@@ -15,8 +15,8 @@ der Begrüßung „Hallo, Administrator“ (andere Benutzer begrüßt das Dashbo
   der Seite; ein Tipp außerhalb schließt es wieder.
 - Der Menüeintrag der offenen Seite ist blau hinterlegt.
 - „Einstellungen“ ist kein Link, sondern klappt beim Klick auf und zu. Darunter stehen
-  „Allgemein“ (die Karten der Einstellungen) und „Module“, dazu die Seiten, die Module
-  hier eintragen.
+  „Allgemein“ (die Karten der Einstellungen), „Rollen“ und „Module“, dazu die Seiten,
+  die Module hier eintragen. Jeder sieht nur die Seiten, die er öffnen darf.
 - Hell oder dunkel: Im Benutzermenü steht die Gruppe „Darstellung“ mit „Hell“, „Dunkel“
   und „Automatisch“ (Vorgabe; folgt der Einstellung deines Geräts). Die Wahl gilt für
   dein Konto, auch auf anderen Geräten.
@@ -34,7 +34,7 @@ der Begrüßung „Hallo, Administrator“ (andere Benutzer begrüßt das Dashbo
   Seite nicht, wer ein Konto hat. Der Link in der Mail gilt eine Stunde und nur einmal;
   er führt zu „Neues Passwort“, wo du das neue Passwort zweimal eingibst. Für eine Adresse gehen in 15 Minuten höchstens 5 Links
   hinaus; weitere Anforderungen zeigen denselben Satz, senden aber keine Mail.
-  Kommt keine Mail an, prüfe die [Mail-Einstellungen](#mail).
+  Kommt keine Mail an, frage den Betreuer des Servers; der Grund steht im Protokoll des Servers.
 - **Gesperrt:** Ein gesperrter Benutzer sieht nach der Anmeldung „Dein Konto ist
   gesperrt. Wende dich an den Verein.“
 
@@ -48,9 +48,13 @@ kann sein Passwort ändern, zwischen hell und dunkel wählen und sich abmelden.
 - „Einstellungen und Module verwalten“ gehört zu den Seiten „Allgemein“ und „Module“.
   Wer Module hochladen darf, kann auf dem Server alles tun; das steht auch am Recht in
   der Rolle.
-- „Benutzer und Rollen verwalten“ gehört zu den Seiten „Benutzer“ und „Rollen“.
+- „Benutzer und Rollen verwalten“ gehört zu den Seiten „Benutzer“ und „Rollen“. Wer es
+  hat, kann sich jedes andere Recht geben; das steht auch am Recht in der Rolle.
 - Module können weitere Rechte mitbringen; sie erscheinen in der Rolle, sobald das Modul
   eingeschaltet ist.
+- In der Rolle stehen die Rechte in Gruppen mit einer Überschrift. Die beiden Rechte des
+  Kerns stehen zusammen unter „Verwaltung“, die Rechte eines Moduls unter dem Namen des
+  Moduls.
 
 Menüeinträge ohne dein Recht siehst du nicht, und die Seite selbst zeigt dir „Für diese
 Seite fehlt dir das Recht.“ „Einstellungen“ zeigt nur die Seiten, die du öffnen darfst:
@@ -86,7 +90,8 @@ mit einer E-Mail-Adresse einen Benutzer an. Ein Klick auf einen Benutzer öffnet
 - **Einladen:** Ein neuer Benutzer hat noch kein Passwort. „Einladung senden“ schickt ihm
   eine Mail mit einem Link, mit dem er sein Passwort setzt. Der Link gilt 7 Tage und nur
   einmal; du kannst die Einladung jederzeit noch einmal senden. Klappt der Versand nicht,
-  steht oben der Grund; prüfe dann die [Mail-Einstellungen](#mail).
+  steht oben „Die Mail an <Adresse> wurde nicht verschickt; der Grund steht im Protokoll
+  des Servers.“ Dann bitte den Betreuer des Servers, den Mailserver zu prüfen.
 - **Sperren:** Der Schalter „Gesperrt“ sperrt den Benutzer oder hebt die Sperre auf.
   Ein gesperrter Benutzer kann sich nicht anmelden, und seine offenen Sitzungen enden.
 - **Löschen:** „Benutzer löschen“ fragt nach; das Löschen lässt sich nicht rückgängig machen.
@@ -135,16 +140,3 @@ Karten zeigen; Seiten mit vielen Einstellungen stehen im Menü unter „Einstell
 ### Verein
 
 In der Karte „Verein“ änderst du den „Namen des Vereins“ und klickst „Speichern“.
-
-### Mail
-
-- **Mailserver eintragen:** Trage in der Karte „Mail“ Server, Port, Benutzername, Passwort
-  und Absenderadresse ein und klicke „Speichern“. Server, Port und Absenderadresse sind Pflicht. Das
-  Passwort lässt du leer, um das gespeicherte zu behalten. Wozu jedes Feld dient, steht
-  in den [Einstellungen](../betrieb/einstellungen.md#mail-einstellungen).
-- **Testmail senden:** Trage darunter im Feld „Empfänger“ eine Adresse ein und klicke
-  „Testmail senden“. Benutzt werden die gespeicherten Einstellungen. Es klappt, wenn oben
-  „Die Mail an <Adresse> ist verschickt.“ steht. Sonst steht dort „Die Mail an <Adresse>
-  wurde nicht verschickt; der Grund steht im Protokoll des Servers.“ Dann prüfe die
-  Einstellungen oder bitte den Betreuer des Servers um einen Blick ins Protokoll.
-

@@ -118,7 +118,7 @@ final class PasswordLinkTest extends WebTestCase
         self::assertSelectorTextContains('label[for="new_password_password_first"]', 'Neues Passwort');
         self::assertSelectorTextContains('label[for="new_password_password_second"]', 'Neues Passwort wiederholen');
 
-        $client->submit($crawler->filter('form[name="new_password"]')->form(), [
+        $client->submit($crawler->selectButton('Passwort speichern')->form(), [
             'new_password[password][first]' => self::NEW_PASSWORD,
             'new_password[password][second]' => 'anderes-passwort-des-tests'
         ]);
@@ -228,7 +228,6 @@ final class PasswordLinkTest extends WebTestCase
         $client = self::clientWithoutUser();
         self::getContainer()->get('cache.rate_limiter')->clear();
         self::clearMailpit();
-        self::sendThroughMailpit();
 
         return $client;
     }
@@ -244,13 +243,13 @@ final class PasswordLinkTest extends WebTestCase
 
     private static function requestLink(KernelBrowser $client, string $email): void
     {
-        $form = $client->request('GET', '/password/forgotten')->filter('form[name="forgotten_password"]')->form();
+        $form = $client->request('GET', '/password/forgotten')->selectButton('Link senden')->form();
         $client->submit($form, ['forgotten_password[email]' => $email]);
     }
 
     private static function setNewPassword(KernelBrowser $client, string $path): void
     {
-        $form = $client->request('GET', $path)->filter('form[name="new_password"]')->form();
+        $form = $client->request('GET', $path)->selectButton('Passwort speichern')->form();
         $client->submit($form, [
             'new_password[password][first]' => self::NEW_PASSWORD,
             'new_password[password][second]' => self::NEW_PASSWORD

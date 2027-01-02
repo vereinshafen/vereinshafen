@@ -14,6 +14,8 @@ final class ThemeTest extends WebTestCase
     use LoggedIn;
     use ModulesDirectory;
 
+    private const array BUTTONS = ['light' => 'Hell', 'dark' => 'Dunkel', 'device' => 'Automatisch'];
+
     /**
      * @return array<string, array{string, ?string, string}> choice, theme stored before, data-theme afterwards
      */
@@ -35,7 +37,7 @@ final class ThemeTest extends WebTestCase
         $entityManager->getRepository(User::class)->findOneBy(['email' => 'user@example.org'])?->setTheme($before);
         $entityManager->flush();
 
-        $form = $client->request('GET', '/')->filter('form[action="/theme/' . $choice . '"]')->form();
+        $form = $client->request('GET', '/')->selectButton(self::BUTTONS[$choice])->form();
         $client->submit($form);
         self::assertResponseRedirects();
 

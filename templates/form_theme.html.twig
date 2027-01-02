@@ -1,37 +1,17 @@
 {% extends 'bootstrap_5_layout.html.twig' %}
 
-{# A refused form says so once, above its fields; the message of a root error stands instead of it. #}
+{# A refused form says so once, above its fields; a root error without one is printed by form_widget(form). #}
 {% block form_start %}
     {{- parent() -}}
-    {%- if form is rootform -%}
-        {%- if form.vars.errors|length > 0 -%}
-            {{ form_errors(form) }}
-        {%- elseif form.vars.submitted and not form.vars.valid -%}
-            <div class="alert alert-danger" role="alert">{{ 'form.refused'|trans }}</div>
-        {%- endif -%}
+    {%- if form is rootform and form.vars.submitted and not form.vars.valid and form.vars.errors|length == 0 -%}
+        <div class="alert alert-danger" role="alert">{{ 'form.refused'|trans }}</div>
     {%- endif -%}
 {% endblock form_start %}
 
-{# Like Symfony's, without the errors of the root: form_start prints them. #}
-{% block form_widget_compound -%}
-    <div {{ block('widget_container_attributes') }}>
-        {{- block('form_rows') -}}
-        {{- form_rest(form) -}}
-    </div>
-{%- endblock form_widget_compound %}
-
-{# Like Symfony's, with the help of each choice below it. #}
-{% block choice_widget_expanded -%}
-    <div {{ block('widget_container_attributes') }}>
-        {%- for child in form %}
-            {{- form_widget(child, {
-                label_required: false,
-                parent_label_class: label_attr.class|default(''),
-                translation_domain: choice_translation_domain,
-                valid: valid,
-                attr: child.vars.help ? child.vars.attr|merge({'aria-describedby': child.vars.id ~ '_help'}) : child.vars.attr
-            }) -}}
-            {{- form_help(child) -}}
-        {% endfor -%}
-    </div>
-{%- endblock choice_widget_expanded %}
+{# The help of a choice of an expanded field stands in the form-check of its checkbox. #}
+{% block checkbox_radio_label -%}
+    {{- parent() -}}
+    {%- if form.parent.vars.expanded|default(false) -%}
+        {{- form_help(form) -}}
+    {%- endif -%}
+{%- endblock checkbox_radio_label %}

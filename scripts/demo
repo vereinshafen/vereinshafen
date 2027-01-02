@@ -1,0 +1,28 @@
+#!/bin/sh
+# Starts the application with Mailpit to look at: scripts/demo, or scripts/demo --fresh to begin with empty data.
+# Data stay over a new start; the mail server is Mailpit, reached at http://127.0.0.1:8025.
+set -e
+cd "$(dirname "$0")/.."
+
+# No .env is needed or read.
+export COMPOSE_DISABLE_ENV_FILE=1
+export COMPOSE_PROJECT_NAME=$(scripts/name demo)
+export APP_SECRET=demo-secret-not-used-anywhere-else
+export DATABASE_PASSWORD=demo-password-not-used-anywhere-else
+export MAIL_HOST=mailpit
+export MAIL_PORT=1025
+export MAIL_USERNAME=demo
+export MAIL_PASSWORD=demo
+export MAIL_SENDER=demo@example.org
+export MAIL_VERIFY_CERTIFICATE=false
+
+compose="docker compose -f compose.yaml -f scripts/demo.compose.yaml"
+
+if [ "$1" = "--fresh" ]; then
+    $compose down --volumes
+fi
+
+$compose up --build --detach --wait --wait-timeout 300
+
+echo "Application: http://127.0.0.1:8080"
+echo "Mailpit:     http://127.0.0.1:8025"

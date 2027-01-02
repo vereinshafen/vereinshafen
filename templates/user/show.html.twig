@@ -7,8 +7,7 @@
     <twig:Core:Card title="{{ 'user.email'|trans }}">
         <div class="card-body">
             {{ form_start(form) }}
-            {{ form_row(form.email) }}
-            {{ form_rest(form) }}
+            {{ form_widget(form) }}
             <button class="btn btn-primary" type="submit">{{ 'user.save'|trans }}</button>
             {{ form_end(form) }}
         </div>
@@ -19,8 +18,7 @@
                 <p class="m-0">{{ 'user.roles.none'|trans }} <a href="{{ path('roles') }}">{{ 'user.roles.link'|trans }}</a></p>
             {% else %}
                 {{ form_start(rolesForm) }}
-                {{ form_row(rolesForm.roles) }}
-                {{ form_rest(rolesForm) }}
+                {{ form_widget(rolesForm) }}
                 <button class="btn btn-primary" type="submit">{{ 'user.save'|trans }}</button>
                 {{ form_end(rolesForm) }}
             {% endif %}
@@ -29,7 +27,7 @@
     <twig:Core:Card title="{{ 'user.invitation.title'|trans }}">
         <div class="card-body">
             <p>{{ 'user.invitation.text'|trans }}</p>
-            <form method="post" action="{{ path('user_invitation', {id: user.id}) }}">
+            <form method="post" action="{{ path('users_invitation', {id: user.id}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
                 <button class="btn btn-primary" type="submit">{{ 'user.invitation.button'|trans }}</button>
             </form>
@@ -37,7 +35,7 @@
     </twig:Core:Card>
     <twig:Core:Card title="{{ 'user.lock.title'|trans }}">
         <div class="card-body">
-            <form method="post" action="{{ path(user.locked ? 'user_unlock' : 'user_lock', {id: user.id}) }}" data-controller="submit-on-change" data-action="change->submit-on-change#submit">
+            <form method="post" action="{{ path(user.locked ? 'users_unlock' : 'users_lock', {id: user.id}) }}" data-controller="submit-on-change" data-action="change->submit-on-change#submit">
                 <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
                 <label class="form-check form-switch m-0">
                     <input class="form-check-input" type="checkbox" role="switch" autocomplete="off" {{ user.locked ? 'checked' }}>
@@ -54,7 +52,7 @@
     </twig:Core:Card>
     <div class="modal modal-blur fade" id="delete-user" tabindex="-1" aria-labelledby="delete-user-title" aria-hidden="true">
         <div class="modal-dialog modal-sm modal-dialog-centered">
-            <form class="modal-content" method="post" action="{{ path('user_delete', {id: user.id}) }}">
+            <form class="modal-content" method="post" action="{{ path('users_delete', {id: user.id}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('submit') }}">
                 <div class="modal-header">
                     <h5 class="modal-title" id="delete-user-title">{{ 'user.delete.title'|trans }}</h5>

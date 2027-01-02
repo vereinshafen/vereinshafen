@@ -52,6 +52,9 @@ module:
         no_version: Das Modul nennt in der composer.json keine passende Vereinshafen-Version (require "vereinshafen/vereinshafen").
         no_constraint: 'Die Versionsangabe "%constraint%" des Moduls ist ungültig.'
         version: 'Das Modul braucht Vereinshafen %constraint%, installiert ist %version%.'
+access:
+    group:
+        administration: Verwaltung
 settings:
     title: Einstellungen
     submit: Speichern
@@ -64,21 +67,7 @@ settings:
 mail:
     sent: Die Mail an %to% ist verschickt.
     failed: Die Mail an %to% wurde nicht verschickt; der Grund steht im Protokoll des Servers.
-    title: Mail
-    settings:
-        host: Server
-        port: Port
-        username: Benutzername
-        username_help: Oft die Mailadresse des Kontos. Leer lassen, wenn der Server keine Anmeldung verlangt.
-        password: Passwort
-        password_help: Leer lassen, um das gespeicherte Passwort zu behalten.
-        sender: Absenderadresse
-        sender_help: Von dieser Mailadresse verschickt Vereinshafen seine Mails. Meist muss sie zum Mailkonto gehören.
-        verify_certificate: Zertifikat des Servers prüfen
     test:
-        title: Testmail
-        recipient: Empfänger
-        submit: Testmail senden
         subject: Testmail von Vereinshafen
         text: Diese Mail zeigt, dass die Mail-Einstellungen von Vereinshafen stimmen.
 setup:
@@ -92,7 +81,6 @@ setup:
     board_role: Vorstand
 role:
     name: Name
-    rights: Rechte
     list_title: Alle Rollen
     none: Es gibt noch keine Rolle.
     create_title: Neue Rolle
@@ -111,6 +99,7 @@ role:
 user:
     administrator: Administrator
     right: Benutzer und Rollen verwalten
+    right_help: Wer dieses Recht hat, kann sich jedes andere Recht geben, auch „Einstellungen und Module verwalten“.
     email: E-Mail-Adresse
     locked: gesperrt
     list_title: Alle Benutzer

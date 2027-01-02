@@ -17,9 +17,9 @@ final class ModuleFormTest extends WebTestCase
         self::enableModules('fixture');
         $client = self::administratorClient();
         $client->setServerParameter('HTTP_ORIGIN', 'http://localhost');
-        $crawler = $client->request('GET', '/fixture/form');
+        $client->request('GET', '/fixture/form');
 
-        $client->submit($crawler->filter('form[name="note"]')->form(), ['note[text]' => '']);
+        $client->submitForm('Speichern', ['note[text]' => '']);
 
         self::assertSelectorTextContains(
             'input#note_text.is-invalid ~ .invalid-feedback',

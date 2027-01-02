@@ -26,6 +26,7 @@ Jeder Checkout bekommt eigene Container und eine eigene Testdatenbank, Checkouts
 | `scripts/php composer test` | Tests |
 | `scripts/php composer lint` | Stil und statische Prüfung |
 | `scripts/php composer fix` | Stil in Ordnung bringen |
+| `scripts/demo` | Anwendung mit Mailpit zum Ansehen: http://127.0.0.1:8080 und http://127.0.0.1:8025; `--fresh` beginnt mit leeren Daten |
 | `scripts/ci` | alles, was auch GitHub prüft |
 | `scripts/check-module <Ordner>` | Linter und Tests eines Moduls |
 

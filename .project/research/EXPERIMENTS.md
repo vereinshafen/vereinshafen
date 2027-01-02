@@ -379,3 +379,41 @@ FrankenPHP in prod for E34 and E37.
 - Status: valid (phase F2)
 - Result (tried): for `#[AutowireIterator]` of MenuProviderInterface and SettingsCardInterface a higher priority comes first, negative values work for core and module services, no priority equals 0, and at equal priority core services precede module services (core `services.yaml` is loaded first); within the core equal priorities come in alphabetical order of class.
 - Repeat: a KernelTestCase with ModulesDirectory and a module `prio` whose classes carry none, -1000, 0, 5 (menus) and none, -1000, 10, 20 (cards); read `Menu::$providers` and `SettingsController::$cards` by reflection.
+
+## E48 Without our `form_widget_compound`, `form_widget(form)` prints the root errors once, inside the form's own div
+
+- Status: valid (phase F4)
+- Setup: symfony/form and twig-bridge 7.4.28, twig 3.32.1, strict variables; theme extends `bootstrap_5_layout.html.twig`, `form_start` is `parent()` plus `form.refused` only when the root form is submitted, invalid and has no error of its own.
+- Result (tried): root error alone: one `.alert-danger`, no `form.refused`; root and field error: one each; field error alone: `form.refused` once; `form_end` prints no copy; a save button rendered by the page after `form_widget(form)` changes nothing. `form_row` plus `form_rest` shows a root error zero times.
+- Result (tried): the root error stands in `<form><div id="<name>"><div class="alert alert-danger d-block">`, so `form > .alert-danger:first-child` no longer finds it; `form > div > .alert-danger:first-child` does. A form with a method other than GET or POST puts a hidden `_method` input before that div.
+- Result (tried): the settings page uses `form(card.form)` and shows a root error of one card once, in that card only.
+- Repeat: standalone script with `Forms::createFormFactory()` and `TwigRendererEngine` over vendor's form views, `$form->submit([]); $form->addError(new FormError('x'))`, checked with DomCrawler, in the tools image.
+
+## E49 `checkbox_radio_label` as `parent()` plus `form_help(form)` puts the hint of an expanded choice inside its `form-check`
+
+- Status: valid (phase F4)
+- Result (tried): for an expanded multiple ChoiceType whose `finishView` sets `vars.help` and `vars.attr['aria-describedby'] = id ~ '_help'` on each child, every checkbox gets `aria-describedby="<id>_help"` and its `form-check` holds the help with that id. Symfony adds this link only in `form_row`, which expanded options never pass, so `finishView` has to set it.
+- Result (tried): the condition must be `form.parent.vars.expanded|default(false)`; without the default every checkbox whose parent is no ChoiceType throws under strict variables. Switches, single checkboxes, radios and a checkbox as root form keep exactly one help.
+- Repeat: as E48, with a form of two expanded multiple choice fields and a mixed form of a switch, a CheckboxType with help and an expanded radio.
+
+## E50 A compose overlay takes the Mailpit of `compose.tools.yaml` with `extends`, resolved against the project folder
+
+- Status: valid (phase F4)
+- Setup: Docker Compose 5.8.1, Docker Engine 29.10.2.
+- Result (tried): `mailpit: {extends: {file: compose.tools.yaml, service: mailpit}}` in `e2e/compose.yaml` or a demo overlay keeps environment and healthcheck; `depends_on: {mailpit: {condition: service_healthy}}` waits for it and merges with the database dependency of `compose.yaml`; keys beside `extends` (ports, `pull_policy`) are added.
+- Result (tried): `file:` is resolved against the project folder (folder of the first `-f` or `--project-directory`), not the overlay's folder and not the current folder; so it is `file: compose.tools.yaml` while `compose.yaml` is the first `-f`.
+- Result (tried): ports of app added in an overlay are added to `127.0.0.1:8080:80`, replaced only with `!override`. App and cron need `image: !reset null` in the overlay, or `--build` tags `ghcr.io/vereinshafen/vereinshafen:dev`.
+- Repeat: copy of the three compose files in a scratch folder, `docker compose -p <name> -f compose.yaml -f <overlay> config` and `up --build --detach --wait`.
+
+## E51 `COMPOSE_DISABLE_ENV_FILE=1` keeps Compose from reading `.env`
+
+- Status: valid (phase F4)
+- Result (tried): with a dummy `.env`, `COMPOSE_DISABLE_ENV_FILE=1` (or `true`) and the global option `--env-file /dev/null` both stop its interpolation; `0` reads it again. Without them, exported values win, but whatever is not exported leaks in (also `COMPOSE_PROJECT_NAME` unless `-p` is given). `scripts/e2e` today does not set it.
+- Proposed, not tried: one `export COMPOSE_DISABLE_ENV_FILE=1` at the top of a script covers all its compose calls.
+- Repeat: scratch copy with `.env` holding `TRUSTED_PROXIES=proxies-from-dotenv`, then `docker compose config` with and without the variable.
+
+## E52 A rebuild keeps the named volumes and Mailpit's mails; `down --volumes` removes only that project's data
+
+- Status: valid (phase F4)
+- Result (tried): `up --build --detach --wait` with a changed image recreates app and cron only; database and Mailpit keep their containers, a table row, a file in `/app/var` and a mail stay. `down --volumes` without `--rmi` removes that project's containers, network and its volumes, not other projects' and not its images; after the next `up` data and mails are gone. Mails live in the Mailpit container only, so recreating it loses them. The app healthcheck accepts the 302 of a fresh database.
+- Repeat: as E50, insert a row and send a mail, change a build arg, `up --build` again, compare `docker volume ls` and the message count.

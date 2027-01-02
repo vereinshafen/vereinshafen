@@ -32,6 +32,8 @@ STATUS: IN_PROGRESS
 
 - UI-20 (F3): The user menu shows light, dark and automatic as the group "Darstellung", with icons, a tick and a tooltip
 - UI-22 (F3): An entry with a submenu is one row that folds out and in
+- F4-demo (F4): `scripts/demo` starts the application with Mailpit without `.env` and keeps its data until `--fresh`
+- F4-docs (F4): The user guide names "Rollen" under "Einstellungen", and the developer handbook's sentence on `settings` is corrected
 
 ## Open decisions
 

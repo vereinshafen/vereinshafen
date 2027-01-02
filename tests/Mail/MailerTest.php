@@ -13,7 +13,6 @@ use Symfony\Component\Process\Process;
 use Vereinshafen\Mail\Mailer;
 use Vereinshafen\Mail\Model\MailResult;
 use Vereinshafen\Module\PendingMigrationRunner;
-use Vereinshafen\Settings\Settings;
 use Vereinshafen\Tests\ModulesDirectory;
 
 final class MailerTest extends KernelTestCase
@@ -25,13 +24,14 @@ final class MailerTest extends KernelTestCase
 
     private const string TEXT = "Hallo,\nam Freitag um 19 Uhr ist Mitgliederversammlung im Bootshaus.";
 
+    /** The values of the test server "mailpit", by the names of the Mailer's parameters. */
     private const array MAILPIT = [
-        'app.mail.host' => 'mailpit',
-        'app.mail.port' => '1025',
-        'app.mail.username' => 'vorstand-login',
-        'app.mail.password' => 'vorstand-passwort',
-        'app.mail.sender' => 'vorstand@example.org',
-        'app.mail.verify_certificate' => '0'
+        'host' => 'mailpit',
+        'port' => '1025',
+        'username' => 'vorstand-login',
+        'password' => 'vorstand-passwort',
+        'sender' => 'vorstand@example.org',
+        'verifyCertificate' => 'false'
     ];
 
     private TestHandler $log;
@@ -40,16 +40,14 @@ final class MailerTest extends KernelTestCase
     {
         self::bootKernel();
         self::getContainer()->get(PendingMigrationRunner::class)->run();
-        self::connection()->createQueryBuilder()->delete('setting')->executeStatement();
         $this->log = new TestHandler();
     }
 
     public function testMAIL_03_HandedToServerOfSettings(): void
     {
-        self::storeSettings(self::MAILPIT);
         self::clearMailpit();
 
-        $result = $this->mailer()->send('mitglied@example.org', self::SUBJECT, self::TEXT);
+        $result = $this->mailer(self::MAILPIT)->send('mitglied@example.org', self::SUBJECT, self::TEXT);
 
         self::assertResult(true, 'mail.sent', 'mitglied@example.org', $result);
         $mails = self::mailsTo('mitglied@example.org');
@@ -67,14 +65,14 @@ final class MailerTest extends KernelTestCase
         $server = stream_socket_server('tcp://127.0.0.1:0');
         self::assertNotFalse($server);
         $address = (string) stream_socket_get_name($server, false);
-        self::storeSettings([
-            'app.mail.host' => '127.0.0.1',
-            'app.mail.port' => substr($address, strrpos($address, ':') + 1),
-            'app.mail.sender' => 'vorstand@example.org'
+        $mailer = $this->mailer([
+            'host' => '127.0.0.1',
+            'port' => substr($address, strrpos($address, ':') + 1),
+            'sender' => 'vorstand@example.org'
         ]);
 
         $start = microtime(true);
-        $result = $this->mailer()->send('mitglied@example.org', self::SUBJECT, self::TEXT);
+        $result = $mailer->send('mitglied@example.org', self::SUBJECT, self::TEXT);
         $seconds = microtime(true) - $start;
 
         self::assertFalse($result->sent);
@@ -89,11 +87,10 @@ final class MailerTest extends KernelTestCase
 
     public function testMAIL_03_StoredNowhereAndNotLogged(): void
     {
-        self::storeSettings(self::MAILPIT);
         self::clearMailpit();
         $rowsBefore = self::rowsPerTable();
 
-        $result = $this->mailer()->send('mitglied@example.org', self::SUBJECT, self::TEXT);
+        $result = $this->mailer(self::MAILPIT)->send('mitglied@example.org', self::SUBJECT, self::TEXT);
 
         self::assertTrue($result->sent);
         self::assertSame([], $this->log->getRecords());
@@ -105,17 +102,12 @@ final class MailerTest extends KernelTestCase
      */
     public static function failures(): iterable
     {
-        yield 'nothing stored' => [[], 'incomplete'];
         yield 'refused port' => [
-            ['app.mail.host' => '127.0.0.1', 'app.mail.port' => '1', 'app.mail.sender' => 'vorstand@example.org'],
+            ['host' => '127.0.0.1', 'port' => '1', 'sender' => 'vorstand@example.org'],
             'Connection refused'
         ];
         yield 'unknown host' => [
-            [
-                'app.mail.host' => 'mail.example.invalid',
-                'app.mail.port' => '587',
-                'app.mail.sender' => 'vorstand@example.org'
-            ],
+            ['host' => 'mail.example.invalid', 'port' => '587', 'sender' => 'vorstand@example.org'],
             'getaddrinfo'
         ];
     }
@@ -126,9 +118,7 @@ final class MailerTest extends KernelTestCase
     #[DataProvider('failures')]
     public function testMAIL_04_FailedWithSentenceAndReasonInLog(array $settings, string $reason): void
     {
-        self::storeSettings($settings);
-
-        $result = $this->mailer()->send('mitglied@example.org', self::SUBJECT, self::TEXT);
+        $result = $this->mailer($settings)->send('mitglied@example.org', self::SUBJECT, self::TEXT);
 
         self::assertResult(false, 'mail.failed', 'mitglied@example.org', $result);
         $this->assertOneErrorWithReason($reason);
@@ -139,14 +129,14 @@ final class MailerTest extends KernelTestCase
         $server = new Process(['php', __DIR__ . '/smtp-without-umlauts.php'], timeout: 30);
         $server->start();
         $server->waitUntil(static fn (string $type, string $output): bool => str_contains($output, "\n"));
-        self::storeSettings([
-            'app.mail.host' => '127.0.0.1',
-            'app.mail.port' => trim($server->getOutput()),
-            'app.mail.sender' => 'vorstand@example.org',
-            'app.mail.verify_certificate' => '0'
+        $mailer = $this->mailer([
+            'host' => '127.0.0.1',
+            'port' => trim($server->getOutput()),
+            'sender' => 'vorstand@example.org',
+            'verifyCertificate' => 'false'
         ]);
 
-        $result = $this->mailer()->send('müller@example.org', self::SUBJECT, self::TEXT);
+        $result = $mailer->send('müller@example.org', self::SUBJECT, self::TEXT);
 
         self::assertResult(false, 'mail.failed', 'müller@example.org', $result);
         $this->assertOneErrorWithReason('non-ASCII characters');
@@ -155,11 +145,10 @@ final class MailerTest extends KernelTestCase
     public function testMAIL_02_CertificateCheckedByDefault(): void
     {
         $settings = self::MAILPIT;
-        unset($settings['app.mail.verify_certificate']);
-        self::storeSettings($settings);
+        unset($settings['verifyCertificate']);
         self::clearMailpit();
 
-        $result = $this->mailer()->send('mitglied@example.org', self::SUBJECT, self::TEXT);
+        $result = $this->mailer($settings)->send('mitglied@example.org', self::SUBJECT, self::TEXT);
 
         self::assertFalse($result->sent);
         $this->assertOneErrorWithReason('certificate verify failed');
@@ -168,21 +157,60 @@ final class MailerTest extends KernelTestCase
 
     public function testMAIL_02_ServerWithoutTlsRefused(): void
     {
-        self::storeSettings(['app.mail.host' => 'mailpit-plain'] + self::MAILPIT);
+        $mailer = $this->mailer(['host' => 'mailpit-plain'] + self::MAILPIT);
         self::clearMailpit('mailpit-plain');
 
-        $result = $this->mailer()->send('mitglied@example.org', self::SUBJECT, self::TEXT);
+        $result = $mailer->send('mitglied@example.org', self::SUBJECT, self::TEXT);
 
         self::assertFalse($result->sent);
         $this->assertOneErrorWithReason('TLS required');
         self::assertSame([], self::mailsTo('mitglied@example.org', 'mailpit-plain'));
     }
 
-    private function mailer(): Mailer
+    public function testMAIL_02_FalseTurnsCheckOff(): void
+    {
+        self::clearMailpit();
+
+        $result = $this->mailer(self::MAILPIT)->send('mitglied@example.org', self::SUBJECT, self::TEXT);
+
+        self::assertTrue($result->sent);
+        self::assertSame([], $this->log->getRecords());
+        self::assertCount(1, self::mailsTo('mitglied@example.org'));
+    }
+
+    /**
+     * @return iterable<string, array{?string}>
+     */
+    public static function withoutHost(): iterable
+    {
+        yield 'unset' => [null];
+        yield 'empty' => [''];
+    }
+
+    #[DataProvider('withoutHost')]
+    public function testMAIL_20_WithoutHostNothingSent(?string $host): void
+    {
+        self::clearMailpit();
+
+        $result = $this->mailer(['host' => $host] + self::MAILPIT)
+            ->send('mitglied@example.org', self::SUBJECT, self::TEXT);
+
+        self::assertResult(false, 'mail.failed', 'mitglied@example.org', $result);
+        $this->assertOneErrorWithReason('MAIL_HOST');
+        self::assertSame([], self::mailsTo('mitglied@example.org'));
+    }
+
+    /**
+     * A Mailer that logs into $this->log, with these values of the environment variables; the others are not set.
+     *
+     * @param array<string, ?string> $values by the names of the Mailer's parameters
+     */
+    private function mailer(array $values): Mailer
     {
         $logger = new Logger('test', [$this->log], [new PsrLogMessageProcessor()]);
+        $unset = array_fill_keys(['host', 'port', 'username', 'password', 'sender', 'verifyCertificate'], null);
 
-        return new Mailer(self::getContainer()->get(Settings::class), $logger);
+        return new Mailer($logger, ...[...$unset, ...$values]);
     }
 
     private static function assertResult(bool $sent, string $sentence, string $to, MailResult $result): void
@@ -204,17 +232,6 @@ final class MailerTest extends KernelTestCase
         $logged = $records[0]->message . json_encode($records[0]->context);
         self::assertStringNotContainsString(self::SUBJECT, $logged);
         self::assertStringNotContainsString('Mitgliederversammlung im Bootshaus', $logged);
-    }
-
-    /**
-     * @param array<string, string> $values
-     */
-    private static function storeSettings(array $values): void
-    {
-        $settings = self::getContainer()->get(Settings::class);
-        foreach ($values as $name => $value) {
-            $settings->set($name, $value);
-        }
     }
 
     /**

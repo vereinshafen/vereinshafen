@@ -1,3 +1,11 @@
+parameters:
+    env(MAIL_HOST): ~
+    env(MAIL_PORT): ~
+    env(MAIL_USERNAME): ~
+    env(MAIL_PASSWORD): ~
+    env(MAIL_SENDER): ~
+    env(MAIL_VERIFY_CERTIFICATE): ~
+
 services:
     _defaults:
         autowire: true

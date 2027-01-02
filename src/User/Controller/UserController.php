@@ -10,11 +10,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Translation\TranslatableMessage;
+use Vereinshafen\Access\Form\UserRolesType;
+use Vereinshafen\Access\Repository\RoleGrantRepository;
 use Vereinshafen\User\Entity\User;
-use Vereinshafen\User\Form\UserRolesType;
 use Vereinshafen\User\Form\UserType;
 use Vereinshafen\User\PasswordMailer;
-use Vereinshafen\User\Repository\RoleGrantRepository;
 use Vereinshafen\User\Repository\UserRepository;
 
 #[IsGranted('app.users')]
@@ -37,7 +37,7 @@ final class UserController extends AbstractController
             $this->entityManager->flush();
             $this->addFlash('success', new TranslatableMessage('user.created', ['%email%' => $user->getEmail()]));
 
-            return $this->redirectToRoute('user', ['id' => $user->getId()]);
+            return $this->redirectToRoute('users_show', ['id' => $user->getId()]);
         }
 
         return $this->render('user/index.html.twig', [
@@ -46,7 +46,7 @@ final class UserController extends AbstractController
         ]);
     }
 
-    #[Route('/users/{id}', name: 'user', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[Route('/users/{id}', name: 'users_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function show(int $id, Request $request): Response
     {
         $user = $this->load($id);
@@ -55,7 +55,7 @@ final class UserController extends AbstractController
             $this->entityManager->flush();
             $this->addFlash('success', 'user.saved');
 
-            return $this->redirectToRoute('user', ['id' => $id]);
+            return $this->redirectToRoute('users_show', ['id' => $id]);
         }
         if ($form->isSubmitted()) {
             $this->entityManager->refresh($user);
@@ -66,13 +66,13 @@ final class UserController extends AbstractController
             $this->grants->replace($user, $rolesForm->get('roles')->getData());
             $this->addFlash('success', 'user.roles.saved');
 
-            return $this->redirectToRoute('user', ['id' => $id]);
+            return $this->redirectToRoute('users_show', ['id' => $id]);
         }
 
         return $this->render('user/show.html.twig', ['user' => $user, 'form' => $form, 'rolesForm' => $rolesForm]);
     }
 
-    #[Route('/users/{id}/invitation', name: 'user_invitation', requirements: ['id' => '\d+'], methods: 'POST')]
+    #[Route('/users/{id}/invitation', name: 'users_invitation', requirements: ['id' => '\d+'], methods: 'POST')]
     public function invite(int $id, Request $request, PasswordMailer $passwordMailer): RedirectResponse
     {
         $user = $this->load($id);
@@ -81,27 +81,27 @@ final class UserController extends AbstractController
             $this->addFlash($result->sent ? 'success' : 'danger', $result->message);
         }
 
-        return $this->redirectToRoute('user', ['id' => $id]);
+        return $this->redirectToRoute('users_show', ['id' => $id]);
     }
 
-    #[Route('/users/{id}/lock', name: 'user_lock', requirements: ['id' => '\d+'], methods: 'POST')]
+    #[Route('/users/{id}/lock', name: 'users_lock', requirements: ['id' => '\d+'], methods: 'POST')]
     public function lock(int $id, Request $request): RedirectResponse
     {
         return $this->setLocked($id, $request, true);
     }
 
-    #[Route('/users/{id}/unlock', name: 'user_unlock', requirements: ['id' => '\d+'], methods: 'POST')]
+    #[Route('/users/{id}/unlock', name: 'users_unlock', requirements: ['id' => '\d+'], methods: 'POST')]
     public function unlock(int $id, Request $request): RedirectResponse
     {
         return $this->setLocked($id, $request, false);
     }
 
-    #[Route('/users/{id}/delete', name: 'user_delete', requirements: ['id' => '\d+'], methods: 'POST')]
+    #[Route('/users/{id}/delete', name: 'users_delete', requirements: ['id' => '\d+'], methods: 'POST')]
     public function delete(int $id, Request $request): RedirectResponse
     {
         $user = $this->load($id);
         if (!$this->tokenIsValid($request)) {
-            return $this->redirectToRoute('user', ['id' => $id]);
+            return $this->redirectToRoute('users_show', ['id' => $id]);
         }
         $this->entityManager->remove($user);
         $this->entityManager->flush();
@@ -121,7 +121,7 @@ final class UserController extends AbstractController
             ]));
         }
 
-        return $this->redirectToRoute('user', ['id' => $id]);
+        return $this->redirectToRoute('users_show', ['id' => $id]);
     }
 
     /** Checks the token of an action without input; a refused one is told at the page. */

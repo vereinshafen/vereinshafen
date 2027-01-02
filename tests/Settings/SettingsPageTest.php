@@ -19,8 +19,8 @@ final class SettingsPageTest extends WebTestCase
     {
         $crawler = self::clientWithModule()->request('GET', '/settings');
 
-        self::assertSame(['Verein', 'Mail', 'Testmodul'], $crawler->filter('.card h2')->extract(['_text']));
-        foreach (['mail', 'fixture'] as $card) {
+        self::assertSame(['Verein', 'Testmodul'], $crawler->filter('.card h2')->extract(['_text']));
+        foreach (['club', 'fixture'] as $card) {
             self::assertCount(1, $crawler->filter('form[name="' . $card . '"] button'));
         }
     }
@@ -35,13 +35,16 @@ final class SettingsPageTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         $titles = $crawler->filter('.card h2')->extract(['_text']);
-        self::assertSame(['Verein', 'Vorrangmodul', 'Mail', 'Testmodul'], $titles);
+        self::assertSame(['Verein', 'Vorrangmodul', 'Testmodul'], $titles);
     }
 
     public function testUI_24_ClubNameInBar(): void
     {
         $client = self::administratorClient();
-        $form = $client->request('GET', '/settings')->filter('form[name="club"]')->form();
+        $form = $client->request('GET', '/settings')
+            ->filter('form[name="club"]')
+            ->selectButton('Speichern')
+            ->form();
 
         $client->submit($form, ['club[name]' => 'Segelverein am See']);
 
@@ -53,7 +56,10 @@ final class SettingsPageTest extends WebTestCase
     public function testMOD_30_CardOfModuleSaved(): void
     {
         $client = self::clientWithModule();
-        $form = $client->request('GET', '/settings')->filter('form[name="fixture"]')->form();
+        $form = $client->request('GET', '/settings')
+            ->filter('form[name="fixture"]')
+            ->selectButton('Speichern')
+            ->form();
 
         $client->submit($form, ['fixture[greeting]' => 'Moin']);
 
@@ -61,15 +67,16 @@ final class SettingsPageTest extends WebTestCase
         $client->followRedirect();
         self::assertSelectorTextContains('.alert-success', 'Die Einstellungen sind gespeichert.');
         self::assertInputValueSame('fixture[greeting]', 'Moin');
-        $settings = self::getContainer()->get(Settings::class);
-        self::assertSame('Moin', $settings->get('fixture.greeting'));
-        self::assertNull($settings->get('app.mail.host'), 'The card of the mail settings was saved as well.');
+        self::assertSame('Moin', self::getContainer()->get(Settings::class)->get('fixture.greeting'));
     }
 
     public function testUI_23_RefusedInputKeepsPage(): void
     {
         $client = self::clientWithModule();
-        $form = $client->request('GET', '/settings')->filter('form[name="fixture"]')->form();
+        $form = $client->request('GET', '/settings')
+            ->filter('form[name="fixture"]')
+            ->selectButton('Speichern')
+            ->form();
 
         $crawler = $client->submit($form, ['fixture[greeting]' => '']);
 
@@ -79,14 +86,17 @@ final class SettingsPageTest extends WebTestCase
             $crawler->filter('.invalid-feedback')->each(static fn ($feedback): string => $feedback->text())
         );
         self::assertSelectorExists('form[name="fixture"] .invalid-feedback');
-        self::assertSelectorExists('form[name="mail"]');
+        self::assertSelectorExists('form[name="club"]');
         self::assertNull(self::getContainer()->get(Settings::class)->get('fixture.greeting'));
     }
 
     public function testUI_13_OnlyRefusedCardShowsMessage(): void
     {
         $client = self::clientWithModule();
-        $form = $client->request('GET', '/settings')->filter('form[name="fixture"]')->form();
+        $form = $client->request('GET', '/settings')
+            ->filter('form[name="fixture"]')
+            ->selectButton('Speichern')
+            ->form();
 
         $crawler = $client->submit($form, ['fixture[greeting]' => '']);
 
@@ -96,14 +106,16 @@ final class SettingsPageTest extends WebTestCase
             $crawler->filter('form[name="fixture"] .alert-danger')->each(static fn ($alert): string => $alert->text())
         );
         self::assertCount(0, $crawler->filter('form[name="club"] .alert'));
-        self::assertCount(0, $crawler->filter('form[name="mail"] .alert'));
         self::assertCount(1, $crawler->filter('.alert'), 'A message stands outside the refused card.');
     }
 
     public function testUI_23_RequestFromAnotherSite(): void
     {
         $client = self::clientWithModule();
-        $form = $client->request('GET', '/settings')->filter('form[name="fixture"]')->form();
+        $form = $client->request('GET', '/settings')
+            ->filter('form[name="fixture"]')
+            ->selectButton('Speichern')
+            ->form();
         $client->restart();
         $administrator = self::getContainer()->get(UserRepository::class)->administrator();
         assert($administrator !== null);
