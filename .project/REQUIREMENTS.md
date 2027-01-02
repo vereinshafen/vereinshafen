@@ -408,13 +408,13 @@ that continue the numbers here.
 | ROLE-14 | 08 | x |
 | ROLE-17 | F6 | x |
 | MOD-35 | F6 | x |
-| MOD-36 | F7 | |
-| MOD-05 | F7 | |
-| MOD-19 | F7 | |
-| MOD-37 | F7 | |
-| MOD-38 | F7 | |
-| UI-29 | F7 | |
-| UI-30 | F7 | |
+| MOD-36 | F7 | x |
+| MOD-05 | F7 | x |
+| MOD-19 | F7 | x |
+| MOD-37 | F7 | x |
+| MOD-38 | F7 | x |
+| UI-29 | F7 | x |
+| UI-30 | F7 | x |
 | UI-28 | F6 | x |
 | UI-08 | F5 | x |
 | UI-27 | F5 | x |

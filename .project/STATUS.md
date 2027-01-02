@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: MANUAL_CHECK
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -12,7 +12,7 @@ STATUS: IN_PROGRESS
 - Milestone: 2
 - Phase: -
 - Base branch: wcc/milestone-2
-- Last done: F6 Modules choose an area with one field type and ask before deleting with one dialog of the core; the same grant twice is reported in the box above the form, "gesperrt" is a badge beside the name, the page "Allgemein" and the dashboard carry the title of their menu entry, and a hint stands under "Archiviert"; the tests undo their changes of the database by themselves.
+- Last done: F7 Modules state the core version under extra.vereinshafen.require and bring their packages in vendor/, which the core loads after its own, so the core's classes hold; a module without its packages cannot be switched on or uploaded. The delete dialog brings its sentence and buttons itself, tables reach the edge of their cards and are centred vertically, and the space below every button is the same.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
@@ -20,8 +20,8 @@ STATUS: IN_PROGRESS
   session that talks to the user starts after every phase.
   It is running now: a phase tries the script under another project name and other ports, in a
   temporary copy or overlay outside the repository, and removes that trial afterwards.
-- Next: the user has approved F6 and F2 of module-example and wants feedback phase F7 here and F3 there
-  before milestone 2 is closed. Q13 to Q15 are answered, F7 is released.
+- Next: all phases of milestone 2 are built; F3 of module-example (new place of the core version, its
+  packages, the delete dialog without its own sentence and button texts) comes before milestone 2 is closed.
 
 ## Open manual checks
 
