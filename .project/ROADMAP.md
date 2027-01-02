@@ -22,7 +22,7 @@ the stop; until milestone 2 is on `main` it is checked against `wcc/milestone-2`
 - [x] 07 Roles and rights, granted everywhere (IAM-05, ROLE-03, ROLE-04, ROLE-05, ROLE-06, ROLE-07, ROLE-13)
 - [x] F4 Feedback on phase 07 (UI-22, MAIL-01, MAIL-02, MAIL-19, MAIL-20, ROLE-15, ROLE-16)
 - [x] 08 Areas (ROLE-01, ROLE-08, ROLE-14)
-- [ ] F5 Feedback on phase 08. Requirements: ROLE-02, ROLE-17, UI-08, UI-27, MOD-34. Depends on: 08.
+- [x] F5 Feedback on phase 08 (ROLE-02, ROLE-17, UI-08, UI-27, MOD-34)
 
 ## Later
 

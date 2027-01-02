@@ -396,10 +396,10 @@ that continue the numbers here.
 | MAIL-19 | F4 | x |
 | MAIL-20 | F4 | x |
 | ROLE-01 | 08 | x |
-| ROLE-02 | F5 | |
+| ROLE-02 | F5 | x |
 | ROLE-08 | 08 | x |
 | ROLE-14 | 08 | x |
-| ROLE-17 | F5 | |
-| UI-08 | F5 | |
-| UI-27 | F5 | |
-| MOD-34 | F5 | |
+| ROLE-17 | F5 | x |
+| UI-08 | F5 | x |
+| UI-27 | F5 | x |
+| MOD-34 | F5 | x |

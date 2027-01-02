@@ -12,7 +12,7 @@ STATUS: IN_PROGRESS
 - Milestone: 2
 - Phase: -
 - Base branch: wcc/milestone-2
-- Last done: 08 Whoever holds "Bereiche verwalten" creates, renames and archives areas on the page "Bereiche"; a role is granted on the page of a user line by line, everywhere or in one area, and the rights of the core hold only through a grant everywhere; a module can bring rights per area, and scripts/demo starts with fresh demo data and logins for every case.
+- Last done: F5 The pages of a user, a role and an area lead back to their list; the card "Rollen" and the role form read as the user asked, select arrows and ticks show, deleting a user or role still referred to shows a message, module migrations may refer to core tables, and scripts/demo ../module-example starts the demo with that module switched on.
 - CI: if a push brings no run within two minutes, start it with
   `gh workflow run ci.yml --ref <branch>` and wait for that run.
 - Milestone 1 is built and on `main` since 2027-01-01. Nothing is released.
@@ -20,8 +20,8 @@ STATUS: IN_PROGRESS
   session that talks to the user starts after every phase.
   It is running now: a phase tries the script under another project name and other ports, in a
   temporary copy or overlay outside the repository, and removes that trial afterwards.
-- Next: F5, then phase 03 of module-example; then the work stops. Milestone 2 is closed only when the
-  user says so.
+- Next: all phases of milestone 2 are built; phase 03 of module-example comes next, then the work
+  stops. Milestone 2 is closed only when the user says so.
 
 ## Open manual checks
 
@@ -33,6 +33,10 @@ STATUS: IN_PROGRESS
 - UI-20 (F3): The user menu shows light, dark and automatic as the group "Darstellung", with icons, a tick and a tooltip
 - UI-22 (F3): An entry with a submenu is one row that folds out and in
 - F4-demo (F4): `scripts/demo` starts the application with Mailpit and fresh demo data without `.env` and prints addresses, logins and password
+- F5-menu (F5): The bar on the left is narrower, and no menu entry wraps or is cut off
+- F5-roles-card (F5): The card "Rollen" on the page of a user has aligned headings and its fields in one line on wide screens
+- F5-arrows (F5): Select fields show their arrow and ticked checkboxes their tick
+- F5-demo-module (F5): `scripts/demo ../module-example` starts the demo with the example module switched on and its data
 
 ## Open decisions
 
