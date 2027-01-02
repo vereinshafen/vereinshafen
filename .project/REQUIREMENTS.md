@@ -53,13 +53,14 @@ others are what the user has agreed to and are planned when their layer starts.
 - MOD-11 A module adds to the pages of the core and of other modules through events and page slots (goal 3) [unit]
 - MOD-13 Switching a module on or updating it runs its pending migrations, once also when several requests come at the same time (goal 3) [unit]
 - MOD-14 A new version of a module that is switched on, uploaded or copied, is in use from the next request on, its migrations included, without any further step (goal 3) [e2e]
-- MOD-15 One content security policy, the same for every page and module, allows scripts of the installation only (goal 3) [unit]
+- MOD-15 One content security policy, the same for every page and module, allows scripts of the installation only, and images of the installation and those embedded as `data:`, which the styles of Tabler use; no page of the core violates it (goal 3) [unit]
 - MOD-27 A folder in the modules directory whose `composer.json` is missing, unreadable or incomplete is left out and does not stop the application (goal 3) [unit]
 - MOD-29 A module reads and writes settings of its own, kept in the database: text values under names that start with its id; a template reads one with the Twig function `setting(name)` (goal 3) [unit]
 - MOD-30 A module adds a card to the settings page with a form of its own, without a controller, route or template; the core checks the input, has it saved and says so (goal 3) [unit]
 - MOD-31 A module adds a page of its own under "Einstellungen" in the menu (goal 3) [unit]
 - MOD-32 The classes of a module are services without any configuration, all but those in `Entity` and `Model`, also in folders of a subject; entries of a `config/services.yaml` of the module win (goal 3) [unit]
 - MOD-33 A script of the core checks the folder of a module with the linter of the core and runs its tests; the module needs no configuration for it (goal 3) [none]
+- MOD-34 The migrations of the core and the modules run in the order of their timestamps, so a table of a module may carry a foreign key to a table of the core, also on an empty database (goal 3) [unit]
 
 ### Upload of modules (`HOST`)
 
@@ -121,6 +122,8 @@ them knows an area. "Administrator" means the one fixed account of IAM-07.
 - UI-20 A user chooses in the user menu under "Darstellung" between "Hell", "Dunkel" and "Automatisch" (as the device is set); the current choice carries a tick and is remembered for the user (goal 1) [unit]
 - UI-13 A refused form says so once, above its fields, and shows each error at its field: "Das hat nicht geklappt. Bitte prüfe die markierten Felder.", or the message itself when it belongs to no field. This comes from one place for every form, those of modules included, and on a page with several forms only the refused one shows it (goal 1) [unit]
 - UI-26 The entries of the menu and the cards of the settings page stand in the order of their priorities, the largest first; a module that names none stands between "Dashboard" and "Einstellungen" and below the cards of the core, and one that names a priority stands where that number puts it (goal 1) [unit]
+- UI-08 Every page below a list (a single user, role or area) shows above its title a link with an arrow to that list, named after it; it always leads to the list, not to the page opened last. Pages that stand in the menu have none. Title and link come from the component `Core:PageTitle`, which every page with a title uses (goal 1) [unit]
+- UI-27 Deleting a user or a role that an entry of a module still refers to is refused with a message, not with an error (goal 1) [unit]
 - UI-24 The card "Verein" of the settings page changes the name of the club, which the bar at the top shows (goal 1) [unit]
 
 ### Users (`IAM`)
@@ -156,10 +159,10 @@ them knows an area. "Administrator" means the one fixed account of IAM-07.
 ### Areas (`AREA`)
 
 - ROLE-01 The setup creates the area "Verein", an area like any other. Whoever holds `app.areas` creates and renames areas on the page "Bereiche", archives them with the switch "Archiviert" and takes that back; the list marks archived ones, a name is required and exists only once, and there is no deleting (goal 2) [unit]
-- ROLE-02 Each grant of a role holds everywhere or in one area; a right that knows no area holds only through a role granted everywhere, and the role form says so at each such right, besides a hint it has already: "Gilt nur, wenn die Rolle überall vergeben ist." The three rights of the core know no area (goal 2) [unit]
+- ROLE-02 Each grant of a role holds everywhere or in one area; a right that knows no area holds only through a role granted everywhere, and the role form says so at each such right, in a line of its own below a hint it has already: "Wirkt nur mit dem Bereich „Überall“." Above the rights stands once: "Die Rolle vergibst du auf der Seite eines Benutzers, für alle Bereiche („Überall“) oder nur für einen." The three rights of the core know no area (goal 2) [unit]
 - ROLE-08 A page checks the right, and for a record its area, once, when it is entered; a record of another area is refused with 403 by its address. A menu entry or a list with a right that knows areas is open to whoever holds the right in any area, and the list shows only what lies in those areas (goal 2) [unit]
 - ROLE-14 Lists show entries of archived areas too; a form offers only areas that are not archived (goal 2) [unit]
-- ROLE-17 The card "Rollen" on the page of a user has one line per grant: role, "überall" or the name of the area (an archived one marked as such), and "Entfernen". Below it "Rolle" and "Gilt für" ("Überall" or an area that is not archived) are chosen and added with "Hinzufügen". A user may hold the same role in several areas; the very same grant a second time, everywhere included, is refused with a message at the field. Archiving an area leaves its grants as they are (goal 2) [unit]
+- ROLE-17 The card "Rollen" on the page of a user has one line per grant under the headings "Rolle" and "Bereich": role, "Überall" or the name of the area (an archived one with the badge "archiviert"), and "Entfernen". Below it "Rolle" (nothing chosen at first) and "Bereich" ("Überall" or an area that is not archived) are chosen and added with "Hinzufügen"; while there is no role, only a hint with a link stands there. A user may hold the same role in several areas; the very same grant a second time, everywhere included, is refused with a message at the field. Archiving an area leaves its grants as they are (goal 2) [unit]
 
 ## Later
 
@@ -174,7 +177,6 @@ with the user. Then, under "After this version", what comes after them.
 - UI-04 Lists share search, sorting and paging (goal 1) [unit]
 - UI-05 The interface looks modern and consistent; pages load in the ordinary way (goal 1) [manual]
 - UI-07 The dashboard is made of sections of full width, one below the other; the core and every module bring any number of them, and a user sees every section it holds the right for (goal 1) [unit]
-- UI-08 A form page or a detail page shows above its title a link back to the page it belongs to, named after that page, through the component `Core:BackLink` (goal 1) [unit]
 - UI-09 A user hides and shows sections and moves them up and down with buttons, and that is remembered for the user (goal 1) [unit]
 - UI-11 A date field is the date field of the browser (goal 1) [e2e]
 - UI-12 Every message after an action stands at the top of the page (goal 1) [e2e]
@@ -394,7 +396,10 @@ that continue the numbers here.
 | MAIL-19 | F4 | x |
 | MAIL-20 | F4 | x |
 | ROLE-01 | 08 | x |
-| ROLE-02 | 08 | x |
+| ROLE-02 | F5 | |
 | ROLE-08 | 08 | x |
 | ROLE-14 | 08 | x |
-| ROLE-17 | 08 | x |
+| ROLE-17 | F5 | |
+| UI-08 | F5 | |
+| UI-27 | F5 | |
+| MOD-34 | F5 | |

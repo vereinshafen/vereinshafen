@@ -1,4 +1,4 @@
-STATUS: MANUAL_CHECK
+STATUS: IN_PROGRESS
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -20,7 +20,8 @@ STATUS: MANUAL_CHECK
   session that talks to the user starts after every phase.
   It is running now: a phase tries the script under another project name and other ports, in a
   temporary copy or overlay outside the repository, and removes that trial afterwards.
-- Next: all phases of milestone 2 are built; the manual checks and Q11 wait for the user, phase 03 of module-example only when the user says so.
+- Next: F5, then phase 03 of module-example; then the work stops. Milestone 2 is closed only when the
+  user says so.
 
 ## Open manual checks
 
@@ -41,19 +42,7 @@ STATUS: MANUAL_CHECK
      /wcc:project asks them before it builds and takes answers any
      time. -->
 
-- Q11 (08, research): May a table of a module carry a foreign key to a table of the core, such as `area`?
-  - Context: Doctrine Migrations sorts pending migrations by the full class name, not by the timestamp, so the
-    migrations of a module whose namespace sorts before `Vereinshafen\Migrations` run before the core's on an empty
-    database, and a foreign key to `area` fails (research of phase 08, tried). Phase 08 builds its test module
-    without such a key, which holds under both options; the developer handbook leaves the rule out until this is decided.
-  - Options: 1. A small comparator of our own orders migrations by timestamp across core and modules (tried, works); a
-    module migration that references a core table carries a later timestamp. 2. No foreign keys from module tables
-    to core tables; a module keeps `area_id` as a plain integer column.
-  - Recommendation: 1. Tried after the phase with the test module: an entity with the ordinary `ManyToOne` to
-    `Area` and a table without the foreign key fails `doctrine:schema:validate`, which `scripts/check-module` runs,
-    so 2 would force every module to do without the association that `getArea(): Area` needs. Setting a comparator
-    is a documented option of Doctrine Migrations. Needed before phase 03 of module-example.
-  - Affects: ARCHITECTURE.md "Migrations", "Extension points"; the fixed module shape
+- none
 
 ## If BLOCKED
 

@@ -36,7 +36,8 @@ Binding rules for everything the user sees.
   with one card per subject, each with its own form and save button. A subject with many
   settings gets a page of its own beside it.
 - The title of a page stands in the content as `h1` above the cards, not in the
-  bar. The content is one column of cards.
+  bar. It comes from the component `Core:PageTitle`. Every page below a list has a link above it, an arrow
+  to the left and the name of the list, which always leads to the list; a page in the menu has none. The content is one column of cards.
 - Something that is on or off and takes effect at once is a switch of Tabler
   (`form-check form-switch`): a checkbox with `role="switch"`,
   `autocomplete="off"` and a label for screen readers that names the thing. It
@@ -53,6 +54,10 @@ Binding rules for everything the user sees.
 - Every page works at phone width without scrolling sideways and with the
   keyboard.
 - Language: German, plain, addressing the user with "du".
+- The menu on the left is 14rem wide (`--tblr-sidebar-width`); no entry wraps or is cut off.
+- The grants on the page of a user stand in a table with headings; "Rolle", "Bereich" and "Hinzufügen" stand in
+  one line on a wide screen and below each other on a phone (the grid of Tabler, no CSS of our own).
+- An archived area carries the badge "archiviert" wherever it is named beside others.
 - Setup, login, forgotten and new password are one narrow card with the logo above it,
   without menu and bar.
 - Order of the menu, of the settings cards and of the groups of rights: by priority, the largest number first, with
@@ -97,4 +102,4 @@ Binding rules for everything the user sees.
 - Deleting asks first in a dialog of Tabler that says what goes with it.
 - The role form lists the rights as checkboxes, one field per group with the heading as its label,
   without search, folding or "select all"; the hint of a right stands below it, and
-  a right without area says "Gilt nur, wenn die Rolle überall vergeben ist." (phase 08).
+  a right without area says "Wirkt nur mit dem Bereich „Überall“.", in a line of its own below a hint it has already. Both belong to the checkbox for screen readers.

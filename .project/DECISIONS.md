@@ -57,14 +57,6 @@ in ARCHITECTURE.md or the plan.
 - Why: Extends the module interface without breaking it.
 - Cost of change: medium (module interface)
 
-## 2027-01-02 Phase 08 is released for building, phase 03 of the example module is not
-
-- Type: approval
-- Phase: change
-- What: Phase 08, then the branch is pushed, its CI must be green, the demo starts and the work stops.
-- Why: The user has read and tried F4.
-- Cost of change: low
-
 ## 2027-01-02 The areas are a subject of their own, `Area`
 
 - Type: approval
@@ -87,6 +79,46 @@ in ARCHITECTURE.md or the plan.
 - Phase: change
 - What: A switch "Archiviert" in its form, which can be taken back; its grants and entries stay.
 - Why: The user wants nothing lost that belongs to an area.
+- Cost of change: low
+
+## 2027-01-02 F5 and phase 03 of the example module are released for building, closing milestone 2 is not
+
+- Type: approval
+- Phase: change
+- What: F5; once it is pushed and its CI green, phase 03 of the example module; then the demo starts with the module and the work stops. Milestone 2 is closed only on the word of the user.
+- Why: The user has read and tried phase 08.
+- Cost of change: low
+
+## 2027-01-02 A table of a module may refer to a table of the core
+
+- Type: approval
+- Phase: change
+- What: A comparator of our own sorts the migrations of core and modules by timestamp, then by full class name (Q11). For every relation it is decided what happens when its target is deleted.
+- Why: The ordinary relation of Doctrine needs the foreign key, or `doctrine:schema:validate` fails.
+- Cost of change: high (module authors rely on it)
+
+## 2027-01-02 The pages that delete a user or a role tell of a reference that prevents it
+
+- Type: decision
+- Phase: change
+- What: They catch the violated foreign key and show a message (UI-27).
+- Why: Follows from the rule on relations: a module, also one switched off, can prevent the deletion.
+- Cost of change: low
+
+## 2027-01-02 The link back comes with the component for the title
+
+- Type: change
+- Phase: change
+- What: `Core:PageTitle` instead of `Core:BackLink` of layer 3; UI-08 moves to milestone 2 and concerns the pages below a list.
+- Why: The user wants it now and the markup in one place.
+- Cost of change: medium (modules use it)
+
+## 2027-01-02 The demo takes a module along
+
+- Type: change
+- Phase: change
+- What: `scripts/demo <folder of the module>` starts the demo with the module switched on before the setup runs, so "Vorstand" gets its rights; `scripts/demo-data.php` of the module, if there is one, is stored after the data of the core. Without a folder only the core starts. Only the script names logins and password. After every phase the demo starts with the example module.
+- Why: The user wants to see areas with real entries; the core knows nothing of the example module.
 - Cost of change: low
 
 ## 2027-01-02 The demo begins with fresh demo data at every start

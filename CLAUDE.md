@@ -19,7 +19,8 @@ These rules come before everything below.
   Ask the user where only PostgreSQL's own means would do.
 - Never commit data of a real club, credentials or real account exports, also
   not in planning documents.
-- The user looks at the application in the demo: `scripts/demo` starts it with
+- The user looks at the application in the demo: `scripts/demo ../module-example`
+  starts it, with the example module switched on, with
   Mailpit, without a `.env`, at http://127.0.0.1:8080 and http://127.0.0.1:8025.
   After every phase the session that talks to the user runs it and names the
   addresses and logins. Every start empties it and stores the demo data anew;
@@ -264,12 +265,15 @@ its own. In a command below `<php>` stands for
 `scripts/php`.
 
 - The output of a test run, of the whole suite or of single folders, goes into a
-  file. Every reviewer is given the path of the file of the last run and reads it
-  instead of starting the tests. Tests run again only when something they check has
-  changed since.
+  file. Whoever builds runs the tests its change can break. Reviewers and the verifier
+  start NO tests, not even a single folder: they are given the path of the file of the
+  last run and read it. Say so in every order to them.
 - Two agents never use the same test database at the same time: each works in a
   checkout of its own, or one after the other.
-- At the end of a phase the whole suite runs once, in `scripts/ci`, and not before it.
+- At the end of a phase the whole suite runs once, in `scripts/ci`. There is no run of the
+  whole suite before it: not after the last plan, not beside the verifier, not before the
+  handbooks are finished. First come the handbooks and the corrections of the verifier, then
+  `scripts/ci`.
   When code changes after that, `scripts/ci` runs again; after a change to the
   handbooks alone `DocumentationTest` is enough.
 - All end-to-end tests together run once too, at the end of the phase; before it only the

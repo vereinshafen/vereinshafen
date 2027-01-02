@@ -124,9 +124,27 @@ src/Finance/
   Doctrine and holds date and time. The English name is added before the
   migration runs for the first time and never changed afterwards.
 - A migration changes one thing only.
+- The migrations of the core and the modules run in the order of their timestamps, equal ones by the
+  full class name: a small comparator of our own, set through the option of Doctrine Migrations for it
+  (by itself Doctrine sorts by the full class name). A migration that refers to a table of the core needs a later
+  timestamp than that table.
 - A column is changed with the schema API (`Table::modifyColumn`) although it is marked
   as deprecated; DECISIONS.md says until when.
 - All of it holds for modules too.
+
+### Relations
+
+For every relation it is decided what happens when its target is deleted, in the core and in
+modules, with a foreign key in the migration:
+
+- `onDelete: 'CASCADE'`: the entry is deleted too, such as the grant of a role with its user.
+- `onDelete: 'SET NULL'`: the entry stays without the reference, such as a note without its author.
+- no `onDelete`: the target cannot be deleted while something refers to it. Right for areas, which are
+  only archived. Where the target has a page to delete it, that page shows a message instead of an
+  error (`ForeignKeyConstraintViolationException`, UI-27).
+
+A table of a module may refer to a table of the core. The foreign key holds while the module is
+switched off too: without a fitting `onDelete` it goes on preventing the deletion in the core.
 
 A folder holds about 12 files at most.
 
@@ -443,6 +461,8 @@ core are more likely to change between versions. From phase 04 on these are:
 - The PHP side of the menu decides which entry is the current one (UI-22): the route of the entry or
   one that starts with its name and `_`, the longest match counts. Routes of a subject are named so:
   `roles`, `roles_show`, `roles_delete`; in a module likewise (`example_notes`, `example_notes_delete`).
+- `Core:PageTitle` is the title of a page, with an optional target and text of the link back (UI-08); a
+  template alone like `Core:Card`.
 - `Core:Card` (symfony/ux-twig-component) is a template alone,
   `templates/components/Core/Card.html.twig`, without a PHP class.
 - The Stimulus controller `submit-on-change` of the core sends a form when one
